@@ -5,6 +5,16 @@ on:
     branches: [ main, test ]
     # A release: the image gets the version as its tag, e.g. :0.2.0.
     tags: [ 'v*.*.*' ]
+  # Rebuilds main every Monday, so the published image gets Alpine's security fixes even in a
+  # week without a push. Before the weekly scan of :latest in security.yml, at 06:00.
+  schedule:
+    - cron: "0 4 * * 1"
+
+# One build per branch or tag at a time. A newer one cancels the build still running, so a
+# tag that is moved never ends up pointing to the image of its previous commit.
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
 
 # Each job asks for what it needs beyond reading the code.
 permissions:
@@ -36,6 +46,17 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      # A release is only built from a commit that is on main, so it went through a pull
+      # request. This guards against tagging the wrong commit; that only maintainers can push
+      # v* tags at all is up to a tag ruleset in the repository settings.
+      - name: Check that the release commit is on main
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_REF_NAME points to a commit that is not on main"
+            exit 1
+          fi
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
@@ -49,18 +70,22 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Tags: the branch name (:main or :test), the release version for a v*.*.* tag,
-      # the short commit SHA, and :latest for main.
+      # Tags: the branch name (:main or :test), the release version for a v*.*.* tag, and for
+      # main :latest and the short commit SHA. Only main gets a SHA tag, so no other build of
+      # the same commit (test, a release) replaces it with another version. latest=false
+      # keeps a release from taking :latest as well, which is the main build.
       - name: Extract metadata (tags, labels)
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/${{ github.repository }}
+          flavor: |
+            latest=false
           tags: |
             type=ref,event=branch
-            type=ref,event=pr
+            type=raw,value=main,enable=${{ github.event_name == 'schedule' }}
             type=semver,pattern={{version}}
-            type=sha,format=short
+            type=sha,format=short,enable=${{ github.ref == 'refs/heads/main' }}
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
           labels: |
             org.opencontainers.image.title=Mnemosynce
@@ -121,10 +146,10 @@ jobs:
             echo "platforms=linux/amd64,linux/arm64" >> "$GITHUB_OUTPUT"
           fi
 
-      # The image is built once for amd64 and scanned before anything is published: the
+      # The image is built for each platform and scanned before anything is published: the
       # Alpine packages of the base image, and Python's own, which the package scan does not
-      # see. The build is kept in the cache, so the push below reuses it.
-      - name: Build the image to scan
+      # see. The builds are kept in the cache, so the push below reuses them.
+      - name: Build the amd64 image to scan
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -132,7 +157,23 @@ jobs:
           platforms: linux/amd64
           load: true
           push: false
-          tags: mnemosynce:scan
+          tags: mnemosynce:scan-amd64
+          build-args: |
+            APP_VERSION=${{ steps.version.outputs.version }}
+            OS_UPDATES=${{ steps.week.outputs.week }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build the arm64 image to scan
+        if: contains(steps.platforms.outputs.platforms, 'linux/arm64')
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/arm64
+          load: true
+          push: false
+          tags: mnemosynce:scan-arm64
           build-args: |
             APP_VERSION=${{ steps.version.outputs.version }}
             OS_UPDATES=${{ steps.week.outputs.week }}
@@ -146,13 +187,20 @@ jobs:
 
       # In an empty folder, so no .trivyignore or trivy.yaml from the checkout is read. A
       # vulnerability without a fix is listed but cannot be resolved by building again.
-      - name: Scan the image
+      - name: Scan the images
         working-directory: ${{ runner.temp }}
+        env:
+          PLATFORMS: ${{ steps.platforms.outputs.platforms }}
         run: |
           mkdir scan-image && cd scan-image
-          trivy image --scanners vuln --format table --exit-code 0 mnemosynce:scan
-          trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --format table \
-            --exit-code 1 mnemosynce:scan
+          for platform in ${PLATFORMS//,/ }; do
+            image="mnemosynce:scan-${platform#linux/}"
+            echo "::group::$image"
+            trivy image --scanners vuln --format table --exit-code 0 "$image"
+            echo "::endgroup::"
+            trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --format table \
+              --exit-code 1 "$image"
+          done
 
       - name: Build and push Docker image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0

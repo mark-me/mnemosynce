@@ -58,9 +58,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### 🔒 Security
 
 - Updated Jinja2 to 3.1.6, against a way to escape its sandbox
-- The Docker image includes Alpine's latest security fixes, fetched again every week
+- The Docker image is rebuilt every week with Alpine's latest security fixes
 - The Docker image no longer contains pip, which carried outdated copies of urllib3, msgpack and setuptools with known vulnerabilities
-- Every Docker image is checked for known vulnerabilities before it is published, and a dangerous one stops the release. The packages and the published image are checked again every week
+- Every Docker image, for amd64 and arm64, is checked for known vulnerabilities before it is published, and a dangerous one stops the release. The packages and the published image are checked again every week
+- A release image is only built from a commit on main, so from reviewed code
 - The code is checked with CodeQL, and Dependabot proposes dependency updates every week
 
 [Changes since last version](https://github.com/mark-me/mnemosynce/compare/v0.1.0...v0.2.0)
