@@ -1,0 +1,76 @@
+---
+icon: lucide/history
+---
+
+# Changelog
+
+All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
+
+## 📦 v0.2.0
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-04
+
+### ✨ Added
+
+- Each task can have its own schedule. Tasks without one follow the global schedule
+- The connection tests check every remote host in the configuration, each with its own status, and all of them have to pass before the setup wizard continues
+- The server's SSH key can be installed on a remote host from the web interface, by entering that host's password once
+- A remote host's key can be trusted from the web interface. The trusted keys are kept in the data volume and used by every SSH connection, including the sync to the remote store
+- A missing backup folder on a remote host can be created from the connections page
+- SSH keys mounted at `/root/.ssh`, for example by sops-nix, are used as well
+- The run history shows which steps did not run, and why
+- Before a manual run, the Gmail connection is checked first, so a wrong app password shows right away instead of after the backup
+- The configuration editor warns about local folders that don't exist. The configuration is still saved
+- Changing the remote hosts in the configuration asks you to test the connections again
+- The test email in the setup wizard is filled in with the recipient from the configuration
+- An example `docker-compose.yml`
+
+### 🔧 Changed
+
+- The status email has a new look that matches the web interface
+- The status email only attaches the log of this run, compressed, up to 20 MB. A log that is missing or too large is left out instead of stopping the email
+- Sending the status email gives up after 30 seconds instead of hanging the run
+- SSH connections are kept alive, so a long sync to the remote store is no longer dropped
+- The sync to the remote store continues past files it cannot read, and skips symbolic links that point outside the backup
+- The backup and retention scripts are more robust, and work on the Alpine-based Docker image
+- New logo, icon and banner
+- Documentation on setting up a Gmail app password, and acknowledgements for the software Mnemosynce uses
+- Updated dependencies, including gunicorn 27, numpy 2.5, python-dateutil 4 and python-json-logger 4
+
+### 🐛 Fixed
+
+- A backup could run twice at the same time
+- The dashboard counted a run as successful when steps were skipped, for example because the remote host was unreachable
+- Remote hosts were always reported as unreachable
+- Folders with spaces in their name on a remote host could not be checked or created
+- A source or destination folder without a trailing `/` was copied into a subfolder instead of synced
+- Backup folders that did not exist yet were not created, locally and on the remote host
+- The run log database was written to the working folder instead of the data volume
+- The test email failed when it contained characters outside ASCII
+- The retention step failed when there were no old backups to delete
+- Logging in to a remote host failed with an SSH key that was added after the server started
+- Saving in the configuration editor and in the setup wizard did not always save
+- The navigation bar showed on the login page
+- The page styling did not load because of a wrong integrity hash for Bootstrap
+
+### 🔒 Security
+
+- Updated Jinja2 to 3.1.6, against a way to escape its sandbox
+- The Docker image includes Alpine's latest security fixes, fetched again every week
+- The Docker image no longer contains pip, which carried outdated copies of urllib3, msgpack and setuptools with known vulnerabilities
+- Every Docker image is checked for known vulnerabilities before it is published, and a dangerous one stops the release. The packages and the published image are checked again every week
+- The code is checked with CodeQL, and Dependabot proposes dependency updates every week
+
+[Changes since last version](https://github.com/mark-me/mnemosynce/compare/v0.1.0...v0.2.0)
+
+---
+
+## 📦 v0.1.0
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-04-20
+
+The first release: rsync backup tasks from a YAML configuration, a tiered retention policy, a sync to a remote machine and a status email after every run, managed from a web interface with a setup wizard.

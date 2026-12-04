@@ -28,6 +28,9 @@ nav = [
     { "Testing"           = "developer/testing.md" },
     { "Configuration ref" = "developer/config-reference.md" },
   ]},
+  { "Project" = [
+    { "Changelog"         = "project/changelog.md" },
+  ]},
 ]
 
 [project.theme]
