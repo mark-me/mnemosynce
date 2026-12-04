@@ -9,12 +9,12 @@ readme = "README.md"
 
 dependencies = [
     "dotenv==0.9.9",
-    "jinja2>=3.1.5",
+    "jinja2>=3.1.6",
     "MarkupSafe>=3.0.2",
-    "numpy==2.2.2",
+    "numpy==2.5.5",
     "pandas==2.2.3",
     "python-dateutil==2.9.0.post0",
-    "python-dotenv>=1.1.0",
+    "python-dotenv>=1.2.4",
     "python-json-logger>=3.2.1",
     "pytz==2024.2",
     "PyYAML>=6.0.2",
@@ -42,13 +42,13 @@ web = ["templates/web/*"]
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=8.0",
+    "pytest>=9.2.0",
     "pytest-cov",
     "mypy",
     "ruff",
 ]
 docs = [
-    "zensical>=0.0.33",
+    "zensical>=0.1.4",
 ]
 
 [tool.pytest.ini_options]
