@@ -12,7 +12,14 @@ ENV APP_VERSION=${APP_VERSION} \
 #   bash    — the shell scripts require bash, not just sh
 #   rsync   — used by backup.sh and sync_backup_to_remote.sh
 #   openssh — ssh and ssh-keygen for key management and remote checks
-RUN apk add --no-cache bash rsync openssh-client sshpass
+#
+# OS_UPDATES changes once a week (the Docker workflow passes the week number), so the
+# security fixes Alpine published since the base image was built are fetched again then,
+# rather than kept from the build cache.
+ARG OS_UPDATES=none
+RUN echo "Alpine updates of ${OS_UPDATES}" \
+    && apk upgrade --no-cache \
+    && apk add --no-cache bash rsync openssh-client sshpass
 
 WORKDIR /app
 

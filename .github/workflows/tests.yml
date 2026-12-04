@@ -1,0 +1,29 @@
+name: Tests
+
+# Runs the tests on every push to a feature branch and every pull request. The Docker workflow
+# calls this one too, and builds no image when it fails.
+on:
+  push:
+    # main and test are tested by the Docker workflow, which calls this one.
+    branches-ignore: [main, test]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      - name: Run tests
+        run: uv run --locked --extra dev pytest -m "not functional"

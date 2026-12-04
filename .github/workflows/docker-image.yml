@@ -4,8 +4,24 @@ on:
   push:
     branches: [ main, test ]
 
+# Each job asks for what it needs beyond reading the code.
+permissions:
+  contents: read
+
 jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  # The packages are checked for known vulnerabilities; a dangerous one stops the image.
+  security:
+    uses: ./.github/workflows/security.yml
+    permissions:
+      contents: read
+      # For the weekly scan of the published image, which this call does not run.
+      packages: read
+
   build-and-push:
+    needs: [tests, security]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -13,26 +29,28 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Tags: the branch name (:main or :test), the short commit SHA, and :latest for main.
       - name: Extract metadata (tags, labels)
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
@@ -50,55 +68,100 @@ jobs:
             org.opencontainers.image.description=Home server backup orchestrator with web UI (amd64, arm64)
             org.opencontainers.image.vendor=mark-me
 
+      # Reads the ref from the environment, never through ${{ }} in the script, so a branch
+      # name cannot inject shell code.
       - name: Compute version for APP_VERSION
         id: version
         run: |
-          if [[ "${{ github.ref }}" == refs/tags/v*.*.* ]]; then
+          if [[ "$GITHUB_REF" == refs/tags/v*.*.* ]]; then
             TAG=${GITHUB_REF#refs/tags/}
             VERSION=${TAG#v}
-            echo "version=${VERSION}" >> $GITHUB_OUTPUT
+            echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
-          elif [[ "${{ github.ref }}" == refs/heads/main ]]; then
+          elif [[ "$GITHUB_REF" == refs/heads/main ]]; then
             LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
             BASE_VERSION=${LATEST_TAG#v}
-            COMMIT_DISTANCE=$(git rev-list --count ${LATEST_TAG}..HEAD 2>/dev/null || echo "0")
+            COMMIT_DISTANCE=$(git rev-list --count "${LATEST_TAG}..HEAD" 2>/dev/null || echo "0")
             if [ "$COMMIT_DISTANCE" -eq 0 ]; then
-              echo "version=${BASE_VERSION}" >> $GITHUB_OUTPUT
+              echo "version=${BASE_VERSION}" >> "$GITHUB_OUTPUT"
             else
               SHORT_SHA=$(git rev-parse --short=8 HEAD)
-              echo "version=${BASE_VERSION}+dev.${COMMIT_DISTANCE}.${SHORT_SHA}" >> $GITHUB_OUTPUT
+              echo "version=${BASE_VERSION}+dev.${COMMIT_DISTANCE}.${SHORT_SHA}" >> "$GITHUB_OUTPUT"
             fi
 
-          elif [[ "${{ github.ref }}" == refs/heads/test ]]; then
+          elif [[ "$GITHUB_REF" == refs/heads/test ]]; then
             LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
             BASE_VERSION=${LATEST_TAG#v}
             SHORT_SHA=$(git rev-parse --short=8 HEAD)
-            echo "version=${BASE_VERSION}+test.${SHORT_SHA}" >> $GITHUB_OUTPUT
+            echo "version=${BASE_VERSION}+test.${SHORT_SHA}" >> "$GITHUB_OUTPUT"
 
           else
             SHORT_SHA=$(git rev-parse --short=8 HEAD)
-            BRANCH=$(echo "${{ github.head_ref || github.ref_name }}" | tr '/' '-')
-            echo "version=dev.${BRANCH}.${SHORT_SHA}" >> $GITHUB_OUTPUT
+            BRANCH=$(echo "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" | tr '/' '-')
+            echo "version=dev.${BRANCH}.${SHORT_SHA}" >> "$GITHUB_OUTPUT"
           fi
+
+      # Alpine's security fixes are fetched again once a week rather than taken from the
+      # build cache, which would keep the ones from the week the layer was first built.
+      - name: Week for the Alpine updates
+        id: week
+        run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
 
       - name: Determine build platforms
         id: platforms
         run: |
-          if [[ "${{ github.ref }}" == refs/heads/test ]]; then
-            echo "platforms=linux/amd64" >> $GITHUB_OUTPUT
+          # Test branch: amd64 only for faster builds
+          # Main: multi-architecture build (amd64, arm64)
+          if [[ "$GITHUB_REF" == refs/heads/test ]]; then
+            echo "platforms=linux/amd64" >> "$GITHUB_OUTPUT"
           else
-            echo "platforms=linux/amd64,linux/arm64" >> $GITHUB_OUTPUT
+            echo "platforms=linux/amd64,linux/arm64" >> "$GITHUB_OUTPUT"
           fi
 
+      # The image is built once for amd64 and scanned before anything is published: the
+      # Alpine packages of the base image, and Python's own, which the package scan does not
+      # see. The build is kept in the cache, so the push below reuses it.
+      - name: Build the image to scan
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: mnemosynce:scan
+          build-args: |
+            APP_VERSION=${{ steps.version.outputs.version }}
+            OS_UPDATES=${{ steps.week.outputs.week }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Install Trivy
+        uses: ./.github/actions/install-trivy
+        with:
+          version: "0.76.0" # As in security.yml.
+
+      # In an empty folder, so no .trivyignore or trivy.yaml from the checkout is read. A
+      # vulnerability without a fix is listed but cannot be resolved by building again.
+      - name: Scan the image
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir scan-image && cd scan-image
+          trivy image --scanners vuln --format table --exit-code 0 mnemosynce:scan
+          trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --format table \
+            --exit-code 1 mnemosynce:scan
+
       - name: Build and push Docker image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: docker/Dockerfile
           platforms: ${{ steps.platforms.outputs.platforms }}
+          cache-from: type=gha
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           annotations: ${{ steps.meta.outputs.annotations }}
           build-args: |
             APP_VERSION=${{ steps.version.outputs.version }}
+            OS_UPDATES=${{ steps.week.outputs.week }}
