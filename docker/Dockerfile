@@ -21,6 +21,10 @@ RUN echo "Alpine updates of ${OS_UPDATES}" \
     && apk upgrade --no-cache \
     && apk add --no-cache bash rsync openssh-client sshpass
 
+# The base image's pip is not used (uv installs everything), but it carries its own copies of
+# urllib3, msgpack and setuptools, which the image scan reports whenever they fall behind.
+RUN python -m pip uninstall --yes pip
+
 WORKDIR /app
 
 # Install Python dependencies via uv (leverages layer cache)
@@ -32,7 +36,8 @@ COPY src/ ./src/
 # Copy the README for easy access in the container (optional, but can be helpful for debugging or reference)
 COPY README.md ./
 
-RUN uv sync --frozen --no-dev
+# Without a cache: it would stay in the image, with the build tools in it.
+RUN uv sync --frozen --no-dev --no-cache
 
 
 # Make the shell scripts (now part of the backup_server package) executable.
