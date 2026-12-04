@@ -1,68 +1,65 @@
-# Builds the Zensical documentation site and deploys it to GitHub Pages.
-#
-# Triggered on every push to main/master, and manually via the Actions tab.
-#
-# Required repository setting (one-time):
-#   Settings → Pages → Source → "GitHub Actions"
-
 name: Documentation
 
+# Every pull request that touches the documentation builds it, so a broken page shows before it
+# is merged. A push to main also publishes it to GitHub Pages; the repository's Pages source has
+# to be set to GitHub Actions for that (Settings → Pages → Source).
 on:
+  pull_request:
+    paths:
+      - "docs-site/**"
+      - ".github/workflows/docs.yml"
   push:
     branches:
       - main
     paths:
-      # Only rebuild when docs content or config change
       - "docs-site/**"
       - ".github/workflows/docs.yml"
-  workflow_dispatch:   # allow manual trigger from the Actions tab
+  workflow_dispatch:
 
-# Grant the GITHUB_TOKEN the minimum permissions needed to deploy Pages
+# One publication at a time; a newer push replaces one that is still waiting.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-# Prevent two deploys running at the same time; don't cancel a running deploy
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: "3.x"
-          cache: "pip"
+          persist-credentials: false
 
-      - name: Install Zensical
-        run: pip install zensical
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
+      # Zensical at the version uv.lock pins, from the docs extra.
       - name: Build documentation site
         working-directory: docs-site
-        run: python -m zensical build --clean
+        run: uv run --locked --extra docs python -m zensical build --clean
 
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload the site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: docs-site/site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
