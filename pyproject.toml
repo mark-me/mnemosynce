@@ -21,7 +21,7 @@ dependencies = [
     "six==1.17.0",
     "tzdata==2024.2",
     "flask>=3.1.0",
-    "gunicorn>=23.0.0",
+    "gunicorn>=27.0.1",
     "APScheduler>=3.10.4",
 ]
 
