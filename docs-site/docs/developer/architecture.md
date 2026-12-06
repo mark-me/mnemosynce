@@ -70,7 +70,7 @@ A typical page request goes through four layers:
 
 ## Threading model
 
-The Flask development server and Gunicorn (with `--workers 2`) are both multi-threaded. Two threads can be active simultaneously:
+Everything runs in one process: the Flask development server, or in production one Gunicorn worker with the `gthread` worker class (`--workers 1 --worker-class gthread --threads 8`). A second worker process would start a second scheduler and run every backup twice. Threads matter because the SSE handler stays open for a whole run: with Gunicorn's default sync worker it occupied the only worker, blocked every other request and, after `--timeout`, got the worker killed along with the running backup. Two threads can be active simultaneously:
 
 | Thread | Writer | Reader |
 |--------|--------|--------|

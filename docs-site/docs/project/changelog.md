@@ -6,6 +6,12 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## 🚧 Unreleased
+
+### 🐛 Fixed
+
+- A backup no longer stops when its progress is open in the web interface. With the progress page open for more than two minutes, Gunicorn killed its only worker, and the running backup with it; the run was not recorded. Gunicorn now uses threads, and the documented command no longer uses two workers, which ran every scheduled backup twice
+
 ## 📦 v0.2.0
 
 <span class="md-tag">Release</span>

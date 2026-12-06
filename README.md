@@ -87,10 +87,16 @@ Or use Gunicorn for production:
 ```bash
 uv run gunicorn \
   --bind 0.0.0.0:5000 \
-  --workers 2 \
+  --workers 1 \
+  --worker-class gthread \
+  --threads 8 \
   --timeout 120 \
   "web.app:create_app()"
 ```
+
+Keep it at one worker: the scheduler runs inside the worker, so a second one
+would run every backup twice. The threads keep the dashboard responsive while
+the progress stream of a running backup is open.
 
 ## ⚙️ Configuration
 
