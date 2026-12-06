@@ -239,3 +239,52 @@ def test_step_scripts_inherit_environment_without_ssh_config(work_dir, src_dir, 
     task = make_task(work_dir, src_dir, dst_dir, runner)
     task._backup()
     assert envs == [None]
+
+
+# ---------------------------------------------------------------------------
+# One run per task, and the sync log path
+# ---------------------------------------------------------------------------
+
+def test_second_run_of_same_task_is_refused(work_dir, src_dir, dst_dir, fake_runner):
+    """While one run holds a task, another run of it (say from the command line)
+    stops at once and runs no step."""
+    calls = []
+
+    def runner(cmd, **kwargs):
+        calls.append(cmd)
+        return fake_runner()(cmd, **kwargs)
+
+    first = make_task(work_dir, src_dir, dst_dir, runner)
+    second = make_task(work_dir, src_dir, dst_dir, runner)
+    with first._task_lock() as locked:
+        assert locked
+        status = second.start()
+
+    assert calls == []
+    assert status["success"] is False
+    assert [s["step"] for s in status["steps"]] == ["backup", "retention", "sync"]
+    assert all("in progress" in s["skip_reason"] for s in status["steps"])
+
+
+def test_task_lock_is_released_after_a_run(work_dir, src_dir, dst_dir, fake_runner):
+    task = make_task(work_dir, src_dir, dst_dir, fake_runner())
+    task.start()
+    with task._task_lock() as locked:
+        assert locked
+
+
+def test_sync_script_gets_the_log_path_that_is_recorded(work_dir, src_dir, dst_dir):
+    """The report email attaches the recorded log, so the script must write there."""
+    cmds = []
+
+    def runner(cmd, **kwargs):
+        import subprocess
+        cmds.append(cmd)
+        return subprocess.CompletedProcess(args=cmd, returncode=0, stdout="", stderr="")
+
+    task = make_task(work_dir, src_dir, dst_dir, runner)
+    task._sync_remote()
+
+    recorded = task._status["steps"][-1]["file_log"]
+    assert cmds[0][-1] == str(recorded)
+    assert Path(recorded).parent == work_dir

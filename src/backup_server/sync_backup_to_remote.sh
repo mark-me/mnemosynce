@@ -21,8 +21,10 @@ DIR_TASK="${2%/}/${NAME_SNAPSHOT}"
 DIR_TASK_REMOTE="${DIR_REMOTE_ROOT}/${NAME_SNAPSHOT}"
 # Next to the other step logs, where the report email looks for it
 FILE_LOG="${4:-${DIR_TASK}/${NAME_SNAPSHOT}_sync_remote.log}"
-# Snapshots that were copied to the remote completely, one name per line
+# Snapshots that were copied to the remote completely: a first line naming the
+# destination, then one snapshot name per line
 FILE_SYNCED="${DIR_TASK}/synced_remote.lst"
+SYNCED_HEADER="# destination: ${DIR_TASK_REMOTE}"
 SNAPSHOT_GLOB='[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
 SNAPSHOT_RE='^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
 
@@ -82,7 +84,17 @@ if ! remote_listing=$(rsync "${RSYNC_SSH[@]}" --list-only "${DIR_TASK_REMOTE}/")
     exit 1
 fi
 remote_snapshots=$(awk '$1 ~ /^d/ { print $NF }' <<< "$remote_listing" | { grep -E "$SNAPSHOT_RE" || true; })
-synced=$(cat "$FILE_SYNCED" 2>/dev/null || true)
+# The list only holds for the destination it was written for: after a change
+# of destination every snapshot is checked again, even if a folder of the same
+# name happens to exist there.
+synced=""
+if [[ -f "$FILE_SYNCED" ]]; then
+    if [[ "$(head -n 1 "$FILE_SYNCED")" == "$SYNCED_HEADER" ]]; then
+        synced=$(tail -n +2 "$FILE_SYNCED")
+    else
+        log "The remote destination changed since the last sync; sending every snapshot"
+    fi
+fi
 newest=$(tail -n 1 <<< "$local_snapshots")
 
 # 2. Each snapshot, oldest first. Snapshots do not change once a newer one
@@ -115,21 +127,27 @@ while read -r snapshot; do
         echo "Syncing snapshot $snapshot failed (rsync exit code $rc)" >&2
         log "Syncing snapshot $snapshot failed (rsync exit code $rc)"
         status=$rc
-        # A snapshot that failed halfway is still a valid source of links, but
-        # one that never reached the remote is not.
-        if contains "$remote_snapshots" "$snapshot"; then
-            previous=$snapshot
-        fi
+        # previous stays the last snapshot known to be complete on the remote:
+        # a snapshot whose transfer failed may be partly updated, and files in
+        # it must not be taken as unchanged by the next snapshot's --link-dest.
     fi
 done <<< "$local_snapshots"
 
-printf '%s' "$now_synced" > "$FILE_SYNCED"
+printf '%s\n%s' "$SYNCED_HEADER" "$now_synced" > "$FILE_SYNCED"
 
 # 3. Snapshots that retention removed locally are removed on the remote too, but
 #    only when everything else succeeded. Syncing an empty folder with only that
 #    snapshot included deletes it, and works for local and SSH destinations alike.
+# The removal syncs from an empty folder: without one (mktemp failed) the
+# source would become "/", so the removal is skipped and the step fails.
 if [[ $status -eq 0 ]]; then
-    empty=$(mktemp -d)
+    if ! empty=$(mktemp -d) || [[ -z "$empty" || ! -d "$empty" ]]; then
+        echo "Cannot create a temporary folder; not removing snapshots from the remote" >&2
+        log "Cannot create a temporary folder; not removing snapshots from the remote"
+        status=1
+    fi
+fi
+if [[ $status -eq 0 ]]; then
     trap 'rmdir "$empty"' EXIT
     while read -r snapshot; do
         [[ -n "$snapshot" ]] || continue

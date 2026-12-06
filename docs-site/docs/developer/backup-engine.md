@@ -53,10 +53,14 @@ Each step is run via `subprocess.run` (injectable via the `runner` parameter for
 `sync_backup_to_remote.sh` mirrors the task folder to `<dir_backup_remote>/<task>/` in separate rsync runs, so memory use on both ends depends on the size of one snapshot, not on the number of snapshots:
 
 1. The task folder without its snapshots (logs, `excludes.lst`). Snapshot folders are excluded and therefore protected from `--delete`.
-2. Each snapshot, oldest first, with `--link-dest` to the snapshot before it on the remote: unchanged files become hard links there, as they are locally. `--hard-links` is not used, because it makes rsync track every file of every snapshot. A snapshot listed in `synced_remote.lst` in the task folder and present on the remote is skipped, except the newest, which a second run on the same day can change.
-3. Remote snapshots that no longer exist locally (removed by retention) are deleted, but only when every snapshot synced successfully.
+2. Each snapshot, oldest first, with `--link-dest` to the snapshot before it on the remote: unchanged files become hard links there, as they are locally. `--hard-links` is not used, because it makes rsync track every file of every snapshot. The link base is always the last snapshot known to be complete on the remote; a snapshot whose transfer failed is never used, since it may be partly updated. A snapshot listed in `synced_remote.lst` in the task folder and present on the remote is skipped, except the newest, which a second run on the same day can change. The first line of `synced_remote.lst` names the destination it was written for; after a change of destination the list is ignored and every snapshot is sent.
+3. Remote snapshots that no longer exist locally (removed by retention) are deleted, but only when every snapshot synced successfully. The deletion syncs an empty temporary folder; if none can be made, nothing is deleted and the step fails.
 
-The step log is `<task folder>/<task>_sync_remote.log`, which the report email attaches when the step fails.
+`BackupTask` passes the step log path it records as `LOG_FILE`, so the report email attaches the script's own log when the step fails; without it the script writes `<task folder>/<task>_sync_remote.log`.
+
+### One run per task
+
+`BackupTask.start()` holds an exclusive file lock for the whole run (backup, retention and sync), in the temporary directory and named after the task folder. A second run of the same task, for example from the command line while the web app runs it, stops at once with every step skipped and "Another run of task '<name>' is in progress" as the reason. Within the web app runs are already one at a time; the lock covers other processes.
 
 ### Error handling
 

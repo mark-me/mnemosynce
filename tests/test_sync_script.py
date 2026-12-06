@@ -33,12 +33,15 @@ def dirs(tmp_path):
     return tmp_path, task, remote
 
 
-def run_sync(tmp_path: Path, path_prefix: str | None = None) -> subprocess.CompletedProcess:
+def run_sync(
+    tmp_path: Path, path_prefix: str | None = None, remote: Path | None = None
+) -> subprocess.CompletedProcess:
     env = {**os.environ, "MNEMOSYNCE_SSH_CONFIG": str(tmp_path / "no-ssh-config")}
     if path_prefix:
         env["PATH"] = f"{path_prefix}{os.pathsep}{env['PATH']}"
+    remote = remote or tmp_path / "remote"
     return subprocess.run(
-        ["bash", str(SYNC), TASK, str(tmp_path / "local") + "/", str(tmp_path / "remote") + "/"],
+        ["bash", str(SYNC), TASK, str(tmp_path / "local") + "/", str(remote) + "/"],
         env=env,
         capture_output=True,
         text=True,
@@ -47,6 +50,67 @@ def run_sync(tmp_path: Path, path_prefix: str | None = None) -> subprocess.Compl
 
 def snapshots(folder: Path) -> list[str]:
     return sorted(p.name for p in folder.iterdir() if p.is_dir())
+
+
+CALL_END = "--end-of-call--"
+
+
+def recording_rsync(tmp_path: Path, fail_on: str | None = None) -> tuple[Path, Path]:
+    """Put an rsync on PATH that records every call's arguments and runs the
+    real rsync, or exits 23 when an argument ends with *fail_on*.
+
+    Returns:
+        The bin folder for run_sync and the file the calls are recorded in.
+    """
+    calls = tmp_path / "rsync-calls"
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir(exist_ok=True)
+    real = shutil.which("rsync")
+    fail = f'case "$*" in *{fail_on}) exit 23 ;; esac\n' if fail_on else ""
+    (bin_dir / "rsync").write_text(
+        f'#!/bin/sh\nprintf "%s\\n" "$@" "{CALL_END}" >> "{calls}"\n{fail}exec "{real}" "$@"\n'
+    )
+    (bin_dir / "rsync").chmod(0o755)
+    return bin_dir, calls
+
+
+def recorded_calls(calls: Path) -> list[list[str]]:
+    """The arguments of each recorded rsync call."""
+    result, current = [], []
+    for arg in calls.read_text().splitlines():
+        if arg == CALL_END:
+            result.append(current)
+            current = []
+        else:
+            current.append(arg)
+    return result
+
+
+def preserves_hard_links(args: list[str]) -> bool:
+    """True when the arguments ask rsync to preserve hard links: --hard-links,
+    or H in a bundle of short options such as -azH."""
+    return any(
+        a == "--hard-links" or (a.startswith("-") and not a.startswith("--") and "H" in a[1:])
+        for a in args
+    )
+
+
+def synced_snapshots(calls: list[list[str]]) -> list[str]:
+    """Snapshots whose contents rsync was asked to send, in order."""
+    names = []
+    for args in calls:
+        for arg in args:
+            name = arg.rstrip("/").rsplit("/", 1)[-1]
+            if arg.endswith("/") and f"/{TASK}/{name}/" in arg and name[:4].isdigit():
+                names.append(name)
+                break
+    return names
+
+
+def test_hard_link_check_sees_bundled_options():
+    assert preserves_hard_links(["-azH", "src/", "dst/"])
+    assert preserves_hard_links(["--hard-links"])
+    assert not preserves_hard_links(["-azh", "--numeric-ids", "/H/path/"])
 
 
 def test_copies_every_snapshot_with_unchanged_files_linked(dirs):
@@ -67,18 +131,13 @@ def test_copies_every_snapshot_with_unchanged_files_linked(dirs):
 
 def test_never_sends_all_snapshots_in_one_run_with_hard_links(dirs, tmp_path):
     """Memory use must not grow with the number of snapshots."""
-    calls = tmp_path / "rsync-calls"
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir()
-    real = shutil.which("rsync")
-    (bin_dir / "rsync").write_text(f'#!/bin/sh\necho "$*" >> "{calls}"\nexec "{real}" "$@"\n')
-    (bin_dir / "rsync").chmod(0o755)
+    bin_dir, calls = recording_rsync(tmp_path)
 
     assert run_sync(tmp_path, str(bin_dir)).returncode == 0
 
-    lines = calls.read_text().splitlines()
-    assert not any(" -H" in line or "--hard-links" in line for line in lines)
-    assert sum("--link-dest" in line for line in lines) == 2
+    recorded = recorded_calls(calls)
+    assert not any(preserves_hard_links(args) for args in recorded)
+    assert sum(any(a.startswith("--link-dest") for a in args) for args in recorded) == 2
 
 
 def test_log_lands_where_the_report_email_looks(dirs):
@@ -93,10 +152,12 @@ def test_log_lands_where_the_report_email_looks(dirs):
 def test_second_run_skips_complete_snapshots_but_syncs_the_newest(dirs):
     tmp_path, task, _ = dirs
     run_sync(tmp_path)
+    bin_dir, calls = recording_rsync(tmp_path)
 
-    result = run_sync(tmp_path)
+    result = run_sync(tmp_path, str(bin_dir))
 
     assert result.returncode == 0, result.stderr
+    assert synced_snapshots(recorded_calls(calls)) == ["2026-03-01"]
     log = (task / f"{TASK}_sync_remote.log").read_text()
     assert "Snapshot 2026-01-01 is already on the remote" in log
     assert "Snapshot 2026-02-01 is already on the remote" in log
@@ -142,3 +203,58 @@ def test_failure_is_reported_and_removes_nothing(dirs, tmp_path):
     assert result.returncode == 23
     assert "Syncing snapshot 2026-03-01 failed" in result.stderr
     assert "2026-01-01" in snapshots(remote / TASK)
+
+
+def test_no_remote_removal_without_a_temporary_folder(dirs, tmp_path):
+    """If mktemp cannot make the empty folder the removal syncs from, nothing is
+    removed on the remote and the step fails, instead of syncing from "/"."""
+    _, task, remote = dirs
+    run_sync(tmp_path)
+    shutil.rmtree(task / "2026-01-01")
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "mktemp").write_text(
+        "#!/bin/sh\necho 'mktemp: No space left on device' >&2\nexit 1\n"
+    )
+    (bin_dir / "mktemp").chmod(0o755)
+
+    result = run_sync(tmp_path, str(bin_dir))
+
+    assert result.returncode != 0
+    assert "temporary folder" in result.stderr
+    assert snapshots(remote / TASK) == ["2026-01-01", "2026-02-01", "2026-03-01"]
+
+
+def test_failed_snapshot_is_not_the_base_for_the_next(dirs, tmp_path):
+    """A snapshot whose transfer failed may be partly updated on the remote, so
+    the next snapshot links to the last complete one instead."""
+    _, task, _ = dirs
+    run_sync(tmp_path)
+    (task / "synced_remote.lst").unlink()  # send every snapshot again
+    bin_dir, calls = recording_rsync(tmp_path, fail_on="/2026-02-01/")
+
+    result = run_sync(tmp_path, str(bin_dir))
+
+    assert result.returncode == 23
+    third = next(
+        args for args in recorded_calls(calls) if any(a.endswith("/2026-03-01/") for a in args)
+    )
+    assert "--link-dest=../2026-01-01" in third
+
+
+def test_new_destination_gets_every_snapshot(dirs, tmp_path):
+    """The list of complete snapshots belongs to one destination: a folder of
+    the same name at a new destination is not taken as complete."""
+    _, task, _ = dirs
+    run_sync(tmp_path)
+    other = tmp_path / "other-remote"
+    (other / TASK / "2026-01-01").mkdir(parents=True)  # same name, nothing in it
+
+    result = run_sync(tmp_path, remote=other)
+
+    assert result.returncode == 0, result.stderr
+    assert (other / TASK / "2026-01-01" / "sub" / "b").read_text() == "b"
+    log = (task / f"{TASK}_sync_remote.log").read_text()
+    assert "destination changed" in log
+    header = (task / "synced_remote.lst").read_text().splitlines()[0]
+    assert header == f"# destination: {other}/{TASK}"
