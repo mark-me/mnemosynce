@@ -86,6 +86,17 @@ def create_app(config: BaseConfig = None) -> Flask:
             }
         return {"setup_status": status, "setup_complete": status["complete"]}
 
+    # Read once: the version does not change while the server runs
+    from web.version import app_version, release_url
+    app.config.setdefault("APP_VERSION", app_version())
+
+    @app.context_processor
+    def inject_version():
+        """Inject ``app_version`` and, for a release, ``app_release_url``, for
+        the footer."""
+        version = app.config["APP_VERSION"]
+        return {"app_version": version, "app_release_url": release_url(version)}
+
     if not app.testing and os.environ.get("WERKZEUG_RUN_MAIN") != "true":
         from web.scheduler import init_scheduler
         init_scheduler(app)

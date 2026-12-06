@@ -6,6 +6,12 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- The footer of the web UI shows the version that is running. A release links to its release notes; an image built from a branch shows the last release with the commit, such as `0.4.1+dev.3.abcd1234`
+
 ## 📦 v0.4.1
 
 <span class="md-tag">Release</span>
