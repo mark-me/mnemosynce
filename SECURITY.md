@@ -1,21 +1,46 @@
 # Security Policy
 
-## Supported Versions
+Mnemosynce is maintained by one person in their spare time. Security reports are welcome and taken seriously; this page says which versions get fixes, how to report a vulnerability privately, and what to expect after you do.
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+## Supported versions
+
+Mnemosynce is not yet at 1.0. Security fixes go into the latest release only, so please update to it before reporting.
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+| 0.3.x   | :white_check_mark: |
+| < 0.3   | :x:                |
 
-## Reporting a Vulnerability
+The Docker image `ghcr.io/mark-me/mnemosynce` is rebuilt every Monday, so `:latest` also picks up security fixes for Alpine Linux and its packages between releases.
 
-Use this section to tell people how to report a vulnerability.
+## Reporting a vulnerability
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+**Please do not report a vulnerability in a public issue, discussion or pull request.**
+
+Report it privately through GitHub: on the repository's **Security** tab choose **Report a vulnerability**, or go straight to <https://github.com/mark-me/mnemosynce/security/advisories/new>. Only the maintainer can read the report.
+
+It helps to include:
+
+- the version or image tag you run, and how (Docker or from source)
+- what an attacker can do, and what they need first (network access, a login, access to a remote host)
+- steps to reproduce, or a proof of concept
+- any fix or mitigation you have in mind
+
+## What to expect
+
+- An acknowledgement within a week.
+- A first assessment, whether the report is accepted as a vulnerability, within two weeks.
+- If it is accepted: a fix in a new release, announced in a GitHub security advisory and in the Security section of the [changelog](https://mark-me.github.io/mnemosynce/project/changelog/). You are credited in the advisory unless you would rather not be.
+- If it is declined: an explanation why, in the report.
+
+Please give a reasonable time to release a fix before you disclose the issue publicly; the advisory is published together with the fix.
+
+## Scope
+
+In scope: the web interface, the backup engine, and the Docker image as published.
+
+Mnemosynce is designed for one administrator on a trusted network. Some things follow from that and are not vulnerabilities on their own:
+
+- **What the administrator can already do.** A logged-in administrator controls the backup configuration: which folders are backed up, which remote hosts are used, and where the backups go. A report needs to show something beyond that, such as reaching it without logging in or from another site.
+- **Running without HTTPS on an untrusted network.** The web interface itself serves plain HTTP; put it behind a reverse proxy with HTTPS before exposing it beyond your own network, as described in the [Docker guide](https://mark-me.github.io/mnemosynce/user/docker/#reverse-proxy-nginx).
+- **Vulnerabilities in dependencies** (Python packages, Alpine packages, CDN libraries) that Mnemosynce does not expose. Please report those upstream. Dependency updates are tracked by Dependabot and the weekly image scan.
