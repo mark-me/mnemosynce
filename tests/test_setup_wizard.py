@@ -597,3 +597,60 @@ def test_email_test_does_not_count_as_a_host_test(app, client, monkeypatch):
     with app.app_context():
         from web.setup_state import get_setup_status
         assert get_setup_status(app)["connection"] is False
+
+
+# ---------------------------------------------------------------------------
+# Upgrading from a version that kept setup state in the session
+# ---------------------------------------------------------------------------
+
+
+def _store_a_run(app) -> None:
+    import sqlite3
+
+    from backup_server.database import LogDB
+    LogDB(str(app.config["DB_PATH"])).close()  # creates the table
+    with sqlite3.connect(app.config["DB_PATH"]) as conn:
+        conn.execute(
+            "INSERT INTO task_run (id_task, dt_task_start, id_step) VALUES ('T', 1, 'backup')"
+        )
+
+
+def _state_file(app) -> Path:
+    return Path(app.config["CONFIG_PATH"]).parent / "setup_state.json"
+
+
+def test_upgrade_with_run_history_counts_as_finished(app, client):
+    """An install that has run backups but has no state file yet (from before
+    it existed) does not see the wizard again, and that is stored."""
+    _write_config(app, remote=True)  # connection untested, no key, no schedule
+    _store_a_run(app)
+    with app.app_context():
+        from web.setup_state import is_setup_complete
+        assert is_setup_complete(app) is True
+    assert json.loads(_state_file(app).read_text())["complete"] is True
+
+
+def test_upgrade_without_run_history_shows_the_wizard(app, client):
+    _write_config(app, remote=True)
+    with app.app_context():
+        from web.setup_state import is_setup_complete
+        assert is_setup_complete(app) is False
+    assert not _state_file(app).exists()
+
+
+def test_run_history_does_not_override_a_stored_state(app, client):
+    """Once the state file exists, it alone decides, so the upgrade rule
+    applies only the first time."""
+    _write_config(app, remote=True)
+    _store_a_run(app)
+    _state_file(app).write_text(json.dumps({"tested_hosts": []}))
+    with app.app_context():
+        from web.setup_state import is_setup_complete
+        assert is_setup_complete(app) is False
+
+
+def test_run_history_needs_a_valid_config(app, client):
+    _store_a_run(app)
+    with app.app_context():
+        from web.setup_state import is_setup_complete
+        assert is_setup_complete(app) is False
