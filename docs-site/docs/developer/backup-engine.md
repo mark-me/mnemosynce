@@ -44,9 +44,23 @@ Each step is run via `subprocess.run` (injectable via the `runner` parameter for
 |------|--------|----------------|
 | Backup | `backup.sh` | `-az --delete --hard-links --exclude-from=excludes.lst -e "ssh -F '<ssh_config>'"` |
 | Retention | `delete_old_backups.sh` | Shell date arithmetic — no rsync |
-| Sync | `sync_backup_to_remote.sh` | `-azhtH --numeric-ids --delete -e "ssh -F '<ssh_config>'"` |
+| Sync | `sync_backup_to_remote.sh` | Per snapshot: `-azh --numeric-ids --delete --link-dest=../<previous snapshot> -e "ssh -F '<ssh_config>'"` |
 
 `<ssh_config>` is the SSH client config the web UI manages, `SSH_CONFIG_PATH` in the Flask config (`<DATA_ROOT>/ssh/ssh_config`). `BackupTask` passes it to the scripts in the `MNEMOSYNCE_SSH_CONFIG` environment variable; the scripts fall back to `/data/ssh/ssh_config` only when run by hand. The path is quoted inside the `-e` command, because rsync splits that command on spaces. The app writes the file to a temporary name and renames it into place, so a backup never reads a half-written config.
+
+### Remote sync
+
+`sync_backup_to_remote.sh` mirrors the task folder to `<dir_backup_remote>/<task>/` in separate rsync runs, so memory use on both ends depends on the size of one snapshot, not on the number of snapshots:
+
+1. The task folder without its snapshots (logs, `excludes.lst`). Snapshot folders are excluded and therefore protected from `--delete`.
+2. Each snapshot, oldest first, with `--link-dest` to the snapshot before it on the remote: unchanged files become hard links there, as they are locally. `--hard-links` is not used, because it makes rsync track every file of every snapshot. The link base is always the last snapshot known to be complete on the remote; a snapshot whose transfer failed is never used, since it may be partly updated. A snapshot listed in `synced_remote.lst` in the task folder and present on the remote is skipped, except the newest, which a second run on the same day can change. The first line of `synced_remote.lst` names the destination it was written for; after a change of destination the list is ignored and every snapshot is sent.
+3. Remote snapshots that no longer exist locally (removed by retention) are deleted, but only when every snapshot synced successfully. The deletion syncs an empty temporary folder; if none can be made, nothing is deleted and the step fails.
+
+`BackupTask` passes the step log path it records as `LOG_FILE`, so the report email attaches the script's own log when the step fails; without it the script writes `<task folder>/<task>_sync_remote.log`.
+
+### One run per task
+
+`BackupTask.start()` holds an exclusive file lock for the whole run (backup, retention and sync), in the temporary directory and named after the task folder. A second run of the same task, for example from the command line while the web app runs it, stops at once with every step skipped and "Another run of task '<name>' is in progress" as the reason. Within the web app runs are already one at a time; the lock covers other processes.
 
 ### Error handling
 
@@ -120,7 +134,7 @@ The three bash scripts live in `src/backup_server/` alongside the Python modules
 |--------|-----------|---------|
 | `backup.sh` | `NAME DIR_BACKUP DIR_SOURCE` | rsync snapshot with hard-link deduplication |
 | `delete_old_backups.sh` | `NAME DIR_BACKUP` | Prune snapshots outside the retention window |
-| `sync_backup_to_remote.sh` | `NAME DIR_LOCAL DIR_REMOTE` | rsync to remote storage over SSH using the config in `MNEMOSYNCE_SSH_CONFIG` |
+| `sync_backup_to_remote.sh` | `NAME DIR_LOCAL DIR_REMOTE [LOG_FILE]` | rsync each snapshot to remote storage, over SSH using the config in `MNEMOSYNCE_SSH_CONFIG` (see [Remote sync](#remote-sync)) |
 
 !!! note
     The scripts write per-step log files (`<name>_backup.log`, etc.) to the current working directory. `main.py` deletes these after the email is sent.

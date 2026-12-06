@@ -6,6 +6,14 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## 🚧 Unreleased
+
+### 🐛 Fixed
+
+- The sync step sends each snapshot to the remote on its own, with unchanged files hard-linked to the snapshot before it. It used to send all snapshots of a task in one rsync run with `--hard-links`, which had to hold every file of every snapshot in memory: a task with a million files per snapshot failed on a Raspberry Pi with `exceeded --max-alloc`. Snapshots that are already complete on the remote are skipped, and those that retention removed locally are removed on the remote only when the rest of the sync succeeded
+- The sync log is written to the task folder, so a failed sync is attached to the report email again instead of `not found, skipping`
+- Two runs of the same task can no longer overlap: a run started from the command line while the web app runs that task (or the other way round) stops at once with "Another run of task … is in progress"
+
 ## 📦 v0.3.2
 
 <span class="md-tag">Release</span>

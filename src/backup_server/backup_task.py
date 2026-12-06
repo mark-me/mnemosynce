@@ -1,9 +1,13 @@
+import contextlib
+import fcntl
+import hashlib
 import logging
 import os
 import re
 import subprocess
+import tempfile
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -94,6 +98,46 @@ class BackupTask:
         """
         self._status["dt_task_start"] = time.time()
 
+        with self._task_lock() as locked:
+            if not locked:
+                reason = f"Another run of task '{self._name}' is in progress"
+                logger.error(reason)
+                self._status["success"] = False
+                self._status["dt_task_end"] = time.time()
+                for step in ("backup", "retention", "sync"):
+                    self._status["steps"].append(self._make_skipped_step(step, reason=reason))
+                return self._status
+            return self._run_steps()
+
+    @contextlib.contextmanager
+    def _task_lock(self) -> Iterator[bool]:
+        """Hold a lock on this task for the whole run, without waiting.
+
+        Backup, retention and sync all change the task's folders, locally and
+        on the remote. The web app runs one backup at a time, but a run from
+        the command line is another process: this file lock keeps two runs of
+        the same task from overlapping. The lock file is named after the task
+        folder and lives in the temporary directory, not in the task folder,
+        which the sync step copies to the remote.
+
+        Yields:
+            True when this run holds the lock, False when another run has it.
+        """
+        key = hashlib.sha256(str(self._work_dir.resolve()).encode()).hexdigest()[:16]
+        lock_path = Path(tempfile.gettempdir()) / f"mnemosynce-task-{key}.lock"
+        with open(lock_path, "a") as lock_file:
+            try:
+                fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                yield False
+                return
+            try:
+                yield True
+            finally:
+                fcntl.flock(lock_file, fcntl.LOCK_UN)
+
+    def _run_steps(self) -> dict:
+        """Run backup, retention and sync in order; the caller holds the task lock."""
         if not self._test_locations_local():
             self._status["success"] = False
             self._status["dt_task_end"] = time.time()
@@ -192,7 +236,10 @@ class BackupTask:
         dir_local = self._ensure_dir_path(self._dir_local)
         dir_remote = self._ensure_dir_path(self._dir_remote)
 
-        cmd = [str(script), self._name, dir_local, dir_remote]
+        # Pass the log path _run_step records, so the report email finds the
+        # script's log wherever the working directory is.
+        log_file = self._step_log_path("_sync_remote.log")
+        cmd = [str(script), self._name, dir_local, dir_remote, str(log_file)]
         logger.info(f"Running command: {' '.join(cmd)}")
         return self._run_step(
             step_name="sync",
@@ -255,10 +302,14 @@ class BackupTask:
         This constructs the step-specific log filename in the working
         directory and ensures any previous file is removed before use.
         """
-        file_log = self._work_dir / (self._name + log_suffix)
+        file_log = self._step_log_path(log_suffix)
         if file_log.exists():
             file_log.unlink()
         return file_log
+
+    def _step_log_path(self, log_suffix: str) -> Path:
+        """Return the path of a step's log file in the working directory."""
+        return self._work_dir / (self._name + log_suffix)
 
     def _execute_step_command(
         self, cmd: list, check_stderr: bool
