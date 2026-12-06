@@ -6,6 +6,16 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- A task can run a command before its backup, with `before_backup`: for example a database dump, so the backup copies a consistent export instead of the files of a running database, which can be damaged in a restore. For a remote source the command runs on that host over SSH. When it fails or runs too long (`before_backup_timeout`, one hour by default), nothing is copied and the run is reported as failed, with the end of the command's output attached to the report email. The configuration guide has recipes for PostgreSQL, MySQL/MariaDB and SQLite
+
+### 🔒 Security
+
+- The login cookie is no longer sent with a form posted from another site, so another site cannot change the configuration in the name of a logged-in administrator. With `before_backup` the configuration can hold commands, which made this more important
+
 ## 📦 v0.4.0
 
 <span class="md-tag">Release</span>

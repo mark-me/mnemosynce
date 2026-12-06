@@ -41,6 +41,6 @@ In scope: the web interface, the backup engine, and the Docker image as publishe
 
 Mnemosynce is designed for one administrator on a trusted network. Some things follow from that and are not vulnerabilities on their own:
 
-- **What the administrator can already do.** A logged-in administrator controls the backup configuration: which folders are backed up, which remote hosts are used, and where the backups go. A report needs to show something beyond that, such as reaching it without logging in or from another site.
+- **What the administrator can already do.** A logged-in administrator controls the backup configuration: which folders are backed up, which remote hosts are used, where the backups go, and the `before_backup` commands that run on a task's source host, or in the Mnemosynce container for a local source. A report needs to show something beyond that, such as reaching it without logging in or from another site.
 - **Running without HTTPS on an untrusted network.** The web interface itself serves plain HTTP; put it behind a reverse proxy with HTTPS before exposing it beyond your own network, as described in the [Docker guide](https://mark-me.github.io/mnemosynce/user/docker/#reverse-proxy-nginx).
 - **Vulnerabilities in dependencies** (Python packages, Alpine packages, CDN libraries) that Mnemosynce does not expose. Please report those upstream. Dependency updates are tracked by Dependabot and the weekly image scan.

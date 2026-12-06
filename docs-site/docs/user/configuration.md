@@ -65,6 +65,15 @@ tasks:
     schedule:
       cron: "0 22 * * *"
       enabled: true
+
+  - name: NextcloudDatabase
+    # Only the dumps, never the database's own files
+    dir_source: user@server:/srv/dumps/nextcloud/
+    # Runs on 'server' before the backup copies; see "Databases" below
+    before_backup: >-
+      docker exec nextcloud-db pg_dump -U nextcloud -Fc nextcloud
+      > /srv/dumps/nextcloud/nextcloud.dump.tmp
+      && mv /srv/dumps/nextcloud/nextcloud.dump.tmp /srv/dumps/nextcloud/nextcloud.dump
 ```
 
 ## Top-level fields
@@ -103,6 +112,8 @@ See [Scheduling](scheduling.md) for the full guide including the web UI walkthro
 | `name` | Yes | Unique label used in reports and dashboard. It identifies the task everywhere (working directory, run history, schedule, start button), so a config with two tasks of the same name is refused |
 | `dir_source` | Yes | Source to back up. Local absolute path or `user@host:/path` for remote |
 | `excludes` | No | List of rsync-style glob patterns to exclude from the backup |
+| `before_backup` | No | A shell command that runs before the backup copies, on the machine of `dir_source`. For a database dump; see [Databases](#databases-and-other-data-that-changes-while-it-is-copied) |
+| `before_backup_timeout` | No | How long `before_backup` may run, in seconds. Default `3600` (one hour) |
 
 ## Source path formats
 
@@ -121,6 +132,72 @@ See [Scheduling](scheduling.md) for the full guide including the web UI walkthro
     ```
 
     Backs up from a remote machine over SSH. The backup server's SSH key must be in `~/.ssh/authorized_keys` on the remote host. See [SSH keys](ssh-keys.md).
+
+## Databases and other data that changes while it is copied
+
+Copying the files of a running database does not give a backup you can rely on: rsync copies them while the database is writing to them, and a restore of such a copy can be damaged. The same goes for anything that keeps changing files while it runs, such as a mail server's index or a virtual machine's disk.
+
+Back up a **dump** instead: a consistent export the database makes of itself. `before_backup` runs a command that makes the dump right before the backup, and the backup then copies the dump like any other file.
+
+- **Where it runs.** For a remote source (`user@host:/path`) the command runs on that host over SSH, as that user, with the same keys as the backup. For a local source it runs in a shell on the machine running Mnemosynce; in the Docker image that is the container, which has `bash`, `rsync`, `ssh` and Python, but no database tools. A database on the Docker host is therefore best reached as a remote source, `user@dockerhost:/path`.
+- **When it fails** (an exit code other than 0, or running longer than `before_backup_timeout`), the backup step fails and nothing is copied; retention and sync are skipped. The run history, the progress view and the report email show the failure, and the email attaches `<task>_before_backup.log` with the end of the command's output. The command itself is not logged.
+- **Keep the database's own files out of the source.** Point `dir_source` at a folder for the dumps, or exclude the data folder with `excludes`.
+- **No passwords in the command.** It is in your configuration, and an error message may repeat it. Use the database's own way of storing credentials, such as `~/.pgpass` for PostgreSQL or `~/.my.cnf` for MySQL, on the host where the command runs.
+- **Write to a temporary name, then rename.** A dump that stops halfway then never replaces the last good one: `... > app.dump.tmp && mv app.dump.tmp app.dump`.
+
+Each snapshot holds the dumps as they were at that backup; retention thins them out like any other snapshot. A dump that changed takes its full size in every snapshot, unlike unchanged files, which are hard links.
+
+=== "PostgreSQL in Docker"
+
+    ```yaml
+    - name: AppDatabase
+      dir_source: user@server:/srv/dumps/app/
+      before_backup: >-
+        docker exec app-db pg_dump -U app -Fc app > /srv/dumps/app/app.dump.tmp
+        && mv /srv/dumps/app/app.dump.tmp /srv/dumps/app/app.dump
+    ```
+
+    The SSH user needs to be allowed to run `docker` on the host (for example by being in the `docker` group). Restore with `pg_restore -d app app.dump`. For every database of the server at once, use `pg_dumpall` and plain SQL instead of `-Fc`.
+
+=== "PostgreSQL"
+
+    ```yaml
+    - name: AppDatabase
+      dir_source: user@server:/srv/dumps/app/
+      before_backup: >-
+        pg_dump -h localhost -U app -Fc app > /srv/dumps/app/app.dump.tmp
+        && mv /srv/dumps/app/app.dump.tmp /srv/dumps/app/app.dump
+    ```
+
+    The password comes from `~/.pgpass` of `user` on `server`.
+
+=== "MySQL / MariaDB in Docker"
+
+    ```yaml
+    - name: AppDatabase
+      dir_source: user@server:/srv/dumps/app/
+      before_backup: >-
+        docker exec app-db sh -c 'mariadb-dump --single-transaction -uroot -p"$MARIADB_ROOT_PASSWORD" app'
+        > /srv/dumps/app/app.sql.tmp
+        && mv /srv/dumps/app/app.sql.tmp /srv/dumps/app/app.sql
+    ```
+
+    `--single-transaction` gives a consistent dump of InnoDB tables without locking them. The password stays inside the container, in its own environment. Use `mysqldump` for MySQL.
+
+=== "SQLite"
+
+    ```yaml
+    - name: HomeAssistant
+      dir_source: user@server:/srv/homeassistant/
+      excludes:
+        - home-assistant_v2.db*
+      before_backup: >-
+        sqlite3 /srv/homeassistant/home-assistant_v2.db
+        ".backup /srv/homeassistant/backup.db"
+    ```
+
+    SQLite's `.backup` makes a consistent copy while the database is in use. For a database in a folder mounted into the Mnemosynce container, Python can make the copy without `sqlite3` installed:
+    `python3 -c "import sqlite3; sqlite3.connect('/data/app.db').backup(sqlite3.connect('/data/app-backup.db'))"`
 
 ## Retention policy
 

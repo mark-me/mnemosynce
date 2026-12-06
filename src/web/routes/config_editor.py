@@ -16,6 +16,7 @@ from flask import (
     url_for,
 )
 
+from backup_server.config_file import before_backup_errors
 from web.auth import login_required
 from web.redirects import next_url
 from web.setup_state import is_setup_complete
@@ -72,6 +73,8 @@ tasks:
     excludes:
       - tmp
       - .cache
+    # A database? Back up a dump, made right before the backup copies:
+    # before_backup: docker exec db pg_dump -U app -Fc app > /data/dumps/app.dump
 """
 
 
@@ -169,6 +172,7 @@ def _validate(raw_yaml: str) -> list:
                 if key not in task:
                     name = task.get("name", f"#{i + 1}")
                     errors.append(f"Task '{name}' is missing required key '{key}'.")
+            errors.extend(before_backup_errors(task))
     elif tasks is not None:
         errors.append("'tasks' must be a list.")
     return errors

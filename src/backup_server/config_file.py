@@ -5,6 +5,40 @@ import yaml
 
 logger = logging.getLogger(__name__)
 
+# How long a task's before_backup command may run, in seconds, unless the task
+# sets before_backup_timeout
+DEFAULT_BEFORE_BACKUP_TIMEOUT = 3600
+
+
+def before_backup_errors(task: dict) -> list[str]:
+    """Check a task's ``before_backup`` command and its timeout.
+
+    Both are optional. ``before_backup`` is a shell command, run before the
+    backup step on the machine of the task's source; ``before_backup_timeout``
+    is how long it may run, in whole seconds.
+
+    Args:
+        task: One task from the configuration.
+
+    Returns:
+        Human-readable errors; empty when both are absent or valid.
+    """
+    name = task.get("name", "?")
+    errors = []
+    if "before_backup" in task:
+        command = task["before_backup"]
+        if not isinstance(command, str) or not command.strip():
+            errors.append(f"Task '{name}': before_backup must be a command (text).")
+    if "before_backup_timeout" in task:
+        timeout = task["before_backup_timeout"]
+        if isinstance(timeout, bool) or not isinstance(timeout, int) or timeout <= 0:
+            errors.append(
+                f"Task '{name}': before_backup_timeout must be a whole number of seconds above 0."
+            )
+        elif "before_backup" not in task:
+            errors.append(f"Task '{name}': before_backup_timeout is set without before_backup.")
+    return errors
+
 
 class ConfigFile:
     """Load and validate backup configuration from a YAML file on disk.
@@ -96,7 +130,8 @@ class ConfigFile:
             KeyError: If any task is missing mandatory keys such as ``name`` or ``dir_source``.
             ValueError: If two tasks have the same name. The name identifies a
                 task everywhere (its working directory, its run history, its
-                schedule), so two tasks cannot share one.
+                schedule), so two tasks cannot share one. Also when a task's
+                ``before_backup`` or ``before_backup_timeout`` is invalid.
         """
         global_schedule = self.backup_config.get("schedule")
         names = [t.get("name") for t in self.backup_config["tasks"] if isinstance(t, dict)]
@@ -115,6 +150,10 @@ class ConfigFile:
                 ["name", "dir_source"],
                 context=f"task in file '{self._file_config}'",
             )
+            if errors := before_backup_errors(task):
+                msg = " ".join(errors)
+                logger.error(msg)
+                raise ValueError(msg)
             if "excludes" not in task:
                 logger.warning(f"No excludes defined for task '{task['name']}'")
             # Normalise per-task schedule: absent → inherit global; present → validate
