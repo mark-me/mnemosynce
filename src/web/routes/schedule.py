@@ -16,26 +16,23 @@ from flask import (
     request,
     url_for,
 )
-
 from markupsafe import escape
 
 from web.auth import login_required
 from web.redirects import next_url
-from web.setup_guard import setup_complete_required
 from web.scheduler import (
+    TaskConfigError,
     _run_backup,
     get_job_status,
-    get_scheduler,
-    TaskConfigError,
     is_run_active,
     load_schedule,
     load_task_names,
-    load_task_schedule,
     release_run,
     remove_schedule,
     save_schedule,
     try_reserve_run,
 )
+from web.setup_guard import setup_complete_required
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("schedule", __name__, url_prefix="/schedule")

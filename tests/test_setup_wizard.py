@@ -357,7 +357,8 @@ class TestIsSetupComplete:
             mark_setup_complete()
         for t in threads:
             t.join()
-        state = json.loads((Path(app.config["CONFIG_PATH"]).parent / "setup_state.json").read_text())
+        state_file = Path(app.config["CONFIG_PATH"]).parent / "setup_state.json"
+        state = json.loads(state_file.read_text())
         assert state["complete"] is True
         assert state["tested_hosts"] == sorted(f"u{i}@h{i}" for i in range(8))
 
@@ -545,7 +546,9 @@ def _config_with_source(source: str) -> str:
     })
 
 
-@pytest.mark.parametrize("finished, target", [(True, "/connections/"), (False, "/setup/connections")])
+@pytest.mark.parametrize(
+    "finished, target", [(True, "/connections/"), (False, "/setup/connections")]
+)
 def test_changed_hosts_ask_for_a_new_connection_test(app, client, finished, target):
     """New remote hosts are tested again: on the connections page once setup is
     finished, which it stays, and in the wizard before that."""
@@ -555,7 +558,8 @@ def test_changed_hosts_ask_for_a_new_connection_test(app, client, finished, targ
         mark_connection_tested("user@host")
         if finished:
             mark_setup_complete()
-    response = client.post("/config/", data={"raw_yaml": _config_with_source("other@newhost:/data")})
+    new_config = _config_with_source("other@newhost:/data")
+    response = client.post("/config/", data={"raw_yaml": new_config})
     assert response.status_code == 302
     assert response.headers["Location"] == target
     with app.app_context():

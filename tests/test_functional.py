@@ -1,7 +1,10 @@
 # tests/test_functional.py
-import pytest
 from pathlib import Path
+
+import pytest
+
 from backup_server.backup_task import BackupTask
+
 
 @pytest.mark.functional
 def test_backup_creates_files_in_destination(tmp_path):

@@ -51,7 +51,8 @@ class BackupTask:
         configured exclude patterns.
 
         Args:
-            task (dict): The task configuration dictionary containing at least ``name`` and ``dir_source``.
+            task (dict): The task configuration dictionary containing at least
+                ``name`` and ``dir_source``.
             dir_local (str): Local directory where backups for this task are stored.
             dir_remote (str): Remote directory (or host:dir spec) where backups are synced.
             work_dir (Path | None): Directory used for the excludes.lst file and step log files.
@@ -440,7 +441,9 @@ class BackupTask:
             logger.error(f"Cannot reach host '{host}'")
             return False
         if (
-            self._runner(self._ssh_cmd("-q", f"{user}@{host}", "exit"), capture_output=True).returncode
+            self._runner(
+                self._ssh_cmd("-q", f"{user}@{host}", "exit"), capture_output=True
+            ).returncode
             != 0
         ):
             logger.error(f"Cannot ssh into server '{host}' for user '{user}'")
@@ -535,7 +538,8 @@ class BackupTask:
             level: The log level.
             **fields: More event data, such as ``step`` and ``success``.
         """
-        logger.log(level, message, extra={"progress": {"event": event, "task": self._name, **fields}})
+        progress = {"event": event, "task": self._name, **fields}
+        logger.log(level, message, extra={"progress": progress})
 
     def _ssh_cmd(self, *args: str) -> list:
         """Build an ssh command list, prepending -F <config> when configured."""

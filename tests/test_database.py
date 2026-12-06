@@ -4,7 +4,7 @@ import time
 import pytest
 
 from backup_server.database import LogDB
-from tests.conftest import make_task_status, make_step
+from tests.helpers import make_task_status
 
 
 def test_creates_tables(db: LogDB):

@@ -19,7 +19,7 @@ uv run pytest -v -m "not functional" --cov=src --cov-report=term-missing
 uv run pytest -v -m functional
 ```
 
-The CI pipeline (`.github/workflows/test.yml`) runs `pytest -m "not functional"`.
+The CI pipeline (`.github/workflows/tests.yml`) runs `pytest -m "not functional"` and, in a separate job, `ruff check src tests`.
 
 ---
 
@@ -66,6 +66,10 @@ def fake_runner():
         return runner
     return make
 ```
+
+### `app`, `client` and `slow_backup` (web tests)
+
+`conftest.py` provides these for every web test, so test files use them without importing them. `app` is a Flask app on a `TestConfig` with every path in `tmp_path` and eight tasks in its config; `client` is its test client, with setup treated as complete and the Gmail check passing; `slow_backup` replaces the backup with one that blocks until the test releases it. `test_setup_wizard.py` defines its own `app` and `client`, which take precedence there.
 
 ### `app` and `client` (wizard tests)
 

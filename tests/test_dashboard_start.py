@@ -12,8 +12,6 @@ import re
 
 import pytest
 
-from tests.test_web_concurrency import app, client, slow_backup  # noqa: F401 (fixtures)
-
 TASKS = [f"t{i}" for i in range(8)]
 
 
@@ -121,7 +119,7 @@ def test_broken_task_list_is_reported(app, client, slow_backup, content):
     assert slow_backup[2] == []
 
 
-def test_dashboard_shows_how_long_a_task_usually_takes(app, client):  # noqa: F811
+def test_dashboard_shows_how_long_a_task_usually_takes(app, client):
     from backup_server.database import LogDB
     with LogDB(str(app.config["DB_PATH"])) as db:
         db.add_task_run({"name": "t1", "success": True, "dt_task_start": 100.0,

@@ -84,7 +84,10 @@ def _add_ssh_login_step(steps: list[dict], user: str, host: str) -> bool:
     connectivity, recording a human-readable outcome for the login step.
     """
     result = subprocess.run(
-        ["ssh", *_ssh_config_args(), "-q", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", f"{user}@{host}", "exit"],
+        [
+            "ssh", *_ssh_config_args(), "-q", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5",
+            f"{user}@{host}", "exit",
+        ],
         capture_output=True,
         text=True,
     )
@@ -370,7 +373,8 @@ def copy_key():
     if not user or not host or not key_text:
         return jsonify({"success": False, "detail": "user, host, and key are required"}), 400
     if not password:
-        return jsonify({"success": False, "detail": "Password is required to install the key for the first time."}), 400
+        detail = "Password is required to install the key for the first time."
+        return jsonify({"success": False, "detail": detail}), 400
 
     ssh_dir = Path(current_app.config["DATA_ROOT"]) / "ssh"
     known_hosts = ssh_dir / "known_hosts"
@@ -422,7 +426,8 @@ def copy_key():
 
     if result.returncode == 0:
         logger.info("Copied public key to %s@%s", user, host)
-        return jsonify({"success": True, "detail": f"Public key added to {user}@{host}:~/.ssh/authorized_keys."})
+        detail = f"Public key added to {user}@{host}:~/.ssh/authorized_keys."
+        return jsonify({"success": True, "detail": detail})
     else:
         detail = result.stderr.strip() or result.stdout.strip() or "Failed to copy key"
         logger.error("Key copy failed for %s@%s: %s", user, host, detail)

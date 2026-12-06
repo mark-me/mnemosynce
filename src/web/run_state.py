@@ -62,11 +62,13 @@ class RunState:
         task_name (str | None): A short label for the task being executed.
         started (str | None): The time the current run started, or None if idle.
         ended (str | None): The time the current run finished, or None if still running.
-        success (str | None): True if the last run finished successfully, False if it failed, or None if unknown.
+        success (str | None): True if the last run finished successfully, False if it
+            failed, or None if unknown.
         steps (list): An ordered list of StepStatus objects describing each logical step in the run.
         _lines (list): The buffered log lines associated with the current or last run.
         _lock (threading.Lock): A threading lock that guards all mutations and reads of the state.
-        _seq (int): A monotonically increasing sequence number used by readers to fetch incremental updates.
+        _seq (int): A monotonically increasing sequence number used by readers to fetch
+            incremental updates.
     """
     active: bool = False
     task_name: str | None = None

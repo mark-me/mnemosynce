@@ -218,7 +218,8 @@ def mark_setup_complete() -> None:
     Raises:
         OSError: When it cannot be stored.
     """
-    _update_state(current_app._get_current_object(), lambda state: state.update({_COMPLETE_KEY: True}))
+    app = current_app._get_current_object()
+    _update_state(app, lambda state: state.update({_COMPLETE_KEY: True}))
 
 
 def _has_run_before(app) -> bool:

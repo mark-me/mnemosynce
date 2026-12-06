@@ -112,7 +112,8 @@ def get_task_history(db_path: Path, task_name: str | None = None, limit: int = 5
 
     Args:
         db_path (Path): Filesystem path to the SQLite dashboard database.
-        task_name (str | None): Optional task identifier to filter runs; when None, all tasks are included.
+        task_name (str | None): Optional task identifier to filter runs; when None,
+            all tasks are included.
         limit (int): Maximum number of runs to return, ordered from most recent first.
 
     Returns:
@@ -161,7 +162,8 @@ def _fetch_run_and_step_rows(
 
     Args:
         db_path (Path): Filesystem path to the SQLite dashboard database.
-        task_name (str | None): Optional task identifier to filter runs; when None, all tasks are included.
+        task_name (str | None): Optional task identifier to filter runs; when None,
+            all tasks are included.
         limit (int): Maximum number of runs to fetch when aggregating history.
 
     Returns:
