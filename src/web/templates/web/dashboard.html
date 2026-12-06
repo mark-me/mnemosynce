@@ -110,6 +110,13 @@
 </div>
 
 <!-- Per-task stats -->
+{% if config_error %}
+<div class="alert alert-danger small" role="alert">
+  <i class="bi bi-exclamation-octagon me-1"></i>
+  The task list in the configuration cannot be read, so tasks cannot be started here:
+  {{ config_error }}
+</div>
+{% endif %}
 {% if task_stats %}
 <div class="card shadow-sm mb-4">
   <div class="card-header small fw-semibold">
@@ -131,7 +138,12 @@
       <tbody>
         {% for t in task_stats %}
         <tr>
-          <td class="fw-semibold">{{ t.task }}</td>
+          <td class="fw-semibold">
+            {{ t.task }}
+            {% if t.total_runs == 0 %}
+            <div class="small fw-normal text-body-secondary d-sm-none">Not run yet</div>
+            {% endif %}
+          </td>
           <td class="text-end">{{ t.total_runs }}</td>
           <td class="text-end text-success d-none d-md-table-cell">{{ t.successful }}</td>
           <td class="text-end {% if t.failed > 0 %}text-danger{% endif %} d-none d-md-table-cell">
@@ -166,13 +178,11 @@
                 </button>
               </form>
               {% endif %}
-              {% if t.total_runs %}
               <a href="{{ url_for('dashboard.history', task_name=t.task) }}"
                  class="btn btn-outline-secondary btn-sm" title="History of {{ t.task }}"
                  aria-label="History of {{ t.task }}">
                 <i class="bi bi-clock-history"></i>
               </a>
-              {% endif %}
             </div>
           </td>
         </tr>

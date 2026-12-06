@@ -100,7 +100,7 @@ See [Scheduling](scheduling.md) for the full guide including the web UI walkthro
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `name` | Yes | Unique label used in reports and dashboard |
+| `name` | Yes | Unique label used in reports and dashboard. It identifies the task everywhere (working directory, run history, schedule, start button), so a config with two tasks of the same name is refused |
 | `dir_source` | Yes | Source to back up. Local absolute path or `user@host:/path` for remote |
 | `excludes` | No | List of rsync-style glob patterns to exclude from the backup |
 

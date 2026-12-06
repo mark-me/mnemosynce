@@ -20,6 +20,8 @@ The dashboard is the default home after setup. It shows:
 
 Click the play button next to a task to back up only that task, right away. You are taken to the Progress view to watch it. The buttons are disabled while a backup is running: only one backup runs at a time. The email report covers just that task.
 
+If the task list in `backup_config.yml` cannot be read (a YAML error, `tasks` not being a list, a task without a name or two tasks with the same name), the dashboard says so above the table and offers no start buttons until the config is fixed.
+
 ### Readiness strip
 
 When any of the four setup checks are still incomplete (config, SSH key, connection tested, schedule), a warning strip appears at the top of the dashboard with badge indicators and a direct link back to the relevant setup step.

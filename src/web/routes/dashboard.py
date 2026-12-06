@@ -16,7 +16,7 @@ from flask import Blueprint, current_app, render_template, request
 
 from web.auth import login_required
 from web.dashboard_data import get_summary, get_task_history, get_task_stats
-from web.scheduler import is_run_active, load_task_names
+from web.scheduler import TaskConfigError, is_run_active, load_task_names
 from web.setup_guard import setup_complete_required
 
 logger = logging.getLogger(__name__)
@@ -42,7 +42,12 @@ def index():
     """
     db = _db_path()
     summary = get_summary(db)
-    task_stats = _with_configured_tasks(get_task_stats(db), load_task_names(current_app))
+    try:
+        configured = load_task_names(current_app)
+        config_error = None
+    except TaskConfigError as exc:
+        configured, config_error = [], str(exc)
+    task_stats = _with_configured_tasks(get_task_stats(db), configured)
     # Show the 5 most recent runs inline on the dashboard
     recent = get_task_history(db, limit=5)
     return render_template(
@@ -51,6 +56,7 @@ def index():
         task_stats=task_stats,
         recent=recent,
         running=is_run_active(),
+        config_error=config_error,
     )
 
 

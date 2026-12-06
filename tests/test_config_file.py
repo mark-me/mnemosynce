@@ -83,3 +83,13 @@ def test_admin_email_preserved_when_different(tmp_path):
     config_file = write_config(tmp_path, data)
     result = ConfigFile(file_config=str(config_file)).read()
     assert result["email_admin"] == "admin@example.com"
+
+
+def test_duplicate_task_names_rejected(tmp_path):
+    """Two tasks with one name would share a working directory, history and
+    schedule, so the config is refused."""
+    data = minimal_data(tmp_path)
+    data["tasks"].append(dict(data["tasks"][0]))
+    config_file = write_config(tmp_path, data)
+    with pytest.raises(ValueError, match="photos"):
+        ConfigFile(file_config=str(config_file)).read()

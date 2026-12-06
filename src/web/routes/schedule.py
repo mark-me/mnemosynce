@@ -5,7 +5,6 @@ import smtplib
 import socket
 import ssl
 import threading
-from urllib.parse import urlsplit
 
 from flask import (
     Blueprint,
@@ -18,12 +17,15 @@ from flask import (
     url_for,
 )
 
+from markupsafe import escape
+
 from web.auth import login_required
 from web.setup_guard import setup_complete_required
 from web.scheduler import (
     _run_backup,
     get_job_status,
     get_scheduler,
+    TaskConfigError,
     is_run_active,
     load_schedule,
     load_task_names,
@@ -36,32 +38,6 @@ from web.scheduler import (
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("schedule", __name__, url_prefix="/schedule")
-
-
-def _back_to_referrer(default: str) -> str:
-    """Return the local page the request came from, or *default*.
-
-    The Referer header is set by the client, so it is only used when it points
-    at this server: the result is always a path on this site, never an
-    absolute URL, so a forged header cannot redirect the user elsewhere.
-
-    Args:
-        default: The path to use when there is no usable referrer.
-
-    Returns:
-        A path (with query string) on this server.
-    """
-    ref = request.referrer
-    if not ref:
-        return default
-    parts = urlsplit(ref)
-    if parts.netloc and parts.netloc != request.host:
-        return default
-    path = parts.path
-    # "//host" or "/\host" would be read by browsers as another site.
-    if not path.startswith("/") or path.startswith(("//", "/\\")):
-        return default
-    return path + (f"?{parts.query}" if parts.query else "")
 
 
 def _validate_cron(expr: str) -> str | None:
@@ -193,27 +169,37 @@ def run_now():
 
     Returns:
         A redirect to the progress page on success or when a backup is already
-        running, or back to the referring page with a flash message on
-        pre-flight failure.
+        running; on a pre-flight failure a redirect with a flash message to the
+        dashboard (when a task was given) or the schedule page.
     """
     if is_run_active():
         flash("A backup run is already in progress.", "warning")
         return redirect(url_for("progress.index"))
     app = current_app._get_current_object()
     task_name = request.form.get("task") or None
-    if task_name is not None and task_name not in load_task_names(app):
-        flash(f"There is no task named '{task_name}' in the configuration.", "danger")
-        return redirect(_back_to_referrer(url_for("dashboard.index")))
+    # Fixed pages, never the Referer header: that is set by the client.
+    # Flash messages are rendered unescaped (some carry links), so anything
+    # from the request or the config is escaped first.
+    back = url_for("dashboard.index") if task_name else url_for("schedule.index")
+    if task_name is not None:
+        try:
+            known = load_task_names(app)
+        except TaskConfigError as exc:
+            flash(f"Cannot start a task: {escape(str(exc))}", "danger")
+            return redirect(back)
+        if task_name not in known:
+            flash(f"There is no task named '{escape(task_name)}' in the configuration.", "danger")
+            return redirect(back)
     gmail_error = _check_gmail(app)
     if gmail_error:
-        flash(gmail_error, "danger")
+        flash(escape(gmail_error), "danger")
         flash(
             "Fix your Gmail credentials in "
             '<a href="/connections/" class="alert-link">Settings → Connections</a> '
             "before running a backup.",
             "warning",
         )
-        return redirect(_back_to_referrer(url_for("schedule.index")))
+        return redirect(back)
 
     if not try_reserve_run():
         flash("A backup run is already in progress.", "warning")

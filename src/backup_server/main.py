@@ -88,6 +88,9 @@ def main(
                          password string. Override in tests to avoid touching
                          the real filesystem or nix-sops secrets.
         task_name (str | None): If set, run only the task with this name.
+
+    Raises:
+        ValueError: If *task_name* is set and no task has that name.
     """
     setup_logging()
 
@@ -107,8 +110,9 @@ def main(
     if task_name is not None:
         tasks_to_run = [t for t in tasks_to_run if t["name"] == task_name]
         if not tasks_to_run:
-            logger.error("No task named %r found in config — aborting", task_name)
-            return
+            # Raise rather than return: a caller asked for this task (the web app
+            # validated it, then the config changed), and must see a failed run.
+            raise ValueError(f"No task named {task_name!r} in the config")
 
     run_log_path: Path | None = None
     with LogDB(cfg.DB_PATH) as log_db:
