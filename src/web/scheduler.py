@@ -10,6 +10,8 @@ This module also drives run_state updates so the progress view has live data.
 import json
 import logging
 import logging as _logging
+import shutil
+import tempfile
 import threading
 from datetime import UTC
 from pathlib import Path
@@ -17,6 +19,7 @@ from pathlib import Path
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 
+from web.dashboard_data import get_step_estimates
 from web.run_state import STEP_NAMES, state
 
 logger = logging.getLogger(__name__)
@@ -393,19 +396,47 @@ def _run_backup_locked(app, task_name: str | None) -> None:
         except Exception:
             task_names = [task_name] if task_name else []
 
-        state.start(task_name=", ".join(task_names) or label)
+        # The sync script reports its progress in a file in a private folder
+        progress_dir = tempfile.mkdtemp(prefix="mnemosynce-progress-")
+        progress_file = str(Path(progress_dir) / "sync")
+        state.start(
+            task_name=", ".join(task_names) or label,
+            estimates=_load_estimates(app),
+            progress_file=progress_file,
+        )
 
         try:
-            _run_with_live_output(app, config_path, gmail_password, task_name=task_name)
+            _run_with_live_output(
+                app, config_path, gmail_password, task_name=task_name, progress_file=progress_file
+            )
             state.finish(success=True)
             logger.info("Scheduled backup completed successfully — %s", label)
         except Exception as exc:
             state.add_line(f"[ERROR] {exc}")
             state.finish(success=False)
             logger.error("Scheduled backup failed: %s", exc, exc_info=True)
+        finally:
+            shutil.rmtree(progress_dir, ignore_errors=True)
 
 
-def _run_with_live_output(app, config_path, gmail_password, task_name: str | None = None) -> None:
+def _load_estimates(app) -> dict:
+    """Expected seconds per task and step for the progress bars: only the
+    backup step, from earlier runs. The sync step reports its own progress."""
+    try:
+        backup = get_step_estimates(Path(app.config["DB_PATH"]), "backup")
+    except Exception:
+        logger.warning("Cannot read step durations for the progress view", exc_info=True)
+        return {}
+    return {task: {"backup": secs} for task, secs in backup.items()}
+
+
+def _run_with_live_output(
+    app,
+    config_path,
+    gmail_password,
+    task_name: str | None = None,
+    progress_file: str | None = None,
+) -> None:
     """Run the backup and mirror log lines into run_state in real time.
 
     Args:
@@ -413,6 +444,7 @@ def _run_with_live_output(app, config_path, gmail_password, task_name: str | Non
         config_path: The path to the backup configuration file.
         gmail_password: The Gmail or app-specific password used for backup email operations.
         task_name: If set, only this task is executed.
+        progress_file: File the sync script writes its progress to.
     """
     handler = _create_state_handler()
     pkg_logger = _configure_backup_logger(handler)
@@ -424,6 +456,7 @@ def _run_with_live_output(app, config_path, gmail_password, task_name: str | Non
             file_config=str(config_path),
             password_reader=lambda _: gmail_password,
             task_name=task_name,
+            progress_file=progress_file,
         )
     finally:
         pkg_logger.removeHandler(handler)
@@ -432,53 +465,49 @@ def _run_with_live_output(app, config_path, gmail_password, task_name: str | Non
 def _create_state_handler() -> _logging.Handler:
     """Create a logging handler that mirrors backup progress into run_state.
 
-    This handler formats log records, appends them to run_state, and updates
-    step status based on recognised phrases in the message.
+    Every record is added to the log in run_state. Records that carry a
+    ``progress`` event (see ``BackupTask._event`` and ``main``) also move the
+    progress view along: a task starts, a step starts, ends or is skipped.
     """
 
     class _StateHandler(_logging.Handler):
-        """Forwards log records to run_state and updates step status."""
-
-        _STEP_START = {
-            "backup": "start backup",
-            "retention": "applying retention",
-            "sync": "syncing local",
-        }
-        _STEP_SUCCESS = {
-            "backup": "step 'backup' succeeded",
-            "retention": "step 'retention' succeeded",
-            "sync": "step 'sync' succeeded",
-        }
-        _STEP_FAIL = {
-            "backup": "step 'backup' failed",
-            "retention": "step 'retention' failed",
-            "sync": "step 'sync' failed",
-        }
+        """Forwards log records to run_state and updates task and step status."""
 
         def emit(self, record: _logging.LogRecord) -> None:
-            """Process a log record and update run_state with progress information.
-
-            This forwards the formatted log message to run_state and infers step
-            start, success, or failure by matching known phrases in the message.
+            """Add the record to the log and apply its progress event, if any.
 
             Args:
                 record: The log record emitted by the backup_server logger.
             """
-            msg = self.format(record)
-            state.add_line(msg)
-            low = msg.lower()
-            for step in STEP_NAMES:
-                if self._STEP_START[step] in low:
-                    state.step_running(step)
-                elif self._STEP_SUCCESS[step] in low:
-                    state.step_done(step, success=True)
-                elif self._STEP_FAIL[step] in low:
-                    state.step_done(step, success=False)
+            state.add_line(self.format(record))
+            _apply_progress_event(getattr(record, "progress", None))
 
     handler = _StateHandler()
     handler.setFormatter(_logging.Formatter("%(levelname)s %(name)s — %(message)s"))
     handler.setLevel(_logging.DEBUG)
     return handler
+
+
+def _apply_progress_event(event) -> None:
+    """Update run_state from a progress event of the backup engine.
+
+    Args:
+        event: The record's ``progress`` dict, or None for an ordinary record.
+    """
+    if not isinstance(event, dict):
+        return
+    kind = event.get("event")
+    step = event.get("step")
+    if kind == "task_start":
+        state.task_started(event.get("task"), event.get("index", 0), event.get("total", 0))
+    elif step not in STEP_NAMES:
+        return
+    elif kind == "step_start":
+        state.step_running(step)
+    elif kind == "step_end":
+        state.step_done(step, success=bool(event.get("success")))
+    elif kind == "step_skipped":
+        state.step_skipped(step)
 
 
 def _configure_backup_logger(handler: _logging.Handler) -> _logging.Logger:

@@ -17,6 +17,7 @@ itself). This correctly captures failures where steps were skipped entirely
 """
 
 import sqlite3
+import statistics
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -296,3 +297,44 @@ def get_task_stats(db_path: Path) -> list[dict]:
             }
         )
     return stats
+
+
+def get_step_estimates(db_path: Path, step: str = "backup", runs: int = 5) -> dict[str, float]:
+    """Return how long *step* usually takes, per task, for the progress bars.
+
+    The estimate is the median duration of the step in the task's last *runs*
+    successful runs of that step. A median is not thrown off by one unusually
+    slow run, such as the first backup of a task.
+
+    Args:
+        db_path (Path): Filesystem path to the SQLite dashboard database.
+        step (str): The step to estimate.
+        runs (int): How many recent runs to take into account.
+
+    Returns:
+        dict[str, float]: Seconds per task name; tasks without a successful
+        run of the step are left out.
+    """
+    if not db_path.exists():
+        return {}
+    try:
+        with _connect(db_path) as conn:
+            rows = conn.execute(
+                """
+                SELECT id_task, dt_step_end - dt_step_start AS secs
+                FROM task_run
+                WHERE id_step = ? AND success_step = 1
+                  AND dt_step_start IS NOT NULL AND dt_step_end >= dt_step_start
+                ORDER BY id_task, dt_step_start DESC
+                """,
+                (step,),
+            ).fetchall()
+    except sqlite3.Error:
+        return {}
+
+    durations: dict[str, list[float]] = {}
+    for row in rows:
+        recent = durations.setdefault(row["id_task"], [])
+        if len(recent) < runs:
+            recent.append(row["secs"])
+    return {task: statistics.median(secs) for task, secs in durations.items()}

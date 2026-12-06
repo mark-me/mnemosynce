@@ -56,6 +56,58 @@ log() { printf '%s\n' "$*" >> "$FILE_LOG"; }
 
 remote_rsync() { rsync "${RSYNC_SSH[@]}" --log-file="$FILE_LOG" "$@"; }
 
+# Progress for the web app's progress view, when it asks for it: a small file,
+# rewritten whole (write, then rename) so a reader never sees half of it.
+PROGRESS_FILE=${MNEMOSYNCE_PROGRESS_FILE:-}
+PROGRESS_TASK=${MNEMOSYNCE_TASK:-$NAME_SNAPSHOT}
+progress_total=0
+progress_done=0
+write_progress() {  # <snapshot> <files> <bytes>
+    [[ -n "$PROGRESS_FILE" ]] || return 0
+    {
+        printf 'task=%s\nsnapshots_total=%s\nsnapshots_done=%s\n' \
+            "$PROGRESS_TASK" "$progress_total" "$progress_done"
+        printf 'snapshot=%s\nfiles=%s\nbytes=%s\n' "$1" "${2:-0}" "${3:-0}"
+    } > "${PROGRESS_FILE}.tmp" 2>/dev/null && mv -f "${PROGRESS_FILE}.tmp" "$PROGRESS_FILE" 2>/dev/null
+    return 0
+}
+
+# Read rsync's --info=progress2 output for <snapshot> and pass the number of
+# files and bytes sent so far to write_progress, at most once a second. The
+# lines end in a carriage return; a line looks like
+#   1234567B  45%  12345678B/s  0:01:23 (xfr#123, ir-chk=1000/5000)
+# (some rsync versions print the bytes without the B, or with separators).
+# Always succeeds, so that in a pipeline only rsync's exit status counts.
+track_progress() {  # <snapshot>
+    local line bytes="" files=0 last=-1
+    while IFS= read -r -d $'\r' line || [[ -n "$line" ]]; do
+        line=${line##*$'\n'}
+        [[ "$line" =~ ^[[:space:]]*([0-9][0-9,.]*) ]] || continue
+        bytes=${BASH_REMATCH[1]//[,.]/}
+        if [[ "$line" =~ xfr\#([0-9]+) ]]; then
+            files=${BASH_REMATCH[1]}
+        fi
+        if (( SECONDS != last )); then
+            write_progress "$1" "$files" "$bytes"
+            last=$SECONDS
+        fi
+    done
+    [[ -n "$bytes" ]] && write_progress "$1" "$files" "$bytes"
+    return 0
+}
+
+# Send one snapshot: rsync <args...> <source> <destination>. With a progress
+# file, rsync also reports its progress, which track_progress reads.
+sync_snapshot() {  # <snapshot> <rsync args...>
+    local snapshot=$1
+    shift
+    if [[ -n "$PROGRESS_FILE" ]]; then
+        remote_rsync "$@" --info=progress2 --no-human-readable --outbuf=N | track_progress "$snapshot"
+    else
+        remote_rsync "$@"
+    fi
+}
+
 contains() { grep -qxF -- "$2" <<< "$1"; }
 
 if [[ ! -d "$DIR_TASK" ]]; then
@@ -100,13 +152,24 @@ newest=$(tail -n 1 <<< "$local_snapshots")
 # 2. Each snapshot, oldest first. Snapshots do not change once a newer one
 #    exists, so one that is already complete on the remote is skipped; the
 #    newest is always synced, as a second run on the same day updates it.
+already_complete() {  # <snapshot>
+    [[ "$1" != "$newest" ]] && contains "$synced" "$1" && contains "$remote_snapshots" "$1"
+}
+
+# How many snapshots this run sends, known before the first one goes
+while read -r snapshot; do
+    [[ -n "$snapshot" ]] || continue
+    already_complete "$snapshot" || progress_total=$((progress_total + 1))
+done <<< "$local_snapshots"
+log "Snapshots to send: $progress_total"
+write_progress "" 0 0
+
 status=0
 previous=""
 now_synced=""
 while read -r snapshot; do
     [[ -n "$snapshot" ]] || continue
-    if [[ "$snapshot" != "$newest" ]] && contains "$synced" "$snapshot" \
-        && contains "$remote_snapshots" "$snapshot"; then
+    if already_complete "$snapshot"; then
         log "Snapshot $snapshot is already on the remote"
         now_synced+="$snapshot"$'\n'
         previous=$snapshot
@@ -119,9 +182,12 @@ while read -r snapshot; do
         args+=(--link-dest="../${previous}")
     fi
     log "Syncing snapshot $snapshot${previous:+ (unchanged files linked to $previous)}"
-    if remote_rsync "${args[@]}" "${DIR_TASK}/${snapshot}/" "${DIR_TASK_REMOTE}/${snapshot}/"; then
+    write_progress "$snapshot" 0 0
+    if sync_snapshot "$snapshot" "${args[@]}" "${DIR_TASK}/${snapshot}/" "${DIR_TASK_REMOTE}/${snapshot}/"; then
         now_synced+="$snapshot"$'\n'
         previous=$snapshot
+        progress_done=$((progress_done + 1))
+        write_progress "" 0 0
     else
         rc=$?
         echo "Syncing snapshot $snapshot failed (rsync exit code $rc)" >&2
@@ -130,6 +196,8 @@ while read -r snapshot; do
         # previous stays the last snapshot known to be complete on the remote:
         # a snapshot whose transfer failed may be partly updated, and files in
         # it must not be taken as unchanged by the next snapshot's --link-dest.
+        progress_done=$((progress_done + 1))
+        write_progress "" 0 0
     fi
 done <<< "$local_snapshots"
 

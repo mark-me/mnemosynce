@@ -6,6 +6,16 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- The progress view shows progress bars for the task that is running. The backup step is measured against how long it took in the task's last runs, with about how long is left. The sync step counts the snapshots it sends to the remote store, and shows the files and bytes sent of the current one. A run of all tasks says which task it is on, such as *Task 2 of 4*
+
+### 🐛 Fixed
+
+- The step badges on the progress view show the step that is running. They jumped from waiting straight to done or failed, because they looked for log messages the backup never writes. A step that did not run is shown as skipped
+
 ## 📦 v0.3.3
 
 <span class="md-tag">Release</span>

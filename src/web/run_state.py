@@ -8,11 +8,18 @@ object.  All mutations are protected by a threading.Lock so reads from the
 Flask request thread are always consistent.
 
 The log buffer is capped at MAX_LINES to avoid unbounded memory growth.
+
+Besides the log, the state tracks progress for the progress bars: which task
+of how many is running, when each step started, the expected duration of the
+backup step (from earlier runs), and the sync step's own progress, which the
+sync script writes to a small file (see ``read_sync_progress``).
 """
 
 import threading
+import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from pathlib import Path
 
 MAX_LINES = 2000
 
@@ -34,9 +41,12 @@ class StepStatus:
         ended (str | None): The time the step finished, or None if it has not yet completed.
     """
     name: str
-    state: str = "pending"   # pending | running | success | failed
+    state: str = "pending"   # pending | running | success | failed | skipped
     started: str | None = None
     ended: str | None = None
+    # Epoch seconds, for progress computed against the server's clock
+    started_at: float | None = None
+    ended_at: float | None = None
 
 
 @dataclass
@@ -64,12 +74,27 @@ class RunState:
     ended: str | None = None
     success: str | None = None
     steps: list = field(default_factory=list)
+    # Which task of how many is running (a run of all tasks runs them in turn)
+    current_task: str | None = None
+    task_index: int = 0
+    tasks_total: int = 0
+    # Expected seconds per task and step, from earlier runs: {task: {step: secs}}
+    estimates: dict = field(default_factory=dict)
+    # File the sync script writes its progress to during this run, and the
+    # last progress read from it (the file is removed when the run ends)
+    progress_file: str | None = None
+    _sync: dict | None = None
     _lines: list = field(default_factory=list)
     _lock: threading.Lock = field(default_factory=threading.Lock)
     # Monotonically increasing sequence number — readers track where they are
     _seq: int = 0
 
-    def start(self, task_name: str) -> None:
+    def start(
+        self,
+        task_name: str,
+        estimates: dict | None = None,
+        progress_file: str | None = None,
+    ) -> None:
         """Begin tracking a new backup run with an initial clean state.
 
         This marks the run as active, records the task name and start time,
@@ -77,6 +102,10 @@ class RunState:
 
         Args:
             task_name (str): A short identifier for the backup task being started.
+            estimates (dict | None): Expected seconds per task and step,
+                ``{task: {step: seconds}}``, for the progress bars.
+            progress_file (str | None): File the sync script writes its
+                progress to during this run.
         """
         with self._lock:
             self.active = True
@@ -85,8 +114,29 @@ class RunState:
             self.ended = None
             self.success = None
             self.steps = [StepStatus(name=s) for s in STEP_NAMES]
+            self.current_task = None
+            self.task_index = 0
+            self.tasks_total = 0
+            self.estimates = estimates or {}
+            self.progress_file = progress_file
+            self._sync = None
             self._lines = []
             self._seq = 0
+
+    def task_started(self, task: str, index: int, total: int) -> None:
+        """Record that task *index* of *total* starts; its steps begin pending.
+
+        Args:
+            task: The task's name.
+            index: Its position in this run, counted from 1.
+            total: The number of tasks in this run.
+        """
+        with self._lock:
+            self.current_task = task
+            self.task_index = index
+            self.tasks_total = total
+            self.steps = [StepStatus(name=s) for s in STEP_NAMES]
+            self._sync = None
 
     def finish(self, success: bool) -> None:
         """Mark the current backup run as finished with a final outcome.
@@ -98,6 +148,8 @@ class RunState:
             success (bool): True if the run completed successfully, False if it failed.
         """
         with self._lock:
+            self._sync = self._sync_progress()
+            self.progress_file = None
             self.active = False
             self.ended = _now()
             self.success = success
@@ -131,6 +183,15 @@ class RunState:
                 if s.name == step_name:
                     s.state = "running"
                     s.started = _now()
+                    s.started_at = time.time()
+
+    def step_skipped(self, step_name: str) -> None:
+        """Mark a named step as skipped, because an earlier step failed or the
+        task could not run."""
+        with self._lock:
+            for s in self.steps:
+                if s.name == step_name:
+                    s.state = "skipped"
 
     def step_done(self, step_name: str, success: bool) -> None:
         """Mark a named step as finished and record its final outcome.
@@ -147,6 +208,7 @@ class RunState:
                 if s.name == step_name:
                     s.state = "success" if success else "failed"
                     s.ended = _now()
+                    s.ended_at = time.time()
 
     def snapshot(self) -> dict:
         """Return a read-only snapshot of the current run state as a dictionary.
@@ -158,6 +220,7 @@ class RunState:
             dict: A serialisable dictionary representing the current run state.
         """
         with self._lock:
+            sync = self._sync = self._sync_progress()
             return {
                 "active": self.active,
                 "task_name": self.task_name,
@@ -166,11 +229,35 @@ class RunState:
                 "success": self.success,
                 "steps": [
                     {"name": s.name, "state": s.state,
-                     "started": s.started, "ended": s.ended}
+                     "started": s.started, "ended": s.ended,
+                     "started_at": s.started_at, "ended_at": s.ended_at}
                     for s in self.steps
                 ],
+                "task": {
+                    "name": self.current_task,
+                    "index": self.task_index,
+                    "total": self.tasks_total,
+                },
+                "estimate": self.estimates.get(self.current_task, {}),
+                "sync": sync,
+                "now": time.time(),
                 "seq": self._seq,
             }
+
+    def _sync_progress(self) -> dict | None:
+        """The sync progress of the current task; the caller holds the lock.
+
+        Read from the progress file once the sync step has started, and kept
+        from the last read when the file has none (any more).
+        """
+        sync_started = any(s.name == "sync" and s.state != "pending" for s in self.steps)
+        if not (self.current_task and sync_started):
+            return None
+        if self.progress_file:
+            fresh = read_sync_progress(self.progress_file, self.current_task)
+            if fresh is not None:
+                return fresh
+        return self._sync
 
     def lines_from(self, seq: int) -> tuple[list[str], int]:
         """Return log lines after a given sequence number and the latest sequence.
@@ -188,6 +275,38 @@ class RunState:
             current = len(self._lines)
             offset = max(0, current - (self._seq - seq))
             return list(self._lines[offset:]), self._seq
+
+
+def read_sync_progress(path: str, task: str) -> dict | None:
+    """Read the sync script's progress file for *task*.
+
+    The script rewrites the file whole (write, then rename) with ``key=value``
+    lines: ``task``, ``snapshots_total``, ``snapshots_done``, ``snapshot``,
+    ``files`` and ``bytes``.
+
+    Args:
+        path: The progress file.
+        task: The task the caller shows; progress of another task is ignored.
+
+    Returns:
+        The progress with numbers as ints, or None when there is none for *task*.
+    """
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError:
+        return None
+    values = dict(
+        line.split("=", 1) for line in text.splitlines() if "=" in line
+    )
+    if values.get("task") != task:
+        return None
+    result: dict = {"snapshot": values.get("snapshot") or None}
+    for key in ("snapshots_total", "snapshots_done", "files", "bytes"):
+        try:
+            result[key] = int(values.get(key, "0"))
+        except ValueError:
+            result[key] = 0
+    return result
 
 
 def _now() -> str:

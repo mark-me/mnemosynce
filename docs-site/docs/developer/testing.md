@@ -33,6 +33,7 @@ The CI pipeline (`.github/workflows/test.yml`) runs `pytest -m "not functional"`
 | `test_email_report.py` | `enrich_task_status`, `EmailReport._compose_mail`, SMTP send, attachments |
 | `test_main.py` | `main()` end-to-end with fakes, log cleanup, password reader |
 | `test_setup_wizard.py` | `setup_state`, `setup_guard`, wizard routes |
+| `test_run_progress.py` | Progress bars: `RunState` tasks and sync progress, the engine's progress events, backup estimates, the sync script's progress file, state events on the stream |
 | `test_functional.py` | Shell scripts (marked `functional`, excluded from CI) |
 
 ---

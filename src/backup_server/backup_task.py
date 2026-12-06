@@ -42,6 +42,7 @@ class BackupTask:
         work_dir: Path = None,
         runner: Runner = subprocess.run,
         ssh_config_file: Path = None,
+        progress_file: Path = None,
     ) -> None:
         """Construct a BackupTask from a task definition and backup locations.
 
@@ -61,6 +62,9 @@ class BackupTask:
             ssh_config_file (Path | None): Path to an SSH client config file passed via ``-F``.
                 When set, all SSH connections use this config, which ensures the persisted
                 known_hosts and IdentityFile entries from the data volume are used.
+            progress_file (Path | None): File the sync script writes its progress
+                to, passed in ``MNEMOSYNCE_PROGRESS_FILE``; the web app reads it
+                for the progress bars.
         """
         self._name = task["name"]
         self._dir_source = task["dir_source"]
@@ -71,6 +75,7 @@ class BackupTask:
         self._work_dir = work_dir or Path.cwd()
         self._runner = runner
         self._ssh_config_file = ssh_config_file
+        self._progress_file = progress_file
         self._write_excludes(task.get("excludes", []))
 
     def _write_excludes(self, excludes: list) -> None:
@@ -277,6 +282,7 @@ class BackupTask:
         """
         file_log = self._prepare_step_log(log_suffix)
 
+        self._event(f"Task '{self._name}' step '{step_name}' started", "step_start", step=step_name)
         start_time = time.time()
         success, result = self._execute_step_command(cmd, check_stderr)
 
@@ -342,9 +348,15 @@ class BackupTask:
         failure, logs the stderr output if it is available.
         """
         if success:
-            logger.info(f"Task '{self._name}' step '{step_name}' succeeded")
+            self._event(
+                f"Task '{self._name}' step '{step_name}' succeeded",
+                "step_end", step=step_name, success=True,
+            )
         else:
-            logger.error(f"Task '{self._name}' step '{step_name}' failed")
+            self._event(
+                f"Task '{self._name}' step '{step_name}' failed",
+                "step_end", step=step_name, success=False, level=logging.ERROR,
+            )
             if result and result.stderr:
                 logger.error(result.stderr)
 
@@ -469,6 +481,10 @@ class BackupTask:
         Returns:
             dict: A step status dict compatible with the database schema and dashboard.
         """
+        self._event(
+            f"Task '{self._name}' step '{step_name}' skipped: {reason}",
+            "step_skipped", step=step_name,
+        )
         now = time.time()
         return {
             "step": step_name,
@@ -492,11 +508,32 @@ class BackupTask:
 
         Returns:
             The environment with the variable set, or None (inherit as is) when
-            no SSH config file is configured.
+            no SSH config file or progress file is configured. With a progress
+            file, ``MNEMOSYNCE_TASK`` names the task the progress belongs to.
         """
-        if not self._ssh_config_file:
+        extra = {}
+        if self._ssh_config_file:
+            extra["MNEMOSYNCE_SSH_CONFIG"] = str(self._ssh_config_file)
+        if self._progress_file:
+            extra["MNEMOSYNCE_PROGRESS_FILE"] = str(self._progress_file)
+            extra["MNEMOSYNCE_TASK"] = self._name
+        if not extra:
             return None
-        return {**os.environ, "MNEMOSYNCE_SSH_CONFIG": str(self._ssh_config_file)}
+        return {**os.environ, **extra}
+
+    def _event(self, message: str, event: str, level: int = logging.INFO, **fields) -> None:
+        """Log *message* with a structured progress event attached.
+
+        The event rides along in the record's ``progress`` attribute, so the web
+        app's progress view can follow steps without matching log text.
+
+        Args:
+            message: The human-readable log line.
+            event: The event name, such as ``step_start`` or ``step_end``.
+            level: The log level.
+            **fields: More event data, such as ``step`` and ``success``.
+        """
+        logger.log(level, message, extra={"progress": {"event": event, "task": self._name, **fields}})
 
     def _ssh_cmd(self, *args: str) -> list:
         """Build an ssh command list, prepending -F <config> when configured."""

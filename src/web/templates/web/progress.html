@@ -41,6 +41,10 @@
   /* Step badge states */
   .step-badge { min-width: 4.5rem; transition: background-color 0.3s ease; }
 
+  /* Progress bars */
+  .run-progress .progress { height: 0.6rem; }
+  .run-progress .step-label { min-width: 4.5rem; }
+
   /* Pulse animation for the running indicator */
   @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
   .pulse { animation: pulse 1.5s ease-in-out infinite; }
@@ -87,9 +91,10 @@
       "running": "bg-primary pulse",
       "success": "bg-success",
       "failed":  "bg-danger",
+      "skipped": "bg-secondary bg-opacity-50",
     }[step.state] %}
   <span class="badge step-badge {{ cls }}" id="step-{{ step.name }}">
-    <i class="bi bi-{% if step.state == 'success' %}check{% elif step.state == 'failed' %}x{% elif step.state == 'running' %}arrow-repeat{% else %}circle{% endif %} me-1"></i>
+    <i class="bi bi-{% if step.state == 'success' %}check{% elif step.state == 'failed' %}x{% elif step.state == 'running' %}arrow-repeat{% elif step.state == 'skipped' %}dash-circle{% else %}circle{% endif %} me-1"></i>
     {{ step.name }}
   </span>
   {% endfor %}
@@ -103,6 +108,29 @@
   {% endfor %}
 </div>
 {% endif %}
+
+<!-- Progress of the current task: the backup step against its usual
+     duration, the sync step in snapshots sent -->
+<div class="card shadow-sm mb-3 run-progress" id="progress-card" style="display:none">
+  <div class="card-body py-2">
+    <div class="small fw-semibold mb-2" id="progress-task"></div>
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <span class="small step-label">Backup</span>
+      <div class="progress flex-grow-1" role="progressbar" aria-label="Backup progress">
+        <div class="progress-bar" id="backup-fill" style="width:0%"></div>
+      </div>
+      <span class="small text-body-secondary text-end" id="backup-text" style="min-width:12rem"></span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <span class="small step-label">Sync</span>
+      <div class="progress flex-grow-1" role="progressbar" aria-label="Sync progress">
+        <div class="progress-bar" id="sync-fill" style="width:0%"></div>
+      </div>
+      <span class="small text-body-secondary text-end" id="sync-text" style="min-width:12rem"></span>
+    </div>
+    <div class="small text-body-secondary text-end mt-1" id="sync-detail"></div>
+  </div>
+</div>
 
 <!-- Contextual action bar — shown when last run failed -->
 <div id="action-bar" class="mb-3" style="display:none">
@@ -251,17 +279,154 @@
     runBtn.disabled = active;
 
     // Step badges
-    const stateMap = { pending:"secondary", running:"primary pulse", success:"success", failed:"danger" };
-    const iconMap  = { pending:"circle", running:"arrow-repeat", success:"check", failed:"x" };
+    const stateMap = { pending:"secondary", running:"primary pulse", success:"success",
+                       failed:"danger", skipped:"secondary bg-opacity-50" };
+    const iconMap  = { pending:"circle", running:"arrow-repeat", success:"check",
+                       failed:"x", skipped:"dash-circle" };
     (snap.steps || []).forEach(step => {
       const el = document.getElementById("step-" + step.name);
       if (!el) return;
       const cls   = stateMap[step.state] || "secondary";
       const icon  = iconMap[step.state]  || "circle";
-      el.className = `badge step-badge bg-${cls}${step.state === "running" ? " pulse" : ""}`;
-      el.innerHTML = `<i class="bi bi-${icon} me-1"></i>${step.name}`;
+      el.className = `badge step-badge bg-${cls}`;
+      el.innerHTML = `<i class="bi bi-${icon} me-1"></i>${esc(step.name)}`;
     });
+
+    // Progress bars; the server's clock counts, the page may run ahead or behind
+    lastSnap = snap;
+    if (typeof snap.now === "number") clockSkew = snap.now - Date.now() / 1000;
+    renderProgress();
   }
+
+  // ---- Progress bars -------------------------------------------------------
+  let lastSnap  = null;
+  let clockSkew = 0;
+
+  const progressCard = document.getElementById("progress-card");
+  const progressTask = document.getElementById("progress-task");
+  const backupFill   = document.getElementById("backup-fill");
+  const backupText   = document.getElementById("backup-text");
+  const syncFill     = document.getElementById("sync-fill");
+  const syncText     = document.getElementById("sync-text");
+  const syncDetail   = document.getElementById("sync-detail");
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => (
+      { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  }
+
+  function fmtDuration(secs) {
+    secs = Math.max(0, Math.round(secs));
+    if (secs < 60) return `${secs} s`;
+    const mins = Math.round(secs / 60);
+    if (mins < 60) return `${mins} min`;
+    return `${Math.floor(mins / 60)} h ${mins % 60} min`;
+  }
+
+  function fmtBytes(n) {
+    const units = ["B", "kB", "MB", "GB", "TB"];
+    let i = 0;
+    while (n >= 1000 && i < units.length - 1) { n /= 1000; i++; }
+    return `${i ? n.toFixed(1) : n} ${units[i]}`;
+  }
+
+  // pct: 0-100, or null for "busy, no idea how far" (a striped full bar)
+  function setBar(fill, pct, tone) {
+    const busy = pct === null;
+    fill.className = "progress-bar" + (tone ? ` bg-${tone}` : "") +
+      (busy ? " progress-bar-striped progress-bar-animated" : "");
+    fill.style.width = `${busy ? 100 : Math.max(0, Math.min(100, pct))}%`;
+    fill.parentElement.setAttribute("aria-valuenow", busy ? "" : String(Math.round(pct)));
+  }
+
+  // A step that ended, was skipped or had to stop; true when it was handled
+  function setFinished(step, fill, text, snap) {
+    if (step.state === "success") {
+      setBar(fill, 100, "success");
+      const took = step.ended_at && step.started_at ? step.ended_at - step.started_at : null;
+      text.textContent = took === null ? "Done" : `Done in ${fmtDuration(took)}`;
+    } else if (step.state === "failed") {
+      setBar(fill, 100, "danger");
+      text.textContent = "Failed";
+    } else if (step.state === "skipped") {
+      setBar(fill, 0);
+      text.textContent = "Skipped";
+    } else if (step.state === "pending") {
+      setBar(fill, 0);
+      text.textContent = snap.active ? "Waiting" : "Did not run";
+    } else if (!snap.active) {
+      setBar(fill, 100, "secondary");
+      text.textContent = "Stopped";
+    } else {
+      return false;
+    }
+    return true;
+  }
+
+  function renderBackup(step, snap, now) {
+    if (setFinished(step, backupFill, backupText, snap)) return;
+    const elapsed  = step.started_at ? now - step.started_at : 0;
+    const expected = (snap.estimate || {}).backup;
+    if (!expected) {
+      setBar(backupFill, null);
+      backupText.textContent = `${fmtDuration(elapsed)} · no estimate yet`;
+    } else if (elapsed < expected) {
+      setBar(backupFill, Math.min(99, 100 * elapsed / expected));
+      backupText.textContent = `about ${fmtDuration(expected - elapsed)} left`;
+    } else {
+      setBar(backupFill, 99, "warning");
+      backupText.textContent = `taking longer than usual (${fmtDuration(elapsed)})`;
+    }
+  }
+
+  function renderSync(step, snap) {
+    const sync = snap.sync;
+    syncDetail.textContent = "";
+    if (step.state === "running" && snap.active) {
+      if (!sync) {
+        setBar(syncFill, null);
+        syncText.textContent = "Checking the remote";
+      } else if (sync.snapshots_total === 0) {
+        setBar(syncFill, null);
+        syncText.textContent = "No snapshots to send";
+      } else {
+        const current = Math.min(sync.snapshots_done + 1, sync.snapshots_total);
+        setBar(syncFill, 100 * sync.snapshots_done / sync.snapshots_total);
+        syncText.textContent = sync.snapshot
+          ? `snapshot ${current} of ${sync.snapshots_total} (${sync.snapshot})`
+          : `${sync.snapshots_done} of ${sync.snapshots_total} snapshots sent`;
+        if (sync.snapshot) {
+          syncDetail.textContent =
+            `${sync.files} file${sync.files === 1 ? "" : "s"} · ${fmtBytes(sync.bytes)} sent`;
+        }
+      }
+      return;
+    }
+    setFinished(step, syncFill, syncText, snap);
+    if (sync && sync.snapshots_total && step.state !== "pending") {
+      syncText.textContent += ` · ${sync.snapshots_done} of ${sync.snapshots_total} snapshots`;
+    }
+  }
+
+  function renderProgress() {
+    const snap = lastSnap;
+    const task = snap && snap.task;
+    if (!task || !task.name) {
+      progressCard.style.display = "none";
+      return;
+    }
+    progressCard.style.display = "";
+    progressTask.textContent = task.total > 1
+      ? `Task ${task.index} of ${task.total}: ${task.name}`
+      : `Task: ${task.name}`;
+    const steps = Object.fromEntries((snap.steps || []).map(s => [s.name, s]));
+    const now = Date.now() / 1000 + clockSkew;
+    if (steps.backup) renderBackup(steps.backup, snap, now);
+    if (steps.sync)   renderSync(steps.sync, snap);
+  }
+
+  // The backup bar moves with the clock, between state updates too
+  setInterval(() => { if (lastSnap && lastSnap.active) renderProgress(); }, 1000);
 
   function toggleAutoscroll() {
     autoscroll = !autoscroll;

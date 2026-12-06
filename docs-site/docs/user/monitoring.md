@@ -47,7 +47,16 @@ The progress view shows a **live terminal feed** of the current or most recent b
 | :material-close-circle: `Failed` (red) | Last run encountered an error |
 | :material-circle-outline: `No run yet` (grey) | No backup has been run |
 
-Step badges (**backup**, **retention**, **sync**) show the state of each individual step in the same colour scheme.
+Step badges (**backup**, **retention**, **sync**) show the state of each individual step in the same colour scheme. A step that did not run because an earlier one failed is shown greyed out as skipped.
+
+### Progress bars
+
+Above the log, a card shows how far the task that is running has got. A run of all tasks says which task it is on, for example *Task 2 of 4: photos*.
+
+- **Backup** — the time the backup step has been running, against how long it took in the task's last five successful runs (the middle value, so one unusually slow run does not count much). It shows about how long is left, or *taking longer than usual* once the usual time has passed. A task that has never finished a backup has no estimate yet: the bar is striped and only shows how long it has been running.
+- **Sync** — the snapshots sent to the remote store, out of the snapshots this run has to send. That number is known before the first one goes: snapshots that are already complete on the remote are not counted, while after a failed sync or a new destination the run has more to send. Below the bar, a counter shows the files and bytes sent so far for the snapshot being sent.
+
+The retention step has no bar; it only removes old snapshots and is usually done in seconds.
 
 ### Log output
 
