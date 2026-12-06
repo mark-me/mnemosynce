@@ -22,7 +22,7 @@ from flask import (
     url_for,
 )
 
-from web.redirects import local_path
+from web.redirects import pop_login_target, remember_login_target
 
 bp = Blueprint("auth", __name__)
 
@@ -39,10 +39,11 @@ def login_required(view):
         if current_app.config["APP_ENV"] == "development":
             return view(*args, **kwargs)
         if not session.get("logged_in"):
-            # Remember the page in the session, not in the login URL, so a
-            # crafted login link cannot choose where a login ends up.
-            session["login_next"] = request.path
-            return redirect(url_for("auth.login"))
+            # The page to return to stays on the server; the login URL only
+            # carries a token for it, so a crafted login link cannot choose
+            # where a login ends up.
+            token = remember_login_target()
+            return redirect(url_for("auth.login", r=token) if token else url_for("auth.login"))
         return view(*args, **kwargs)
 
     return wrapped
@@ -71,7 +72,7 @@ def login():
             password.encode(), str(current_app.config["ADMIN_PASSWORD"]).encode()
         )
         if user_ok and password_ok:
-            next_page = local_path(session.get("login_next")) or url_for("main.index")
+            next_page = pop_login_target(request.args.get("r")) or url_for("main.index")
             session.clear()
             session["logged_in"] = True
             return redirect(next_page)

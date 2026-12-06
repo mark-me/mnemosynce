@@ -311,9 +311,17 @@ def trust_host_key():
 
     scanned_keys = result.stdout.strip()
     if not scanned_keys:
-        detail = result.stderr.strip() or f"ssh-keyscan returned no key for '{host}' — is the host reachable from the container?"
-        logger.error("ssh-keyscan failed for '%s': %s", host, detail)
-        return jsonify({"success": False, "host": host, "detail": detail})
+        # stderr can carry internals of this server or the remote one: log it,
+        # and show a fixed message.
+        logger.error("ssh-keyscan found no key for '%s': %s", host, result.stderr.strip())
+        return jsonify({
+            "success": False,
+            "host": host,
+            "detail": (
+                f"No host key found for '{host}' — is the host reachable from the "
+                "container? The server log has the details."
+            ),
+        })
 
     try:
         with open(known_hosts, "a", encoding="utf-8") as f:

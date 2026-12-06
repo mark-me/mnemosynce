@@ -68,14 +68,6 @@ def prod_client(app):  # noqa: F811
     return app.test_client()
 
 
-def _login(c, **query):
-    return c.post(
-        "/login",
-        query_string=query,
-        data={"username": app_admin(c), "password": c.application.config["ADMIN_PASSWORD"]},
-    )
-
-
 def app_admin(c):
     return c.application.config["ADMIN_USER"]
 
@@ -88,6 +80,8 @@ def app_admin(c):
     [
         ("/dashboard/", "/dashboard/"),
         ("/dashboard/history/t1", "/dashboard/history/t1"),
+        ("/dashboard/history?page=2", "/dashboard/history?page=2"),
+        ("/?q=a:b", "/?q=a:b"),
         (None, None),
         ("", None),
         ("dashboard", None),
@@ -101,26 +95,78 @@ def test_local_path(path, expected):
     assert local_path(path) == expected
 
 
-def test_login_returns_to_requested_page(prod_client):
-    resp = prod_client.get("/dashboard/history/t1")
+def _login_url(c, path: str) -> str:
+    """Request *path* without being logged in; return the login URL given."""
+    resp = c.get(path)
     assert resp.status_code == 302
-    assert resp.headers["Location"] == "/login"  # no ?next= in the URL
-    resp = _login(prod_client)
-    assert resp.headers["Location"] == "/dashboard/history/t1"
+    return resp.headers["Location"]
 
 
-@pytest.mark.parametrize("target", ["https://evil.example/", "//evil.example/"])
-def test_login_ignores_next_parameter(prod_client, target):
-    resp = _login(prod_client, next=target)
+def _login_at(c, login_url: str):
+    return c.post(
+        login_url,
+        data={"username": app_admin(c), "password": c.application.config["ADMIN_PASSWORD"]},
+    )
+
+
+def test_login_returns_to_requested_page_with_query(prod_client):
+    login_url = _login_url(prod_client, "/dashboard/history?page=2")
+    assert login_url.startswith("/login?r=")
+    assert "dashboard" not in login_url  # the page itself stays on the server
+    assert _login_at(prod_client, login_url).headers["Location"] == "/dashboard/history?page=2"
+
+
+def test_unauthenticated_request_sets_no_cookie(prod_client):
+    """A request made before logging in leaves the session cookie alone, so a
+    late response cannot replace the cookie of a login made meanwhile."""
+    resp = prod_client.get("/dashboard/")
     assert resp.status_code == 302
-    assert "evil" not in resp.headers["Location"]
+    assert "Set-Cookie" not in resp.headers
 
 
-def test_login_ignores_offsite_path_in_session(prod_client):
+def test_each_login_returns_to_its_own_page(prod_client):
+    """Two tabs that hit the login page each return to their own page."""
+    first = _login_url(prod_client, "/dashboard/history/t1")
+    second = _login_url(prod_client, "/schedule/")
+    assert _login_at(prod_client, first).headers["Location"] == "/dashboard/history/t1"
     with prod_client.session_transaction() as sess:
-        sess["login_next"] = "//evil.example/"
-    resp = _login(prod_client)
-    assert "evil" not in resp.headers["Location"]
+        sess.clear()
+    assert _login_at(prod_client, second).headers["Location"] == "/schedule/"
+
+
+def test_login_target_is_used_once(prod_client):
+    login_url = _login_url(prod_client, "/schedule/")
+    _login_at(prod_client, login_url)
+    with prod_client.session_transaction() as sess:
+        sess.clear()
+    assert _login_at(prod_client, login_url).headers["Location"] == "/"
+
+
+def test_overlong_page_is_not_kept(prod_client):
+    login_url = _login_url(prod_client, "/dashboard/history?x=" + "a" * 5000)
+    assert login_url == "/login"
+    assert _login_at(prod_client, login_url).headers["Location"] == "/"
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        {"next": "https://evil.example/"},
+        {"next": "//attacker.example/"},
+        {"r": "https://evil.example/"},
+        {"r": "made-up-token"},
+    ],
+)
+def test_login_ignores_targets_from_the_url(prod_client, query):
+    """Only a token handed out by the server selects the page after login."""
+    resp = prod_client.post(
+        "/login",
+        query_string=query,
+        data={"username": app_admin(prod_client),
+              "password": prod_client.application.config["ADMIN_PASSWORD"]},
+    )
+    assert resp.status_code == 302
+    assert resp.headers["Location"] == "/"
 
 
 def test_wrong_password_does_not_log_in(prod_client):

@@ -26,9 +26,9 @@ The Flask application lives in `src/web/`. It is created by `create_app()` in `a
 `login_required` is a decorator that:
 
 - In **development** (`APP_ENV=development`) — passes through unconditionally.
-- In **production** — redirects to `/login` if `session["logged_in"]` is falsy.
+- In **production** — redirects to `/login` if `session["logged_in"]` is falsy. The requested page (path and query string) is kept on the server under a random token, and the login URL carries only that token (`/login?r=<token>`); after logging in the user returns to that page. Tokens are used once and expire after an hour. Nothing is written to the session cookie before logging in.
 
-Login is a simple username/password check against `ADMIN_USER` and `ADMIN_PASSWORD` from the Flask config (set via environment variables).
+Login is a simple username/password check against `ADMIN_USER` and `ADMIN_PASSWORD` from the Flask config (set via environment variables), compared with `hmac.compare_digest`.
 
 ## Blueprints
 
