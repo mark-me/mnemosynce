@@ -1,0 +1,11 @@
+{# Context help: a link to the documentation section about what is next to it.
+   page and anchor as web.docs.docs_url takes them. #}
+{% macro help_link(page, anchor=None, title="Help") -%}
+<a href="{{ docs_url(page, anchor) }}" class="help-link link-secondary"
+   target="_blank" rel="noopener" title="{{ title }}" aria-label="{{ title }}"><i class="bi bi-question-circle"></i></a>
+{%- endmacro %}
+
+{# The link next to a page's title: to the section help_page and help_anchor name #}
+{% macro page_help(page, anchor=None) -%}
+{{ help_link(page, anchor, "Documentation about this page") }}
+{%- endmacro %}

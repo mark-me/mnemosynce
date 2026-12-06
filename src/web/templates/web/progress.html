@@ -1,4 +1,7 @@
 {% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/monitoring" %}
+{% set help_anchor = "progress-view" %}
 {% block title %}Progress - Mnemosynce{% endblock %}
 
 {% block extra_head %}
@@ -53,7 +56,7 @@
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h2 class="h4 mb-0"><i class="bi bi-activity me-2"></i>Progress</h2>
+  <h2 class="h4 mb-0"><i class="bi bi-activity me-2"></i>Progress {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
   <!-- Live status indicator -->
   <span id="status-badge" class="badge
     {% if snap.active %}bg-primary pulse

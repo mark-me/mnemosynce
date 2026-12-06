@@ -1,4 +1,7 @@
 {% extends "web/wizard_base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/setup-wizard" %}
+{% set help_anchor = "step-1-configuration" %}
 {% block title %}Setup - Configuration - Mnemosynce{% endblock %}
 
 {% block extra_head %}
@@ -34,7 +37,7 @@
 
 {% block wizard_content %}
 <div class="d-flex align-items-center gap-2 mb-1">
-  <h2 class="h5 mb-0"><i class="bi bi-file-earmark-code me-2 text-primary"></i>Configuration</h2>
+  <h2 class="h5 mb-0"><i class="bi bi-file-earmark-code me-2 text-primary"></i>Configuration {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
   {% if file_exists %}
     <span class="badge bg-success">Saved</span>
   {% else %}

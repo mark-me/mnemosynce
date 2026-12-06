@@ -58,6 +58,7 @@ volumes:
 | `GMAIL_PASSWORD` | Yes | Gmail [app password](gmail-app-password.md) — see setup guide |
 | `DATA_ROOT` | No | Override the data directory (default: `/data`) |
 | `APP_ENV` | No | `production` (default in Docker) or `development` |
+| `DOCS_URL` | No | Where the web UI's help links point (default: `https://mark-me.github.io/mnemosynce/`), for a copy of the documentation hosted elsewhere |
 
 ## Standard docker-compose.yml
 
