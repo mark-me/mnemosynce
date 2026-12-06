@@ -11,14 +11,54 @@ Covers:
 
 from __future__ import annotations
 
-import re
 import shutil
 import subprocess
+from html.parser import HTMLParser
 
 import pytest
 
 from tests.test_web_concurrency import app, client  # noqa: F401 (fixtures)
 from web.redirects import local_path
+
+
+class _PageParser(HTMLParser):
+    """Collect external scripts and stylesheets, and inline script bodies.
+
+    Uses the HTML parser rather than regular expressions, so tag and attribute
+    case, quoting and line breaks are handled as a browser would.
+    """
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.external: list[dict] = []  # attributes of <script src> and <link rel=stylesheet>
+        self.inline_scripts: list[str] = []
+        self._in_script = False
+
+    def handle_starttag(self, tag, attrs):
+        a = {k: v or "" for k, v in attrs}
+        if tag == "script":
+            if a.get("src"):
+                self.external.append(a)
+            else:
+                self._in_script = True
+                self.inline_scripts.append("")
+        elif tag == "link" and a.get("rel") == "stylesheet":
+            self.external.append(a)
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self._in_script = False
+
+    def handle_data(self, data):
+        if self._in_script:
+            self.inline_scripts[-1] += data
+
+
+def _parse(html: str) -> _PageParser:
+    parser = _PageParser()
+    parser.feed(html)
+    parser.close()
+    return parser
 
 
 @pytest.fixture()
@@ -135,13 +175,15 @@ def test_email_test_keeps_exception_text_out_of_response(app, client, monkeypatc
 
 @pytest.mark.parametrize("page", ["/config/", "/setup/config"])
 def test_cdn_assets_have_integrity(client, page):  # noqa: F811
-    html = client.get(page).get_data(as_text=True)
-    tags = re.findall(r"<(?:script|link)\b[^>]*https://[^>]*>", html)
-    assets = [t for t in tags if "src=" in t or 'rel="stylesheet"' in t]
+    page_html = client.get(page).get_data(as_text=True)
+    assets = [
+        a for a in _parse(page_html).external
+        if (a.get("src") or a.get("href", "")).startswith("https://")
+    ]
     assert assets
-    for tag in assets:
-        assert 'integrity="sha' in tag, tag
-        assert 'crossorigin="anonymous"' in tag, tag
+    for attrs in assets:
+        assert attrs.get("integrity", "").startswith("sha"), attrs
+        assert attrs.get("crossorigin") == "anonymous", attrs
 
 
 # --- connection page scripts -------------------------------------------------
@@ -156,8 +198,7 @@ def test_connection_page_scripts_parse(app, client, page, tmp_path):  # noqa: F8
     )
     resp = client.get(page)
     assert resp.status_code == 200
-    html = resp.get_data(as_text=True)
-    scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
+    scripts = _parse(resp.get_data(as_text=True)).inline_scripts
     assert any("const esc" in s for s in scripts)
     for i, script in enumerate(scripts):
         f = tmp_path / f"s{i}.js"
