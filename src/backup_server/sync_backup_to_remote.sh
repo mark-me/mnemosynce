@@ -1,4 +1,30 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Copy a task's snapshots to the remote, one snapshot per rsync run.
+#
+# Syncing the whole task folder in one run with --hard-links makes rsync keep
+# every file of every snapshot in memory on both ends: a home folder of a
+# million files with four snapshots exceeded rsync's 1 GB allocation limit on
+# a Raspberry Pi. Each snapshot is therefore sent on its own, with --link-dest
+# to the snapshot before it on the remote, so unchanged files become hard links
+# there just as they are locally, and memory use no longer grows with the
+# number of snapshots.
+set -uo pipefail
+
+if [[ $# -lt 3 || $# -gt 4 ]]; then
+    echo "Usage: $0 <name> <backup_dir> <remote_dir> [log_file]" >&2
+    exit 1
+fi
+
+NAME_SNAPSHOT=$1
+DIR_REMOTE_ROOT="${3%/}"
+DIR_TASK="${2%/}/${NAME_SNAPSHOT}"
+DIR_TASK_REMOTE="${DIR_REMOTE_ROOT}/${NAME_SNAPSHOT}"
+# Next to the other step logs, where the report email looks for it
+FILE_LOG="${4:-${DIR_TASK}/${NAME_SNAPSHOT}_sync_remote.log}"
+# Snapshots that were copied to the remote completely, one name per line
+FILE_SYNCED="${DIR_TASK}/synced_remote.lst"
+SNAPSHOT_GLOB='[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+SNAPSHOT_RE='^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
 
 # rsync splits the -e command on spaces, but keeps a single- or double-quoted
 # part together (it does not understand backslashes). Quote the config path so
@@ -18,15 +44,105 @@ rsync_ssh_command() {
 # BackupTask passes the SSH config the web UI manages in MNEMOSYNCE_SSH_CONFIG;
 # the default is for running the script by hand in the Docker image.
 SSH_CONFIG=${MNEMOSYNCE_SSH_CONFIG:-/data/ssh/ssh_config}
-ssh_command=$(rsync_ssh_command "$SSH_CONFIG") || exit 1
+RSYNC_SSH=()
+if [[ -f "$SSH_CONFIG" ]]; then
+    ssh_command=$(rsync_ssh_command "$SSH_CONFIG") || exit 1
+    RSYNC_SSH=(-e "$ssh_command")
+fi
 
-NAME_SNAPSHOT=$1
-DIR_LOCAL=$2/$1
-DIR_REMOTE=$3
-FILE_LOG=${NAME_SNAPSHOT}_sync_remote.log
+log() { printf '%s\n' "$*" >> "$FILE_LOG"; }
 
-printf "Log of step 3: Synching backups - " + $NAME_SNAPSHOT + ' - ' > $FILE_LOG
-date >> $FILE_LOG
+remote_rsync() { rsync "${RSYNC_SSH[@]}" --log-file="$FILE_LOG" "$@"; }
 
-rsync -azhtH --numeric-ids --ignore-errors --delete --log-file=$FILE_LOG \
-  -e "$ssh_command" "${DIR_LOCAL}" "${DIR_REMOTE}"
+contains() { grep -qxF -- "$2" <<< "$1"; }
+
+if [[ ! -d "$DIR_TASK" ]]; then
+    echo "No backups found in $DIR_TASK" >&2
+    exit 1
+fi
+
+echo "===== Sync $NAME_SNAPSHOT to $DIR_TASK_REMOTE $(date) =====" > "$FILE_LOG"
+
+# 1. The task folder without its snapshots (logs, excludes), which also creates
+#    it on the remote. The excluded snapshots are protected from --delete.
+if ! remote_rsync -azh --numeric-ids --delete --exclude="/*/${SNAPSHOT_GLOB}/" \
+    "$DIR_TASK" "${DIR_REMOTE_ROOT}/"; then
+    echo "Cannot sync the task folder to $DIR_TASK_REMOTE" >&2
+    exit 1
+fi
+
+local_snapshots=$(
+    shopt -s nullglob
+    for dir in "$DIR_TASK"/$SNAPSHOT_GLOB/; do
+        basename "$dir"
+    done | LC_ALL=C sort
+)
+if ! remote_listing=$(rsync "${RSYNC_SSH[@]}" --list-only "${DIR_TASK_REMOTE}/"); then
+    echo "Cannot list the snapshots in $DIR_TASK_REMOTE" >&2
+    exit 1
+fi
+remote_snapshots=$(awk '$1 ~ /^d/ { print $NF }' <<< "$remote_listing" | { grep -E "$SNAPSHOT_RE" || true; })
+synced=$(cat "$FILE_SYNCED" 2>/dev/null || true)
+newest=$(tail -n 1 <<< "$local_snapshots")
+
+# 2. Each snapshot, oldest first. Snapshots do not change once a newer one
+#    exists, so one that is already complete on the remote is skipped; the
+#    newest is always synced, as a second run on the same day updates it.
+status=0
+previous=""
+now_synced=""
+while read -r snapshot; do
+    [[ -n "$snapshot" ]] || continue
+    if [[ "$snapshot" != "$newest" ]] && contains "$synced" "$snapshot" \
+        && contains "$remote_snapshots" "$snapshot"; then
+        log "Snapshot $snapshot is already on the remote"
+        now_synced+="$snapshot"$'\n'
+        previous=$snapshot
+        continue
+    fi
+
+    args=(-azh --numeric-ids --ignore-errors --delete)
+    if [[ -n "$previous" ]]; then
+        # Relative to the destination folder of this snapshot
+        args+=(--link-dest="../${previous}")
+    fi
+    log "Syncing snapshot $snapshot${previous:+ (unchanged files linked to $previous)}"
+    if remote_rsync "${args[@]}" "${DIR_TASK}/${snapshot}/" "${DIR_TASK_REMOTE}/${snapshot}/"; then
+        now_synced+="$snapshot"$'\n'
+        previous=$snapshot
+    else
+        rc=$?
+        echo "Syncing snapshot $snapshot failed (rsync exit code $rc)" >&2
+        log "Syncing snapshot $snapshot failed (rsync exit code $rc)"
+        status=$rc
+        # A snapshot that failed halfway is still a valid source of links, but
+        # one that never reached the remote is not.
+        if contains "$remote_snapshots" "$snapshot"; then
+            previous=$snapshot
+        fi
+    fi
+done <<< "$local_snapshots"
+
+printf '%s' "$now_synced" > "$FILE_SYNCED"
+
+# 3. Snapshots that retention removed locally are removed on the remote too, but
+#    only when everything else succeeded. Syncing an empty folder with only that
+#    snapshot included deletes it, and works for local and SSH destinations alike.
+if [[ $status -eq 0 ]]; then
+    empty=$(mktemp -d)
+    trap 'rmdir "$empty"' EXIT
+    while read -r snapshot; do
+        [[ -n "$snapshot" ]] || continue
+        if ! contains "$local_snapshots" "$snapshot"; then
+            log "Removing snapshot $snapshot from the remote"
+            if ! remote_rsync -r --delete --include="/${snapshot}/***" --exclude='*' \
+                "${empty}/" "${DIR_TASK_REMOTE}/"; then
+                echo "Removing snapshot $snapshot from the remote failed" >&2
+                status=1
+            fi
+        fi
+    done <<< "$remote_snapshots"
+fi
+
+log "===== Sync finished with status $status $(date) ====="
+exit "$status"
