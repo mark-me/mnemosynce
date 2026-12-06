@@ -126,8 +126,11 @@
           <div class="mb-2">
             <label class="form-label small mb-1" for="cron-{{ loop.index }}">
               Cron override
+              {{ help.help_link("user/scheduling", "cron-expression-reference", "Cron expressions in the documentation") }}
               <a href="https://crontab.guru" target="_blank" rel="noopener"
-                 class="ms-1 text-body-secondary"><i class="bi bi-question-circle"></i></a>
+                 class="ms-1 text-body-secondary small">
+                crontab.guru <i class="bi bi-box-arrow-up-right"></i>
+              </a>
             </label>
             <input type="text" class="form-control form-control-sm font-monospace"
                    id="cron-{{ loop.index }}" name="cron"

@@ -30,8 +30,20 @@ def _slug(heading: str) -> str:
 
 
 def _anchors(page: str) -> set[str]:
-    text = (_DOCS / f"{page}.md").read_text(encoding="utf-8")
-    return {_slug(m.group(1)) for m in re.finditer(r"^#{1,6}\s+(.+?)\s*$", text, re.M)}
+    """The ids of the headings on a docs page. Lines in fenced code blocks,
+    such as shell comments, are not headings and get no id."""
+    anchors = set()
+    fence = None
+    for line in (_DOCS / f"{page}.md").read_text(encoding="utf-8").splitlines():
+        if m := re.match(r"^\s*(`{3,}|~{3,})", line):
+            if fence is None:
+                fence = m.group(1)
+            elif m.group(1).startswith(fence):
+                fence = None
+            continue
+        if fence is None and (m := re.match(r"^#{1,6}\s+(.+?)\s*#*\s*$", line)):
+            anchors.add(_slug(m.group(1)))
+    return anchors
 
 
 def _template_links() -> list[tuple[str, str, str | None]]:
@@ -45,11 +57,37 @@ def _template_links() -> list[tuple[str, str, str | None]]:
     return links
 
 
-def test_templates_have_help_links():
-    names = {name for name, _, _ in _template_links()}
-    for page in ("dashboard.html", "schedule.html", "ssh_keys.html", "connections.html",
-                 "config_editor.html", "wizard_config.html", "wizard_schedule.html"):
-        assert page in names
+# Pages without a title to put help next to; the navbar's Help still works
+_NO_TITLE_HELP = {"login.html", "wizard_base.html"}
+
+
+def _pages() -> list[str]:
+    """The templates that are a page: those that extend a layout."""
+    return sorted(
+        path.name for path in _TEMPLATES.glob("*.html")
+        if path.read_text(encoding="utf-8").lstrip().startswith("{% extends")
+        and path.name not in _NO_TITLE_HELP
+    )
+
+
+def test_every_page_is_found():
+    assert {"index.html", "dashboard.html", "history.html", "progress.html",
+            "wizard_ssh_keys.html", "wizard_connections.html"} <= set(_pages())
+
+
+@pytest.mark.parametrize("template", _pages())
+def test_page_names_its_docs_and_links_them_at_its_title(template):
+    text = (_TEMPLATES / template).read_text(encoding="utf-8")
+    assert _PAGE_RE.search(text), f"{template} sets no help_page"
+    assert "help.page_help(help_page" in text, f"{template} has no help next to its title"
+
+
+def test_code_comments_are_not_sections(tmp_path, monkeypatch):
+    (tmp_path / "page.md").write_text(
+        "# Title\n\n```bash\n# not a heading\n```\n\n## Real section\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(f"{__name__}._DOCS", tmp_path)
+    assert _anchors("page") == {"title", "real-section"}
 
 
 @pytest.mark.parametrize("template, page, anchor", _template_links())
