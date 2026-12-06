@@ -14,7 +14,7 @@ The four checks are:
 3. **connection** — every remote host in the config (the remote store and
    remote sources) has passed an SSH connection test. A host that is new in
    the config counts as untested. Automatically satisfied when the config has
-   no remote sources.
+   no remote hosts.
 4. **schedule** — a schedule has been saved and enabled.
 
 Setup is **complete** when the config is valid and either all four checks
@@ -127,11 +127,11 @@ def _check_schedule(parsed: dict | None) -> bool:
     return bool(global_sched.get("enabled")) and bool(global_sched.get("cron")) and bool(tasks)
 
 
-def _has_remote_sources(parsed: dict | None) -> bool:
-    """Return True if any task's source is a remote SSH address (contains ``@``,
-    as in ``user@host:/path``). Without one the SSH key and connection steps
-    are not required."""
-    return any("@" in str(task.get("dir_source", "")) for task in _tasks(parsed))
+def _has_remote_hosts(parsed: dict | None) -> bool:
+    """Return True if the config reaches another machine over SSH: a remote
+    store or a remote task source (``user@host:/path``). Without one the SSH
+    key and connection steps are not required."""
+    return bool(remote_locations(parsed))
 
 
 def remote_locations(parsed: dict | None) -> list[dict]:
@@ -329,10 +329,16 @@ def _untested_hosts(state: dict, parsed: dict | None) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
+def tested_hosts(app) -> set[str]:
+    """The ``user@host`` of every host whose connection test passed and that
+    is still in the config."""
+    return set(_read_state(app).get(_TESTED_HOSTS_KEY) or [])
+
+
 def connection_targets(app) -> list[dict]:
     """The remote locations in the config, as :func:`remote_locations` gives
     them, each with ``tested``: whether its host passed a connection test."""
-    tested = set(_read_state(app).get(_TESTED_HOSTS_KEY) or [])
+    tested = tested_hosts(app)
     locations = remote_locations(_read_config(app))
     return [{**loc, "tested": loc["target"] in tested} for loc in locations]
 
@@ -355,7 +361,8 @@ def get_setup_status(app) -> dict:
 
     Returns:
         dict: A mapping with boolean values for each step key plus
-        ``complete`` (bool), ``has_remote_sources`` (bool) and
+        ``complete`` (bool), ``has_remote_sources`` (bool: the config has a
+        remote host, a remote store or a remote task source) and
         ``untested_hosts``: the ``user@host`` of each remote host that has not
         passed a connection test, sorted.
 
@@ -373,7 +380,7 @@ def get_setup_status(app) -> dict:
     """
     parsed = _read_config(app)
     state = _read_state(app)
-    has_remote = _has_remote_sources(parsed)
+    has_remote = _has_remote_hosts(parsed)
     config_ok = _check_config(parsed)
     ssh_ok = _check_ssh_key(app) if has_remote else True
     schedule_ok = _check_schedule(parsed)

@@ -250,9 +250,10 @@
     try {
       const data = await postJson("{{ url_for('connections.test_ssh') }}", { user, host, path });
       renderSteps(stepsEl, stepsEl, data.steps || [], data.error || null);
-      const saved = (data.steps || []).every(step => step.ok);
-      if (data.success && saved) setTargetBadge(idx, "Tested", "bg-success");
-      else setTargetBadge(idx, "Failed", "bg-danger");
+      // The badge shows the stored status, as the dashboard counts it: a
+      // failure here does not undo a pass from another test or browser
+      if (data.tested) setTargetBadge(idx, "Tested", "bg-success");
+      else setTargetBadge(idx, data.success ? "Not saved" : "Failed", "bg-danger");
     } catch (err) {
       alert("Request failed: " + err);
     } finally {

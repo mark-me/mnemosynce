@@ -74,14 +74,14 @@ def _write_config(app, remote: bool = True) -> None:
 
     Args:
         app: The Flask application instance (provides CONFIG_PATH).
-        remote (bool): When True the task source uses an SSH address so
-            ``has_remote_sources`` returns True.  When False a local path
-            is used instead.
+        remote (bool): When True the task source and the store use an SSH
+            address so ``has_remote_sources`` returns True.  When False both
+            are local paths.
     """
     source = "user@host:/data" if remote else "/data"
     cfg = {
         "dir_backup_local": "/mnt/local",
-        "dir_backup_remote": "user@host:/mnt/remote",
+        "dir_backup_remote": "user@host:/mnt/remote" if remote else "/mnt/remote",
         "email_sender": "a@gmail.com",
         "email_report": "b@example.com",
         "tasks": [{"name": "T", "dir_source": source}],
@@ -773,3 +773,46 @@ def test_dashboard_names_the_untested_hosts(app, client):
     assert "Not yet tested:" in html
     assert "<code>other@newhost</code>" in html
     assert "<code>user@host</code>" not in html
+
+
+def test_remote_store_with_local_sources_needs_a_connection_test(app):
+    """A remote store is reached over SSH by the sync, so it has to pass a
+    test even when every task source is local."""
+    Path(app.config["CONFIG_PATH"]).write_text(_config_with_source("/data"), encoding="utf-8")
+    with app.app_context():
+        from web.setup_state import get_setup_status
+        status = get_setup_status(app)
+    assert status["has_remote_sources"] is True
+    assert status["connection"] is False
+    assert status["untested_hosts"] == ["user@host"]
+
+
+@pytest.mark.parametrize("sent, tested", [
+    ("/data/a@b:c", "/data/a@b:c"),
+    ("jan@pibackup:/some/dir", "/some/dir"),
+])
+def test_ssh_test_strips_only_a_pasted_remote_spec(app, client, monkeypatch, sent, tested):
+    _write_config(app, remote=True)
+    seen = {}
+
+    def fake(user, host, path):
+        seen["path"] = path
+        return {"success": True, "steps": []}
+
+    monkeypatch.setattr("web.routes.connections._test_ssh", fake)
+    client.post("/connections/ssh", json={"user": "user", "host": "host", "path": sent})
+    assert seen["path"] == tested
+
+
+def test_failed_ssh_test_reports_an_earlier_pass(app, client, monkeypatch):
+    """A failing test does not undo an earlier pass; the reply says the host
+    still counts as tested, so the page shows what the dashboard counts."""
+    _write_config(app, remote=True)
+    with app.app_context():
+        from web.setup_state import mark_connection_tested
+        mark_connection_tested("user@host")
+    monkeypatch.setattr("web.routes.connections._test_ssh",
+                        lambda user, host, path: {"success": False, "steps": []})
+    data = client.post("/connections/ssh", json={"user": "user", "host": "host"}).get_json()
+    assert data["success"] is False
+    assert data["tested"] is True

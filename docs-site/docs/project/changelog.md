@@ -11,6 +11,8 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### 🐛 Fixed
 
 - The dashboard kept showing *Connection tested* as open after connection tests had passed. The check asks for every remote host in the configuration, the remote store included, with user and host exactly as configured, but the connections page the dashboard links to only had a free-text form and did not say which hosts those were. The connections page now lists the hosts in the configuration, each with whether it passed and buttons to test it and to trust its host key, and the dashboard names the hosts that are still untested. The wizard's connection step shows a host that already passed as passed
+- A remote store on another machine now needs the SSH key and a passed connection test when all backup sources are local. The checklist showed both as done without a test, although the sync reaches the store over SSH
+- The connection test no longer cuts the path short when a configured directory has `@` and `:` in its name; only a pasted `user@host:` prefix is removed
 
 ## 📦 v0.4.0
 

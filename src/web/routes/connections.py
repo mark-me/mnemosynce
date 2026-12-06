@@ -1,6 +1,7 @@
 """Connection testing routes."""
 
 import logging
+import re
 import smtplib
 import socket
 import ssl
@@ -11,7 +12,7 @@ from pathlib import Path
 from flask import Blueprint, current_app, jsonify, render_template, request
 
 from web.auth import login_required
-from web.setup_state import connection_targets, mark_connection_tested
+from web.setup_state import connection_targets, mark_connection_tested, tested_hosts
 
 
 def _ssh_config_args() -> list[str]:
@@ -21,6 +22,10 @@ def _ssh_config_args() -> list[str]:
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("connections", __name__, url_prefix="/connections")
+
+# A remote spec pasted into the path field: user@host:path, where user and
+# host hold no slash, so a directory such as /data/a@b:c is not one
+_PASTED_SPEC_RE = re.compile(r"^[^@/\s]+@[^:/\s]+:(.*)$")
 
 
 def _test_ssh(user: str, host: str, path: str) -> dict:
@@ -258,16 +263,18 @@ def test_ssh():
 
     This validates the incoming payload, runs ping/login/path checks against
     the requested host, and responds with a structured success flag and steps.
+    ``tested`` tells whether the host counts as tested afterwards: by this
+    test or an earlier one, from any browser.
     """
     data = request.get_json(silent=True) or {}
     user = data.get("user", "").strip()
     host = data.get("host", "").strip()
     path = data.get("path", "").strip()
-    # Strip any accidentally included user@host: prefix from the path field
-    # (e.g. if the user pasted a full remote spec like jan@pibackup:/some/dir)
-    if path and "@" in path and ":" in path:
-        colon_idx = path.index(":")
-        path = path[colon_idx + 1:]
+    # Strip a user@host: prefix pasted into the path field (a full remote
+    # spec like jan@pibackup:/some/dir). Only a prefix of that form: a
+    # directory whose name holds @ and : is tested as it is.
+    if m := _PASTED_SPEC_RE.match(path):
+        path = m.group(1)
     if not user or not host:
         return jsonify({"success": False, "steps": [], "error": "user and host are required"}), 400
     result = _test_ssh(user, host, path)
@@ -282,6 +289,7 @@ def test_ssh():
                 "detail": "The test passed, but the result could not be saved; "
                           "the server log has the details.",
             })
+    result["tested"] = f"{user}@{host}" in tested_hosts(current_app._get_current_object())
     return jsonify(result)
 
 
