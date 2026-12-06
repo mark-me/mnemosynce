@@ -8,6 +8,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- Start a single task from the dashboard: every task in the task table has a play button that backs up only that task. Tasks that have not run yet are listed too
+
 ### 🐛 Fixed
 
 - A backup no longer stops when its progress is open in the web interface. With the progress page open for more than two minutes, Gunicorn killed its only worker, and the running backup with it; the run was not recorded. Gunicorn now uses threads, and the documented command no longer uses two workers, which ran every scheduled backup twice

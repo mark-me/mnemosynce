@@ -78,8 +78,10 @@ Use [crontab.guru](https://crontab.guru) to check an expression before saving.
 
 Click **Run now** on the Schedule page or the Progress page. All tasks run immediately in a background thread and you are redirected to the Progress view to watch them live.
 
+To run a single task, click the play button next to it in the task table on the [Dashboard](monitoring.md#starting-one-task).
+
 !!! info
-    A manual run does not interfere with cron schedules. If a scheduled run fires while a manual run is still in progress, it will be skipped (misfire grace period: 5 minutes).
+    Only one backup runs at a time. **Run now** while a backup is running, scheduled or manual, tells you a backup is already in progress and starts nothing. A schedule that fires while a backup is running waits for it to finish and then runs.
 
 ## Disabling a schedule
 

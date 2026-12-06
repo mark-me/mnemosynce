@@ -25,6 +25,7 @@ from web.scheduler import (
     get_scheduler,
     is_run_active,
     load_schedule,
+    load_task_names,
     load_task_schedule,
     release_run,
     remove_schedule,
@@ -150,6 +151,10 @@ def _check_gmail(app) -> str | None:
 def run_now():
     """Trigger a manual backup run in a background thread after pre-flight checks.
 
+    Runs all tasks, or only the task named in the optional ``task`` form field
+    (the start buttons on the dashboard send it).  An unknown task name is
+    refused with a flash message.
+
     Requires completed setup so a backup cannot be triggered before the
     configuration and (if needed) SSH keys are in place.  Verifies that Gmail
     credentials are valid before starting, so the run does not fail at the
@@ -168,6 +173,10 @@ def run_now():
         flash("A backup run is already in progress.", "warning")
         return redirect(url_for("progress.index"))
     app = current_app._get_current_object()
+    task_name = request.form.get("task") or None
+    if task_name is not None and task_name not in load_task_names(app):
+        flash(f"There is no task named '{task_name}' in the configuration.", "danger")
+        return redirect(request.referrer or url_for("dashboard.index"))
     gmail_error = _check_gmail(app)
     if gmail_error:
         flash(gmail_error, "danger")
@@ -184,7 +193,7 @@ def run_now():
         return redirect(url_for("progress.index"))
     try:
         threading.Thread(
-            target=_run_backup, args=(app,), kwargs={"reserved": True},
+            target=_run_backup, args=(app, task_name), kwargs={"reserved": True},
             daemon=True, name="manual-backup",
         ).start()
     except Exception:

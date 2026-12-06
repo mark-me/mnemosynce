@@ -15,8 +15,9 @@ import logging
 from flask import Blueprint, current_app, render_template, request
 
 from web.auth import login_required
-from web.setup_guard import setup_complete_required
 from web.dashboard_data import get_summary, get_task_history, get_task_stats
+from web.scheduler import is_run_active, load_task_names
+from web.setup_guard import setup_complete_required
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("dashboard", __name__, url_prefix="/dashboard")
@@ -41,12 +42,47 @@ def index():
     """
     db = _db_path()
     summary = get_summary(db)
-    task_stats = get_task_stats(db)
+    task_stats = _with_configured_tasks(get_task_stats(db), load_task_names(current_app))
     # Show the 5 most recent runs inline on the dashboard
     recent = get_task_history(db, limit=5)
     return render_template(
-        "web/dashboard.html", summary=summary, task_stats=task_stats, recent=recent
+        "web/dashboard.html",
+        summary=summary,
+        task_stats=task_stats,
+        recent=recent,
+        running=is_run_active(),
     )
+
+
+def _with_configured_tasks(task_stats: list[dict], configured: list[str]) -> list[dict]:
+    """Merge run statistics with the tasks in the config.
+
+    Tasks in the config come first, in config order, each marked
+    ``configured`` so the dashboard offers a start button; a task that has
+    never run gets empty statistics.  Tasks found only in the history (removed
+    or renamed since) follow, without a start button.
+
+    Args:
+        task_stats: Per-task statistics from ``get_task_stats``.
+        configured: Task names from ``backup_config.yml``.
+
+    Returns:
+        One entry per task, with a ``configured`` flag added.
+    """
+    by_name = {t["task"]: t for t in task_stats}
+    merged = []
+    for name in configured:
+        stats = by_name.pop(name, None) or {
+            "task": name,
+            "total_runs": 0,
+            "successful": 0,
+            "failed": 0,
+            "success_rate": 0,
+            "last_run_ts": "—",
+        }
+        merged.append({**stats, "configured": True})
+    merged.extend({**t, "configured": False} for t in by_name.values())
+    return merged
 
 
 @bp.route("/history")

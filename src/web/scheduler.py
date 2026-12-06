@@ -141,6 +141,28 @@ def _load_task_schedules(app) -> dict[str, str]:
     return result
 
 
+def load_task_names(app) -> list[str]:
+    """Return the names of the tasks in backup_config.yml, in config order.
+
+    Args:
+        app: The Flask application instance.
+
+    Returns:
+        The task names; empty when the config is missing or unreadable.
+    """
+    import yaml as _yaml
+
+    config = _config_path(app)
+    if not config.exists():
+        return []
+    try:
+        raw = _yaml.safe_load(config.read_text(encoding="utf-8")) or {}
+    except Exception as exc:
+        logger.warning("Could not read tasks from config: %s", exc)
+        return []
+    return [t["name"] for t in raw.get("tasks", []) if isinstance(t, dict) and t.get("name")]
+
+
 def load_schedule(app) -> dict | None:
     """Load the global schedule section from backup_config.yml.
 

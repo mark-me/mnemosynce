@@ -138,6 +138,9 @@
             {{ t.failed }}
           </td>
           <td class="d-none d-sm-table-cell" style="min-width:120px">
+            {% if t.total_runs == 0 %}
+            <span class="small text-body-secondary">Not run yet</span>
+            {% else %}
             <div class="d-flex align-items-center gap-2">
               <div class="progress flex-grow-1" style="height:6px">
                 <div class="progress-bar {% if t.success_rate == 100 %}bg-success{% elif t.success_rate >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
@@ -147,13 +150,30 @@
                 {{ t.success_rate }}%
               </span>
             </div>
+            {% endif %}
           </td>
           <td class="small text-body-secondary d-none d-lg-table-cell">{{ t.last_run_ts }}</td>
           <td>
-            <a href="{{ url_for('dashboard.history', task_name=t.task) }}"
-               class="btn btn-outline-secondary btn-sm">
-              <i class="bi bi-clock-history"></i>
-            </a>
+            <div class="d-flex gap-1 justify-content-end">
+              {% if t.configured %}
+              <form method="post" action="{{ url_for('schedule.run_now') }}" class="m-0">
+                <input type="hidden" name="task" value="{{ t.task }}">
+                <button type="submit" class="btn btn-outline-success btn-sm"
+                        {% if running %}disabled title="A backup is already running"
+                        {% else %}title="Start {{ t.task }} now"{% endif %}
+                        aria-label="Start {{ t.task }} now">
+                  <i class="bi bi-play-fill"></i>
+                </button>
+              </form>
+              {% endif %}
+              {% if t.total_runs %}
+              <a href="{{ url_for('dashboard.history', task_name=t.task) }}"
+                 class="btn btn-outline-secondary btn-sm" title="History of {{ t.task }}"
+                 aria-label="History of {{ t.task }}">
+                <i class="bi bi-clock-history"></i>
+              </a>
+              {% endif %}
+            </div>
           </td>
         </tr>
         {% endfor %}
