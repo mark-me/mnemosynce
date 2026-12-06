@@ -46,7 +46,7 @@ def test_read_sync_progress(tmp_path):
     _progress(f)
     assert read_sync_progress(str(f), "T") == {
         "snapshot": "2026-02-01", "snapshots_total": 3, "snapshots_done": 1,
-        "files": 7, "bytes": 1234,
+        "snapshots_failed": 0, "files": 7, "bytes": 1234,
     }
 
 
@@ -172,6 +172,20 @@ def test_scripts_get_the_progress_file(work_dir, src_dir, dst_dir, tmp_path):
     assert envs[0]["MNEMOSYNCE_TASK"] == "test-task"
 
 
+def test_step_whose_script_cannot_start_fails(work_dir, src_dir, dst_dir, caplog):
+    """A runner that raises OSError (bash missing, say) fails the step and
+    reports its end, instead of leaving it running in the progress view."""
+    caplog.set_level(logging.INFO, logger="backup_server")
+
+    def runner(cmd, **kwargs):
+        raise FileNotFoundError("bash")
+
+    task = _task(work_dir, src_dir, dst_dir, runner)
+    assert task._backup() is False
+    assert _events(caplog) == [("step_start", "backup", None), ("step_end", "backup", False)]
+    assert task._status["steps"][0]["success"] is False
+
+
 def test_scheduler_applies_progress_events():
     handler = scheduler._create_state_handler()
     log = logging.getLogger("backup_server.test_progress")
@@ -208,6 +222,23 @@ def test_run_hands_the_engine_a_progress_file_and_removes_it(app, monkeypatch): 
     assert not seen["file"].parent.exists()
 
 
+def test_run_goes_on_without_a_progress_folder(app, monkeypatch):  # noqa: F811
+    """Temporary storage full or read-only: the backup still runs."""
+    seen = {}
+
+    def no_folder(*a, **k):
+        raise OSError("No space left on device")
+
+    def fake(app, config_path, gmail_password, task_name=None, progress_file=None):
+        seen["progress_file"] = progress_file
+
+    monkeypatch.setattr(scheduler.tempfile, "mkdtemp", no_folder)
+    monkeypatch.setattr(scheduler, "_run_with_live_output", fake)
+    scheduler._run_backup(app, "t0")
+    assert seen == {"progress_file": None}
+    assert state.snapshot()["success"] is True
+
+
 # --- estimates ---------------------------------------------------------------
 
 
@@ -234,8 +265,9 @@ def test_estimate_is_median_of_recent_successful_runs(tmp_path):
         ("a", "backup", 700, 1000, 1),  # one slow run barely moves a median
         ("a", "sync", 800, 5, 1),
         ("b", "sync", 800, 5, 1),
+        ("c", "backup", 100, 8, 1),
     ])
-    assert get_step_estimates(db, "backup") == {"a": 30}
+    assert get_step_estimates(db, "backup") == {"a": 30, "c": 8}
 
 
 def test_estimate_without_history(tmp_path):
@@ -267,8 +299,10 @@ def _spy_mv(tmp_path: Path) -> tuple[Path, Path]:
     return bin_dir, writes
 
 
-def _run_sync(tmp_path: Path, bin_dir: Path | None = None) -> Path:
-    progress = tmp_path / "progress"
+def _run_sync(
+    tmp_path: Path, bin_dir: Path | None = None, progress: Path | None = None, rc: int = 0
+) -> Path:
+    progress = progress or tmp_path / "progress"
     env = {
         **os.environ,
         "MNEMOSYNCE_SSH_CONFIG": str(tmp_path / "no-ssh-config"),
@@ -281,7 +315,7 @@ def _run_sync(tmp_path: Path, bin_dir: Path | None = None) -> Path:
         ["bash", str(SYNC), "T", str(tmp_path / "local"), str(tmp_path / "remote")],
         env=env, capture_output=True, text=True,
     )
-    assert result.returncode == 0, result.stderr
+    assert result.returncode == rc, result.stderr
     return progress
 
 
@@ -297,7 +331,7 @@ def test_sync_writes_progress(sync_dirs):
 
     final = read_sync_progress(str(progress), "Task T")
     assert final == {"snapshot": None, "snapshots_total": 2, "snapshots_done": 2,
-                     "files": 0, "bytes": 0}
+                     "snapshots_failed": 0, "files": 0, "bytes": 0}
     seen = _writes(writes)
     assert seen[0]["snapshots_total"] == "2" and seen[0]["snapshot"] == ""
     second = [w for w in seen if w["snapshot"] == "2026-02-01"]
@@ -326,6 +360,33 @@ def test_sync_without_progress_file_writes_none(sync_dirs):
     )
     assert (sync_dirs / "remote" / "T" / "2026-02-01" / "f").exists()
     assert not list(sync_dirs.rglob("progress*"))
+
+
+def _failing_rsync(tmp_path: Path, snapshot: str) -> Path:
+    """An rsync on PATH that fails sending *snapshot* and runs the real one otherwise."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir(exist_ok=True)
+    real = shutil.which("rsync")
+    (bin_dir / "rsync").write_text(
+        f'#!/bin/sh\ncase "$*" in */{snapshot}/*) exit 23 ;; esac\nexec "{real}" "$@"\n'
+    )
+    (bin_dir / "rsync").chmod(0o755)
+    return bin_dir
+
+
+@needs_rsync
+def test_sync_counts_failed_snapshots_apart(sync_dirs):
+    progress = _run_sync(sync_dirs, _failing_rsync(sync_dirs, "2026-01-01"), rc=23)
+    final = read_sync_progress(str(progress), "Task T")
+    assert (final["snapshots_done"], final["snapshots_failed"]) == (1, 1)
+
+
+@needs_rsync
+def test_sync_notes_a_progress_file_it_cannot_write(sync_dirs):
+    _run_sync(sync_dirs, progress=sync_dirs / "missing" / "progress")
+    log = (sync_dirs / "local" / "T" / "T_sync_remote.log").read_text()
+    assert log.count("Cannot write the progress file") == 1
+    assert (sync_dirs / "remote" / "T" / "2026-02-01" / "f").exists()
 
 
 # --- progress stream ---------------------------------------------------------

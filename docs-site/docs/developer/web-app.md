@@ -70,7 +70,7 @@ Besides the steps and the log, a snapshot carries what the progress bars need:
 | `task` | `{name, index, total}`: the task that is running, and its place in a run of all tasks |
 | `steps[].started_at`, `ended_at` | Epoch seconds, on the server's clock |
 | `estimate` | `{"backup": seconds}` for the current task, from `dashboard_data.get_step_estimates()`: the median of its last five successful backup steps. Empty without history |
-| `sync` | `{snapshots_total, snapshots_done, snapshot, files, bytes}` once the sync step started, read from the sync script's progress file (see [Remote sync](backup-engine.md#remote-sync)); kept after the file is removed |
+| `sync` | `{snapshots_total, snapshots_done, snapshots_failed, snapshot, files, bytes}` once the sync step started, read from the sync script's progress file (see [Remote sync](backup-engine.md#remote-sync)); kept after the file is removed |
 | `now` | The server's time, so the page computes elapsed time on the server's clock |
 
 The page redraws the bars every second between events, so the backup bar moves without new data.
@@ -81,7 +81,7 @@ The page redraws the bars every second between events, so the backup bar moves w
 
 `_run_backup(app)` is the job function. It:
 
-1. Makes a private temporary folder for the sync script's progress file, and calls `state.start()` with the backup estimates and that file.
+1. Makes a private temporary folder for the sync script's progress file, and calls `state.start()` with the backup estimates and that file. If the folder cannot be made, the run goes on without a progress file.
 2. Attaches `_StateHandler` to the `backup_server` logger to bridge log records into `RunState`.
 3. Calls `backup_server.main.main()` with `progress_file`.
 4. Removes the handler, calls `state.finish()` and removes the temporary folder.

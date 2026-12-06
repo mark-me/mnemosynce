@@ -281,8 +281,8 @@ def read_sync_progress(path: str, task: str) -> dict | None:
     """Read the sync script's progress file for *task*.
 
     The script rewrites the file whole (write, then rename) with ``key=value``
-    lines: ``task``, ``snapshots_total``, ``snapshots_done``, ``snapshot``,
-    ``files`` and ``bytes``.
+    lines: ``task``, ``snapshots_total``, ``snapshots_done`` (sent completely),
+    ``snapshots_failed``, ``snapshot``, ``files`` and ``bytes``.
 
     Args:
         path: The progress file.
@@ -301,7 +301,7 @@ def read_sync_progress(path: str, task: str) -> dict | None:
     if values.get("task") != task:
         return None
     result: dict = {"snapshot": values.get("snapshot") or None}
-    for key in ("snapshots_total", "snapshots_done", "files", "bytes"):
+    for key in ("snapshots_total", "snapshots_done", "snapshots_failed", "files", "bytes"):
         try:
             result[key] = int(values.get(key, "0"))
         except ValueError:

@@ -60,7 +60,7 @@ Each step is run via `subprocess.run` (injectable via the `runner` parameter for
 
 #### Progress file
 
-When `BackupTask` gets a `progress_file` (the web app passes one), the scripts get `MNEMOSYNCE_PROGRESS_FILE` and `MNEMOSYNCE_TASK` in their environment. The sync script then writes its progress to that file as `key=value` lines: `task`, `snapshots_total` (the snapshots this run sends, counted before the first), `snapshots_done`, `snapshot` (the one being sent, empty in between) and `files` and `bytes` sent of it so far. It writes a temporary file and renames it, so a reader never sees half of one.
+When `BackupTask` gets a `progress_file` (the web app passes one), the scripts get `MNEMOSYNCE_PROGRESS_FILE` and `MNEMOSYNCE_TASK` in their environment. The sync script then writes its progress to that file as `key=value` lines: `task`, `snapshots_total` (the snapshots this run sends, counted before the first), `snapshots_done` (sent completely), `snapshots_failed`, `snapshot` (the one being sent, empty in between) and `files` and `bytes` sent of it so far. It writes a temporary file and renames it, so a reader never sees half of one. A file it cannot write does not stop the sync; the first failure is noted in the sync log.
 
 The files and bytes come from rsync's `--info=progress2 --no-human-readable --outbuf=N` output, read in a pipe and written at most once a second. That option only adds one summary line per update: it does not make rsync scan the whole snapshot first, as `--no-inc-recursive` would. `pipefail` keeps rsync's exit status as the snapshot's result. Without the variable the script runs rsync as before.
 

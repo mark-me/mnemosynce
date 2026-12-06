@@ -50,6 +50,11 @@ class LogDB:
                 skip_reason     TEXT
                 )"""
         )
+        # For the progress view's estimate: recent successful runs of a step
+        cursor.execute(
+            """CREATE INDEX IF NOT EXISTS idx_task_run_step_duration
+            ON task_run (id_step, success_step, id_task, dt_step_start)"""
+        )
         self.db.commit()
 
     def _migrate(self) -> None:

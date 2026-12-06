@@ -61,14 +61,23 @@ remote_rsync() { rsync "${RSYNC_SSH[@]}" --log-file="$FILE_LOG" "$@"; }
 PROGRESS_FILE=${MNEMOSYNCE_PROGRESS_FILE:-}
 PROGRESS_TASK=${MNEMOSYNCE_TASK:-$NAME_SNAPSHOT}
 progress_total=0
-progress_done=0
+progress_done=0     # sent completely
+progress_failed=0   # whose transfer failed
+progress_warned=""
+# Never fails: the progress view is a nicety, the sync goes on without it. The
+# first failure to write is noted in the sync log.
 write_progress() {  # <snapshot> <files> <bytes>
     [[ -n "$PROGRESS_FILE" ]] || return 0
-    {
-        printf 'task=%s\nsnapshots_total=%s\nsnapshots_done=%s\n' \
-            "$PROGRESS_TASK" "$progress_total" "$progress_done"
+    if ! {
+        printf 'task=%s\nsnapshots_total=%s\nsnapshots_done=%s\nsnapshots_failed=%s\n' \
+            "$PROGRESS_TASK" "$progress_total" "$progress_done" "$progress_failed"
         printf 'snapshot=%s\nfiles=%s\nbytes=%s\n' "$1" "${2:-0}" "${3:-0}"
-    } > "${PROGRESS_FILE}.tmp" 2>/dev/null && mv -f "${PROGRESS_FILE}.tmp" "$PROGRESS_FILE" 2>/dev/null
+    } > "${PROGRESS_FILE}.tmp" 2>/dev/null || ! mv -f "${PROGRESS_FILE}.tmp" "$PROGRESS_FILE" 2>/dev/null; then
+        if [[ -z "$progress_warned" ]]; then
+            log "Cannot write the progress file $PROGRESS_FILE; the sync goes on without it"
+            progress_warned=1
+        fi
+    fi
     return 0
 }
 
@@ -196,7 +205,7 @@ while read -r snapshot; do
         # previous stays the last snapshot known to be complete on the remote:
         # a snapshot whose transfer failed may be partly updated, and files in
         # it must not be taken as unchanged by the next snapshot's --link-dest.
-        progress_done=$((progress_done + 1))
+        progress_failed=$((progress_failed + 1))
         write_progress "" 0 0
     fi
 done <<< "$local_snapshots"

@@ -390,22 +390,38 @@
         setBar(syncFill, null);
         syncText.textContent = "No snapshots to send";
       } else {
-        const current = Math.min(sync.snapshots_done + 1, sync.snapshots_total);
-        setBar(syncFill, 100 * sync.snapshots_done / sync.snapshots_total);
+        // The bar counts the snapshots dealt with, sent or failed
+        const handled = sync.snapshots_done + (sync.snapshots_failed || 0);
+        const current = Math.min(handled + 1, sync.snapshots_total);
+        setBar(syncFill, 100 * handled / sync.snapshots_total, sync.snapshots_failed ? "warning" : "");
         syncText.textContent = sync.snapshot
           ? `snapshot ${current} of ${sync.snapshots_total} (${sync.snapshot})`
-          : `${sync.snapshots_done} of ${sync.snapshots_total} snapshots sent`;
+          : sentText(sync);
+        const failed = failedText(sync);
         if (sync.snapshot) {
           syncDetail.textContent =
-            `${sync.files} file${sync.files === 1 ? "" : "s"} · ${fmtBytes(sync.bytes)} sent`;
+            `${sync.files} file${sync.files === 1 ? "" : "s"} · ${fmtBytes(sync.bytes)} sent` +
+            (failed ? ` · ${failed}` : "");
+        } else {
+          syncDetail.textContent = failed;
         }
       }
       return;
     }
     setFinished(step, syncFill, syncText, snap);
     if (sync && sync.snapshots_total && step.state !== "pending") {
-      syncText.textContent += ` · ${sync.snapshots_done} of ${sync.snapshots_total} snapshots`;
+      syncText.textContent += ` · ${sentText(sync)}`;
+      syncDetail.textContent = failedText(sync);
     }
+  }
+
+  function sentText(sync) {
+    return `${sync.snapshots_done} of ${sync.snapshots_total} snapshots sent`;
+  }
+
+  function failedText(sync) {
+    const n = sync.snapshots_failed || 0;
+    return n ? `${n} snapshot${n === 1 ? "" : "s"} failed` : "";
   }
 
   function renderProgress() {

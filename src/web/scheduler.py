@@ -396,9 +396,15 @@ def _run_backup_locked(app, task_name: str | None) -> None:
         except Exception:
             task_names = [task_name] if task_name else []
 
-        # The sync script reports its progress in a file in a private folder
-        progress_dir = tempfile.mkdtemp(prefix="mnemosynce-progress-")
-        progress_file = str(Path(progress_dir) / "sync")
+        # The sync script reports its progress in a file in a private folder.
+        # Without one (temporary storage full or read-only) the backup still
+        # runs; only the sync bar has no counts.
+        try:
+            progress_dir = tempfile.mkdtemp(prefix="mnemosynce-progress-")
+            progress_file = str(Path(progress_dir) / "sync")
+        except OSError:
+            logger.warning("Cannot create a folder for the sync progress", exc_info=True)
+            progress_dir = progress_file = None
         state.start(
             task_name=", ".join(task_names) or label,
             estimates=_load_estimates(app),
@@ -416,7 +422,8 @@ def _run_backup_locked(app, task_name: str | None) -> None:
             state.finish(success=False)
             logger.error("Scheduled backup failed: %s", exc, exc_info=True)
         finally:
-            shutil.rmtree(progress_dir, ignore_errors=True)
+            if progress_dir:
+                shutil.rmtree(progress_dir, ignore_errors=True)
 
 
 def _load_estimates(app) -> dict:

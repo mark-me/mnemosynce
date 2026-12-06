@@ -319,22 +319,29 @@ def get_step_estimates(db_path: Path, step: str = "backup", runs: int = 5) -> di
         return {}
     try:
         with _connect(db_path) as conn:
+            # Only the last *runs* rows per task leave the database; the index
+            # LogDB creates on (id_step, success_step, id_task, dt_step_start)
+            # serves the filter and the order.
             rows = conn.execute(
                 """
-                SELECT id_task, dt_step_end - dt_step_start AS secs
-                FROM task_run
-                WHERE id_step = ? AND success_step = 1
-                  AND dt_step_start IS NOT NULL AND dt_step_end >= dt_step_start
-                ORDER BY id_task, dt_step_start DESC
+                SELECT id_task, secs FROM (
+                    SELECT id_task,
+                           dt_step_end - dt_step_start AS secs,
+                           ROW_NUMBER() OVER (
+                               PARTITION BY id_task ORDER BY dt_step_start DESC
+                           ) AS recent
+                    FROM task_run
+                    WHERE id_step = ? AND success_step = 1
+                      AND dt_step_start IS NOT NULL AND dt_step_end >= dt_step_start
+                )
+                WHERE recent <= ?
                 """,
-                (step,),
+                (step, runs),
             ).fetchall()
     except sqlite3.Error:
         return {}
 
     durations: dict[str, list[float]] = {}
     for row in rows:
-        recent = durations.setdefault(row["id_task"], [])
-        if len(recent) < runs:
-            recent.append(row["secs"])
+        durations.setdefault(row["id_task"], []).append(row["secs"])
     return {task: statistics.median(secs) for task, secs in durations.items()}

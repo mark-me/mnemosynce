@@ -331,7 +331,9 @@ class BackupTask:
             success = result.returncode == 0
             if not success and check_stderr and result.stderr.strip():
                 success = self._stderr_has_no_fatal_errors(result.stderr)
-        except subprocess.SubprocessError as exc:
+        except (subprocess.SubprocessError, OSError) as exc:
+            # OSError: the script or bash cannot be started. The step fails
+            # like any other, so it is recorded and reported as failed.
             logger.error(f"Step command for task '{self._name}' raised: {exc}")
             return False, None
         return success, result
