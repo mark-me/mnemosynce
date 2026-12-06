@@ -193,14 +193,14 @@
 
 {% block extra_scripts %}
 <script>
-  let polling = {{ 'true' if status.get('manual_running') else 'false' }};
+  let polling = {{ 'true' if status.get('running') else 'false' }};
   function pollStatus() {
     fetch("{{ url_for('schedule.status') }}").then(r => r.json()).then(data => {
       const runStatus = document.getElementById("run-status");
       const runBtn    = document.getElementById("run-now-btn");
-      runStatus.style.display = data.manual_running ? "block" : "none";
-      runBtn.disabled = data.manual_running;
-      polling = data.manual_running;
+      runStatus.style.display = data.running ? "block" : "none";
+      runBtn.disabled = data.running;
+      polling = data.running;
     }).catch(() => {});
   }
   setInterval(() => { if (polling) pollStatus(); }, 5000);
