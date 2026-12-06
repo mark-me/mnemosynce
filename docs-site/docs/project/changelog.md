@@ -6,6 +6,16 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## 🚧 Unreleased
+
+### 🐛 Fixed
+
+- A backup no longer stops when its progress is open in the web interface. With the progress page open for more than two minutes, Gunicorn killed its only worker, and the running backup with it; the run was not recorded. Gunicorn now uses threads, and the documented command no longer uses two workers, which ran every scheduled backup twice
+- Backups started from the web interface, scheduled or with **Run now**, failed at once without backing anything up
+- Only one backup runs at a time. **Run now** during a running backup, scheduled or manual, now says a backup is already in progress instead of starting a second one; schedules that fire together run one after another. The schedule page shows a scheduled run as running too
+- Saving two schedules at the same moment no longer loses one of them
+- Many open progress pages no longer leave the rest of the web interface waiting: a page past the fourth retries its live view a few seconds later
+
 ## 📦 v0.2.0
 
 <span class="md-tag">Release</span>

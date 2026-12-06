@@ -54,8 +54,16 @@ EXPOSE 5000
 
 # Run the Flask app via uv so the virtualenv is activated correctly.
 # Gunicorn is used in production for proper request handling.
+# One worker process: the scheduler and the backup runs live in it, so a second
+# worker would run every backup twice. Threads, so the progress stream (open for
+# a whole run) neither blocks other requests nor trips the worker timeout; with
+# the default sync worker gunicorn killed the worker after 120 s, and the
+# running backup with it. progress.MAX_STREAMS keeps half the threads free of
+# progress streams.
 CMD ["uv", "run", "gunicorn", \
     "--bind", "0.0.0.0:5000", \
     "--workers", "1", \
+    "--worker-class", "gthread", \
+    "--threads", "8", \
     "--timeout", "120", \
     "web.app:create_app()"]

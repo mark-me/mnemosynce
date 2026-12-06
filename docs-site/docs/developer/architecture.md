@@ -70,7 +70,7 @@ A typical page request goes through four layers:
 
 ## Threading model
 
-The Flask development server and Gunicorn (with `--workers 2`) are both multi-threaded. Two threads can be active simultaneously:
+Everything runs in one process: the Flask development server, or in production one Gunicorn worker with the `gthread` worker class (`--workers 1 --worker-class gthread --threads 8`). A second worker process would start a second scheduler and run every backup twice. Threads matter because the SSE handler stays open for a whole run: with Gunicorn's default sync worker it occupied the only worker, blocked every other request and, after `--timeout`, got the worker killed along with the running backup. Two threads can be active simultaneously:
 
 | Thread | Writer | Reader |
 |--------|--------|--------|
@@ -78,6 +78,12 @@ The Flask development server and Gunicorn (with `--workers 2`) are both multi-th
 | Flask SSE handler (`/progress/stream`) | — | `RunState.lines_from()`, `RunState.snapshot()` |
 
 `RunState` uses a `threading.Lock` on every mutation and read. The lock is held only for the duration of a list slice or attribute set — never across I/O — so contention is negligible.
+
+Request threads run side by side, so the shared state has three more guards:
+
+- **One backup at a time.** `scheduler._run_lock` is held for the whole run, whoever started it. `POST /schedule/run-now` takes it without waiting before it starts the backup thread, and answers "already in progress" when it is taken. A scheduled job waits for it, so tasks whose schedules fire together run one after another. `/schedule/status` reports it as `running`.
+- **Schedule edits.** `save_schedule` and `remove_schedule` hold `scheduler._config_lock` across reading `backup_config.yml`, writing it and re-registering the jobs, so two saves at once both land.
+- **Progress streams.** Each open `/progress/stream` holds a request thread for the whole run. At most `progress.MAX_STREAMS` (4 of the 8 threads) are open at once; past that the stream answers 503 with `Retry-After` and the page reconnects a few seconds later. The other threads stay free for the dashboard and controls.
 
 ## Data flow: a scheduled backup run
 

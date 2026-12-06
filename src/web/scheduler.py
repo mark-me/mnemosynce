@@ -26,6 +26,39 @@ _job_id = "backup_run"
 _lock = threading.Lock()
 _SCHEDULE_FILE = "schedule.json"
 
+# Held for the whole of a backup run, whoever started it (scheduler or the
+# "Run now" button): backups share run_state and the task data, so only one may
+# run at a time. Gunicorn runs one worker process, so a process lock is enough.
+_run_lock = threading.Lock()
+
+# Serialises read-modify-write of backup_config.yml by the schedule functions
+# and the job re-registration that follows, so concurrent saves do not drop
+# each other's changes.
+_config_lock = threading.RLock()
+
+
+def try_reserve_run() -> bool:
+    """Reserve the backup run slot without waiting.
+
+    On success the caller owns the slot and must hand it to
+    ``_run_backup(..., reserved=True)``, or give it back with ``release_run``.
+
+    Returns:
+        True when the slot was free and is now reserved, False when a backup is
+        already running.
+    """
+    return _run_lock.acquire(blocking=False)
+
+
+def release_run() -> None:
+    """Give back a slot reserved with ``try_reserve_run`` that will not be used."""
+    _run_lock.release()
+
+
+def is_run_active() -> bool:
+    """Return True while a backup run, scheduled or manual, holds the run slot."""
+    return _run_lock.locked()
+
 
 def get_scheduler() -> BackgroundScheduler:
     """Return the shared APScheduler instance used for scheduled backups.
@@ -168,34 +201,35 @@ def save_schedule(app, cfg: dict, task_name: str | None = None) -> None:
     """
     import yaml as _yaml
 
-    config = _config_path(app)
-    try:
-        raw = _yaml.safe_load(config.read_text(encoding="utf-8")) or {}
-    except Exception:
-        raw = {}
+    with _config_lock:
+        config = _config_path(app)
+        try:
+            raw = _yaml.safe_load(config.read_text(encoding="utf-8")) or {}
+        except Exception:
+            raw = {}
 
-    entry = {"cron": cfg["cron"], "enabled": bool(cfg.get("enabled", False))}
+        entry = {"cron": cfg["cron"], "enabled": bool(cfg.get("enabled", False))}
 
-    if task_name:
-        for task in raw.get("tasks", []):
-            if task.get("name") == task_name:
-                task["schedule"] = entry
-                break
-    else:
-        raw["schedule"] = entry
+        if task_name:
+            for task in raw.get("tasks", []):
+                if task.get("name") == task_name:
+                    task["schedule"] = entry
+                    break
+        else:
+            raw["schedule"] = entry
 
-    config.write_text(
-        _yaml.dump(raw, default_flow_style=False, allow_unicode=True), encoding="utf-8"
-    )
-    # Re-register all task jobs to pick up the change
-    sched = get_scheduler()
-    task_schedules = _load_task_schedules(app)
-    # Remove all existing task jobs
-    for job in sched.get_jobs():
-        if job.id.startswith("backup_task_"):
-            sched.remove_job(job.id)
-    for tname, cron in task_schedules.items():
-        _register_task_job(app, sched, tname, cron)
+        config.write_text(
+            _yaml.dump(raw, default_flow_style=False, allow_unicode=True), encoding="utf-8"
+        )
+        # Re-register all task jobs to pick up the change
+        sched = get_scheduler()
+        task_schedules = _load_task_schedules(app)
+        # Remove all existing task jobs
+        for job in sched.get_jobs():
+            if job.id.startswith("backup_task_"):
+                sched.remove_job(job.id)
+        for tname, cron in task_schedules.items():
+            _register_task_job(app, sched, tname, cron)
 
 
 def remove_schedule(app, task_name: str | None = None) -> None:
@@ -210,32 +244,33 @@ def remove_schedule(app, task_name: str | None = None) -> None:
     """
     import yaml as _yaml
 
-    config = _config_path(app)
-    if config.exists():
-        try:
-            raw = _yaml.safe_load(config.read_text(encoding="utf-8")) or {}
-            if task_name:
-                for task in raw.get("tasks", []):
-                    if task.get("name") == task_name:
-                        task.pop("schedule", None)
-                        break
-            else:
-                raw.pop("schedule", None)
-            config.write_text(
-                _yaml.dump(raw, default_flow_style=False, allow_unicode=True), encoding="utf-8"
-            )
-        except Exception as exc:
-            logger.warning("Could not update config when removing schedule: %s", exc)
+    with _config_lock:
+        config = _config_path(app)
+        if config.exists():
+            try:
+                raw = _yaml.safe_load(config.read_text(encoding="utf-8")) or {}
+                if task_name:
+                    for task in raw.get("tasks", []):
+                        if task.get("name") == task_name:
+                            task.pop("schedule", None)
+                            break
+                else:
+                    raw.pop("schedule", None)
+                config.write_text(
+                    _yaml.dump(raw, default_flow_style=False, allow_unicode=True), encoding="utf-8"
+                )
+            except Exception as exc:
+                logger.warning("Could not update config when removing schedule: %s", exc)
 
-    sched = get_scheduler()
-    if task_name:
-        job_id = f"backup_task_{task_name}"
-        if sched.get_job(job_id):
-            sched.remove_job(job_id)
-    else:
-        for job in sched.get_jobs():
-            if job.id.startswith("backup_task_"):
-                sched.remove_job(job.id)
+        sched = get_scheduler()
+        if task_name:
+            job_id = f"backup_task_{task_name}"
+            if sched.get_job(job_id):
+                sched.remove_job(job_id)
+        else:
+            for job in sched.get_jobs():
+                if job.id.startswith("backup_task_"):
+                    sched.remove_job(job.id)
 
 
 def _register_task_job(app, sched: BackgroundScheduler, task_name: str, cron: str) -> None:
@@ -269,13 +304,30 @@ def _register_task_job(app, sched: BackgroundScheduler, task_name: str, cron: st
     )
 
 
-def _run_backup(app, task_name: str | None = None) -> None:
-    """Execute a scheduled backup run for one task within the Flask application context.
+def _run_backup(app, task_name: str | None = None, *, reserved: bool = False) -> None:
+    """Run a backup in the Flask application context, one run at a time.
+
+    Scheduled jobs call this without a reservation and wait for the run slot,
+    so tasks whose schedules fire together run one after the other instead of
+    being dropped. The "Run now" route reserves the slot first (so it can refuse
+    when a backup is running) and passes ``reserved=True``. The slot is released
+    when the run ends either way.
 
     Args:
         app: The Flask application whose configuration and context are used for the backup.
         task_name: The specific task to run, or None to run all tasks.
+        reserved: True when the caller already holds the run slot.
     """
+    if not reserved:
+        _run_lock.acquire()
+    try:
+        _run_backup_locked(app, task_name)
+    finally:
+        _run_lock.release()
+
+
+def _run_backup_locked(app, task_name: str | None) -> None:
+    """Body of ``_run_backup``; the caller holds the run slot."""
     with app.app_context():
         config_path = app.config["CONFIG_PATH"]
         gmail_password = app.config.get("GMAIL_PASSWORD", "")
@@ -294,7 +346,7 @@ def _run_backup(app, task_name: str | None = None) -> None:
         except Exception:
             task_names = [task_name] if task_name else []
 
-        state.start(task_names=task_names)
+        state.start(task_name=", ".join(task_names) or label)
 
         try:
             _run_with_live_output(app, config_path, gmail_password, task_name=task_name)
@@ -411,7 +463,8 @@ def get_job_status(app) -> dict:
 
     Returns:
         A dict with ``global_schedule``, ``tasks`` (list of per-task status
-        dicts), and ``any_scheduled`` (bool).
+        dicts), ``any_scheduled`` (bool) and ``running`` (bool, true while any
+        backup is running).
     """
     sched = get_scheduler()
     global_cfg = load_schedule(app)
@@ -439,4 +492,5 @@ def get_job_status(app) -> dict:
         "global_schedule": global_cfg,
         "tasks": tasks,
         "any_scheduled": bool(tasks),
+        "running": is_run_active(),
     }
