@@ -76,6 +76,7 @@ def main(
     file_config: str,
     password_reader: Callable[[str], str] = _read_password,
     task_name: str | None = None,
+    progress_file: str | None = None,
 ) -> None:
     """Run backup tasks and send a status report email.
 
@@ -88,6 +89,8 @@ def main(
                          password string. Override in tests to avoid touching
                          the real filesystem or nix-sops secrets.
         task_name (str | None): If set, run only the task with this name.
+        progress_file (str | None): File for the sync script's progress, which
+            the web app shows; see ``BackupTask``.
 
     Raises:
         ValueError: If *task_name* is set and no task has that name.
@@ -117,7 +120,14 @@ def main(
     run_log_path: Path | None = None
     with LogDB(cfg.DB_PATH) as log_db:
         lst_task_status = []
-        for task_config in tasks_to_run:
+        total = len(tasks_to_run)
+        for index, task_config in enumerate(tasks_to_run, start=1):
+            name = task_config["name"]
+            logger.info(
+                "Task '%s' starting (%d of %d)", name, index, total,
+                extra={"progress": {"event": "task_start", "task": name,
+                                    "index": index, "total": total}},
+            )
             task_work_dir = Path(backup["dir_backup_local"].rstrip("/")) / task_config["name"]
             task_work_dir.mkdir(parents=True, exist_ok=True)
             task = BackupTask(
@@ -126,8 +136,14 @@ def main(
                 dir_remote=backup["dir_backup_remote"],
                 work_dir=task_work_dir,
                 ssh_config_file=cfg.SSH_CONFIG_PATH,
+                progress_file=Path(progress_file) if progress_file else None,
             )
             status = task.start()
+            logger.info(
+                "Task '%s' %s", name, "succeeded" if status["success"] else "failed",
+                extra={"progress": {"event": "task_end", "task": name,
+                                    "success": bool(status["success"])}},
+            )
             log_db.add_task_run(status)
             lst_task_status.append(status)
 

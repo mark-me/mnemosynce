@@ -58,6 +58,16 @@ Each step is run via `subprocess.run` (injectable via the `runner` parameter for
 
 `BackupTask` passes the step log path it records as `LOG_FILE`, so the report email attaches the script's own log when the step fails; without it the script writes `<task folder>/<task>_sync_remote.log`.
 
+#### Progress file
+
+When `BackupTask` gets a `progress_file` (the web app passes one), the scripts get `MNEMOSYNCE_PROGRESS_FILE` and `MNEMOSYNCE_TASK` in their environment. The sync script then writes its progress to that file as `key=value` lines: `task`, `snapshots_total` (the snapshots this run sends, counted before the first), `snapshots_done` (sent completely), `snapshots_failed`, `snapshot` (the one being sent, empty in between) and `files` and `bytes` sent of it so far. It writes a temporary file and renames it, so a reader never sees half of one. A file it cannot write does not stop the sync; the first failure is noted in the sync log.
+
+The files and bytes come from rsync's `--info=progress2 --no-human-readable --outbuf=N` output, read in a pipe and written at most once a second. That option only adds one summary line per update: it does not make rsync scan the whole snapshot first, as `--no-inc-recursive` would. `pipefail` keeps rsync's exit status as the snapshot's result. Without the variable the script runs rsync as before.
+
+#### Progress events
+
+The engine logs a `progress` dict with the records the web app's progress view follows (see [Scheduler](web-app.md#scheduler-schedulerpy)): `task_start` and `task_end` from `main()`, and `step_start`, `step_end` and `step_skipped` from `BackupTask`, each with the task name.
+
 ### One run per task
 
 `BackupTask.start()` holds an exclusive file lock for the whole run (backup, retention and sync), in the temporary directory and named after the task folder. A second run of the same task, for example from the command line while the web app runs it, stops at once with every step skipped and "Another run of task '<name>' is in progress" as the reason. Within the web app runs are already one at a time; the lock covers other processes.

@@ -57,11 +57,23 @@ The SSE endpoint at `GET /progress/stream` generates an infinite stream that:
 
 1. Sends an initial `state` event with the current snapshot.
 2. Polls every 300 ms for new lines via `lines_from(seq)`.
-3. Pushes `line` events for each new log line, and a `state` event after each batch.
+3. Pushes `line` events for each new log line, and a `state` event after each batch. While a run is active it also pushes a `state` event when the snapshot changed without a new line (the sync script's counters); the server time `now` and `seq` do not count as a change.
 4. Sends a final `state` + `done` event when the run finishes, then closes.
 5. Reconnects automatically after a 3-second back-off on network error.
 
 The browser client uses `EventSource` and handles `line`, `state`, and `done` event types.
+
+Besides the steps and the log, a snapshot carries what the progress bars need:
+
+| Key | Content |
+|-----|---------|
+| `task` | `{name, index, total}`: the task that is running, and its place in a run of all tasks |
+| `steps[].started_at`, `ended_at` | Epoch seconds, on the server's clock |
+| `estimate` | `{"backup": seconds}` for the current task, from `dashboard_data.get_step_estimates()`: the median of its last five successful backup steps. Empty without history |
+| `sync` | `{snapshots_total, snapshots_done, snapshots_failed, snapshot, files, bytes}` once the sync step started, read from the sync script's progress file (see [Remote sync](backup-engine.md#remote-sync)); kept after the file is removed |
+| `now` | The server's time, so the page computes elapsed time on the server's clock |
+
+The page redraws the bars every second between events, so the backup bar moves without new data.
 
 ## Scheduler — `scheduler.py`
 
@@ -69,19 +81,20 @@ The browser client uses `EventSource` and handles `line`, `state`, and `done` ev
 
 `_run_backup(app)` is the job function. It:
 
-1. Calls `state.start()`.
+1. Makes a private temporary folder for the sync script's progress file, and calls `state.start()` with the backup estimates and that file. If the folder cannot be made, the run goes on without a progress file.
 2. Attaches `_StateHandler` to the `backup_server` logger to bridge log records into `RunState`.
-3. Calls `backup_server.main.main()`.
-4. Removes the handler and calls `state.finish()`.
+3. Calls `backup_server.main.main()` with `progress_file`.
+4. Removes the handler, calls `state.finish()` and removes the temporary folder.
 
-`_StateHandler` matches known log phrases to infer step transitions:
+`_StateHandler` adds every record to the log. Records the engine logs with `extra={"progress": {...}}` also move the progress view along; it does not depend on the wording of the messages:
 
-| Phrase in log (case-insensitive) | Action |
-|----------------------------------|--------|
-| `start backup` | `state.step_running("backup")` |
-| `step 'backup' succeeded` | `state.step_done("backup", success=True)` |
-| `step 'backup' failed` | `state.step_done("backup", success=False)` |
-| *(same for `retention` and `sync`)* | |
+| `event` | Logged by | Action |
+|---------|-----------|--------|
+| `task_start` (`task`, `index`, `total`) | `main()` | `state.task_started(...)`: the steps start over as pending |
+| `step_start` (`step`) | `BackupTask._run_step()` | `state.step_running(step)` |
+| `step_end` (`step`, `success`) | `BackupTask._log_step_result()` | `state.step_done(step, success)` |
+| `step_skipped` (`step`) | `BackupTask._make_skipped_step()` | `state.step_skipped(step)` |
+| `task_end` (`success`) | `main()` | — |
 
 ## Dashboard data — `dashboard_data.py`
 
@@ -94,3 +107,4 @@ Key functions:
 | `get_summary(db_path)` | Total/success/failed run counts, last run timestamp, task name list |
 | `get_task_stats(db_path)` | Per-task run counts, success rate, last run timestamp |
 | `get_task_history(db_path, task_name, limit)` | Paginated list of runs with step details |
+| `get_step_estimates(db_path, step, runs)` | Per task, the median duration in seconds of *step* over its last *runs* successful runs; for the progress bars |
