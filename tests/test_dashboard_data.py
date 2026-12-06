@@ -84,3 +84,17 @@ def test_task_durations_without_history(tmp_path: Path):
 ])
 def test_format_duration(secs, text):
     assert format_duration(secs) == text
+
+
+def test_task_durations_read_one_snapshot(tmp_path: Path, monkeypatch):
+    """Totals and steps come from one connection, in one read transaction."""
+    import web.dashboard_data as dashboard_data
+
+    file_db = tmp_path / "log.db"
+    with LogDB(str(file_db)) as db:
+        _run(db, "a", 100, 60)
+    opened = []
+    real = dashboard_data._connect
+    monkeypatch.setattr(dashboard_data, "_connect", lambda p: opened.append(p) or real(p))
+    assert get_task_durations(file_db)["a"]["steps"]["sync"] == 59
+    assert len(opened) == 1

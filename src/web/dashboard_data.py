@@ -321,28 +321,32 @@ def get_step_estimates(db_path: Path, step: str = "backup", runs: int = 5) -> di
         return {}
     try:
         with _connect(db_path) as conn:
-            # Only the last *runs* rows per task leave the database; the index
-            # LogDB creates on (id_step, success_step, id_task, dt_step_start)
-            # serves the filter and the order.
-            rows = conn.execute(
-                """
-                SELECT id_task, secs FROM (
-                    SELECT id_task,
-                           dt_step_end - dt_step_start AS secs,
-                           ROW_NUMBER() OVER (
-                               PARTITION BY id_task ORDER BY dt_step_start DESC
-                           ) AS recent
-                    FROM task_run
-                    WHERE id_step = ? AND success_step = 1
-                      AND dt_step_start IS NOT NULL AND dt_step_end >= dt_step_start
-                )
-                WHERE recent <= ?
-                """,
-                (step, runs),
-            ).fetchall()
+            return _step_estimates(conn, step, runs)
     except sqlite3.Error:
         return {}
 
+
+def _step_estimates(conn: sqlite3.Connection, step: str, runs: int) -> dict[str, float]:
+    """Body of ``get_step_estimates``, on an open connection."""
+    # Only the last *runs* rows per task leave the database; the index
+    # LogDB creates on (id_step, success_step, id_task, dt_step_start)
+    # serves the filter and the order.
+    rows = conn.execute(
+        """
+        SELECT id_task, secs FROM (
+            SELECT id_task,
+                   dt_step_end - dt_step_start AS secs,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY id_task ORDER BY dt_step_start DESC
+                   ) AS recent
+            FROM task_run
+            WHERE id_step = ? AND success_step = 1
+              AND dt_step_start IS NOT NULL AND dt_step_end >= dt_step_start
+        )
+        WHERE recent <= ?
+        """,
+        (step, runs),
+    ).fetchall()
     durations: dict[str, list[float]] = {}
     for row in rows:
         durations.setdefault(row["id_task"], []).append(row["secs"])
@@ -353,8 +357,8 @@ def get_task_durations(db_path: Path, runs: int = 5) -> dict[str, dict]:
     """Return how long each task's runs usually take, for the dashboard.
 
     The run as a whole is the median over the task's last *runs* successful
-    runs; each step is the median of its last *runs* successful runs, from
-    ``get_step_estimates``.
+    runs; each step is the median of its last *runs* successful runs, as in
+    ``get_step_estimates``. Both are read in one transaction.
 
     Args:
         db_path (Path): Filesystem path to the SQLite dashboard database.
@@ -368,6 +372,9 @@ def get_task_durations(db_path: Path, runs: int = 5) -> dict[str, dict]:
         return {}
     try:
         with _connect(db_path) as conn:
+            # One read transaction for the totals and the steps, so a run
+            # stored meanwhile cannot make them disagree
+            conn.execute("BEGIN")
             # One row per run: the rows of a run share id_task and dt_task_start
             rows = conn.execute(
                 """
@@ -386,15 +393,16 @@ def get_task_durations(db_path: Path, runs: int = 5) -> dict[str, dict]:
                 """,
                 (runs,),
             ).fetchall()
+            steps = {
+                step: _step_estimates(conn, step, runs) for step in ("backup", "retention", "sync")
+            }
+            conn.rollback()  # only read
     except sqlite3.Error:
         return {}
 
     totals: dict[str, list[float]] = {}
     for row in rows:
         totals.setdefault(row["id_task"], []).append(row["secs"])
-    steps = {
-        step: get_step_estimates(db_path, step, runs) for step in ("backup", "retention", "sync")
-    }
     return {
         task: {
             "total": statistics.median(secs),

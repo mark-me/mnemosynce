@@ -658,3 +658,59 @@ def test_run_history_needs_a_valid_config(app, client):
     with app.app_context():
         from web.setup_state import is_setup_complete
         assert is_setup_complete(app) is False
+
+
+@pytest.mark.parametrize("tasks", [
+    "not a list",
+    [],
+    [{"name": "T"}],                                         # no source
+    [{"name": "T", "dir_source": "/a"}, {"name": "T", "dir_source": "/b"}],  # name twice
+])
+def test_upgrade_needs_a_task_list_that_can_run(app, client, tasks):
+    _write_config(app, remote=False)
+    config = yaml.safe_load(Path(app.config["CONFIG_PATH"]).read_text())
+    config["tasks"] = tasks
+    Path(app.config["CONFIG_PATH"]).write_text(yaml.dump(config))
+    _store_a_run(app)
+    with app.app_context():
+        from web.setup_state import is_setup_complete
+        assert is_setup_complete(app) is False
+    assert not _state_file(app).exists()
+
+
+def test_upgrade_does_not_add_to_a_state_written_meanwhile(app, client, monkeypatch):
+    """A state file another request writes between the first check and the
+    lock is left alone: the upgrade rule applies only without any file."""
+    _write_config(app, remote=True)
+    _store_a_run(app)
+    import web.setup_state as setup_state
+    real = setup_state._has_run_before
+
+    def history_then_other_request(a):
+        _state_file(app).write_text(json.dumps({"tested_hosts": []}))
+        return real(a)
+
+    monkeypatch.setattr(setup_state, "_has_run_before", history_then_other_request)
+    with app.app_context():
+        assert setup_state.is_setup_complete(app) is False
+    assert json.loads(_state_file(app).read_text()) == {"tested_hosts": []}
+
+
+def test_upgrade_finds_a_run_history_whose_path_has_uri_characters(app, client, tmp_path):
+    folder = tmp_path / "data?mode=rw#x"
+    folder.mkdir()
+    app.config["DB_PATH"] = folder / "log.db"
+    _write_config(app, remote=True)
+    _store_a_run(app)
+    with app.app_context():
+        from web.setup_state import is_setup_complete
+        assert is_setup_complete(app) is True
+
+
+def test_unreadable_run_history_is_logged(app, client, caplog):
+    _write_config(app, remote=True)
+    Path(app.config["DB_PATH"]).write_bytes(b"not a database" * 100)
+    with app.app_context():
+        from web.setup_state import is_setup_complete
+        assert is_setup_complete(app) is False
+    assert "Cannot read the run history" in caplog.text
