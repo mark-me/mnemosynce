@@ -8,8 +8,13 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- The progress view shows progress bars for the task that is running. The backup step is measured against how long it took in the task's last runs, with about how long is left. The sync step counts the snapshots it sends to the remote store, and shows the files and bytes sent of the current one. A run of all tasks says which task it is on, such as *Task 2 of 4*
+
 ### 🐛 Fixed
 
+- The step badges on the progress view show the step that is running. They jumped from waiting straight to done or failed, because they looked for log messages the backup never writes. A step that did not run is shown as skipped
 - Logging in no longer sends you back into the setup wizard. With a backup source on another machine, every new login lost the passed connection test and the click on **Finish setup**, because both were kept in the browser session, and every page led back to the wizard. Both are now kept in `setup_state.json` in the data folder. Once setup is finished it stays finished; only a missing or invalid configuration brings the wizard back. After changing the remote hosts, the configuration editor takes you to the connections page to test them again, and the dashboard shows the test as pending until you do. After upgrading, click **Finish setup** once more if the wizard appears
 
 ## 📦 v0.3.3

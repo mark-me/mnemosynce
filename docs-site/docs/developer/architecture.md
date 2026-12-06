@@ -98,12 +98,12 @@ sequenceDiagram
     participant Browser
 
     APSched->>Sched: trigger _run_backup(app)
-    Sched->>RS: state.start(task_name)
-    Sched->>Engine: main(config, password)
+    Sched->>RS: state.start(task_name, estimates, progress_file)
+    Sched->>Engine: main(config, password, progress_file)
     loop per log record
         Engine-->>Sched: _StateHandler.emit(record)
         Sched->>RS: state.add_line(msg)
-        Sched->>RS: state.step_running/done(...)
+        Sched->>RS: state.task_started / step_running / step_done / step_skipped
     end
     Engine->>DB: LogDB.add_task_run(status)
     Engine-->>Sched: return

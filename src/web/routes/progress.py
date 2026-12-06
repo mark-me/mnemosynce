@@ -97,7 +97,9 @@ def stream():
         idle_since = time.monotonic()
 
         # Send the initial state immediately so the page renders before logs arrive
-        yield _sse("state", json.dumps(state.snapshot()))
+        snap = state.snapshot()
+        sent = _progress_key(snap)
+        yield _sse("state", json.dumps(snap))
 
         while True:
             snap = state.snapshot()
@@ -109,6 +111,13 @@ def stream():
                     yield _sse("line", line)
                 seq = new_seq
                 # Also push a state update so step badges refresh
+                sent = _progress_key(snap)
+                yield _sse("state", json.dumps(snap))
+
+            elif snap["active"] and _progress_key(snap) != sent:
+                # Progress moved without a log line, such as the sync's counters
+                idle_since = time.monotonic()
+                sent = _progress_key(snap)
                 yield _sse("state", json.dumps(snap))
 
             elif not snap["active"]:
@@ -141,6 +150,12 @@ def stream():
     # away (noticed at the next write: a keepalive at most every few seconds).
     response.call_on_close(_stream_slots.release)
     return response
+
+
+def _progress_key(snap: dict) -> str:
+    """The parts of a snapshot that change what the page shows, so a state
+    event is only sent when one of them changed (not for the clock alone)."""
+    return json.dumps({k: v for k, v in snap.items() if k not in ("now", "seq")}, sort_keys=True)
 
 
 def _sse(event: str, data: str) -> str:
