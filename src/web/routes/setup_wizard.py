@@ -14,7 +14,7 @@ via **either** path:
 - All four automatic checks pass simultaneously (detected on the next request
   via :func:`web.setup_state.get_setup_status`), or
 - The user clicks "Finish setup" on the final step, which calls
-  :func:`web.setup_state.mark_setup_complete` to set a session flag.
+  :func:`web.setup_state.mark_setup_complete`, which stores it in the data folder.
 
 Each wizard step reuses the underlying route logic (config editor, SSH keys,
 connections, schedule) but renders inside ``wizard_base.html`` which provides
@@ -27,7 +27,7 @@ import logging
 import re
 
 import yaml
-from flask import Blueprint, current_app, redirect, render_template, url_for
+from flask import Blueprint, current_app, flash, redirect, render_template, url_for
 
 from web.auth import login_required
 from web.routes.config_editor import _config_path, _read_raw
@@ -235,7 +235,16 @@ def complete():
     Returns:
         A redirect response to the dashboard.
     """
-    mark_setup_complete()
+    try:
+        mark_setup_complete()
+    except OSError:
+        logger.exception("Cannot store that setup is finished")
+        flash(
+            "Setup could not be saved as finished: the data folder is not writable. "
+            "The server log has the details.",
+            "danger",
+        )
+        return redirect(url_for("setup.step_schedule"))
     return redirect(url_for("dashboard.index"))
 
 

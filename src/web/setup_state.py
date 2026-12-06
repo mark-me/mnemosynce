@@ -1,8 +1,8 @@
 """Setup state: whether the wizard is finished.
 
 Determines whether the four setup prerequisites have been met. Two facts that
-cannot be derived from the filesystem, that a connection test passed and that
-setup was finished, are kept in ``setup_state.json`` next to
+cannot be derived from the filesystem, which hosts passed a connection test
+and that setup was finished, are kept in ``setup_state.json`` next to
 ``backup_config.yml`` in the data folder, so they hold for every browser and
 survive logging in again and restarting the server.
 
@@ -11,8 +11,10 @@ The four checks are:
 1. **config** — ``backup_config.yml`` exists and passes structural validation.
 2. **ssh_key** — at least one ed25519 keypair exists in ``SSH_KEY_DIR``.
    Automatically satisfied when the config has no remote sources.
-3. **connection** — an SSH or email test has passed since the remote hosts
-   last changed. Automatically satisfied when the config has no remote sources.
+3. **connection** — every remote host in the config (the remote store and
+   remote sources) has passed an SSH connection test. A host that is new in
+   the config counts as untested. Automatically satisfied when the config has
+   no remote sources.
 4. **schedule** — a schedule has been saved and enabled.
 
 Setup is **complete** when the config is valid and either all four checks
@@ -29,16 +31,17 @@ Example usage::
     # {'config': True, 'ssh_key': False, 'connection': False,
     #  'schedule': False, 'complete': False, 'has_remote_sources': True}
 
-    mark_connection_tested()   # call inside an application context
+    mark_connection_tested("user@host")   # inside an application context
 """
 
 from __future__ import annotations
 
+import fcntl
 import json
 import logging
 import os
+import re
 import tempfile
-import threading
 from pathlib import Path
 
 import yaml
@@ -48,10 +51,11 @@ logger = logging.getLogger(__name__)
 
 # Kept next to backup_config.yml, in the data folder
 _STATE_FILE = "setup_state.json"
-_CONNECTION_KEY = "connection_tested"
+_LOCK_FILE = ".setup_state.lock"
+# The user@host of every remote host whose connection test passed
+_TESTED_HOSTS_KEY = "tested_hosts"
 _COMPLETE_KEY = "complete"
-# Request threads update the file one at a time
-_state_lock = threading.Lock()
+_REMOTE_RE = re.compile(r"^([^@]+@[^:/]+):")
 
 
 # ---------------------------------------------------------------------------
@@ -59,31 +63,33 @@ _state_lock = threading.Lock()
 # ---------------------------------------------------------------------------
 
 
-def _check_config(app) -> bool:
-    """Return True if the backup configuration file exists and is structurally valid.
-
-    Args:
-        app: The Flask application instance.
+def _read_config(app) -> dict | None:
+    """Parse ``backup_config.yml`` once, for all checks of one status request.
 
     Returns:
-        bool: ``True`` when the config file exists and contains all required keys.
+        dict | None: The parsed config, or None when it is missing, cannot be
+        parsed or is not a mapping.
     """
     config_path = Path(app.config["CONFIG_PATH"])
-    if not config_path.exists():
-        return False
     try:
-        with config_path.open(encoding="utf-8") as fh:
-            parsed = yaml.safe_load(fh)
-        required = [
-            "dir_backup_local",
-            "dir_backup_remote",
-            "email_sender",
-            "email_report",
-            "tasks",
-        ]
-        return isinstance(parsed, dict) and all(k in parsed for k in required)
-    except Exception:
-        return False
+        parsed = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+    except (OSError, yaml.YAMLError):
+        logger.warning("Cannot read %s", config_path, exc_info=True)
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
+def _check_config(parsed: dict | None) -> bool:
+    """Return True if the config exists and has all required keys."""
+    required = ["dir_backup_local", "dir_backup_remote", "email_sender", "email_report", "tasks"]
+    return parsed is not None and all(k in parsed for k in required)
+
+
+def _tasks(parsed: dict | None) -> list[dict]:
+    tasks = (parsed or {}).get("tasks")
+    return [t for t in tasks if isinstance(t, dict)] if isinstance(tasks, list) else []
 
 
 def _check_ssh_key(app) -> bool:
@@ -102,61 +108,33 @@ def _check_ssh_key(app) -> bool:
     return any(pub.with_suffix("").exists() for pub in ssh_dir.glob("*.pub"))
 
 
-def _check_schedule(app) -> bool:
-    """Return True if at least one task has an enabled schedule in backup_config.yml.
-
-    This checks both the global schedule and any per-task overrides.
-
-    Args:
-        app: The Flask application instance.
-
-    Returns:
-        bool: ``True`` when at least one task will run automatically.
-    """
-    config_path = Path(app.config["CONFIG_PATH"])
-    if not config_path.exists():
+def _check_schedule(parsed: dict | None) -> bool:
+    """Return True if at least one task has an enabled schedule: its own, or
+    the global one."""
+    tasks = _tasks(parsed)
+    for task in tasks:
+        task_sched = task.get("schedule") or {}
+        if isinstance(task_sched, dict) and task_sched.get("enabled") and task_sched.get("cron"):
+            return True
+    global_sched = (parsed or {}).get("schedule") or {}
+    if not isinstance(global_sched, dict):
         return False
-    try:
-        parsed = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
-        global_sched = parsed.get("schedule") or {}
-        global_enabled = bool(global_sched.get("enabled")) and bool(global_sched.get("cron"))
-        tasks = parsed.get("tasks", []) if isinstance(parsed, dict) else []
-        for task in tasks:
-            task_sched = task.get("schedule") or {}
-            if task_sched.get("enabled") and task_sched.get("cron"):
-                return True
-        return global_enabled and bool(tasks)
-    except Exception:
-        return False
+    return bool(global_sched.get("enabled")) and bool(global_sched.get("cron")) and bool(tasks)
 
 
-def _has_remote_sources(app) -> bool:
-    """Return True if any backup task source path is a remote SSH address.
+def _has_remote_sources(parsed: dict | None) -> bool:
+    """Return True if any task's source is a remote SSH address (contains ``@``,
+    as in ``user@host:/path``). Without one the SSH key and connection steps
+    are not required."""
+    return any("@" in str(task.get("dir_source", "")) for task in _tasks(parsed))
 
-    A remote source contains ``@`` (e.g. ``user@host:/path``).  When no
-    remote sources are present the SSH key and connection-test steps are not
-    required and are skipped automatically in the wizard.
 
-    Args:
-        app: The Flask application instance.
-
-    Returns:
-        bool: ``True`` when at least one task has a remote ``dir_source``.
-    """
-    config_path = Path(app.config["CONFIG_PATH"])
-    if not config_path.exists():
-        return False
-    try:
-        with config_path.open(encoding="utf-8") as fh:
-            parsed = yaml.safe_load(fh)
-        tasks = parsed.get("tasks", []) if isinstance(parsed, dict) else []
-        return any(
-            "@" in str(task.get("dir_source", ""))
-            for task in tasks
-            if isinstance(task, dict)
-        )
-    except Exception:
-        return False
+def remote_hosts(parsed: dict | None) -> set[str]:
+    """The ``user@host`` of every remote location in the config: the remote
+    store and remote task sources. These are the hosts the wizard tests."""
+    values = [(parsed or {}).get("dir_backup_remote", "")]
+    values += [task.get("dir_source", "") for task in _tasks(parsed)]
+    return {m.group(1) for v in values if (m := _REMOTE_RE.match(str(v).strip()))}
 
 
 # ---------------------------------------------------------------------------
@@ -180,50 +158,73 @@ def _read_state(app) -> dict:
     return state if isinstance(state, dict) else {}
 
 
-def _set_state(app, key: str, value: bool) -> None:
-    """Store *key* in the setup state, written whole and renamed into place."""
+def _update_state(app, change) -> None:
+    """Apply *change* to the stored setup state and write it back.
+
+    *change* gets the current state, a dict it may modify. The file is
+    written whole and renamed into place, under an exclusive lock on a lock
+    file next to it, so concurrent updates, from threads or from processes,
+    each see the other's result.
+
+    Raises:
+        OSError: When the state cannot be written; nothing is stored then.
+    """
     path = _state_path(app)
-    with _state_lock:
+    lock_fd = os.open(path.with_name(_LOCK_FILE), os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        fcntl.flock(lock_fd, fcntl.LOCK_EX)
         state = _read_state(app)
-        if state.get(key) is value:
+        before = json.dumps(state, sort_keys=True)
+        change(state)
+        if json.dumps(state, sort_keys=True) == before:
             return
-        state[key] = value
+        fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".setup_state-")
         try:
-            fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".setup_state-")
             with os.fdopen(fd, "w", encoding="utf-8") as fh:
                 json.dump(state, fh)
             os.replace(tmp, path)
-        except OSError:
-            logger.error("Cannot write %s", path, exc_info=True)
+        except BaseException:
+            Path(tmp).unlink(missing_ok=True)
+            raise
+    finally:
+        os.close(lock_fd)  # releases the lock
 
 
-def mark_connection_tested() -> None:
-    """Record that a connection test has passed. Call inside an app context."""
-    _set_state(current_app, _CONNECTION_KEY, True)
+def mark_connection_tested(host: str) -> None:
+    """Record that the connection test of *host* (``user@host``) passed.
 
+    Only hosts in the current config are kept, so a test that ends after the
+    config changed does not count for the new hosts. Call inside an app
+    context.
 
-def clear_connection_tested() -> None:
-    """Forget that a connection test passed.
-
-    Called when the config is saved with changed remote hosts, so the
-    connections are tested again. Setup stays finished: the dashboard's
-    readiness strip shows the untested connection.
+    Raises:
+        OSError: When the result cannot be stored.
     """
-    _set_state(current_app, _CONNECTION_KEY, False)
+    app = current_app._get_current_object()
+
+    def change(state: dict) -> None:
+        current = remote_hosts(_read_config(app))
+        tested = set(state.get(_TESTED_HOSTS_KEY) or []) | {host}
+        state[_TESTED_HOSTS_KEY] = sorted(tested & current)
+
+    _update_state(app, change)
 
 
 def mark_setup_complete() -> None:
     """Record that setup is finished, when the user clicks "Finish setup"
-    whether or not every check passes. Call inside an app context."""
-    _set_state(current_app, _COMPLETE_KEY, True)
+    whether or not every check passes. Call inside an app context.
+
+    Raises:
+        OSError: When it cannot be stored.
+    """
+    _update_state(current_app._get_current_object(), lambda state: state.update({_COMPLETE_KEY: True}))
 
 
-def _connection_tested(app) -> bool:
-    return bool(_read_state(app).get(_CONNECTION_KEY))
-
-
-def _finished_before(app) -> bool:
-    return bool(_read_state(app).get(_COMPLETE_KEY))
+def _connection_tested(state: dict, parsed: dict | None) -> bool:
+    """True when every remote host in the config passed its connection test.
+    A changed host counts as untested until it is tested, without having to
+    clear anything when the config is saved."""
+    return remote_hosts(parsed) <= set(state.get(_TESTED_HOSTS_KEY) or [])
 
 
 # ---------------------------------------------------------------------------
@@ -234,9 +235,10 @@ def _finished_before(app) -> bool:
 def get_setup_status(app) -> dict:
     """Compute and return the current setup readiness for all four steps.
 
-    Each step is evaluated from the filesystem and the stored setup state.
-    The ``ssh_key`` and ``connection`` checks are automatically satisfied
-    when the config contains no remote sources.
+    The config is read once, and every check is derived from that one read,
+    so a config saved meanwhile cannot mix old and new answers. The
+    ``ssh_key`` and ``connection`` checks are automatically satisfied when the
+    config contains no remote sources.
 
     Setup is **complete** when the config is valid and either all four checks
     pass or setup was finished before ("Finish setup", or all checks passing
@@ -260,18 +262,22 @@ def get_setup_status(app) -> dict:
                 'has_remote_sources': True,
             }
     """
-    has_remote = _has_remote_sources(app)
-    config_ok = _check_config(app)
+    parsed = _read_config(app)
+    state = _read_state(app)
+    has_remote = _has_remote_sources(parsed)
+    config_ok = _check_config(parsed)
     ssh_ok = _check_ssh_key(app) if has_remote else True
-    schedule_ok = _check_schedule(app)
-    connection_ok = _connection_tested(app) if has_remote else True
+    schedule_ok = _check_schedule(parsed)
+    connection_ok = _connection_tested(state, parsed) if has_remote else True
 
     all_checks_pass = config_ok and ssh_ok and connection_ok and schedule_ok
-    if all_checks_pass and not _finished_before(app):
-        _set_state(app, _COMPLETE_KEY, True)
-        finished = True
-    else:
-        finished = _finished_before(app)
+    finished = bool(state.get(_COMPLETE_KEY))
+    if all_checks_pass and not finished:
+        try:
+            _update_state(app, lambda s: s.update({_COMPLETE_KEY: True}))
+        except OSError:
+            # Complete now anyway; stored the next time it can be
+            logger.error("Cannot store that setup is finished", exc_info=True)
     # Without a valid config nothing can run, so the wizard comes back for it
     complete = config_ok and (all_checks_pass or finished)
 

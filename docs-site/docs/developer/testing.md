@@ -119,7 +119,7 @@ The wizard tests use `client.get()` and `client.post()` against a fully wired Fl
 def test_mark_connection_tested(app):
     with app.app_context():
         from web.setup_state import get_setup_status, mark_connection_tested
-        mark_connection_tested()
+        mark_connection_tested("user@host")  # every remote host in the config
         assert get_setup_status(app)["connection"] is True
 ```
 

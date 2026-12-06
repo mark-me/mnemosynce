@@ -20,7 +20,7 @@ The setup wizard is implemented across three modules that together answer one qu
 
 ### The four checks
 
-Each check is evaluated freshly on every call to `get_setup_status()`. Checks 1, 2, and 4 read the configuration and keys; check 3 reads the stored setup state (see [Stored state](#stored-state)).
+Each check is evaluated freshly on every call to `get_setup_status()`, which reads `backup_config.yml` once and derives every check from that one read, so a config saved meanwhile cannot mix old and new answers. Check 2 also reads the key folder; check 3 compares the config with the stored setup state (see [Stored state](#stored-state)).
 
 #### 1. `config`
 
@@ -40,9 +40,9 @@ The same structural check is used by the config editor route before saving — t
 
 #### 3. `connection`
 
-`_connection_tested(app)` returns `True` when `connection_tested` is set in the stored setup state.
+`_connection_tested(state, parsed)` returns `True` when every remote host in the config, `remote_hosts(parsed)`: the `user@host` of `dir_backup_remote` and of every remote `dir_source`, is in the stored `tested_hosts`. These are the hosts the wizard's connections step lists.
 
-It is set by `mark_connection_tested()`, which is called from `connections.test_ssh` and `connections.test_email` after any successful test, and cleared by `clear_connection_tested()` when the config editor saves a config with different remote hosts.
+`connections.test_ssh` calls `mark_connection_tested("user@host")` after a successful test. It keeps only hosts that are in the config at that moment, so a test that ends after the config changed does not count for the new hosts. Nothing has to be cleared when the remote hosts change: a new host is simply not in `tested_hosts`, even if the server stops right after the config is saved. A successful email test does not count; it tests Gmail, not a remote host.
 
 **Auto-satisfied** when `has_remote_sources` is `False`.
 
@@ -70,7 +70,9 @@ Once set, setup stays complete while the config is valid. A check that fails lat
 
 ### Stored state
 
-`setup_state.json`, next to `backup_config.yml` in the data folder, holds the two facts that cannot be derived from disk: `{"complete": true, "connection_tested": true}`. It is written to a temporary file and renamed into place, one request thread at a time. A missing or unreadable file counts as not finished.
+`setup_state.json`, next to `backup_config.yml` in the data folder, holds the two facts that cannot be derived from disk: `{"complete": true, "tested_hosts": ["user@host"]}`. An update reads it, changes it and writes a temporary file that is renamed into place, under an exclusive `flock` on `.setup_state.lock` next to it, so concurrent updates from threads or processes all land. A missing or unreadable file counts as not finished.
+
+A write that fails raises `OSError`: **Finish setup** then stays in the wizard with an error, and the SSH test adds a failed "Save result" step to its result. Storing the automatic completion is retried on the next request.
 
 It used to live in the Flask session. Logging in clears the session, so with a remote source every new login lost the connection test and sent the user back into the wizard.
 
