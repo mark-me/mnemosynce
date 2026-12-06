@@ -187,6 +187,10 @@
 
 {% block extra_scripts %}
 <script>
+  // Text from the server (host output, paths, error messages) is inserted as
+  // text: escape it before it goes into HTML.
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const nextUrl   = {{ (next_url | tojson) if next_url else "null" }};
   const publicKey = {{ (public_key | tojson) if public_key else "null" }};
 
@@ -249,24 +253,26 @@
     stepsEl.innerHTML = "";
     if (errorMsg) {
       stepsEl.innerHTML =
-        `<div class="text-danger small"><i class="bi bi-exclamation-triangle me-1"></i>${errorMsg}</div>`;
+        `<div class="text-danger small"><i class="bi bi-exclamation-triangle me-1"></i>${esc(errorMsg)}</div>`;
     } else {
       steps.forEach(step => {
         const icon = step.ok
           ? '<i class="bi bi-check-circle-fill text-success me-2"></i>'
           : '<i class="bi bi-x-circle-fill text-danger me-2"></i>';
         const detail = step.detail
-          ? `<div class="text-body-secondary small ms-4">${step.detail}</div>`
+          ? `<div class="text-body-secondary small ms-4">${esc(step.detail)}</div>`
           : "";
         const createBtn = (!step.ok && step.label && step.label.startsWith("Directory ") && idx != null)
-          ? `<button class="btn btn-outline-warning btn-sm ms-4 mt-1"
-                     onclick="createDir(${idx}, '${step.label.replace('Directory ', '')}')">
+          ? `<button type="button" class="btn btn-outline-warning btn-sm ms-4 mt-1 js-create-dir"
+                     data-idx="${idx}" data-path="${esc(step.label.replace('Directory ', ''))}">
                <i class="bi bi-folder-plus me-1"></i>Create directory
              </button>`
           : "";
         stepsEl.insertAdjacentHTML("beforeend",
-          `<div class="py-1">${icon}${step.label}${detail}${createBtn}</div>`);
+          `<div class="py-1">${icon}${esc(step.label)}${detail}${createBtn}</div>`);
       });
+      stepsEl.querySelectorAll(".js-create-dir").forEach(b =>
+        b.addEventListener("click", () => createDir(Number(b.dataset.idx), b.dataset.path)));
     }
     resultsEl.style.display = "block";
   }
@@ -275,7 +281,7 @@
     const icon = ok
       ? '<i class="bi bi-check-circle-fill text-success me-2"></i>'
       : '<i class="bi bi-x-circle-fill text-danger me-2"></i>';
-    stepsEl.innerHTML = `<div class="py-1">${icon}${message}</div>`;
+    stepsEl.innerHTML = `<div class="py-1">${icon}${esc(message)}</div>`;
     resultsEl.style.display = "block";
   }
 

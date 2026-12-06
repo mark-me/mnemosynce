@@ -121,19 +121,20 @@ Steps 2 and 3 (`/setup/ssh-keys` and `/setup/connections`) redirect themselves t
 
 ### `?next=` parameter
 
-Wizard step templates post forms to the **existing** route handlers for config, SSH keys, and schedule, not to new wizard-specific endpoints. Each form action includes `?next=<current-wizard-step-url>`:
+Wizard step templates post forms to the **existing** route handlers for config, SSH keys, and schedule, not to new wizard-specific endpoints. Each form action includes `?next=<wizard-step-endpoint>`, the endpoint name rather than a URL:
 
 ```html
 <form method="post"
-      action="{{ url_for('config_editor.save') }}?next={{ url_for('setup.step_config') }}">
+      action="{{ url_for('config_editor.save') }}?next=setup.step_config">
 ```
 
-The underlying route handlers (`config_editor.save`, `ssh_keys.generate`, `ssh_keys.delete`, `schedule.save`, `schedule.remove`) honour this parameter:
+The underlying route handlers (`config_editor.save`, `ssh_keys.generate`, `ssh_keys.delete`, `schedule.save`, `schedule.remove`) honour this parameter through `web.redirects.next_url`:
 
 ```python
-next_url = request.args.get("next") or url_for("config_editor.editor")
-return redirect(next_url)
+return redirect(next_url("config_editor.editor"))  # the default when next is absent or not allowed
 ```
+
+`next_url` only accepts endpoints listed in `_NEXT_ENDPOINTS` in `web/redirects.py` and builds the URL with `url_for`, so a request cannot redirect to another site. A new wizard step that posts to one of these handlers must be added to that list; any other value falls back to the default page.
 
 This avoids duplicating the save/validate logic in the wizard and keeps the standalone pages fully functional at the same time.
 

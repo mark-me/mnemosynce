@@ -17,6 +17,7 @@ from flask import (
 )
 
 from web.auth import login_required
+from web.redirects import next_url
 from web.setup_state import clear_connection_tested
 
 logger = logging.getLogger(__name__)
@@ -251,8 +252,7 @@ def save():
         return redirect(url_for("setup.step_connections"))
 
     flash("Configuration saved successfully.", "success")
-    next_url = request.args.get("next") or url_for("config_editor.editor")
-    return redirect(next_url)
+    return redirect(next_url("config_editor.editor"))
 
 
 @bp.route("/reset", methods=["POST"])

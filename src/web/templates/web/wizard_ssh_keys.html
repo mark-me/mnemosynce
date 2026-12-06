@@ -22,7 +22,7 @@
       The `next` param tells that route to redirect back here.
     #}
     <form method="post"
-          action="{{ url_for('ssh_keys.generate') }}?next={{ url_for('setup.step_ssh_keys') }}">
+          action="{{ url_for('ssh_keys.generate') }}?next=setup.step_ssh_keys">
       <div class="row g-2 align-items-end">
         <div class="col-12 col-sm-4">
           <label class="form-label small mb-1" for="key-name">
@@ -64,7 +64,7 @@
         <i class="bi bi-key-fill text-warning me-2"></i>{{ key.name }}
       </span>
       <form method="post"
-            action="{{ url_for('ssh_keys.delete') }}?next={{ url_for('setup.step_ssh_keys') }}"
+            action="{{ url_for('ssh_keys.delete') }}?next=setup.step_ssh_keys"
             onsubmit="return confirm('Delete key \'{{ key.name }}\'?')">
         <input type="hidden" name="name" value="{{ key.name }}">
         <button type="submit" class="btn btn-outline-danger btn-sm">

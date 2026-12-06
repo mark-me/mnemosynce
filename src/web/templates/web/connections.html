@@ -114,6 +114,10 @@
 
 {% block extra_scripts %}
 <script>
+  // Text from the server (host output, paths, error messages) is inserted as
+  // text: escape it before it goes into HTML.
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   async function runTrust() {
     const host = document.getElementById("trust-host").value.trim();
     if (!host) { alert("Host is required."); return; }
@@ -135,7 +139,7 @@
       const icon = data.success
         ? '<i class="bi bi-check-circle-fill text-success me-2"></i>'
         : '<i class="bi bi-x-circle-fill text-danger me-2"></i>';
-      stepsEl.innerHTML = `<div class="step-result">${icon}${data.detail}</div>`;
+      stepsEl.innerHTML = `<div class="step-result">${icon}${esc(data.detail)}</div>`;
       resultsEl.style.display = "block";
     } catch (err) {
       alert("Request failed: " + err);
@@ -150,7 +154,7 @@
     if (errorMsg) {
       stepsEl.innerHTML =
         `<div class="text-danger small step-result">
-           <i class="bi bi-exclamation-triangle me-1"></i>${errorMsg}
+           <i class="bi bi-exclamation-triangle me-1"></i>${esc(errorMsg)}
          </div>`;
     } else {
       steps.forEach(step => {
@@ -158,10 +162,10 @@
           ? '<i class="bi bi-check-circle-fill text-success me-2"></i>'
           : '<i class="bi bi-x-circle-fill text-danger me-2"></i>';
         const detail = step.detail
-          ? `<div class="step-detail text-body-secondary">${step.detail}</div>`
+          ? `<div class="step-detail text-body-secondary">${esc(step.detail)}</div>`
           : "";
         stepsEl.insertAdjacentHTML("beforeend",
-          `<div class="step-result">${icon}${step.label}${detail}</div>`);
+          `<div class="step-result">${icon}${esc(step.label)}${detail}</div>`);
       });
     }
     resultsEl.style.display = "block";

@@ -20,6 +20,7 @@ from flask import (
 from markupsafe import escape
 
 from web.auth import login_required
+from web.redirects import next_url
 from web.setup_guard import setup_complete_required
 from web.scheduler import (
     _run_backup,
@@ -97,8 +98,7 @@ def save():
             flash(f"Schedule saved but disabled for {scope}.", "info")
     except Exception as exc:
         flash(f"Could not save schedule: {exc}", "danger")
-    next_url = request.args.get("next") or url_for("schedule.index")
-    return redirect(next_url)
+    return redirect(next_url("schedule.index"))
 
 
 @bp.route("/remove", methods=["POST"])
@@ -108,8 +108,7 @@ def remove():
     remove_schedule(current_app._get_current_object(), task_name=task_name)
     scope = f"task '{task_name}'" if task_name else "global schedule"
     flash(f"Schedule removed for {scope}.", "info")
-    next_url = request.args.get("next") or url_for("schedule.index")
-    return redirect(next_url)
+    return redirect(next_url("schedule.index"))
 
 
 def _check_gmail(app) -> str | None:

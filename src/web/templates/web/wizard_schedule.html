@@ -34,7 +34,7 @@
       <div class="card-body">
         {# Posts to existing schedule.save, which redirects back here #}
         <form method="post"
-              action="{{ url_for('schedule.save') }}?next={{ url_for('setup.step_schedule') }}">
+              action="{{ url_for('schedule.save') }}?next=setup.step_schedule">
           <div class="mb-3">
             <label class="form-label small mb-1" for="cron-input">
               Cron expression
@@ -72,7 +72,7 @@
             </button>
             {% if cfg %}
             <form method="post"
-                  action="{{ url_for('schedule.remove') }}?next={{ url_for('setup.step_schedule') }}"
+                  action="{{ url_for('schedule.remove') }}?next=setup.step_schedule"
                   onsubmit="return confirm('Remove the schedule?')">
               <button type="submit" class="btn btn-outline-danger btn-sm">
                 <i class="bi bi-trash me-1"></i>Remove
