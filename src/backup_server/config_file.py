@@ -94,8 +94,17 @@ class ConfigFile:
 
         Raises:
             KeyError: If any task is missing mandatory keys such as ``name`` or ``dir_source``.
+            ValueError: If two tasks have the same name. The name identifies a
+                task everywhere (its working directory, its run history, its
+                schedule), so two tasks cannot share one.
         """
         global_schedule = self.backup_config.get("schedule")
+        names = [t.get("name") for t in self.backup_config["tasks"] if isinstance(t, dict)]
+        duplicates = sorted({n for n in names if n is not None and names.count(n) > 1})
+        if duplicates:
+            msg = f"Task names must be unique in '{self._file_config}'; used more than once: {', '.join(duplicates)}"
+            logger.error(msg)
+            raise ValueError(msg)
         for task in self.backup_config["tasks"]:
             logger.info(f"Found task '{task['name']}'")
             self._assert_keys(

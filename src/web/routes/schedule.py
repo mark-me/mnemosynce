@@ -17,14 +17,18 @@ from flask import (
     url_for,
 )
 
+from markupsafe import escape
+
 from web.auth import login_required
 from web.setup_guard import setup_complete_required
 from web.scheduler import (
     _run_backup,
     get_job_status,
     get_scheduler,
+    TaskConfigError,
     is_run_active,
     load_schedule,
+    load_task_names,
     load_task_schedule,
     release_run,
     remove_schedule,
@@ -150,6 +154,10 @@ def _check_gmail(app) -> str | None:
 def run_now():
     """Trigger a manual backup run in a background thread after pre-flight checks.
 
+    Runs all tasks, or only the task named in the optional ``task`` form field
+    (the start buttons on the dashboard send it).  An unknown task name is
+    refused with a flash message.
+
     Requires completed setup so a backup cannot be triggered before the
     configuration and (if needed) SSH keys are in place.  Verifies that Gmail
     credentials are valid before starting, so the run does not fail at the
@@ -161,30 +169,44 @@ def run_now():
 
     Returns:
         A redirect to the progress page on success or when a backup is already
-        running, or back to the referring page with a flash message on
-        pre-flight failure.
+        running; on a pre-flight failure a redirect with a flash message to the
+        dashboard (when a task was given) or the schedule page.
     """
     if is_run_active():
         flash("A backup run is already in progress.", "warning")
         return redirect(url_for("progress.index"))
     app = current_app._get_current_object()
+    task_name = request.form.get("task") or None
+    # Fixed pages, never the Referer header: that is set by the client.
+    # Flash messages are rendered unescaped (some carry links), so anything
+    # from the request or the config is escaped first.
+    back = url_for("dashboard.index") if task_name else url_for("schedule.index")
+    if task_name is not None:
+        try:
+            known = load_task_names(app)
+        except TaskConfigError as exc:
+            flash(f"Cannot start a task: {escape(str(exc))}", "danger")
+            return redirect(back)
+        if task_name not in known:
+            flash(f"There is no task named '{escape(task_name)}' in the configuration.", "danger")
+            return redirect(back)
     gmail_error = _check_gmail(app)
     if gmail_error:
-        flash(gmail_error, "danger")
+        flash(escape(gmail_error), "danger")
         flash(
             "Fix your Gmail credentials in "
             '<a href="/connections/" class="alert-link">Settings → Connections</a> '
             "before running a backup.",
             "warning",
         )
-        return redirect(request.referrer or url_for("schedule.index"))
+        return redirect(back)
 
     if not try_reserve_run():
         flash("A backup run is already in progress.", "warning")
         return redirect(url_for("progress.index"))
     try:
         threading.Thread(
-            target=_run_backup, args=(app,), kwargs={"reserved": True},
+            target=_run_backup, args=(app, task_name), kwargs={"reserved": True},
             daemon=True, name="manual-backup",
         ).start()
     except Exception:

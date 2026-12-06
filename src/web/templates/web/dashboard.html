@@ -110,6 +110,13 @@
 </div>
 
 <!-- Per-task stats -->
+{% if config_error %}
+<div class="alert alert-danger small" role="alert">
+  <i class="bi bi-exclamation-octagon me-1"></i>
+  The task list in the configuration cannot be read, so tasks cannot be started here:
+  {{ config_error }}
+</div>
+{% endif %}
 {% if task_stats %}
 <div class="card shadow-sm mb-4">
   <div class="card-header small fw-semibold">
@@ -131,13 +138,21 @@
       <tbody>
         {% for t in task_stats %}
         <tr>
-          <td class="fw-semibold">{{ t.task }}</td>
+          <td class="fw-semibold">
+            {{ t.task }}
+            {% if t.total_runs == 0 %}
+            <div class="small fw-normal text-body-secondary d-sm-none">Not run yet</div>
+            {% endif %}
+          </td>
           <td class="text-end">{{ t.total_runs }}</td>
           <td class="text-end text-success d-none d-md-table-cell">{{ t.successful }}</td>
           <td class="text-end {% if t.failed > 0 %}text-danger{% endif %} d-none d-md-table-cell">
             {{ t.failed }}
           </td>
           <td class="d-none d-sm-table-cell" style="min-width:120px">
+            {% if t.total_runs == 0 %}
+            <span class="small text-body-secondary">Not run yet</span>
+            {% else %}
             <div class="d-flex align-items-center gap-2">
               <div class="progress flex-grow-1" style="height:6px">
                 <div class="progress-bar {% if t.success_rate == 100 %}bg-success{% elif t.success_rate >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
@@ -147,13 +162,28 @@
                 {{ t.success_rate }}%
               </span>
             </div>
+            {% endif %}
           </td>
           <td class="small text-body-secondary d-none d-lg-table-cell">{{ t.last_run_ts }}</td>
           <td>
-            <a href="{{ url_for('dashboard.history', task_name=t.task) }}"
-               class="btn btn-outline-secondary btn-sm">
-              <i class="bi bi-clock-history"></i>
-            </a>
+            <div class="d-flex gap-1 justify-content-end">
+              {% if t.configured %}
+              <form method="post" action="{{ url_for('schedule.run_now') }}" class="m-0">
+                <input type="hidden" name="task" value="{{ t.task }}">
+                <button type="submit" class="btn btn-outline-success btn-sm"
+                        {% if running %}disabled title="A backup is already running"
+                        {% else %}title="Start {{ t.task }} now"{% endif %}
+                        aria-label="Start {{ t.task }} now">
+                  <i class="bi bi-play-fill"></i>
+                </button>
+              </form>
+              {% endif %}
+              <a href="{{ url_for('dashboard.history', task_name=t.task) }}"
+                 class="btn btn-outline-secondary btn-sm" title="History of {{ t.task }}"
+                 aria-label="History of {{ t.task }}">
+                <i class="bi bi-clock-history"></i>
+              </a>
+            </div>
           </td>
         </tr>
         {% endfor %}

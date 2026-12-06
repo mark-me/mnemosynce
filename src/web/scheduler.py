@@ -141,6 +141,53 @@ def _load_task_schedules(app) -> dict[str, str]:
     return result
 
 
+class TaskConfigError(Exception):
+    """The task list in backup_config.yml cannot be read or is not valid."""
+
+
+def load_task_names(app) -> list[str]:
+    """Return the names of the tasks in backup_config.yml, in config order.
+
+    A missing config has no tasks. A config that cannot be read or parsed, or
+    whose task list is malformed or repeats a name, raises instead, so callers
+    can report a broken config rather than treat every task as missing.
+
+    Args:
+        app: The Flask application instance.
+
+    Returns:
+        The task names.
+
+    Raises:
+        TaskConfigError: When the config or its task list is not valid.
+    """
+    import yaml as _yaml
+
+    config = _config_path(app)
+    if not config.exists():
+        return []
+    try:
+        raw = _yaml.safe_load(config.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, _yaml.YAMLError) as exc:
+        raise TaskConfigError(f"Could not read {config.name}: {exc}") from exc
+    if raw is None:
+        return []
+    if not isinstance(raw, dict):
+        raise TaskConfigError(f"{config.name} does not contain a mapping at the top level")
+    tasks = raw.get("tasks") or []
+    if not isinstance(tasks, list):
+        raise TaskConfigError(f"'tasks' in {config.name} is not a list")
+    names = []
+    for task in tasks:
+        name = task.get("name") if isinstance(task, dict) else None
+        if not isinstance(name, str) or not name:
+            raise TaskConfigError(f"A task in {config.name} has no name")
+        if name in names:
+            raise TaskConfigError(f"Task name '{name}' is used more than once in {config.name}")
+        names.append(name)
+    return names
+
+
 def load_schedule(app) -> dict | None:
     """Load the global schedule section from backup_config.yml.
 

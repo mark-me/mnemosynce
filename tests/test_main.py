@@ -107,3 +107,67 @@ def test_password_reader_called_with_correct_env_var(minimal_config, monkeypatch
 
     main(file_config=str(minimal_config), password_reader=capturing_reader)
     assert "GMAIL_PASSWORD_FILE" in requested_vars
+
+
+def _two_task_config(tmp_path, src_dir, dst_dir):
+    import yaml
+
+    config = {
+        "dir_backup_local": str(dst_dir),
+        "dir_backup_remote": "user@host:/remote",
+        "email_sender": "sender@example.com",
+        "email_report": "report@example.com",
+        "email_admin": "",
+        "tasks": [
+            {"name": "first", "dir_source": str(src_dir), "excludes": []},
+            {"name": "second", "dir_source": str(src_dir), "excludes": []},
+        ],
+    }
+    path = tmp_path / "two.yml"
+    path.write_text(yaml.dump(config), encoding="utf-8")
+    return path
+
+
+def _fake_engine(monkeypatch, started, reported):
+    import backup_server.main as main_module
+
+    class _Email:
+        def __init__(self, **kw):
+            pass
+
+        def send_mail(self, lst_task_status):
+            reported.append([s["name"] for s in lst_task_status])
+
+    def _task(**kw):
+        started.append(kw["task"]["name"])
+        return _FakeBackupTask(kw["task"])
+
+    monkeypatch.setattr(main_module, "EmailReport", _Email)
+    monkeypatch.setattr(main_module, "BackupTask", _task)
+
+
+def test_main_with_task_name_runs_only_that_task(tmp_path, src_dir, dst_dir, monkeypatch):
+    """main(task_name=...) starts and reports the named task and no other."""
+    started, reported = [], []
+    _fake_engine(monkeypatch, started, reported)
+    main(
+        file_config=str(_two_task_config(tmp_path, src_dir, dst_dir)),
+        password_reader=lambda _: "pw",
+        task_name="second",
+    )
+    assert started == ["second"]
+    assert reported == [["second"]]
+
+
+def test_main_with_unknown_task_name_raises(tmp_path, src_dir, dst_dir, monkeypatch):
+    """A task removed from the config before the run fails the run."""
+    started, reported = [], []
+    _fake_engine(monkeypatch, started, reported)
+    with pytest.raises(ValueError, match="gone"):
+        main(
+            file_config=str(_two_task_config(tmp_path, src_dir, dst_dir)),
+            password_reader=lambda _: "pw",
+            task_name="gone",
+        )
+    assert started == []
+    assert reported == []
