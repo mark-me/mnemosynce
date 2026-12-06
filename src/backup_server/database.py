@@ -18,6 +18,7 @@ class LogDB:
         Path(file_db).parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(file_db)
         self._create_tables()
+        self._migrate()
 
     def close(self) -> None:
         """Close the database connection. Call when done to avoid resource warnings."""
@@ -52,13 +53,30 @@ class LogDB:
         self.db.commit()
 
     def _migrate(self) -> None:
-        """Add columns introduced after initial release without dropping existing data."""
+        """Add columns introduced after initial release without dropping existing data.
+
+        Several connections may open the same old database at once (backups of
+        different tasks, or the CLI next to the web app). The check and the
+        ALTER TABLE run in one write transaction: BEGIN IMMEDIATE takes SQLite's
+        write lock, so a second caller waits, then finds the column present.
+        """
+        if self._has_column("skip_reason"):
+            return
+        self.db.commit()  # BEGIN fails inside an open transaction
         cursor = self.db.cursor()
-        existing = {row[1] for row in cursor.execute("PRAGMA table_info(task_run)")}
-        if "skip_reason" not in existing:
-            cursor.execute("ALTER TABLE task_run ADD COLUMN skip_reason TEXT")
+        cursor.execute("BEGIN IMMEDIATE")
+        try:
+            if not self._has_column("skip_reason"):
+                cursor.execute("ALTER TABLE task_run ADD COLUMN skip_reason TEXT")
             self.db.commit()
-        self._migrate()
+        except BaseException:
+            self.db.rollback()
+            raise
+
+    def _has_column(self, column: str) -> bool:
+        """Return True when the task_run table has *column*."""
+        rows = self.db.execute("PRAGMA table_info(task_run)")
+        return any(row[1] == column for row in rows)
 
     def add_task_run(self, task_status: dict) -> None:
         """Store task run results
