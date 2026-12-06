@@ -12,6 +12,7 @@ GET  /progress/state     — JSON snapshot of the current run state
 
 import json
 import logging
+import threading
 import time
 
 from flask import Blueprint, Response, render_template, stream_with_context
@@ -27,6 +28,12 @@ bp = Blueprint("progress", __name__, url_prefix="/progress")
 _IDLE_TIMEOUT = 30
 # Interval between keepalive comments when idle (seconds)
 _KEEPALIVE_INTERVAL = 5
+# Most streams open at once. Each open stream holds one of gunicorn's request
+# threads (8, see docker/Dockerfile) for a whole run, so the cap leaves the rest
+# free for the dashboard and controls. A stream over the cap gets a 503 and the
+# progress page retries a few seconds later.
+MAX_STREAMS = 4
+_stream_slots = threading.BoundedSemaphore(MAX_STREAMS)
 
 
 @bp.route("/")
@@ -73,7 +80,17 @@ def stream():
 
     The client subscribes once and receives updates until the run finishes,
     then gets a final ``state`` event and the stream closes.
+
+    At most ``MAX_STREAMS`` streams are open at once; past that the response is
+    a 503 with a ``Retry-After`` header and the page reconnects later.
     """
+    if not _stream_slots.acquire(blocking=False):
+        return Response(
+            "Too many open progress streams; retry shortly.\n",
+            status=503,
+            mimetype="text/plain",
+            headers={"Retry-After": "3"},
+        )
 
     def generate():
         seq = 0
@@ -108,14 +125,22 @@ def stream():
 
             time.sleep(0.3)
 
-    return Response(
-        stream_with_context(generate()),
-        mimetype="text/event-stream",
-        headers={
-            "Cache-Control": "no-cache",
-            "X-Accel-Buffering": "no",  # disable nginx buffering
-        },
-    )
+    try:
+        response = Response(
+            stream_with_context(generate()),
+            mimetype="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache",
+                "X-Accel-Buffering": "no",  # disable nginx buffering
+            },
+        )
+    except BaseException:
+        _stream_slots.release()
+        raise
+    # The server closes the response when the stream ends or the client goes
+    # away (noticed at the next write: a keepalive at most every few seconds).
+    response.call_on_close(_stream_slots.release)
+    return response
 
 
 def _sse(event: str, data: str) -> str:

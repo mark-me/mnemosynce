@@ -58,7 +58,8 @@ EXPOSE 5000
 # worker would run every backup twice. Threads, so the progress stream (open for
 # a whole run) neither blocks other requests nor trips the worker timeout; with
 # the default sync worker gunicorn killed the worker after 120 s, and the
-# running backup with it.
+# running backup with it. progress.MAX_STREAMS keeps half the threads free of
+# progress streams.
 CMD ["uv", "run", "gunicorn", \
     "--bind", "0.0.0.0:5000", \
     "--workers", "1", \

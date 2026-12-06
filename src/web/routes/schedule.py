@@ -20,17 +20,20 @@ from flask import (
 from web.auth import login_required
 from web.setup_guard import setup_complete_required
 from web.scheduler import (
+    _run_backup,
     get_job_status,
     get_scheduler,
+    is_run_active,
     load_schedule,
     load_task_schedule,
+    release_run,
     remove_schedule,
     save_schedule,
+    try_reserve_run,
 )
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("schedule", __name__, url_prefix="/schedule")
-_manual_run_active = False
 
 
 def _validate_cron(expr: str) -> str | None:
@@ -145,26 +148,23 @@ def _check_gmail(app) -> str | None:
 @login_required
 @setup_complete_required
 def run_now():
-    """Trigger a manual backup run in a background thread.
+    """Trigger a manual backup run in a background thread after pre-flight checks.
 
     Requires completed setup so a backup cannot be triggered before the
-    configuration and (if needed) SSH keys are in place.
-
-    Redirects to the progress page so the user can watch the run live.
-    """
-    """Trigger a manual backup run after pre-flight checks.
-
-    Verifies that Gmail credentials are valid before starting.  If the
-    credential check fails the user is redirected back with an actionable
-    error message rather than letting the run fail silently at the
+    configuration and (if needed) SSH keys are in place.  Verifies that Gmail
+    credentials are valid before starting, so the run does not fail at the
     email-report step.
 
+    The run slot is reserved here, in the request, before the thread starts:
+    two clicks at once, or a click during a scheduled run, get the "already in
+    progress" message instead of a second, overlapping backup.
+
     Returns:
-        A redirect to the progress page on success, or back to the referring
-        page with a flash message on pre-flight failure.
+        A redirect to the progress page on success or when a backup is already
+        running, or back to the referring page with a flash message on
+        pre-flight failure.
     """
-    global _manual_run_active
-    if _manual_run_active:
+    if is_run_active():
         flash("A backup run is already in progress.", "warning")
         return redirect(url_for("progress.index"))
     app = current_app._get_current_object()
@@ -179,17 +179,17 @@ def run_now():
         )
         return redirect(request.referrer or url_for("schedule.index"))
 
-    def _do_run():
-        global _manual_run_active
-        _manual_run_active = True
-        try:
-            from web.scheduler import _run_backup
-
-            _run_backup(app)
-        finally:
-            _manual_run_active = False
-
-    threading.Thread(target=_do_run, daemon=True, name="manual-backup").start()
+    if not try_reserve_run():
+        flash("A backup run is already in progress.", "warning")
+        return redirect(url_for("progress.index"))
+    try:
+        threading.Thread(
+            target=_run_backup, args=(app,), kwargs={"reserved": True},
+            daemon=True, name="manual-backup",
+        ).start()
+    except Exception:
+        release_run()
+        raise
     # Redirect to progress page so the user can watch it live
     return redirect(url_for("progress.index"))
 
@@ -198,7 +198,7 @@ def run_now():
 @login_required
 @setup_complete_required
 def status():
-    """Return a JSON snapshot of the current scheduler and manual-run state.
+    """Return a JSON snapshot of the current scheduler and run state.
 
     Polled by the schedule page to update the "next run" display and the
     running indicator without a full page reload.
@@ -206,8 +206,7 @@ def status():
     Requires completed setup; redirects to the wizard otherwise.
 
     Returns:
-        JSON object with scheduler status and ``manual_running`` flag.
+        JSON object with scheduler status and a ``running`` flag that is true
+        while any backup, scheduled or manual, is running.
     """
-    data = get_job_status(current_app._get_current_object())
-    data["manual_running"] = _manual_run_active
-    return jsonify(data)
+    return jsonify(get_job_status(current_app._get_current_object()))
