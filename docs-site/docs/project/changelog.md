@@ -6,6 +6,12 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+### 🐛 Fixed
+
+- The dashboard kept showing *Connection tested* as open after connection tests had passed. The check asks for every remote host in the configuration, the remote store included, with user and host exactly as configured, but the connections page the dashboard links to only had a free-text form and did not say which hosts those were. The connections page now lists the hosts in the configuration, each with whether it passed and buttons to test it and to trust its host key, and the dashboard names the hosts that are still untested. The wizard's connection step shows a host that already passed as passed
+
 ## 📦 v0.4.0
 
 <span class="md-tag">Release</span>

@@ -8,18 +8,64 @@
   and email provider before running a backup.
 </p>
 
+{% if targets %}
+{# The hosts in the config: each must pass a test before setup counts as ready #}
+<div class="card shadow-sm mb-4">
+  <div class="card-header d-flex align-items-center gap-2">
+    <i class="bi bi-hdd-network"></i>Hosts in your configuration
+  </div>
+  <div class="card-body">
+    <p class="text-body-secondary small mb-3">
+      Every remote host in the configuration must pass a connection test before
+      the dashboard's setup checklist counts the connection as tested.
+      A host that fails on its key can be trusted first with
+      <em>Trust host key</em>.
+    </p>
+    <ul class="list-group list-group-flush">
+      {% for t in targets %}
+      <li class="list-group-item px-0">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="me-auto">
+            <div class="fw-semibold small font-monospace">{{ t.target }}</div>
+            <div class="text-body-secondary small font-monospace">{{ t.path }}</div>
+          </div>
+          {% if t.tested %}
+          <span class="badge bg-success" id="target-badge-{{ loop.index }}">Tested</span>
+          {% else %}
+          <span class="badge bg-warning text-dark" id="target-badge-{{ loop.index }}">Not tested</span>
+          {% endif %}
+          <button class="btn btn-outline-warning btn-sm" id="target-trust-{{ loop.index }}"
+                  data-host="{{ t.host }}" onclick="runTargetTrust({{ loop.index }})">
+            <i class="bi bi-shield-plus me-1"></i>Trust host key
+          </button>
+          <button class="btn btn-primary btn-sm" id="target-btn-{{ loop.index }}"
+                  data-user="{{ t.user }}" data-host="{{ t.host }}" data-path="{{ t.path }}"
+                  onclick="runTargetTest({{ loop.index }})">
+            <i class="bi bi-play me-1"></i>Test
+          </button>
+        </div>
+        <div class="mt-2" id="target-steps-{{ loop.index }}" style="display:none"></div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}
+
 <div class="row g-4">
 
   <!-- SSH test -->
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm h-100">
       <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-terminal"></i>SSH Connection
+        <i class="bi bi-terminal"></i>{% if targets %}Other SSH Connection{% else %}SSH Connection{% endif %}
       </div>
       <div class="card-body">
         <p class="text-body-secondary small">
           Tests reachability in three steps: ping, SSH login, and (optionally)
           whether a directory exists on the remote host.
+          {% if targets %}A test here counts for the checklist only when user
+          and host are exactly those of a host in the configuration.{% endif %}
         </p>
         <div class="row g-2 mb-3">
           <div class="col-5">
@@ -177,6 +223,58 @@
     btn.innerHTML = loading
       ? '<span class="spinner-border spinner-border-sm me-1"></span>Testing…'
       : '<i class="bi bi-play me-1"></i>Run test';
+  }
+
+  async function postJson(url, body) {
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    return resp.json();
+  }
+
+  function setTargetBadge(idx, text, cls) {
+    const badge = document.getElementById(`target-badge-${idx}`);
+    badge.textContent = text;
+    badge.className = `badge ${cls}`;
+  }
+
+  // Test one host from the configuration; a pass marks it tested
+  async function runTargetTest(idx) {
+    const btn = document.getElementById(`target-btn-${idx}`);
+    const stepsEl = document.getElementById(`target-steps-${idx}`);
+    const { user, host, path } = btn.dataset;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Testing…';
+    try {
+      const data = await postJson("{{ url_for('connections.test_ssh') }}", { user, host, path });
+      renderSteps(stepsEl, stepsEl, data.steps || [], data.error || null);
+      const saved = (data.steps || []).every(step => step.ok);
+      if (data.success && saved) setTargetBadge(idx, "Tested", "bg-success");
+      else setTargetBadge(idx, "Failed", "bg-danger");
+    } catch (err) {
+      alert("Request failed: " + err);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-play me-1"></i>Test';
+    }
+  }
+
+  async function runTargetTrust(idx) {
+    const btn = document.getElementById(`target-trust-${idx}`);
+    const stepsEl = document.getElementById(`target-steps-${idx}`);
+    btn.disabled = true;
+    try {
+      const data = await postJson("{{ url_for('connections.trust_host_key') }}",
+                                  { host: btn.dataset.host });
+      renderSteps(stepsEl, stepsEl, [{ label: "Trust host key", ok: data.success,
+                                       detail: data.detail }], null);
+    } catch (err) {
+      alert("Request failed: " + err);
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   async function runTest(type) {

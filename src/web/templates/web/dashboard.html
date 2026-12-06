@@ -38,6 +38,12 @@
         Schedule set
       </span>
     </div>
+    {% if setup_status.has_remote_sources and setup_status.untested_hosts %}
+    <div class="small text-body-secondary mt-2">
+      Not yet tested:
+      {% for h in setup_status.untested_hosts %}<code>{{ h }}</code>{% if not loop.last %}, {% endif %}{% endfor %}
+    </div>
+    {% endif %}
     <div class="mt-2 d-flex flex-wrap gap-2">
       {% if not setup_status.config %}
       <a href="{{ url_for('config_editor.editor') }}" class="btn btn-sm btn-warning">

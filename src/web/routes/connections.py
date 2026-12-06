@@ -11,7 +11,7 @@ from pathlib import Path
 from flask import Blueprint, current_app, jsonify, render_template, request
 
 from web.auth import login_required
-from web.setup_state import mark_connection_tested
+from web.setup_state import connection_targets, mark_connection_tested
 
 
 def _ssh_config_args() -> list[str]:
@@ -242,9 +242,13 @@ def index():
     """Render the connections test page for SSH and email checks.
 
     This view serves the HTML UI where users can trigger connection tests
-    and see step-by-step results for SSH and SMTP connectivity.
+    and see step-by-step results for SSH and SMTP connectivity. The remote
+    hosts in the config are listed, each with whether it passed its test.
     """
-    return render_template("web/connections.html")
+    return render_template(
+        "web/connections.html",
+        targets=connection_targets(current_app._get_current_object()),
+    )
 
 
 @bp.route("/ssh", methods=["POST"])

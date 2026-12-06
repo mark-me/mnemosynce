@@ -59,7 +59,8 @@ _LOCK_FILE = ".setup_state.lock"
 # The user@host of every remote host whose connection test passed
 _TESTED_HOSTS_KEY = "tested_hosts"
 _COMPLETE_KEY = "complete"
-_REMOTE_RE = re.compile(r"^([^@]+@[^:/]+):")
+# user@host:path, as in a remote store or a remote task source
+_REMOTE_RE = re.compile(r"^([^@]+)@([^:/]+):(.*)$")
 
 
 # ---------------------------------------------------------------------------
@@ -133,12 +134,34 @@ def _has_remote_sources(parsed: dict | None) -> bool:
     return any("@" in str(task.get("dir_source", "")) for task in _tasks(parsed))
 
 
-def remote_hosts(parsed: dict | None) -> set[str]:
-    """The ``user@host`` of every remote location in the config: the remote
-    store and remote task sources. These are the hosts the wizard tests."""
+def remote_locations(parsed: dict | None) -> list[dict]:
+    """Every remote location in the config, the remote store first and then
+    the remote task sources, one per ``user@host``: the first path seen for a
+    host is kept.
+
+    Returns:
+        list[dict]: Entries with ``user``, ``host``, ``path`` and ``target``
+        (``user@host``), in config order.
+    """
     values = [(parsed or {}).get("dir_backup_remote", "")]
     values += [task.get("dir_source", "") for task in _tasks(parsed)]
-    return {m.group(1) for v in values if (m := _REMOTE_RE.match(str(v).strip()))}
+    locations: dict[str, dict] = {}
+    for value in values:
+        m = _REMOTE_RE.match(str(value or "").strip())
+        if m:
+            user, host, path = m.groups()
+            target = f"{user}@{host}"
+            locations.setdefault(
+                target, {"user": user, "host": host, "path": path, "target": target}
+            )
+    return list(locations.values())
+
+
+def remote_hosts(parsed: dict | None) -> set[str]:
+    """The ``user@host`` of every remote location in the config: the remote
+    store and remote task sources. These are the hosts that must pass a
+    connection test."""
+    return {loc["target"] for loc in remote_locations(parsed)}
 
 
 # ---------------------------------------------------------------------------
@@ -294,16 +317,24 @@ def _finished_before_upgrade(app, parsed: dict | None, config_ok: bool) -> bool:
     return outcome["finished"]
 
 
-def _connection_tested(state: dict, parsed: dict | None) -> bool:
-    """True when every remote host in the config passed its connection test.
-    A changed host counts as untested until it is tested, without having to
-    clear anything when the config is saved."""
-    return remote_hosts(parsed) <= set(state.get(_TESTED_HOSTS_KEY) or [])
+def _untested_hosts(state: dict, parsed: dict | None) -> list[str]:
+    """The remote hosts in the config that have not passed a connection test,
+    sorted. A changed host counts as untested until it is tested, without
+    having to clear anything when the config is saved."""
+    return sorted(remote_hosts(parsed) - set(state.get(_TESTED_HOSTS_KEY) or []))
 
 
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
+
+
+def connection_targets(app) -> list[dict]:
+    """The remote locations in the config, as :func:`remote_locations` gives
+    them, each with ``tested``: whether its host passed a connection test."""
+    tested = set(_read_state(app).get(_TESTED_HOSTS_KEY) or [])
+    locations = remote_locations(_read_config(app))
+    return [{**loc, "tested": loc["target"] in tested} for loc in locations]
 
 
 def get_setup_status(app) -> dict:
@@ -323,8 +354,10 @@ def get_setup_status(app) -> dict:
         app: The Flask application instance.
 
     Returns:
-        dict: A mapping with boolean values for each step key plus two extra
-        keys — ``complete`` (bool) and ``has_remote_sources`` (bool).
+        dict: A mapping with boolean values for each step key plus
+        ``complete`` (bool), ``has_remote_sources`` (bool) and
+        ``untested_hosts``: the ``user@host`` of each remote host that has not
+        passed a connection test, sorted.
 
         Example::
 
@@ -335,6 +368,7 @@ def get_setup_status(app) -> dict:
                 'schedule': False,
                 'complete': False,
                 'has_remote_sources': True,
+                'untested_hosts': ['user@host'],
             }
     """
     parsed = _read_config(app)
@@ -343,7 +377,8 @@ def get_setup_status(app) -> dict:
     config_ok = _check_config(parsed)
     ssh_ok = _check_ssh_key(app) if has_remote else True
     schedule_ok = _check_schedule(parsed)
-    connection_ok = _connection_tested(state, parsed) if has_remote else True
+    untested = _untested_hosts(state, parsed) if has_remote else []
+    connection_ok = not untested
 
     all_checks_pass = config_ok and ssh_ok and connection_ok and schedule_ok
     finished = bool(state.get(_COMPLETE_KEY)) or _finished_before_upgrade(app, parsed, config_ok)
@@ -363,6 +398,7 @@ def get_setup_status(app) -> dict:
         "schedule": schedule_ok,
         "complete": complete,
         "has_remote_sources": has_remote,
+        "untested_hosts": untested,
     }
 
 
