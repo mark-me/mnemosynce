@@ -1,0 +1,166 @@
+"""Tests for the code-scanning fixes in the web app.
+
+Covers:
+
+- Redirects: ``?next=`` only selects allowed pages; the login returns to the
+  page kept in the session, and only to a path on this site.
+- Error details from exceptions stay in the server log, not in JSON responses.
+- Every script and stylesheet loaded from a CDN carries an integrity hash.
+- The connection pages' JavaScript parses (checked with node when present).
+"""
+
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+
+import pytest
+
+from tests.test_web_concurrency import app, client  # noqa: F401 (fixtures)
+from web.redirects import local_path
+
+
+@pytest.fixture()
+def prod_client(app):  # noqa: F811
+    """A client of an app that enforces login, as in production."""
+    app.config["APP_ENV"] = "production"
+    return app.test_client()
+
+
+def _login(c, **query):
+    return c.post(
+        "/login",
+        query_string=query,
+        data={"username": app_admin(c), "password": c.application.config["ADMIN_PASSWORD"]},
+    )
+
+
+def app_admin(c):
+    return c.application.config["ADMIN_USER"]
+
+
+# --- redirects ---------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "path, expected",
+    [
+        ("/dashboard/", "/dashboard/"),
+        ("/dashboard/history/t1", "/dashboard/history/t1"),
+        (None, None),
+        ("", None),
+        ("dashboard", None),
+        ("//evil.example/", None),
+        ("/\\evil.example/", None),
+        ("https://evil.example/", None),
+        ("/https:/evil", None),
+    ],
+)
+def test_local_path(path, expected):
+    assert local_path(path) == expected
+
+
+def test_login_returns_to_requested_page(prod_client):
+    resp = prod_client.get("/dashboard/history/t1")
+    assert resp.status_code == 302
+    assert resp.headers["Location"] == "/login"  # no ?next= in the URL
+    resp = _login(prod_client)
+    assert resp.headers["Location"] == "/dashboard/history/t1"
+
+
+@pytest.mark.parametrize("target", ["https://evil.example/", "//evil.example/"])
+def test_login_ignores_next_parameter(prod_client, target):
+    resp = _login(prod_client, next=target)
+    assert resp.status_code == 302
+    assert "evil" not in resp.headers["Location"]
+
+
+def test_login_ignores_offsite_path_in_session(prod_client):
+    with prod_client.session_transaction() as sess:
+        sess["login_next"] = "//evil.example/"
+    resp = _login(prod_client)
+    assert "evil" not in resp.headers["Location"]
+
+
+def test_wrong_password_does_not_log_in(prod_client):
+    resp = prod_client.post("/login", data={"username": "admin", "password": "nope"})
+    assert resp.status_code == 200
+    assert prod_client.get("/dashboard/").status_code == 302
+
+
+@pytest.mark.parametrize(
+    "next_value, expected",
+    [
+        ("setup.step_schedule", "/setup/schedule"),
+        ("https://evil.example/", "/schedule/"),
+        ("//evil.example/", "/schedule/"),
+        ("auth.logout", "/schedule/"),
+        (None, "/schedule/"),
+    ],
+)
+def test_form_next_only_selects_allowed_pages(client, next_value, expected):  # noqa: F811
+    query = {"next": next_value} if next_value else {}
+    resp = client.post("/schedule/remove", query_string=query, data={"task_name": "t0"})
+    assert resp.status_code == 302
+    assert resp.headers["Location"] == expected
+
+
+def test_wizard_forms_send_endpoint_names(client, monkeypatch):  # noqa: F811
+    """The wizard pages post ?next=<endpoint>, which the routes accept."""
+    html = client.get("/setup/schedule").get_data(as_text=True)
+    assert "?next=setup.step_schedule" in html
+
+
+# --- exception details -------------------------------------------------------
+
+
+def test_email_test_keeps_exception_text_out_of_response(app, client, monkeypatch):  # noqa: F811
+    app.config["GMAIL_ADDRESS"] = "a@example.com"
+    app.config["GMAIL_PASSWORD"] = "pw"
+    monkeypatch.setattr("web.routes.connections.socket.getaddrinfo", lambda *a: None)
+
+    def boom(*a, **k):
+        raise RuntimeError("internal detail /secret/path")
+
+    monkeypatch.setattr("web.routes.connections.smtplib.SMTP_SSL", boom)
+    resp = client.post("/connections/email", json={})
+    body = resp.get_data(as_text=True)
+    assert "secret" not in body
+    assert "server log" in body
+
+
+# --- CDN integrity -----------------------------------------------------------
+
+
+@pytest.mark.parametrize("page", ["/config/", "/setup/config"])
+def test_cdn_assets_have_integrity(client, page):  # noqa: F811
+    html = client.get(page).get_data(as_text=True)
+    tags = re.findall(r"<(?:script|link)\b[^>]*https://[^>]*>", html)
+    assets = [t for t in tags if "src=" in t or 'rel="stylesheet"' in t]
+    assert assets
+    for tag in assets:
+        assert 'integrity="sha' in tag, tag
+        assert 'crossorigin="anonymous"' in tag, tag
+
+
+# --- connection page scripts -------------------------------------------------
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+@pytest.mark.parametrize("page", ["/connections/", "/setup/connections"])
+def test_connection_page_scripts_parse(app, client, page, tmp_path):  # noqa: F811
+    # The wizard shows its connections step only for configs with remote sources.
+    app.config["CONFIG_PATH"].write_text(
+        "tasks:\n  - name: r\n    dir_source: user@host:/data\n", encoding="utf-8"
+    )
+    resp = client.get(page)
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
+    assert any("const esc" in s for s in scripts)
+    for i, script in enumerate(scripts):
+        f = tmp_path / f"s{i}.js"
+        f.write_text(script, encoding="utf-8")
+        result = subprocess.run(["node", "--check", str(f)], capture_output=True, text=True)
+        assert result.returncode == 0, result.stderr

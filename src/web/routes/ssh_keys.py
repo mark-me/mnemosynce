@@ -28,6 +28,7 @@ from flask import (
 
 from config import get_config
 from web.auth import login_required
+from web.redirects import next_url
 
 logger = logging.getLogger(__name__)
 
@@ -112,8 +113,7 @@ def generate():
     get_config()._write_ssh_config()
 
     flash(f"Key '{name}' generated successfully.", "success")
-    next_url = request.args.get("next") or url_for("ssh_keys.index")
-    return redirect(next_url)
+    return redirect(next_url("ssh_keys.index"))
 
 
 @bp.route("/delete", methods=["POST"])
@@ -138,5 +138,4 @@ def delete():
     else:
         flash(f"No files found for key '{name}'.", "warning")
 
-    next_url = request.args.get("next") or url_for("ssh_keys.index")
-    return redirect(next_url)
+    return redirect(next_url("ssh_keys.index"))

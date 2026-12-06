@@ -9,6 +9,7 @@ exists.
 """
 
 import functools
+import hmac
 
 from flask import (
     Blueprint,
@@ -20,6 +21,8 @@ from flask import (
     session,
     url_for,
 )
+
+from web.redirects import local_path
 
 bp = Blueprint("auth", __name__)
 
@@ -36,7 +39,10 @@ def login_required(view):
         if current_app.config["APP_ENV"] == "development":
             return view(*args, **kwargs)
         if not session.get("logged_in"):
-            return redirect(url_for("auth.login", next=request.path))
+            # Remember the page in the session, not in the login URL, so a
+            # crafted login link cannot choose where a login ends up.
+            session["login_next"] = request.path
+            return redirect(url_for("auth.login"))
         return view(*args, **kwargs)
 
     return wrapped
@@ -57,13 +63,17 @@ def login():
     if request.method == "POST":
         username = request.form.get("username", "")
         password = request.form.get("password", "")
-        if (
-            username == current_app.config["ADMIN_USER"]
-            and password == current_app.config["ADMIN_PASSWORD"]
-        ):
+        # compare_digest takes as long for a near miss as for a wrong guess.
+        user_ok = hmac.compare_digest(
+            username.encode(), str(current_app.config["ADMIN_USER"]).encode()
+        )
+        password_ok = hmac.compare_digest(
+            password.encode(), str(current_app.config["ADMIN_PASSWORD"]).encode()
+        )
+        if user_ok and password_ok:
+            next_page = local_path(session.get("login_next")) or url_for("main.index")
             session.clear()
             session["logged_in"] = True
-            next_page = request.args.get("next") or url_for("main.index")
             return redirect(next_page)
         flash("Invalid username or password.", "danger")
     return render_template("web/login.html")

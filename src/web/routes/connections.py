@@ -176,7 +176,12 @@ def _add_smtp_reachability_step(steps: list[dict]) -> bool:
         steps.append({"label": "Reach smtp.gmail.com:465", "ok": True, "detail": ""})
         return True
     except OSError as exc:
-        steps.append({"label": "Reach smtp.gmail.com:465", "ok": False, "detail": str(exc)})
+        logger.warning("Could not resolve smtp.gmail.com: %s", exc)
+        steps.append({
+            "label": "Reach smtp.gmail.com:465",
+            "ok": False,
+            "detail": "Cannot resolve smtp.gmail.com — check DNS and network connectivity.",
+        })
         return False
 
 
@@ -216,8 +221,15 @@ def _add_smtp_login_and_send_steps(
             }
         )
         return False
-    except Exception as exc:
-        steps.append({"label": "Send test email", "ok": False, "detail": str(exc)})
+    except Exception:
+        # The exception text can carry server responses and internals; it goes
+        # to the log, the browser gets a fixed message.
+        logger.exception("Sending the test email failed")
+        steps.append({
+            "label": "Send test email",
+            "ok": False,
+            "detail": "Sending the test email failed; the server log has the details.",
+        })
         return False
 
 
@@ -308,7 +320,11 @@ def trust_host_key():
             f.write(scanned_keys + "\n")
     except OSError as exc:
         logger.error("Failed to write known_hosts at %s: %s", known_hosts, exc)
-        return jsonify({"success": False, "host": host, "detail": f"Could not write known_hosts: {exc}"})
+        return jsonify({
+            "success": False,
+            "host": host,
+            "detail": "Could not write the trusted host keys file; the server log has the details.",
+        })
 
     logger.info("Trusted host key for '%s' written to %s", host, known_hosts)
     return jsonify({

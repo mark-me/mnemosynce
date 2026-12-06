@@ -11,6 +11,11 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### 🔒 Security
 
 - Updated Werkzeug to 3.1.9, against serving a Windows device name such as `NUL:` as a file, which hangs the request. This only affects servers on Windows, so not the Docker image
+- After logging in, or saving a form in the setup wizard, you only return to a page of Mnemosynce. A crafted login link could send you to another site after a successful login
+- The connection test pages show messages from remote hosts as text. A remote host could put HTML or script into the page through the output of `ssh-keyscan` or `mkdir`
+- The scripts and stylesheets loaded from a CDN (CodeMirror in the configuration editor, Bootstrap Icons) are checked against a known hash, so a changed file is not run
+- Failed email and host-key tests no longer show the server's error text in the browser; the details are in the server log
+- The login compares the user name and password in constant time
 
 ## 📦 v0.3.0
 
