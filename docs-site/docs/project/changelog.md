@@ -6,6 +6,12 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## 🚧 Unreleased
+
+### 🔒 Security
+
+- Updated Werkzeug to 3.1.9, against serving a Windows device name such as `NUL:` as a file, which hangs the request. This only affects servers on Windows, so not the Docker image
+
 ## 📦 v0.3.0
 
 <span class="md-tag">Release</span>
