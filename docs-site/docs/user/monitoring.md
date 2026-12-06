@@ -24,7 +24,7 @@ If the task list in `backup_config.yml` cannot be read (a YAML error, `tasks` no
 
 ### Readiness strip
 
-When any of the four setup checks are still incomplete (config, SSH key, connection tested, schedule), a warning strip appears at the top of the dashboard with badge indicators and a direct link back to the relevant setup step.
+When any of the four setup checks are still incomplete (config, SSH key, connection tested, schedule), a warning strip appears at the top of the dashboard with badge indicators and a direct link back to the relevant setup step. When the connection check is open, the strip names the remote hosts that have not passed a test yet; the **Test connections** page lists every host in the configuration with a button to test it.
 
 ### Full history
 

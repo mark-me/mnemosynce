@@ -23,7 +23,11 @@
       <div class="card shadow-sm h-100" id="card-ssh-{{ loop.index }}">
         <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
           <i class="bi bi-terminal"></i>SSH — {{ rh.user }}@{{ rh.host }}
+          {% if rh.tested %}
+          <span class="ms-auto badge bg-success" id="badge-ssh-{{ loop.index }}">Passed</span>
+          {% else %}
           <span class="ms-auto badge bg-secondary" id="badge-ssh-{{ loop.index }}">Not tested</span>
+          {% endif %}
         </div>
         <div class="card-body">
           <p class="text-body-secondary small mb-3">

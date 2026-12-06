@@ -17,8 +17,8 @@ flowchart LR
     style E fill:#1D6A39,color:#fff,stroke:none
 ```
 
-!!! info "Local-only sources skip steps 2 and 3"
-    If every backup source in your configuration is a local path (no `user@host:` syntax), the SSH Keys and Connections steps are skipped automatically — you go straight from Configuration to Schedule.
+!!! info "A local-only setup skips steps 2 and 3"
+    If every backup source and the remote store (`dir_backup_remote`) in your configuration are local paths (no `user@host:` syntax), the SSH Keys and Connections steps are skipped automatically — you go straight from Configuration to Schedule. A remote store on another machine needs both steps, even when all sources are local.
 
 ---
 

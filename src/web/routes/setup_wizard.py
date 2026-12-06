@@ -24,7 +24,6 @@ the stepper header and suppresses the standard operations navbar.
 from __future__ import annotations
 
 import logging
-import re
 
 import yaml
 from flask import Blueprint, current_app, flash, redirect, render_template, url_for
@@ -33,46 +32,19 @@ from web.auth import login_required
 from web.routes.config_editor import _config_path, _read_raw
 from web.routes.ssh_keys import _list_keys
 from web.scheduler import get_job_status, load_schedule
-from web.setup_state import get_setup_status, is_setup_complete, mark_setup_complete
+from web.setup_state import (
+    connection_targets,
+    get_setup_status,
+    is_setup_complete,
+    mark_setup_complete,
+)
 
 
 def _parse_remote_hosts() -> list[dict]:
-    """Return a list of remote hosts extracted from the current config file.
-
-    Each entry has ``user``, ``host``, and ``path`` keys, parsed from
-    ``user@host:/path`` style values found in ``dir_backup_remote`` and any
-    task ``dir_source`` fields that contain ``@``.
-
-    Duplicates (same user+host) are deduplicated, keeping the first path seen.
-    """
-    path = _config_path()
-    if not path.exists():
-        return []
-    try:
-        config = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    except yaml.YAMLError:
-        return []
-
-    seen: set[tuple[str, str]] = set()
-    hosts: list[dict] = []
-
-    def _add(value: str) -> None:
-        if not value or "@" not in value:
-            return
-        # Match user@host:/path or user@host:path
-        m = re.match(r"^([^@]+)@([^:/]+):(.*)$", str(value).strip())
-        if not m:
-            return
-        user, host, path = m.group(1), m.group(2), m.group(3)
-        if (user, host) not in seen:
-            seen.add((user, host))
-            hosts.append({"user": user, "host": host, "path": path})
-
-    _add(config.get("dir_backup_remote", ""))
-    for task in config.get("tasks", []):
-        _add(task.get("dir_source", ""))
-
-    return hosts
+    """The remote hosts in the current config, each with ``user``, ``host``,
+    ``path``, ``target`` (``user@host``) and ``tested``: the same hosts the
+    connection check of the setup status asks for."""
+    return connection_targets(current_app._get_current_object())
 
 logger = logging.getLogger(__name__)
 
@@ -343,7 +315,6 @@ def step_connections():
     try:
         config_path = _config_path()
         if config_path.exists():
-            import yaml
             parsed = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
             ctx["email_report"] = parsed.get("email_report", "")
         else:
