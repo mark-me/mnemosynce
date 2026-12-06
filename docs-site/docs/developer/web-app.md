@@ -21,6 +21,20 @@ The Flask application lives in `src/web/`. It is created by `create_app()` in `a
 
 `base.html` uses `setup_complete` to choose between the wizard navbar and the operations navbar without any per-route logic.
 
+### Help links — `docs.py`
+
+`docs_url(page, anchor=None)` is a template global that gives the URL of a documentation page on the site in `DOCS_URL` (default `https://mark-me.github.io/mnemosynce/`). `page` is the source path below `docs-site/docs` without `.md`, such as `user/scheduling`; `anchor` is a heading's id, such as `cron-expression-reference`.
+
+A page names its documentation at the top of its template, and `base.html` points the navbar's **Help** item there:
+
+```jinja
+{% import "web/_help.html" as help %}
+{% set help_page = "user/scheduling" %}
+{% set help_anchor = "per-task-schedule-overrides" %}   {# optional #}
+```
+
+`help.page_help(help_page, help_anchor | default(none))` puts the same link next to the page title, and `help.help_link(page, anchor, title)` puts a question mark next to a field or card. `tests/test_help_links.py` checks that every page and section the templates link to exists in `docs-site/docs`, so renaming a page or a heading the UI links to fails the tests.
+
 ## Authentication — `auth.py`
 
 `login_required` is a decorator that:

@@ -1,8 +1,10 @@
 {% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/scheduling" %}
 {% block title %}Schedule — Mnemosynce{% endblock %}
 
 {% block content %}
-<h2 class="h4 mb-1"><i class="bi bi-clock-history me-2"></i>Schedule</h2>
+<h2 class="h4 mb-1"><i class="bi bi-clock-history me-2"></i>Schedule {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
 <p class="text-body-secondary small mb-4">
   Set a global default schedule that applies to all tasks, then override
   individual tasks as needed. All times are in UTC.
@@ -105,7 +107,7 @@
 
 <!-- Per-task overrides -->
 {% if status.tasks %}
-<h3 class="h5 mt-4 mb-3"><i class="bi bi-sliders me-2"></i>Per-task overrides</h3>
+<h3 class="h5 mt-4 mb-3"><i class="bi bi-sliders me-2"></i>Per-task overrides {{ help.help_link("user/scheduling", "per-task-schedule-overrides", "Per-task schedules in the documentation") }}</h3>
 <div class="row g-3">
   {% for t in status.tasks %}
   <div class="col-12 col-md-6 col-xl-4">

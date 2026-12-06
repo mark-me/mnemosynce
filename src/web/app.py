@@ -60,6 +60,10 @@ def create_app(config: BaseConfig = None) -> Flask:
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(progress_bp)
 
+    # Help links to the documentation, in every template
+    from web.docs import docs_url
+    app.jinja_env.globals["docs_url"] = docs_url
+
     # Make setup_status available in every template so base.html can switch
     # between the wizard navbar and the operations navbar without extra route
     # logic in each view function.

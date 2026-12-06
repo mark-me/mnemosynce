@@ -139,8 +139,15 @@
         {% endif %}
         {% endif %}{# logged_in #}
 
-        <!-- Right side: theme toggle + logout -->
+        <!-- Right side: help, theme toggle + logout -->
         <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+          <li class="nav-item">
+            {# A page sets help_page and help_anchor to the documentation about it #}
+            <a class="nav-link" href="{{ docs_url(help_page | default('user/index'), help_anchor | default(none)) }}"
+               target="_blank" rel="noopener" title="Documentation about this page">
+              <i class="bi bi-question-circle me-1"></i>Help
+            </a>
+          </li>
           <li class="nav-item">
             <button id="theme-toggle" title="Toggle dark/light mode"
                     aria-label="Toggle dark/light mode">

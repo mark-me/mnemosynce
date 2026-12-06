@@ -106,3 +106,15 @@ footer {
   margin-left: 1.6rem;
   opacity: 0.75;
 }
+
+/* Context help: a quiet question mark next to a title or field */
+.help-link {
+  font-size: 0.85em;
+  font-weight: normal;
+  text-decoration: none;
+  vertical-align: baseline;
+}
+.help-link:hover,
+.help-link:focus {
+  color: var(--bs-primary) !important;
+}

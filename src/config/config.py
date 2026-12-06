@@ -48,6 +48,9 @@ class BaseConfig:
     ADMIN_USER: str = os.getenv("ADMIN_USER", "admin")
     ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "dev-password")
 
+    # --- Documentation, for the help links ---
+    DOCS_URL: str = os.getenv("DOCS_URL", "https://mark-me.github.io/mnemosynce/")
+
     # --- Email (Gmail) ---
     GMAIL_ADDRESS: str = os.getenv("GMAIL_ADDRESS", "")
     GMAIL_PASSWORD: str = os.getenv("GMAIL_PASSWORD", "")

@@ -1,9 +1,12 @@
 {% extends "web/wizard_base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/setup-wizard" %}
+{% set help_anchor = "step-2-ssh-keys" %}
 {% block title %}Setup - SSH Keys - Mnemosynce{% endblock %}
 
 {% block wizard_content %}
 <div class="mb-1">
-  <h2 class="h5 mb-0"><i class="bi bi-key me-2 text-warning"></i>SSH Keys</h2>
+  <h2 class="h5 mb-0"><i class="bi bi-key me-2 text-warning"></i>SSH Keys {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
 </div>
 <p class="text-body-secondary small mb-3">
   Generate an ed25519 keypair for each remote host.  After generating, copy

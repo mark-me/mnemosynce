@@ -6,6 +6,12 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- Context help in the web UI. The **Help** item in the navbar and the question mark next to each page's title open the documentation about that page, the wizard steps included. Question marks next to the cron field, the per-task schedules, the setup checklist, trusting host keys, copying a public key and the email test open the section about them. `DOCS_URL` points the links at a copy of the documentation hosted elsewhere
+
 ## 📦 v0.4.1
 
 <span class="md-tag">Release</span>
