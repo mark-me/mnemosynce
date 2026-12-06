@@ -8,8 +8,8 @@ Mnemosynce is not yet at 1.0. Security fixes go into the latest release only, so
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 0.3.x   | :white_check_mark: |
-| < 0.3   | :x:                |
+| 0.4.x   | :white_check_mark: |
+| < 0.4   | :x:                |
 
 The Docker image `ghcr.io/mark-me/mnemosynce` is rebuilt every Monday, so `:latest` also picks up security fixes for Alpine Linux and its packages between releases.
 
