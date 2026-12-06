@@ -13,7 +13,7 @@ Mnemosynce gives you two live views and a full history log to keep tabs on your 
 The dashboard is the default home after setup. It shows:
 
 - **Summary cards** — total runs, successful runs, failed runs, time of last run
-- **Per-task table** — every task in your configuration with its run counts, success rate progress bar and last run timestamp, a start button and a history button. A task that has not run yet shows *Not run yet*
+- **Per-task table** — every task in your configuration with its run counts, success rate progress bar, last run timestamp, how long a run usually takes (the middle value of its last five successful runs; hover for each step), a start button and a history button. A task that has not run yet shows *Not run yet*
 - **Recent runs** — the five most recent task runs with step-level badges (bak / ret / syn)
 
 ### Starting one task

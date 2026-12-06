@@ -108,3 +108,5 @@ Key functions:
 | `get_task_stats(db_path)` | Per-task run counts, success rate, last run timestamp |
 | `get_task_history(db_path, task_name, limit)` | Paginated list of runs with step details |
 | `get_step_estimates(db_path, step, runs)` | Per task, the median duration in seconds of *step* over its last *runs* successful runs; for the progress bars |
+| `get_task_durations(db_path, runs)` | Per task, the median duration of its last *runs* successful runs as a whole, and of each step; for the dashboard's *Usually takes* column |
+| `format_duration(seconds)` | A duration as `45 s`, `12 min` or `1 h 5 min` |

@@ -11,6 +11,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### ✨ Added
 
 - The progress view shows progress bars for the task that is running. The backup step is measured against how long it took in the task's last runs, with about how long is left. The sync step counts the snapshots it sends to the remote store, and shows the files and bytes sent of the current one. A run of all tasks says which task it is on, such as *Task 2 of 4*
+- The dashboard shows how long each task usually takes, from its last five successful runs. Hover over it to see the time per step
 
 ### 🐛 Fixed
 

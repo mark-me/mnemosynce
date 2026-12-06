@@ -345,3 +345,71 @@ def get_step_estimates(db_path: Path, step: str = "backup", runs: int = 5) -> di
     for row in rows:
         durations.setdefault(row["id_task"], []).append(row["secs"])
     return {task: statistics.median(secs) for task, secs in durations.items()}
+
+
+def get_task_durations(db_path: Path, runs: int = 5) -> dict[str, dict]:
+    """Return how long each task's runs usually take, for the dashboard.
+
+    The run as a whole is the median over the task's last *runs* successful
+    runs; each step is the median of its last *runs* successful runs, from
+    ``get_step_estimates``.
+
+    Args:
+        db_path (Path): Filesystem path to the SQLite dashboard database.
+        runs (int): How many recent runs to take into account.
+
+    Returns:
+        dict[str, dict]: Per task name ``{"total": seconds, "steps": {step:
+        seconds}}``; tasks without a successful run are left out.
+    """
+    if not db_path.exists():
+        return {}
+    try:
+        with _connect(db_path) as conn:
+            # One row per run: the rows of a run share id_task and dt_task_start
+            rows = conn.execute(
+                """
+                SELECT id_task, secs FROM (
+                    SELECT id_task,
+                           MAX(dt_task_end) - dt_task_start AS secs,
+                           ROW_NUMBER() OVER (
+                               PARTITION BY id_task ORDER BY dt_task_start DESC
+                           ) AS recent
+                    FROM task_run
+                    WHERE success_task = 1 AND dt_task_start IS NOT NULL
+                    GROUP BY id_task, dt_task_start
+                    HAVING MAX(dt_task_end) >= dt_task_start
+                )
+                WHERE recent <= ?
+                """,
+                (runs,),
+            ).fetchall()
+    except sqlite3.Error:
+        return {}
+
+    totals: dict[str, list[float]] = {}
+    for row in rows:
+        totals.setdefault(row["id_task"], []).append(row["secs"])
+    steps = {
+        step: get_step_estimates(db_path, step, runs) for step in ("backup", "retention", "sync")
+    }
+    return {
+        task: {
+            "total": statistics.median(secs),
+            "steps": {step: est[task] for step, est in steps.items() if task in est},
+        }
+        for task, secs in totals.items()
+    }
+
+
+def format_duration(seconds: float | None) -> str:
+    """A duration for display: ``45 s``, ``12 min``, ``1 h 5 min``; ``—`` for none."""
+    if seconds is None:
+        return "—"
+    secs = max(0, round(seconds))
+    if secs < 60:
+        return f"{secs} s"
+    mins = round(secs / 60)
+    if mins < 60:
+        return f"{mins} min"
+    return f"{mins // 60} h {mins % 60} min"
