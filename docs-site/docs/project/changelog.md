@@ -11,6 +11,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### 🐛 Fixed
 
 - A backup no longer stops when its progress is open in the web interface. With the progress page open for more than two minutes, Gunicorn killed its only worker, and the running backup with it; the run was not recorded. Gunicorn now uses threads, and the documented command no longer uses two workers, which ran every scheduled backup twice
+- A run history (`log.db`) from before skipped steps were recorded gets the `skip_reason` column when it is opened. The migration existed but was never called, and would have called itself forever if it had been; storing a run in such a database failed
 
 ## 📦 v0.2.0
 

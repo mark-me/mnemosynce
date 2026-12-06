@@ -78,3 +78,41 @@ def test_add_task_run_with_paths_containing_quotes(db: LogDB):
     cursor = db.db.cursor()
     cursor.execute("SELECT id_task FROM task_run")
     assert cursor.fetchone()[0] == "it's-a-task"
+
+
+def test_migrates_database_without_skip_reason(tmp_path):
+    """A log.db created before skip_reason existed gets the column on open."""
+    import sqlite3
+
+    file_db = tmp_path / "log.db"
+    old = sqlite3.connect(file_db)
+    old.execute(
+        """CREATE TABLE task_run
+        (id_task TEXT, dt_task_start REAL, dt_task_end REAL, success_task INTEGER,
+         id_step TEXT, dt_step_start REAL, dt_step_end REAL, success_step INTEGER,
+         dir_from TEXT, dir_to TEXT, time_elapsed TEXT)"""
+    )
+    old.execute(
+        "INSERT INTO task_run VALUES ('old', 1, 2, 1, 'backup', 1, 2, 1, '/a/', '/b/', '00:00:01')"
+    )
+    old.commit()
+    old.close()
+
+    with LogDB(str(file_db)) as db:
+        columns = [row[1] for row in db.db.execute("PRAGMA table_info(task_run)")]
+        assert "skip_reason" in columns
+
+        db.add_task_run(make_task_status(name="new", success=True))
+        rows = db.db.execute("SELECT id_task FROM task_run").fetchall()
+        assert ("old",) in rows
+        assert ("new",) in rows
+
+
+def test_opening_twice_keeps_schema(tmp_path):
+    """Opening an up-to-date database again does not add or fail on columns."""
+    file_db = str(tmp_path / "log.db")
+    with LogDB(file_db):
+        pass
+    with LogDB(file_db) as db:
+        columns = [row[1] for row in db.db.execute("PRAGMA table_info(task_run)")]
+        assert columns.count("skip_reason") == 1

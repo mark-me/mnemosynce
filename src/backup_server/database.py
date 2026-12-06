@@ -18,6 +18,7 @@ class LogDB:
         Path(file_db).parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(file_db)
         self._create_tables()
+        self._migrate()
 
     def close(self) -> None:
         """Close the database connection. Call when done to avoid resource warnings."""
@@ -58,7 +59,6 @@ class LogDB:
         if "skip_reason" not in existing:
             cursor.execute("ALTER TABLE task_run ADD COLUMN skip_reason TEXT")
             self.db.commit()
-        self._migrate()
 
     def add_task_run(self, task_status: dict) -> None:
         """Store task run results
