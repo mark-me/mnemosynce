@@ -57,7 +57,7 @@ step.
 
 Before running an SSH test, use the **Trust host key** panel to add each remote host to `known_hosts`. SSH refuses to connect non-interactively to unknown hosts, so this step is required before the connection test (or any backup run) can succeed. Enter the hostname and click **Trust host key** — the application runs `ssh-keyscan` and saves the result to `/data/ssh/known_hosts` automatically.
 
-Once you have trusted the host keys, run at least one successful SSH or email test. The step is marked complete and the **Next** button activates. If you cannot get a test to pass, click **Skip for now** and fix it later from **Settings → Connections**.
+Once you have trusted the host keys, test every remote host. When all of them pass, the step is marked complete and the **Next** button activates. The email test checks Gmail and does not count for this step. If you cannot get a test to pass, click **Skip for now** and fix it later from **Settings → Connections**.
 
 ---
 
@@ -81,10 +81,11 @@ Enable the **Enable automatic scheduling** checkbox and click **Save schedule**.
 Setup completes via either path — whichever comes first:
 
 - **Automatic** — all four checks pass (config saved, SSH key present, connection tested, schedule enabled). The wizard detects this and shows a *"Go to dashboard"* button.
-- **Manual** — click **Finish setup anyway** on the Schedule step at any time. This sets a session flag that lets you through even if some checks are still pending.
+- **Manual** — click **Finish setup anyway** on the Schedule step at any time. This lets you through even if some checks are still pending.
 
-!!! warning "Session-scoped state"
-    The connection-test result is stored in your browser session. If the server restarts before setup is complete, you will return to the wizard and need to re-run the connection test. All other checks (config, SSH key, schedule) are re-derived from disk on every request.
+Mnemosynce remembers that setup is finished, and which remote hosts passed their connection test, in `setup_state.json` in the data folder. Logging in again, from any browser, or restarting the server takes you to the dashboard, not back into the wizard. Only a missing or invalid `backup_config.yml` brings the wizard back.
+
+A check that fails after setup, for example a schedule you switched off, shows on the dashboard's readiness strip. When you add or change a remote host in the configuration, the editor takes you to **Connections** to test it; until every remote host has passed, the strip shows the connection test as pending.
 
 ---
 

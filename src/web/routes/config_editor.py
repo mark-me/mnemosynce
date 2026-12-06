@@ -18,7 +18,7 @@ from flask import (
 
 from web.auth import login_required
 from web.redirects import next_url
-from web.setup_state import clear_connection_tested
+from web.setup_state import is_setup_complete
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("config_editor", __name__, url_prefix="/config")
@@ -241,14 +241,16 @@ def save():
             flash(w, "warning")
 
     if hosts_changed:
-        # Remote hosts changed — clear the connection flag so the wizard
-        # badge goes amber and redirect to the connections step with a nudge.
-        clear_connection_tested()
+        # Remote hosts changed — the new hosts count as untested (see
+        # setup_state), so go to the connection tests with a nudge: the
+        # wizard's step during setup, the connections page once it is finished.
         flash(
             "Configuration saved — remote hosts have changed. "
             "Please re-verify your connections below.",
             "warning",
         )
+        if is_setup_complete(current_app):
+            return redirect(url_for("connections.index"))
         return redirect(url_for("setup.step_connections"))
 
     flash("Configuration saved successfully.", "success")

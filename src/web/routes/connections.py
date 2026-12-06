@@ -265,7 +265,16 @@ def test_ssh():
         return jsonify({"success": False, "steps": [], "error": "user and host are required"}), 400
     result = _test_ssh(user, host, path)
     if result.get("success"):
-        mark_connection_tested()
+        try:
+            mark_connection_tested(f"{user}@{host}")
+        except OSError:
+            logger.exception("Cannot store the connection test result")
+            result.setdefault("steps", []).append({
+                "label": "Save result",
+                "ok": False,
+                "detail": "The test passed, but the result could not be saved; "
+                          "the server log has the details.",
+            })
     return jsonify(result)
 
 
@@ -480,6 +489,4 @@ def test_email():
             }
         ), 400
     result = _test_email(sender, password, recipient)
-    if result.get("success"):
-        mark_connection_tested()
     return jsonify(result)

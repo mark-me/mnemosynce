@@ -18,6 +18,7 @@ calls are made.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -196,28 +197,43 @@ class TestGetSetupStatus:
         assert status["has_remote_sources"] is False
         assert status["ssh_key"] is True
 
-    def test_connection_true_when_session_flag_set(self, app, client):
-        """connection check passes when setup_connection_tested is in the session."""
+    def test_connection_true_when_every_host_passed(self, app, client):
+        """connection check passes once every remote host passed its test."""
         _write_config(app, remote=True)
-        with client.session_transaction() as sess:
-            sess["setup_connection_tested"] = True
-        with app.test_request_context(environ_base={"HTTP_COOKIE": ""}):
-            # Simulate the session flag being set
-            from flask import session as flask_session
+        config = yaml.safe_load(Path(app.config["CONFIG_PATH"]).read_text())
+        config["dir_backup_remote"] = "store@nas:/backups"
+        Path(app.config["CONFIG_PATH"]).write_text(yaml.dump(config))
+        with app.app_context():
+            from web.setup_state import get_setup_status, mark_connection_tested
+            assert get_setup_status(app)["connection"] is False
+            mark_connection_tested("user@host")
+            assert get_setup_status(app)["connection"] is False  # nas not tested
+            mark_connection_tested("store@nas")
+            assert get_setup_status(app)["connection"] is True
 
-            from web.setup_state import get_setup_status
-            # Use the client's session via a real request
-        response = client.get("/setup/connections")
-        # Just checking the route responds; connection flag tested via session below
-        with client as c:
-            with c.session_transaction() as sess:
-                sess["setup_connection_tested"] = True
-            with app.test_request_context():
-                from flask import session
+    def test_test_of_a_host_not_in_the_config_does_not_count(self, app, client):
+        """A test that ends after the config changed is not kept for the new
+        hosts: only hosts in the current config are stored."""
+        _write_config(app, remote=True)
+        with app.app_context():
+            from web.setup_state import get_setup_status, mark_connection_tested
+            mark_connection_tested("old@gone")
+            assert get_setup_status(app)["connection"] is False
+        state = Path(app.config["CONFIG_PATH"]).parent / "setup_state.json"
+        assert json.loads(state.read_text())["tested_hosts"] == []
 
-                from web.setup_state import _connection_tested
-                session["setup_connection_tested"] = True
-                assert _connection_tested() is True
+    def test_status_reads_the_config_once(self, app, client, monkeypatch):
+        """All checks come from one read, so a config saved meanwhile cannot
+        mix old and new answers."""
+        _write_config(app, remote=True)
+        _write_schedule(app)
+        import web.setup_state as setup_state
+        reads = []
+        real = setup_state._read_config
+        monkeypatch.setattr(setup_state, "_read_config", lambda a: reads.append(1) or real(a))
+        with app.app_context():
+            setup_state.get_setup_status(app)
+        assert reads == [1]
 
     def test_schedule_true_when_enabled(self, app, client):
         """schedule check passes when schedule.json exists and is enabled."""
@@ -264,20 +280,27 @@ class TestIsSetupComplete:
         _write_config(app, remote=True)
         _write_ssh_key(app)
         _write_schedule(app)
-        with app.test_request_context():
-            from flask import session
-            session["setup_connection_tested"] = True
-            from web.setup_state import is_setup_complete
+        with app.app_context():
+            from web.setup_state import is_setup_complete, mark_connection_tested
+            mark_connection_tested("user@host")
             assert is_setup_complete(app) is True
 
-    def test_complete_via_explicit_flag_ignores_incomplete_checks(self, app, client):
-        """Explicit session flag marks setup complete even if checks are still failing."""
-        # No config, no keys, no schedule — but explicit flag set
-        with app.test_request_context():
-            from flask import session
-            session["setup_explicitly_complete"] = True
-            from web.setup_state import is_setup_complete
+    def test_complete_via_finish_ignores_incomplete_checks(self, app, client):
+        """"Finish setup" completes setup with checks still failing (no schedule,
+        no key, no connection test), as long as the config is valid."""
+        _write_config(app, remote=True)
+        with app.app_context():
+            from web.setup_state import is_setup_complete, mark_setup_complete
+            assert is_setup_complete(app) is False
+            mark_setup_complete()
             assert is_setup_complete(app) is True
+
+    def test_finished_setup_needs_a_valid_config(self, app, client):
+        """Without a valid config nothing can run, so the wizard comes back."""
+        with app.app_context():
+            from web.setup_state import is_setup_complete, mark_setup_complete
+            mark_setup_complete()
+            assert is_setup_complete(app) is False
 
     def test_incomplete_when_schedule_missing(self, app, client):
         """Setup is not complete when schedule check fails (no explicit flag)."""
@@ -287,24 +310,80 @@ class TestIsSetupComplete:
             from web.setup_state import is_setup_complete
             assert is_setup_complete(app) is False
 
-    def test_mark_setup_complete_sets_session_flag(self, app, client):
-        """mark_setup_complete() sets setup_explicitly_complete in the session."""
-        with app.test_request_context():
-            from flask import session
-
-            from web.setup_state import mark_setup_complete
+    def test_setup_state_is_stored_in_the_data_folder(self, app, client):
+        """The flags live next to backup_config.yml, not in the browser session."""
+        _write_config(app, remote=True)
+        with app.app_context():
+            from web.setup_state import mark_connection_tested, mark_setup_complete
             mark_setup_complete()
-            assert session.get("setup_explicitly_complete") is True
+            mark_connection_tested("user@host")
+        state = Path(app.config["CONFIG_PATH"]).parent / "setup_state.json"
+        assert json.loads(state.read_text()) == {"complete": True, "tested_hosts": ["user@host"]}
 
-    def test_mark_connection_tested_sets_session_flag(self, app, client):
-        """mark_connection_tested() sets setup_connection_tested in the session."""
-        with app.test_request_context():
-            from flask import session
+    def test_state_that_cannot_be_written_is_reported(self, app, client, monkeypatch):
+        """A failed write raises instead of passing for stored, and leaves the
+        old state as it was."""
+        _write_config(app, remote=True)
+        import web.setup_state as setup_state
 
-            from web.setup_state import mark_connection_tested
-            mark_connection_tested()
-            assert session.get("setup_connection_tested") is True
+        def no_space(*a, **k):
+            raise OSError("No space left on device")
 
+        monkeypatch.setattr(setup_state.tempfile, "mkstemp", no_space)
+        with app.app_context():
+            with pytest.raises(OSError):
+                setup_state.mark_setup_complete()
+            assert setup_state.is_setup_complete(app) is False
+        assert not (Path(app.config["CONFIG_PATH"]).parent / "setup_state.json").exists()
+
+    def test_concurrent_updates_keep_every_flag(self, app, client):
+        """Updates from several threads at once each land; the lock is a file
+        lock, so it holds between processes too."""
+        import threading
+        _write_config(app, remote=True)
+        config = yaml.safe_load(Path(app.config["CONFIG_PATH"]).read_text())
+        config["tasks"] = [{"name": f"T{i}", "dir_source": f"u{i}@h{i}:/data"} for i in range(8)]
+        Path(app.config["CONFIG_PATH"]).write_text(yaml.dump(config))
+        from web.setup_state import mark_connection_tested, mark_setup_complete
+
+        def test_host(i):
+            with app.app_context():
+                mark_connection_tested(f"u{i}@h{i}")
+
+        threads = [threading.Thread(target=test_host, args=(i,)) for i in range(8)]
+        for t in threads:
+            t.start()
+        with app.app_context():
+            mark_setup_complete()
+        for t in threads:
+            t.join()
+        state = json.loads((Path(app.config["CONFIG_PATH"]).parent / "setup_state.json").read_text())
+        assert state["complete"] is True
+        assert state["tested_hosts"] == sorted(f"u{i}@h{i}" for i in range(8))
+
+    def test_all_checks_passing_once_finishes_setup(self, app, client):
+        """Setup that completed by itself stays complete when a check fails later."""
+        _write_config(app, remote=True)
+        _write_ssh_key(app)
+        _write_schedule(app)
+        with app.app_context():
+            from web.setup_state import get_setup_status, is_setup_complete, mark_connection_tested
+            mark_connection_tested("user@host")
+            assert is_setup_complete(app) is True
+            # The remote hosts change: the new one is untested
+            config = yaml.safe_load(Path(app.config["CONFIG_PATH"]).read_text())
+            config["tasks"][0]["dir_source"] = "other@newhost:/data"
+            Path(app.config["CONFIG_PATH"]).write_text(yaml.dump(config))
+            status = get_setup_status(app)
+            assert status["connection"] is False
+            assert status["complete"] is True
+
+    def test_unreadable_state_file_means_not_finished(self, app, client):
+        _write_config(app, remote=True)
+        (Path(app.config["CONFIG_PATH"]).parent / "setup_state.json").write_text("{not json")
+        with app.app_context():
+            from web.setup_state import is_setup_complete
+            assert is_setup_complete(app) is False
 
 # ---------------------------------------------------------------------------
 # setup_complete_required decorator
@@ -406,19 +485,34 @@ class TestWizardRoutes:
         assert response.status_code == 200
         assert b"Finish setup" in response.data
 
-    def test_finish_sets_session_flag_and_redirects(self, app, client):
-        """POST /setup/complete sets the explicit flag and redirects to dashboard."""
+    def test_finish_stores_state_and_redirects(self, app, client):
+        """POST /setup/complete stores that setup is finished and redirects to dashboard."""
         response = client.post("/setup/complete", follow_redirects=False)
         assert response.status_code == 302
         assert "dashboard" in response.headers["Location"]
-        # After the redirect the explicit flag must be set
-        with client.session_transaction() as sess:
-            assert sess.get("setup_explicitly_complete") is True
+        state = Path(app.config["CONFIG_PATH"]).parent / "setup_state.json"
+        assert json.loads(state.read_text())["complete"] is True
 
     def test_dashboard_accessible_after_explicit_finish(self, app, client):
         """Dashboard is accessible immediately after the finish endpoint is called."""
+        _write_config(app, remote=True)
         client.post("/setup/complete")
         response = client.get("/dashboard/")
+        assert response.status_code == 200
+
+    def test_finished_setup_survives_a_new_login(self, app, client):
+        """Logging in again (which clears the session) goes to the dashboard,
+        not back into the wizard; with a remote source the connection check
+        used to be lost with the session."""
+        _write_config(app, remote=True)
+        _write_ssh_key(app)
+        _write_schedule(app)
+        client.post("/setup/complete")
+        app.config["APP_ENV"] = "production"
+        prod = app.test_client()
+        prod.post("/login", data={"username": app.config["ADMIN_USER"],
+                                  "password": app.config["ADMIN_PASSWORD"]})
+        response = prod.get("/dashboard/")
         assert response.status_code == 200
 
     def test_all_checks_pass_banner_shown_on_schedule_step(self, app, client):
@@ -434,3 +528,72 @@ class TestWizardRoutes:
         response = client.get("/setup/schedule")
         assert response.status_code == 200
         assert b"Finish setup anyway" in response.data
+
+
+# ---------------------------------------------------------------------------
+# Changing the remote hosts
+# ---------------------------------------------------------------------------
+
+
+def _config_with_source(source: str) -> str:
+    return yaml.dump({
+        "dir_backup_local": "/mnt/local",
+        "dir_backup_remote": "user@host:/mnt/remote",
+        "email_sender": "a@gmail.com",
+        "email_report": "b@example.com",
+        "tasks": [{"name": "T", "dir_source": source}],
+    })
+
+
+@pytest.mark.parametrize("finished, target", [(True, "/connections/"), (False, "/setup/connections")])
+def test_changed_hosts_ask_for_a_new_connection_test(app, client, finished, target):
+    """New remote hosts are tested again: on the connections page once setup is
+    finished, which it stays, and in the wizard before that."""
+    _write_config(app, remote=True)
+    with app.app_context():
+        from web.setup_state import mark_connection_tested, mark_setup_complete
+        mark_connection_tested("user@host")
+        if finished:
+            mark_setup_complete()
+    response = client.post("/config/", data={"raw_yaml": _config_with_source("other@newhost:/data")})
+    assert response.status_code == 302
+    assert response.headers["Location"] == target
+    with app.app_context():
+        from web.setup_state import get_setup_status
+        status = get_setup_status(app)
+    assert status["connection"] is False
+    assert status["complete"] is finished
+
+
+def test_finish_reports_a_state_it_cannot_store(app, client, monkeypatch):
+    """Finish setup stays in the wizard with an error when nothing was stored."""
+    _write_config(app, remote=True)
+
+    def unwritable():
+        raise OSError("Read-only file system")
+
+    monkeypatch.setattr("web.routes.setup_wizard.mark_setup_complete", unwritable)
+    response = client.post("/setup/complete")
+    assert response.headers["Location"] == "/setup/schedule"
+
+
+def test_ssh_test_records_its_host(app, client, monkeypatch):
+    _write_config(app, remote=True)
+    monkeypatch.setattr("web.routes.connections._test_ssh",
+                        lambda user, host, path: {"success": True, "steps": []})
+    client.post("/connections/ssh", json={"user": "user", "host": "host", "path": "/data"})
+    with app.app_context():
+        from web.setup_state import get_setup_status
+        assert get_setup_status(app)["connection"] is True
+
+
+def test_email_test_does_not_count_as_a_host_test(app, client, monkeypatch):
+    _write_config(app, remote=True)
+    app.config["GMAIL_ADDRESS"] = "a@example.com"
+    app.config["GMAIL_PASSWORD"] = "pw"
+    monkeypatch.setattr("web.routes.connections._test_email",
+                        lambda *a: {"success": True, "steps": []})
+    client.post("/connections/email", json={})
+    with app.app_context():
+        from web.setup_state import get_setup_status
+        assert get_setup_status(app)["connection"] is False

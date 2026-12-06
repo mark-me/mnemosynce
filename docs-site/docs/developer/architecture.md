@@ -45,7 +45,7 @@ flowchart TD
     STATE -->|reads| YML
     STATE -->|reads| JSON
     STATE -->|reads| KEYS
-    STATE -->|session| Browser
+    STATE -->|reads/writes| SETUPJSON[setup_state.json]
 
     SCHED -->|calls| MAIN
     MAIN --> CFG --> YML
