@@ -42,7 +42,7 @@ Each step is run via `subprocess.run` (injectable via the `runner` parameter for
 
 | Step | Script | Key rsync flags |
 |------|--------|----------------|
-| Backup | `backup.sh` | `-az --delete --hard-links --exclude-from=excludes.lst` |
+| Backup | `backup.sh` | `-az --delete --hard-links --exclude-from=excludes.lst -e "ssh -F /data/ssh/ssh_config"` |
 | Retention | `delete_old_backups.sh` | Shell date arithmetic — no rsync |
 | Sync | `sync_backup_to_remote.sh` | `-azhtH --numeric-ids --delete -e "ssh -F /data/ssh/ssh_config"` |
 

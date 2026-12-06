@@ -10,6 +10,15 @@ NAME_SNAPSHOT=$1
 DIR_BACKUP=$2
 DIR_SOURCE=$3
 
+# Connect with the SSH settings that Mnemosynce manages (keys and known_hosts in
+# /data/ssh), as the sync step and the connection test do. Without them ssh
+# falls back to /root/.ssh, which knows none of the hosts trusted in the web UI.
+SSH_CONFIG=${MNEMOSYNCE_SSH_CONFIG:-/data/ssh/ssh_config}
+RSYNC_SSH=()
+if [[ -f "$SSH_CONFIG" ]]; then
+    RSYNC_SSH=(-e "ssh -F $SSH_CONFIG")
+fi
+
 create_backup() {
     TODAY=$(date +%Y-%m-%d)
 
@@ -83,6 +92,7 @@ create_backup() {
         -az --delete --delete-excluded \
         --numeric-ids \
         --exclude-from="$FILE_EXCLUDES" \
+        "${RSYNC_SSH[@]}" \
         "$DIR_SOURCE"/ "$DIR_TODAY"/ >> "$FILE_LOG" 2>&1
     then
         echo "$(date +%Y-%m-%d\ %H:%M:%S) : ERROR during rsync, removing incomplete snapshot" >> "$FILE_LOG"

@@ -6,6 +6,12 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## 📦 Unreleased
+
+### 🐛 Fixed
+
+- The backup step connects to a remote source with the SSH keys and trusted host keys managed in the web UI, as the sync step and the connection test already did. It used to fall back to the defaults in `/root/.ssh`, so a remote backup source failed with `Host key verification failed` even though the connection test passed
+
 ## 📦 v0.3.1
 
 <span class="md-tag">Release</span>
