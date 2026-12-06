@@ -6,6 +6,12 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## 🚧 Unreleased
+
+### 🐛 Fixed
+
+- Logging in no longer sends you back into the setup wizard. With a backup source on another machine, every new login lost the passed connection test and the click on **Finish setup**, because both were kept in the browser session, and every page led back to the wizard. Both are now kept in `setup_state.json` in the data folder. Once setup is finished it stays finished; only a missing or invalid configuration brings the wizard back. After changing the remote hosts, the configuration editor takes you to the connections page to test them again, and the dashboard shows the test as pending until you do. After upgrading, click **Finish setup** once more if the wizard appears
+
 ## 📦 v0.3.3
 
 <span class="md-tag">Release</span>

@@ -1,31 +1,25 @@
-"""Setup state tracking via the Flask session.
+"""Setup state: whether the wizard is finished.
 
-Determines whether the four setup prerequisites have been met and stores
-transient state — specifically the connection-test result — in the Flask
-session.  All other checks are derived live from the filesystem so they
-always reflect the true system state without a separate persistence layer.
+Determines whether the four setup prerequisites have been met. Two facts that
+cannot be derived from the filesystem, that a connection test passed and that
+setup was finished, are kept in ``setup_state.json`` next to
+``backup_config.yml`` in the data folder, so they hold for every browser and
+survive logging in again and restarting the server.
 
 The four checks are:
 
 1. **config** — ``backup_config.yml`` exists and passes structural validation.
 2. **ssh_key** — at least one ed25519 keypair exists in ``SSH_KEY_DIR``.
    Automatically satisfied when the config has no remote sources.
-3. **connection** — at least one SSH or email test has passed in this
-   browser session, OR the session flag ``setup_explicitly_complete`` is
-   set (user clicked "Finish setup").
-   Automatically satisfied when the config has no remote sources.
-4. **schedule** — a schedule has been saved and enabled in ``schedule.json``.
+3. **connection** — an SSH or email test has passed since the remote hosts
+   last changed. Automatically satisfied when the config has no remote sources.
+4. **schedule** — a schedule has been saved and enabled.
 
-Setup is considered **complete** when:
-
-- All four checks are satisfied simultaneously, **or**
-- The user has clicked "Finish setup" (``setup_explicitly_complete`` is
-  set in the session).
-
-Because state is session-scoped, the wizard re-runs after a server restart
-if the filesystem checks alone are not all satisfied.  This is intentional:
-it gives the user an opportunity to re-verify connections after a restart
-without requiring a separate "reset" action.
+Setup is **complete** when the config is valid and either all four checks
+pass or setup was finished before: the user clicked "Finish setup", or all
+checks passed once. A finished setup stays finished; a check that fails later,
+such as remote hosts that changed and were not tested again, shows on the
+dashboard's readiness strip instead of sending the user back into the wizard.
 
 Example usage::
 
@@ -35,24 +29,29 @@ Example usage::
     # {'config': True, 'ssh_key': False, 'connection': False,
     #  'schedule': False, 'complete': False, 'has_remote_sources': True}
 
-    mark_connection_tested()   # call inside a request context
+    mark_connection_tested()   # call inside an application context
 """
 
 from __future__ import annotations
 
+import json
 import logging
+import os
+import tempfile
+import threading
 from pathlib import Path
 
 import yaml
-from flask import session
+from flask import current_app
 
 logger = logging.getLogger(__name__)
 
-# Session key used to persist the connection-test flag across requests.
-_SESSION_CONN_KEY = "setup_connection_tested"
-
-# Session key set when the user explicitly clicks "Finish setup".
-_SESSION_DONE_KEY = "setup_explicitly_complete"
+# Kept next to backup_config.yml, in the data folder
+_STATE_FILE = "setup_state.json"
+_CONNECTION_KEY = "connection_tested"
+_COMPLETE_KEY = "complete"
+# Request threads update the file one at a time
+_state_lock = threading.Lock()
 
 
 # ---------------------------------------------------------------------------
@@ -161,55 +160,70 @@ def _has_remote_sources(app) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Session-backed checks
+# Stored state
 # ---------------------------------------------------------------------------
 
 
-def mark_connection_tested() -> None:
-    """Record in the session that a connection test has passed.
+def _state_path(app) -> Path:
+    return Path(app.config["CONFIG_PATH"]).parent / _STATE_FILE
 
-    Must be called inside an active Flask request context.  The flag persists
-    for the lifetime of the browser session (or until the session is cleared).
-    """
-    session[_SESSION_CONN_KEY] = True
+
+def _read_state(app) -> dict:
+    """The stored setup state; empty when there is none or it cannot be read."""
+    try:
+        state = json.loads(_state_path(app).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError):
+        logger.warning("Cannot read %s; treating setup as not finished", _state_path(app))
+        return {}
+    return state if isinstance(state, dict) else {}
+
+
+def _set_state(app, key: str, value: bool) -> None:
+    """Store *key* in the setup state, written whole and renamed into place."""
+    path = _state_path(app)
+    with _state_lock:
+        state = _read_state(app)
+        if state.get(key) is value:
+            return
+        state[key] = value
+        try:
+            fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".setup_state-")
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                json.dump(state, fh)
+            os.replace(tmp, path)
+        except OSError:
+            logger.error("Cannot write %s", path, exc_info=True)
+
+
+def mark_connection_tested() -> None:
+    """Record that a connection test has passed. Call inside an app context."""
+    _set_state(current_app, _CONNECTION_KEY, True)
 
 
 def clear_connection_tested() -> None:
-    """Clear the connection-tested session flag.
+    """Forget that a connection test passed.
 
     Called when the config is saved with changed remote hosts, so the
-    wizard prompts the user to re-verify connections.  Must be called inside
-    an active Flask request context.
+    connections are tested again. Setup stays finished: the dashboard's
+    readiness strip shows the untested connection.
     """
-    session.pop(_SESSION_CONN_KEY, None)
+    _set_state(current_app, _CONNECTION_KEY, False)
 
 
 def mark_setup_complete() -> None:
-    """Set the explicit completion flag in the session.
-
-    Called when the user clicks "Finish setup" at the end of the wizard,
-    regardless of whether all automatic checks are satisfied.  Must be called
-    inside an active Flask request context.
-    """
-    session[_SESSION_DONE_KEY] = True
+    """Record that setup is finished, when the user clicks "Finish setup"
+    whether or not every check passes. Call inside an app context."""
+    _set_state(current_app, _COMPLETE_KEY, True)
 
 
-def _connection_tested() -> bool:
-    """Return True if the connection-test session flag is set.
-
-    Returns:
-        bool: The value of the ``setup_connection_tested`` session key.
-    """
-    return bool(session.get(_SESSION_CONN_KEY))
+def _connection_tested(app) -> bool:
+    return bool(_read_state(app).get(_CONNECTION_KEY))
 
 
-def _explicitly_complete() -> bool:
-    """Return True if the user has explicitly marked setup as finished.
-
-    Returns:
-        bool: The value of the ``setup_explicitly_complete`` session key.
-    """
-    return bool(session.get(_SESSION_DONE_KEY))
+def _finished_before(app) -> bool:
+    return bool(_read_state(app).get(_COMPLETE_KEY))
 
 
 # ---------------------------------------------------------------------------
@@ -220,13 +234,13 @@ def _explicitly_complete() -> bool:
 def get_setup_status(app) -> dict:
     """Compute and return the current setup readiness for all four steps.
 
-    Each step is evaluated by inspecting the filesystem and the current
-    session.  The ``ssh_key`` and ``connection`` checks are automatically
-    satisfied when the config contains no remote sources.
+    Each step is evaluated from the filesystem and the stored setup state.
+    The ``ssh_key`` and ``connection`` checks are automatically satisfied
+    when the config contains no remote sources.
 
-    Setup is **complete** when all four checks pass, or when the user has
-    explicitly clicked "Finish setup" (``setup_explicitly_complete`` in
-    the session).
+    Setup is **complete** when the config is valid and either all four checks
+    pass or setup was finished before ("Finish setup", or all checks passing
+    once, which is then stored).
 
     Args:
         app: The Flask application instance.
@@ -250,10 +264,16 @@ def get_setup_status(app) -> dict:
     config_ok = _check_config(app)
     ssh_ok = _check_ssh_key(app) if has_remote else True
     schedule_ok = _check_schedule(app)
-    connection_ok = _connection_tested() if has_remote else True
+    connection_ok = _connection_tested(app) if has_remote else True
 
     all_checks_pass = config_ok and ssh_ok and connection_ok and schedule_ok
-    complete = all_checks_pass or _explicitly_complete()
+    if all_checks_pass and not _finished_before(app):
+        _set_state(app, _COMPLETE_KEY, True)
+        finished = True
+    else:
+        finished = _finished_before(app)
+    # Without a valid config nothing can run, so the wizard comes back for it
+    complete = config_ok and (all_checks_pass or finished)
 
     return {
         "config": config_ok,

@@ -58,4 +58,4 @@ mnemosynce/
 
 **Live progress via SSE.** `RunState` in `run_state.py` is a module-level singleton shared between the scheduler thread (writer) and the Flask SSE endpoint (reader). A `threading.Lock` guards all mutations. The SSE stream in `progress.py` polls `RunState` at 300 ms intervals and pushes `line` and `state` events to the browser.
 
-**Setup state is session-scoped.** The four readiness checks are re-derived from the filesystem on every request. Only the connection-test result is stored in the Flask session (because it can't be inferred from disk). This means no extra database tables and no migration concerns, at the cost of re-running the wizard after a server restart if setup wasn't complete.
+**Setup state is derived from disk.** The four readiness checks are re-derived from the filesystem on every request. The two facts that can't be inferred from disk, that a connection test passed and that setup was finished, are kept in `setup_state.json` in the data folder, so they hold for every browser and survive a new login or a restart.

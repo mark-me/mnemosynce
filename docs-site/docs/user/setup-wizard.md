@@ -81,10 +81,11 @@ Enable the **Enable automatic scheduling** checkbox and click **Save schedule**.
 Setup completes via either path — whichever comes first:
 
 - **Automatic** — all four checks pass (config saved, SSH key present, connection tested, schedule enabled). The wizard detects this and shows a *"Go to dashboard"* button.
-- **Manual** — click **Finish setup anyway** on the Schedule step at any time. This sets a session flag that lets you through even if some checks are still pending.
+- **Manual** — click **Finish setup anyway** on the Schedule step at any time. This lets you through even if some checks are still pending.
 
-!!! warning "Session-scoped state"
-    The connection-test result is stored in your browser session. If the server restarts before setup is complete, you will return to the wizard and need to re-run the connection test. All other checks (config, SSH key, schedule) are re-derived from disk on every request.
+Mnemosynce remembers that setup is finished, and that a connection test passed, in `setup_state.json` in the data folder. Logging in again, from any browser, or restarting the server takes you to the dashboard, not back into the wizard. Only a missing or invalid `backup_config.yml` brings the wizard back.
+
+A check that fails after setup, for example a schedule you switched off, shows on the dashboard's readiness strip. When you change the remote hosts in the configuration, the editor takes you to **Connections** to test them again; until then the strip shows the connection test as pending.
 
 ---
 

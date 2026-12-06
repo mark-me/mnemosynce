@@ -10,7 +10,7 @@ The setup wizard is implemented across three modules that together answer one qu
 
 | Module | Responsibility |
 |--------|---------------|
-| `setup_state.py` | Derives readiness from disk + session; exposes `get_setup_status()` and `is_setup_complete()` |
+| `setup_state.py` | Derives readiness from disk and `setup_state.json`; exposes `get_setup_status()` and `is_setup_complete()` |
 | `setup_guard.py` | `setup_complete_required` decorator — redirects to `/setup/` when incomplete |
 | `routes/setup_wizard.py` | Flask blueprint — four step pages + `POST /setup/complete` |
 
@@ -20,7 +20,7 @@ The setup wizard is implemented across three modules that together answer one qu
 
 ### The four checks
 
-Each check is evaluated freshly on every call to `get_setup_status()`. Checks 1, 2, and 4 read the filesystem; check 3 reads the Flask session.
+Each check is evaluated freshly on every call to `get_setup_status()`. Checks 1, 2, and 4 read the configuration and keys; check 3 reads the stored setup state (see [Stored state](#stored-state)).
 
 #### 1. `config`
 
@@ -40,9 +40,9 @@ The same structural check is used by the config editor route before saving — t
 
 #### 3. `connection`
 
-`_connection_tested()` returns `True` when `session["setup_connection_tested"]` is truthy.
+`_connection_tested(app)` returns `True` when `connection_tested` is set in the stored setup state.
 
-This flag is written by `mark_connection_tested()`, which is called from `connections.test_ssh` and `connections.test_email` after any successful test.
+It is set by `mark_connection_tested()`, which is called from `connections.test_ssh` and `connections.test_email` after any successful test, and cleared by `clear_connection_tested()` when the config editor saves a config with different remote hosts.
 
 **Auto-satisfied** when `has_remote_sources` is `False`.
 
@@ -57,24 +57,22 @@ This flag is written by `mark_connection_tested()`, which is called from `connec
 ### Completion logic
 
 ```python
-complete = (config_ok and ssh_ok and connection_ok and schedule_ok) \
-           or session.get("setup_explicitly_complete")
+all_checks_pass = config_ok and ssh_ok and connection_ok and schedule_ok
+complete = config_ok and (all_checks_pass or finished_before)
 ```
 
-Two independent paths reach `complete = True`:
+`finished_before` is the stored `complete` flag. It is set in two ways:
 
-- **Automatic** — all four checks pass simultaneously (re-evaluated on every request).
-- **Explicit** — the user clicked **Finish setup anyway**, which sets `session["setup_explicitly_complete"]` via `mark_setup_complete()`.
+- **Automatic** — the first time all four checks pass, `get_setup_status()` stores it.
+- **Explicit** — the user clicked **Finish setup** or **Finish setup anyway**, which calls `mark_setup_complete()`.
 
-### Session scope
+Once set, setup stays complete while the config is valid. A check that fails later (an untested connection after the remote hosts changed, a disabled schedule) shows on the dashboard's readiness strip instead of locking the user into the wizard. Saving changed remote hosts redirects to the wizard's connections step during setup and to the connections page after it.
 
-Because completion state lives in the browser session, it resets when:
+### Stored state
 
-- The server restarts (Flask sessions are signed with `SECRET_KEY` but not server-side — losing the key invalidates all sessions).
-- The user logs out (`session.clear()`).
-- The cookie expires.
+`setup_state.json`, next to `backup_config.yml` in the data folder, holds the two facts that cannot be derived from disk: `{"complete": true, "connection_tested": true}`. It is written to a temporary file and renamed into place, one request thread at a time. A missing or unreadable file counts as not finished.
 
-After a reset, `is_setup_complete()` re-evaluates the filesystem checks. If config, SSH key, and schedule are all still on disk, setup is automatically complete again — the only check that requires re-doing is the connection test (which has no on-disk representation).
+It used to live in the Flask session. Logging in clears the session, so with a remote source every new login lost the connection test and sent the user back into the wizard.
 
 ---
 

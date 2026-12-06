@@ -110,17 +110,16 @@ The wizard tests use `client.get()` and `client.post()` against a fully wired Fl
 !!! note
     Check `web/auth.py` if this behaviour changes — the bypass condition is `APP_ENV == "development"`. Tests that need authenticated routes should set `session["logged_in"] = True` via `client.session_transaction()`.
 
-### Testing session-backed state
+### Testing stored setup state
 
-Use `app.test_request_context()` to get a real Flask request context with an active session:
+`mark_connection_tested()` and `mark_setup_complete()` use `current_app`, so call them inside `app.app_context()`. The state lands in `setup_state.json` next to the test's `CONFIG_PATH`, in `tmp_path`:
 
 ```python
 def test_mark_connection_tested(app):
-    with app.test_request_context():
-        from flask import session
-        from web.setup_state import mark_connection_tested
+    with app.app_context():
+        from web.setup_state import get_setup_status, mark_connection_tested
         mark_connection_tested()
-        assert session.get("setup_connection_tested") is True
+        assert get_setup_status(app)["connection"] is True
 ```
 
 ### Asserting redirect destinations
