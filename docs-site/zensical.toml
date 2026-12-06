@@ -35,6 +35,9 @@ nav = [
 
 [project.theme]
 language = "en"
+# The logo on a white rounded square with thicker lines, so it reads at tab
+# size on light and dark tab bars
+favicon = "images/favicon.png"
 features = [
   "announce.dismiss",
   "content.code.annotate",
