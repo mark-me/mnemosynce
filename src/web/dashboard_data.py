@@ -194,11 +194,16 @@ def _fetch_run_and_step_rows(
 
         placeholders = ",".join("?" * len(run_rows))
         starts = [r["dt_task_start"] for r in run_rows]
+        # A log.db from before skip_reason gets the column at the next backup
+        # (LogDB migrates it); until then read it as empty.
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(task_run)")}
+        skip_reason = "skip_reason" if "skip_reason" in columns else "NULL AS skip_reason"
         step_rows = conn.execute(
             f"""
             SELECT id_task, dt_task_start, id_step,
                     dt_step_start, dt_step_end,
-                    success_step, dir_from, dir_to, time_elapsed
+                    success_step, dir_from, dir_to, time_elapsed,
+                    {skip_reason}
             FROM task_run
             WHERE dt_task_start IN ({placeholders})
             ORDER BY dt_task_start DESC, dt_step_start ASC
@@ -234,7 +239,7 @@ def _index_steps_by_run(step_rows: list[sqlite3.Row]) -> dict[tuple[object, obje
                 "elapsed": row["time_elapsed"] or "—",
                 "dir_from": row["dir_from"] or "—",
                 "dir_to": row["dir_to"] or "—",
-                "skip_reason": row.get("skip_reason") or None,
+                "skip_reason": row["skip_reason"] or None,
             }
         )
     return steps_by_run
