@@ -132,6 +132,7 @@
           <th class="text-end d-none d-md-table-cell">Failed</th>
           <th class="d-none d-sm-table-cell">Success rate</th>
           <th class="d-none d-lg-table-cell">Last run</th>
+          <th class="text-end d-none d-md-table-cell" title="Median of the last five successful runs">Usually takes</th>
           <th></th>
         </tr>
       </thead>
@@ -165,6 +166,10 @@
             {% endif %}
           </td>
           <td class="small text-body-secondary d-none d-lg-table-cell">{{ t.last_run_ts }}</td>
+          <td class="small text-body-secondary text-end text-nowrap d-none d-md-table-cell"
+              {% if t.usual_steps %}title="{{ t.usual_steps }}"{% endif %}>
+            {{ t.usual or "—" }}
+          </td>
           <td>
             <div class="d-flex gap-1 justify-content-end">
               {% if t.configured %}

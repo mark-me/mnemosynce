@@ -1,12 +1,10 @@
 """Tests for email_report.py."""
-import time
-from pathlib import Path
 
 import pytest
 
 from backup_server.database import LogDB
 from backup_server.email_report import EmailReport, enrich_task_status
-from tests.conftest import make_task_status, make_step
+from tests.helpers import make_step, make_task_status
 
 
 def make_report(db: LogDB, smtp_send=None, app_log=None) -> EmailReport:

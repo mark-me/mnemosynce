@@ -18,8 +18,10 @@ The four checks are:
 4. **schedule** — a schedule has been saved and enabled.
 
 Setup is **complete** when the config is valid and either all four checks
-pass or setup was finished before: the user clicked "Finish setup", or all
-checks passed once. A finished setup stays finished; a check that fails later,
+pass or setup was finished before: the user clicked "Finish setup", all
+checks passed once, or, for an install from before the state file existed, a
+valid task list together with backups in the run history (see
+``_finished_before_upgrade``). A finished setup stays finished; a check that fails later,
 such as remote hosts that changed and were not tested again, shows on the
 dashboard's readiness strip instead of sending the user back into the wizard.
 
@@ -41,8 +43,10 @@ import json
 import logging
 import os
 import re
+import sqlite3
 import tempfile
 from pathlib import Path
+from urllib.parse import quote
 
 import yaml
 from flask import current_app
@@ -217,7 +221,77 @@ def mark_setup_complete() -> None:
     Raises:
         OSError: When it cannot be stored.
     """
-    _update_state(current_app._get_current_object(), lambda state: state.update({_COMPLETE_KEY: True}))
+    app = current_app._get_current_object()
+    _update_state(app, lambda state: state.update({_COMPLETE_KEY: True}))
+
+
+def _has_run_before(app) -> bool:
+    """True when the run history holds at least one backup run.
+
+    A history that exists but cannot be read is logged, so a wizard that
+    comes back after an upgrade can be explained; it counts as no runs.
+    """
+    db_path = Path(app.config["DB_PATH"])
+    if not db_path.exists():
+        return False
+    # Read-only, through a URI: the path is quoted, as it may hold ? or #
+    uri = f"file:{quote(str(db_path.resolve()))}?mode=ro"
+    try:
+        with sqlite3.connect(uri, uri=True) as conn:
+            return conn.execute("SELECT 1 FROM task_run LIMIT 1").fetchone() is not None
+    except sqlite3.Error:
+        logger.warning(
+            "Cannot read the run history %s to tell whether setup was finished before",
+            db_path, exc_info=True,
+        )
+        return False
+
+
+def _tasks_valid(parsed: dict | None) -> bool:
+    """True when the task list can be run: a non-empty list of mappings, each
+    with a name and a source, and no name used twice."""
+    tasks = (parsed or {}).get("tasks")
+    if not isinstance(tasks, list) or not tasks:
+        return False
+    if not all(isinstance(t, dict) and t.get("name") and t.get("dir_source") for t in tasks):
+        return False
+    names = [str(t["name"]) for t in tasks]
+    return len(names) == len(set(names))
+
+
+def _finished_before_upgrade(app, parsed: dict | None, config_ok: bool) -> bool:
+    """Setup finished before its state was stored in the data folder.
+
+    Installs from before 0.4 kept it in the browser session, so they have no
+    ``setup_state.json``. A valid config with a task list that can be run,
+    together with backups in the run history, shows that setup was done, so
+    the wizard does not come back once after the upgrade. Stored on first
+    sight, and only when there is no state file at all, checked again under
+    the update's lock, so it never adds to a state another request has
+    written meanwhile.
+
+    Returns:
+        bool: Whether setup counts as finished: stored now, or already marked
+        finished in a state file that appeared meanwhile.
+    """
+    if not config_ok or _state_path(app).exists():
+        return False
+    if not _tasks_valid(parsed) or not _has_run_before(app):
+        return False
+    path = _state_path(app)
+    outcome = {"finished": True}
+
+    def change(state: dict) -> None:
+        if path.exists():  # written by another request since the check above
+            outcome["finished"] = bool(state.get(_COMPLETE_KEY))
+            return
+        state[_COMPLETE_KEY] = True
+
+    try:
+        _update_state(app, change)
+    except OSError:
+        logger.error("Cannot store that setup is finished", exc_info=True)
+    return outcome["finished"]
 
 
 def _connection_tested(state: dict, parsed: dict | None) -> bool:
@@ -241,8 +315,9 @@ def get_setup_status(app) -> dict:
     config contains no remote sources.
 
     Setup is **complete** when the config is valid and either all four checks
-    pass or setup was finished before ("Finish setup", or all checks passing
-    once, which is then stored).
+    pass or setup was finished before: "Finish setup", all checks passing
+    once, or, for an install from before the state file, backups in the run
+    history. The last two are then stored.
 
     Args:
         app: The Flask application instance.
@@ -271,7 +346,7 @@ def get_setup_status(app) -> dict:
     connection_ok = _connection_tested(state, parsed) if has_remote else True
 
     all_checks_pass = config_ok and ssh_ok and connection_ok and schedule_ok
-    finished = bool(state.get(_COMPLETE_KEY))
+    finished = bool(state.get(_COMPLETE_KEY)) or _finished_before_upgrade(app, parsed, config_ok)
     if all_checks_pass and not finished:
         try:
             _update_state(app, lambda s: s.update({_COMPLETE_KEY: True}))

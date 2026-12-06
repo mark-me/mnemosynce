@@ -15,7 +15,13 @@ import logging
 from flask import Blueprint, current_app, render_template, request
 
 from web.auth import login_required
-from web.dashboard_data import get_summary, get_task_history, get_task_stats
+from web.dashboard_data import (
+    format_duration,
+    get_summary,
+    get_task_durations,
+    get_task_history,
+    get_task_stats,
+)
 from web.scheduler import TaskConfigError, is_run_active, load_task_names
 from web.setup_guard import setup_complete_required
 
@@ -47,7 +53,9 @@ def index():
         config_error = None
     except TaskConfigError as exc:
         configured, config_error = [], str(exc)
-    task_stats = _with_configured_tasks(get_task_stats(db), configured)
+    task_stats = _with_durations(
+        _with_configured_tasks(get_task_stats(db), configured), get_task_durations(db)
+    )
     # Show the 5 most recent runs inline on the dashboard
     recent = get_task_history(db, limit=5)
     return render_template(
@@ -89,6 +97,23 @@ def _with_configured_tasks(task_stats: list[dict], configured: list[str]) -> lis
         merged.append({**stats, "configured": True})
     merged.extend({**t, "configured": False} for t in by_name.values())
     return merged
+
+
+def _with_durations(task_stats: list[dict], durations: dict[str, dict]) -> list[dict]:
+    """Add how long each task usually takes: ``usual`` for the run as a whole
+    and ``usual_steps`` per step, as display strings ("" without history)."""
+    result = []
+    for t in task_stats:
+        d = durations.get(t["task"])
+        steps = (d or {}).get("steps", {})
+        result.append({
+            **t,
+            "usual": format_duration(d["total"]) if d else "",
+            "usual_steps": " · ".join(
+                f"{step} {format_duration(secs)}" for step, secs in steps.items()
+            ),
+        })
+    return result
 
 
 @bp.route("/history")

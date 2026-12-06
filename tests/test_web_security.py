@@ -17,7 +17,6 @@ from html.parser import HTMLParser
 
 import pytest
 
-from tests.test_web_concurrency import app, client  # noqa: F401 (fixtures)
 from web.redirects import local_path
 
 
@@ -62,7 +61,7 @@ def _parse(html: str) -> _PageParser:
 
 
 @pytest.fixture()
-def prod_client(app):  # noqa: F811
+def prod_client(app):
     """A client of an app that enforces login, as in production."""
     app.config["APP_ENV"] = "production"
     return app.test_client()
@@ -185,14 +184,14 @@ def test_wrong_password_does_not_log_in(prod_client):
         (None, "/schedule/"),
     ],
 )
-def test_form_next_only_selects_allowed_pages(client, next_value, expected):  # noqa: F811
+def test_form_next_only_selects_allowed_pages(client, next_value, expected):
     query = {"next": next_value} if next_value else {}
     resp = client.post("/schedule/remove", query_string=query, data={"task_name": "t0"})
     assert resp.status_code == 302
     assert resp.headers["Location"] == expected
 
 
-def test_wizard_forms_send_endpoint_names(client, monkeypatch):  # noqa: F811
+def test_wizard_forms_send_endpoint_names(client, monkeypatch):
     """The wizard pages post ?next=<endpoint>, which the routes accept."""
     html = client.get("/setup/schedule").get_data(as_text=True)
     assert "?next=setup.step_schedule" in html
@@ -201,7 +200,7 @@ def test_wizard_forms_send_endpoint_names(client, monkeypatch):  # noqa: F811
 # --- exception details -------------------------------------------------------
 
 
-def test_email_test_keeps_exception_text_out_of_response(app, client, monkeypatch):  # noqa: F811
+def test_email_test_keeps_exception_text_out_of_response(app, client, monkeypatch):
     app.config["GMAIL_ADDRESS"] = "a@example.com"
     app.config["GMAIL_PASSWORD"] = "pw"
     monkeypatch.setattr("web.routes.connections.socket.getaddrinfo", lambda *a: None)
@@ -220,7 +219,7 @@ def test_email_test_keeps_exception_text_out_of_response(app, client, monkeypatc
 
 
 @pytest.mark.parametrize("page", ["/config/", "/setup/config"])
-def test_cdn_assets_have_integrity(client, page):  # noqa: F811
+def test_cdn_assets_have_integrity(client, page):
     page_html = client.get(page).get_data(as_text=True)
     assets = [
         a for a in _parse(page_html).external
@@ -237,7 +236,7 @@ def test_cdn_assets_have_integrity(client, page):  # noqa: F811
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 @pytest.mark.parametrize("page", ["/connections/", "/setup/connections"])
-def test_connection_page_scripts_parse(app, client, page, tmp_path):  # noqa: F811
+def test_connection_page_scripts_parse(app, client, page, tmp_path):
     # The wizard shows its connections step only for configs with remote sources.
     app.config["CONFIG_PATH"].write_text(
         "tasks:\n  - name: r\n    dir_source: user@host:/data\n", encoding="utf-8"

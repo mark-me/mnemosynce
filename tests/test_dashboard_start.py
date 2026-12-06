@@ -12,8 +12,6 @@ import re
 
 import pytest
 
-from tests.test_web_concurrency import app, client, slow_backup  # noqa: F401 (fixtures)
-
 TASKS = [f"t{i}" for i in range(8)]
 
 
@@ -119,3 +117,18 @@ def test_broken_task_list_is_reported(app, client, slow_backup, content):
     resp = client.post("/schedule/run-now", data={"task": "a"}, follow_redirects=True)
     assert "Cannot start a task" in resp.get_data(as_text=True)
     assert slow_backup[2] == []
+
+
+def test_dashboard_shows_how_long_a_task_usually_takes(app, client):
+    from backup_server.database import LogDB
+    with LogDB(str(app.config["DB_PATH"])) as db:
+        db.add_task_run({"name": "t1", "success": True, "dt_task_start": 100.0,
+                         "dt_task_end": 100.0 + 12 * 60, "steps": [
+                             {"step": "backup", "dir_from": "/s", "dir_to": "/d", "success": True,
+                              "dt_start": 100.0, "dt_end": 400.0, "time_elapsed": ""}]})
+    html = client.get("/dashboard/").get_data(as_text=True)
+    row = re.search(r"<tr>\s*<td class=\"fw-semibold\">\s*t1\b.*?</tr>", html, re.S).group(0)
+    assert "12 min" in row
+    assert 'title="backup 5 min"' in row
+    other = re.search(r"<tr>\s*<td class=\"fw-semibold\">\s*t2\b.*?</tr>", html, re.S).group(0)
+    assert "—" in other

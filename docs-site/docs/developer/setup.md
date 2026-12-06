@@ -65,7 +65,7 @@ uv run ruff format src/ tests/     # format
 uv run mypy src/                   # type check
 ```
 
-Ruff is configured in `pyproject.toml` with `line-length = 100` and the `E`, `F`, `I`, `UP` rule sets.
+Ruff is configured in `pyproject.toml` with `line-length = 100` and the `E`, `F`, `I`, `UP` rule sets. CI runs `ruff check` on every push to a feature branch and every pull request, and a finding stops the Docker image from being built, so run it before you push.
 
 ## Project dependencies
 

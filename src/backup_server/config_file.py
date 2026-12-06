@@ -102,7 +102,10 @@ class ConfigFile:
         names = [t.get("name") for t in self.backup_config["tasks"] if isinstance(t, dict)]
         duplicates = sorted({n for n in names if n is not None and names.count(n) > 1})
         if duplicates:
-            msg = f"Task names must be unique in '{self._file_config}'; used more than once: {', '.join(duplicates)}"
+            msg = (
+                f"Task names must be unique in '{self._file_config}'; "
+                f"used more than once: {', '.join(duplicates)}"
+            )
             logger.error(msg)
             raise ValueError(msg)
         for task in self.backup_config["tasks"]:

@@ -23,7 +23,6 @@ import pytest
 
 from backup_server.backup_task import BackupTask
 from backup_server.database import LogDB
-from tests.test_web_concurrency import app, client  # noqa: F401 (fixtures)
 from web import scheduler
 from web.dashboard_data import get_step_estimates
 from web.run_state import RunState, read_sync_progress, state
@@ -209,7 +208,7 @@ def test_scheduler_applies_progress_events():
     assert snap["seq"] == 5
 
 
-def test_run_hands_the_engine_a_progress_file_and_removes_it(app, monkeypatch):  # noqa: F811
+def test_run_hands_the_engine_a_progress_file_and_removes_it(app, monkeypatch):
     seen = {}
 
     def fake(app, config_path, gmail_password, task_name=None, progress_file=None):
@@ -222,7 +221,7 @@ def test_run_hands_the_engine_a_progress_file_and_removes_it(app, monkeypatch): 
     assert not seen["file"].parent.exists()
 
 
-def test_run_goes_on_without_a_progress_folder(app, monkeypatch):  # noqa: F811
+def test_run_goes_on_without_a_progress_folder(app, monkeypatch):
     """Temporary storage full or read-only: the backup still runs."""
     seen = {}
 
@@ -400,7 +399,7 @@ def _next_state(chunks) -> dict:
     raise AssertionError("stream ended without a state event")
 
 
-def test_stream_sends_state_when_progress_moves(client):  # noqa: F811
+def test_stream_sends_state_when_progress_moves(client):
     state.start("a")
     state.task_started("a", 1, 1)
     try:

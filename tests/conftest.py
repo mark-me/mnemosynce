@@ -1,13 +1,17 @@
-"""Shared fixtures for the backup-server test suite."""
+"""Shared fixtures for the test suite: the backup engine, and the web app
+(``app``, ``client`` and ``slow_backup``)."""
 import subprocess
+import threading
+import time
 from pathlib import Path
 
 import pytest
 import yaml
 
 from backup_server.database import LogDB
-from tests.helpers import make_step, make_task_status
-
+from config.config import TestConfig
+from web import scheduler
+from web.app import create_app
 
 # ---------------------------------------------------------------------------
 # Database
@@ -102,3 +106,60 @@ def minimal_config(tmp_path: Path, src_dir: Path, dst_dir: Path) -> Path:
     config_file = tmp_path / "config.yml"
     config_file.write_text(yaml.dump(config), encoding="utf-8")
     return config_file
+
+
+# ---------------------------------------------------------------------------
+# Web app
+# ---------------------------------------------------------------------------
+
+@pytest.fixture()
+def app(tmp_path):
+    """Create a Flask test-app with isolated data directories and a finished setup."""
+    cfg = TestConfig()
+    cfg.DATA_ROOT = tmp_path
+    cfg.CONFIG_PATH = tmp_path / "backup_config.yml"
+    cfg.DB_PATH = tmp_path / "log.db"
+    cfg.SSH_KEY_DIR = tmp_path / "ssh"
+    cfg.SSH_KEY_DIR.mkdir(parents=True, exist_ok=True)
+    tasks = [{"name": f"t{i}", "source": "/data", "destination": "/backup"} for i in range(8)]
+    cfg.CONFIG_PATH.write_text(yaml.dump({"tasks": tasks}), encoding="utf-8")
+    application = create_app(cfg)
+    yield application
+    for job in scheduler.get_scheduler().get_jobs():
+        if job.id.startswith("backup_task_"):
+            job.remove()
+
+
+@pytest.fixture()
+def client(app, monkeypatch):
+    """Test client with setup treated as complete and the Gmail check passing."""
+    monkeypatch.setattr("web.setup_guard.is_setup_complete", lambda *a, **k: True)
+    monkeypatch.setattr("web.routes.schedule._check_gmail", lambda app: None)
+    return app.test_client()
+
+
+@pytest.fixture()
+def slow_backup(monkeypatch):
+    """Replace the backup body with one that blocks until released.
+
+    Yields:
+        tuple: (started, release, calls) — an Event set when a run begins,
+        an Event the test sets to let runs finish, and the list of task names
+        the runs were started with.
+    """
+    started = threading.Event()
+    release = threading.Event()
+    calls: list = []
+
+    def fake(app, config_path, gmail_password, task_name=None, progress_file=None):
+        calls.append(task_name)
+        started.set()
+        assert release.wait(5)
+
+    monkeypatch.setattr(scheduler, "_run_with_live_output", fake)
+    yield started, release, calls
+    release.set()
+    # Leave the slot free for the next test.
+    deadline = time.monotonic() + 5
+    while scheduler.is_run_active() and time.monotonic() < deadline:
+        time.sleep(0.01)

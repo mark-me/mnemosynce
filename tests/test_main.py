@@ -1,10 +1,8 @@
 """Tests for main.py."""
-from pathlib import Path
 
 import pytest
 
 from backup_server.main import delete_logs, main
-
 
 # ---------------------------------------------------------------------------
 # delete_logs
@@ -50,7 +48,6 @@ def test_main_runs_without_real_secrets(minimal_config, tmp_path, fake_runner, m
 
     # Patch EmailReport so no SMTP connection is made
     import backup_server.main as main_module
-    original_email_report = main_module.EmailReport
 
     class FakeEmailReport:
         def __init__(self, *args, **kwargs):

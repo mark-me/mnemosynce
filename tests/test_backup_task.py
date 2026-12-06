@@ -1,8 +1,6 @@
 """Tests for backup_task.py."""
 from pathlib import Path
 
-import pytest
-
 from backup_server.backup_task import BackupTask
 
 
@@ -28,14 +26,14 @@ def make_task(
 # ---------------------------------------------------------------------------
 
 def test_write_excludes_creates_file(work_dir, src_dir, dst_dir, fake_runner):
-    task = make_task(work_dir, src_dir, dst_dir, fake_runner(), excludes=["tmp", ".cache"])
+    make_task(work_dir, src_dir, dst_dir, fake_runner(), excludes=["tmp", ".cache"])
     excludes_file = work_dir / "excludes.lst"
     assert excludes_file.exists()
     assert excludes_file.read_text() == "tmp\n.cache"
 
 
 def test_write_excludes_empty_list(work_dir, src_dir, dst_dir, fake_runner):
-    task = make_task(work_dir, src_dir, dst_dir, fake_runner(), excludes=[])
+    make_task(work_dir, src_dir, dst_dir, fake_runner(), excludes=[])
     assert (work_dir / "excludes.lst").read_text() == ""
 
 

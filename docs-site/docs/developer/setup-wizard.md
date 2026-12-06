@@ -61,10 +61,11 @@ all_checks_pass = config_ok and ssh_ok and connection_ok and schedule_ok
 complete = config_ok and (all_checks_pass or finished_before)
 ```
 
-`finished_before` is the stored `complete` flag. It is set in two ways:
+`finished_before` is the stored `complete` flag. It is set in three ways:
 
 - **Automatic** — the first time all four checks pass, `get_setup_status()` stores it.
 - **Explicit** — the user clicked **Finish setup** or **Finish setup anyway**, which calls `mark_setup_complete()`.
+- **Upgrade** — there is no `setup_state.json` at all, the config is valid with a task list that can run (a non-empty list, each task with a name and a source, no name twice) and `log.db` holds at least one run. The absence of the file is checked again under the update's lock, so a state another request wrote meanwhile is left alone. A run history that cannot be read is logged and counts as none. Installs from before the state file kept it in the session; backups in the run history show that setup was done there, so the wizard does not come back once after the upgrade. Once the file exists this rule no longer applies.
 
 Once set, setup stays complete while the config is valid. A check that fails later (an untested connection after the remote hosts changed, a disabled schedule) shows on the dashboard's readiness strip instead of locking the user into the wizard. Saving changed remote hosts redirects to the wizard's connections step during setup and to the connections page after it.
 
