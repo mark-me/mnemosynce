@@ -10,6 +10,33 @@ NAME_SNAPSHOT=$1
 DIR_BACKUP=$2
 DIR_SOURCE=$3
 
+# rsync splits the -e command on spaces, but keeps a single- or double-quoted
+# part together (it does not understand backslashes). Quote the config path so
+# a path with spaces reaches ssh as one -F argument.
+rsync_ssh_command() {
+    local config=$1
+    if [[ $config != *"'"* ]]; then
+        printf "ssh -F '%s'" "$config"
+    elif [[ $config != *'"'* ]]; then
+        printf 'ssh -F "%s"' "$config"
+    else
+        echo "SSH config path contains both ' and \": $config" >&2
+        return 1
+    fi
+}
+
+# Connect with the SSH settings that Mnemosynce manages (keys and known_hosts in
+# its data volume), as the sync step and the connection test do. Without them
+# ssh falls back to /root/.ssh, which knows none of the hosts trusted in the web
+# UI. BackupTask passes the configured path in MNEMOSYNCE_SSH_CONFIG; the
+# default is for running the script by hand in the Docker image.
+SSH_CONFIG=${MNEMOSYNCE_SSH_CONFIG:-/data/ssh/ssh_config}
+RSYNC_SSH=()
+if [[ -f "$SSH_CONFIG" ]]; then
+    ssh_command=$(rsync_ssh_command "$SSH_CONFIG")
+    RSYNC_SSH=(-e "$ssh_command")
+fi
+
 create_backup() {
     TODAY=$(date +%Y-%m-%d)
 
@@ -83,6 +110,7 @@ create_backup() {
         -az --delete --delete-excluded \
         --numeric-ids \
         --exclude-from="$FILE_EXCLUDES" \
+        "${RSYNC_SSH[@]}" \
         "$DIR_SOURCE"/ "$DIR_TODAY"/ >> "$FILE_LOG" 2>&1
     then
         echo "$(date +%Y-%m-%d\ %H:%M:%S) : ERROR during rsync, removing incomplete snapshot" >> "$FILE_LOG"

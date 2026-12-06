@@ -42,9 +42,11 @@ Each step is run via `subprocess.run` (injectable via the `runner` parameter for
 
 | Step | Script | Key rsync flags |
 |------|--------|----------------|
-| Backup | `backup.sh` | `-az --delete --hard-links --exclude-from=excludes.lst` |
+| Backup | `backup.sh` | `-az --delete --hard-links --exclude-from=excludes.lst -e "ssh -F '<ssh_config>'"` |
 | Retention | `delete_old_backups.sh` | Shell date arithmetic — no rsync |
-| Sync | `sync_backup_to_remote.sh` | `-azhtH --numeric-ids --delete -e "ssh -F /data/ssh/ssh_config"` |
+| Sync | `sync_backup_to_remote.sh` | `-azhtH --numeric-ids --delete -e "ssh -F '<ssh_config>'"` |
+
+`<ssh_config>` is the SSH client config the web UI manages, `SSH_CONFIG_PATH` in the Flask config (`<DATA_ROOT>/ssh/ssh_config`). `BackupTask` passes it to the scripts in the `MNEMOSYNCE_SSH_CONFIG` environment variable; the scripts fall back to `/data/ssh/ssh_config` only when run by hand. The path is quoted inside the `-e` command, because rsync splits that command on spaces. The app writes the file to a temporary name and renames it into place, so a backup never reads a half-written config.
 
 ### Error handling
 
@@ -118,7 +120,7 @@ The three bash scripts live in `src/backup_server/` alongside the Python modules
 |--------|-----------|---------|
 | `backup.sh` | `NAME DIR_BACKUP DIR_SOURCE` | rsync snapshot with hard-link deduplication |
 | `delete_old_backups.sh` | `NAME DIR_BACKUP` | Prune snapshots outside the retention window |
-| `sync_backup_to_remote.sh` | `NAME DIR_LOCAL DIR_REMOTE` | rsync to remote storage over SSH using `/data/ssh/ssh_config` |
+| `sync_backup_to_remote.sh` | `NAME DIR_LOCAL DIR_REMOTE` | rsync to remote storage over SSH using the config in `MNEMOSYNCE_SSH_CONFIG` |
 
 !!! note
     The scripts write per-step log files (`<name>_backup.log`, etc.) to the current working directory. `main.py` deletes these after the email is sent.
