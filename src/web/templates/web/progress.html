@@ -375,7 +375,8 @@
       backupText.textContent = `about ${fmtDuration(expected - elapsed)} left`;
     } else {
       setBar(backupFill, 99, "warning");
-      backupText.textContent = `taking longer than usual (${fmtDuration(elapsed)})`;
+      backupText.textContent =
+        `taking longer than usual (${fmtDuration(elapsed)}, usually ${fmtDuration(expected)})`;
     }
   }
 

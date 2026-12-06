@@ -7,7 +7,6 @@ Schedule state is persisted to DATA_ROOT/schedule.json.
 This module also drives run_state updates so the progress view has live data.
 """
 
-import json
 import logging
 import logging as _logging
 import shutil

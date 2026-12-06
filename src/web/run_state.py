@@ -147,8 +147,8 @@ class RunState:
         Args:
             success (bool): True if the run completed successfully, False if it failed.
         """
+        self._refresh_sync()  # the file is removed after the run
         with self._lock:
-            self._sync = self._sync_progress()
             self.progress_file = None
             self.active = False
             self.ended = _now()
@@ -219,8 +219,9 @@ class RunState:
         Returns:
             dict: A serialisable dictionary representing the current run state.
         """
+        self._refresh_sync()
         with self._lock:
-            sync = self._sync = self._sync_progress()
+            sync = self._sync if self._sync_started() else None
             return {
                 "active": self.active,
                 "task_name": self.task_name,
@@ -244,20 +245,30 @@ class RunState:
                 "seq": self._seq,
             }
 
-    def _sync_progress(self) -> dict | None:
-        """The sync progress of the current task; the caller holds the lock.
+    def _sync_started(self) -> bool:
+        """Whether the current task's sync step started; the caller holds the lock."""
+        return bool(self.current_task) and any(
+            s.name == "sync" and s.state != "pending" for s in self.steps
+        )
 
-        Read from the progress file once the sync step has started, and kept
-        from the last read when the file has none (any more).
+    def _refresh_sync(self) -> None:
+        """Read the sync script's progress file and keep what it says.
+
+        The file is read without holding the lock, which the backup thread
+        needs for every log line. The result is kept only if the run is still
+        on the same task, and the last result stays when the file has none
+        (any more).
         """
-        sync_started = any(s.name == "sync" and s.state != "pending" for s in self.steps)
-        if not (self.current_task and sync_started):
-            return None
-        if self.progress_file:
-            fresh = read_sync_progress(self.progress_file, self.current_task)
-            if fresh is not None:
-                return fresh
-        return self._sync
+        with self._lock:
+            if not (self.progress_file and self._sync_started()):
+                return
+            path, task = self.progress_file, self.current_task
+        fresh = read_sync_progress(path, task)
+        if fresh is None:
+            return
+        with self._lock:
+            if self.progress_file == path and self.current_task == task:
+                self._sync = fresh
 
     def lines_from(self, seq: int) -> tuple[list[str], int]:
         """Return log lines after a given sequence number and the latest sequence.

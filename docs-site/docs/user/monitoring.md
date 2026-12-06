@@ -53,7 +53,7 @@ Step badges (**backup**, **retention**, **sync**) show the state of each individ
 
 Above the log, a card shows how far the task that is running has got. A run of all tasks says which task it is on, for example *Task 2 of 4: photos*.
 
-- **Backup** — the time the backup step has been running, against how long it took in the task's last five successful runs (the middle value, so one unusually slow run does not count much). It shows about how long is left, or *taking longer than usual* once the usual time has passed. A task that has never finished a backup has no estimate yet: the bar is striped and only shows how long it has been running.
+- **Backup** — the time the backup step has been running, against how long it took in the task's last five successful runs (the middle value, so one unusually slow run does not count much). It shows about how long is left, or once the usual time has passed *taking longer than usual*, with how long it has been running and how long it usually takes. A task that has never finished a backup has no estimate yet: the bar is striped and only shows how long it has been running.
 - **Sync** — the snapshots sent to the remote store, out of the snapshots this run has to send. That number is known before the first one goes: snapshots that are already complete on the remote are not counted, while after a failed sync or a new destination the run has more to send. Below the bar, a counter shows the files and bytes sent so far for the snapshot being sent. A snapshot that fails to send is counted apart, and turns the bar orange.
 
 The retention step has no bar; it only removes old snapshots and is usually done in seconds.

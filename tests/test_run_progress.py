@@ -412,3 +412,21 @@ def test_stream_sends_state_when_progress_moves(client):  # noqa: F811
     finally:
         state.finish(success=True)
     resp.close()
+
+
+def test_progress_file_is_read_without_the_lock(tmp_path, monkeypatch):
+    """The backup thread needs the lock for every log line, so the file is
+    read while the lock is free."""
+    rs = RunState()
+    rs.start("a", progress_file=str(tmp_path / "p"))
+    rs.task_started("a", 1, 1)
+    rs.step_running("sync")
+    held = []
+
+    def read(path, task):
+        held.append(rs._lock.locked())
+        return {"snapshots_total": 1}
+
+    monkeypatch.setattr("web.run_state.read_sync_progress", read)
+    assert rs.snapshot()["sync"] == {"snapshots_total": 1}
+    assert held == [False]
