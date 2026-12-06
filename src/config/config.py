@@ -13,6 +13,7 @@ Usage in the Flask factory::
 """
 
 import os
+import tempfile
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -99,16 +100,28 @@ class BaseConfig:
             if exists and well_known not in already_listed:
                 identity_lines += f"    IdentityFile {well_known}\n"
 
-        (self.SSH_KEY_DIR / "ssh_config").write_text(
+        content = (
             f"Host *\n"
             f"    UserKnownHostsFile {known_hosts}\n"
             f"    StrictHostKeyChecking yes\n"
             f"    IdentitiesOnly yes\n"
             f"    ServerAliveInterval 60\n"
             f"    ServerAliveCountMax 10\n"
-            f"{identity_lines}",
-            encoding="utf-8",
+            f"{identity_lines}"
         )
+        # Write a temporary file and rename it over the old one: a backup that
+        # starts ssh meanwhile reads either the old or the new config, never a
+        # half-written one. The rename is atomic within one directory.
+        target = self.SSH_KEY_DIR / "ssh_config"
+        fd, tmp_name = tempfile.mkstemp(dir=self.SSH_KEY_DIR, prefix=".ssh_config.", suffix=".tmp")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write(content)
+            os.chmod(tmp_name, 0o644)
+            os.replace(tmp_name, target)
+        except BaseException:
+            Path(tmp_name).unlink(missing_ok=True)
+            raise
 
 
 class DevelopmentConfig(BaseConfig):

@@ -198,3 +198,44 @@ def test_start_stops_after_backup_failure(work_dir, src_dir, dst_dir, fake_runne
     assert status["steps"][1].get("skipped")        # retention was skipped
     assert status["steps"][2]["step"] == "sync"
     assert status["steps"][2].get("skipped")        # sync was skipped
+
+
+# ---------------------------------------------------------------------------
+# SSH config for the step scripts
+# ---------------------------------------------------------------------------
+
+def test_step_scripts_get_the_configured_ssh_config(work_dir, src_dir, dst_dir, tmp_path):
+    """The scripts get the SSH config path from the app, not their /data default."""
+    envs = []
+
+    def runner(cmd, **kwargs):
+        import subprocess
+        envs.append(kwargs.get("env"))
+        return subprocess.CompletedProcess(args=cmd, returncode=0, stdout="", stderr="")
+
+    ssh_config = tmp_path / "elsewhere" / "ssh_config"
+    task = BackupTask(
+        task={"name": "test-task", "dir_source": str(src_dir), "excludes": []},
+        dir_local=str(dst_dir),
+        dir_remote="user@host:/remote",
+        work_dir=work_dir,
+        runner=runner,
+        ssh_config_file=ssh_config,
+    )
+    task._backup()
+    task._sync_remote()
+    assert [e["MNEMOSYNCE_SSH_CONFIG"] for e in envs] == [str(ssh_config)] * 2
+    assert envs[0]["PATH"]  # the rest of the environment is kept
+
+
+def test_step_scripts_inherit_environment_without_ssh_config(work_dir, src_dir, dst_dir):
+    envs = []
+
+    def runner(cmd, **kwargs):
+        import subprocess
+        envs.append(kwargs.get("env"))
+        return subprocess.CompletedProcess(args=cmd, returncode=0, stdout="", stderr="")
+
+    task = make_task(work_dir, src_dir, dst_dir, runner)
+    task._backup()
+    assert envs == [None]

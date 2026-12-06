@@ -1,4 +1,5 @@
 import logging
+import os
 import re
 import subprocess
 import time
@@ -269,7 +270,7 @@ class BackupTask:
         final success flag along with the CompletedProcess (if any).
         """
         try:
-            result = self._runner(cmd, capture_output=True, text=True)
+            result = self._runner(cmd, capture_output=True, text=True, env=self._script_env())
             success = result.returncode == 0
             if not success and check_stderr and result.stderr.strip():
                 success = self._stderr_has_no_fatal_errors(result.stderr)
@@ -430,6 +431,21 @@ class BackupTask:
             "skipped": True,
             "skip_reason": reason,
         }
+
+    def _script_env(self) -> dict | None:
+        """Return the environment for the step scripts.
+
+        The scripts connect with the SSH config the web UI manages. Its path
+        follows DATA_ROOT, so it is passed in ``MNEMOSYNCE_SSH_CONFIG`` rather
+        than left to the scripts' default of ``/data/ssh/ssh_config``.
+
+        Returns:
+            The environment with the variable set, or None (inherit as is) when
+            no SSH config file is configured.
+        """
+        if not self._ssh_config_file:
+            return None
+        return {**os.environ, "MNEMOSYNCE_SSH_CONFIG": str(self._ssh_config_file)}
 
     def _ssh_cmd(self, *args: str) -> list:
         """Build an ssh command list, prepending -F <config> when configured."""
