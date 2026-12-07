@@ -48,7 +48,7 @@ dev = [
     "ruff",
 ]
 docs = [
-    "zensical>=0.1.4",
+    "zensical>=0.1.5",
 ]
 
 [tool.pytest.ini_options]
