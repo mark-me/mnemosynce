@@ -98,8 +98,16 @@ jobs:
 
   # Secrets committed anywhere in the history: a key or token removed in a later commit is
   # still in the repository, and has to be revoked.
+  #
+  # Like every check here, a pull request runs its own copy of this workflow and of the install
+  # action, so one that changes them can skip the scan: changes under .github/ need a careful
+  # review. GitHub's secret scanning with push protection, enabled for the repository, runs on
+  # GitHub's side and blocks a push with a known secret whatever the workflows say; the weekly
+  # run scans main's history again.
   secrets:
     runs-on: ubuntu-latest
+    # The scan takes seconds; anything that hangs fails here rather than after six hours
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository

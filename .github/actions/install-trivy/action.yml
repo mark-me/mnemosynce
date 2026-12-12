@@ -16,8 +16,14 @@ runs:
       run: |
         archive="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
         base="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}"
-        curl -sSfLO "$base/$archive"
-        curl -sSfLO "$base/trivy_${TRIVY_VERSION}_checksums.txt"
+        # A stalled download fails within minutes instead of holding the job until the
+        # runner's timeout; a passing network error is retried a few times.
+        fetch() {
+          curl -sSfLO --connect-timeout 15 --max-time 300 \
+            --retry 3 --retry-delay 5 --retry-all-errors "$1"
+        }
+        fetch "$base/$archive"
+        fetch "$base/trivy_${TRIVY_VERSION}_checksums.txt"
         grep " $archive\$" "trivy_${TRIVY_VERSION}_checksums.txt" | sha256sum --check --strict
         mkdir -p bin && tar -xzf "$archive" -C bin trivy
         echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
