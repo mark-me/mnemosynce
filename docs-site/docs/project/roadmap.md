@@ -1,0 +1,57 @@
+---
+icon: lucide/map
+---
+
+# Roadmap
+
+Where Mnemosynce is heading. What has been built is in the [changelog](changelog.md); this page is about what comes next. Problems that are known but not fixed yet are on the [known issues](known-issues.md) page, and ideas that are not planned yet on the [ideas](ideas.md) page.
+
+## 🚫 What NOT to add (to keep the soul of the project) {#what-not-to-add}
+
+Mnemosynce orchestrates rsync for one home server, and stays that small:
+
+- **Snapshots stay plain folders.** A file is restored with `cp` from a dated folder, without Mnemosynce, its database or a special tool. No own archive format, chunk store or deduplication engine, as restic or Borg have: hard links already keep unchanged files once.
+- **Nothing to install on the machines that are backed up.** SSH and rsync are all a source needs; no agent, no service, no open port besides SSH.
+- **One administrator, no accounts.** The web UI is for the person who runs the server, not a multi-user service.
+- **No cloud service in between.** The remote store is a machine you reach over SSH, not an account with a provider.
+
+A plan that clashes with one of these reconsiders the principle first.
+
+## 🗓️ Planned releases
+
+Each release has a theme. The order can change, and a feature may move to another release when that makes sense. ✅ marks what is on `main` already and comes with the release.
+
+### 🗄️ v0.5.0 · Databases and finding your way
+
+- ✅ The web UI shows the version that is running, linked to its release notes
+- ✅ Context help: every page links to the documentation about it, and so do the fields that need explaining
+- ✅ The security scan checks the git history for committed secrets with gitleaks
+- A command that runs before a task's backup, on the source machine or on the server, such as a database dump, so a database is backed up as a consistent file instead of as files that change while rsync copies them. Built, waiting for review
+
+### 🛡️ v0.6.0 · A backup you can trust
+
+The fixes for the [known issues](known-issues.md) around interrupted and missed runs:
+
+- A snapshot is written under a temporary name and gets its date only when the backup completed, so a backup that is stopped halfway never looks like a complete snapshot
+- A run that was interrupted by a restart is recorded in the history as interrupted, and reported
+- A scheduled run that was missed while the server was down is reported, with the option to run it as soon as the server is back
+- The connection test does not give up when a host does not answer ping: SSH decides
+
+### 📬 v0.7.0 · Hearing about problems
+
+- Email through any SMTP server, not only Gmail
+- A warning when a task has had no successful backup for a number of days, whatever the reason, the strongest guard against a backup that silently stopped
+- The choice to be emailed only when something failed, or in a weekly summary instead of after every run
+- The web UI's styles, icons and editor served by Mnemosynce itself, so the UI works on a network without internet
+
+### 🎉 v1.0.0 · Stable
+
+From 1.0 on, an update does not break what you have: the configuration file, the layout of the data folder and of the snapshots, and the environment variables stay as they are, and change only in a new major version.
+
+- A test that upgrades the data of the previous release (configuration, schedule, setup state, run history) and checks that every task still runs
+- The guides checked against the app: everything they describe works as described
+- A page for self-hosters on what stays stable, and what a major version may change
+
+## 💡 Ideas
+
+Ideas that are not planned in a release yet, such as restoring files from the web UI, are on the [ideas](ideas.md) page.
