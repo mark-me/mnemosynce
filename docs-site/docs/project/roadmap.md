@@ -11,7 +11,7 @@ Where Mnemosynce is heading. What has been built is in the [changelog](changelog
 Mnemosynce orchestrates rsync for one home server, and stays that small:
 
 - **Snapshots stay plain folders.** A file is restored with `cp` from a dated folder, without Mnemosynce, its database or a special tool. No own archive format, chunk store or deduplication engine, as restic or Borg have: hard links already keep unchanged files once.
-- **Nothing to install on the machines that are backed up.** SSH and rsync are all a source needs; no agent, no service, no open port besides SSH.
+- **Nothing of its own on the machines that are backed up.** A remote source needs an SSH server and rsync, and nothing more: no agent, no service, no open port besides SSH.
 - **One administrator, no accounts.** The web UI is for the person who runs the server, not a multi-user service.
 - **No cloud service in between.** The remote store is a machine you reach over SSH, not an account with a provider.
 
@@ -30,12 +30,14 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 ### 🛡️ v0.6.0 · A backup you can trust
 
-The fixes for the [known issues](known-issues.md) around interrupted and missed runs:
+The fixes for the [known issues](known-issues.md) in backups, snapshots and schedules:
 
-- A snapshot is written under a temporary name and gets its date only when the backup completed, so a backup that is stopped halfway never looks like a complete snapshot
+- A snapshot is written under a temporary name and gets its date only when the backup completed, so a backup that is stopped halfway never looks like a complete snapshot, and a failed retry never removes a snapshot that was complete
+- Snapshots made with rsync's `--link-dest` instead of a hard-linked copy, so a change to a file's permissions or owner no longer reaches the earlier snapshots
 - A run that was interrupted by a restart is recorded in the history as interrupted, and reported
-- A scheduled run that was missed while the server was down is reported, with the option to run it as soon as the server is back
-- The connection test does not give up when a host does not answer ping: SSH decides
+- Every scheduled run that did not start, because the server was down or because it was more than five minutes late, is reported, with the option to run it right away
+- Hosts that do not answer ping can be backed up: the connection test, the backup and the sync try SSH, and SSH decides
+- A decision on the time zone of schedules: UTC as now, or the server's own time zone, with what changes for existing schedules
 
 ### 📬 v0.7.0 · Hearing about problems
 
