@@ -30,6 +30,9 @@ nav = [
   ]},
   { "Project" = [
     { "Changelog"         = "project/changelog.md" },
+    { "Roadmap"           = "project/roadmap.md" },
+    { "Known issues"      = "project/known-issues.md" },
+    { "Ideas"             = "project/ideas.md" },
   ]},
 ]
 
