@@ -21,6 +21,21 @@ uv run pytest -v -m functional
 
 The CI pipeline (`.github/workflows/tests.yml`) runs `pytest -m "not functional"` and, in a separate job, `ruff check src tests`.
 
+### Secrets
+
+The security scan (`.github/workflows/security.yml`) checks the whole git history for committed secrets, such as private keys and API tokens, with [gitleaks](https://github.com/gitleaks/gitleaks), on every push and pull request and weekly. It uses gitleaks' own rules: a `.gitleaks.toml`, a `.gitleaksignore` or a `gitleaks:allow` comment in the repository is not read, so a pull request cannot hide a finding. The log shows the file, line and commit, never the secret.
+
+To check before pushing, with [gitleaks installed](https://github.com/gitleaks/gitleaks#installing):
+
+```bash
+gitleaks git --redact --verbose .      # the commits
+gitleaks dir --redact --verbose src    # files not committed yet
+```
+
+`dev-data/` holds test SSH keys; it is in `.gitignore`, so it never reaches the repository and the CI scan does not see it. A local `gitleaks dir .` reports them.
+
+A secret that was pushed has to be revoked and replaced: removing it in a later commit leaves it in the history, where the scan keeps finding it.
+
 ---
 
 ## Test files
