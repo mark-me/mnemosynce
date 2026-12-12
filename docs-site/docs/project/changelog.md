@@ -13,6 +13,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 - The footer of the web UI shows the version that is running. A release links to its release notes; an image built from a branch shows the last release with the commit, such as `0.4.1+dev.3.abcd1234`
 - Context help in the web UI. The **Help** item in the navbar and the question mark next to each page's title open the documentation about that page, the home page and the wizard steps included. Question marks next to the cron fields, the per-task schedules, the setup checklist, trusting host keys, copying a public key and the email test open the section about them. `DOCS_URL` points the links at a copy of the documentation hosted elsewhere
 
+### 🔒 Security
+
+- The security scan checks the whole git history for committed secrets, such as private keys and API tokens, with gitleaks, on every push, pull request and weekly. The history so far has none
+
 ## 📦 v0.4.1
 
 <span class="md-tag">Release</span>
