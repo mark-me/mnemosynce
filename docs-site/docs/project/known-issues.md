@@ -4,7 +4,7 @@ icon: lucide/bug
 
 # Known Issues
 
-Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, where a choice is needed first, decided; the [roadmap](roadmap.md) says when. A fixed issue leaves this page; the fix goes into the [changelog](changelog.md).
+Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, where a choice is needed first, decided; the [roadmap](roadmap.md) says in which release, for those that are planned. A fixed issue leaves this page; the fix goes into the [changelog](changelog.md).
 
 ## 🧭 How to read this page {#how-to-read}
 
@@ -17,7 +17,8 @@ Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, 
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| A backup that is stopped halfway, because the server or the container stopped, leaves today's snapshot half updated under its normal date. Today's snapshot starts as a hard-linked copy of the previous one, and rsync brings it up to date; when rsync itself fails the snapshot is removed, but a stop gives it no chance to. A second run on the same day completes it; otherwise it stays. | Medium | The snapshot of that day holds a mix of the previous day's files and new ones, without any sign of it. Retention may keep it, the sync sends it to the remote store, and a restore from it may bring back older versions of some files. | [Restoring](../user/restoring.md#understanding-the-snapshot-layout) |
+| A backup that is stopped halfway, because the server or the container stopped, leaves today's snapshot half updated under its normal date. Today's snapshot starts as a hard-linked copy of the previous one, and rsync brings it up to date; when rsync itself fails the snapshot is removed (see below), but a stop gives it no chance to. A second run on the same day completes it; otherwise it stays. | Medium | The snapshot of that day holds a mix of the previous day's files and new ones, without any sign of it. Retention may keep it, and a restore from it may bring back older versions of some files. The sync sends it to the remote store as it is, unless an earlier run that day had sent the complete snapshot already: then the remote store keeps that one. | [Restoring](../user/restoring.md#understanding-the-snapshot-layout) |
+| When rsync fails on a second run on the same day, today's snapshot is removed, also when the first run had completed it. The removal is meant for the half-made snapshot of a failed backup, and does not tell the two apart. | Medium | That day's snapshot is gone, unless a later run that day succeeds. The next successful sync removes it from the remote store too, as it does with snapshots that retention removed. The snapshots of other days are not affected. | [Shell scripts](../developer/backup-engine.md#shell-scripts) |
 | A change to only the permissions or the owner of a file also changes that file in the earlier snapshots. Snapshots share unchanged files through hard links, and rsync applies such a change to the shared file instead of making a new one. The content of the earlier snapshots is not affected. | Low | A file restored from an older snapshot gets the permissions or owner it has now, not the ones it had then. | [Shell scripts](../developer/backup-engine.md#shell-scripts) |
 | A run that is interrupted by a restart of the server leaves no trace: a run is written to the history when it ends, and the report email is sent then too. | Medium | The dashboard and the history show the run before it as the last one, and no email says that a backup did not finish. | [Monitoring](../user/monitoring.md#full-history) |
 
@@ -32,7 +33,7 @@ Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, 
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| The connection test starts with a ping and stops when the host does not answer it, without trying SSH. Some machines do not answer ping, such as Windows with its default firewall, while SSH works fine. | Medium | Such a host can never pass the test, so the *Connection tested* check on the dashboard stays open. Backups to and from it work. | [Step 3 — Connections](../user/setup-wizard.md#step-3-connections) |
+| A remote host must answer a ping before SSH is tried, both in the connection test and before every backup and sync. Some machines do not answer ping while SSH works fine, such as Windows with its default firewall, or a network that drops ICMP. | High | Such a host cannot be backed up: a task with it as its source fails as *not reachable* without a backup, and the sync to a remote store on it is skipped, so the run fails. The connection test fails too, and the *Connection tested* check on the dashboard stays open. | [Step 3 — Connections](../user/setup-wizard.md#step-3-connections) |
 
 ## 📧 Email reports {#email}
 
@@ -44,4 +45,4 @@ Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, 
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| The web UI loads Bootstrap, its icons and the configuration editor (CodeMirror) from public CDNs. | Low | On a network without internet the UI loses its layout and icons, and the configuration editor its highlighting. Backups are not affected. | [Web application](../developer/web-app.md) |
+| The web UI loads Bootstrap, its icons and the configuration editor (CodeMirror) from public CDNs. | Medium | On a network without internet the UI loses its layout and icons. When CodeMirror cannot be loaded, the configuration cannot be edited, on the configuration page or in the setup wizard: the editor stays empty, and the text box behind it is hidden. Scheduled backups keep running. | [Web application](../developer/web-app.md) |

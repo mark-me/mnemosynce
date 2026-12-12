@@ -43,7 +43,7 @@ Things being considered, and not planned in a release yet. Some will happen, som
 ## 🗑️ Considered and dropped
 
 - **Deduplication across tasks or within files**, as restic and Borg do: it needs a format of its own, and snapshots would no longer be plain folders to restore with `cp`
-- **An agent on the machines that are backed up**: SSH and rsync are already there on every Linux machine, and an agent is one more thing to install, update and secure
+- **An agent on the machines that are backed up**: a remote source needs an SSH server and rsync, which most Linux machines have or get from their package manager; an agent would be one more thing to install, update and secure on each of them
 
 ---
 
