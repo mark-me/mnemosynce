@@ -16,8 +16,14 @@ runs:
       run: |
         archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
         base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
-        curl -sSfLO "$base/$archive"
-        curl -sSfLO "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+        # A stalled download fails within minutes instead of holding the job until the
+        # runner's timeout; a passing network error is retried a few times.
+        fetch() {
+          curl -sSfLO --connect-timeout 15 --max-time 300 \
+            --retry 3 --retry-delay 5 --retry-all-errors "$1"
+        }
+        fetch "$base/$archive"
+        fetch "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
         grep " $archive\$" "gitleaks_${GITLEAKS_VERSION}_checksums.txt" | sha256sum --check --strict
         mkdir -p bin && tar -xzf "$archive" -C bin gitleaks
         echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"

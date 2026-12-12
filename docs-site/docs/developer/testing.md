@@ -34,6 +34,8 @@ gitleaks dir --redact --verbose src    # files not committed yet
 
 `dev-data/` holds test SSH keys; it is in `.gitignore`, so it never reaches the repository and the CI scan does not see it. A local `gitleaks dir .` reports them.
 
+This scan catches secrets committed by accident; it is not a barrier a pull request cannot pass. A pull request runs its own copy of the workflow, so one that changes `.github/` can skip the scan, which is why changes there need a careful review. GitHub's secret scanning with push protection, enabled for the repository, runs on GitHub's side, whatever the workflows say, and blocks a push that contains a secret it recognises.
+
 A secret that was pushed has to be revoked and replaced: removing it in a later commit leaves it in the history, where the scan keeps finding it.
 
 ---
