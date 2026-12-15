@@ -1,0 +1,42 @@
+---
+icon: lucide/hourglass
+---
+
+# A warning when backups stopped
+
+| Release | Status | Related |
+| ------- | ------ | ------- |
+| [v0.7.0](../roadmap.md#v070-hearing-about-problems) | Planned | [Monitoring](../../user/monitoring.md) |
+
+## Why
+
+A backup can stop in many ways: a schedule that was switched off by mistake, a task that fails every night while nobody reads the reports, a server that is down, a disk that is full. Each has its own warning, or none. One check catches them all: how long ago was the last successful backup of each task?
+
+## What you see
+
+- **On the dashboard**, a task without a successful backup for longer than its limit is marked *No backup for 3 days* in red in the task table, and the summary says how many tasks are late.
+- **By email**, once when a task goes over its limit, and again every few days while it stays over, also when no run happens at all to send a report.
+
+## Rules
+
+- **The limit is per task**: by default a little more than its schedule (a daily task: two days; a weekly task: eight days), or set by hand, such as `stale_after_days: 3` in the task.
+- **A task without a schedule** has no limit unless one is set by hand; it is started by hand on purpose.
+- **Successful means the whole task**: backup, retention and sync. A task whose sync fails every night is late for the remote store.
+- **The check runs on its own**, every hour, not only after a run, so a server on which nothing runs any more still warns, as long as Mnemosynce itself runs.
+- **The email** goes to `email_report` and `email_admin`, through the [mail server that is set](email-reports.md).
+
+## Not included
+
+- A warning from outside, for when the whole server is down; that needs something else to watch it, such as a [health check](../ideas.md).
+
+## Open questions
+
+- Whether a task whose backup succeeds but whose sync fails counts as late, or gets a warning of its own.
+- How often to repeat the email.
+
+## Done when
+
+- [ ] A task over its limit is marked on the dashboard and counted in the summary
+- [ ] An email goes out when a task goes over its limit, also without any run
+- [ ] The default limit follows the schedule, and a limit per task can be set
+- [ ] The monitoring guide describes it
