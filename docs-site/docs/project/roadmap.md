@@ -47,6 +47,16 @@ The fixes for the [known issues](known-issues.md) in backups, snapshots and sche
 - The choice to be emailed only when something failed, or in a weekly summary instead of after every run
 - The web UI's styles, icons and editor served by Mnemosynce itself, so the UI works on a network without internet
 
+### 📊 v0.8.0 · Where the space goes
+
+Snapshots share every unchanged file through hard links, so a folder of snapshots looks far bigger than the space it takes: each snapshot seems to be a full copy, while a file that did not change is on the disk once. These show the real space:
+
+- Per task, the space its snapshots really take on the disk, counting a shared file once, next to the size they would take as full copies, so you see what the hard links save
+- Per snapshot, what it added (the files that were new or changed since the snapshot before) and what deleting it would free (the files no other snapshot holds), so it is clear what retention keeps and what it costs
+- The free space on the local store, and how fast the tasks fill it, with a warning before it runs out
+- The same for the remote store, as far as it can be read over SSH
+- Counted after each backup and kept with the run, not on every visit to the page: counting the files of a large task takes a while
+
 ### 🎉 v1.0.0 · Stable
 
 From 1.0 on, an update does not break what you have: the configuration file, the layout of the data folder and of the snapshots, and the environment variables stay as they are, and change only in a new major version.
