@@ -56,6 +56,11 @@
             <a class="nav-link {% if request.endpoint and request.endpoint.startswith('progress') %}active{% endif %}"
                href="{{ url_for('progress.index') }}">
               <i class="bi bi-activity me-1"></i>Progress
+              {# Lit while a backup runs; run_status.js keeps it up to date #}
+              <span class="run-dot ms-1" id="nav-run-dot" title="A backup is running"
+                    {% if not run_active %}hidden{% endif %}>
+                <span class="visually-hidden">A backup is running</span>
+              </span>
             </a>
           </li>
           <li class="nav-item">
@@ -230,6 +235,26 @@
     })();
   </script>
 
+  {# The run status, in operations mode: the navbar's dot, and what a page
+     subscribes to RunStatus before the poller starts #}
+  {% set watch_runs = (session.get('logged_in') or config['APP_ENV'] == 'development') and setup_complete %}
+  {% if watch_runs %}
+  <script src="{{ url_for('static', filename='js/run_status.js') }}"></script>
+  {% endif %}
+
   {% block extra_scripts %}{% endblock %}
+
+  {% if watch_runs %}
+  <script>
+    (function () {
+      const dot = document.getElementById("nav-run-dot");
+      if (dot) RunStatus.subscribe(snap => { dot.hidden = !snap.active; });
+      // A page that has the state already hands it over, so nothing waits for the first poll
+      const initial = document.getElementById("run-state-initial");
+      RunStatus.start("{{ url_for('progress.state_json') }}",
+                      initial ? JSON.parse(initial.textContent) : null);
+    })();
+  </script>
+  {% endif %}
 </body>
 </html>

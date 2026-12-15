@@ -127,8 +127,8 @@ def test_dashboard_shows_how_long_a_task_usually_takes(app, client):
                              {"step": "backup", "dir_from": "/s", "dir_to": "/d", "success": True,
                               "dt_start": 100.0, "dt_end": 400.0, "time_elapsed": ""}]})
     html = client.get("/dashboard/").get_data(as_text=True)
-    row = re.search(r"<tr>\s*<td class=\"fw-semibold\">\s*t1\b.*?</tr>", html, re.S).group(0)
+    row = re.search(r'<tr data-task="t1">.*?</tr>', html, re.S).group(0)
     assert "12 min" in row
     assert 'title="backup 5 min"' in row
-    other = re.search(r"<tr>\s*<td class=\"fw-semibold\">\s*t2\b.*?</tr>", html, re.S).group(0)
+    other = re.search(r'<tr data-task="t2">.*?</tr>', html, re.S).group(0)
     assert "—" in other

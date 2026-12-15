@@ -80,6 +80,10 @@ class RunState:
     current_task: str | None = None
     task_index: int = 0
     tasks_total: int = 0
+    # The tasks of this run in the order they run, and the result of each
+    # task that ended: {task: success}
+    tasks: list = field(default_factory=list)
+    results: dict = field(default_factory=dict)
     # Expected seconds per task and step, from earlier runs: {task: {step: secs}}
     estimates: dict = field(default_factory=dict)
     # File the sync script writes its progress to during this run, and the
@@ -96,6 +100,7 @@ class RunState:
         task_name: str,
         estimates: dict | None = None,
         progress_file: str | None = None,
+        tasks: list[str] | None = None,
     ) -> None:
         """Begin tracking a new backup run with an initial clean state.
 
@@ -108,6 +113,8 @@ class RunState:
                 ``{task: {step: seconds}}``, for the progress bars.
             progress_file (str | None): File the sync script writes its
                 progress to during this run.
+            tasks (list[str] | None): The tasks this run runs, in order, so a
+                reader can tell which are still to come.
         """
         with self._lock:
             self.active = True
@@ -119,6 +126,8 @@ class RunState:
             self.current_task = None
             self.task_index = 0
             self.tasks_total = 0
+            self.tasks = list(tasks or [])
+            self.results = {}
             self.estimates = estimates or {}
             self.progress_file = progress_file
             self._sync = None
@@ -139,6 +148,16 @@ class RunState:
             self.tasks_total = total
             self.steps = [StepStatus(name=s) for s in STEP_NAMES]
             self._sync = None
+
+    def task_ended(self, task: str, success: bool) -> None:
+        """Record how a task of this run ended.
+
+        A run goes on after a task that failed, and ends as a whole without
+        an error, so the result of each task is what tells whether all went
+        well.
+        """
+        with self._lock:
+            self.results[task] = bool(success)
 
     def finish(self, success: bool) -> None:
         """Mark the current backup run as finished with a final outcome.
@@ -241,6 +260,8 @@ class RunState:
                     "index": self.task_index,
                     "total": self.tasks_total,
                 },
+                "tasks": list(self.tasks),
+                "results": dict(self.results),
                 "estimate": self.estimates.get(self.current_task, {}),
                 "sync": sync,
                 "now": time.time(),

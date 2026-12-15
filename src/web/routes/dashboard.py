@@ -22,6 +22,7 @@ from web.dashboard_data import (
     get_task_history,
     get_task_stats,
 )
+from web.run_state import state as run_state
 from web.scheduler import TaskConfigError, is_run_active, load_task_names
 from web.setup_guard import setup_complete_required
 
@@ -64,6 +65,7 @@ def index():
         task_stats=task_stats,
         recent=recent,
         running=is_run_active(),
+        run=run_state.snapshot(),
         config_error=config_error,
     )
 
