@@ -101,6 +101,13 @@ def create_app(config: BaseConfig = None) -> Flask:
         version = app.config["APP_VERSION"]
         return {"app_version": version, "app_release_url": release_url(version)}
 
+    @app.context_processor
+    def inject_run_active():
+        """Inject ``run_active``: whether a backup runs, for the navbar's dot
+        as the page is first shown."""
+        from web.scheduler import is_run_active
+        return {"run_active": is_run_active()}
+
     if not app.testing and os.environ.get("WERKZEUG_RUN_MAIN") != "true":
         from web.scheduler import init_scheduler
         init_scheduler(app)

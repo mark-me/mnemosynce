@@ -82,12 +82,25 @@ Besides the steps and the log, a snapshot carries what the progress bars need:
 | Key | Content |
 |-----|---------|
 | `task` | `{name, index, total}`: the task that is running, and its place in a run of all tasks |
+| `tasks` | The tasks of the run, in the order they run, from the config as the run starts; the engine runs them in the same order |
+| `results` | `{task: success}` for each task that ended, from the engine's `task_end` event. A run goes on after a task that failed and ends without an error, so these tell whether all went well |
 | `steps[].started_at`, `ended_at` | Epoch seconds, on the server's clock |
 | `estimate` | `{"backup": seconds}` for the current task, from `dashboard_data.get_step_estimates()`: the median of its last five successful backup steps. Empty without history |
 | `sync` | `{snapshots_total, snapshots_done, snapshots_failed, snapshot, files, bytes}` once the sync step started, read from the sync script's progress file (see [Remote sync](backup-engine.md#remote-sync)); kept after the file is removed |
 | `now` | The server's time, so the page computes elapsed time on the server's clock |
 
 The page redraws the bars every second between events, so the backup bar moves without new data.
+
+### The running backup elsewhere — `static/js/run_status.js`
+
+The dashboard's running card and the navbar's dot use the same snapshot, from `GET /progress/state`, through `run_status.js`. It polls instead of opening the stream: each open stream holds a server thread, and their number is limited, while a dashboard is often left open in a tab.
+
+- `base.html` loads the script in operations mode only, then a page's `extra_scripts` block subscribes with `RunStatus.subscribe(fn)`, and `base.html` starts the one poller with `RunStatus.start(url, initial)`. `initial` is the snapshot in a `<script type="application/json" id="run-state-initial">` element, which the dashboard renders, so the card is right on the first paint.
+- It polls every 2 s while a run is active and every 15 s otherwise, and not while the tab is hidden. An answer that is not JSON (the login page after the session ended) is ignored.
+- `stepProgress`, `taskLabel`, `taskStates` and `outcome` turn a snapshot into what is shown. They do not touch the page, and `tests/test_dashboard_running.py` runs them in Node.
+- When a run it saw running ends, the dashboard fetches itself and swaps the contents of `#run-history` (summary, task table, recent runs) for the fresh ones.
+
+The context processor `inject_run_active` gives every template `run_active` (`scheduler.is_run_active()`), so the dot is right before the first poll.
 
 ## Scheduler — `scheduler.py`
 
