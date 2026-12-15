@@ -27,6 +27,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 - ✅ Context help: every page links to the documentation about it, and so do the fields that need explaining
 - ✅ The security scan checks the git history for committed secrets with gitleaks
 - A command that runs before a task's backup, on the source machine or on the server, such as a database dump, so a database is backed up as a consistent file instead of as files that change while rsync copies them. Built, waiting for review
+- The dashboard shows a backup that is running: which task, as task 2 of 4 in a run of all tasks, the step it is in, and how far along it is, with about how long is left. It keeps itself up to date, links to the progress view for the details, and marks the task in the table as running and the tasks after it as waiting. On every page, a dot next to **Progress** in the navbar shows that a backup is running
 
 ### 🛡️ v0.6.0 · A backup you can trust
 
