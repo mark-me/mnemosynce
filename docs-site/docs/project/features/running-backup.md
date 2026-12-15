@@ -4,9 +4,9 @@ icon: lucide/activity
 
 # A running backup on the dashboard
 
-| Release | Status | Related |
-| ------- | ------ | ------- |
-| [v0.5.0](../roadmap.md#v050-databases-and-finding-your-way) | In review: [#46](https://github.com/mark-me/mnemosynce/pull/46) | [Monitoring](../../user/monitoring.md) |
+| Release | Status | Issue | Related |
+| ------- | ------ | ----- | ------- |
+| [v0.5.0](../roadmap.md#v050-databases-and-finding-your-way) | Done: [#46](https://github.com/mark-me/mnemosynce/pull/46), comes with v0.5.0 | [#50](https://github.com/mark-me/mnemosynce/issues/50) | [Monitoring](../../user/monitoring.md) |
 
 ## Why
 

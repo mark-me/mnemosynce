@@ -4,9 +4,9 @@ icon: lucide/badge-check
 
 # What stays stable
 
-| Release | Status | Related |
-| ------- | ------ | ------- |
-| [v1.0.0](../roadmap.md#v100-stable) | Planned | [Changelog](../changelog.md) |
+| Release | Status | Issue | Related |
+| ------- | ------ | ----- | ------- |
+| [v1.0.0](../roadmap.md#v100-stable) | Planned | [#59](https://github.com/mark-me/mnemosynce/issues/59) | [Changelog](../changelog.md) |
 
 ## Why
 

@@ -4,9 +4,9 @@ icon: lucide/wifi-off
 
 # A web UI without internet
 
-| Release | Status | Related |
-| ------- | ------ | ------- |
-| [v0.7.0](../roadmap.md#v070-hearing-about-problems) | Planned | [Known issues: web UI](../known-issues.md#web-ui) |
+| Release | Status | Issue | Related |
+| ------- | ------ | ----- | ------- |
+| [v0.7.0](../roadmap.md#v070-hearing-about-problems) | Planned | [#57](https://github.com/mark-me/mnemosynce/issues/57) | [Known issues: web UI](../known-issues.md#web-ui) |
 
 ## Why
 

@@ -4,9 +4,9 @@ icon: lucide/alarm-clock-off
 
 # Interrupted and missed runs
 
-| Release | Status | Related |
-| ------- | ------ | ------- |
-| [v0.6.0](../roadmap.md#v060-a-backup-you-can-trust) | Planned | [Known issues: backups](../known-issues.md#backups), [scheduling](../known-issues.md#scheduling) |
+| Release | Status | Issue | Related |
+| ------- | ------ | ----- | ------- |
+| [v0.6.0](../roadmap.md#v060-a-backup-you-can-trust) | Planned | [#52](https://github.com/mark-me/mnemosynce/issues/52) | [Known issues: backups](../known-issues.md#backups), [scheduling](../known-issues.md#scheduling) |
 
 ## Why
 

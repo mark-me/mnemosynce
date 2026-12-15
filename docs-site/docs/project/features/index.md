@@ -25,22 +25,23 @@ The status is one of:
 | **Planned** | On the roadmap; the design may still change |
 | **In progress** | Being built |
 | **In review** | Built, in a pull request |
+| **Done** | On `main`, comes with the next release |
 | **Released** | In a release; the page then describes what was released |
 
-Later the features may move to GitHub Projects: one page becomes one issue, and its *Done when* list the issue's task list.
+Each feature has an issue on GitHub that holds the work: its *Done when* list as a checklist, the discussion and the pull requests. The page stays the design. The [Mnemosynce project](https://github.com/users/mark-me/projects/2) shows all issues by status and release; the [known issues](../known-issues.md) are there too, each as a sub-issue of the feature that fixes it.
 
 ## 🗓️ Features by release {#features}
 
-| Release | Feature | Status |
-| ------- | ------- | ------ |
-| v0.5.0 | [A command before the backup](before-backup.md) | In progress |
-| v0.5.0 | [A running backup on the dashboard](running-backup.md) | In review |
-| v0.6.0 | [Snapshots you can trust](reliable-snapshots.md) | Planned |
-| v0.6.0 | [Interrupted and missed runs](interrupted-and-missed-runs.md) | Planned |
-| v0.6.0 | [Hosts that do not answer ping](hosts-without-ping.md) | Planned |
-| v0.6.0 | [The time zone of schedules](schedule-time-zone.md) | Planned |
-| v0.7.0 | [Email through any server, when you want it](email-reports.md) | Planned |
-| v0.7.0 | [A warning when backups stopped](stale-backup-warning.md) | Planned |
-| v0.7.0 | [A web UI without internet](offline-web-ui.md) | Planned |
-| v0.8.0 | [Where the space goes](storage-insight.md) | Planned |
-| v1.0.0 | [What stays stable](stability-promise.md) | Planned |
+| Release | Feature | Status | Issue |
+| ------- | ------- | ------ | ----- |
+| v0.5.0 | [A command before the backup](before-backup.md) | In progress | [#49](https://github.com/mark-me/mnemosynce/issues/49) |
+| v0.5.0 | [A running backup on the dashboard](running-backup.md) | Done | [#50](https://github.com/mark-me/mnemosynce/issues/50) |
+| v0.6.0 | [Snapshots you can trust](reliable-snapshots.md) | Planned | [#51](https://github.com/mark-me/mnemosynce/issues/51) |
+| v0.6.0 | [Interrupted and missed runs](interrupted-and-missed-runs.md) | Planned | [#52](https://github.com/mark-me/mnemosynce/issues/52) |
+| v0.6.0 | [Hosts that do not answer ping](hosts-without-ping.md) | Planned | [#53](https://github.com/mark-me/mnemosynce/issues/53) |
+| v0.6.0 | [The time zone of schedules](schedule-time-zone.md) | Planned | [#54](https://github.com/mark-me/mnemosynce/issues/54) |
+| v0.7.0 | [Email through any server, when you want it](email-reports.md) | Planned | [#55](https://github.com/mark-me/mnemosynce/issues/55) |
+| v0.7.0 | [A warning when backups stopped](stale-backup-warning.md) | Planned | [#56](https://github.com/mark-me/mnemosynce/issues/56) |
+| v0.7.0 | [A web UI without internet](offline-web-ui.md) | Planned | [#57](https://github.com/mark-me/mnemosynce/issues/57) |
+| v0.8.0 | [Where the space goes](storage-insight.md) | Planned | [#58](https://github.com/mark-me/mnemosynce/issues/58) |
+| v1.0.0 | [What stays stable](stability-promise.md) | Planned | [#59](https://github.com/mark-me/mnemosynce/issues/59) |
