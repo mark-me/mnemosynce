@@ -4,9 +4,9 @@ icon: lucide/shield-check
 
 # Snapshots you can trust
 
-| Release | Status | Related |
-| ------- | ------ | ------- |
-| [v0.6.0](../roadmap.md#v060-a-backup-you-can-trust) | Planned | [Known issues: backups and snapshots](../known-issues.md#backups) |
+| Release | Status | Issue | Related |
+| ------- | ------ | ----- | ------- |
+| [v0.6.0](../roadmap.md#v060-a-backup-you-can-trust) | Planned | [#51](https://github.com/mark-me/mnemosynce/issues/51) | [Known issues: backups and snapshots](../known-issues.md#backups) |
 
 ## Why
 

@@ -4,9 +4,9 @@ icon: lucide/hourglass
 
 # A warning when backups stopped
 
-| Release | Status | Related |
-| ------- | ------ | ------- |
-| [v0.7.0](../roadmap.md#v070-hearing-about-problems) | Planned | [Monitoring](../../user/monitoring.md) |
+| Release | Status | Issue | Related |
+| ------- | ------ | ----- | ------- |
+| [v0.7.0](../roadmap.md#v070-hearing-about-problems) | Planned | [#56](https://github.com/mark-me/mnemosynce/issues/56) | [Monitoring](../../user/monitoring.md) |
 
 ## Why
 

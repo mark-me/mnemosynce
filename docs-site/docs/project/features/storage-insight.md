@@ -4,9 +4,9 @@ icon: lucide/hard-drive
 
 # Where the space goes
 
-| Release | Status | Related |
-| ------- | ------ | ------- |
-| [v0.8.0](../roadmap.md#v080-where-the-space-goes) | Planned | [Restoring: the snapshot layout](../../user/restoring.md#understanding-the-snapshot-layout) |
+| Release | Status | Issue | Related |
+| ------- | ------ | ----- | ------- |
+| [v0.8.0](../roadmap.md#v080-where-the-space-goes) | Planned | [#58](https://github.com/mark-me/mnemosynce/issues/58) | [Restoring: the snapshot layout](../../user/restoring.md#understanding-the-snapshot-layout) |
 
 ## Why
 

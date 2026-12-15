@@ -4,9 +4,9 @@ icon: lucide/radar
 
 # Hosts that do not answer ping
 
-| Release | Status | Related |
-| ------- | ------ | ------- |
-| [v0.6.0](../roadmap.md#v060-a-backup-you-can-trust) | Planned | [Known issues: connections](../known-issues.md#connections) |
+| Release | Status | Issue | Related |
+| ------- | ------ | ----- | ------- |
+| [v0.6.0](../roadmap.md#v060-a-backup-you-can-trust) | Planned | [#53](https://github.com/mark-me/mnemosynce/issues/53) | [Known issues: connections](../known-issues.md#connections) |
 
 ## Why
 
