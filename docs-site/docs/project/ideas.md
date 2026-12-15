@@ -15,7 +15,6 @@ Things being considered, and not planned in a release yet. Some will happen, som
 
 ## 💾 Backups
 
-- **Size per snapshot** and the space the store has left, on the dashboard, with a warning before the disk is full
 - **Check a snapshot** against the remote store, or against the source, with rsync's checksums: proof that a backup can be read back, not only that it was written
 - **Cancel a running backup** from the progress view
 - **A bandwidth limit** for the sync to the remote store (rsync's `--bwlimit`), for an upload that should not fill the line in the evening
