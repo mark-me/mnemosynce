@@ -36,7 +36,7 @@ A task gets an optional `before_backup` in the configuration: a shell command, s
 
 - Commands after the backup. A dump stays where it is until the next one replaces it.
 - Database tools in the Docker image. A database on the Docker host is reached as a remote source.
-- Ready-made dump settings per database. The guide gives examples for PostgreSQL, MySQL and SQLite instead.
+- Ready-made dump settings per database. The guide gives examples for PostgreSQL, MySQL and SQLite instead; [recipes for more databases and apps](database-recipes.md) are a feature of their own.
 
 ## Open questions
 
