@@ -6,7 +6,7 @@ icon: lucide/database
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../roadmap.md#v050-databases-and-finding-your-way) | In progress: built on the branch `feat/before-backup`, no pull request yet | [#49](https://github.com/mark-me/mnemosynce/issues/49) | [Configuration: databases](../../user/configuration.md) |
+| [v0.5.0](../roadmap.md#v050-databases-and-finding-your-way) | In review: [#74](https://github.com/mark-me/mnemosynce/pull/74) | [#49](https://github.com/mark-me/mnemosynce/issues/49) | [Configuration: databases](../../user/configuration.md) |
 
 ## Why
 
