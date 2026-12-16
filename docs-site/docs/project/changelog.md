@@ -21,6 +21,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### 🔒 Security
 
 - The security scan checks the whole git history for committed secrets, such as private keys and API tokens, with gitleaks, on every push, pull request and weekly. The history so far has none
+- The image fetches Alpine's updates again whenever Alpine published new packages, not once a week. A fix that came out for arm64 later than for amd64 stayed out of the arm64 image until the next week, because the build reused the layer it had cached before, and the scan stopped every build of `main` until then
 
 ## 📦 v0.4.1
 
