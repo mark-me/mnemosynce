@@ -6,7 +6,7 @@ icon: lucide/mail
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.7.0](../roadmap.md#v070-hearing-about-problems) | Planned | [#55](https://github.com/mark-me/mnemosynce/issues/55) | [Known issues: email](../known-issues.md#email), [Gmail settings](../../user/gmail-app-password.md) |
+| [v0.7.0](../roadmap.md#v070) | Planned | [#55](https://github.com/mark-me/mnemosynce/issues/55) | [Known issues: email](../known-issues.md#email), [Gmail settings](../../user/gmail-app-password.md) |
 
 ## Why
 

@@ -6,7 +6,7 @@ icon: lucide/badge-check
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.0.0](../roadmap.md#v100-stable) | Planned | [#59](https://github.com/mark-me/mnemosynce/issues/59) | [Changelog](../changelog.md) |
+| [v1.0.0](../roadmap.md#v100) | Planned | [#59](https://github.com/mark-me/mnemosynce/issues/59) | [Changelog](../changelog.md) |
 
 ## Why
 

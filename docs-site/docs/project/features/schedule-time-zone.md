@@ -6,7 +6,7 @@ icon: lucide/globe-2
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.6.0](../roadmap.md#v060-a-backup-you-can-trust) | Planned: a decision first | [#54](https://github.com/mark-me/mnemosynce/issues/54) | [Known issues: scheduling](../known-issues.md#scheduling) |
+| [v0.6.0](../roadmap.md#v060) | Planned: a decision first | [#54](https://github.com/mark-me/mnemosynce/issues/54) | [Known issues: scheduling](../known-issues.md#scheduling) |
 
 ## Why
 

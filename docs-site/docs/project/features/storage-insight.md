@@ -6,7 +6,7 @@ icon: lucide/hard-drive
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.8.0](../roadmap.md#v080-where-the-space-goes) | Planned | [#58](https://github.com/mark-me/mnemosynce/issues/58) | [Restoring: the snapshot layout](../../user/restoring.md#understanding-the-snapshot-layout) |
+| [v0.8.0](../roadmap.md#v080) | Planned | [#58](https://github.com/mark-me/mnemosynce/issues/58) | [Restoring: the snapshot layout](../../user/restoring.md#understanding-the-snapshot-layout) |
 
 ## Why
 

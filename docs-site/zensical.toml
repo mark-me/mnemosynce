@@ -31,6 +31,7 @@ nav = [
   { "Project" = [
     { "Changelog"         = "project/changelog.md" },
     { "Roadmap"           = "project/roadmap.md" },
+    { "Decisions"         = "project/decisions.md" },
     { "Functional design" = [
       { "Overview"                     = "project/features/index.md" },
       { "v0.5.0 · Databases and finding your way" = [
