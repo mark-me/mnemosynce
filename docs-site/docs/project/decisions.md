@@ -20,7 +20,7 @@ Mnemosynce orchestrates rsync for one home server, and stays that small. The dec
 
 **Decided:** A remote source needs an SSH server and rsync, and nothing more.
 
-**Why:** Mnemosynce stays small: it orchestrates rsync from one home server.
+**Why:** A machine is added with an SSH key, and stays as it was: there is nothing to install, update or secure on it, and nothing of Mnemosynce that can break it.
 
 **Rules out:** an agent, a service or an open port besides SSH on a machine that is backed up.
 
@@ -28,7 +28,7 @@ Mnemosynce orchestrates rsync for one home server, and stays that small. The dec
 
 **Decided:** The web UI is for the person who runs the server.
 
-**Why:** Mnemosynce stays small: it orchestrates rsync from one home server.
+**Why:** The server holds the SSH keys to every machine and a copy of all their data. Whoever logs in can reach all of it, so one person does; Mnemosynce doesn't run a user system.
 
 **Rules out:** user accounts, roles, or a multi-user service.
 
@@ -36,6 +36,6 @@ Mnemosynce orchestrates rsync for one home server, and stays that small. The dec
 
 **Decided:** The remote store is a machine you reach over SSH.
 
-**Why:** Mnemosynce stays small: it orchestrates rsync from one home server.
+**Why:** The backups stay on machines you own. No provider holds your data or can close your account, and a restore needs only SSH and `cp` ([D1](#d1)).
 
 **Rules out:** an account with a storage provider as the remote store.
