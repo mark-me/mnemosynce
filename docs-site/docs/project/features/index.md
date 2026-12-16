@@ -34,7 +34,7 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 
 | Release | Feature | Status | Issue |
 | ------- | ------- | ------ | ----- |
-| v0.5.0 | [A command before the backup](before-backup.md) | In review | [#49](https://github.com/mark-me/mnemosynce/issues/49) |
+| v0.5.0 | [A command before the backup](before-backup.md) | Done | [#49](https://github.com/mark-me/mnemosynce/issues/49) |
 | v0.5.0 | [A running backup on the dashboard](running-backup.md) | Done | [#50](https://github.com/mark-me/mnemosynce/issues/50) |
 | v0.6.0 | [Snapshots you can trust](reliable-snapshots.md) | Planned | [#51](https://github.com/mark-me/mnemosynce/issues/51) |
 | v0.6.0 | [Interrupted and missed runs](interrupted-and-missed-runs.md) | Planned | [#52](https://github.com/mark-me/mnemosynce/issues/52) |
