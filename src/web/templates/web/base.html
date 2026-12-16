@@ -56,6 +56,11 @@
             <a class="nav-link {% if request.endpoint and request.endpoint.startswith('progress') %}active{% endif %}"
                href="{{ url_for('progress.index') }}">
               <i class="bi bi-activity me-1"></i>Progress
+              {# Lit while a backup runs; run_status.js keeps it up to date #}
+              <span class="run-dot ms-1" id="nav-run-dot" title="A backup is running"
+                    {% if not run_active %}hidden{% endif %}>
+                <span class="visually-hidden">A backup is running</span>
+              </span>
             </a>
           </li>
           <li class="nav-item">
@@ -139,8 +144,15 @@
         {% endif %}
         {% endif %}{# logged_in #}
 
-        <!-- Right side: theme toggle + logout -->
+        <!-- Right side: help, theme toggle + logout -->
         <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+          <li class="nav-item">
+            {# A page sets help_page and help_anchor to the documentation about it #}
+            <a class="nav-link" href="{{ docs_url(help_page | default('user/index'), help_anchor | default(none)) }}"
+               target="_blank" rel="noopener" title="Documentation about this page">
+              <i class="bi bi-question-circle me-1"></i>Help
+            </a>
+          </li>
           <li class="nav-item">
             <button id="theme-toggle" title="Toggle dark/light mode"
                     aria-label="Toggle dark/light mode">
@@ -182,6 +194,12 @@
 
   <footer class="text-secondary text-center py-3 mt-auto small">
     Mnemosynce
+    {% if app_release_url %}
+      <a href="{{ app_release_url }}" class="link-secondary" target="_blank"
+         rel="noopener" title="Release notes">v{{ app_version }}</a>
+    {% else %}
+      <span title="Version">{{ app_version }}</span>
+    {% endif %}
     {% if config.get('APP_ENV') != 'production' %}
       <span class="badge bg-warning text-dark ms-2">
         {{ config.get('APP_ENV', 'development') }}
@@ -217,6 +235,26 @@
     })();
   </script>
 
+  {# The run status, in operations mode: the navbar's dot, and what a page
+     subscribes to RunStatus before the poller starts #}
+  {% set watch_runs = (session.get('logged_in') or config['APP_ENV'] == 'development') and setup_complete %}
+  {% if watch_runs %}
+  <script src="{{ url_for('static', filename='js/run_status.js') }}"></script>
+  {% endif %}
+
   {% block extra_scripts %}{% endblock %}
+
+  {% if watch_runs %}
+  <script>
+    (function () {
+      const dot = document.getElementById("nav-run-dot");
+      if (dot) RunStatus.subscribe(snap => { dot.hidden = !snap.active; });
+      // A page that has the state already hands it over, so nothing waits for the first poll
+      const initial = document.getElementById("run-state-initial");
+      RunStatus.start("{{ url_for('progress.state_json') }}",
+                      initial ? JSON.parse(initial.textContent) : null);
+    })();
+  </script>
+  {% endif %}
 </body>
 </html>

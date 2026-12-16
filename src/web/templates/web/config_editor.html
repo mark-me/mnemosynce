@@ -1,4 +1,6 @@
 {% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/configuration" %}
 {% block title %}Configuration — Mnemosynce{% endblock %}
 
 {% block extra_head %}
@@ -35,7 +37,7 @@
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h2 class="h4 mb-0"><i class="bi bi-file-earmark-code me-2"></i>Configuration</h2>
+  <h2 class="h4 mb-0"><i class="bi bi-file-earmark-code me-2"></i>Configuration {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
   {% if file_exists %}
     <span class="badge bg-success">Saved</span>
   {% else %}

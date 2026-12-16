@@ -60,6 +60,10 @@ def create_app(config: BaseConfig = None) -> Flask:
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(progress_bp)
 
+    # Help links to the documentation, in every template
+    from web.docs import docs_url
+    app.jinja_env.globals["docs_url"] = docs_url
+
     # Make setup_status available in every template so base.html can switch
     # between the wizard navbar and the operations navbar without extra route
     # logic in each view function.
@@ -85,6 +89,24 @@ def create_app(config: BaseConfig = None) -> Flask:
                 "has_remote_sources": False,
             }
         return {"setup_status": status, "setup_complete": status["complete"]}
+
+    # Read once: the version does not change while the server runs
+    from web.version import app_version, release_url
+    app.config.setdefault("APP_VERSION", app_version())
+
+    @app.context_processor
+    def inject_version():
+        """Inject ``app_version`` and, for a release, ``app_release_url``, for
+        the footer."""
+        version = app.config["APP_VERSION"]
+        return {"app_version": version, "app_release_url": release_url(version)}
+
+    @app.context_processor
+    def inject_run_active():
+        """Inject ``run_active``: whether a backup runs, for the navbar's dot
+        as the page is first shown."""
+        from web.scheduler import is_run_active
+        return {"run_active": is_run_active()}
 
     if not app.testing and os.environ.get("WERKZEUG_RUN_MAIN") != "true":
         from web.scheduler import init_scheduler

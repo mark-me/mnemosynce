@@ -1,9 +1,12 @@
 {% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/monitoring" %}
+{% set help_anchor = "dashboard" %}
 {% block title %}Dashboard - Mnemosynce{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-  <h2 class="h4 mb-0"><i class="bi bi-speedometer2 me-2"></i>Dashboard</h2>
+  <h2 class="h4 mb-0"><i class="bi bi-speedometer2 me-2"></i>Dashboard {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
   <a href="{{ url_for('dashboard.history') }}" class="btn btn-sm btn-outline-secondary">
     <i class="bi bi-clock-history me-1"></i>Full history
   </a>
@@ -17,6 +20,7 @@
       <span class="small fw-semibold text-warning">
         <i class="bi bi-exclamation-triangle me-1"></i>Setup checklist
       </span>
+      {{ help.help_link("user/monitoring", "readiness-strip", "The setup checklist in the documentation") }}
     </div>
     <div class="d-flex flex-wrap gap-2">
       <span class="badge {% if setup_status.config %}bg-success{% else %}bg-warning text-dark{% endif %}">
@@ -38,6 +42,12 @@
         Schedule set
       </span>
     </div>
+    {% if setup_status.has_remote_sources and setup_status.untested_hosts %}
+    <div class="small text-body-secondary mt-2">
+      Not yet tested:
+      {% for h in setup_status.untested_hosts %}<code>{{ h }}</code>{% if not loop.last %}, {% endif %}{% endfor %}
+    </div>
+    {% endif %}
     <div class="mt-2 d-flex flex-wrap gap-2">
       {% if not setup_status.config %}
       <a href="{{ url_for('config_editor.editor') }}" class="btn btn-sm btn-warning">
@@ -64,7 +74,39 @@
 </div>
 {% endif %}
 
+{# ── A backup that is running ─────────────────────────────────────────────
+   Drawn and kept up to date by the script below, from the run state; hidden
+   while no backup runs. When the run ends it shows how it went. #}
+<div class="card shadow-sm mb-4 border-primary" id="run-card" {% if not run.active %}hidden{% endif %}
+     aria-live="polite">
+  <div class="card-body py-2 px-3">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+      <span class="fw-semibold" id="run-title">
+        <i class="bi bi-arrow-repeat me-1"></i>Backup running
+      </span>
+      <span class="small text-body-secondary" id="run-task"></span>
+      <span class="small text-body-secondary ms-auto" id="run-time"></span>
+      <a href="{{ url_for('progress.index') }}" class="btn btn-sm btn-outline-secondary py-0">
+        Details <i class="bi bi-arrow-right"></i>
+      </a>
+      <button type="button" class="btn-close" id="run-dismiss" aria-label="Close" hidden></button>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mb-2" id="run-steps"></div>
+    <div class="d-flex align-items-center gap-2" id="run-progress">
+      <span class="small fw-semibold" id="run-step" style="min-width:5rem"></span>
+      <div class="progress flex-grow-1" style="height:0.6rem" role="progressbar"
+           aria-label="Progress of the current step">
+        <div class="progress-bar" id="run-fill" style="width:0%"></div>
+      </div>
+      <span class="small text-body-secondary text-end" id="run-text" style="min-width:12rem"></span>
+    </div>
+    <div class="small" id="run-outcome" hidden></div>
+  </div>
+</div>
+<script type="application/json" id="run-state-initial">{{ run | tojson }}</script>
 
+{# Summary, tasks and recent runs: refreshed in place when a run ends #}
+<div id="run-history">
 
 <!-- Summary cards -->
 <div class="row g-3 mb-4">
@@ -138,9 +180,10 @@
       </thead>
       <tbody>
         {% for t in task_stats %}
-        <tr>
+        <tr data-task="{{ t.task }}">
           <td class="fw-semibold">
             {{ t.task }}
+            <span class="badge ms-1 fw-normal" data-run-badge hidden></span>
             {% if t.total_runs == 0 %}
             <div class="small fw-normal text-body-secondary d-sm-none">Not run yet</div>
             {% endif %}
@@ -175,7 +218,7 @@
               {% if t.configured %}
               <form method="post" action="{{ url_for('schedule.run_now') }}" class="m-0">
                 <input type="hidden" name="task" value="{{ t.task }}">
-                <button type="submit" class="btn btn-outline-success btn-sm"
+                <button type="submit" class="btn btn-outline-success btn-sm" data-start-button
                         {% if running %}disabled title="A backup is already running"
                         {% else %}title="Start {{ t.task }} now"{% endif %}
                         aria-label="Start {{ t.task }} now">
@@ -242,4 +285,164 @@
 </div>
 {% endif %}
 
+</div>{# run-history #}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // The running backup on the dashboard: the card above the summary, the
+  // markers in the task table and the start buttons, from every snapshot of
+  // the run state that RunStatus (base layout) polls. All text goes in as
+  // text, never as HTML.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const card = $("run-card");
+    const STEP_LABELS = { backup: "Backup", retention: "Retention", sync: "Sync" };
+    const STEP_STYLE = {
+      pending: ["bg-secondary", "circle"],
+      running: ["bg-primary", "arrow-repeat"],
+      success: ["bg-success", "check"],
+      failed:  ["bg-danger", "x"],
+      skipped: ["bg-secondary bg-opacity-50", "dash-circle"],
+    };
+
+    let lastSnap = null;
+    let skew = 0;
+    let watching = false;  // saw this run active, so its end is shown here
+
+    function icon(name) {
+      const i = document.createElement("i");
+      i.className = `bi bi-${name} me-1`;
+      return i;
+    }
+
+    function renderSteps(snap) {
+      const box = $("run-steps");
+      box.replaceChildren(...(snap.steps || []).map(step => {
+        const [cls, ic] = STEP_STYLE[step.state] || STEP_STYLE.pending;
+        const badge = document.createElement("span");
+        badge.className = `badge ${cls}`;
+        badge.append(icon(ic), STEP_LABELS[step.name] || step.name);
+        badge.title = `${STEP_LABELS[step.name] || step.name}: ${step.state}`;
+        return badge;
+      }));
+    }
+
+    function renderProgress() {
+      const snap = lastSnap;
+      const p = RunStatus.stepProgress(snap, Date.now() / 1000 + skew);
+      $("run-step").textContent = p.step ? (STEP_LABELS[p.step.name] || p.step.name) : "";
+      const fill = $("run-fill");
+      const busy = p.pct === null;
+      fill.className = "progress-bar" + (p.tone ? ` bg-${p.tone}` : "") +
+        (busy ? " progress-bar-striped progress-bar-animated" : "");
+      fill.style.width = `${busy ? 100 : Math.max(0, Math.min(100, p.pct))}%`;
+      fill.parentElement.setAttribute("aria-valuenow", busy ? "" : String(Math.round(p.pct)));
+      $("run-text").textContent = busy || p.step.name !== "backup" || p.tone
+        ? p.text : `${Math.round(p.pct)}% · ${p.text}`;
+    }
+
+    // The rows of the card are flex boxes, whose display beats the hidden
+    // attribute: they are shown and hidden with d-none
+    function show(id, visible) {
+      $(id).classList.toggle("d-none", !visible);
+    }
+
+    function setTitle(iconName, text) {
+      $("run-title").replaceChildren(icon(iconName), text);
+    }
+
+    function renderRunning(snap) {
+      card.hidden = false;
+      card.className = "card shadow-sm mb-4 border-primary";
+      setTitle("arrow-repeat", "Backup running");
+      $("run-task").textContent = RunStatus.taskLabel(snap);
+      $("run-time").textContent = snap.started ? `started ${snap.started} UTC` : "";
+      show("run-steps", true);
+      show("run-progress", true);
+      $("run-outcome").hidden = true;
+      $("run-dismiss").hidden = true;
+      renderSteps(snap);
+      renderProgress();
+    }
+
+    function renderEnded(snap) {
+      const result = RunStatus.outcome(snap);
+      card.hidden = false;
+      card.className = `card shadow-sm mb-4 border-${result.ok ? "success" : "danger"}`;
+      setTitle(result.ok ? "check-circle" : "x-circle",
+               result.ok ? "Backup finished" : "Backup failed");
+      $("run-task").textContent = "";
+      $("run-time").textContent = snap.ended ? `ended ${snap.ended} UTC` : "";
+      show("run-progress", false);
+      // The steps are those of the last task; after a run of several the
+      // result says which tasks failed instead
+      show("run-steps", (snap.tasks || []).length <= 1);
+      const out = $("run-outcome");
+      out.hidden = false;
+      out.className = `small ${result.ok ? "text-success" : "text-danger"}`;
+      out.textContent = result.text;
+      $("run-dismiss").hidden = false;
+      renderSteps(snap);
+    }
+
+    // The running task and the ones still to come, and the start buttons
+    function renderRows(snap) {
+      const states = RunStatus.taskStates(snap);
+      document.querySelectorAll("tr[data-task]").forEach(row => {
+        const badge = row.querySelector("[data-run-badge]");
+        if (!badge) return;
+        const st = states[row.dataset.task];
+        badge.hidden = !st;
+        if (st === "running") {
+          const step = RunStatus.currentStep(snap);
+          badge.className = "badge ms-1 fw-normal bg-primary";
+          badge.replaceChildren(icon("arrow-repeat"),
+            step ? `Running · ${STEP_LABELS[step.name] || step.name}` : "Running");
+        } else if (st === "waiting") {
+          badge.className = "badge ms-1 fw-normal text-bg-light border";
+          badge.replaceChildren(icon("hourglass-split"), "Waiting");
+        }
+      });
+      document.querySelectorAll("[data-start-button]").forEach(btn => {
+        btn.disabled = !!snap.active;
+        btn.title = snap.active ? "A backup is already running" : btn.getAttribute("aria-label");
+      });
+    }
+
+    // After a run, the summary, the task table and the recent runs, as the
+    // server shows them now, without reloading the page
+    async function refreshHistory() {
+      try {
+        const resp = await fetch(window.location.href, { headers: { Accept: "text/html" } });
+        if (!resp.ok) return;
+        const doc = new DOMParser().parseFromString(await resp.text(), "text/html");
+        const fresh = doc.getElementById("run-history");
+        if (fresh) $("run-history").replaceChildren(...fresh.childNodes);
+        if (lastSnap) renderRows(lastSnap);
+      } catch (_) { /* the next visit shows it */ }
+    }
+
+    $("run-dismiss").addEventListener("click", () => { card.hidden = true; });
+
+    RunStatus.subscribe((snap, clockSkew) => {
+      lastSnap = snap;
+      skew = clockSkew;
+      if (snap.active) {
+        watching = true;
+        renderRunning(snap);
+      } else if (watching) {
+        watching = false;
+        renderEnded(snap);
+        // The run is written to the history as it ends; a moment for the
+        // server to let go of the run
+        setTimeout(refreshHistory, 1500);
+      }
+      renderRows(snap);
+    });
+
+    // The backup bar moves with the clock, between polls too
+    setInterval(() => { if (lastSnap && lastSnap.active) renderProgress(); }, 1000);
+  })();
+</script>
 {% endblock %}

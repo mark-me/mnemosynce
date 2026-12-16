@@ -408,6 +408,7 @@ def _run_backup_locked(app, task_name: str | None) -> None:
             task_name=", ".join(task_names) or label,
             estimates=_load_estimates(app),
             progress_file=progress_file,
+            tasks=task_names,
         )
 
         try:
@@ -506,6 +507,8 @@ def _apply_progress_event(event) -> None:
     step = event.get("step")
     if kind == "task_start":
         state.task_started(event.get("task"), event.get("index", 0), event.get("total", 0))
+    elif kind == "task_end":
+        state.task_ended(event.get("task"), success=bool(event.get("success")))
     elif step not in STEP_NAMES:
         return
     elif kind == "step_start":

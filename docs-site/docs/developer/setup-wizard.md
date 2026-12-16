@@ -36,13 +36,15 @@ The same structural check is used by the config editor route before saving — t
 
 `_check_ssh_key(app)` returns `True` when at least one `*.pub` file in `SSH_KEY_DIR` has a matching private key file alongside it.
 
-**Auto-satisfied** when `has_remote_sources` is `False` (all task sources are local paths).
+**Auto-satisfied** when `has_remote_sources` is `False` (the store and all task sources are local paths).
 
 #### 3. `connection`
 
-`_connection_tested(state, parsed)` returns `True` when every remote host in the config, `remote_hosts(parsed)`: the `user@host` of `dir_backup_remote` and of every remote `dir_source`, is in the stored `tested_hosts`. These are the hosts the wizard's connections step lists.
+`_untested_hosts(state, parsed)` returns, sorted, the remote hosts in the config that are not in the stored `tested_hosts`; the check passes when it is empty. The remote hosts come from `remote_locations(parsed)`: the `user@host` of `dir_backup_remote` and of every remote `dir_source`, in config order, with the first path seen per host. The status returns the list as `untested_hosts`, and the dashboard's readiness strip names them.
 
-`connections.test_ssh` calls `mark_connection_tested("user@host")` after a successful test. It keeps only hosts that are in the config at that moment, so a test that ends after the config changed does not count for the new hosts. Nothing has to be cleared when the remote hosts change: a new host is simply not in `tested_hosts`, even if the server stops right after the config is saved. A successful email test does not count; it tests Gmail, not a remote host.
+`connection_targets(app)` gives the same locations, each with `tested`. The wizard's connections step and the connections page list them, each with a test button filled in with its user, host and path, so the test counts for exactly the host the check asks for.
+
+`connections.test_ssh` calls `mark_connection_tested("user@host")` after a successful test, and returns `tested`: whether the host counts as tested afterwards, by this test or an earlier one. The connections page sets its badge from that, so a failing test does not show a host as failed that the dashboard counts as tested. It keeps only hosts that are in the config at that moment, so a test that ends after the config changed does not count for the new hosts. Nothing has to be cleared when the remote hosts change: a new host is simply not in `tested_hosts`, even if the server stops right after the config is saved. A successful email test does not count; it tests Gmail, not a remote host.
 
 **Auto-satisfied** when `has_remote_sources` is `False`.
 
@@ -52,7 +54,7 @@ The same structural check is used by the config editor route before saving — t
 
 ### `has_remote_sources`
 
-`_has_remote_sources(app)` scans the `tasks` list in the saved config and returns `True` if any `dir_source` contains `@` (i.e. `user@host:/path` form). This drives the skip logic for steps 2 and 3.
+`_has_remote_hosts(parsed)` returns `True` when the config has a remote location: a `dir_backup_remote` or a `dir_source` in `user@host:/path` form. A remote store with only local sources counts too, since the sync reaches it over SSH. This drives the skip logic for steps 2 and 3.
 
 ### Completion logic
 

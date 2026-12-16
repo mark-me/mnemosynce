@@ -1,4 +1,7 @@
 {% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/monitoring" %}
+{% set help_anchor = "progress-view" %}
 {% block title %}Progress - Mnemosynce{% endblock %}
 
 {% block extra_head %}
@@ -53,16 +56,18 @@
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h2 class="h4 mb-0"><i class="bi bi-activity me-2"></i>Progress</h2>
-  <!-- Live status indicator -->
+  <h2 class="h4 mb-0"><i class="bi bi-activity me-2"></i>Progress {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
+  <!-- Live status indicator; a run goes on after a task that failed, so
+       the results of the tasks count too -->
+  {% set run_ok = snap.success and not ((snap.results or {}).values() | reject | list) %}
   <span id="status-badge" class="badge
     {% if snap.active %}bg-primary pulse
     {% elif snap.success is none %}bg-secondary
-    {% elif snap.success %}bg-success
+    {% elif run_ok %}bg-success
     {% else %}bg-danger{% endif %}">
     {% if snap.active %}Running
     {% elif snap.success is none %}No run yet
-    {% elif snap.success %}Completed
+    {% elif run_ok %}Completed
     {% else %}Failed{% endif %}
   </span>
   <span id="task-label" class="text-body-secondary small">
@@ -250,7 +255,9 @@
   function applyState(snap) {
     // Status badge
     const active  = snap.active;
-    const success = snap.success;
+    // A run goes on after a task that failed: the results of the tasks count too
+    const success = snap.success === null ? null
+      : snap.success && !Object.values(snap.results || {}).some(ok => !ok);
     statusBadge.className = "badge " + (
       active          ? "bg-primary pulse" :
       success === null ? "bg-secondary"    :

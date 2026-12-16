@@ -1,7 +1,7 @@
 services:
 
   mnemosynce:
-    image: ghcr.io/mark-me/mnemosynce:0.4.0
+    image: ghcr.io/mark-me/mnemosynce:0.4.1
     container_name: mnemosynce
     restart: unless-stopped
     env_file:

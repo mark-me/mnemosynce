@@ -1,0 +1,44 @@
+---
+icon: lucide/badge-check
+---
+
+# What stays stable
+
+| Release | Status | Issue | Related |
+| ------- | ------ | ----- | ------- |
+| [v1.0.0](../roadmap.md#v100-stable) | Planned | [#59](https://github.com/mark-me/mnemosynce/issues/59) | [Changelog](../changelog.md) |
+
+## Why
+
+Mnemosynce is not at 1.0 yet, and anything may still change between versions. A backup tool is set up once and then left to run for years; an update must not break it, and its snapshots must stay readable without Mnemosynce.
+
+## What you see
+
+- **A page for self-hosters** that lists what stays stable, and what a major version may change.
+- **Update notes** in the changelog for every release that change something on that list, with what to do.
+
+## Rules
+
+From 1.0 on, these change only in a new major version, and then with a way over:
+
+- **The configuration file**: the fields, what they mean, and their defaults. New optional fields may come in any version.
+- **The data folder**: where the configuration, the schedule, the setup state, the run history and the SSH keys are.
+- **The snapshots**: dated folders of plain files per task, locally and on the remote store, to restore with `cp`.
+- **The environment variables** and the Docker volume.
+- **The run history** opens in the next version, with its runs, which a migration brings over.
+
+Not on the list, free to change in any version: the look of the web UI, its URLs except the login, the log format, the report email's layout.
+
+## Not included
+
+- A promise about the Python code as a library: Mnemosynce is an application.
+
+## Open questions
+
+- Whether the JSON at `/progress/state` should be on the list, for scripts that watch backups.
+
+## Done when
+
+- [ ] The page lists what stays stable and is linked from the user guide
+- [ ] A test upgrades the data of the previous release (configuration, schedule, setup state, run history) and checks that every task still runs and every run is still in the history
+- [ ] The guides are checked against the app: everything they describe works as described

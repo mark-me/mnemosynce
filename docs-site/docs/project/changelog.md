@@ -10,11 +10,32 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ### ✨ Added
 
+- The footer of the web UI shows the version that is running. A release links to its release notes; an image built from a branch shows the last release with the commit, such as `0.4.1+dev.3.abcd1234`
+- Context help in the web UI. The **Help** item in the navbar and the question mark next to each page's title open the documentation about that page, the home page and the wizard steps included. Question marks next to the cron fields, the per-task schedules, the setup checklist, trusting host keys, copying a public key and the email test open the section about them. `DOCS_URL` points the links at a copy of the documentation hosted elsewhere
+- The dashboard shows a backup that is running: the task, its place in a run of all tasks, the step it is in and how far along it is, with about how long is left. In the task table the running task is marked with its step and the tasks after it as waiting, and when the run ends the dashboard says how it went and shows the new runs without a reload. A dot next to **Progress** in the navbar shows on every page that a backup is running
 - A task can run a command before its backup, with `before_backup`: for example a database dump, so the backup copies a consistent export instead of the files of a running database, which can be damaged in a restore. For a remote source the command runs on that host over SSH. When it fails or runs too long (`before_backup_timeout`, one hour by default), nothing is copied and the run is reported as failed, with the end of the command's output attached to the report email. The configuration guide has recipes for PostgreSQL, MySQL/MariaDB and SQLite
+
+### 🐛 Fixed
+
+- The progress view showed *Completed* after a run in which a task failed: a run goes on after a failed task, and the view only looked at whether the run as a whole stopped with an error. It now shows *Failed* when any task failed
 
 ### 🔒 Security
 
+- The security scan checks the whole git history for committed secrets, such as private keys and API tokens, with gitleaks, on every push, pull request and weekly. The history so far has none
+- The image fetches Alpine's updates again whenever Alpine published new packages, not once a week. A fix that came out for arm64 later than for amd64 stayed out of the arm64 image until the next week, because the build reused the layer it had cached before, and the scan stopped every build of `main` until then
 - The login cookie is no longer sent with a form posted from another site, so another site cannot change the configuration in the name of a logged-in administrator. With `before_backup` the configuration can hold commands, which made this more important
+
+## 📦 v0.4.1
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-07
+
+### 🐛 Fixed
+
+- The dashboard kept showing *Connection tested* as open after connection tests had passed. The check asks for every remote host in the configuration, the remote store included, with user and host exactly as configured, but the connections page the dashboard links to only had a free-text form and did not say which hosts those were. The connections page now lists the hosts in the configuration, each with whether it passed and buttons to test it and to trust its host key, and the dashboard names the hosts that are still untested. The wizard's connection step shows a host that already passed as passed
+- A remote store on another machine now needs the SSH key and a passed connection test when all backup sources are local. The checklist showed both as done without a test, although the sync reaches the store over SSH
+- The connection test no longer cuts the path short when a configured directory has `@` and `:` in its name; only a pasted `user@host:` prefix is removed
 
 ## 📦 v0.4.0
 

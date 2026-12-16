@@ -30,11 +30,42 @@ nav = [
   ]},
   { "Project" = [
     { "Changelog"         = "project/changelog.md" },
+    { "Roadmap"           = "project/roadmap.md" },
+    { "Functional design" = [
+      { "Overview"                     = "project/features/index.md" },
+      { "v0.5.0 · Databases and finding your way" = [
+        { "A command before the backup"  = "project/features/before-backup.md" },
+        { "A running backup"             = "project/features/running-backup.md" },
+      ]},
+      { "v0.6.0 · A backup you can trust" = [
+        { "Snapshots you can trust"      = "project/features/reliable-snapshots.md" },
+        { "Interrupted and missed runs"  = "project/features/interrupted-and-missed-runs.md" },
+        { "Hosts without ping"           = "project/features/hosts-without-ping.md" },
+        { "Database and app recipes"     = "project/features/database-recipes.md" },
+        { "The time zone of schedules"   = "project/features/schedule-time-zone.md" },
+      ]},
+      { "v0.7.0 · Hearing about problems" = [
+        { "Email reports"                = "project/features/email-reports.md" },
+        { "When backups stopped"         = "project/features/stale-backup-warning.md" },
+        { "A web UI without internet"    = "project/features/offline-web-ui.md" },
+      ]},
+      { "v0.8.0 · Where the space goes" = [
+        { "Where the space goes"         = "project/features/storage-insight.md" },
+      ]},
+      { "v1.0.0 · Stable" = [
+        { "What stays stable"            = "project/features/stability-promise.md" },
+      ]},
+    ]},
+    { "Known issues"      = "project/known-issues.md" },
+    { "Ideas"             = "project/ideas.md" },
   ]},
 ]
 
 [project.theme]
 language = "en"
+# The logo on a white rounded square with thicker lines, so it reads at tab
+# size on light and dark tab bars
+favicon = "images/favicon.png"
 features = [
   "announce.dismiss",
   "content.code.annotate",
@@ -49,6 +80,8 @@ features = [
   "navigation.instant.prefetch",
   "navigation.path",
   "navigation.sections",
+  "navigation.tabs",
+  "navigation.tabs.sticky",
   "navigation.top",
   "navigation.tracking",
   "search.highlight",

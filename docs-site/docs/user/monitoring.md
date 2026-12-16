@@ -12,9 +12,24 @@ Mnemosynce gives you two live views and a full history log to keep tabs on your 
 
 The dashboard is the default home after setup. It shows:
 
+- **A running backup** — while a backup runs, a card at the top (see below)
 - **Summary cards** — total runs, successful runs, failed runs, time of last run
 - **Per-task table** — every task in your configuration with its run counts, success rate progress bar, last run timestamp, how long a run usually takes (the middle value of its last five successful runs; hover for each step), a start button and a history button. A task that has not run yet shows *Not run yet*
 - **Recent runs** — the five most recent task runs with step-level badges (bak / ret / syn)
+
+### A running backup
+
+While a backup runs, whether scheduled or started by hand, a card at the top of the dashboard shows:
+
+- the task it is on, and in a run of all tasks its place, such as *home · task 2 of 3*, with the time the run started
+- the steps of that task: done, running, still to come, or skipped
+- how far the current step is: the backup against how long it usually takes, with about how long is left; the sync in snapshots sent, such as *snapshot 2 of 3*. Removing old snapshots has no measure, so its bar only shows that it is busy
+
+In the task table the task that runs is marked *Running* with its step, and the tasks after it in the run *Waiting*. **Details** opens the Progress view with the log.
+
+When the run ends, the card says how it went, *Backup finished* or *Backup failed* with the tasks that failed, and the summary, the task table and the recent runs show the new runs without reloading the page. Close the card with ×.
+
+On every page, a green dot next to **Progress** in the navbar shows that a backup is running. The page checks every two seconds while a backup runs, and every fifteen seconds otherwise, so a scheduled run shows up within a quarter of a minute; it does not check while its tab is in the background.
 
 ### Starting one task
 
@@ -24,7 +39,7 @@ If the task list in `backup_config.yml` cannot be read (a YAML error, `tasks` no
 
 ### Readiness strip
 
-When any of the four setup checks are still incomplete (config, SSH key, connection tested, schedule), a warning strip appears at the top of the dashboard with badge indicators and a direct link back to the relevant setup step.
+When any of the four setup checks are still incomplete (config, SSH key, connection tested, schedule), a warning strip appears at the top of the dashboard with badge indicators and a direct link back to the relevant setup step. When the connection check is open, the strip names the remote hosts that have not passed a test yet; the **Test connections** page lists every host in the configuration with a button to test it.
 
 ### Full history
 
@@ -43,8 +58,8 @@ The progress view shows a **live terminal feed** of the current or most recent b
 | Badge | Meaning |
 |-------|---------|
 | :material-circle: `Running` (pulsing blue) | A backup is in progress |
-| :material-check-circle: `Completed` (green) | Last run finished successfully |
-| :material-close-circle: `Failed` (red) | Last run encountered an error |
+| :material-check-circle: `Completed` (green) | Last run finished successfully, every task in it |
+| :material-close-circle: `Failed` (red) | Last run encountered an error, or a task in it failed |
 | :material-circle-outline: `No run yet` (grey) | No backup has been run |
 
 Step badges (**backup**, **retention**, **sync**) show the state of each individual step in the same colour scheme. A step that did not run because an earlier one failed is shown greyed out as skipped.

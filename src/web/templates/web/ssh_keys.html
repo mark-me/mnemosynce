@@ -1,8 +1,10 @@
 {% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/ssh-keys" %}
 {% block title %}SSH Keys - Mnemosynce{% endblock %}
 
 {% block content %}
-<h2 class="h4 mb-1"><i class="bi bi-key me-2"></i>SSH Keys</h2>
+<h2 class="h4 mb-1"><i class="bi bi-key me-2"></i>SSH Keys {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
 <p class="text-body-secondary small mb-4">
   Generate ed25519 keypairs for passwordless SSH access to source and
   destination machines. Private keys never leave this server.
@@ -69,6 +71,7 @@
       <p class="small text-body-secondary mb-2">
         Public key — copy this to <code>~/.ssh/authorized_keys</code>
         on the remote host:
+        {{ help.help_link("user/ssh-keys", "copying-the-public-key-to-a-remote-host", "Copying the key in the documentation") }}
       </p>
       <div class="input-group input-group-sm">
         <input type="text" class="form-control font-monospace small"

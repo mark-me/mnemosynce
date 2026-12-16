@@ -106,3 +106,34 @@ footer {
   margin-left: 1.6rem;
   opacity: 0.75;
 }
+
+/* Context help: a quiet question mark next to a title or field */
+.help-link {
+  font-size: 0.85em;
+  font-weight: normal;
+  text-decoration: none;
+  vertical-align: baseline;
+}
+.help-link:hover,
+.help-link:focus {
+  color: var(--bs-primary) !important;
+}
+
+/* A backup is running: a pulsing dot next to Progress in the navbar */
+.run-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--bs-success);
+  vertical-align: middle;
+  animation: run-pulse 1.5s ease-in-out infinite;
+}
+.run-dot[hidden] { display: none; }
+@keyframes run-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.35; transform: scale(0.8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .run-dot { animation: none; }
+}
