@@ -38,6 +38,7 @@ The fixes for the [known issues](known-issues.md) in backups, snapshots and sche
 - A run that was interrupted by a restart is recorded in the history as interrupted, and reported · [Design](features/interrupted-and-missed-runs.md) · [#52](https://github.com/mark-me/mnemosynce/issues/52)
 - Every scheduled run that did not start, because the server was down or because it was more than five minutes late, is reported, with the option to run it right away · [Design](features/interrupted-and-missed-runs.md) · [#52](https://github.com/mark-me/mnemosynce/issues/52)
 - Hosts that do not answer ping can be backed up: the connection test, the backup and the sync try SSH, and SSH decides · [Design](features/hosts-without-ping.md) · [#53](https://github.com/mark-me/mnemosynce/issues/53)
+- Recipes for backing up databases and apps: PostgreSQL, MySQL and MariaDB, SQLite, MongoDB and Redis, and Nextcloud, Home Assistant, Immich, Vaultwarden, Paperless-ngx and Forgejo, each with how to restore it, and tested by hand · [Design](features/database-recipes.md) · [#71](https://github.com/mark-me/mnemosynce/issues/71)
 - A decision on the time zone of schedules: UTC as now, or the server's own time zone, with what changes for existing schedules · [Design](features/schedule-time-zone.md) · [#54](https://github.com/mark-me/mnemosynce/issues/54)
 
 ### 📬 v0.7.0 · Hearing about problems

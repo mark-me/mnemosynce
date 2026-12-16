@@ -41,6 +41,7 @@ nav = [
         { "Snapshots you can trust"      = "project/features/reliable-snapshots.md" },
         { "Interrupted and missed runs"  = "project/features/interrupted-and-missed-runs.md" },
         { "Hosts without ping"           = "project/features/hosts-without-ping.md" },
+        { "Database and app recipes"     = "project/features/database-recipes.md" },
         { "The time zone of schedules"   = "project/features/schedule-time-zone.md" },
       ]},
       { "v0.7.0 · Hearing about problems" = [
