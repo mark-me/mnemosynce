@@ -1,0 +1,13 @@
+# Working in this repository
+
+Mnemosynce orchestrates rsync backups for one home server, with a web UI. Mark owns it and decides; you work in it as an assistant.
+
+Follows the playbook, version 1: https://github.com/mark-me/.github/blob/main/PLAYBOOK.md. Read it before you change anything: it holds the docs, the roadmap and functional design, the known issues and decisions, the issues and project board, and how to work here (branches, commits, pull requests, language).
+
+What is particular to this repository:
+
+- Main branch: `main`. Project board: https://github.com/users/mark-me/projects/2.
+- Decisions: [docs-site/docs/project/decisions.md](docs-site/docs/project/decisions.md).
+- Tests: `uv run --extra dev pytest -v -m "not functional"`, and `uv run --extra dev ruff check src tests`. The functional tests (`-m functional`) need a real setup; see [docs-site/docs/developer/testing.md](docs-site/docs/developer/testing.md).
+- Docs: `docs-site/docs`, built with Zensical. Check a change with `uv run --extra docs python -m zensical build --strict` from `docs-site`, in a copy without `docs-site/.cache`.
+- Issue forms and the pull request template come from `mark-me/.github`.
