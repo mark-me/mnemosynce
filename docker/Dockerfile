@@ -13,9 +13,9 @@ ENV APP_VERSION=${APP_VERSION} \
 #   rsync   — used by backup.sh and sync_backup_to_remote.sh
 #   openssh — ssh and ssh-keygen for key management and remote checks
 #
-# OS_UPDATES changes once a week (the Docker workflow passes the week number), so the
-# security fixes Alpine published since the base image was built are fetched again then,
-# rather than kept from the build cache.
+# OS_UPDATES changes whenever Alpine's package index changed (the Docker workflow passes a
+# hash of it), so the security fixes Alpine published since the base image was built are
+# fetched again then, rather than kept from the build cache.
 ARG OS_UPDATES=none
 RUN echo "Alpine updates of ${OS_UPDATES}" \
     && apk upgrade --no-cache \
