@@ -10,6 +10,8 @@ import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
+from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT
+
 logger = logging.getLogger(__name__)
 
 # Directory containing the shell scripts — always the same package directory
@@ -24,6 +26,15 @@ _RSYNC_IGNORED_ERRORS = (
 
 # Type alias for the subprocess.run-compatible callable
 Runner = Callable[..., subprocess.CompletedProcess]
+
+# A remote location: user@host:/path
+_REMOTE_RE = re.compile(r"^(?P<user>[^@]+)@(?P<host>[^:]+):(?P<dir>.+)$")
+
+# How much of the before_backup command's output goes into its log, per
+# stream: the end of it, where the error usually is. A command that writes a
+# dump to stdout instead of to a file must not fill the log, or the report
+# email that attaches it.
+_BEFORE_OUTPUT_LIMIT = 20_000
 
 
 class BackupTask:
@@ -66,6 +77,14 @@ class BackupTask:
             progress_file (Path | None): File the sync script writes its progress
                 to, passed in ``MNEMOSYNCE_PROGRESS_FILE``; the web app reads it
                 for the progress bars.
+
+        The task's optional ``before_backup`` is a shell command that runs at
+        the start of the backup step, on the machine of the source: over SSH
+        for a ``user@host:/path`` source, in a local shell otherwise. It is
+        for making a consistent copy of data that changes while it is copied,
+        such as a database dump. When it fails or runs longer than
+        ``before_backup_timeout`` seconds, the backup step fails without
+        copying anything.
         """
         self._name = task["name"]
         self._dir_source = task["dir_source"]
@@ -77,6 +96,10 @@ class BackupTask:
         self._runner = runner
         self._ssh_config_file = ssh_config_file
         self._progress_file = progress_file
+        self._before_backup = task.get("before_backup")
+        self._before_backup_timeout = task.get(
+            "before_backup_timeout", DEFAULT_BEFORE_BACKUP_TIMEOUT
+        )
         self._write_excludes(task.get("excludes", []))
 
     def _write_excludes(self, excludes: list) -> None:
@@ -208,7 +231,82 @@ class BackupTask:
             dir_from=self._dir_source,
             dir_to=self._dir_local,
             check_stderr=True,
+            before=self._run_before_backup if self._before_backup else None,
         )
+
+    def _run_before_backup(self) -> tuple[bool, Path]:
+        """Run the task's ``before_backup`` command on the source's machine.
+
+        The command's exit status, and the end of its output, go into
+        ``<task>_before_backup.log`` in the working directory. The command
+        itself is not written there or to the log: it may hold a password,
+        and the report email attaches the log when the step fails.
+
+        Returns:
+            A pair: whether the command succeeded, and the path of its log.
+        """
+        log_path = self._prepare_step_log("_before_backup.log")
+        if match := _REMOTE_RE.match(self._dir_source):
+            where = match["host"]
+            # BatchMode: fail instead of waiting for a password nobody types
+            cmd = self._ssh_cmd(
+                "-o", "BatchMode=yes", f"{match['user']}@{match['host']}", self._before_backup
+            )
+        else:
+            where = "this machine"
+            cmd = ["sh", "-c", self._before_backup]
+        logger.info(
+            "Task '%s': running the before_backup command on %s", self._name, where
+        )
+
+        stdout = stderr = ""
+        try:
+            result = self._runner(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=self._before_backup_timeout,
+                env=self._script_env(),
+            )
+            success = result.returncode == 0
+            outcome = f"exit code {result.returncode}"
+            stdout, stderr = result.stdout or "", result.stderr or ""
+        except subprocess.TimeoutExpired as exc:
+            success = False
+            outcome = f"timed out after {self._before_backup_timeout} s"
+            stdout, stderr = _text(exc.stdout), _text(exc.stderr)
+        except (subprocess.SubprocessError, OSError) as exc:
+            success = False
+            outcome = f"could not be started: {exc}"
+
+        self._write_before_log(log_path, where, outcome, stdout, stderr)
+        if success:
+            logger.info("Task '%s': the before_backup command succeeded", self._name)
+        else:
+            logger.error(
+                "Task '%s': the before_backup command on %s failed (%s); nothing is backed up",
+                self._name, where, outcome,
+            )
+            if tail := stderr.strip()[-2000:]:
+                logger.error(tail)
+        return success, log_path
+
+    def _write_before_log(
+        self, log_path: Path, where: str, outcome: str, stdout: str, stderr: str
+    ) -> None:
+        """Write the before_backup command's outcome and the end of its output."""
+        parts = [
+            f"before_backup of task '{self._name}' on {where}: {outcome}",
+            "",
+            "--- stderr (end) ---",
+            stderr[-_BEFORE_OUTPUT_LIMIT:],
+            "--- stdout (end) ---",
+            stdout[-_BEFORE_OUTPUT_LIMIT:],
+        ]
+        try:
+            log_path.write_text("\n".join(parts), encoding="utf-8")
+        except OSError:
+            logger.warning("Cannot write %s", log_path, exc_info=True)
 
     def _apply_retention_policy(self) -> bool:
         """Apply the configured retention policy to this task's local backups.
@@ -263,6 +361,7 @@ class BackupTask:
         dir_from: str,
         dir_to: str = None,
         check_stderr: bool = False,
+        before: Callable[[], tuple[bool, Path]] | None = None,
     ) -> bool:
         """Execute a single backup step command and record its result.
 
@@ -277,6 +376,9 @@ class BackupTask:
             dir_from (str): Source directory associated with this step.
             dir_to (str | None): Optional destination directory associated with this step.
             check_stderr (bool): Whether to treat certain rsync stderr lines as ignorable warnings.
+            before (Callable | None): Runs first, as part of the step: when it
+                fails, *cmd* does not run, and the step fails with the log it
+                returns.
 
         Returns:
             bool: True if the step completed successfully, otherwise False.
@@ -285,7 +387,11 @@ class BackupTask:
 
         self._event(f"Task '{self._name}' step '{step_name}' started", "step_start", step=step_name)
         start_time = time.time()
-        success, result = self._execute_step_command(cmd, check_stderr)
+        before_ok, before_log = before() if before else (True, None)
+        if before_ok:
+            success, result = self._execute_step_command(cmd, check_stderr)
+        else:
+            success, result, file_log = False, None, before_log
 
         self._log_step_result(step_name, success, result)
 
@@ -399,8 +505,7 @@ class BackupTask:
         Returns:
             bool: True if the remote destination is reachable, otherwise False.
         """
-        remote_pattern = re.compile(r"^(?P<user>[^@]+)@(?P<host>[^:]+):(?P<dir>.+)$")
-        if match := remote_pattern.match(dir_location):
+        if match := _REMOTE_RE.match(dir_location):
             return self._host_reachable(
                 host=match["host"],
                 user=match["user"],
@@ -567,3 +672,12 @@ class BackupTask:
         if not path:
             return path
         return path if path.endswith("/") else f"{path}/"
+
+
+def _text(output: str | bytes | None) -> str:
+    """Output captured from a process that timed out: bytes, text or nothing."""
+    if output is None:
+        return ""
+    if isinstance(output, bytes):
+        return output.decode("utf-8", errors="replace")
+    return output

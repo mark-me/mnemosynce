@@ -250,3 +250,15 @@ def test_connection_page_scripts_parse(app, client, page, tmp_path):
         f.write_text(script, encoding="utf-8")
         result = subprocess.run(["node", "--check", str(f)], capture_output=True, text=True)
         assert result.returncode == 0, result.stderr
+
+
+# --- session cookie ----------------------------------------------------------
+
+
+def test_session_cookie_is_not_sent_from_other_sites(prod_client):
+    """A form posted from another site cannot change the configuration, which
+    can hold before_backup commands, in the administrator's name."""
+    resp = _login_at(prod_client, _login_url(prod_client, "/dashboard/"))
+    cookie = resp.headers["Set-Cookie"]
+    assert "SameSite=Lax" in cookie
+    assert "HttpOnly" in cookie

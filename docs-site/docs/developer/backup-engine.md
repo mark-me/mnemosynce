@@ -48,6 +48,17 @@ Each step is run via `subprocess.run` (injectable via the `runner` parameter for
 
 `<ssh_config>` is the SSH client config the web UI manages, `SSH_CONFIG_PATH` in the Flask config (`<DATA_ROOT>/ssh/ssh_config`). `BackupTask` passes it to the scripts in the `MNEMOSYNCE_SSH_CONFIG` environment variable; the scripts fall back to `/data/ssh/ssh_config` only when run by hand. The path is quoted inside the `-e` command, because rsync splits that command on spaces. The app writes the file to a temporary name and renames it into place, so a backup never reads a half-written config.
 
+### Before the backup
+
+A task's optional `before_backup` is a shell command for making a consistent copy of data that changes while it is copied, such as a database dump. `_backup()` passes `_run_before_backup` to `_run_step` as `before`, so it runs inside the backup step, after `step_start` and inside the step's timing:
+
+- For a remote source the command runs as `ssh -F <ssh_config> -o BatchMode=yes user@host <command>`; for a local source as `sh -c <command>`. It gets the same environment as the step scripts.
+- It may run `before_backup_timeout` seconds (default `DEFAULT_BEFORE_BACKUP_TIMEOUT`, 3600).
+- When it exits non-zero, times out or cannot be started, `backup.sh` does not run: the backup step is recorded as failed (not skipped) and retention and sync are skipped.
+- `<task>_before_backup.log` in the work directory gets the outcome and the last 20,000 characters of stderr and of stdout, so a command that writes the dump to stdout cannot fill it. It becomes the step's `file_log`, which the report email attaches on failure. The command itself is written neither there nor to the application log, as it may contain a password.
+
+`config_file.before_backup_errors()` validates both keys; the engine refuses a config with an invalid one, and the config editor shows the same errors.
+
 ### Remote sync
 
 `sync_backup_to_remote.sh` mirrors the task folder to `<dir_backup_remote>/<task>/` in separate rsync runs, so memory use on both ends depends on the size of one snapshot, not on the number of snapshots:

@@ -42,6 +42,13 @@ class BaseConfig:
 
     # --- Flask ---
     SECRET_KEY: str = os.getenv("SECRET_KEY", "dev-secret-change-in-production")
+    # The session cookie is not sent with a form posted from another site, so
+    # such a site cannot change the configuration (which can hold commands,
+    # before_backup) in the name of a logged-in administrator. Set explicitly:
+    # browsers that default to Lax still let a cookie without the attribute
+    # through on a POST in its first minutes.
+    SESSION_COOKIE_SAMESITE: str = "Lax"
+    SESSION_COOKIE_HTTPONLY: bool = True
 
     # --- Authentication ---
     # Single admin account. In production, set via environment variable / nix-sops.
