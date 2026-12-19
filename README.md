@@ -148,7 +148,8 @@ uv run flask --app src/web/app:create_app run --debug
 Run the test suite:
 
 ```bash
-uv run pytest -m "not functional"          # fast, no real scripts needed
+uv run pytest -m "not functional"          # fast, no Docker needed
+uv run pytest -m functional                # whole tasks over SSH, against a server in a container
 uv run pytest --cov=src --cov-report=term-missing -m "not functional"
 ```
 

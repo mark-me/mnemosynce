@@ -1,37 +1,249 @@
-# tests/test_functional.py
+"""The engine from start to end, with the real scripts, rsync and ssh.
+
+The tests over SSH start an SSH server with rsync in a container, from the base image of
+Mnemosynce's own Dockerfile, and run whole tasks against it: a remote source with a command
+before the backup, and a remote store, as the app runs them, through an SSH config with a key
+and a known_hosts file. They need Docker, ping, ssh, ssh-keygen, ssh-keyscan and rsync, and are
+skipped without them; with MNEMOSYNCE_FUNCTIONAL_REQUIRED=1, as in CI, they fail instead.
+
+    uv run --extra dev pytest -v -m functional
+"""
+
+import os
+import shutil
+import subprocess
+import time
+import uuid
+from datetime import date
 from pathlib import Path
 
 import pytest
 
 from backup_server.backup_task import BackupTask
 
+pytestmark = pytest.mark.functional
 
-@pytest.mark.functional
+ROOT = Path(__file__).parent.parent
+TOOLS = ("docker", "ping", "ssh", "ssh-keygen", "ssh-keyscan", "rsync")
+USER = "backup"
+
+# Runs as the container's command: sshd with rsync, and a user that logs in with the key only
+SERVER_SETUP = f"""
+set -e
+apk add --no-cache openssh-server rsync >/dev/null
+ssh-keygen -A >/dev/null
+adduser -D -s /bin/sh {USER}
+echo '{USER}:*' | chpasswd -e
+mkdir -p /home/{USER}/.ssh /data /store
+cp /tmp/key.pub /home/{USER}/.ssh/authorized_keys
+chmod 700 /home/{USER}/.ssh
+chmod 600 /home/{USER}/.ssh/authorized_keys
+chown -R {USER} /home/{USER}/.ssh /data /store
+exec /usr/sbin/sshd -D -e -o PasswordAuthentication=no
+"""
+
+
+def _unavailable(reason: str):
+    if os.environ.get("MNEMOSYNCE_FUNCTIONAL_REQUIRED") == "1":
+        pytest.fail(f"Functional tests are required, but {reason}")
+    pytest.skip(reason)
+
+
+def _base_image() -> str:
+    for line in (ROOT / "docker" / "Dockerfile").read_text().splitlines():
+        if line.startswith("FROM "):
+            return line.split()[1]
+    raise AssertionError("docker/Dockerfile has no FROM line")
+
+
+class SshServer:
+    """The running container: its address, and the SSH config that reaches it."""
+
+    def __init__(self, name: str, ip: str, ssh_config: Path):
+        self.name = name
+        self.ip = ip
+        self.ssh_config = ssh_config
+
+    def location(self, path: str) -> str:
+        return f"{USER}@{self.ip}:{path}"
+
+    def sh(self, script: str) -> str:
+        """Run *script* in the container as the backup user, and return its output."""
+        result = subprocess.run(
+            ["docker", "exec", "-u", USER, self.name, "sh", "-c", script],
+            capture_output=True,
+            text=True,
+        )
+        assert result.returncode == 0, result.stderr
+        return result.stdout
+
+
+@pytest.fixture(scope="module")
+def ssh_server(tmp_path_factory):
+    missing = [tool for tool in TOOLS if shutil.which(tool) is None]
+    if missing:
+        _unavailable(f"{', '.join(missing)} not found")
+    if subprocess.run(["docker", "info"], capture_output=True).returncode != 0:
+        _unavailable("Docker is not running, or not reachable for this user")
+
+    keys = tmp_path_factory.mktemp("ssh")
+    key = keys / "id_ed25519"
+    subprocess.run(
+        ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True
+    )
+    name = f"mnemosynce-functional-{uuid.uuid4().hex[:8]}"
+    started = subprocess.run(
+        [
+            "docker", "run", "-d", "--rm", "--name", name,
+            "-v", f"{key}.pub:/tmp/key.pub:ro",
+            _base_image(), "sh", "-c", SERVER_SETUP,
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if started.returncode != 0:
+        _unavailable(f"the SSH server container did not start: {started.stderr.strip()}")
+    try:
+        ip = subprocess.run(
+            ["docker", "inspect", "-f", "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}",
+             name],
+            capture_output=True, text=True, check=True,
+        ).stdout.strip()
+        known_hosts = keys / "known_hosts"
+        for _ in range(120):  # installing the packages takes a while
+            scan = subprocess.run(
+                ["ssh-keyscan", "-T", "2", ip], capture_output=True, text=True
+            )
+            if scan.stdout.strip():
+                known_hosts.write_text(scan.stdout)
+                break
+            time.sleep(1)
+        else:
+            logs = subprocess.run(["docker", "logs", name], capture_output=True, text=True)
+            pytest.fail(f"The SSH server did not come up:\n{logs.stdout}{logs.stderr}")
+        ssh_config = keys / "ssh_config"
+        ssh_config.write_text(
+            f"Host {ip}\n"
+            f"    IdentityFile {key}\n"
+            "    IdentitiesOnly yes\n"
+            f"    UserKnownHostsFile {known_hosts}\n"
+            "    StrictHostKeyChecking yes\n"
+        )
+        yield SshServer(name, ip, ssh_config)
+    finally:
+        subprocess.run(["docker", "rm", "-f", name], capture_output=True)
+
+
+def _run_task(server: SshServer, tmp_path: Path, task: dict) -> dict:
+    work = tmp_path / "work"
+    work.mkdir(exist_ok=True)
+    return BackupTask(
+        task=task,
+        dir_local=str(tmp_path / "local"),
+        dir_remote=server.location("/store"),
+        work_dir=work,
+        ssh_config_file=server.ssh_config,
+    ).start()
+
+
+def _steps(status: dict) -> dict:
+    return {step["step"]: step["success"] for step in status["steps"]}
+
+
+def _remote_entries(server: SshServer, task: str) -> list[str]:
+    return sorted(server.sh(f"ls -A /store/{task}").split())
+
+
+def _today() -> str:
+    return date.today().isoformat()
+
+
+# --- a local backup, without SSH ----------------------------------------------
+
+
 def test_backup_creates_files_in_destination(tmp_path):
-    # Arrange — real source files
     src = tmp_path / "source"
     src.mkdir()
     (src / "document.txt").write_text("important data")
-    (src / "photo.jpg").write_bytes(b"\xff\xd8\xff")  # dummy bytes
-
     dst = tmp_path / "destination"
     dst.mkdir()
 
-    # Point work_dir at the real scripts in your project root
-    project_root = Path(__file__).parent.parent
-
-    # Act — no fake runner, uses real subprocess.run
     task = BackupTask(
-        task={"name": "test-task", "dir_source": str(src), "excludes": []},
+        task={"name": f"local-{tmp_path.name}", "dir_source": str(src), "excludes": []},
         dir_local=str(dst),
-        dir_remote="user@host:/remote",  # sync step will fail, that's ok
-        work_dir=project_root,
+        dir_remote="user@host:/remote",  # unreachable: only the backup step is checked
+        work_dir=tmp_path,
     )
     status = task.start()
 
-    # Assert — files should have been backed up
     assert status["steps"][0]["step"] == "backup"
     assert status["steps"][0]["success"] is True
-    # Check the actual files landed somewhere under dst
-    backed_up = list(dst.rglob("document.txt"))
-    assert len(backed_up) == 1
+    assert len(list(dst.rglob("document.txt"))) == 1
+
+
+# --- whole tasks over SSH -----------------------------------------------------
+
+
+def test_a_remote_source_is_backed_up_and_synced_to_the_remote_store(ssh_server, tmp_path):
+    name = f"remote-{tmp_path.name}"
+    source = f"/data/{name}"
+    ssh_server.sh(f"mkdir -p {source}/docs && echo first > {source}/docs/a.txt")
+
+    status = _run_task(
+        ssh_server,
+        tmp_path,
+        {
+            "name": name,
+            "dir_source": ssh_server.location(source),
+            # Runs on the source over SSH, before the copy: a dump in the folder backed up
+            "before_backup": f"echo dump > {source}/dump.sql",
+        },
+    )
+
+    assert status["success"] is True, status
+    assert _steps(status) == {"backup": True, "retention": True, "sync": True}
+    snapshot = tmp_path / "local" / name / _today()
+    assert (snapshot / "docs" / "a.txt").read_text() == "first\n"
+    assert (snapshot / "dump.sql").read_text() == "dump\n"
+    remote = _remote_entries(ssh_server, name)
+    assert _today() in remote
+    assert not [e for e in remote if e.startswith((".in-progress-", ".replaced-"))]
+    assert ssh_server.sh(f"cat /store/{name}/{_today()}/docs/a.txt") == "first\n"
+
+
+def test_a_second_run_on_a_day_replaces_the_snapshot_on_both_ends(ssh_server, tmp_path):
+    name = f"second-{tmp_path.name}"
+    source = f"/data/{name}"
+    ssh_server.sh(f"mkdir -p {source} && echo first > {source}/a.txt && echo same > {source}/b.txt")
+    task = {"name": name, "dir_source": ssh_server.location(source)}
+    assert _run_task(ssh_server, tmp_path, task)["success"] is True
+    inode = f"stat -c %i /store/{name}/{_today()}/b.txt"
+    before = ssh_server.sh(inode)
+    ssh_server.sh(f"echo second > {source}/a.txt")
+
+    status = _run_task(ssh_server, tmp_path, task)
+
+    assert status["success"] is True, status
+    assert (tmp_path / "local" / name / _today() / "a.txt").read_text() == "second\n"
+    assert ssh_server.sh(f"cat /store/{name}/{_today()}/a.txt") == "second\n"
+    # The unchanged file is a hard link to the version that was there, not a new copy
+    assert ssh_server.sh(inode) == before
+    remote = _remote_entries(ssh_server, name)
+    assert not [e for e in remote if e.startswith((".in-progress-", ".replaced-"))]
+
+
+def test_a_failing_command_before_the_backup_copies_and_syncs_nothing(ssh_server, tmp_path):
+    name = f"failing-{tmp_path.name}"
+    source = f"/data/{name}"
+    ssh_server.sh(f"mkdir -p {source} && echo data > {source}/a.txt")
+
+    status = _run_task(
+        ssh_server,
+        tmp_path,
+        {"name": name, "dir_source": ssh_server.location(source), "before_backup": "exit 3"},
+    )
+
+    assert status["success"] is False
+    assert _steps(status)["backup"] is False
+    assert not (tmp_path / "local" / name / _today()).exists()
+    assert ssh_server.sh(f"ls -A /store/{name} 2>/dev/null || true") == ""

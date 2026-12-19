@@ -8,7 +8,8 @@ icon: lucide/terminal
 
 - Python 3.12+
 - [`uv`](https://docs.astral.sh/uv/) — fast Python package manager
-- `rsync` and `openssh-client` on your PATH (for functional tests only)
+- `rsync` and `openssh-client` on your PATH, for the tests of the shell scripts
+- Docker, for the [functional tests](testing.md#functional-tests)
 
 ## Clone and install
 
