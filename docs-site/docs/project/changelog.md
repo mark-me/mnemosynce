@@ -6,6 +6,15 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## 🚧 Unreleased
+
+### 🐛 Fixed
+
+- A backup that was stopped halfway, by a restart of the server or the container, left today's snapshot half updated under its normal date. A backup is now written to `.in-progress-<date>` and gets its date only when it completed; the next backup removes what a stopped one left. Snapshots made before this version are not repaired; the [restore guide](../user/restoring.md#understanding-the-snapshot-layout) says how to recognise one
+- When rsync failed on a second backup on the same day, the snapshot the first backup had completed was removed, and the next sync removed it from the remote store too. The day's snapshot is now replaced only by a backup that completed
+- A change to only the permissions or the owner of a file also changed that file in the earlier snapshots, which share it through a hard link. Unchanged files are now linked with rsync's `--link-dest`, and a file whose permissions or owner changed gets a copy of its own
+- Retention removed any folder in a task folder that was not a snapshot it kept, also one that was not a dated snapshot at all. It now only looks at dated folders
+
 ## 📦 v0.5.0 {#v050}
 
 <span class="md-tag">Release</span>

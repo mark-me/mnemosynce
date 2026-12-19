@@ -65,9 +65,12 @@ print(last_monday.isoformat())
 
 # ---------------------------------------------------------------------------
 
+# Only the dated folders are snapshots. Anything else, such as the folder of a
+# backup in progress (.in-progress-<date>), is left alone.
 list_all_dirs() {
     find "$DIR_SNAPSHOT" -mindepth 1 -maxdepth 1 -type d \
-        | xargs -I{} basename {}
+        | xargs -I{} basename {} \
+        | { grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || true; }
 }
 
 ALL_DIRS=$(list_all_dirs)
