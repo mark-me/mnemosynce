@@ -89,11 +89,11 @@ jobs:
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
           labels: |
             org.opencontainers.image.title=Mnemosynce
-            org.opencontainers.image.description=Home server backup orchestrator with web UI (amd64, arm64)
+            org.opencontainers.image.description=Home server backup orchestrator with web UI (amd64)
             org.opencontainers.image.vendor=mark-me
           annotations: |
             org.opencontainers.image.title=Mnemosynce
-            org.opencontainers.image.description=Home server backup orchestrator with web UI (amd64, arm64)
+            org.opencontainers.image.description=Home server backup orchestrator with web UI (amd64)
             org.opencontainers.image.vendor=mark-me
 
       # Reads the ref from the environment, never through ${{ }} in the script, so a branch
@@ -156,13 +156,11 @@ jobs:
       - name: Determine build platforms
         id: platforms
         run: |
-          # Test branch: amd64 only for faster builds
-          # Main: multi-architecture build (amd64, arm64)
-          if [[ "$GITHUB_REF" == refs/heads/test ]]; then
-            echo "platforms=linux/amd64" >> "$GITHUB_OUTPUT"
-          else
-            echo "platforms=linux/amd64,linux/arm64" >> "$GITHUB_OUTPUT"
-          fi
+          # amd64 only, while Alpine publishes no arm64 updates (#78): the arm64 image keeps
+          # sqlite-libs with known HIGH vulnerabilities, and the scan stops it. When #78 is
+          # fixed, main and release tags build "linux/amd64,linux/arm64" again, and the test
+          # branch amd64 only, for faster builds.
+          echo "platforms=linux/amd64" >> "$GITHUB_OUTPUT"
 
       # The image is built for each platform and scanned before anything is published: the
       # Alpine packages of the base image, and Python's own, which the package scan does not
