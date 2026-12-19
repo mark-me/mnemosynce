@@ -1,13 +1,12 @@
 name: Documentation
 
-# Every pull request that touches the documentation builds it, so a broken page shows before it
-# is merged. A push to main also publishes it to GitHub Pages; the repository's Pages source has
-# to be set to GitHub Actions for that (Settings → Pages → Source).
+# Every pull request builds the documentation, strictly, so a broken page or link shows before
+# it is merged; every one, as the build is a required check and would otherwise be missing on a
+# pull request that does not touch the docs. A push to main that touches them also publishes
+# them to GitHub Pages; the repository's Pages source has to be set to GitHub Actions for that
+# (Settings → Pages → Source).
 on:
   pull_request:
-    paths:
-      - "docs-site/**"
-      - ".github/workflows/docs.yml"
   push:
     branches:
       - main
@@ -25,7 +24,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  docs:
     runs-on: ubuntu-latest
 
     steps:
@@ -40,7 +39,7 @@ jobs:
       # Zensical at the version uv.lock pins, from the docs extra.
       - name: Build documentation site
         working-directory: docs-site
-        run: uv run --locked --extra docs python -m zensical build --clean
+        run: uv run --locked --extra docs python -m zensical build --clean --strict
 
       - name: Upload the site
         if: github.event_name != 'pull_request'
@@ -50,7 +49,7 @@ jobs:
 
   deploy:
     if: github.event_name != 'pull_request'
-    needs: build
+    needs: docs
     runs-on: ubuntu-latest
     permissions:
       pages: write
