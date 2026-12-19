@@ -19,6 +19,7 @@
   <i class="bi bi-check-circle-fill flex-shrink-0"></i>
   <span class="small">All checks passed — setup is complete.</span>
   <form method="post" action="{{ url_for('setup.complete') }}" class="ms-auto">
+    {{ csrf_field() }}
     <button type="submit" class="btn btn-sm btn-success">
       <i class="bi bi-house me-1"></i>Go to dashboard
     </button>
@@ -38,6 +39,7 @@
         {# Posts to existing schedule.save, which redirects back here #}
         <form method="post"
               action="{{ url_for('schedule.save') }}?next=setup.step_schedule">
+          {{ csrf_field() }}
           <div class="mb-3">
             <label class="form-label small mb-1" for="cron-input">
               Cron expression
@@ -78,6 +80,7 @@
             <form method="post"
                   action="{{ url_for('schedule.remove') }}?next=setup.step_schedule"
                   onsubmit="return confirm('Remove the schedule?')">
+              {{ csrf_field() }}
               <button type="submit" class="btn btn-outline-danger btn-sm">
                 <i class="bi bi-trash me-1"></i>Remove
               </button>
@@ -134,6 +137,7 @@
           {% endif %}
         </p>
         <form method="post" action="{{ url_for('setup.complete') }}">
+          {{ csrf_field() }}
           <button type="submit" class="btn btn-success btn-sm w-100">
             <i class="bi bi-check-lg me-1"></i>
             {% if all_checks_pass %}Go to dashboard{% else %}Finish setup anyway{% endif %}

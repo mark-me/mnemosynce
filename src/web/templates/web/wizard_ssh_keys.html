@@ -26,6 +26,7 @@
     #}
     <form method="post"
           action="{{ url_for('ssh_keys.generate') }}?next=setup.step_ssh_keys">
+      {{ csrf_field() }}
       <div class="row g-2 align-items-end">
         <div class="col-12 col-sm-4">
           <label class="form-label small mb-1" for="key-name">
@@ -69,6 +70,7 @@
       <form method="post"
             action="{{ url_for('ssh_keys.delete') }}?next=setup.step_ssh_keys"
             onsubmit="return confirm('Delete key \'{{ key.name }}\'?')">
+        {{ csrf_field() }}
         <input type="hidden" name="name" value="{{ key.name }}">
         <button type="submit" class="btn btn-outline-danger btn-sm">
           <i class="bi bi-trash me-1"></i>Delete

@@ -49,6 +49,14 @@ class BaseConfig:
     # through on a POST in its first minutes.
     SESSION_COOKIE_SAMESITE: str = "Lax"
     SESSION_COOKIE_HTTPONLY: bool = True
+    # Every request that can change something must carry the session's token
+    # (web.csrf). Off only in the tests that post forms without one.
+    CSRF_ENABLED: bool = True
+    # How many reverse proxies are in front of the app. With one or more, the
+    # client's address is the one the nearest proxy passed on in
+    # X-Forwarded-For, so the limit on failed logins counts per client instead
+    # of per proxy. Leave it at 0 without a proxy: the header could be forged.
+    TRUSTED_PROXIES: int = int(os.getenv("TRUSTED_PROXIES", "0"))
 
     # --- Authentication ---
     # Single admin account. In production, set via environment variable / nix-sops.
@@ -156,6 +164,8 @@ class TestConfig(BaseConfig):
     SSH_KEY_DIR: Path = DATA_ROOT / "ssh"
     ADMIN_PASSWORD: str = "test-password"
     SECRET_KEY: str = "test-secret"
+    # The tests post forms without a token; tests/test_csrf.py turns it on
+    CSRF_ENABLED: bool = False
     GMAIL_ADDRESS: str = "test@example.com"
     GMAIL_PASSWORD: str = "test-gmail-password"
 

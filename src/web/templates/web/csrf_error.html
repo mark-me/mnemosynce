@@ -1,0 +1,14 @@
+{% extends "web/base.html" %}
+{# Shown when a form arrives without the session's CSRF token (web.csrf) #}
+{% block title %}Not saved · Mnemosynce{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 36rem;">
+  <h1 class="h4"><i class="bi bi-shield-exclamation me-2"></i>Not saved</h1>
+  <p>{{ message }}</p>
+  <p class="text-body-secondary small">
+    A form only counts when it comes from a page Mnemosynce showed in this session.
+    Nothing was changed.
+  </p>
+  <a class="btn btn-primary" href="{{ url_for('main.index') }}">Back to Mnemosynce</a>
+</div>
+{% endblock %}

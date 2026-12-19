@@ -58,7 +58,7 @@ def _template_links() -> list[tuple[str, str, str | None]]:
 
 
 # Pages without a title to put help next to; the navbar's Help still works
-_NO_TITLE_HELP = {"login.html", "wizard_base.html"}
+_NO_TITLE_HELP = {"login.html", "wizard_base.html", "csrf_error.html"}
 
 
 def _pages() -> list[str]:
