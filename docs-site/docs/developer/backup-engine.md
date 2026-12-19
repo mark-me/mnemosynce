@@ -42,11 +42,22 @@ Each step is run via `subprocess.run` (injectable via the `runner` parameter for
 
 | Step | Script | Key rsync flags |
 |------|--------|----------------|
-| Backup | `backup.sh` | `-az --delete --hard-links --exclude-from=excludes.lst -e "ssh -F '<ssh_config>'"` |
+| Backup | `backup.sh` | `-az --delete --delete-excluded --numeric-ids --exclude-from=excludes.lst --link-dest=<newest snapshot> -e "ssh -F '<ssh_config>'"` |
 | Retention | `delete_old_backups.sh` | Shell date arithmetic — no rsync |
 | Sync | `sync_backup_to_remote.sh` | Per snapshot: `-azh --numeric-ids --delete --link-dest=../<previous snapshot> -e "ssh -F '<ssh_config>'"` |
 
 `<ssh_config>` is the SSH client config the web UI manages, `SSH_CONFIG_PATH` in the Flask config (`<DATA_ROOT>/ssh/ssh_config`). `BackupTask` passes it to the scripts in the `MNEMOSYNCE_SSH_CONFIG` environment variable; the scripts fall back to `/data/ssh/ssh_config` only when run by hand. The path is quoted inside the `-e` command, because rsync splits that command on spaces. The app writes the file to a temporary name and renames it into place, so a backup never reads a half-written config.
+
+### Snapshots
+
+`backup.sh` makes a dated folder only from a backup that completed, so a dated folder is always a complete snapshot:
+
+1. It removes what a stopped backup left in the task folder: a `.in-progress-<date>` folder, and a `.replaced-<date>` folder whose date exists. A `.replaced-<date>` whose date is missing gets its name back, as it is the complete snapshot of that day (see step 4).
+2. rsync writes the backup to `.in-progress-<today>`, with `--link-dest` to the newest dated snapshot, today's included: an unchanged file becomes a hard link to it, and a file whose content, permissions or owner changed is a new file, so the earlier snapshots keep theirs.
+3. When rsync fails, `.in-progress-<today>` is removed, and the snapshots are as they were.
+4. When it completes, `.in-progress-<today>` is renamed to `<today>`. A snapshot made earlier that day is first renamed to `.replaced-<today>`, and removed once the new one has the name. A directory cannot be renamed over a non-empty one, hence the two steps.
+
+Only dated folders (`YYYY-MM-DD`) are snapshots: retention lists only those, the sync sends only those and excludes the others from the task folder it mirrors, and `.in-progress-` and `.replaced-` folders are never on the remote. A lock file in `/tmp` keeps two backups of one task from running at once.
 
 ### Before the backup
 
@@ -66,6 +77,8 @@ A task's optional `before_backup` is a shell command for making a consistent cop
 1. The task folder without its snapshots (logs, `excludes.lst`). Snapshot folders are excluded and therefore protected from `--delete`.
 2. Each snapshot, oldest first, with `--link-dest` to the snapshot before it on the remote: unchanged files become hard links there, as they are locally. `--hard-links` is not used, because it makes rsync track every file of every snapshot. The link base is always the last snapshot known to be complete on the remote; a snapshot whose transfer failed is never used, since it may be partly updated. A snapshot listed in `synced_remote.lst` in the task folder and present on the remote is skipped, except the newest, which a second run on the same day can change. The first line of `synced_remote.lst` names the destination it was written for; after a change of destination the list is ignored and every snapshot is sent.
 3. Remote snapshots that no longer exist locally (removed by retention) are deleted, but only when every snapshot synced successfully. The deletion syncs an empty temporary folder; if none can be made, nothing is deleted and the step fails.
+
+**Known gap:** each snapshot is written straight into its dated folder on the remote, so a sync that is stopped halfway leaves that snapshot incomplete there until the next sync completes ([#81](https://github.com/mark-me/mnemosynce/issues/81), [known issues](../project/known-issues.md#backups)).
 
 `BackupTask` passes the step log path it records as `LOG_FILE`, so the report email attaches the script's own log when the step fails; without it the script writes `<task folder>/<task>_sync_remote.log`.
 

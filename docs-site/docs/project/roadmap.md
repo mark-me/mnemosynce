@@ -18,8 +18,9 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 The fixes for the [known issues](known-issues.md) in backups, snapshots and schedules:
 
-- A snapshot is written under a temporary name and gets its date only when the backup completed, so a backup that is stopped halfway never looks like a complete snapshot, and a failed retry never removes a snapshot that was complete · [Design](features/reliable-snapshots.md) · [#51](https://github.com/mark-me/mnemosynce/issues/51)
-- Snapshots made with rsync's `--link-dest` instead of a hard-linked copy, so a change to a file's permissions or owner no longer reaches the earlier snapshots · [Design](features/reliable-snapshots.md) · [#51](https://github.com/mark-me/mnemosynce/issues/51)
+- ✅ A snapshot is written under a temporary name and gets its date only when the backup completed, so a backup that is stopped halfway never looks like a complete snapshot, and a failed retry never removes a snapshot that was complete · [Design](features/reliable-snapshots.md) · [#51](https://github.com/mark-me/mnemosynce/issues/51)
+- ✅ Snapshots made with rsync's `--link-dest` instead of a hard-linked copy, so a change to a file's permissions or owner no longer reaches the earlier snapshots · [Design](features/reliable-snapshots.md) · [#51](https://github.com/mark-me/mnemosynce/issues/51)
+- A sync that is stopped halfway no longer leaves an incomplete snapshot on the remote store: it is written under a temporary name there too, and gets its date only when it was sent completely · [#81](https://github.com/mark-me/mnemosynce/issues/81)
 - A run that was interrupted by a restart is recorded in the history as interrupted, and reported · [Design](features/interrupted-and-missed-runs.md) · [#52](https://github.com/mark-me/mnemosynce/issues/52)
 - Every scheduled run that did not start, because the server was down or because it was more than five minutes late, is reported, with the option to run it right away · [Design](features/interrupted-and-missed-runs.md) · [#52](https://github.com/mark-me/mnemosynce/issues/52)
 - Hosts that do not answer ping can be backed up: the connection test, the backup and the sync try SSH, and SSH decides · [Design](features/hosts-without-ping.md) · [#53](https://github.com/mark-me/mnemosynce/issues/53)

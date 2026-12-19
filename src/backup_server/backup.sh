@@ -37,11 +37,54 @@ if [[ -f "$SSH_CONFIG" ]]; then
     RSYNC_SSH=(-e "$ssh_command")
 fi
 
+log() {
+    echo "$(date +%Y-%m-%d\ %H:%M:%S) : $*" >> "$FILE_LOG"
+}
+
+# A snapshot is written to a folder of its own and gets its date only when rsync
+# completed, so a dated folder is always a complete snapshot:
+#   .in-progress-<date>  the backup being written; removed when it fails, and by
+#                        the next backup when it was stopped
+#   .replaced-<date>     the day's previous snapshot, for the moment the new one
+#                        takes its name
+# Retention and the sync only look at dated folders.
+IN_PROGRESS=".in-progress-"
+REPLACED=".replaced-"
+
+# Removes what a backup that was stopped left behind. A .replaced-<date> whose
+# date is missing was stopped between the two renames below: it is the day's
+# complete snapshot, and gets its name back.
+clean_up_stopped_backup() {
+    local entry name day
+    while IFS= read -r entry; do
+        name=$(basename "$entry")
+        case $name in
+            "$IN_PROGRESS"*)
+                log "Removing $name, left by a backup that was stopped"
+                rm -rf -- "$entry"
+                ;;
+            "$REPLACED"*)
+                day=${name#"$REPLACED"}
+                if [[ -e "${DIR_SNAPSHOT}/${day}" ]]; then
+                    log "Removing $name, replaced by a later backup that day"
+                    rm -rf -- "$entry"
+                else
+                    log "Restoring $day from $name, left by a backup that was stopped"
+                    mv -- "$entry" "${DIR_SNAPSHOT}/${day}"
+                fi
+                ;;
+        esac
+    done < <(find "$DIR_SNAPSHOT" -mindepth 1 -maxdepth 1 -type d \
+        \( -name "${IN_PROGRESS}*" -o -name "${REPLACED}*" \))
+}
+
 create_backup() {
     TODAY=$(date +%Y-%m-%d)
 
     DIR_SNAPSHOT="${DIR_BACKUP%/}/${NAME_SNAPSHOT}"
     DIR_TODAY="${DIR_SNAPSHOT}/${TODAY}"
+    DIR_WORK="${DIR_SNAPSHOT}/${IN_PROGRESS}${TODAY}"
+    DIR_OLD="${DIR_SNAPSHOT}/${REPLACED}${TODAY}"
     FILE_LOG="${DIR_SNAPSHOT}/backup.log"
     FILE_EXCLUDES="${DIR_SNAPSHOT}/excludes.lst"
 
@@ -62,65 +105,69 @@ create_backup() {
     # Ensure excludes file exists
     [[ -f "$FILE_EXCLUDES" ]] || touch "$FILE_EXCLUDES"
 
-    # Find the most recent snapshot — must be an actual directory, not a file.
-    # Non-directory entries with date-like names indicate corruption; warn and skip them.
+    clean_up_stopped_backup
+
+    if [[ -e "$DIR_TODAY" && ! -d "$DIR_TODAY" ]]; then
+        # A non-directory file is squatting on today's path — refuse to proceed.
+        log "ERROR: '${DIR_TODAY}' exists but is not a directory. Remove it manually and retry."
+        echo "ERROR: '${DIR_TODAY}' exists but is not a directory. Remove it manually and retry." >&2
+        exit 1
+    fi
+
+    # The newest snapshot, today's included: unchanged files are hard links to it.
+    # It must be an actual directory; non-directory entries with date-like names
+    # indicate corruption, so warn and skip them.
     LAST_DAY=""
     while IFS= read -r entry; do
         full_path="${DIR_SNAPSHOT}/${entry}"
         if [[ -d "$full_path" ]]; then
             LAST_DAY="$entry"
         else
-            echo "$(date +%Y-%m-%d\ %H:%M:%S) : WARNING: expected directory but found non-directory '${full_path}', skipping" >> "$FILE_LOG"
+            log "WARNING: expected directory but found non-directory '${full_path}', skipping"
             echo "WARNING: '${full_path}' is not a directory — possible corruption. Skipping." >&2
         fi
     done < <(find "$DIR_SNAPSHOT" -mindepth 1 -maxdepth 1 \
         -exec basename {} \; | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' | sort)
 
-    # Don't use today's existing snapshot as the link-dest source.
-    if [[ "$LAST_DAY" == "$TODAY" ]]; then
-        LAST_DAY=""
-    fi
-
-    DIR_LASTDAY=""
+    LINK_DEST=()
     if [[ -n "$LAST_DAY" ]]; then
-        DIR_LASTDAY="${DIR_SNAPSHOT}/${LAST_DAY}"
-    fi
-
-    if [[ ! -e "$DIR_TODAY" ]]; then
-        if [[ -n "$DIR_LASTDAY" && -d "$DIR_LASTDAY" ]]; then
-            echo "$(date +%Y-%m-%d\ %H:%M:%S) : Creating snapshot from $DIR_LASTDAY to $DIR_TODAY" >> "$FILE_LOG"
-            cp -al "$DIR_LASTDAY" "$DIR_TODAY" >> "$FILE_LOG" 2>&1
-        else
-            echo "$(date +%Y-%m-%d\ %H:%M:%S) : Creating initial backup directory $DIR_TODAY" >> "$FILE_LOG"
-            mkdir -p "$DIR_TODAY"
-        fi
-    elif [[ ! -d "$DIR_TODAY" ]]; then
-        # A non-directory file is squatting on today's path — refuse to proceed.
-        echo "$(date +%Y-%m-%d\ %H:%M:%S) : ERROR: '${DIR_TODAY}' exists but is not a directory. Remove it manually and retry." >> "$FILE_LOG"
-        echo "ERROR: '${DIR_TODAY}' exists but is not a directory. Remove it manually and retry." >&2
-        exit 1
+        # rsync takes a relative --link-dest from the destination; an absolute
+        # path avoids that.
+        LINK_DEST=(--link-dest="${DIR_SNAPSHOT}/${LAST_DAY}")
+        log "Unchanged files are linked to the snapshot of $LAST_DAY"
     else
-        echo "$(date +%Y-%m-%d\ %H:%M:%S) : Backup for $TODAY already exists, continuing (rsync will update)" >> "$FILE_LOG"
+        log "No earlier snapshot: a full copy"
     fi
 
-    echo "$(date +%Y-%m-%d\ %H:%M:%S) : Starting backup for $TODAY" >> "$FILE_LOG"
-    echo "Running rsync from '$DIR_SOURCE' to '$DIR_TODAY'" >> "$FILE_LOG"
+    mkdir -p "$DIR_WORK"
+    log "Starting backup for $TODAY in $(basename "$DIR_WORK")"
+    echo "Running rsync from '$DIR_SOURCE' to '$DIR_WORK'" >> "$FILE_LOG"
 
     if ! rsync \
         -az --delete --delete-excluded \
         --numeric-ids \
         --exclude-from="$FILE_EXCLUDES" \
+        "${LINK_DEST[@]}" \
         "${RSYNC_SSH[@]}" \
-        "$DIR_SOURCE"/ "$DIR_TODAY"/ >> "$FILE_LOG" 2>&1
+        "$DIR_SOURCE"/ "$DIR_WORK"/ >> "$FILE_LOG" 2>&1
     then
-        echo "$(date +%Y-%m-%d\ %H:%M:%S) : ERROR during rsync, removing incomplete snapshot" >> "$FILE_LOG"
-        if [[ -n "$DIR_TODAY" && "$DIR_TODAY" == "$DIR_SNAPSHOT/"* ]]; then
-            rm -rf "$DIR_TODAY"
-        fi
+        log "ERROR during rsync, removing the incomplete backup; the snapshots stay as they were"
+        rm -rf -- "$DIR_WORK"
         exit 1
     fi
 
-    echo "$(date +%Y-%m-%d\ %H:%M:%S) : Backup completed successfully" >> "$FILE_LOG"
+    # The backup is complete: it takes the date. A snapshot made earlier today
+    # steps aside first, and is removed once the new one has its name.
+    if [[ -d "$DIR_TODAY" ]]; then
+        mv -- "$DIR_TODAY" "$DIR_OLD"
+        mv -- "$DIR_WORK" "$DIR_TODAY"
+        rm -rf -- "$DIR_OLD"
+        log "Replaced the snapshot of $TODAY made earlier today"
+    else
+        mv -- "$DIR_WORK" "$DIR_TODAY"
+    fi
+
+    log "Backup completed successfully"
 }
 
 create_backup

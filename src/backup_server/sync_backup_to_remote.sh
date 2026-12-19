@@ -127,8 +127,11 @@ fi
 echo "===== Sync $NAME_SNAPSHOT to $DIR_TASK_REMOTE $(date) =====" > "$FILE_LOG"
 
 # 1. The task folder without its snapshots (logs, excludes), which also creates
-#    it on the remote. The excluded snapshots are protected from --delete.
+#    it on the remote. The excluded snapshots are protected from --delete. So is
+#    a backup that is not complete (.in-progress-<date>, or .replaced-<date>
+#    while a second backup on a day takes its name): it is never sent.
 if ! remote_rsync -azh --numeric-ids --delete --exclude="/*/${SNAPSHOT_GLOB}/" \
+    --exclude="/*/.in-progress-*/" --exclude="/*/.replaced-*/" \
     "$DIR_TASK" "${DIR_REMOTE_ROOT}/"; then
     echo "Cannot sync the task folder to $DIR_TASK_REMOTE" >&2
     exit 1

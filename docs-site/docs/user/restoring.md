@@ -27,6 +27,12 @@ Snapshots appear complete because unchanged files are stored as **hard links** t
 - You can browse any snapshot as a normal directory and see all files.
 - Copying from a snapshot gives you real, independent files — the hard links are transparent.
 - Deleting one snapshot does not affect files in any other snapshot.
+- A change to only the permissions or the owner of a file shows in the snapshots made after it; the earlier ones keep the permissions and owner the file had then.
+
+While a backup runs, it writes to a folder named `.in-progress-<date>` in the task folder, and only when it completed does that folder get the date. A dated folder is therefore always a complete snapshot; never restore from `.in-progress-<date>`. A backup that fails or is stopped leaves the snapshots as they were: the newest dated folder is the last backup that completed, and the next backup removes what was left. For a moment, a second backup on the same day renames the day's earlier snapshot to `.replaced-<date>` while the new one takes its name.
+
+!!! note "Snapshots made before 0.6.0"
+    Before 0.6.0 a backup updated the dated folder itself, so a backup that was stopped halfway left a mix of old and new files under its date. A snapshot whose date has a failed or missing run in the [run history](monitoring.md#full-history) may be one; restore from the snapshot before it if in doubt.
 
 ---
 
