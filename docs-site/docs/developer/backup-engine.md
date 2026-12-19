@@ -57,7 +57,7 @@ Each step is run via `subprocess.run` (injectable via the `runner` parameter for
 3. When rsync fails, `.in-progress-<today>` is removed, and the snapshots are as they were.
 4. When it completes, `.in-progress-<today>` is renamed to `<today>`. A snapshot made earlier that day is first renamed to `.replaced-<today>`, and removed once the new one has the name. A directory cannot be renamed over a non-empty one, hence the two steps.
 
-Only dated folders (`YYYY-MM-DD`) are snapshots: retention lists only those, the sync sends only those and excludes the others from the task folder it mirrors, and `.in-progress-` and `.replaced-` folders are never on the remote. A lock file in `/tmp` keeps two backups of one task from running at once.
+Only dated folders (`YYYY-MM-DD`) are snapshots: retention lists only those, the sync sends only those and excludes the others from the task folder it mirrors; it uses `.in-progress-` and `.replaced-` folders of its own on the remote in the same way (see [Remote sync](#remote-sync)). A lock file in `/tmp` keeps two backups of one task from running at once.
 
 ### Before the backup
 
@@ -74,11 +74,12 @@ A task's optional `before_backup` is a shell command for making a consistent cop
 
 `sync_backup_to_remote.sh` mirrors the task folder to `<dir_backup_remote>/<task>/` in separate rsync runs, so memory use on both ends depends on the size of one snapshot, not on the number of snapshots:
 
-1. The task folder without its snapshots (logs, `excludes.lst`). Snapshot folders are excluded and therefore protected from `--delete`.
-2. Each snapshot, oldest first, with `--link-dest` to the snapshot before it on the remote: unchanged files become hard links there, as they are locally. `--hard-links` is not used, because it makes rsync track every file of every snapshot. The link base is always the last snapshot known to be complete on the remote; a snapshot whose transfer failed is never used, since it may be partly updated. A snapshot listed in `synced_remote.lst` in the task folder and present on the remote is skipped, except the newest, which a second run on the same day can change. The first line of `synced_remote.lst` names the destination it was written for; after a change of destination the list is ignored and every snapshot is sent.
-3. Remote snapshots that no longer exist locally (removed by retention) are deleted, but only when every snapshot synced successfully. The deletion syncs an empty temporary folder; if none can be made, nothing is deleted and the step fails.
+1. The task folder without its snapshots (logs, `excludes.lst`). Snapshot folders, and `.in-progress-` and `.replaced-` folders, are excluded and therefore protected from `--delete`.
+2. What a stopped sync left on the remote is removed: a `.in-progress-<date>` folder, and a `.replaced-<date>` folder whose date exists. A `.replaced-<date>` whose date is missing gets its name back, as it is the complete snapshot of that day (see step 3).
+3. Each snapshot, oldest first, is sent to `.in-progress-<date>` on the remote, with `--link-dest` to the version of that snapshot already there (after a second backup on a day) and to the snapshot before it: unchanged files become hard links there, as they are locally. Only when rsync completed is it renamed to the date; a version that was there steps aside as `.replaced-<date>` and is removed once the new one has the name. `--hard-links` is not used, because it makes rsync track every file of every snapshot. The link base is always the last snapshot known to be complete on the remote; a snapshot whose transfer failed is never used. A snapshot listed in `synced_remote.lst` in the task folder and present on the remote is skipped, except the newest, which a second run on the same day can change. The first line of `synced_remote.lst` names the destination it was written for; after a change of destination the list is ignored and every snapshot is sent.
+4. Remote snapshots that no longer exist locally (removed by retention) are deleted, but only when every snapshot synced successfully. The deletion syncs an empty temporary folder; if none can be made, nothing is deleted and the step fails.
 
-**Known gap:** each snapshot is written straight into its dated folder on the remote, so a sync that is stopped halfway leaves that snapshot incomplete there until the next sync completes ([#81](https://github.com/mark-me/mnemosynce/issues/81), [known issues](../project/known-issues.md#backups)).
+The clean-up and the renames are POSIX `sh` scripts that run in the task folder on the remote: over `ssh -F <ssh_config> -o BatchMode=yes user@host`, with their arguments quoted for the remote login shell, or in a local `sh` for a local destination. They need nothing on the remote store that the engine did not use already: it checks and creates the remote folder over SSH with `test -d` and `mkdir -p` before the sync.
 
 `BackupTask` passes the step log path it records as `LOG_FILE`, so the report email attaches the script's own log when the step fails; without it the script writes `<task folder>/<task>_sync_remote.log`.
 

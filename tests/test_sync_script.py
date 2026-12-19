@@ -226,12 +226,13 @@ def test_no_remote_removal_without_a_temporary_folder(dirs, tmp_path):
 
 
 def test_failed_snapshot_is_not_the_base_for_the_next(dirs, tmp_path):
-    """A snapshot whose transfer failed may be partly updated on the remote, so
-    the next snapshot links to the last complete one instead."""
+    """A snapshot whose transfer failed is not known to be complete on the
+    remote, so the next snapshot links to the last complete one instead."""
     _, task, _ = dirs
     run_sync(tmp_path)
     (task / "synced_remote.lst").unlink()  # send every snapshot again
-    bin_dir, calls = recording_rsync(tmp_path, fail_on="/2026-02-01/")
+    # The destination is the snapshot's folder in progress
+    bin_dir, calls = recording_rsync(tmp_path, fail_on=".in-progress-2026-02-01/")
 
     result = run_sync(tmp_path, str(bin_dir))
 
@@ -258,3 +259,110 @@ def test_new_destination_gets_every_snapshot(dirs, tmp_path):
     assert "destination changed" in log
     header = (task / "synced_remote.lst").read_text().splitlines()[0]
     assert header == f"# destination: {other}/{TASK}"
+
+
+# --- a snapshot gets its date on the remote only when it arrived (#81) -------
+
+
+def entries(folder: Path) -> list[str]:
+    """Every folder, the hidden ones included."""
+    return sorted(p.name for p in folder.iterdir() if p.is_dir())
+
+
+def test_the_remote_only_holds_complete_snapshots(dirs, tmp_path):
+    _, _, remote = dirs
+
+    assert run_sync(tmp_path).returncode == 0
+
+    assert entries(remote / TASK) == ["2026-01-01", "2026-02-01", "2026-03-01"]
+    unchanged = [remote / TASK / s / "sub" / "b" for s in ("2026-01-01", "2026-03-01")]
+    assert unchanged[0].stat().st_ino == unchanged[1].stat().st_ino
+
+
+def test_a_failed_resend_leaves_the_snapshot_on_the_remote_as_it_was(dirs, tmp_path):
+    """The newest snapshot is sent again after a second backup that day; when
+    that fails, the remote keeps the complete version it had."""
+    _, task, remote = dirs
+    run_sync(tmp_path)
+    (task / "2026-03-01" / "a").unlink()
+    (task / "2026-03-01" / "a").write_text("second backup")
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    real = shutil.which("rsync")
+    # rsync writes part of the new version, then fails
+    (bin_dir / "rsync").write_text(
+        '#!/bin/sh\nfor last; do :; done\ncase "$last" in *.in-progress-2026-03-01/)\n'
+        '  mkdir -p "$last" && echo partial > "$last/a"; exit 23 ;;\nesac\n'
+        f'exec "{real}" "$@"\n'
+    )
+    (bin_dir / "rsync").chmod(0o755)
+
+    assert run_sync(tmp_path, str(bin_dir)).returncode == 23
+
+    assert (remote / TASK / "2026-03-01" / "a").read_text() == "changed"
+    # The next sync removes what was left, and sends the new version
+    assert run_sync(tmp_path).returncode == 0
+    assert entries(remote / TASK) == ["2026-01-01", "2026-02-01", "2026-03-01"]
+    assert (remote / TASK / "2026-03-01" / "a").read_text() == "second backup"
+
+
+def test_a_resend_links_unchanged_files_to_the_version_on_the_remote(dirs, tmp_path):
+    _, task, remote = dirs
+    run_sync(tmp_path)
+    before = (remote / TASK / "2026-03-01" / "c").stat().st_ino
+    (task / "2026-03-01" / "d").write_text("new")
+
+    assert run_sync(tmp_path).returncode == 0
+
+    assert (remote / TASK / "2026-03-01" / "c").stat().st_ino == before
+    assert (remote / TASK / "2026-03-01" / "d").read_text() == "new"
+
+
+def test_a_stopped_sync_is_cleaned_up_by_the_next(dirs, tmp_path):
+    _, _, remote = dirs
+    run_sync(tmp_path)
+    (remote / TASK / ".in-progress-2026-03-01").mkdir()
+    # Stopped between the two renames: the complete snapshot stepped aside
+    (remote / TASK / "2026-02-01").rename(remote / TASK / ".replaced-2026-02-01")
+
+    assert run_sync(tmp_path).returncode == 0
+
+    assert entries(remote / TASK) == ["2026-01-01", "2026-02-01", "2026-03-01"]
+    log = (dirs[1] / f"{TASK}_sync_remote.log").read_text()
+    assert "Removing .in-progress-2026-03-01" in log
+    assert "Restoring 2026-02-01 from .replaced-2026-02-01" in log
+
+
+def test_over_ssh_the_renames_run_on_the_remote(dirs, tmp_path):
+    """An ssh on PATH that runs the remote command locally, as sshd would run
+    it through the user's shell; a quote and a space in the remote path must
+    survive that."""
+    remote = tmp_path / "it's remote"
+    remote.mkdir()
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "ssh").write_text(
+        "#!/bin/sh\n"
+        "while [ $# -gt 0 ]; do\n"
+        '  case "$1" in -F|-o|-l|-p) shift 2 ;; -*) shift ;; *) break ;; esac\n'
+        "done\n"
+        'shift  # the host\n'
+        'exec sh -c "$*"\n'
+    )
+    (bin_dir / "ssh").chmod(0o755)
+    env = {
+        **os.environ,
+        "MNEMOSYNCE_SSH_CONFIG": str(tmp_path / "no-ssh-config"),
+        "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
+    }
+
+    result = subprocess.run(
+        ["bash", str(SYNC), TASK, str(tmp_path / "local") + "/", f"fakehost:{remote}/"],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert entries(remote / TASK) == ["2026-01-01", "2026-02-01", "2026-03-01"]
+    assert (remote / TASK / "2026-03-01" / "a").read_text() == "changed"
