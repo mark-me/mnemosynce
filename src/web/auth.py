@@ -10,6 +10,7 @@ exists.
 
 import functools
 import hmac
+import logging
 
 from flask import (
     Blueprint,
@@ -22,9 +23,12 @@ from flask import (
     url_for,
 )
 
+from web.csrf import csrf_token
+from web.login_limit import limiter
 from web.redirects import pop_login_target, remember_login_target
 
 bp = Blueprint("auth", __name__)
+logger = logging.getLogger(__name__)
 
 
 def login_required(view):
@@ -62,6 +66,18 @@ def login():
         a redirect response on successful authentication.
     """
     if request.method == "POST":
+        client = request.remote_addr or "unknown"
+        # A client that failed too often is refused before the password is
+        # looked at, so guessing on cannot find it either.
+        wait = limiter.blocked_for(client)
+        if wait:
+            minutes = (wait + 59) // 60
+            flash(
+                f"Too many failed logins. Try again in {minutes} minute"
+                f"{'' if minutes == 1 else 's'}.",
+                "danger",
+            )
+            return render_template("web/login.html"), 429
         username = request.form.get("username", "")
         password = request.form.get("password", "")
         # compare_digest takes as long for a near miss as for a wrong guess.
@@ -72,20 +88,25 @@ def login():
             password.encode(), str(current_app.config["ADMIN_PASSWORD"]).encode()
         )
         if user_ok and password_ok:
+            limiter.succeeded(client)
             next_page = pop_login_target(request.args.get("r")) or url_for("main.index")
             session.clear()
             session["logged_in"] = True
+            csrf_token()  # a new token, set with the login, so tabs opened next share it
             return redirect(next_page)
+        limiter.failed(client)
+        logger.warning("Failed login from %s", client)
         flash("Invalid username or password.", "danger")
     return render_template("web/login.html")
 
 
-@bp.route("/logout")
+@bp.route("/logout", methods=["POST"])
 def logout():
     """Log the current user out and redirect them to the login page.
 
     This clears any session data associated with the user so subsequent
-    requests are treated as unauthenticated.
+    requests are treated as unauthenticated. A POST with the CSRF token, so
+    another site cannot log the administrator out.
     """
     session.clear()
     return redirect(url_for("auth.login"))

@@ -13,6 +13,17 @@ from config.config import TestConfig
 from web import scheduler
 from web.app import create_app
 
+
+@pytest.fixture(autouse=True)
+def _fresh_login_limit():
+    """Failed logins in one test never block a login in another."""
+    from web.login_limit import limiter
+
+    limiter.reset()
+    yield
+    limiter.reset()
+
+
 # ---------------------------------------------------------------------------
 # Database
 # ---------------------------------------------------------------------------

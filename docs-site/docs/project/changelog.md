@@ -16,6 +16,11 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 - Retention removed any folder in a task folder that was not a snapshot it kept, also one that was not a dated snapshot at all. It now only looks at dated folders
 - A sync that was stopped halfway, by a restart or a lost connection, left the snapshot it was sending incomplete on the remote store under its normal date. The sync now sends a snapshot to `.in-progress-<date>` on the remote store and gives it the date only when it arrived completely; the next sync removes what a stopped one left
 
+### 🔒 Security
+
+- Every form and every request of the web UI that changes something now carries a token of the session, and the web UI refuses one without it, so another web page can no longer make a logged-in browser change the configuration or start a backup. Logging out is now a button instead of a link
+- After five failed logins from one address, logins from it are refused for a minute, doubling up to 15 minutes; failed logins are logged. Behind a reverse proxy, set the new `TRUSTED_PROXIES` so each visitor is counted separately; the [nginx example](../user/docker.md#reverse-proxy-nginx) now passes `X-Forwarded-For`
+
 ## 📦 v0.5.0 {#v050}
 
 <span class="md-tag">Release</span>

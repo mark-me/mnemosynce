@@ -60,6 +60,7 @@ volumes:
 | `GMAIL_PASSWORD` | Yes | Gmail [app password](gmail-app-password.md) — see setup guide |
 | `DATA_ROOT` | No | Override the data directory (default: `/data`) |
 | `APP_ENV` | No | `production` (default in Docker) or `development` |
+| `TRUSTED_PROXIES` | No | The number of reverse proxies in front of Mnemosynce that set `X-Forwarded-For` (default: `0`). Set it to `1` behind the [nginx example](#reverse-proxy-nginx), so failed logins are counted per client instead of for everyone at once |
 | `DOCS_URL` | No | Where the web UI's help links point (default: `https://mark-me.github.io/mnemosynce/`), for a copy of the documentation hosted elsewhere |
 
 ## Standard docker-compose.yml
@@ -199,6 +200,7 @@ server {
         proxy_pass         http://localhost:5000;
         proxy_set_header   Host $host;
         proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
 
         # Required for Server-Sent Events (live progress view)
         proxy_buffering    off;
@@ -207,6 +209,8 @@ server {
     }
 }
 ```
+
+Set `TRUSTED_PROXIES=1` in the container's environment as well. After five failed logins from one address, Mnemosynce refuses logins from it for a while; without this setting every visitor comes from the proxy's address, so one person mistyping the password locks everyone out. Leave it at `0` when nothing sits in front of Mnemosynce: then the header could be set by anyone.
 
 !!! important "SSE and proxy buffering"
     The live progress view uses Server-Sent Events. If your proxy buffers responses, the terminal feed will appear frozen. Set `proxy_buffering off` and `proxy_read_timeout` to at least 60 seconds.

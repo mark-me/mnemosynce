@@ -28,6 +28,7 @@
           Applied to all tasks that don't have their own schedule override.
         </p>
         <form method="post" action="{{ url_for('schedule.save') }}">
+          {{ csrf_field() }}
           <input type="hidden" name="task_name" value="">
           {% include "web/_schedule_form_fields.html" with context %}
           <div class="d-flex gap-2 mt-3">
@@ -45,6 +46,7 @@
         </form>
         <form method="post" action="{{ url_for('schedule.remove') }}"
               id="remove-global-form" class="d-none">
+          {{ csrf_field() }}
           <input type="hidden" name="task_name" value="">
         </form>
       </div>
@@ -68,6 +70,7 @@
           </div>
         </div>
         <form method="post" action="{{ url_for('schedule.run_now') }}" id="run-now-form">
+          {{ csrf_field() }}
           <button type="submit" class="btn btn-success btn-sm w-100" id="run-now-btn">
             <i class="bi bi-play me-1"></i>Run now
           </button>
@@ -122,6 +125,7 @@
       </div>
       <div class="card-body">
         <form method="post" action="{{ url_for('schedule.save') }}">
+          {{ csrf_field() }}
           <input type="hidden" name="task_name" value="{{ t.name }}">
           <div class="mb-2">
             <label class="form-label small mb-1" for="cron-{{ loop.index }}">
@@ -163,6 +167,7 @@
         {% if t.has_override %}
         <form method="post" action="{{ url_for('schedule.remove') }}"
               id="remove-task-{{ loop.index }}" class="d-none">
+          {{ csrf_field() }}
           <input type="hidden" name="task_name" value="{{ t.name }}">
         </form>
         {% endif %}

@@ -40,6 +40,17 @@ def create_app(config: BaseConfig = None) -> Flask:
     app.config.from_object(cfg)
     cfg.ensure_dirs()
 
+    # Behind TRUSTED_PROXIES reverse proxies, request.remote_addr is the
+    # client's address as the nearest proxy passed it on (see web.login_limit).
+    if app.config["TRUSTED_PROXIES"] > 0:
+        from werkzeug.middleware.proxy_fix import ProxyFix
+
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=app.config["TRUSTED_PROXIES"])
+
+    from web.csrf import init_csrf
+
+    init_csrf(app)
+
     from web.auth import bp as auth_bp
     from web.routes.config_editor import bp as config_editor_bp
     from web.routes.connections import bp as connections_bp

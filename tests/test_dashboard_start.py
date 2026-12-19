@@ -19,6 +19,7 @@ def _start_buttons(html: str) -> dict[str, str]:
     """Map each task name to the <button> tag of its start form."""
     forms = re.findall(
         r'<form method="post" action="/schedule/run-now"[^>]*>\s*'
+        r'(?:<input type="hidden" name="csrf_token" value="[^"]*">\s*)?'
         r'<input type="hidden" name="task" value="([^"]*)">\s*(<button[^>]*>)',
         html,
     )

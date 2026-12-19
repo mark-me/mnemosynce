@@ -60,6 +60,7 @@
 {% endif %}
 
 <form method="post" action="{{ url_for('config_editor.save') }}" id="editor-form">
+  {{ csrf_field() }}
   <div class="card shadow-sm">
     <div class="card-body p-0">
       <div class="editor-toolbar">
@@ -79,6 +80,7 @@
     </button>
     {% if file_exists %}
     <form method="post" action="{{ url_for('config_editor.reset') }}" class="d-inline">
+      {{ csrf_field() }}
       <button type="submit" class="btn btn-outline-secondary"
               onclick="return confirm('Discard all unsaved edits?')">
         <i class="bi bi-arrow-counterclockwise me-1"></i>Revert

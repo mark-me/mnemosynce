@@ -75,6 +75,7 @@ All configuration values are read from environment variables (or from `.env` in 
 | `GMAIL_ADDRESS` | `""` | Gmail sender address, used as SMTP username. |
 | `GMAIL_PASSWORD` | `""` | Gmail app password (or the content of `GMAIL_PASSWORD_FILE`). |
 | `DATA_ROOT` | `/data` (production), `dev-data/` (development) | Root directory for all persistent data. |
+| `TRUSTED_PROXIES` | `0` | Number of reverse proxies in front of the app whose `X-Forwarded-For` is trusted, for the client address the [login limit](web-app.md#failed-logins-login_limitpy) counts. |
 
 ### `GMAIL_PASSWORD_FILE` (CLI mode only)
 

@@ -40,9 +40,21 @@ A page names its documentation at the top of its template, and `base.html` point
 `login_required` is a decorator that:
 
 - In **development** (`APP_ENV=development`) — passes through unconditionally.
-- In **production** — redirects to `/login` if `session["logged_in"]` is falsy. The requested page (path and query string) is kept on the server under a random token, and the login URL carries only that token (`/login?r=<token>`); after logging in the user returns to that page. Tokens are used once and expire after an hour. Nothing is written to the session cookie before logging in.
+- In **production** — redirects to `/login` if `session["logged_in"]` is falsy. The requested page (path and query string) is kept on the server under a random token, and the login URL carries only that token (`/login?r=<token>`); after logging in the user returns to that page. Tokens are used once and expire after an hour. A redirect to the login page writes nothing to the session cookie; the login page itself puts a [CSRF token](#csrf-csrfpy) in it.
 
-Login is a simple username/password check against `ADMIN_USER` and `ADMIN_PASSWORD` from the Flask config (set via environment variables), compared with `hmac.compare_digest`.
+Login is a simple username/password check against `ADMIN_USER` and `ADMIN_PASSWORD` from the Flask config (set via environment variables), compared with `hmac.compare_digest`. Logging in clears the session and starts it again with `logged_in` and a new CSRF token. Logging out is a POST, from the form in the navigation bar.
+
+### Failed logins — `login_limit.py`
+
+`limiter` counts failed logins per client address, in memory (gunicorn runs one worker). From the fifth failure within 15 minutes, the client is refused for a minute, doubling with each further failure up to 15 minutes; a refused login answers 429, also with the right password. A login that succeeds clears the count. Each failure is logged with the address.
+
+The address is `request.remote_addr`. Behind a reverse proxy that is the proxy's address, unless `TRUSTED_PROXIES` is set: `create_app()` then wraps the app in Werkzeug's `ProxyFix`, which takes the client's address from `X-Forwarded-For`. It trusts as many entries in that header as there are proxies, and only then, because a client can set the header itself.
+
+### CSRF — `csrf.py`
+
+Every request but GET, HEAD and OPTIONS must carry the session's CSRF token, or it gets a 400: JSON `{"success": false, "error": …}` for a script, the page `csrf_error.html` for a form. A form carries the token in a hidden field, `{{ csrf_field() }}`, which every form with `method="post"` needs (`tests/test_csrf.py` checks this). A script needs nothing: `base.html` puts the token in a `<meta name="csrf-token">` tag and wraps `window.fetch`, so every fetch to the app itself that is not a GET sends it in the `X-CSRF-Token` header.
+
+`CSRF_ENABLED` is off in `TestConfig`, so tests can post without a token; `tests/test_csrf.py` turns it on.
 
 ## Blueprints
 
