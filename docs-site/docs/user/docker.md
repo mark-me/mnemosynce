@@ -14,6 +14,8 @@ The official image is built from `docker/Dockerfile` and published to the GitHub
 ghcr.io/mark-me/mnemosynce:latest
 ```
 
+It is published for amd64. Versions up to 0.4.1 are published for arm64 too; see the [known issues](../project/known-issues.md#docker) for why later ones are not.
+
 The image is based on `ghcr.io/astral-sh/uv:python3.13-alpine` and includes:
 
 - Python 3.13 (via uv)

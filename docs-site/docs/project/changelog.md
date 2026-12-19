@@ -15,6 +15,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 - The dashboard shows a backup that is running: the task, its place in a run of all tasks, the step it is in and how far along it is, with about how long is left. In the task table the running task is marked with its step and the tasks after it as waiting, and when the run ends the dashboard says how it went and shows the new runs without a reload. A dot next to **Progress** in the navbar shows on every page that a backup is running
 - A task can run a command before its backup, with `before_backup`: for example a database dump, so the backup copies a consistent export instead of the files of a running database, which can be damaged in a restore. For a remote source the command runs on that host over SSH. When it fails or runs too long (`before_backup_timeout`, one hour by default), nothing is copied and the run is reported as failed, with the end of the command's output attached to the report email. The configuration guide has recipes for PostgreSQL, MySQL/MariaDB and SQLite
 
+### 🔄 Changed
+
+- The Docker image is published for amd64 only, while Alpine publishes no updates for arm64: an arm64 image would keep `sqlite-libs` with known HIGH vulnerabilities. On arm64, stay on `0.4.1`; see the [known issues](known-issues.md#docker)
+
 ### 🐛 Fixed
 
 - The progress view showed *Completed* after a run in which a task failed: a run goes on after a failed task, and the view only looked at whether the run as a whole stopped with an error. It now shows *Failed* when any task failed
