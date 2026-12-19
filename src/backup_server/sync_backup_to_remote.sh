@@ -54,6 +54,80 @@ fi
 
 log() { printf '%s\n' "$*" >> "$FILE_LOG"; }
 
+# A snapshot is sent to .in-progress-<date> on the remote and renamed to the date
+# only when it arrived completely, as backup.sh does locally; a snapshot that was
+# there already steps aside as .replaced-<date> for that moment. The renames are
+# shell commands on the remote store, which the engine already uses there (it
+# checks and creates the remote folder over SSH before the sync).
+IN_PROGRESS=".in-progress-"
+REPLACED=".replaced-"
+
+# Quotes a value for a POSIX shell: the remote login shell parses the command.
+shell_quote() {
+    local quote="'" escaped="'\\''"
+    printf "'%s'" "${1//$quote/$escaped}"
+}
+
+# Runs a POSIX sh script with arguments in the task folder on the remote store:
+# over SSH for user@host:/path, in a local shell for a local destination.
+REMOTE_TARGET=""
+REMOTE_PATH=$DIR_TASK_REMOTE
+if [[ "$DIR_TASK_REMOTE" =~ ^([^/:]+):(.*)$ ]]; then
+    REMOTE_TARGET=${BASH_REMATCH[1]}
+    REMOTE_PATH=${BASH_REMATCH[2]}
+fi
+REMOTE_SSH=(ssh -o BatchMode=yes)
+if [[ -f "$SSH_CONFIG" ]]; then
+    REMOTE_SSH=(ssh -F "$SSH_CONFIG" -o BatchMode=yes)
+fi
+remote_sh() {  # <script> <args...>
+    local script=$1 command="sh -s --" arg
+    shift
+    if [[ -z "$REMOTE_TARGET" ]]; then
+        sh -s -- "$REMOTE_PATH" "$@" <<< "$script"
+        return
+    fi
+    for arg in "$REMOTE_PATH" "$@"; do
+        command+=" $(shell_quote "$arg")"
+    done
+    "${REMOTE_SSH[@]}" "$REMOTE_TARGET" "$command" <<< "$script"
+}
+
+# Removes what a sync that was stopped left on the remote store. A
+# .replaced-<date> whose date is missing was stopped between the two renames:
+# it is the complete snapshot of that day, and gets its name back.
+CLEAN_UP_REMOTE='
+cd "$1" || exit 1
+for d in .in-progress-*; do
+    [ -d "$d" ] || continue
+    echo "Removing $d, left by a sync that was stopped"
+    rm -rf -- "$d" || exit 1
+done
+for d in .replaced-*; do
+    [ -d "$d" ] || continue
+    day=${d#.replaced-}
+    if [ -e "$day" ]; then
+        echo "Removing $d, replaced by a later sync"
+        rm -rf -- "$d" || exit 1
+    else
+        echo "Restoring $day from $d, left by a sync that was stopped"
+        mv -- "$d" "$day" || exit 1
+    fi
+done
+'
+
+# Gives the snapshot that arrived completely its date, replacing the one that
+# was there.
+COMPLETE_REMOTE='
+cd "$1" || exit 1
+s=$2
+if [ -d "$s" ]; then
+    mv -- "$s" ".replaced-$s" && mv -- ".in-progress-$s" "$s" && rm -rf -- ".replaced-$s"
+else
+    mv -- ".in-progress-$s" "$s"
+fi
+'
+
 remote_rsync() { rsync "${RSYNC_SSH[@]}" --log-file="$FILE_LOG" "$@"; }
 
 # Progress for the web app's progress view, when it asks for it: a small file,
@@ -137,6 +211,14 @@ if ! remote_rsync -azh --numeric-ids --delete --exclude="/*/${SNAPSHOT_GLOB}/" \
     exit 1
 fi
 
+# What a stopped sync left is removed before the snapshots on the remote are
+# listed: a snapshot it had set aside gets its name back first.
+if ! remote_sh "$CLEAN_UP_REMOTE" >> "$FILE_LOG" 2>&1; then
+    echo "Cannot clean up what a stopped sync left in $DIR_TASK_REMOTE" >&2
+    log "Cannot clean up what a stopped sync left in $DIR_TASK_REMOTE"
+    exit 1
+fi
+
 local_snapshots=$(
     shopt -s nullglob
     for dir in "$DIR_TASK"/$SNAPSHOT_GLOB/; do
@@ -188,20 +270,32 @@ while read -r snapshot; do
         continue
     fi
 
+    # Sent to a folder of its own; unchanged files are hard links, relative to
+    # that folder, to the version of this snapshot already on the remote (a
+    # second backup on a day) and to the snapshot before it.
     args=(-azh --numeric-ids --ignore-errors --delete)
+    if contains "$remote_snapshots" "$snapshot"; then
+        args+=(--link-dest="../${snapshot}")
+    fi
     if [[ -n "$previous" ]]; then
-        # Relative to the destination folder of this snapshot
         args+=(--link-dest="../${previous}")
     fi
     log "Syncing snapshot $snapshot${previous:+ (unchanged files linked to $previous)}"
     write_progress "$snapshot" 0 0
-    if sync_snapshot "$snapshot" "${args[@]}" "${DIR_TASK}/${snapshot}/" "${DIR_TASK_REMOTE}/${snapshot}/"; then
+    rc=0
+    sync_snapshot "$snapshot" "${args[@]}" "${DIR_TASK}/${snapshot}/" \
+        "${DIR_TASK_REMOTE}/${IN_PROGRESS}${snapshot}/" || rc=$?
+    if [[ $rc -eq 0 ]] && ! remote_sh "$COMPLETE_REMOTE" "$snapshot" >> "$FILE_LOG" 2>&1; then
+        echo "Cannot give snapshot $snapshot its name on the remote" >&2
+        log "Cannot give snapshot $snapshot its name on the remote"
+        rc=1
+    fi
+    if [[ $rc -eq 0 ]]; then
         now_synced+="$snapshot"$'\n'
         previous=$snapshot
         progress_done=$((progress_done + 1))
         write_progress "" 0 0
     else
-        rc=$?
         echo "Syncing snapshot $snapshot failed (rsync exit code $rc)" >&2
         log "Syncing snapshot $snapshot failed (rsync exit code $rc)"
         status=$rc

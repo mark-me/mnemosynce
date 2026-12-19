@@ -100,7 +100,7 @@ rsync -az /mnt/backup/local/DesktopHome/2026-04-19/ \
 
 ## Restoring from the remote store
 
-If the local backup drive is lost or damaged, restore from the remote store (`dir_backup_remote`) instead. The remote location has the same directory structure:
+If the local backup drive is lost or damaged, restore from the remote store (`dir_backup_remote`) instead. The remote location has the same directory structure, and there too a dated folder is always a complete snapshot: the sync sends a snapshot to `.in-progress-<date>` and gives it the date only when it arrived completely.
 
 ```bash
 rsync -az \

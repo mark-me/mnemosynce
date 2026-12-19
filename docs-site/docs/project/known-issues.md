@@ -18,7 +18,6 @@ Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
 | A run that is interrupted by a restart of the server leaves no trace: a run is written to the history when it ends, and the report email is sent then too. | Medium | The dashboard and the history show the run before it as the last one, and no email says that a backup did not finish. | [Monitoring](../user/monitoring.md#full-history), [#63](https://github.com/mark-me/mnemosynce/issues/63) |
-| The sync writes each snapshot straight into its dated folder on the remote store. A sync that is stopped halfway, by a restart or a lost connection, leaves that snapshot incomplete there under its normal date: a new snapshot partly sent, or the newest one, which every sync sends again, partly updated after a second backup that day. | Low | Until the next sync completes, that snapshot on the remote store is incomplete or a mix of two backups, without any sign of it. The local snapshot is complete, and the next sync that completes sends it again in full. | [Remote sync](../developer/backup-engine.md#remote-sync), [#81](https://github.com/mark-me/mnemosynce/issues/81) |
 
 ## ⏰ Scheduling {#scheduling}
 
