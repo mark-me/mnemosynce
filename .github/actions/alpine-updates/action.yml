@@ -1,0 +1,36 @@
+name: Alpine updates
+description: >-
+  A key that changes whenever Alpine published new packages for the base image's Alpine
+  branch, passed to the Dockerfile as OS_UPDATES.
+
+# Alpine's updates are fetched again whenever its package index changed, rather than taken
+# from the build cache. A fix is not published for every architecture at the same moment: a
+# layer cached before the arm64 package was out would otherwise keep the old one until the
+# next week. The Alpine branch is that of the base image in docker/Dockerfile. GitHub runs
+# `shell: bash` with pipefail, so a download that fails stops the build instead of hashing
+# nothing.
+
+outputs:
+  updates:
+    description: The Alpine branch and a hash of its package indexes, such as v3.23-1323b45c2a31ec80.
+    value: ${{ steps.alpine.outputs.updates }}
+
+runs:
+  using: composite
+  steps:
+    - id: alpine
+      shell: bash
+      run: |
+        base=$(awk '/^FROM /{print $2; exit}' docker/Dockerfile)
+        release=$(docker run --rm "$base" cat /etc/alpine-release)
+        branch="v${release%.*}"
+        for repo in main community; do
+          for arch in x86_64 aarch64; do
+            curl -fsS --connect-timeout 15 --max-time 120 --retry 3 --retry-delay 5 \
+              --retry-all-errors \
+              "https://dl-cdn.alpinelinux.org/alpine/${branch}/${repo}/${arch}/APKINDEX.tar.gz" \
+              | sha256sum
+          done
+        done > "$RUNNER_TEMP/apkindex.sha256"
+        echo "updates=${branch}-$(sha256sum < "$RUNNER_TEMP/apkindex.sha256" | cut -c1-16)" \
+          >> "$GITHUB_OUTPUT"

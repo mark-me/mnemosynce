@@ -21,6 +21,23 @@ uv run pytest -v -m functional
 
 The CI pipeline (`.github/workflows/tests.yml`) runs `pytest -m "not functional"` and, in a separate job, `ruff check src tests`.
 
+### Checks on a pull request
+
+Every pull request runs these checks, and the repository's ruleset for `main` requires all of them to pass before it can be merged:
+
+| Check | Workflow | What it does |
+| ----- | -------- | ------------ |
+| `tests` | `tests.yml` | `pytest -m "not functional"` |
+| `lint` | `tests.yml` | `ruff check src tests` |
+| `packages` | `security.yml` | Trivy on the Python packages the image installs |
+| `cdn-libraries` | `security.yml` | `npm audit` on the libraries the templates load from CDNs |
+| `workflows` | `security.yml` | zizmor on `.github/workflows` |
+| `secrets` | `security.yml` | gitleaks on the whole git history (see [Secrets](#secrets)) |
+| `docs` | `docs.yml` | `zensical build --strict` of the documentation |
+| `image-scan` | `image-scan.yml` | Builds the Docker image, without pushing it, and scans it with Trivy as the Docker workflow does before it publishes one |
+
+They run on every pull request, whatever it changes, as a required check that does not run would block the merge. The Docker workflow (`docker-image.yml`) runs `tests.yml` and `security.yml` again on `main` and on a release tag, and builds and publishes the image only when they pass.
+
 ### Secrets
 
 The security scan (`.github/workflows/security.yml`) checks the whole git history for committed secrets, such as private keys and API tokens, with [gitleaks](https://github.com/gitleaks/gitleaks), on every push and pull request and weekly. It uses gitleaks' own rules: a `.gitleaks.toml`, a `.gitleaksignore` or a `gitleaks:allow` comment in the repository is not read, so a pull request cannot hide a finding. The log shows the file, line and commit, never the secret.
