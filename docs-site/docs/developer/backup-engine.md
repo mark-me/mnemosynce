@@ -133,7 +133,7 @@ The engine logs a `progress` dict with the records the web app's progress view f
 
 ## `LogDB` — `database.py`
 
-A thin SQLite wrapper using a single `task_run` table. Each row represents one step of one task run:
+A thin SQLite wrapper. The `task_run` table holds the history; each row represents one step of one task run:
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -148,12 +148,22 @@ A thin SQLite wrapper using a single `task_run` table. Each row represents one s
 | `dir_from` | TEXT | Source path |
 | `dir_to` | TEXT | Destination path |
 | `time_elapsed` | TEXT | `HH:MM:SS` string |
+| `skip_reason` | TEXT | Why a step did not run, or did not finish |
+| `interrupted` | INTEGER | 1 for every row of a run that was interrupted |
+
+`_migrate()` adds the columns that came after the first release to an older database.
+
+A run is written down when it starts. `main()` passes `LogDB.open_run` to `BackupTask` as `on_change`, which calls it when the run starts, and as each step starts and ends, with the step it is on and the path of its lock file. That goes into `run_open`, one row per run that has not ended; `add_task_run()` stores the run and removes that row in one transaction.
+
+`close_interrupted_runs(is_running)` stores the rows left in `run_open` whose lock no process holds (`backup_task.task_lock_held`) as interrupted runs: the steps that finished, the step it was on with `skip_reason` *Interrupted*, the steps after it as not run, and `interrupted = 1`. The web app calls it when it starts; `main()` calls it before a run, and at once when a run stops on an exception. A run from the command line that is still going holds its lock, and is left alone.
+
+The `notice` table holds interrupted runs and scheduled runs that were missed (`kind` `interrupted` or `missed`; see [Missed runs](web-app.md#missed-runs-missed_runspy)). `unreported_notices()` gives those no report mentioned yet; `main()` passes them to the report and calls `mark_reported()` when it was sent. `missed_runs()` gives the missed runs the dashboard warns of: not dismissed, and the task did not start since.
 
 `LogDB` is used as a context manager (`with LogDB(...) as db:`). The web dashboard reads the same database via the separate `dashboard_data.py` module.
 
 ## `EmailReport` — `email_report.py`
 
-`EmailReport.send_mail(lst_task_status)` enriches the raw status dicts, renders HTML and plain-text bodies via Jinja2, attaches any failed-step log files as zips, and sends via Gmail SMTP SSL on port 465.
+`EmailReport.send_mail(lst_task_status, notices)` enriches the raw status dicts, renders HTML and plain-text bodies via Jinja2, attaches any failed-step log files as zips, and sends via Gmail SMTP SSL on port 465. It returns whether the email was sent. `notices`, interrupted and missed runs from `LogDB.unreported_notices()`, get a section *Earlier runs that did not complete*, and their number goes into the subject.
 
 `enrich_task_status()` is a pure function (separated from the class) that:
 

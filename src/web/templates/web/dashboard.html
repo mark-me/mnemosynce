@@ -108,6 +108,39 @@
 {# Summary, tasks and recent runs: refreshed in place when a run ends #}
 <div id="run-history">
 
+{# ── Scheduled runs that did not happen ───────────────────────────────────
+   One warning per moment the schedule missed; it goes when its tasks ran
+   again, or when dismissed. Run now starts the tasks of that schedule. #}
+{% for m in missed %}
+<div class="alert alert-warning small d-flex flex-wrap align-items-center gap-2" role="alert"
+     data-missed-run>
+  <i class="bi bi-alarm"></i>
+  <div class="flex-grow-1">
+    The backup of {{ m.when }} did not run: {{ m.reason }}.
+    <span class="text-body-secondary">
+      {{ "Tasks" if m.tasks | length > 1 else "Task" }}: {{ m.tasks | join(", ") }}
+    </span>
+  </div>
+  {% if m.can_run %}
+  <form method="post" action="{{ url_for('schedule.run_now') }}" class="m-0">
+    {{ csrf_field() }}
+    {% for task in m.tasks %}<input type="hidden" name="task" value="{{ task }}">{% endfor %}
+    <button type="submit" class="btn btn-warning btn-sm" data-start-button
+            {% if running %}disabled title="A backup is already running"
+            {% else %}title="Run the backup of {{ m.when }} now"{% endif %}
+            aria-label="Run the backup of {{ m.when }} now">
+      <i class="bi bi-play-fill me-1"></i>Run now
+    </button>
+  </form>
+  {% endif %}
+  <form method="post" action="{{ url_for('dashboard.dismiss_missed') }}" class="m-0">
+    {{ csrf_field() }}
+    {% for id in m.ids %}<input type="hidden" name="id" value="{{ id }}">{% endfor %}
+    <button type="submit" class="btn btn-outline-secondary btn-sm">Dismiss</button>
+  </form>
+</div>
+{% endfor %}
+
 <!-- Summary cards -->
 <div class="row g-3 mb-4">
 
@@ -253,21 +286,28 @@
   </div>
   <div class="list-group list-group-flush">
     {% for run in recent %}
-    {% set icon = "bi-check-circle-fill text-success" if run.success else "bi-x-circle-fill text-danger" %}
+    {% if run.success %}
+      {% set icon = "bi-check-circle-fill text-success" %}
+    {% elif run.interrupted %}
+      {% set icon = "bi-exclamation-circle-fill text-warning" %}
+    {% else %}
+      {% set icon = "bi-x-circle-fill text-danger" %}
+    {% endif %}
     <div class="list-group-item px-3 py-2">
       <div class="d-flex align-items-center gap-3">
         <i class="bi {{ icon }} flex-shrink-0"></i>
         <div class="flex-grow-1 min-width-0">
           <div class="fw-semibold small text-truncate">{{ run.task }}</div>
           <div class="text-body-secondary" style="font-size:0.75rem">
-            {{ run.started }} &nbsp;·&nbsp; {{ run.elapsed }}
+            {{ run.started }} &nbsp;·&nbsp;
+            {% if run.interrupted %}Interrupted{% else %}{{ run.elapsed }}{% endif %}
           </div>
         </div>
         <!-- Step pills -->
         <div class="d-flex gap-1 flex-shrink-0">
           {% for step in run.steps %}
-          <span class="badge {% if step.success %}bg-success{% else %}bg-danger{% endif %}"
-                title="{{ step.step }}: {{ 'ok' if step.success else 'failed' }}">
+          <span class="badge {% if step.success %}bg-success{% elif step.interrupted %}bg-warning text-dark{% else %}bg-danger{% endif %}"
+                title="{{ step.step }}: {{ 'ok' if step.success else ('interrupted' if step.interrupted else 'failed') }}">
             {{ step.step[:3] }}
           </span>
           {% endfor %}

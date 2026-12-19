@@ -54,6 +54,7 @@ class BackupTask:
         runner: Runner = subprocess.run,
         ssh_config_file: Path = None,
         progress_file: Path = None,
+        on_change: Callable[[dict], None] | None = None,
     ) -> None:
         """Construct a BackupTask from a task definition and backup locations.
 
@@ -77,6 +78,11 @@ class BackupTask:
             progress_file (Path | None): File the sync script writes its progress
                 to, passed in ``MNEMOSYNCE_PROGRESS_FILE``; the web app reads it
                 for the progress bars.
+            on_change (Callable | None): Called with the status when the run
+                starts, and as each step starts and ends, with ``step`` the step
+                it is on (None between steps) and ``lock_path`` the task's lock
+                file. The caller writes the run down with it, so a run that is
+                interrupted is not lost.
 
         The task's optional ``before_backup`` is a shell command that runs at
         the start of the backup step, on the machine of the source: over SSH
@@ -96,6 +102,7 @@ class BackupTask:
         self._runner = runner
         self._ssh_config_file = ssh_config_file
         self._progress_file = progress_file
+        self._on_change = on_change
         self._before_backup = task.get("before_backup")
         self._before_backup_timeout = task.get(
             "before_backup_timeout", DEFAULT_BEFORE_BACKUP_TIMEOUT
@@ -136,7 +143,25 @@ class BackupTask:
                 for step in ("backup", "retention", "sync"):
                     self._status["steps"].append(self._make_skipped_step(step, reason=reason))
                 return self._status
+            self._status["step"] = None
+            self._changed()
             return self._run_steps()
+
+    def _changed(self) -> None:
+        """Pass the status on to ``on_change``. Writing it down must not stop the
+        backup: a failure is logged and the run goes on."""
+        if self._on_change is None:
+            return
+        try:
+            self._on_change(self._status)
+        except Exception:
+            logger.warning("Could not write down the progress of task '%s'", self._name,
+                           exc_info=True)
+
+    def _lock_path(self) -> Path:
+        """The lock file of this task: see ``_task_lock``."""
+        key = hashlib.sha256(str(self._work_dir.resolve()).encode()).hexdigest()[:16]
+        return Path(tempfile.gettempdir()) / f"mnemosynce-task-{key}.lock"
 
     @contextlib.contextmanager
     def _task_lock(self) -> Iterator[bool]:
@@ -152,8 +177,8 @@ class BackupTask:
         Yields:
             True when this run holds the lock, False when another run has it.
         """
-        key = hashlib.sha256(str(self._work_dir.resolve()).encode()).hexdigest()[:16]
-        lock_path = Path(tempfile.gettempdir()) / f"mnemosynce-task-{key}.lock"
+        lock_path = self._lock_path()
+        self._status["lock_path"] = str(lock_path)
         with open(lock_path, "a") as lock_file:
             try:
                 fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -387,6 +412,8 @@ class BackupTask:
 
         self._event(f"Task '{self._name}' step '{step_name}' started", "step_start", step=step_name)
         start_time = time.time()
+        self._status["step"] = {"step": step_name, "dt_start": start_time}
+        self._changed()
         before_ok, before_log = before() if before else (True, None)
         if before_ok:
             success, result = self._execute_step_command(cmd, check_stderr)
@@ -407,6 +434,8 @@ class BackupTask:
                 "file_log": file_log,
             }
         )
+        self._status["step"] = None
+        self._changed()
         return success
 
     def _prepare_step_log(self, log_suffix: str) -> Path:
@@ -681,3 +710,27 @@ def _text(output: str | bytes | None) -> str:
     if isinstance(output, bytes):
         return output.decode("utf-8", errors="replace")
     return output
+
+
+def task_lock_held(lock_path: str | None) -> bool:
+    """Whether a process holds the lock of a task run (see ``BackupTask._task_lock``).
+
+    The lock is tried without waiting and given back at once. A lock held in
+    this process by another open file counts as held, as one in another
+    process does.
+
+    Args:
+        lock_path: The lock file a run wrote down, or None.
+
+    Returns:
+        True while a run holds it; False when nothing does, or the file is gone.
+    """
+    if not lock_path or not Path(lock_path).exists():
+        return False
+    with open(lock_path, "a") as lock_file:
+        try:
+            fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+        fcntl.flock(lock_file, fcntl.LOCK_UN)
+        return False

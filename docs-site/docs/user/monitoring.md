@@ -13,6 +13,7 @@ Mnemosynce gives you two live views and a full history log to keep tabs on your 
 The dashboard is the default home after setup. It shows:
 
 - **A running backup** — while a backup runs, a card at the top (see below)
+- **Missed runs** — a warning for each scheduled backup that did not run (see [Runs that did not happen](#runs-that-did-not-happen))
 - **Summary cards** — total runs, successful runs, failed runs, time of last run
 - **Per-task table** — every task in your configuration with its run counts, success rate progress bar, last run timestamp, how long a run usually takes (the middle value of its last five successful runs; hover for each step), a start button and a history button. A task that has not run yet shows *Not run yet*
 - **Recent runs** — the five most recent task runs with step-level badges (bak / ret / syn)
@@ -37,13 +38,24 @@ Click the play button next to a task to back up only that task, right away. You 
 
 If the task list in `backup_config.yml` cannot be read (a YAML error, `tasks` not being a list, a task without a name or two tasks with the same name), the dashboard says so above the table and offers no start buttons until the config is fixed.
 
+### Runs that did not happen
+
+A backup can fail to happen in two ways without failing itself:
+
+- **An interrupted run.** When the server or the container restarts during a backup, the run stops halfway. When Mnemosynce starts again, the run is in the history and the recent runs as *Interrupted*, with the step it was on marked *Interrupted* and the steps after it *Not run*. A snapshot it was making never got its date, and the next backup removes what it left.
+- **A missed run.** When the server was down at the time a schedule should have started a backup, or the backup would have started more than five minutes late, the dashboard shows a warning: *The backup of 2026-12-19 04:00 UTC did not run: the server was not running.*, with the tasks of that schedule. **Run now** starts those tasks, as the start button of a task does; **Dismiss** removes the warning. It also goes when those tasks ran again.
+
+Nothing starts on its own after a restart: a backup at an unexpected moment, during the day, can be worse than a warning. The next [email report](#email-reports) mentions each interrupted and missed run once.
+
+Mnemosynce knows how long it was down from a time it writes to `heartbeat` in the data folder every minute. The first start after updating to 0.6.0 has no such time yet, and finds no missed runs.
+
 ### Readiness strip
 
 When any of the four setup checks are still incomplete (config, SSH key, connection tested, schedule), a warning strip appears at the top of the dashboard with badge indicators and a direct link back to the relevant setup step. When the connection check is open, the strip names the remote hosts that have not passed a test yet; the **Test connections** page lists every host in the configuration with a button to test it.
 
 ### Full history
 
-Click **Full history** (top right of the dashboard) or the clock icon next to any task to see a paginated, filterable log of every run. Expand any row to see step-by-step timing and source/destination paths.
+Click **Full history** (top right of the dashboard) or the clock icon next to any task to see a paginated, filterable log of every run. Expand any row to see step-by-step timing and source/destination paths. A run that was [interrupted](#runs-that-did-not-happen) is marked *Interrupted*.
 
 ---
 
@@ -96,5 +108,6 @@ After every scheduled or manual run, Mnemosynce sends an HTML email to `email_re
 - Elapsed time per task and per step
 - Days since last successful run per task
 - Attached log files for any failed steps
+- Earlier runs that did not complete: runs that were [interrupted, and scheduled runs that were missed](#runs-that-did-not-happen) since the last report. The subject then says how many, such as *Back-up succeeded · 1 earlier run did not complete*
 
 If `email_admin` is set to a different address from `email_report`, that address is CC'd on failure-only emails.

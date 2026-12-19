@@ -7,7 +7,7 @@ from pathlib import Path
 
 from config import get_config
 
-from .backup_task import BackupTask
+from .backup_task import BackupTask, task_lock_held
 from .config_file import ConfigFile
 from .database import LogDB
 from .email_report import EmailReport
@@ -75,25 +75,30 @@ def _capture_run_log(log_path: Path, start_pos: int) -> Path:
 def main(
     file_config: str,
     password_reader: Callable[[str], str] = _read_password,
-    task_name: str | None = None,
+    task_name: str | list[str] | None = None,
     progress_file: str | None = None,
 ) -> None:
     """Run backup tasks and send a status report email.
 
-    When *task_name* is given only that task is executed; otherwise all
-    tasks in the config are run in order.
+    When *task_name* is given only that task, or those tasks, are executed, in
+    config order; otherwise all tasks in the config are run in order.
+
+    Each run is written down as it starts, so one that is interrupted can be
+    found later. First, runs that were interrupted before are stored as such;
+    the report mentions them, and runs the schedule missed, once.
 
     Args:
         file_config (str): Path to the YAML configuration file.
         password_reader: Callable that takes an env-var name and returns the
                          password string. Override in tests to avoid touching
                          the real filesystem or nix-sops secrets.
-        task_name (str | None): If set, run only the task with this name.
+        task_name (str | list[str] | None): If set, run only the task with
+            this name, or the tasks with these names.
         progress_file (str | None): File for the sync script's progress, which
             the web app shows; see ``BackupTask``.
 
     Raises:
-        ValueError: If *task_name* is set and no task has that name.
+        ValueError: If *task_name* is set and names a task that does not exist.
     """
     setup_logging()
 
@@ -111,14 +116,17 @@ def main(
     # Filter to the requested task when a name is supplied.
     tasks_to_run = backup["tasks"]
     if task_name is not None:
-        tasks_to_run = [t for t in tasks_to_run if t["name"] == task_name]
-        if not tasks_to_run:
+        wanted = [task_name] if isinstance(task_name, str) else list(task_name)
+        tasks_to_run = [t for t in tasks_to_run if t["name"] in wanted]
+        missing = set(wanted) - {t["name"] for t in tasks_to_run}
+        if missing or not wanted:
             # Raise rather than return: a caller asked for this task (the web app
             # validated it, then the config changed), and must see a failed run.
-            raise ValueError(f"No task named {task_name!r} in the config")
+            raise ValueError(f"No task named {', '.join(sorted(missing))!r} in the config")
 
     run_log_path: Path | None = None
     with LogDB(cfg.DB_PATH) as log_db:
+        log_db.close_interrupted_runs(task_lock_held)
         lst_task_status = []
         total = len(tasks_to_run)
         for index, task_config in enumerate(tasks_to_run, start=1):
@@ -137,8 +145,15 @@ def main(
                 work_dir=task_work_dir,
                 ssh_config_file=cfg.SSH_CONFIG_PATH,
                 progress_file=Path(progress_file) if progress_file else None,
+                on_change=log_db.open_run,
             )
-            status = task.start()
+            try:
+                status = task.start()
+            except BaseException:
+                # The run stopped on an error: store it as interrupted now,
+                # rather than when the server starts again.
+                log_db.close_interrupted_runs(task_lock_held)
+                raise
             logger.info(
                 "Task '%s' %s", name, "succeeded" if status["success"] else "failed",
                 extra={"progress": {"event": "task_end", "task": name,
@@ -156,7 +171,9 @@ def main(
             db_log=log_db,
             app_log=run_log_path,
         )
-        email.send_mail(lst_task_status=lst_task_status)
+        notices = log_db.unreported_notices()
+        if email.send_mail(lst_task_status=lst_task_status, notices=notices):
+            log_db.mark_reported([notice["id"] for notice in notices])
 
     delete_logs(lst_task_status=lst_task_status)
     if run_log_path and run_log_path.exists():

@@ -86,12 +86,18 @@ def init_scheduler(app) -> None:
 
     Reads the config, computes each task's effective schedule (task-level
     overrides the global default), and registers one APScheduler job per
-    task that has an enabled schedule.
+    task that has an enabled schedule. First it stores the runs a restart
+    interrupted and notes the scheduled runs missed while the server was down
+    (see ``web.missed_runs``).
 
     Args:
         app: The Flask application used to load configuration and persist schedule state.
     """
     sched = get_scheduler()
+    from web.missed_runs import start_watching
+
+    # Before the jobs are registered: what happened while the server was down
+    start_watching(app, sched)
     task_schedules = _load_task_schedules(app)
     for task_name, cron in task_schedules.items():
         _register_task_job(app, sched, task_name, cron)
@@ -337,15 +343,9 @@ def _register_task_job(app, sched: BackgroundScheduler, task_name: str, cron: st
     job_id = f"backup_task_{task_name}"
     if sched.get_job(job_id):
         sched.remove_job(job_id)
-    parts = cron.strip().split()
-    if len(parts) != 5:
-        raise ValueError(f"Cron must have 5 fields, got: {cron!r}")
-    minute, hour, day, month, day_of_week = parts
     sched.add_job(
         _run_backup,
-        trigger=CronTrigger(
-            minute=minute, hour=hour, day=day, month=month, day_of_week=day_of_week, timezone="UTC"
-        ),
+        trigger=cron_trigger(cron),
         id=job_id,
         args=[app, task_name],
         replace_existing=True,
@@ -353,7 +353,22 @@ def _register_task_job(app, sched: BackgroundScheduler, task_name: str, cron: st
     )
 
 
-def _run_backup(app, task_name: str | None = None, *, reserved: bool = False) -> None:
+def cron_trigger(cron: str) -> CronTrigger:
+    """The trigger of a five-field cron expression, in UTC.
+
+    Raises:
+        ValueError: If the cron expression does not contain exactly five fields.
+    """
+    parts = cron.strip().split()
+    if len(parts) != 5:
+        raise ValueError(f"Cron must have 5 fields, got: {cron!r}")
+    minute, hour, day, month, day_of_week = parts
+    return CronTrigger(
+        minute=minute, hour=hour, day=day, month=month, day_of_week=day_of_week, timezone="UTC"
+    )
+
+
+def _run_backup(app, task_name: str | list[str] | None = None, *, reserved: bool = False) -> None:
     """Run a backup in the Flask application context, one run at a time.
 
     Scheduled jobs call this without a reservation and wait for the run slot,
@@ -364,7 +379,7 @@ def _run_backup(app, task_name: str | None = None, *, reserved: bool = False) ->
 
     Args:
         app: The Flask application whose configuration and context are used for the backup.
-        task_name: The specific task to run, or None to run all tasks.
+        task_name: The task to run, the tasks to run, or None to run all tasks.
         reserved: True when the caller already holds the run slot.
     """
     if not reserved:
@@ -375,25 +390,25 @@ def _run_backup(app, task_name: str | None = None, *, reserved: bool = False) ->
         _run_lock.release()
 
 
-def _run_backup_locked(app, task_name: str | None) -> None:
+def _run_backup_locked(app, task_name: str | list[str] | None) -> None:
     """Body of ``_run_backup``; the caller holds the run slot."""
     with app.app_context():
         config_path = app.config["CONFIG_PATH"]
         gmail_password = app.config.get("GMAIL_PASSWORD", "")
 
-        label = f"task '{task_name}'" if task_name else "all tasks"
+        wanted = [task_name] if isinstance(task_name, str) else task_name
+        label = f"task '{', '.join(wanted)}'" if wanted else "all tasks"
         logger.info("Scheduled backup starting — %s", label)
 
-        # Read task names for the progress view
+        # Read task names for the progress view, in the order they will run
         try:
             import yaml as _yaml
             raw = _yaml.safe_load(Path(config_path).read_text(encoding="utf-8")) or {}
-            if task_name:
-                task_names = [task_name]
-            else:
-                task_names = [t["name"] for t in raw.get("tasks", []) if "name" in t]
+            task_names = [t["name"] for t in raw.get("tasks", []) if "name" in t]
+            if wanted:
+                task_names = [name for name in task_names if name in wanted]
         except Exception:
-            task_names = [task_name] if task_name else []
+            task_names = list(wanted or [])
 
         # The sync script reports its progress in a file in a private folder.
         # Without one (temporary storage full or read-only) the backup still
@@ -441,7 +456,7 @@ def _run_with_live_output(
     app,
     config_path,
     gmail_password,
-    task_name: str | None = None,
+    task_name: str | list[str] | None = None,
     progress_file: str | None = None,
 ) -> None:
     """Run the backup and mirror log lines into run_state in real time.
@@ -450,7 +465,7 @@ def _run_with_live_output(
         app: The Flask application used to provide configuration and context.
         config_path: The path to the backup configuration file.
         gmail_password: The Gmail or app-specific password used for backup email operations.
-        task_name: If set, only this task is executed.
+        task_name: If set, only this task, or these tasks, are executed.
         progress_file: File the sync script writes its progress to.
     """
     handler = _create_state_handler()

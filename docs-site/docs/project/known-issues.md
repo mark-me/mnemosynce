@@ -15,15 +15,13 @@ Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, 
 
 ## 💾 Backups and snapshots {#backups}
 
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| A run that is interrupted by a restart of the server leaves no trace: a run is written to the history when it ends, and the report email is sent then too. | Medium | The dashboard and the history show the run before it as the last one, and no email says that a backup did not finish. | [Monitoring](../user/monitoring.md#full-history), [#63](https://github.com/mark-me/mnemosynce/issues/63) |
+None at the moment.
 
 ## ⏰ Scheduling {#scheduling}
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| A scheduled run that falls in a time the server is down is skipped: it is not run when the server is back, and not reported. A run that starts more than five minutes late is skipped too. | Medium | After a power cut or an update at the wrong moment there is no backup that day, and nothing says so. The next scheduled run makes a backup as usual. | [Scheduling](../user/scheduling.md#schedule-persistence), [#64](https://github.com/mark-me/mnemosynce/issues/64) |
+| The weekday in a cron expression is counted from Monday, not from Sunday as in cron: `0` is Monday and `6` is Sunday. | Medium | A schedule for Sunday, such as the preset *Weekly Sun 03:00* (`0 3 * * 0`), runs on Monday, and `1-5` runs from Tuesday to Saturday. Names such as `sun` or `mon-fri` work as expected. | [Cron reference](../user/scheduling.md#cron-expression-reference), [#87](https://github.com/mark-me/mnemosynce/issues/87) |
 | Cron expressions are in UTC, not in the server's time zone. **Decision** | Low | A backup set for 02:00 runs at 03:00 or 04:00 in the Netherlands, and an hour earlier or later when summer time starts or ends. The schedule page says UTC with each time. | [Cron reference](../user/scheduling.md#cron-expression-reference), [#65](https://github.com/mark-me/mnemosynce/issues/65) |
 
 ## 🔌 Connections and setup {#connections}
