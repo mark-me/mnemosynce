@@ -7,19 +7,23 @@ Schema (from database.py):
     task_run (
         id_task, dt_task_start, dt_task_end, success_task,
         id_step, dt_step_start, dt_step_end, success_step,
-        dir_from, dir_to, time_elapsed
+        dir_from, dir_to, time_elapsed, skip_reason, interrupted
     )
 
 A "run" is the set of rows that share the same (id_task, dt_task_start).
 A run is considered successful when success_task = 1 (set by BackupTask
 itself). This correctly captures failures where steps were skipped entirely
 (e.g. remote host unreachable — sync never ran, so no failed step was recorded).
+A run with ``interrupted = 1`` did not end: it was stopped by a restart, and
+stored as failed when the server started again.
 """
 
 import sqlite3
 import statistics
 from datetime import UTC, datetime
 from pathlib import Path
+
+from backup_server.database import INTERRUPTED_STEP
 
 
 def _connect(db_path: Path) -> sqlite3.Connection:
@@ -139,13 +143,16 @@ def get_task_history(db_path: Path, task_name: str | None = None, limit: int = 5
         elapsed_secs = (r["dt_task_end"] or r["dt_task_start"]) - r["dt_task_start"]
         h, rem = divmod(int(elapsed_secs), 3600)
         m, s = divmod(rem, 60)
+        # An interrupted run has no end
+        elapsed = f"{h:02d}:{m:02d}:{s:02d}" if r["dt_task_end"] is not None else "—"
         runs.append(
             {
                 "task": r["id_task"],
                 "started": _ts(r["dt_task_start"]),
                 "ended": _ts(r["dt_task_end"]),
-                "elapsed": f"{h:02d}:{m:02d}:{s:02d}",
+                "elapsed": elapsed,
                 "success": success,
+                "interrupted": bool(r["interrupted"]),
                 "steps": steps_by_run.get(key, []),
             }
         )
@@ -174,15 +181,22 @@ def _fetch_run_and_step_rows(
     params: tuple[object, ...] = (task_name,) if task_name else ()
 
     with _connect(db_path) as conn:
+        # A log.db from before skip_reason or interrupted gets the column at the
+        # next backup (LogDB migrates it); until then read it as empty.
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(task_run)")}
+        interrupted = (
+            "MAX(COALESCE(interrupted, 0))" if "interrupted" in columns else "0"
+        )
         run_rows = conn.execute(
             f"""
             SELECT
                 id_task,
                 dt_task_start,
-                dt_task_end,
+                MAX(dt_task_end)    AS dt_task_end,
                 COUNT(*)            AS step_count,
                 SUM(success_step)   AS ok_steps,
-                MIN(success_task)   AS success_task
+                MIN(success_task)   AS success_task,
+                {interrupted}       AS interrupted
             FROM task_run
             {where}
             GROUP BY id_task, dt_task_start
@@ -197,9 +211,6 @@ def _fetch_run_and_step_rows(
 
         placeholders = ",".join("?" * len(run_rows))
         starts = [r["dt_task_start"] for r in run_rows]
-        # A log.db from before skip_reason gets the column at the next backup
-        # (LogDB migrates it); until then read it as empty.
-        columns = {row["name"] for row in conn.execute("PRAGMA table_info(task_run)")}
         skip_reason = "skip_reason" if "skip_reason" in columns else "NULL AS skip_reason"
         step_rows = conn.execute(
             f"""
@@ -243,6 +254,7 @@ def _index_steps_by_run(step_rows: list[sqlite3.Row]) -> dict[tuple[object, obje
                 "dir_from": row["dir_from"] or "—",
                 "dir_to": row["dir_to"] or "—",
                 "skip_reason": row["skip_reason"] or None,
+                "interrupted": row["skip_reason"] == INTERRUPTED_STEP,
             }
         )
     return steps_by_run

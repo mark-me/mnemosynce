@@ -150,9 +150,10 @@ def _check_gmail(app) -> str | None:
 def run_now():
     """Trigger a manual backup run in a background thread after pre-flight checks.
 
-    Runs all tasks, or only the task named in the optional ``task`` form field
-    (the start buttons on the dashboard send it).  An unknown task name is
-    refused with a flash message.
+    Runs all tasks, or only the tasks named in the optional ``task`` form
+    fields: the start buttons on the dashboard send one, the warning of a
+    missed run the tasks of its schedule. An unknown task name is refused with
+    a flash message.
 
     Requires completed setup so a backup cannot be triggered before the
     configuration and (if needed) SSH keys are in place.  Verifies that Gmail
@@ -172,20 +173,22 @@ def run_now():
         flash("A backup run is already in progress.", "warning")
         return redirect(url_for("progress.index"))
     app = current_app._get_current_object()
-    task_name = request.form.get("task") or None
+    task_names = [name for name in request.form.getlist("task") if name]
     # Fixed pages, never the Referer header: that is set by the client.
     # Flash messages are rendered unescaped (some carry links), so anything
     # from the request or the config is escaped first.
-    back = url_for("dashboard.index") if task_name else url_for("schedule.index")
-    if task_name is not None:
+    back = url_for("dashboard.index") if task_names else url_for("schedule.index")
+    if task_names:
         try:
             known = load_task_names(app)
         except TaskConfigError as exc:
             flash(f"Cannot start a task: {escape(str(exc))}", "danger")
             return redirect(back)
-        if task_name not in known:
-            flash(f"There is no task named '{escape(task_name)}' in the configuration.", "danger")
+        unknown = next((name for name in task_names if name not in known), None)
+        if unknown is not None:
+            flash(f"There is no task named '{escape(unknown)}' in the configuration.", "danger")
             return redirect(back)
+    task_name = task_names[0] if len(task_names) == 1 else (task_names or None)
     gmail_error = _check_gmail(app)
     if gmail_error:
         flash(escape(gmail_error), "danger")

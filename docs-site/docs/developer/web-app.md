@@ -116,9 +116,9 @@ The context processor `inject_run_active` gives every template `run_active` (`sc
 
 ## Scheduler — `scheduler.py`
 
-`get_scheduler()` returns a lazily-initialised `BackgroundScheduler` (APScheduler) singleton configured for UTC. The scheduler is started once at application boot via `init_scheduler(app)`.
+`get_scheduler()` returns a lazily-initialised `BackgroundScheduler` (APScheduler) singleton configured for UTC. The scheduler is started once at application boot via `init_scheduler(app)`, which first calls `missed_runs.start_watching()` and then registers one job per scheduled task, with the trigger from `cron_trigger(cron)`.
 
-`_run_backup(app)` is the job function. It:
+`_run_backup(app, task_name)` is the job function. `task_name` is one task, a list of tasks (the **Run now** of a missed run), or None for all. It:
 
 1. Makes a private temporary folder for the sync script's progress file, and calls `state.start()` with the backup estimates and that file. If the folder cannot be made, the run goes on without a progress file.
 2. Attaches `_StateHandler` to the `backup_server` logger to bridge log records into `RunState`.
@@ -134,6 +134,19 @@ The context processor `inject_run_active` gives every template `run_active` (`sc
 | `step_end` (`step`, `success`) | `BackupTask._log_step_result()` | `state.step_done(step, success)` |
 | `step_skipped` (`step`) | `BackupTask._make_skipped_step()` | `state.step_skipped(step)` |
 | `task_end` (`success`) | `main()` | — |
+
+## Missed runs — `missed_runs.py`
+
+`start_watching(app, sched)` runs when the app starts, before the jobs are registered:
+
+1. It reads `DATA_ROOT/heartbeat`: the last time the app wrote down that it was running, so when it went down.
+2. It stores the runs that were going then as interrupted (`LogDB.close_interrupted_runs`).
+3. With a heartbeat, `find_missed_runs()` takes each task's current schedule and the last time it fired between the heartbeat and now (`last_fire_time()`). When the task did not start since that time, finished or not, `LogDB.add_missed_run(task, time, "down")` notes it. A newer missed run of a task replaces an older one on the dashboard.
+4. It writes the heartbeat, adds the job `heartbeat` that writes it every minute, and listens for APScheduler's `EVENT_JOB_MISSED`: a job it would start more than five minutes late (`misfire_grace_time`) is noted with reason `late`.
+
+A failure in steps 1 to 3 is logged and does not stop the app.
+
+`missed_run_warnings(db_path)` groups the missed runs by moment, so tasks that share a schedule get one warning. The dashboard shows them at the top of `#run-history`, so the warning goes when a run it watched ends. **Run now** posts each task as a `task` field to `/schedule/run-now`; **Dismiss** posts the notices' ids to `POST /dashboard/missed/dismiss`.
 
 ## Dashboard data — `dashboard_data.py`
 

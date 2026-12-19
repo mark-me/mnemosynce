@@ -1,8 +1,26 @@
+import json
 import logging
 import sqlite3
+import time
+from collections.abc import Callable
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
+
+STEPS = ("backup", "retention", "sync")
+
+# Columns added after the first release, with their type: _migrate adds them
+# to an older database.
+_ADDED_COLUMNS = {"skip_reason": "TEXT", "interrupted": "INTEGER"}
+
+_COLUMNS = (
+    "id_task, dt_task_start, dt_task_end, success_task, id_step, dt_step_start, "
+    "dt_step_end, success_step, dir_from, dir_to, time_elapsed, skip_reason, interrupted"
+)
+
+# Why a step of an interrupted run has no result
+INTERRUPTED_STEP = "Interrupted: Mnemosynce stopped during this step"
+NOT_REACHED_STEP = "Not run: the run was interrupted"
 
 
 class LogDB:
@@ -55,6 +73,36 @@ class LogDB:
             """CREATE INDEX IF NOT EXISTS idx_task_run_step_duration
             ON task_run (id_step, success_step, id_task, dt_step_start)"""
         )
+        # A run that started and has not ended: the step it is on and the steps
+        # it finished, as JSON. A row left here when the server starts belongs to
+        # a run that was interrupted.
+        cursor.execute(
+            """CREATE TABLE IF NOT EXISTS run_open
+            (   id_task         TEXT,
+                dt_task_start   REAL,
+                id_step         TEXT,
+                dt_step_start   REAL,
+                steps           TEXT,
+                lock_path       TEXT,
+                PRIMARY KEY (id_task, dt_task_start)
+            )"""
+        )
+        # Runs that did not happen as they should: kind 'interrupted' (dt is when
+        # the run started, detail the step it was on) or 'missed' (dt is when the
+        # schedule should have started it, detail why it did not). The next report
+        # mentions each once; the dashboard warns of a missed run until the task
+        # ran again or the warning is dismissed.
+        cursor.execute(
+            """CREATE TABLE IF NOT EXISTS notice
+            (   id              INTEGER PRIMARY KEY AUTOINCREMENT,
+                kind            TEXT,
+                id_task         TEXT,
+                dt              REAL,
+                detail          TEXT,
+                dt_reported     REAL,
+                dt_dismissed    REAL
+            )"""
+        )
         self.db.commit()
 
     def _migrate(self) -> None:
@@ -65,14 +113,15 @@ class LogDB:
         ALTER TABLE run in one write transaction: BEGIN IMMEDIATE takes SQLite's
         write lock, so a second caller waits, then finds the column present.
         """
-        if self._has_column("skip_reason"):
+        if all(self._has_column(column) for column in _ADDED_COLUMNS):
             return
         self.db.commit()  # BEGIN fails inside an open transaction
         cursor = self.db.cursor()
         cursor.execute("BEGIN IMMEDIATE")
         try:
-            if not self._has_column("skip_reason"):
-                cursor.execute("ALTER TABLE task_run ADD COLUMN skip_reason TEXT")
+            for column, kind in _ADDED_COLUMNS.items():
+                if not self._has_column(column):
+                    cursor.execute(f"ALTER TABLE task_run ADD COLUMN {column} {kind}")
             self.db.commit()
         except BaseException:
             self.db.rollback()
@@ -83,35 +132,223 @@ class LogDB:
         rows = self.db.execute("PRAGMA table_info(task_run)")
         return any(row[1] == column for row in rows)
 
-    def add_task_run(self, task_status: dict) -> None:
-        """Store task run results
+    def add_task_run(self, task_status: dict, interrupted: bool = False) -> None:
+        """Store task run results, and forget the run as an open run.
 
         Args:
             task_status (dict): Contains all information for a task run and its steps
+            interrupted (bool): The run did not end: it was interrupted.
         """
         logger.info(
             f"Storing run information of '{task_status['name']}' to '{self._file_db}'"
         )
-        cursor = self.db.cursor()
+        with self.db:
+            self._insert_run(task_status, interrupted)
+            self.db.execute(
+                "DELETE FROM run_open WHERE id_task = ? AND dt_task_start = ?",
+                (task_status["name"], task_status["dt_task_start"]),
+            )
+
+    def _insert_run(self, task_status: dict, interrupted: bool) -> None:
+        """Insert one row per step of a run; the caller commits."""
         for step in task_status["steps"]:
-            cursor.execute(
-                "INSERT INTO task_run VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            self.db.execute(
+                f"INSERT INTO task_run ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     task_status["name"],
                     task_status["dt_task_start"],
-                    task_status["dt_task_end"],
+                    task_status.get("dt_task_end"),
                     task_status["success"],
                     step["step"],
                     step["dt_start"],
-                    step["dt_end"],
+                    step.get("dt_end"),
                     step["success"],
                     step.get("dir_from", ""),
                     step.get("dir_to", ""),
                     step.get("time_elapsed", ""),
                     step.get("skip_reason", None),
+                    1 if interrupted else 0,
                 ),
             )
-        self.db.commit()
+
+    # ------------------------------------------------------------------
+    # Runs that have not ended, and runs that were interrupted
+    # ------------------------------------------------------------------
+
+    def open_run(self, task_status: dict) -> None:
+        """Write down a run that is going: the step it is on and the steps it
+        finished. Called when the run starts and as each step starts and ends.
+
+        Args:
+            task_status (dict): The status of ``BackupTask``, with ``step`` (the
+                step it is on, or None) and ``lock_path`` added.
+        """
+        current = task_status.get("step")
+        steps = [_json_step(step) for step in task_status["steps"]]
+        with self.db:
+            self.db.execute(
+                "INSERT OR REPLACE INTO run_open VALUES (?, ?, ?, ?, ?, ?)",
+                (
+                    task_status["name"],
+                    task_status["dt_task_start"],
+                    current["step"] if current else None,
+                    current["dt_start"] if current else None,
+                    json.dumps(steps),
+                    task_status.get("lock_path"),
+                ),
+            )
+
+    def close_interrupted_runs(self, is_running: Callable[[str | None], bool]) -> list[str]:
+        """Store the open runs that are no longer going as interrupted runs.
+
+        A run is open from its start to its end. An open run whose task lock no
+        process holds was interrupted: by a restart of the server, or an error
+        that stopped the run. It goes into the history with the steps it
+        finished, the step it was on as failed, and the steps after it as not
+        run; and it becomes a notice for the next report.
+
+        Args:
+            is_running: Tells from the run's lock file whether a process still
+                holds it, as a run from the command line may.
+
+        Returns:
+            The names of the tasks whose run was interrupted.
+        """
+        rows = self.db.execute(
+            "SELECT id_task, dt_task_start, id_step, dt_step_start, steps, lock_path FROM run_open"
+        ).fetchall()
+        closed = []
+        for id_task, dt_task_start, id_step, dt_step_start, steps_json, lock_path in rows:
+            if is_running(lock_path):
+                continue
+            steps = json.loads(steps_json or "[]")
+            done = {step["step"] for step in steps}
+            current = id_step or next((s for s in STEPS if s not in done), STEPS[-1])
+            steps.append({
+                "step": current,
+                "success": False,
+                "dt_start": dt_step_start or dt_task_start,
+                "skip_reason": INTERRUPTED_STEP,
+            })
+            for step in STEPS:
+                if step not in done and step != current:
+                    steps.append({
+                        "step": step,
+                        "success": False,
+                        "dt_start": dt_step_start or dt_task_start,
+                        "skip_reason": NOT_REACHED_STEP,
+                    })
+            status = {"name": id_task, "dt_task_start": dt_task_start, "success": False,
+                      "steps": steps}
+            with self.db:
+                self._insert_run(status, interrupted=True)
+                self.db.execute(
+                    "DELETE FROM run_open WHERE id_task = ? AND dt_task_start = ?",
+                    (id_task, dt_task_start),
+                )
+                self.db.execute(
+                    "INSERT INTO notice (kind, id_task, dt, detail) VALUES (?, ?, ?, ?)",
+                    ("interrupted", id_task, dt_task_start, current),
+                )
+            logger.warning("The run of task '%s' was interrupted during the %s step", id_task,
+                           current)
+            closed.append(id_task)
+        return closed
+
+    # ------------------------------------------------------------------
+    # Missed runs
+    # ------------------------------------------------------------------
+
+    def last_run_start(self, task: str) -> float | None:
+        """When the last run of *task* started, ended or not; None if it never ran."""
+        row = self.db.execute(
+            """SELECT MAX(dt) FROM (
+                   SELECT MAX(dt_task_start) AS dt FROM task_run WHERE id_task = ?
+                   UNION ALL
+                   SELECT MAX(dt_task_start) FROM run_open WHERE id_task = ?)""",
+            (task, task),
+        ).fetchone()
+        return row[0]
+
+    def add_missed_run(self, task: str, dt: float, reason: str) -> bool:
+        """Note that the schedule should have started *task* at *dt*, and did not.
+
+        Missed runs of one task count as one: a missed run replaces an earlier
+        one of the same task that is still on the dashboard.
+
+        Args:
+            task: The task.
+            dt: When the schedule should have started it (Unix time).
+            reason: Why it did not: ``down`` (the server was not running) or
+                ``late`` (the scheduler would have started it too late).
+
+        Returns:
+            True when it was noted; False when this run was noted already.
+        """
+        with self.db:
+            if self.db.execute(
+                "SELECT 1 FROM notice WHERE kind = 'missed' AND id_task = ? AND dt = ?", (task, dt)
+            ).fetchone():
+                return False
+            self.db.execute(
+                """UPDATE notice SET dt_dismissed = ?
+                   WHERE kind = 'missed' AND id_task = ? AND dt_dismissed IS NULL""",
+                (time.time(), task),
+            )
+            self.db.execute(
+                "INSERT INTO notice (kind, id_task, dt, detail) VALUES ('missed', ?, ?, ?)",
+                (task, dt, reason),
+            )
+        logger.warning("The scheduled run of task '%s' at %s did not run (%s)", task, dt, reason)
+        return True
+
+    def missed_runs(self) -> list[dict]:
+        """The missed runs to warn of: not dismissed, and the task has not run since.
+
+        Returns:
+            Dicts with ``id``, ``task``, ``dt`` and ``reason``, oldest first.
+        """
+        rows = self.db.execute(
+            """SELECT n.id, n.id_task, n.dt, n.detail FROM notice n
+               WHERE n.kind = 'missed' AND n.dt_dismissed IS NULL
+                 AND NOT EXISTS (SELECT 1 FROM task_run r
+                                 WHERE r.id_task = n.id_task AND r.dt_task_start >= n.dt)
+                 AND NOT EXISTS (SELECT 1 FROM run_open o
+                                 WHERE o.id_task = n.id_task AND o.dt_task_start >= n.dt)
+               ORDER BY n.dt, n.id_task"""
+        ).fetchall()
+        return [{"id": r[0], "task": r[1], "dt": r[2], "reason": r[3]} for r in rows]
+
+    def dismiss_missed_runs(self, ids: list[int]) -> None:
+        """Stop warning of these missed runs."""
+        with self.db:
+            self.db.executemany(
+                "UPDATE notice SET dt_dismissed = ? WHERE id = ? AND kind = 'missed'",
+                [(time.time(), i) for i in ids],
+            )
+
+    # ------------------------------------------------------------------
+    # The next report
+    # ------------------------------------------------------------------
+
+    def unreported_notices(self) -> list[dict]:
+        """Interrupted and missed runs that no report mentioned yet.
+
+        Returns:
+            Dicts with ``id``, ``kind``, ``task``, ``dt`` and ``detail``, oldest first.
+        """
+        rows = self.db.execute(
+            """SELECT id, kind, id_task, dt, detail FROM notice
+               WHERE dt_reported IS NULL ORDER BY dt, id_task"""
+        ).fetchall()
+        return [{"id": r[0], "kind": r[1], "task": r[2], "dt": r[3], "detail": r[4]} for r in rows]
+
+    def mark_reported(self, ids: list[int]) -> None:
+        """A report mentioned these notices."""
+        with self.db:
+            self.db.executemany(
+                "UPDATE notice SET dt_reported = ? WHERE id = ?", [(time.time(), i) for i in ids]
+            )
 
     def get_tasks_last_success(self) -> dict:
         """Retrieve the last time a task run has successfully completed
@@ -143,3 +380,11 @@ class LogDB:
             """
         )
         return dict(cursor.fetchall())
+
+
+def _json_step(step: dict) -> dict:
+    """The part of a finished step that is stored with an open run: what the
+    history shows, without the path of its log file."""
+    keys = ("step", "success", "dt_start", "dt_end", "dir_from", "dir_to", "time_elapsed",
+            "skip_reason")
+    return {key: step[key] for key in keys if key in step}

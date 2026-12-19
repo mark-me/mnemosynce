@@ -8,12 +8,14 @@ to ``/setup/``.
 GET /dashboard/              — summary cards + per-task stats table
 GET /dashboard/history       — paginated run history (all tasks or one task)
 GET /dashboard/history/<task> — history filtered to one task
+POST /dashboard/missed/dismiss — stop warning of a missed run
 """
 
 import logging
 
-from flask import Blueprint, current_app, render_template, request
+from flask import Blueprint, current_app, redirect, render_template, request, url_for
 
+from backup_server.database import LogDB
 from web.auth import login_required
 from web.dashboard_data import (
     format_duration,
@@ -22,6 +24,7 @@ from web.dashboard_data import (
     get_task_history,
     get_task_stats,
 )
+from web.missed_runs import missed_run_warnings
 from web.run_state import state as run_state
 from web.scheduler import TaskConfigError, is_run_active, load_task_names
 from web.setup_guard import setup_complete_required
@@ -67,7 +70,32 @@ def index():
         running=is_run_active(),
         run=run_state.snapshot(),
         config_error=config_error,
+        missed=_missed_runs(db, configured),
     )
+
+
+def _missed_runs(db, configured: list[str]) -> list[dict]:
+    """The missed-run warnings, each marked ``can_run`` when all its tasks are
+    still in the config, so its Run now button can start them."""
+    try:
+        warnings = missed_run_warnings(db)
+    except Exception:
+        logger.warning("Cannot read the missed runs", exc_info=True)
+        return []
+    return [{**w, "can_run": all(t in configured for t in w["tasks"])} for w in warnings]
+
+
+@bp.route("/missed/dismiss", methods=["POST"])
+@login_required
+@setup_complete_required
+def dismiss_missed():
+    """Stop warning of a missed run: the ``id`` form fields name its notices."""
+    ids = [int(i) for i in request.form.getlist("id") if i.isdigit()]
+    db = _db_path()
+    if ids and db.exists():
+        with LogDB(db) as log_db:
+            log_db.dismiss_missed_runs(ids)
+    return redirect(url_for("dashboard.index"))
 
 
 def _with_configured_tasks(task_stats: list[dict], configured: list[str]) -> list[dict]:

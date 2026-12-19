@@ -52,6 +52,34 @@ def enrich_task_status(lst_task_status: list, db_log: LogDB) -> list:
     return lst_task_status
 
 
+_MISSED_REASONS = {
+    "down": "Mnemosynce was not running",
+    "late": "Mnemosynce would have started it more than five minutes late",
+}
+
+
+def describe_notices(notices: list) -> list[dict]:
+    """Interrupted and missed runs as lines for the report.
+
+    Args:
+        notices (list): From ``LogDB.unreported_notices``.
+
+    Returns:
+        list[dict]: Per notice ``task``, ``when`` (a local time) and ``text``.
+    """
+    lines = []
+    for notice in notices:
+        when = datetime.fromtimestamp(notice["dt"]).strftime("%Y-%m-%d %H:%M")
+        if notice["kind"] == "interrupted":
+            step = notice["detail"]
+            text = f"The run that started at {when} was interrupted during the {step} step"
+        else:
+            reason = _MISSED_REASONS.get(notice["detail"], notice["detail"])
+            text = f"The scheduled run of {when} did not run: {reason}"
+        lines.append({"task": notice["task"], "when": when, "text": text})
+    return lines
+
+
 _SMTP_TIMEOUT_SECONDS = 30
 # Gmail's maximum message size is 25 MB. The limit below is applied to the
 # compressed zip size, since JSON log files compress at roughly 10:1.
@@ -107,13 +135,18 @@ class EmailReport:
             "plain": env.get_template("status_template.txt"),
         }
 
-    def send_mail(self, lst_task_status: list) -> None:
+    def send_mail(self, lst_task_status: list, notices: list | None = None) -> bool:
         """Create and send an email reporting on the task execution.
 
         Args:
             lst_task_status (list): Dictionaries for each task execution.
+            notices (list | None): Earlier runs that were interrupted or missed,
+                from ``LogDB.unreported_notices``, for a section of their own.
+
+        Returns:
+            bool: True when the email was sent.
         """
-        message = self._compose_mail(lst_task_status)
+        message = self._compose_mail(lst_task_status, notices or [])
         log_ctx = f"back-up report email to '{self._email_recipient}' from '{self._email_sender}'"
         try:
             self._smtp_send(
@@ -123,15 +156,19 @@ class EmailReport:
                 message.as_string(),
             )
             logger.info(f"Sent {log_ctx}")
+            return True
         except smtplib.SMTPSenderRefused:
             logger.error(f"Could not send {log_ctx}")
+            return False
 
-    def _compose_mail(self, lst_task_status: list) -> MIMEMultipart:
+    def _compose_mail(self, lst_task_status: list, notices: list | None = None) -> MIMEMultipart:
         """Compose and return the MIME message.
 
         Args:
             lst_task_status (list): Dictionaries for each task execution.
+            notices (list | None): Earlier runs that were interrupted or missed.
         """
+        not_completed = describe_notices(notices or [])
         lst_task_status = enrich_task_status(lst_task_status, self._db_log)
         backup_success = all(item["success"] for item in lst_task_status)
 
@@ -140,10 +177,14 @@ class EmailReport:
         message["To"] = self._email_recipient
         if not backup_success and self._email_admin:
             message["CC"] = self._email_admin
-        message["Subject"] = "Back-up succeeded" if backup_success else "Backup FAILED"
+        subject = "Back-up succeeded" if backup_success else "Backup FAILED"
+        if not_completed:
+            count = len(not_completed)
+            subject += f" · {count} earlier run{'s' if count > 1 else ''} did not complete"
+        message["Subject"] = subject
 
         for mime_subtype, template in self._templates.items():
-            content = template.render(tasks=lst_task_status)
+            content = template.render(tasks=lst_task_status, not_completed=not_completed)
             message.attach(MIMEText(content, mime_subtype))
 
         self._add_attachment(message, self._app_log)

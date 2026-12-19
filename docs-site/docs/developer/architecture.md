@@ -100,6 +100,7 @@ sequenceDiagram
     APSched->>Sched: trigger _run_backup(app)
     Sched->>RS: state.start(task_name, estimates, progress_file)
     Sched->>Engine: main(config, password, progress_file)
+    Engine->>DB: LogDB.open_run(status), as the run and each step start and end
     loop per log record
         Engine-->>Sched: _StateHandler.emit(record)
         Sched->>RS: state.add_line(msg)

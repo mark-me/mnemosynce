@@ -92,3 +92,5 @@ Click **Remove** to delete the global schedule entirely, or **Reset** on a task 
 ## Schedule persistence
 
 Schedules are stored directly in `backup_config.yml` under the top-level `schedule` key (global) and under each task's `schedule` key (override). They are reloaded automatically when the server starts. Restarting Docker does not lose the schedule.
+
+A scheduled run that fell in the time the server was down is not run when the server is back: the dashboard warns of it, with a button to run it right away. See [Runs that did not happen](monitoring.md#runs-that-did-not-happen).

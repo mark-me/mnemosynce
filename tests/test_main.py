@@ -52,7 +52,7 @@ def test_main_runs_without_real_secrets(minimal_config, tmp_path, fake_runner, m
     class FakeEmailReport:
         def __init__(self, *args, **kwargs):
             pass
-        def send_mail(self, lst_task_status):
+        def send_mail(self, lst_task_status, notices=None):
             sent.append(lst_task_status)
 
     monkeypatch.setattr(main_module, "EmailReport", FakeEmailReport)
@@ -94,7 +94,7 @@ def test_password_reader_called_with_correct_env_var(minimal_config, monkeypatch
     import backup_server.main as main_module
     class _FakeEmail:
         def __init__(self, **kw): pass
-        def send_mail(self, lst_task_status): pass
+        def send_mail(self, lst_task_status, notices=None): pass
     monkeypatch.setattr(main_module, "EmailReport", _FakeEmail)
     monkeypatch.setattr(main_module, "BackupTask", lambda **kw: _FakeBackupTask(kw["task"]))
 
@@ -132,7 +132,7 @@ def _fake_engine(monkeypatch, started, reported):
         def __init__(self, **kw):
             pass
 
-        def send_mail(self, lst_task_status):
+        def send_mail(self, lst_task_status, notices=None):
             reported.append([s["name"] for s in lst_task_status])
 
     def _task(**kw):

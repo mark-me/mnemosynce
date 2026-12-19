@@ -14,6 +14,8 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 - When rsync failed on a second backup on the same day, the snapshot the first backup had completed was removed, and the next sync removed it from the remote store too. The day's snapshot is now replaced only by a backup that completed
 - A change to only the permissions or the owner of a file also changed that file in the earlier snapshots, which share it through a hard link. Unchanged files are now linked with rsync's `--link-dest`, and a file whose permissions or owner changed gets a copy of its own
 - Retention removed any folder in a task folder that was not a snapshot it kept, also one that was not a dated snapshot at all. It now only looks at dated folders
+- A run that was interrupted by a restart of the server left no trace. A run is now written down when it starts; one that was interrupted shows in the history and the recent runs as *Interrupted*, with the step it was on, and the next report email mentions it
+- A scheduled run that fell in a time the server was down, or that would have started more than five minutes late, was skipped without a word. It now shows on the dashboard as a warning, with **Run now** to start the tasks of that schedule and **Dismiss**, and the next report email mentions it. Nothing starts on its own after a restart. The first start after this update cannot find missed runs yet
 - A sync that was stopped halfway, by a restart or a lost connection, left the snapshot it was sending incomplete on the remote store under its normal date. The sync now sends a snapshot to `.in-progress-<date>` on the remote store and gives it the date only when it arrived completely; the next sync removes what a stopped one left
 
 ### 🔒 Security

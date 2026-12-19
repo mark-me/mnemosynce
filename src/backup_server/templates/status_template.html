@@ -97,6 +97,20 @@
                 {% endfor %}
               </table>
 
+              {% if not_completed %}
+              <!-- Earlier runs that were interrupted or missed -->
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:20px;border-collapse:collapse;border:1px solid #ffe69c;border-radius:6px;background-color:#fff3cd;">
+                <tr>
+                  <td style="padding:12px 14px;">
+                    <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#664d03;">Earlier runs that did not complete</p>
+                    {% for line in not_completed %}
+                    <p style="margin:0 0 4px;font-size:13px;color:#664d03;"><strong>{{ line.task }}</strong> &mdash; {{ line.text }}</p>
+                    {% endfor %}
+                  </td>
+                </tr>
+              </table>
+              {% endif %}
+
               <!-- Legend -->
               <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;border-top:1px solid #f0f0f0;padding-top:20px;">
                 <tr>
