@@ -15,11 +15,17 @@ uv run pytest -v -m "not functional"
 # With coverage
 uv run pytest -v -m "not functional" --cov=src --cov-report=term-missing
 
-# Functional tests — requires the project to be fully set up on a real machine
+# Functional tests — whole tasks over SSH, against an SSH server in a container (needs Docker)
 uv run pytest -v -m functional
 ```
 
-The CI pipeline (`.github/workflows/tests.yml`) runs `pytest -m "not functional"` and, in a separate job, `ruff check src tests`.
+The CI pipeline (`.github/workflows/tests.yml`) runs `pytest -m "not functional"`, the functional tests, and `ruff check src tests`, each in a job of its own.
+
+### Functional tests
+
+`test_functional.py` runs whole tasks with `BackupTask.start()`, the real scripts, rsync and ssh, as the app runs them. For the tests over SSH it starts an SSH server with rsync in a container, from the base image in `docker/Dockerfile`, with a user that logs in with a key made for the run, and an SSH config with that key and the server's host key, as the web UI writes one. A task then backs up a folder on that server, with a `before_backup` command run there over SSH, and syncs to a remote store on it. The tests check the snapshots on both ends, a second run on the same day, and a failing `before_backup`.
+
+They need Docker, `ping`, `ssh`, `ssh-keygen`, `ssh-keyscan` and `rsync`. Without them the tests over SSH are skipped, with the reason; with `MNEMOSYNCE_FUNCTIONAL_REQUIRED=1`, as the CI job sets, they fail instead. The container is removed when the tests end.
 
 ### Checks on a pull request
 
@@ -28,6 +34,7 @@ Every pull request runs these checks, and the repository's ruleset for `main` re
 | Check | Workflow | What it does |
 | ----- | -------- | ------------ |
 | `tests` | `tests.yml` | `pytest -m "not functional"` |
+| `functional` | `tests.yml` | `pytest -m functional`, against an SSH server in a container (see [Functional tests](#functional-tests)) |
 | `lint` | `tests.yml` | `ruff check src tests` |
 | `packages` | `security.yml` | Trivy on the Python packages the image installs |
 | `cdn-libraries` | `security.yml` | `npm audit` on the libraries the templates load from CDNs |
@@ -68,7 +75,7 @@ A secret that was pushed has to be revoked and replaced: removing it in a later 
 | `test_main.py` | `main()` end-to-end with fakes, log cleanup, password reader |
 | `test_setup_wizard.py` | `setup_state`, `setup_guard`, wizard routes |
 | `test_run_progress.py` | Progress bars: `RunState` tasks and sync progress, the engine's progress events, backup estimates, the sync script's progress file, state events on the stream |
-| `test_functional.py` | Shell scripts (marked `functional`, excluded from CI) |
+| `test_functional.py` | Whole tasks with the real scripts, rsync and ssh, over SSH against a server in a container (marked `functional`) |
 
 ---
 
