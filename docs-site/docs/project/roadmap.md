@@ -14,14 +14,6 @@ Mnemosynce orchestrates rsync for one home server, and stays that small: snapsho
 
 Each release has a theme. The order can change, and a feature may move to another release when that makes sense. ✅ marks what is on `main` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mnemosynce project](https://github.com/users/mark-me/projects/2) shows where each one stands.
 
-### 🗄️ v0.5.0 · Databases and finding your way {#v050}
-
-- ✅ The web UI shows the version that is running, linked to its release notes
-- ✅ Context help: every page links to the documentation about it, and so do the fields that need explaining
-- ✅ The security scan checks the git history for committed secrets with gitleaks
-- ✅ A command that runs before a task's backup, on the source machine or on the server, such as a database dump, so a database is backed up as a consistent file instead of as files that change while rsync copies them · [Design](features/before-backup.md) · [#49](https://github.com/mark-me/mnemosynce/issues/49)
-- ✅ The dashboard shows a backup that is running: which task, as task 2 of 4 in a run of all tasks, the step it is in, and how far along it is, with about how long is left. It keeps itself up to date, links to the progress view for the details, and marks the task in the table as running and the tasks after it as waiting. On every page, a dot next to **Progress** in the navbar shows that a backup is running · [Design](features/running-backup.md) · [#50](https://github.com/mark-me/mnemosynce/issues/50)
-
 ### 🛡️ v0.6.0 · A backup you can trust {#v060}
 
 The fixes for the [known issues](known-issues.md) in backups, snapshots and schedules:

@@ -6,7 +6,7 @@ icon: lucide/database
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../roadmap.md#v050) | Done: [#74](https://github.com/mark-me/mnemosynce/pull/74), comes with v0.5.0 | [#49](https://github.com/mark-me/mnemosynce/issues/49) | [Configuration: databases](../../user/configuration.md) |
+| [v0.5.0](../changelog.md#v050) | Released in v0.5.0: [#74](https://github.com/mark-me/mnemosynce/pull/74) | [#49](https://github.com/mark-me/mnemosynce/issues/49) | [Configuration: databases](../../user/configuration.md) |
 
 ## Why
 
