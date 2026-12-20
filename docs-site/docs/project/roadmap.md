@@ -20,6 +20,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 - A warning when a task has had no successful backup for a number of days, whatever the reason, the strongest guard against a backup that silently stopped · [Design](features/stale-backup-warning.md) · [#56](https://github.com/mark-me/mnemosynce/issues/56)
 - The choice to be emailed only when something failed, or in a weekly summary instead of after every run · [Design](features/email-reports.md) · [#55](https://github.com/mark-me/mnemosynce/issues/55)
 - ✅ The web UI's styles, icons and editor served by Mnemosynce itself, so the UI works on a network without internet · [Design](features/offline-web-ui.md) · [#57](https://github.com/mark-me/mnemosynce/issues/57)
+- A health check for Docker and for monitoring tools, such as Uptime Kuma, that also fails when a task has had no successful backup for too long · [Design](features/health-check.md) · [#101](https://github.com/mark-me/mnemosynce/issues/101)
 
 The fixes for the [known issues](known-issues.md) in scheduling:
 
@@ -36,6 +37,32 @@ Snapshots share every unchanged file through hard links, so a folder of snapshot
 - The same for the remote store, as far as it can be read over SSH
 - Counted after each backup and kept with the run, not on every visit to the page: counting the files of a large task takes a while
 
+### 🗂️ v0.9.0 · Getting files back {#v090}
+
+Getting a file back now means a shell on the server. These make it a few clicks in the web UI, without changing how snapshots are kept ([D1](decisions.md#d1)):
+
+- Browse a snapshot: pick a task and a date, walk through its folders, and download a file, or a folder as a zip · [Design](features/snapshot-browser.md) · [#102](https://github.com/mark-me/mnemosynce/issues/102)
+- Find a file in all snapshots of a task, with the dates each version was there · [Design](features/snapshot-browser.md) · [#102](https://github.com/mark-me/mnemosynce/issues/102)
+- Restore a file or folder to where it came from, replacing the current version or keeping it beside it · [Design](features/restore-to-source.md) · [#103](https://github.com/mark-me/mnemosynce/issues/103)
+- What changed between two snapshots: the files added, changed and removed, to see when a file changed or disappeared · [Design](features/snapshot-changes.md) · [#104](https://github.com/mark-me/mnemosynce/issues/104)
+
+### 🛡️ v0.10.0 · Backups you can count on {#v0100}
+
+- Check a snapshot against the remote store or the source with checksums, by hand and every month by itself: proof that a backup can be read back, not only that it was written · [Design](features/snapshot-check.md) · [#105](https://github.com/mark-me/mnemosynce/issues/105)
+- Ready-made dump settings for the databases the recipes cover, such as `postgres: {container: app-db, database: app}`, instead of a command to adapt · [Design](features/dump-settings.md) · [#106](https://github.com/mark-me/mnemosynce/issues/106)
+- A bandwidth limit for the sync to the remote store, so an upload does not fill the line · [Design](features/bandwidth-limit.md) · [#107](https://github.com/mark-me/mnemosynce/issues/107)
+
+### 🛠️ v0.11.0 · Running it {#v0110}
+
+- A form to edit tasks, next to the YAML editor, with the fields explained and checked as you type · [Design](features/task-form.md) · [#108](https://github.com/mark-me/mnemosynce/issues/108)
+- The history of the configuration: every saved version kept, with its change and a way back · [Design](features/config-history.md) · [#109](https://github.com/mark-me/mnemosynce/issues/109)
+- Move to another server: an export of the configuration, the keys and the history, encrypted, and an import in the setup wizard · [Design](features/move-server.md) · [#110](https://github.com/mark-me/mnemosynce/issues/110)
+- The remote store's key made, installed and tested in the web UI, as the source keys are · [Design](features/remote-store-key.md) · [#111](https://github.com/mark-me/mnemosynce/issues/111)
+
+The fix for the [known issue](known-issues.md#connections) in connections:
+
+- Each host is offered the key that belongs to it, so a host does not refuse the login after too many keys · [#112](https://github.com/mark-me/mnemosynce/issues/112)
+
 ### 🎉 v1.0.0 · Stable {#v100}
 
 From 1.0 on, an update does not break what you have: the configuration file, the layout of the data folder and of the snapshots, and the environment variables stay as they are, and change only in a new major version ([design](features/stability-promise.md), [#59](https://github.com/mark-me/mnemosynce/issues/59)).
@@ -46,4 +73,4 @@ From 1.0 on, an update does not break what you have: the configuration file, the
 
 ## 💡 Ideas
 
-Ideas that are not planned in a release yet, such as restoring files from the web UI, are on the [ideas](ideas.md) page.
+Ideas that are not planned in a release yet, such as push notifications or a second remote store, are on the [ideas](ideas.md) page.

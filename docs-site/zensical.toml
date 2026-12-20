@@ -63,9 +63,26 @@ nav = [
         { "Email reports"                = "project/features/email-reports.md" },
         { "When backups stopped"         = "project/features/stale-backup-warning.md" },
         { "A web UI without internet"    = "project/features/offline-web-ui.md" },
+        { "A health check"               = "project/features/health-check.md" },
       ]},
       { "v0.8.0 · Where the space goes" = [
         { "Where the space goes"         = "project/features/storage-insight.md" },
+      ]},
+      { "v0.9.0 · Getting files back" = [
+        { "Browse a snapshot"            = "project/features/snapshot-browser.md" },
+        { "Restore to the source"        = "project/features/restore-to-source.md" },
+        { "What changed"                 = "project/features/snapshot-changes.md" },
+      ]},
+      { "v0.10.0 · Backups you can count on" = [
+        { "Check a snapshot"             = "project/features/snapshot-check.md" },
+        { "Ready-made dump settings"     = "project/features/dump-settings.md" },
+        { "A bandwidth limit"            = "project/features/bandwidth-limit.md" },
+      ]},
+      { "v0.11.0 · Running it" = [
+        { "A form to edit tasks"         = "project/features/task-form.md" },
+        { "Configuration history"        = "project/features/config-history.md" },
+        { "Move to another server"       = "project/features/move-server.md" },
+        { "The remote store's key"       = "project/features/remote-store-key.md" },
       ]},
       { "v1.0.0 · Stable" = [
         { "What stays stable"            = "project/features/stability-promise.md" },

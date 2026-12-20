@@ -27,7 +27,7 @@ A backup can stop in many ways: a schedule that was switched off by mistake, a t
 
 ## Not included
 
-- A warning from outside, for when the whole server is down; that needs something else to watch it, such as a [health check](../ideas.md).
+- A warning from outside, for when the whole server is down; that needs something else to watch it, such as the [health check](health-check.md).
 
 ## Decisions
 
