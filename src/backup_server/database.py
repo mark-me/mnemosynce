@@ -141,6 +141,15 @@ class LogDB:
                 PRIMARY KEY (id_task, snapshot)
             )"""
         )
+        # The warning that the local store is filling up (see web.store): when
+        # it began and when it was last emailed; one row
+        cursor.execute(
+            """CREATE TABLE IF NOT EXISTS store_warning
+            (   id              INTEGER PRIMARY KEY CHECK (id = 1),
+                dt_warned       REAL,
+                dt_emailed      REAL
+            )"""
+        )
         # When the last weekly summary was sent (see web.weekly_summary): one row
         cursor.execute(
             """CREATE TABLE IF NOT EXISTS summary
@@ -225,6 +234,31 @@ class LogDB:
         ).fetchall()
         keys = ("dt_counted", "used", "full_copies", "snapshots", "store_size", "store_free")
         return {row[0]: dict(zip(keys, row[1:], strict=True)) for row in rows}
+
+    def store_samples(self, since: float) -> list[tuple[float, int, int]]:
+        """The size and free space of the local store's file system as each
+        count since *since* found it, oldest first: (dt_counted, store_size,
+        store_free)."""
+        return self.db.execute(
+            "SELECT dt_counted, store_size, store_free FROM space_count "
+            "WHERE dt_counted >= ? AND store_size IS NOT NULL AND store_free IS NOT NULL "
+            "ORDER BY dt_counted",
+            (since,),
+        ).fetchall()
+
+    def store_warning(self) -> tuple[float | None, float | None]:
+        """When the warning that the local store fills up began, and when it
+        was last emailed; (None, None) when it is not on."""
+        row = self.db.execute("SELECT dt_warned, dt_emailed FROM store_warning").fetchone()
+        return (row[0], row[1]) if row else (None, None)
+
+    def set_store_warning(self, dt_warned: float | None, dt_emailed: float | None) -> None:
+        """Store the state of the warning that the local store fills up."""
+        with self.db:
+            self.db.execute(
+                "INSERT OR REPLACE INTO store_warning (id, dt_warned, dt_emailed) VALUES (1, ?, ?)",
+                (dt_warned, dt_emailed),
+            )
 
     def snapshot_space(self, task: str) -> list[dict]:
         """The task's snapshots as last counted, newest first: ``snapshot``,

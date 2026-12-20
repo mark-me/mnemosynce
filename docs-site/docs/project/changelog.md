@@ -11,6 +11,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### ✨ Added
 
 - Where the space goes, on the local store: after each backup, a new step, *space*, counts what the task's snapshots really take on the disk, each file once, as `du` does. The task table shows it in a *Space* column, with what the snapshots would take as full copies on hover; a page per task lists its snapshots with what each added, what deleting it would free, and the retention rules that keep it. The count does not make a task fail; see [where the space goes](../user/monitoring.md#where-the-space-goes) ([#58](https://github.com/mark-me/mnemosynce/issues/58))
+- The local store on the dashboard: its free space, what backups and other data take, how fast it fills over the last 30 days, and about when it is full. When that is within `store_warning_days` (two weeks by default), the dashboard warns and Mnemosynce emails, as it does for a backup that stopped; see [the local store](../user/monitoring.md#the-local-store) ([#58](https://github.com/mark-me/mnemosynce/issues/58))
 
 ### 🐛 Fixed
 

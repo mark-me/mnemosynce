@@ -15,6 +15,7 @@ The dashboard is the default home after setup. It shows:
 - **A running backup** — while a backup runs, a card at the top (see below)
 - **Missed runs** — a warning for each scheduled backup that did not run (see [Runs that did not happen](#runs-that-did-not-happen))
 - **Summary cards** — total runs, successful runs, failed runs, time of last run
+- **Local store** — its free space, what backups and other data take, and how fast it fills (see [The local store](#the-local-store))
 - **Per-task table** — every task in your configuration with its run counts, success rate progress bar, last run timestamp, how long a run usually takes (the middle value of its last five successful runs; hover for each step), the space its snapshots take (see [Where the space goes](#where-the-space-goes)), a start button and a history button. A task that has not run yet shows *Not run yet*
 - **Recent runs** — the five most recent task runs with step-level badges (bak / ret / syn / spc)
 
@@ -131,6 +132,18 @@ After each backup, a step of its own, **space**, counts the task's folder on the
 | **Kept by** | The [retention](configuration.md#retention-policy) rules that keep it: *daily*, *weekly*, *monthly*, *yearly*. *Removed by the next retention* means no rule keeps it any more |
 
 The figures are those of the last count, after the task's last backup; the page says when that was.
+
+### The local store
+
+Each count also writes down the size and free space of the file system the local store is on. After a move to another disk, the pace starts over. The **Local store** card on the dashboard shows:
+
+- the free space, and the size of the file system;
+- a bar with what the backups take, the tasks in the configuration together, and what other data on the same file system takes;
+- how fast it fills: a straight line through the free space of the counts of the last 30 days, so the space retention frees now and then is taken into account, and at that pace about when it is full. Until the counts cover two days, the card says there is not enough history yet; when the free space does not go down, that it is not filling up.
+
+The other data counts too: it fills the same disk, and a store that is full makes backups fail, whatever filled it.
+
+When the store would be full within `store_warning_days` (two weeks by default; see [the configuration](configuration.md#top-level-fields)), the dashboard shows a red warning, and Mnemosynce emails `email_report` and, when it is set and different, `email_admin`: once when the warning begins, every three days while it lasts, and once when the store has room again. It checks every hour, as for [a backup that stopped](#a-backup-that-stopped), and needs the web app to run.
 
 ---
 

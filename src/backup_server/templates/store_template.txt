@@ -1,0 +1,17 @@
+Hi there,
+
+{% if store %}
+At the pace it has filled up over the last {{ store.window_days }} days, the local backup store is full in about {{ store.days_left }} days.
+
+    - Free: {{ store.free_text }} of {{ store.size_text }}
+    - Fills up by about {{ store.pace_text }} a day
+    - Backups take {{ store.backups_text }}, other data on the same disk {{ store.other_text }}
+
+When it is full, backups fail. Make room on the disk, or move the store to a larger one. You will be reminded every three days while it stays this close to full.
+
+{% else %}
+The local backup store has room again: at its current pace it is not full within the warning's limit.
+
+{% endif %}
+Kind regards,
+Your back-up system

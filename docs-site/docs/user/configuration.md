@@ -95,6 +95,7 @@ tasks:
 | `email_when` | No | When reports are emailed: `every_run` (the default), `failures` or `weekly`. See [email reports](monitoring.md#email-reports) |
 | `email_summary_day` | No | The day of the weekly summary, such as `friday`. Default `monday` |
 | `email_summary_time` | No | The time of the weekly summary, in quotes, such as `"18:30"`. Default `"08:00"` |
+| `store_warning_days` | No | Warn when the local store would be full within this many days at the pace it fills up, a whole number of 1 or more. Default `14`; see [the local store](monitoring.md#the-local-store) |
 | `schedule` | No | Global default schedule applied to all tasks (see below) |
 | `tasks` | Yes | List of one or more task definitions (see below) |
 

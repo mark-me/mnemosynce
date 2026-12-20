@@ -61,6 +61,26 @@ def email_errors(config: dict) -> list[str]:
     return errors
 
 
+# How many days ahead the local store warns that it will be full
+DEFAULT_STORE_WARNING_DAYS = 14
+
+
+def store_warning_errors(config: dict) -> list[str]:
+    """Check ``store_warning_days``: warn when the local store would be full
+    within this many days at the current pace. Optional; a whole number of
+    days, 1 or more.
+
+    Returns:
+        Human-readable errors; empty when it is absent or valid.
+    """
+    days = config.get("store_warning_days")
+    if "store_warning_days" in config and (
+        isinstance(days, bool) or not isinstance(days, int) or days < 1
+    ):
+        return ["store_warning_days must be a whole number of days, 1 or more."]
+    return []
+
+
 def stale_after_errors(task: dict) -> list[str]:
     """Check a task's ``stale_after_days``: after how many days without a
     successful run the task is late. Optional; a whole number of days, 1 or more.
@@ -184,7 +204,7 @@ class ConfigFile:
             self.backup_config["email_admin"] = ""
         elif self.backup_config["email_admin"] == self.backup_config["email_report"]:
             self.backup_config["email_admin"] = ""
-        if errors := email_errors(self.backup_config):
+        if errors := email_errors(self.backup_config) + store_warning_errors(self.backup_config):
             msg = " ".join(errors)
             logger.error(msg)
             raise ValueError(msg)
