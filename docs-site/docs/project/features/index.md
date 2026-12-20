@@ -49,7 +49,7 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v0.8.0 | [The help of the running version](help-in-the-app.md) | Released | [#128](https://github.com/mark-me/mnemosynce/issues/128) |
 | v0.9.0 | [Browse a snapshot, and find a file](snapshot-browser.md) | Done | [#102](https://github.com/mark-me/mnemosynce/issues/102) |
 | v0.9.0 | [Restore to the source](restore-to-source.md) | Planned | [#103](https://github.com/mark-me/mnemosynce/issues/103) |
-| v0.9.0 | [What changed between snapshots](snapshot-changes.md) | Planned | [#104](https://github.com/mark-me/mnemosynce/issues/104) |
+| v0.9.0 | [What changed between snapshots](snapshot-changes.md) | Done | [#104](https://github.com/mark-me/mnemosynce/issues/104) |
 | v0.10.0 | [Check a snapshot](snapshot-check.md) | Planned | [#105](https://github.com/mark-me/mnemosynce/issues/105) |
 | v0.10.0 | [Ready-made dump settings](dump-settings.md) | Planned | [#106](https://github.com/mark-me/mnemosynce/issues/106) |
 | v0.10.0 | [A bandwidth limit for the sync](bandwidth-limit.md) | Planned | [#107](https://github.com/mark-me/mnemosynce/issues/107) |

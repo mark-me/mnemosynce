@@ -6,7 +6,7 @@ icon: lucide/git-compare
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.9.0](../roadmap.md#v090) | Planned | [#104](https://github.com/mark-me/mnemosynce/issues/104) | [Browse a snapshot](snapshot-browser.md), [Where the space goes](storage-insight.md) |
+| [v0.9.0](../roadmap.md#v090) | Done | [#104](https://github.com/mark-me/mnemosynce/issues/104) | [Browse a snapshot](snapshot-browser.md), [Where the space goes](storage-insight.md) |
 
 ## Why
 
@@ -32,9 +32,16 @@ Some questions are about a change, not a file: when did this folder lose half it
 - Comparing a snapshot with the source as it is now; [checking a snapshot](snapshot-check.md) against the source does that for content.
 - Comparing two tasks.
 
+## Decisions
+
+- **A folder compares on its own**: opening a folder, or filtering on a path, compares only that folder, again, so a large comparison needs no list of every file kept anywhere; each group lists its first 2,000 files and counts all of them.
+- **Rights or owner only** is told from a new copy with the same size, modification time and type, and other rights, owner or group: the content is not read.
+- **A symbolic link is compared by where it points**, as a link is not always the same file on the disk in the next snapshot.
+- **The changes are sent at the end**, after progress while both snapshots are walked, as NDJSON that the page reads; stopping the request ends the comparison. It shares the one place for a [search](snapshot-browser.md), as each holds one of the web app's threads for as long as it walks.
+
 ## Done when
 
-- [ ] Two snapshots of a task can be compared, with the added, changed and removed files and their sizes
-- [ ] The changes are counted per folder and can be filtered on a path
-- [ ] A change of rights or owner only shows as a change
-- [ ] The restoring guide describes it
+- [x] Two snapshots of a task can be compared, with the added, changed and removed files and their sizes
+- [x] The changes are counted per folder and can be filtered on a path
+- [x] A change of rights or owner only shows as a change
+- [x] The restoring guide describes it
