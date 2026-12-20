@@ -11,7 +11,7 @@ from flask import Blueprint, current_app, jsonify, render_template, request
 
 from backup_server.mail_server import MailServer, MailSettingsError
 from web.auth import login_required
-from web.mail import configured_server, email_sender
+from web.mail import configured_server, email_sender, server_label
 from web.setup_state import connection_targets, mark_connection_tested, tested_hosts
 
 
@@ -233,9 +233,11 @@ def index():
     and see step-by-step results for SSH and SMTP connectivity. The remote
     hosts in the config are listed, each with whether it passed its test.
     """
+    app = current_app._get_current_object()
     return render_template(
         "web/connections.html",
-        targets=connection_targets(current_app._get_current_object()),
+        targets=connection_targets(app),
+        mail_server=server_label(app),
     )
 
 

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import yaml
 
-from backup_server.mail_server import MAIL_SETTINGS, MailServer, mail_server
+from backup_server.mail_server import MAIL_SETTINGS, MailServer, MailSettingsError, mail_server
 
 
 def mail_settings(app) -> dict[str, str]:
@@ -36,3 +36,12 @@ def configured_server(app, sender: str) -> MailServer:
         MailSettingsError: A setting is missing or not valid.
     """
     return mail_server(mail_settings(app), sender)
+
+
+def server_label(app) -> str | None:
+    """The mail server that is set, as a person reads it, such as
+    ``smtp.gmail.com:465 (SSL)``; None while its settings are not complete."""
+    try:
+        return configured_server(app, email_sender(app)).label
+    except MailSettingsError:
+        return None

@@ -83,7 +83,7 @@ export GMAIL_PASSWORD_FILE=/etc/mnemosynce/gmail-password
 ## Verifying the password
 
 Once Mnemosynce is running, go to **Settings → Connections** and use the
-**Email** test panel. Enter a recipient address and click **Send test email**.
+**Email** card, which names `smtp.gmail.com:465 (SSL)` while no `SMTP_HOST` is set. Enter a recipient address and click **Run test**.
 A successful test confirms the app password is correct and SMTP access is
 working.
 

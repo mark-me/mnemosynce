@@ -14,6 +14,10 @@ Mnemosynce orchestrates rsync for one home server, and stays that small: snapsho
 
 Each release has a theme. The order can change, and a feature may move to another release when that makes sense. ✅ marks what is on `main` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mnemosynce project](https://github.com/users/mark-me/projects/2) shows where each one stands.
 
+### 🩹 v0.7.1 · Fixes {#v071}
+
+- ✅ The email test card on the Connections page and in the setup wizard names the mail server that is set, instead of Gmail · [#122](https://github.com/mark-me/mnemosynce/issues/122)
+
 ### 📊 v0.8.0 · Where the space goes {#v080}
 
 Snapshots share every unchanged file through hard links, so a folder of snapshots looks far bigger than the space it takes: each snapshot seems to be a full copy, while a file that did not change is on the disk once. These show the real space ([design](features/storage-insight.md), [#58](https://github.com/mark-me/mnemosynce/issues/58)):

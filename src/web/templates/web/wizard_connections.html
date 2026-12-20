@@ -141,13 +141,16 @@
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm h-100" id="card-email">
       <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
-        <i class="bi bi-envelope"></i>Email (Gmail SMTP)
+        <i class="bi bi-envelope"></i>Email
         <span class="ms-auto badge bg-secondary" id="badge-email">Not tested</span>
       </div>
       <div class="card-body">
         <p class="text-body-secondary small mb-3">
-          Connects to Gmail SMTP and sends a test email using the credentials
-          set in the environment.
+          {% if mail_server %}Sends a test email through {{ mail_server }}, the mail server
+          set in the environment.{% else %}Sends a test
+          email through the mail server set in the environment. Its settings are not
+          complete yet: the test says which one is missing.{% endif %} The login and
+          password are read from there: no credentials needed here.
         </p>
         <div class="mb-3">
           <label class="form-label small mb-1">
