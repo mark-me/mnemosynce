@@ -39,8 +39,10 @@ def test_the_script_counts_what_the_local_count_counts(tmp_path):
     remote = parse_remote(_run_script(tmp_path), NOW)
     local = count_task(tmp_path).as_dict()
     assert remote["errors"] == []
-    for key in ("used", "full_copies", "store_size", "store_free"):
+    for key in ("used", "full_copies", "store_size"):
         assert remote[key] == local[key], key
+    # The free space is the disk's as it is now: other processes may write between the two counts
+    assert remote["store_free"] == pytest.approx(local["store_free"], abs=local["store_size"] / 100)
     assert remote["snapshots"] == local["snapshots"]
     assert remote["dt_counted"] == NOW
 
