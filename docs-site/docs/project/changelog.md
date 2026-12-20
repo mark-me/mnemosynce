@@ -6,6 +6,12 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## 🚧 Unreleased
+
+### 🐛 Fixed
+
+- A cron expression with both a day of the month and a weekday ran only on a day that matched both; it now runs on a day that matches either, as in cron, so `0 4 1 * mon` runs every Monday and on the 1st. A field that starts with `*`, such as `*/2`, still counts as not set, as in cron
+
 ## 📦 v0.6.0 {#v060}
 
 <span class="md-tag">Release</span>
