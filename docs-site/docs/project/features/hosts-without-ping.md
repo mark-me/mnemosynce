@@ -6,7 +6,7 @@ icon: lucide/radar
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.6.0](../roadmap.md#v060) | Planned | [#53](https://github.com/mark-me/mnemosynce/issues/53) | [Known issues: connections](../known-issues.md#connections) |
+| [v0.6.0](../roadmap.md#v060) | Done | [#53](https://github.com/mark-me/mnemosynce/issues/53) | [Known issues: connections](../known-issues.md#connections) |
 
 ## Why
 
@@ -19,17 +19,14 @@ A host that does not answer ping but accepts SSH is backed up like any other. Th
 ## Rules
 
 - **SSH decides** whether a host can be reached, in the test, the backup and the sync.
-- **A failed ping is reported, not fatal**: the connection test shows it, and the log of a backup notes it.
-- **When SSH fails too**, the message says both: no answer to ping and no SSH connection, so a host that is off is still recognisable.
-- **SSH gets a time limit** for connecting (`ConnectTimeout`) in the backup and the sync too, as the connection test has already. Now the ping makes an unreachable host fail fast; without it, SSH must, or a host that is off holds the backup until the system's TCP timeout.
+- **The connection test pings first, and a failed ping is a warning**, not a failure: the test goes on with SSH.
+- **The backup and the sync try SSH first**, and ping a host only when SSH fails, for the message. A host that drops ping costs them no extra wait.
+- **When SSH fails, the message says which case it is**: no answer to ping and no SSH connection, so a host that is off is still recognisable; or the host answers ping but SSH failed, with SSH's own error. The history shows it as the reason the backup or the sync did not run.
+- **SSH gets a time limit** for connecting (`ConnectTimeout`, 10 seconds) in the backup and the sync too, as the connection test has already (5 seconds), so a host that is off does not hold the backup until the system's TCP timeout.
 
 ## Not included
 
 - A choice of another check than ping, such as a TCP port.
-
-## Open questions
-
-- Whether to drop the ping altogether, as SSH tells enough, or keep it for the clearer message when a host is off.
 
 ## Done when
 

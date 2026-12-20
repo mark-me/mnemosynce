@@ -31,8 +31,10 @@ _PASTED_SPEC_RE = re.compile(r"^[^@/\s]+@[^:/\s]+:(.*)$")
 def _test_ssh(user: str, host: str, path: str) -> dict:
     """Test SSH connectivity to a remote host and optionally a directory path.
 
-    This performs a ping check, verifies SSH login for the given user, and,
-    when a path is provided, confirms that the directory exists on the host.
+    This pings the host, verifies SSH login for the given user, and, when a
+    path is provided, confirms that the directory exists on the host. SSH
+    decides: a host that does not answer ping, such as Windows with its default
+    firewall, passes when SSH works; the ping step then shows as a warning.
 
     Args:
         user (str): Username to use when connecting via SSH.
@@ -46,10 +48,7 @@ def _test_ssh(user: str, host: str, path: str) -> dict:
     steps: list[dict] = []
 
     ping_ok = _add_ping_step(steps, host)
-    if not ping_ok:
-        return {"success": False, "steps": steps}
-
-    ssh_ok = _add_ssh_login_step(steps, user, host)
+    ssh_ok = _add_ssh_login_step(steps, user, host, ping_ok)
     if not ssh_ok:
         return {"success": False, "steps": steps}
 
@@ -64,7 +63,7 @@ def _add_ping_step(steps: list[dict], host: str) -> bool:
     """Run a ping check to the host and append the result to steps.
 
     This sends a single ICMP echo request and records whether the host
-    responded, adding a human-readable connectivity step entry.
+    responded. No answer is a warning, not a failure: SSH decides.
     """
     result = subprocess.run(
         ["ping", "-c", "1", "-W", "3", host],
@@ -76,17 +75,20 @@ def _add_ping_step(steps: list[dict], host: str) -> bool:
         {
             "label": f"Ping {host}",
             "ok": ping_ok,
-            "detail": "" if ping_ok else "Host unreachable",
+            "warning": not ping_ok,
+            "detail": "" if ping_ok else "No answer (SSH may still work)",
         }
     )
     return ping_ok
 
 
-def _add_ssh_login_step(steps: list[dict], user: str, host: str) -> bool:
+def _add_ssh_login_step(steps: list[dict], user: str, host: str, ping_ok: bool = True) -> bool:
     """Attempt SSH login to the host and append the result to steps.
 
     This runs a non-interactive SSH command to verify credentials and
     connectivity, recording a human-readable outcome for the login step.
+    When the host did not answer ping either, the detail says so: then it is
+    most likely off or not on the network.
     """
     result = subprocess.run(
         [
@@ -97,11 +99,14 @@ def _add_ssh_login_step(steps: list[dict], user: str, host: str) -> bool:
         text=True,
     )
     ssh_ok = result.returncode == 0
+    detail = "" if ssh_ok else result.stderr.strip() or "SSH login failed"
+    if not ssh_ok and not ping_ok:
+        detail = f"No answer to ping and no SSH connection: {detail}"
     steps.append(
         {
             "label": f"SSH login as {user}@{host}",
             "ok": ssh_ok,
-            "detail": "" if ssh_ok else result.stderr.strip() or "SSH login failed",
+            "detail": detail,
         }
     )
     return ssh_ok

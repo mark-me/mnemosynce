@@ -61,13 +61,17 @@ def test_uses_ssh_config_when_present(tmp_path):
 
     args = _run_backup_with_fake_rsync(tmp_path, ssh_config)
 
-    assert args[args.index("-e") + 1] == f"ssh -F '{ssh_config}'"
+    assert args[args.index("-e") + 1] == (
+        f"ssh -o BatchMode=yes -o ConnectTimeout=10 -F '{ssh_config}'"
+    )
 
 
-def test_plain_ssh_without_ssh_config(tmp_path):
+def test_ssh_without_ssh_config_still_has_a_time_limit(tmp_path):
+    """Without an SSH config ssh uses its defaults, but still gives up
+    connecting to a host that is off, and never asks for a password."""
     args = _run_backup_with_fake_rsync(tmp_path, tmp_path / "missing")
 
-    assert "-e" not in args
+    assert args[args.index("-e") + 1] == "ssh -o BatchMode=yes -o ConnectTimeout=10"
     assert args[-2] == "user@host:/home/user/"
 
 
@@ -90,7 +94,8 @@ def test_backup_hands_ssh_the_whole_config_path(tmp_path, folder):
     )
 
     args = args_file.read_text().splitlines()
-    assert args[:2] == ["-F", str(ssh_config)]
+    assert args[args.index("-F") + 1] == str(ssh_config)
+    assert args[:4] == ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
 
 
 @needs_rsync
@@ -113,4 +118,5 @@ def test_sync_uses_configured_ssh_config(tmp_path):
     )
 
     args = args_file.read_text().splitlines()
-    assert args[:2] == ["-F", str(ssh_config)]
+    assert args[args.index("-F") + 1] == str(ssh_config)
+    assert args[:4] == ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]

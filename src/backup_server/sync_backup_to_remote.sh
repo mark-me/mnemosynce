@@ -28,15 +28,23 @@ SYNCED_HEADER="# destination: ${DIR_TASK_REMOTE}"
 SNAPSHOT_GLOB='[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
 SNAPSHOT_RE='^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
 
+# Every ssh fails instead of asking for a password nobody types, and gives up
+# connecting after 10 seconds: a host that is off must not hold the backup until
+# the system's TCP timeout.
+SSH_OPTIONS=(-o BatchMode=yes -o ConnectTimeout=10)
+
+# The ssh command for rsync -e, with SSH_OPTIONS and, given one, the SSH config.
 # rsync splits the -e command on spaces, but keeps a single- or double-quoted
 # part together (it does not understand backslashes). Quote the config path so
 # a path with spaces reaches ssh as one -F argument.
 rsync_ssh_command() {
-    local config=$1
-    if [[ $config != *"'"* ]]; then
-        printf "ssh -F '%s'" "$config"
+    local config=$1 base="ssh ${SSH_OPTIONS[*]}"
+    if [[ -z $config ]]; then
+        printf '%s' "$base"
+    elif [[ $config != *"'"* ]]; then
+        printf "%s -F '%s'" "$base" "$config"
     elif [[ $config != *'"'* ]]; then
-        printf 'ssh -F "%s"' "$config"
+        printf '%s -F "%s"' "$base" "$config"
     else
         echo "SSH config path contains both ' and \": $config" >&2
         return 1
@@ -46,11 +54,9 @@ rsync_ssh_command() {
 # BackupTask passes the SSH config the web UI manages in MNEMOSYNCE_SSH_CONFIG;
 # the default is for running the script by hand in the Docker image.
 SSH_CONFIG=${MNEMOSYNCE_SSH_CONFIG:-/data/ssh/ssh_config}
-RSYNC_SSH=()
-if [[ -f "$SSH_CONFIG" ]]; then
-    ssh_command=$(rsync_ssh_command "$SSH_CONFIG") || exit 1
-    RSYNC_SSH=(-e "$ssh_command")
-fi
+[[ -f "$SSH_CONFIG" ]] || SSH_CONFIG=""
+ssh_command=$(rsync_ssh_command "$SSH_CONFIG") || exit 1
+RSYNC_SSH=(-e "$ssh_command")
 
 log() { printf '%s\n' "$*" >> "$FILE_LOG"; }
 
@@ -76,9 +82,9 @@ if [[ "$DIR_TASK_REMOTE" =~ ^([^/:]+):(.*)$ ]]; then
     REMOTE_TARGET=${BASH_REMATCH[1]}
     REMOTE_PATH=${BASH_REMATCH[2]}
 fi
-REMOTE_SSH=(ssh -o BatchMode=yes)
-if [[ -f "$SSH_CONFIG" ]]; then
-    REMOTE_SSH=(ssh -F "$SSH_CONFIG" -o BatchMode=yes)
+REMOTE_SSH=(ssh "${SSH_OPTIONS[@]}")
+if [[ -n "$SSH_CONFIG" ]]; then
+    REMOTE_SSH=(ssh -F "$SSH_CONFIG" "${SSH_OPTIONS[@]}")
 fi
 remote_sh() {  # <script> <args...>
     local script=$1 command="sh -s --" arg

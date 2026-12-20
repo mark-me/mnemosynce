@@ -30,6 +30,12 @@ Runner = Callable[..., subprocess.CompletedProcess]
 # A remote location: user@host:/path
 _REMOTE_RE = re.compile(r"^(?P<user>[^@]+)@(?P<host>[^:]+):(?P<dir>.+)$")
 
+# Every ssh fails instead of asking for a password nobody types, and gives up
+# connecting after this many seconds: a host that is off must not hold the
+# backup until the system's TCP timeout. The step scripts use the same.
+SSH_CONNECT_TIMEOUT = 10
+_SSH_OPTIONS = ("-o", "BatchMode=yes", "-o", f"ConnectTimeout={SSH_CONNECT_TIMEOUT}")
+
 # How much of the before_backup command's output goes into its log, per
 # stream: the end of it, where the error usually is. A command that writes a
 # dump to stdout instead of to a file must not fill the log, or the report
@@ -103,6 +109,8 @@ class BackupTask:
         self._ssh_config_file = ssh_config_file
         self._progress_file = progress_file
         self._on_change = on_change
+        # Why the last remote location could not be reached, for the history
+        self._unreachable: str | None = None
         self._before_backup = task.get("before_backup")
         self._before_backup_timeout = task.get(
             "before_backup_timeout", DEFAULT_BEFORE_BACKUP_TIMEOUT
@@ -199,8 +207,9 @@ class BackupTask:
             self._status["steps"].append(
                 self._make_skipped_step(
                     "backup",
-                    reason=f"Source or local destination not reachable "
-                           f"(source: {self._dir_source}, dest: {self._dir_local})",
+                    reason=self._unreachable
+                    or f"Source or local destination not reachable "
+                       f"(source: {self._dir_source}, dest: {self._dir_local})",
                 )
             )
             self._status["steps"].append(self._make_skipped_step("retention"))
@@ -221,7 +230,8 @@ class BackupTask:
                     self._status["steps"].append(
                         self._make_skipped_step(
                             "sync",
-                            reason=f"Remote destination not reachable: {self._dir_remote}",
+                            reason=self._unreachable
+                            or f"Remote destination not reachable: {self._dir_remote}",
                         )
                     )
                     success = False
@@ -273,10 +283,7 @@ class BackupTask:
         log_path = self._prepare_step_log("_before_backup.log")
         if match := _REMOTE_RE.match(self._dir_source):
             where = match["host"]
-            # BatchMode: fail instead of waiting for a password nobody types
-            cmd = self._ssh_cmd(
-                "-o", "BatchMode=yes", f"{match['user']}@{match['host']}", self._before_backup
-            )
+            cmd = self._ssh_cmd(f"{match['user']}@{match['host']}", self._before_backup)
         else:
             where = "this machine"
             cmd = ["sh", "-c", self._before_backup]
@@ -559,9 +566,10 @@ class BackupTask:
     def _host_reachable(self, host: str, user: str, dir: str, create_if_missing: bool) -> bool:
         """Check that a remote host, SSH access, and directory are all reachable.
 
-        This pings the host, tests SSH login for the given user, and verifies
-        that the target directory exists before treating the remote location
-        as usable for backup operations.
+        SSH decides: a host that does not answer ping, such as Windows with its
+        default firewall, is backed up when SSH works. Only when SSH fails is
+        the host pinged, so the error says whether it is off or only refuses
+        SSH.
 
         Args:
             host (str): Hostname or IP address of the remote machine.
@@ -571,16 +579,12 @@ class BackupTask:
         Returns:
             bool: True if all connectivity and directory checks succeed, otherwise False.
         """
-        if self._runner(["ping", "-c", "1", host], capture_output=True).returncode != 0:
-            logger.error(f"Cannot reach host '{host}'")
-            return False
-        if (
-            self._runner(
-                self._ssh_cmd("-q", f"{user}@{host}", "exit"), capture_output=True
-            ).returncode
-            != 0
-        ):
-            logger.error(f"Cannot ssh into server '{host}' for user '{user}'")
+        login = self._runner(
+            self._ssh_cmd(f"{user}@{host}", "exit"), capture_output=True, text=True
+        )
+        if login.returncode != 0:
+            self._unreachable = self._unreachable_message(host, user, _text(login.stderr))
+            logger.error(self._unreachable)
             return False
         import shlex
         if (
@@ -609,6 +613,18 @@ class BackupTask:
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
+
+    def _unreachable_message(self, host: str, user: str, ssh_error: str) -> str:
+        """Why SSH to *host* failed: the host is off or not on the network (no
+        answer to ping either), or it is there and refuses SSH."""
+        ping = self._runner(["ping", "-c", "1", "-W", "3", host], capture_output=True)
+        detail = f": {ssh_error.strip()}" if ssh_error.strip() else ""
+        if ping.returncode != 0:
+            return (
+                f"Cannot reach host '{host}': no answer to ping and no SSH connection "
+                f"as '{user}'{detail}"
+            )
+        return f"Host '{host}' answers ping, but SSH as '{user}' failed{detail}"
 
     def _make_skipped_step(self, step_name: str, reason: str = "Previous step failed") -> dict:
         """Build a synthetic step record for a step that was skipped due to a prior failure.
@@ -676,11 +692,12 @@ class BackupTask:
         logger.log(level, message, extra={"progress": progress})
 
     def _ssh_cmd(self, *args: str) -> list:
-        """Build an ssh command list, prepending -F <config> when configured."""
+        """Build an ssh command list: -F <config> when configured, then the
+        options every ssh gets (BatchMode, ConnectTimeout), then *args*."""
         cmd = ["ssh"]
         if self._ssh_config_file:
             cmd += ["-F", str(self._ssh_config_file)]
-        cmd += list(args)
+        cmd += [*_SSH_OPTIONS, *args]
         return cmd
 
     def _stderr_has_no_fatal_errors(self, stderr: str) -> bool:

@@ -47,7 +47,7 @@ Test that the server can reach its sources and send email.
 
 | Test | What it checks |
 |------|---------------|
-| SSH | Ping → SSH login → (optionally) directory existence |
+| SSH | Ping → SSH login → (optionally) directory existence. SSH decides: a host that does not answer ping, such as Windows with its default firewall, shows the ping as a warning and passes when SSH works |
 | Email | SMTP reachability → Gmail login → test message sent |
 
 The Gmail password field expects a 16-character **app password**, not your

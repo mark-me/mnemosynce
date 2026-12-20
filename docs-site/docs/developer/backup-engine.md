@@ -42,11 +42,17 @@ Each step is run via `subprocess.run` (injectable via the `runner` parameter for
 
 | Step | Script | Key rsync flags |
 |------|--------|----------------|
-| Backup | `backup.sh` | `-az --delete --delete-excluded --numeric-ids --exclude-from=excludes.lst --link-dest=<newest snapshot> -e "ssh -F '<ssh_config>'"` |
+| Backup | `backup.sh` | `-az --delete --delete-excluded --numeric-ids --exclude-from=excludes.lst --link-dest=<newest snapshot> -e "ssh -o BatchMode=yes -o ConnectTimeout=10 -F '<ssh_config>'"` |
 | Retention | `delete_old_backups.sh` | Shell date arithmetic — no rsync |
-| Sync | `sync_backup_to_remote.sh` | Per snapshot: `-azh --numeric-ids --delete --link-dest=../<previous snapshot> -e "ssh -F '<ssh_config>'"` |
+| Sync | `sync_backup_to_remote.sh` | Per snapshot: `-azh --numeric-ids --delete --link-dest=../<previous snapshot> -e "ssh -o BatchMode=yes -o ConnectTimeout=10 -F '<ssh_config>'"` |
 
 `<ssh_config>` is the SSH client config the web UI manages, `SSH_CONFIG_PATH` in the Flask config (`<DATA_ROOT>/ssh/ssh_config`). `BackupTask` passes it to the scripts in the `MNEMOSYNCE_SSH_CONFIG` environment variable; the scripts fall back to `/data/ssh/ssh_config` only when run by hand. The path is quoted inside the `-e` command, because rsync splits that command on spaces. The app writes the file to a temporary name and renames it into place, so a backup never reads a half-written config.
+
+Every `ssh` of the engine, in Python (`_ssh_cmd`) and in the scripts (`SSH_OPTIONS`), runs with `BatchMode=yes`, so it fails instead of asking for a password, and `ConnectTimeout=10` (`SSH_CONNECT_TIMEOUT`), so a host that is off fails after ten seconds instead of the system's TCP timeout. Without an SSH config file the scripts still pass both.
+
+### Reaching a remote host
+
+Before the backup of a remote source, and before the sync to a remote store, `_host_reachable` logs in over SSH (`ssh … user@host exit`), then checks the folder with `test -d`, and for the store creates it with `mkdir -p`. SSH decides: there is no ping first, so a host that drops ping, such as Windows with its default firewall, costs no wait. Only when the login fails does `_unreachable_message` ping the host (`ping -c 1 -W 3`), to say which case it is: *no answer to ping and no SSH connection* (off, or not on the network) or *answers ping, but SSH failed*, each with SSH's own error. That message is logged and becomes the `skip_reason` of the step that did not run.
 
 ### Snapshots
 
@@ -63,7 +69,7 @@ Only dated folders (`YYYY-MM-DD`) are snapshots: retention lists only those, the
 
 A task's optional `before_backup` is a shell command for making a consistent copy of data that changes while it is copied, such as a database dump. `_backup()` passes `_run_before_backup` to `_run_step` as `before`, so it runs inside the backup step, after `step_start` and inside the step's timing:
 
-- For a remote source the command runs as `ssh -F <ssh_config> -o BatchMode=yes user@host <command>`; for a local source as `sh -c <command>`. It gets the same environment as the step scripts.
+- For a remote source the command runs as `ssh -F <ssh_config> -o BatchMode=yes -o ConnectTimeout=10 user@host <command>`; for a local source as `sh -c <command>`. It gets the same environment as the step scripts.
 - It may run `before_backup_timeout` seconds (default `DEFAULT_BEFORE_BACKUP_TIMEOUT`, 3600).
 - When it exits non-zero, times out or cannot be started, `backup.sh` does not run: the backup step is recorded as failed (not skipped) and retention and sync are skipped.
 - `<task>_before_backup.log` in the work directory gets the outcome and the last 20,000 characters of stderr and of stdout, so a command that writes the dump to stdout cannot fill it. It becomes the step's `file_log`, which the report email attaches on failure. The command itself is written neither there nor to the application log, as it may contain a password.
@@ -79,7 +85,7 @@ A task's optional `before_backup` is a shell command for making a consistent cop
 3. Each snapshot, oldest first, is sent to `.in-progress-<date>` on the remote, with `--link-dest` to the version of that snapshot already there (after a second backup on a day) and to the snapshot before it: unchanged files become hard links there, as they are locally. Only when rsync completed is it renamed to the date; a version that was there steps aside as `.replaced-<date>` and is removed once the new one has the name. `--hard-links` is not used, because it makes rsync track every file of every snapshot. The link base is always the last snapshot known to be complete on the remote; a snapshot whose transfer failed is never used. A snapshot listed in `synced_remote.lst` in the task folder and present on the remote is skipped, except the newest, which a second run on the same day can change. The first line of `synced_remote.lst` names the destination it was written for; after a change of destination the list is ignored and every snapshot is sent.
 4. Remote snapshots that no longer exist locally (removed by retention) are deleted, but only when every snapshot synced successfully. The deletion syncs an empty temporary folder; if none can be made, nothing is deleted and the step fails.
 
-The clean-up and the renames are POSIX `sh` scripts that run in the task folder on the remote: over `ssh -F <ssh_config> -o BatchMode=yes user@host`, with their arguments quoted for the remote login shell, or in a local `sh` for a local destination. They need nothing on the remote store that the engine did not use already: it checks and creates the remote folder over SSH with `test -d` and `mkdir -p` before the sync.
+The clean-up and the renames are POSIX `sh` scripts that run in the task folder on the remote: over `ssh -F <ssh_config> -o BatchMode=yes -o ConnectTimeout=10 user@host`, with their arguments quoted for the remote login shell, or in a local `sh` for a local destination. They need nothing on the remote store that the engine did not use already: it checks and creates the remote folder over SSH with `test -d` and `mkdir -p` before the sync.
 
 `BackupTask` passes the step log path it records as `LOG_FILE`, so the report email attaches the script's own log when the step fails; without it the script writes `<task folder>/<task>_sync_remote.log`.
 
