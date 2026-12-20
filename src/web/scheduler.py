@@ -15,6 +15,8 @@ import threading
 from pathlib import Path
 
 from apscheduler.schedulers.background import BackgroundScheduler
+from apscheduler.triggers.base import BaseTrigger
+from apscheduler.triggers.combining import OrTrigger
 from apscheduler.triggers.cron import CronTrigger
 
 from web.clock import server_zone, show
@@ -353,10 +355,15 @@ def _register_task_job(app, sched: BackgroundScheduler, task_name: str, cron: st
     )
 
 
-def cron_trigger(cron: str) -> CronTrigger:
+def cron_trigger(cron: str) -> BaseTrigger:
     """The trigger of a five-field cron expression, in the server's time zone.
 
-    The weekday field means what it means in cron (see ``cron_weekdays``).
+    The weekday field means what it means in cron (see ``cron_weekdays``). When
+    both the day of the month and the weekday are restricted (neither starts
+    with ``*``), a day matches when either of them matches, as in cron:
+    ``0 4 1 * mon`` runs on every Monday and on the 1st. APScheduler wants both
+    to match, so such an expression becomes two triggers, one per field, and
+    fires at the earlier of the two.
 
     Raises:
         ValueError: If the cron expression does not contain exactly five fields,
@@ -366,10 +373,17 @@ def cron_trigger(cron: str) -> CronTrigger:
     if len(parts) != 5:
         raise ValueError(f"Cron must have 5 fields, got: {cron!r}")
     minute, hour, day, month, day_of_week = parts
-    return CronTrigger(
-        minute=minute, hour=hour, day=day, month=month,
-        day_of_week=cron_weekdays(day_of_week), timezone=server_zone(),
-    )
+    weekdays = cron_weekdays(day_of_week)
+
+    def trigger(day: str, day_of_week: str) -> CronTrigger:
+        return CronTrigger(
+            minute=minute, hour=hour, day=day, month=month,
+            day_of_week=day_of_week, timezone=server_zone(),
+        )
+
+    if day.startswith("*") or day_of_week.startswith("*"):
+        return trigger(day, weekdays)
+    return OrTrigger([trigger(day, "*"), trigger("*", weekdays)])
 
 
 _WEEKDAY_NAMES = ("sun", "mon", "tue", "wed", "thu", "fri", "sat")

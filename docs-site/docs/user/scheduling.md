@@ -72,6 +72,8 @@ To revert a task back to the global schedule, click **Reset** on its card.
 
 Special characters: `*` any, `,` list, `-` range, `/` step. Weekdays can also be written as names: `sun`, `mon` … `sat`, so `mon-fri` is the same as `1-5`.
 
+When both the day and the weekday are set, a day matches when either matches, as in cron: `0 4 1 * mon` runs every Monday and on the 1st. A field that starts with `*`, such as `*/2`, counts as not set, so `0 4 */2 * mon` runs only on a Monday with an odd date.
+
 Use [crontab.guru](https://crontab.guru) to check an expression before saving.
 
 ## The time zone

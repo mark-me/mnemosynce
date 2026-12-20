@@ -24,7 +24,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 The fixes for the [known issues](known-issues.md) in scheduling:
 
 - A scheduled run that is skipped because the previous run of the task is still going is reported, like a missed run: on the dashboard and in the next report · [#90](https://github.com/mark-me/mnemosynce/issues/90)
-- A cron expression with both a day of the month and a weekday runs on a day that matches either, as in cron · [#91](https://github.com/mark-me/mnemosynce/issues/91)
+- ✅ A cron expression with both a day of the month and a weekday runs on a day that matches either, as in cron · [#91](https://github.com/mark-me/mnemosynce/issues/91)
 
 ### 📊 v0.8.0 · Where the space goes {#v080}
 
