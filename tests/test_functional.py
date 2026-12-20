@@ -169,7 +169,8 @@ def test_a_store_that_is_off_fails_within_the_time_limit(ssh_server, tmp_path):
                        dir_remote=f"{USER}@192.0.2.1:/store")
     took = time.monotonic() - begin
 
-    assert _steps(status) == {"backup": True, "retention": True, "sync": False}
+    # The backup made a snapshot, so its space is counted, also when the sync failed
+    assert _steps(status) == {"backup": True, "retention": True, "sync": False, "space": True}
     sync = next(s for s in status["steps"] if s["step"] == "sync")
     assert sync["skip_reason"].startswith(
         "Cannot reach host '192.0.2.1': no answer to ping and no SSH connection as 'backup'"
@@ -232,7 +233,9 @@ def test_a_remote_source_is_backed_up_and_synced_to_the_remote_store(ssh_server,
     )
 
     assert status["success"] is True, status
-    assert _steps(status) == {"backup": True, "retention": True, "sync": True}
+    assert _steps(status) == {"backup": True, "retention": True, "sync": True, "space": True}
+    assert [s["name"] for s in status["space"]["snapshots"]] == [_today()]
+    assert status["space"]["used"] > 0
     snapshot = tmp_path / "local" / name / _today()
     assert (snapshot / "docs" / "a.txt").read_text() == "first\n"
     assert (snapshot / "dump.sql").read_text() == "dump\n"
@@ -276,5 +279,6 @@ def test_a_failing_command_before_the_backup_copies_and_syncs_nothing(ssh_server
 
     assert status["success"] is False
     assert _steps(status)["backup"] is False
+    assert _steps(status)["space"] is False  # no new snapshot to count
     assert not (tmp_path / "local" / name / _today()).exists()
     assert ssh_server.sh(f"ls -A /store/{name} 2>/dev/null || true") == ""
