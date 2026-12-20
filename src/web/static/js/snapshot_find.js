@@ -122,4 +122,11 @@
     if (query && !controller) find(query);
   });
   stopButton.addEventListener("click", () => controller && controller.abort());
+
+  // A link to a file's history (from the Changes page) gives the name to find
+  const asked = new URLSearchParams(window.location.search).get("q");
+  if (asked) {
+    input.value = asked;
+    find(asked.trim());
+  }
 })();

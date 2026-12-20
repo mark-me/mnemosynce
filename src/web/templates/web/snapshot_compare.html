@@ -1,0 +1,112 @@
+{% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/restoring" %}
+{% set help_anchor = "what-changed-between-two-snapshots" %}
+{% block title %}Changes of {{ task }} {{ old }} to {{ new }} - Mnemosynce{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h2 class="h4 mb-0">
+    <i class="bi bi-arrow-left-right me-2"></i>Changes
+    <span class="badge bg-secondary fw-normal ms-1">{{ task }}</span>
+    {{ help.page_help(help_page, help_anchor) }}
+  </h2>
+  <a href="{{ url_for('snapshots.task', task=task) }}" class="btn btn-sm btn-outline-secondary ms-auto">
+    <i class="bi bi-arrow-left me-1"></i>All snapshots
+  </a>
+</div>
+
+<form method="get" action="{{ url_for('snapshots.compare', task=task) }}"
+      class="card card-body shadow-sm mb-3 d-flex flex-row flex-wrap align-items-end gap-2" id="compare-form">
+  <div>
+    <label class="form-label small mb-1" for="compare-old">From</label>
+    <select class="form-select form-select-sm font-monospace" id="compare-old" name="old">
+      {% for s in snapshots %}<option {% if s == old %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="form-label small mb-1" for="compare-new">To</label>
+    <select class="form-select form-select-sm font-monospace" id="compare-new" name="new">
+      {% for s in snapshots %}<option {% if s == new %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="flex-grow-1" style="max-width: 24rem">
+    <label class="form-label small mb-1" for="compare-path">Only the folder</label>
+    <input type="text" class="form-control form-control-sm font-monospace" id="compare-path" name="path"
+           value="{{ path }}" placeholder="such as photos/2026">
+  </div>
+  <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-arrow-left-right me-1"></i>Compare</button>
+</form>
+
+<nav aria-label="Folder" class="mb-2">
+  <ol class="breadcrumb mb-0 font-monospace small" id="compare-path-bar">
+    <li class="breadcrumb-item"><a href="{{ url_for('snapshots.compare', task=task, old=old, new=new) }}">{{ old }} → {{ new }}</a></li>
+    {% for c in crumbs %}
+    {% if loop.last %}<li class="breadcrumb-item active" aria-current="page">{{ c.name }}</li>
+    {% else %}<li class="breadcrumb-item"><a href="{{ url_for('snapshots.compare', task=task, old=old, new=new, path=c.path) }}">{{ c.name }}</a></li>{% endif %}
+    {% endfor %}
+  </ol>
+</nav>
+
+<div id="changes"
+     data-url="{{ url_for('snapshots.compare_changes', task=task, old=old, new=new, path=path or none) }}"
+     data-compare="{{ url_for('snapshots.compare', task=task, old=old, new=new) }}"
+     data-browse-old="{{ url_for('snapshots.browse', task=task, snapshot=old) }}"
+     data-browse-new="{{ url_for('snapshots.browse', task=task, snapshot=new) }}"
+     data-find="{{ url_for('snapshots.task', task=task) }}">
+  <div class="d-flex align-items-center gap-2 mb-3">
+    <div class="small text-body-secondary" id="compare-status" role="status" aria-live="polite">Comparing…</div>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="compare-stop">
+      <i class="bi bi-stop-fill me-1"></i>Stop
+    </button>
+  </div>
+
+  <div id="compare-result" hidden>
+    <div class="row g-3 mb-4">
+      {% for group, label, color in [("added", "Added", "success"), ("changed", "Changed", "warning"), ("removed", "Removed", "danger")] %}
+      <div class="col-md-4">
+        <div class="card shadow-sm h-100 border-{{ color }}">
+          <div class="card-body">
+            <div class="small text-body-secondary">{{ label }}</div>
+            <div class="fs-4 fw-semibold" id="count-{{ group }}">0</div>
+            <div class="small text-body-secondary" id="size-{{ group }}"></div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-header small fw-semibold"><i class="bi bi-folder me-1"></i>By folder, largest first</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0" id="by-folder">
+          <thead class="table-secondary">
+            <tr><th>Folder</th><th class="text-end">Added</th><th class="text-end">Changed</th>
+                <th class="text-end">Removed</th><th class="text-end">Size</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    {% for group, label in [("added", "Added"), ("changed", "Changed"), ("removed", "Removed")] %}
+    <div class="card shadow-sm mb-4">
+      <div class="card-header small fw-semibold">{{ label }}</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0" id="files-{{ group }}">
+          <thead class="table-secondary">
+            <tr><th>File</th><th class="text-end">Size</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="card-footer small text-body-secondary" id="more-{{ group }}" hidden></div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/snapshot_compare.js') }}"></script>
+{% endblock %}

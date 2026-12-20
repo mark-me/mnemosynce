@@ -6,6 +6,8 @@ GET /snapshots/<task>/<snapshot>/?path=<path>  — a folder of a snapshot
 GET /snapshots/<task>/<snapshot>/download?path=<path> — a file, or a folder as zip
 GET /snapshots/<task>/find?q=<name>            — files whose name holds <name>, in
                                                  every snapshot, as NDJSON while found
+GET /snapshots/<task>/compare?old=&new=&path=  — what changed between two snapshots
+GET /snapshots/<task>/compare/changes?...      — the same, as NDJSON while compared
 
 Read only; see ``web.snapshot_browser`` for what keeps a path in its snapshot.
 Only the tasks in the configuration can be browsed, in its local store.
@@ -20,6 +22,7 @@ from flask import (
     Response,
     abort,
     current_app,
+    redirect,
     render_template,
     request,
     send_file,
@@ -30,6 +33,7 @@ from werkzeug.datastructures import Headers
 
 from backup_server.database import LogDB
 from web import snapshot_browser as browser
+from web import snapshot_compare
 from web.auth import login_required
 from web.clock import show_unix
 from web.dashboard_data import format_bytes
@@ -186,6 +190,80 @@ def find(task: str):
                                           path=folder or None)
                     v["download"] = url_for("snapshots.download", task=task,
                                             snapshot=v["last"], path=event["path"])
+            yield json.dumps(event) + "\n"
+
+    response = Response(stream_with_context(lines()), mimetype="application/x-ndjson",
+                        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+    response.call_on_close(browser.release_search)
+    return response
+
+
+def _pair(task: str) -> tuple[Path, str, str, str]:
+    """The task folder, the two snapshots of the request, older first, and
+    the folder to compare; 404 when a snapshot is not the task's."""
+    task_dir = _task_dir(task)
+    found = browser.snapshots(task_dir)
+    old, new = request.args.get("old", ""), request.args.get("new", "")
+    if old not in found or new not in found:
+        abort(404)
+    old, new = sorted((found[found.index(old)], found[found.index(new)]))
+    return task_dir, old, new, request.args.get("path", "").strip("/")
+
+
+def _folder_in(task_dir: Path, snapshot: str, path: str) -> Path | None:
+    """The folder *path* in *snapshot*, or None when it has none there."""
+    try:
+        place, st = browser.resolve(task_dir, snapshot, path)
+    except browser.NotInSnapshot:
+        return None
+    return place if browser.kind_of(st) == "dir" else None
+
+
+@bp.route("/<task>/compare")
+@login_required
+@setup_complete_required
+def compare(task: str):
+    """What changed between two snapshots, in the whole snapshot or a folder
+    of it; the page asks for the changes, which take a while to find."""
+    task_dir, old, new, path = _pair(task)
+    if path and not (_folder_in(task_dir, old, path) or _folder_in(task_dir, new, path)):
+        abort(404)
+    if (request.args.get("old"), request.args.get("new")) != (old, new):
+        return redirect(url_for("snapshots.compare", task=task, old=old, new=new,
+                                path=path or None))
+    names = path.split("/") if path else []
+    crumbs = [{"name": n, "path": "/".join(names[:i + 1])} for i, n in enumerate(names)]
+    return render_template("web/snapshot_compare.html", task=task, old=old, new=new,
+                           path=path, crumbs=crumbs, snapshots=browser.snapshots(task_dir))
+
+
+@bp.route("/<task>/compare/changes")
+@login_required
+@setup_complete_required
+def compare_changes(task: str):
+    """The changes between two snapshots as NDJSON: progress now and then
+    while both are walked, then the result (``snapshot_compare.compare``).
+    Stops when the page stops reading."""
+    task_dir, old, new, path = _pair(task)
+    old_dir, new_dir = _folder_in(task_dir, old, path), _folder_in(task_dir, new, path)
+    if old_dir is None and new_dir is None:
+        abort(404)
+    if not browser.try_search():
+        return Response("Another search or comparison is running; try again when it has "
+                        "finished.\n", status=429, mimetype="text/plain",
+                        headers={"Retry-After": "30"})
+
+    def lines():
+        for event in snapshot_compare.compare(old_dir, new_dir, path):
+            if event["type"] == "done":
+                for group in event["groups"].values():
+                    for f in group["files"]:
+                        f["size_text"] = format_bytes(f["size"])
+                        if "old_size" in f:
+                            f["old_size_text"] = format_bytes(f["old_size"])
+                    group["size_text"] = format_bytes(group["size"])
+                for folder in event["folders"]:
+                    folder["size_text"] = format_bytes(folder["size"])
             yield json.dumps(event) + "\n"
 
     response = Response(stream_with_context(lines()), mimetype="application/x-ndjson",

@@ -66,6 +66,20 @@ The search walks the snapshots oldest first, and the results grow as it goes: a 
 - At most 1,000 files are listed; when more match, the search says how many more, so you can give more of the name.
 - One search runs at a time.
 
+### What changed between two snapshots
+
+To see when a folder lost its files, or what a backup picked up that made it so large, **What changed between two snapshots** on a task's snapshot list compares two of them, by default the newest and the one before it. Any two can be compared; the older one is always *From*.
+
+The **Changes** page shows:
+
+- **Added**, **changed** and **removed**: the number of files and their size, for a changed file its size now.
+- **By folder, largest first**: the changes counted per folder, and the files in the compared folder itself. Click a folder to compare only that folder; **Only the folder** at the top does the same for any path, such as `photos/2026`, and the path bar goes back up.
+- **The files** of each group, with links to their folder **before** and **after**, and to their **history**, which [finds the file](#finding-a-file) in all snapshots; a symbolic link has no history, as finding looks for files only.
+
+A file is **changed** when the newer snapshot holds a new copy of it: when its content changed, and also when only its permissions or owner did, which the list marks as *rights or owner only*. A symbolic link is changed when it points elsewhere. A file that became a folder, or the other way round, is removed and added.
+
+The comparison walks both snapshots when you ask for it, so for a whole large task it takes a while; the page says how far it is, and **Stop** ends it. Nothing is kept: comparing again walks them again. At most 2,000 files are listed per group, all of them counted; open a folder to see its own. A comparison and a search for a file do not run at the same time.
+
 ---
 
 ## Choosing which snapshot to restore from

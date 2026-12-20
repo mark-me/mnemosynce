@@ -46,6 +46,31 @@
   </div>
 </div>
 
+{% if snapshots | length > 1 %}
+<form method="get" action="{{ url_for('snapshots.compare', task=task) }}"
+      class="card shadow-sm mb-4" id="compare">
+  <div class="card-header small fw-semibold">
+    <i class="bi bi-arrow-left-right me-1"></i>What changed between two snapshots
+    {{ help.help_link("user/restoring", "what-changed-between-two-snapshots", "What changed between two snapshots in the documentation") }}
+  </div>
+  <div class="card-body d-flex flex-wrap align-items-end gap-2">
+    <div>
+      <label class="form-label small mb-1" for="old">From</label>
+      <select class="form-select form-select-sm font-monospace" id="old" name="old">
+        {% for s in snapshots %}<option {% if loop.index == 2 %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="form-label small mb-1" for="new">To</label>
+      <select class="form-select form-select-sm font-monospace" id="new" name="new">
+        {% for s in snapshots %}<option {% if loop.first %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-arrow-left-right me-1"></i>Compare</button>
+  </div>
+</form>
+{% endif %}
+
 <div class="card shadow-sm">
   <div class="table-responsive">
     <table class="table table-sm table-hover align-middle mb-0" id="snapshot-list">
