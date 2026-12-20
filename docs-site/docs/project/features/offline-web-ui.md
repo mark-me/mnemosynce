@@ -6,7 +6,7 @@ icon: lucide/wifi-off
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.7.0](../roadmap.md#v070) | Done | [#57](https://github.com/mark-me/mnemosynce/issues/57) | [Known issues: web UI](../known-issues.md#web-ui) |
+| [v0.7.0](../changelog.md#v070) | Released in v0.7.0: [#100](https://github.com/mark-me/mnemosynce/pull/100) | [#57](https://github.com/mark-me/mnemosynce/issues/57) | [Known issues: web UI](../known-issues.md#web-ui) |
 
 ## Why
 
