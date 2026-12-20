@@ -16,8 +16,11 @@ import logging
 from flask import Blueprint, current_app, redirect, render_template, request, url_for
 
 from backup_server.database import LogDB
+from backup_server.space import kept_by
 from web.auth import login_required
+from web.clock import show_unix
 from web.dashboard_data import (
+    format_bytes,
     format_duration,
     get_summary,
     get_task_durations,
@@ -58,9 +61,9 @@ def index():
         config_error = None
     except TaskConfigError as exc:
         configured, config_error = [], str(exc)
-    task_stats = _with_durations(
+    task_stats = _with_space(_with_durations(
         _with_configured_tasks(get_task_stats(db), configured), get_task_durations(db)
-    )
+    ), _last_space(db))
     # Show the 5 most recent runs inline on the dashboard
     recent = get_task_history(db, limit=5)
     return render_template(
@@ -156,6 +159,74 @@ def _with_durations(task_stats: list[dict], durations: dict[str, dict]) -> list[
             ),
         })
     return result
+
+
+def _last_space(db) -> dict[str, dict]:
+    """Per task its last counting of the space; empty when it cannot be read."""
+    if not db.exists():
+        return {}
+    try:
+        with LogDB(db) as log_db:
+            return log_db.last_space()
+    except Exception:
+        logger.warning("Cannot read the space of the tasks", exc_info=True)
+        return {}
+
+
+def _with_space(task_stats: list[dict], spaces: dict[str, dict]) -> list[dict]:
+    """Add the space a task's snapshots take, ``space`` and ``space_full``, as
+    display strings ("" when it was not counted yet)."""
+    result = []
+    for t in task_stats:
+        space = spaces.get(t["task"])
+        result.append({
+            **t,
+            "space": format_bytes(space["used"]) if space else "",
+            "space_full": format_bytes(space["full_copies"]) if space else "",
+        })
+    return result
+
+
+@bp.route("/space/<task_name>")
+@login_required
+@setup_complete_required
+def space(task_name: str):
+    """The space a task's snapshots take, as counted after its last backup:
+    what the task takes, what it would take as full copies, and per snapshot
+    what it added, what deleting it would free and the retention rule that
+    keeps it."""
+    db = _db_path()
+    totals, snapshots = None, []
+    if db.exists():
+        with LogDB(db) as log_db:
+            totals = log_db.last_space().get(task_name)
+            snapshots = log_db.snapshot_space(task_name)
+    rules = kept_by([s["snapshot"] for s in snapshots])
+    rows = [{
+        **s,
+        "added_text": format_bytes(s["added"]),
+        "freed_text": format_bytes(s["freed"]),
+        "kept_by": rules.get(s["snapshot"], []),
+    } for s in snapshots]
+    summary = None
+    if totals:
+        full = totals["full_copies"]
+        # What the snapshots take together, each file once: without the task's
+        # logs, which are in its folder but in no snapshot
+        saved = max(0, full - sum(s["added"] for s in snapshots))
+        summary = {
+            "used": format_bytes(totals["used"]),
+            "full_copies": format_bytes(full),
+            "saved": format_bytes(saved),
+            "saved_share": round(100 * saved / full) if full else 0,
+            "snapshots": totals["snapshots"],
+            "counted": show_unix(totals["dt_counted"]),
+            "store_free": format_bytes(totals["store_free"]),
+            "store_size": format_bytes(totals["store_size"]),
+            "has_store": totals["store_size"] is not None,
+        }
+    return render_template("web/task_space.html", task_name=task_name, summary=summary,
+                           snapshots=rows)
 
 
 @bp.route("/history")

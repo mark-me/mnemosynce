@@ -1,0 +1,101 @@
+{% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/monitoring" %}
+{% set help_anchor = "where-the-space-goes" %}
+{% block title %}Space of {{ task_name }} - Mnemosynce{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h2 class="h4 mb-0">
+    <i class="bi bi-hdd me-2"></i>Space
+    <span class="badge bg-secondary fw-normal ms-1">{{ task_name }}</span>
+    {{ help.page_help(help_page, help_anchor) }}
+  </h2>
+  <a href="{{ url_for('dashboard.index') }}" class="btn btn-sm btn-outline-secondary ms-auto">
+    <i class="bi bi-arrow-left me-1"></i>Dashboard
+  </a>
+</div>
+
+{% if not summary %}
+<div class="alert alert-secondary" id="not-counted">
+  The space of {{ task_name }} has not been counted yet. It is counted after each backup.
+</div>
+{% else %}
+<div class="row g-3 mb-4" id="space-summary">
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-body-secondary">On the disk</div>
+        <div class="fs-4 fw-semibold">{{ summary.used }}</div>
+        <div class="small text-body-secondary">{{ summary.snapshots }} snapshot{{ "s" if summary.snapshots != 1 }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-body-secondary">As full copies</div>
+        <div class="fs-4 fw-semibold">{{ summary.full_copies }}</div>
+        <div class="small text-body-secondary">Each snapshot counted on its own</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-body-secondary">Saved by hard links</div>
+        <div class="fs-4 fw-semibold text-success">{{ summary.saved }}</div>
+        <div class="small text-body-secondary">{{ summary.saved_share }}% of the full copies</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-body-secondary">Local store</div>
+        {% if summary.has_store %}
+        <div class="fs-4 fw-semibold">{{ summary.store_free }} free</div>
+        <div class="small text-body-secondary">of {{ summary.store_size }}</div>
+        {% else %}
+        <div class="fs-4 fw-semibold">—</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header d-flex align-items-center small fw-semibold">
+    <span><i class="bi bi-layers me-1"></i>Snapshots</span>
+    <span class="ms-auto fw-normal text-body-secondary">Counted {{ summary.counted }}</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0" id="snapshots">
+      <thead class="table-secondary">
+        <tr>
+          <th>Snapshot</th>
+          <th class="text-end" title="New or changed since the snapshot before: the space this backup took">Added</th>
+          <th class="text-end" title="The files no other snapshot holds">Freed when deleted</th>
+          <th title="The retention rules that keep it">Kept by</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in snapshots %}
+        <tr>
+          <td class="font-monospace">{{ s.snapshot }}</td>
+          <td class="text-end">{{ s.added_text }}</td>
+          <td class="text-end">{{ s.freed_text }}</td>
+          <td>
+            {% if s.kept_by %}{{ s.kept_by | join(", ") }}
+            {% else %}<span class="text-body-secondary">Removed by the next retention</span>{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-body-secondary">No snapshots yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

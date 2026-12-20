@@ -219,6 +219,7 @@
           <th class="d-none d-sm-table-cell">Success rate</th>
           <th class="d-none d-lg-table-cell">Last run</th>
           <th class="text-end d-none d-md-table-cell" title="Median of the last five successful runs">Usually takes</th>
+          <th class="text-end d-none d-lg-table-cell" title="What its snapshots take on the disk, each file counted once">Space</th>
           <th></th>
         </tr>
       </thead>
@@ -259,6 +260,12 @@
           <td class="small text-body-secondary text-end text-nowrap d-none d-md-table-cell"
               {% if t.usual_steps %}title="{{ t.usual_steps }}"{% endif %}>
             {{ t.usual or "—" }}
+          </td>
+          <td class="small text-end text-nowrap d-none d-lg-table-cell">
+            {% if t.space %}
+            <a href="{{ url_for('dashboard.space', task_name=t.task) }}" class="link-body-emphasis"
+               title="As full copies: {{ t.space_full }}">{{ t.space }}</a>
+            {% else %}<span class="text-body-secondary">—</span>{% endif %}
           </td>
           <td>
             <div class="d-flex gap-1 justify-content-end">
@@ -322,7 +329,7 @@
           {% for step in run.steps %}
           <span class="badge {% if step.success %}bg-success{% elif step.interrupted %}bg-warning text-dark{% else %}bg-danger{% endif %}"
                 title="{{ step.step }}: {{ 'ok' if step.success else ('interrupted' if step.interrupted else 'failed') }}">
-            {{ step.step[:3] }}
+            {{ {"space": "spc"}.get(step.step, step.step[:3]) }}
           </span>
           {% endfor %}
         </div>
@@ -352,7 +359,7 @@
   (function () {
     const $ = id => document.getElementById(id);
     const card = $("run-card");
-    const STEP_LABELS = { backup: "Backup", retention: "Retention", sync: "Sync" };
+    const STEP_LABELS = { backup: "Backup", retention: "Retention", sync: "Sync", space: "Space" };
     const STEP_STYLE = {
       pending: ["bg-secondary", "circle"],
       running: ["bg-primary", "arrow-repeat"],

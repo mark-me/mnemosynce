@@ -193,3 +193,6 @@ Key functions:
 | `get_step_estimates(db_path, step, runs)` | Per task, the median duration in seconds of *step* over its last *runs* successful runs; for the progress bars |
 | `get_task_durations(db_path, runs)` | Per task, the median duration of its last *runs* successful runs as a whole, and of each step; for the dashboard's *Usually takes* column |
 | `format_duration(seconds)` | A duration as `45 s`, `12 min` or `1 h 5 min` |
+| `format_bytes(size)` | A size in powers of 1000, as `340 MB` or `1.2 GB` |
+
+`get_task_durations()` covers the steps in `STEP_ESTIMATES`, the space step included. The dashboard's *Space* column reads `LogDB.last_space()`; `GET /dashboard/space/<task>` shows a task's last count with `LogDB.snapshot_space()` and `space.kept_by()`, as of today.

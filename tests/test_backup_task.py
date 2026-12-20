@@ -211,11 +211,14 @@ def test_run_step_creates_log_file_entry(work_dir, src_dir, dst_dir, fake_runner
 def test_start_full_success(work_dir, src_dir, dst_dir, fake_runner):
     # backup + retention + ssh-login + ssh-dir (the remote store) + sync
     # All succeed
+    (dst_dir / "test-task").mkdir()  # what the backup made
     task = make_task(work_dir, src_dir, dst_dir, fake_runner(returncode=0))
     status = task.start()
     assert status["success"] is True
     step_names = [s["step"] for s in status["steps"]]
-    assert step_names == ["backup", "retention", "sync"]
+    assert step_names == ["backup", "retention", "sync", "space"]
+    assert status["steps"][-1]["success"] is True
+    assert status["space"]["snapshots"] == []
 
 
 def test_start_stops_early_when_local_dirs_unreachable(work_dir, tmp_path, fake_runner):
@@ -229,11 +232,10 @@ def test_start_stops_early_when_local_dirs_unreachable(work_dir, tmp_path, fake_
     )
     status = task.start()
     assert status["success"] is False
-    # All three steps are recorded as skipped so the failure appears in run history
-    assert len(status["steps"]) == 3
+    # All steps are recorded as skipped so the failure appears in run history
     assert all(not s["success"] for s in status["steps"])
     assert all(s.get("skipped") for s in status["steps"])
-    assert [s["step"] for s in status["steps"]] == ["backup", "retention", "sync"]
+    assert [s["step"] for s in status["steps"]] == ["backup", "retention", "sync", "space"]
 
 
 def test_start_stops_after_backup_failure(work_dir, src_dir, dst_dir, fake_runner_sequence):
@@ -244,8 +246,8 @@ def test_start_stops_after_backup_failure(work_dir, src_dir, dst_dir, fake_runne
     task._test_locations_local = lambda: True
     status = task.start()
     assert status["success"] is False
-    # The failed backup step plus two skipped steps are all recorded
-    assert len(status["steps"]) == 3
+    # The failed backup step plus the skipped steps are all recorded
+    assert len(status["steps"]) == 4
     assert status["steps"][0]["step"] == "backup"
     assert status["steps"][0]["success"] is False
     assert not status["steps"][0].get("skipped")   # backup actually ran and failed
@@ -253,6 +255,8 @@ def test_start_stops_after_backup_failure(work_dir, src_dir, dst_dir, fake_runne
     assert status["steps"][1].get("skipped")        # retention was skipped
     assert status["steps"][2]["step"] == "sync"
     assert status["steps"][2].get("skipped")        # sync was skipped
+    assert status["steps"][3]["step"] == "space"
+    assert status["steps"][3]["skip_reason"] == "No new snapshot to count"
 
 
 # ---------------------------------------------------------------------------
@@ -317,7 +321,7 @@ def test_second_run_of_same_task_is_refused(work_dir, src_dir, dst_dir, fake_run
 
     assert calls == []
     assert status["success"] is False
-    assert [s["step"] for s in status["steps"]] == ["backup", "retention", "sync"]
+    assert [s["step"] for s in status["steps"]] == ["backup", "retention", "sync", "space"]
     assert all("in progress" in s["skip_reason"] for s in status["steps"])
 
 

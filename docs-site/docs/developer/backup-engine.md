@@ -51,6 +51,7 @@ Each step is run via `subprocess.run` (injectable via the `runner` parameter for
 | Backup | `backup.sh` | `-az --delete --delete-excluded --numeric-ids --exclude-from=excludes.lst --link-dest=<newest snapshot> -e "ssh -o BatchMode=yes -o ConnectTimeout=10 -F '<ssh_config>'"` |
 | Retention | `delete_old_backups.sh` | Shell date arithmetic — no rsync |
 | Sync | `sync_backup_to_remote.sh` | Per snapshot: `-azh --numeric-ids --delete --link-dest=../<previous snapshot> -e "ssh -o BatchMode=yes -o ConnectTimeout=10 -F '<ssh_config>'"` |
+| Space | `space.count_task()`, in Python | None: it reads the task folder |
 
 `<ssh_config>` is the SSH client config the web UI manages, `SSH_CONFIG_PATH` in the Flask config (`<DATA_ROOT>/ssh/ssh_config`). `BackupTask` passes it to the scripts in the `MNEMOSYNCE_SSH_CONFIG` environment variable; the scripts fall back to `/data/ssh/ssh_config` only when run by hand. The path is quoted inside the `-e` command, because rsync splits that command on spaces. The app writes the file to a temporary name and renames it into place, so a backup never reads a half-written config.
 
@@ -117,6 +118,18 @@ The engine logs a `progress` dict with the records the web app's progress view f
 - `some files/attrs were not transferred` — treated as a warning
 - Anything else in stderr with a non-zero exit code — fatal
 
+### Counting the space — `space.py`
+
+The step `space` (`SPACE_STEP`) runs after the sync, also when retention or the sync failed, whenever the backup made a snapshot; otherwise it is skipped with *No new snapshot to count*. `status["success"]` is settled before it, so the count never changes whether the task succeeded, and `email_report.run_failed()` ignores it. When the task folder cannot be read the step fails and its log, `<task>_space.log`, says why; the result goes into `status["space"]` only when it succeeded.
+
+`count_task(task_dir)` walks the folder with `os.scandir` and `lstat`, never following a link, and counts sizes as `du` does, in blocks (`st_blocks * 512`):
+
+- `used`: every inode once, over the whole task folder; a set of `(st_dev, st_ino)` keeps the inodes with more than one link that were counted.
+- per snapshot, in date order: `added`, what no earlier snapshot held; `full_copy`, every path counted; `freed`, the inodes whose every link is in that snapshot (a directory, or a file whose `st_nlink` equals the links found in the snapshot). A file linked from anywhere else, another task included, is not freed: it would stay on the disk.
+- `store_size` and `store_free`, from `os.statvfs` of the task folder.
+
+`kept_by(names, today)` names the retention rules that keep each snapshot, by the rules of `delete_old_backups.sh`; a test runs the script and compares.
+
 ### Status dictionary
 
 `start()` returns a dict shaped like:
@@ -138,8 +151,13 @@ The engine logs a `progress` dict with the records the web app's progress view f
             "dir_to":   "/mnt/backup/local/ServerData/2026-04-19",
             "file_log": Path("ServerData_backup.log"),
         },
-        # ... retention, sync
+        # ... retention, sync, space
     ],
+    # When the space step succeeded: space.TaskSpace.as_dict()
+    "space": {"used": 1200, "full_copies": 9800, "store_size": ..., "store_free": ...,
+              "dt_counted": 1714000120.0,
+              "snapshots": [{"name": "2026-04-19", "added": 300, "freed": 200,
+                             "full_copy": 4900}, ...]},
 }
 ```
 
@@ -169,9 +187,11 @@ A thin SQLite wrapper. The `task_run` table holds the history; each row represen
 
 A run is written down when it starts. `main()` passes `LogDB.open_run` to `BackupTask` as `on_change`, which calls it when the run starts, and as each step starts and ends, with the step it is on and the path of its lock file. That goes into `run_open`, one row per run that has not ended; `add_task_run()` stores the run and removes that row in one transaction.
 
-`close_interrupted_runs(is_running)` stores the rows left in `run_open` whose lock no process holds (`backup_task.task_lock_held`) as interrupted runs: the steps that finished, the step it was on with `skip_reason` *Interrupted*, the steps after it as not run, and `interrupted = 1`. The web app calls it when it starts; `main()` calls it before a run, and at once when a run stops on an exception. A run from the command line that is still going holds its lock, and is left alone.
+`close_interrupted_runs(is_running)` stores the rows left in `run_open` whose lock no process holds (`backup_task.task_lock_held`) as interrupted runs: the steps that finished, the step it was on with `skip_reason` *Interrupted*, the steps after it as not run, and `interrupted = 1`. A run that stopped while it counted the space did its backup, retention and sync: it is stored as the run it was, with its own success, not interrupted and without a notice, and only its space step is marked *Interrupted*. The web app calls it when it starts; `main()` calls it before a run, and at once when a run stops on an exception. A run from the command line that is still going holds its lock, and is left alone.
 
 The `notice` table holds interrupted runs and scheduled runs that were missed (`kind` `interrupted` or `missed`; see [Missed runs](web-app.md#missed-runs-missed_runspy)). `unreported_notices()` gives those no report mentioned yet; `main()` passes them to the report and calls `mark_reported()` when it was sent. `missed_runs()` gives the missed runs the dashboard warns of: not dismissed, and the task did not start since.
+
+`add_task_run()` also stores `status["space"]`, in the same transaction: a row in `space_count` (per task and count: `used`, `full_copies`, the number of snapshots, `store_size`, `store_free`), kept as history, and the task's rows in `snapshot_space` (per snapshot: `added`, `freed`, `full_copy`), replaced by each count. `last_space()` gives per task its last count, `snapshot_space(task)` its snapshots, newest first.
 
 `LogDB` is used as a context manager (`with LogDB(...) as db:`). The web dashboard reads the same database via the separate `dashboard_data.py` module.
 

@@ -15,8 +15,8 @@ The dashboard is the default home after setup. It shows:
 - **A running backup** — while a backup runs, a card at the top (see below)
 - **Missed runs** — a warning for each scheduled backup that did not run (see [Runs that did not happen](#runs-that-did-not-happen))
 - **Summary cards** — total runs, successful runs, failed runs, time of last run
-- **Per-task table** — every task in your configuration with its run counts, success rate progress bar, last run timestamp, how long a run usually takes (the middle value of its last five successful runs; hover for each step), a start button and a history button. A task that has not run yet shows *Not run yet*
-- **Recent runs** — the five most recent task runs with step-level badges (bak / ret / syn)
+- **Per-task table** — every task in your configuration with its run counts, success rate progress bar, last run timestamp, how long a run usually takes (the middle value of its last five successful runs; hover for each step), the space its snapshots take (see [Where the space goes](#where-the-space-goes)), a start button and a history button. A task that has not run yet shows *Not run yet*
+- **Recent runs** — the five most recent task runs with step-level badges (bak / ret / syn / spc)
 
 ### A running backup
 
@@ -83,7 +83,7 @@ The progress view shows a **live terminal feed** of the current or most recent b
 | :material-close-circle: `Failed` (red) | Last run encountered an error, or a task in it failed |
 | :material-circle-outline: `No run yet` (grey) | No backup has been run |
 
-Step badges (**backup**, **retention**, **sync**) show the state of each individual step in the same colour scheme. A step that did not run because an earlier one failed is shown greyed out as skipped.
+Step badges (**backup**, **retention**, **sync**, **space**) show the state of each individual step in the same colour scheme. A step that did not run because an earlier one failed is shown greyed out as skipped.
 
 ### Progress bars
 
@@ -92,7 +92,7 @@ Above the log, a card shows how far the task that is running has got. A run of a
 - **Backup** — the time the backup step has been running, against how long it took in the task's last five successful runs (the middle value, so one unusually slow run does not count much). It shows about how long is left, or once the usual time has passed *taking longer than usual*, with how long it has been running and how long it usually takes. A task that has never finished a backup has no estimate yet: the bar is striped and only shows how long it has been running.
 - **Sync** — the snapshots sent to the remote store, out of the snapshots this run has to send. That number is known before the first one goes: snapshots that are already complete on the remote are not counted, while after a failed sync or a new destination the run has more to send. Below the bar, a counter shows the files and bytes sent so far for the snapshot being sent. A snapshot that fails to send is counted apart, and turns the bar orange.
 
-The retention step has no bar; it only removes old snapshots and is usually done in seconds.
+The retention step has no bar; it only removes old snapshots and is usually done in seconds. Neither has the space step, which [counts the space](#where-the-space-goes) after the sync.
 
 ### Log output
 
@@ -106,6 +106,31 @@ The terminal panel streams log lines colour-coded by level:
 | Grey | Debug |
 
 Use the autoscroll toggle (↓) to pause scrolling when inspecting earlier output. Click the trash icon to clear the display (does not delete the underlying logs).
+
+---
+
+## Where the space goes
+
+Snapshots share every unchanged file through hard links: a folder of thirty snapshots looks like thirty full copies, while a file that did not change is on the disk once. Adding up the sizes of the snapshot folders, as a file manager does, gives a number many times too large. Mnemosynce counts the real space instead.
+
+After each backup, a step of its own, **space**, counts the task's folder on the local store, each file on the disk once. It runs after the sync, so the backup itself takes no longer than before; for a large task the counting can take a while, as it reads every file's details. When the backup did not complete, there is no new snapshot and the step is skipped. A count that fails does not make the task fail, and is not a failure the [email reports](#email-reports) mention; the step's log says why.
+
+**In the task table** of the dashboard, the *Space* column shows what the task takes on the disk; hover to see what its snapshots would take as full copies. Click it for the task's page.
+
+**On the task's page**:
+
+- **On the disk**: what the task's folder takes, each file counted once. This is what `du -s` over the folder says.
+- **As full copies**: what the snapshots would take if each were a full copy, and below it what the hard links save.
+- **Local store**: the free space of the file system the store is on, which other data may share.
+- Per snapshot, newest first:
+
+| Column | What it means |
+|--------|---------------|
+| **Added** | The files that were new or changed since the snapshot before: the space that backup took. Counted oldest first, so a file is counted for the first snapshot that holds it |
+| **Freed when deleted** | The files no other snapshot holds. A file that is also linked from elsewhere, such as from another task's folder, would stay on the disk, so it is not counted |
+| **Kept by** | The [retention](configuration.md#retention-policy) rules that keep it: *daily*, *weekly*, *monthly*, *yearly*. *Removed by the next retention* means no rule keeps it any more |
+
+The figures are those of the last count, after the task's last backup; the page says when that was.
 
 ---
 

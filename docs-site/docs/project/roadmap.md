@@ -18,11 +18,11 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 Snapshots share every unchanged file through hard links, so a folder of snapshots looks far bigger than the space it takes: each snapshot seems to be a full copy, while a file that did not change is on the disk once. These show the real space ([design](features/storage-insight.md), [#58](https://github.com/mark-me/mnemosynce/issues/58)):
 
-- Per task, the space its snapshots really take on the disk, counting a shared file once, next to the size they would take as full copies, so you see what the hard links save
-- Per snapshot, what it added (the files that were new or changed since the snapshot before) and what deleting it would free (the files no other snapshot holds), so it is clear what retention keeps and what it costs
+- ✅ Per task, the space its snapshots really take on the disk, counting a shared file once, next to the size they would take as full copies, so you see what the hard links save
+- ✅ Per snapshot, what it added (the files that were new or changed since the snapshot before) and what deleting it would free (the files no other snapshot holds), so it is clear what retention keeps and what it costs
 - The free space on the local store, and how fast the tasks fill it, with a warning before it runs out
 - The same for the remote store, as far as it can be read over SSH
-- Counted after each backup and kept with the run, not on every visit to the page: counting the files of a large task takes a while
+- ✅ Counted after each backup and kept with the run, not on every visit to the page: counting the files of a large task takes a while
 
 ### 🗂️ v0.9.0 · Getting files back {#v090}
 

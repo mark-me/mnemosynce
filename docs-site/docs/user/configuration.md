@@ -152,14 +152,16 @@ Copying the files of a running database does not give a backup you can rely on: 
 
 ## Retention policy
 
-Mnemosynce applies a fixed retention window — you cannot currently change it per-task. Snapshots older than any of these windows are deleted after each run:
+Mnemosynce applies a fixed retention window — you cannot currently change it per-task. After each backup, a snapshot is kept when one of these rules keeps it, and deleted otherwise:
 
-| Granularity | Kept for |
-|-------------|---------|
-| Daily | 7 days |
-| Weekly | 4 weeks |
-| Monthly | 12 months |
-| Yearly | 5 years |
+| Rule | Keeps |
+|------|-------|
+| Daily | The snapshot of each of the last 7 days, today included |
+| Weekly | The snapshot made on Monday, of this week and the 4 weeks before |
+| Monthly | The first snapshot of this month and of each of the 12 months before |
+| Yearly | The first snapshot of this year and of each of the 5 years before |
+
+The page of a task under [Where the space goes](monitoring.md#where-the-space-goes) shows which rules keep each snapshot.
 
 ## The mail server
 

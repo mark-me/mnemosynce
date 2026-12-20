@@ -6,7 +6,7 @@ icon: lucide/hard-drive
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.8.0](../roadmap.md#v080) | Planned | [#58](https://github.com/mark-me/mnemosynce/issues/58) | [Restoring: the snapshot layout](../../user/restoring.md#understanding-the-snapshot-layout) |
+| [v0.8.0](../roadmap.md#v080) | In progress | [#58](https://github.com/mark-me/mnemosynce/issues/58) | [Restoring: the snapshot layout](../../user/restoring.md#understanding-the-snapshot-layout) |
 
 ## Why
 
@@ -48,15 +48,16 @@ The same figures for the remote store, as far as they can be read there.
 - Deleting a snapshot from the page; retention decides that.
 - Making snapshots smaller, such as compression or deduplication across tasks: see [what not to add](../roadmap.md#what-not-to-add).
 
-## Open questions
+## Decisions
 
-- Whether the counting is a step of its own in the run, with its own line in the progress view, or part of the backup step.
-- How *Freed when deleted* treats a file linked from a snapshot of another task (possible only by hand).
+- **The counting is a step of its own**, *space*, after the sync, with its own badge in the progress view. It runs when the backup made a snapshot, and does not change whether the task succeeded: a count that fails is shown, not reported as a failed backup.
+- **Freed when deleted follows the disk's link count**: a file also linked from anywhere else, such as from another task's folder, would stay on the disk, so it is not counted as freed.
+- **Built in three parts**: the local store with the task's page and the task table; then the dashboard's storage card, the pace and the warning; then the remote store.
 
 ## Done when
 
-- [ ] The real space per task and the size as full copies are shown, and match `du` over the task's folder
-- [ ] Every snapshot shows what it added and what deleting it would free
+- [x] The real space per task and the size as full copies are shown, and match `du` over the task's folder
+- [x] Every snapshot shows what it added and what deleting it would free
 - [ ] The dashboard shows used and free space and about when the store is full, with a warning ahead of it
 - [ ] The figures for the remote store are shown, or why they could not be counted
-- [ ] A backup takes no longer than before, except for the counting after it, which the progress view shows
+- [x] A backup takes no longer than before, except for the counting after it, which the progress view shows
