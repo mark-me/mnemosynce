@@ -1,0 +1,18 @@
+Hi there,
+
+{% if late %}
+These tasks have had no successful backup for longer than their limit:
+
+{% for line in late %}
+    - {{ line.task }}: {{ line.text }} (the limit is {{ line.limit }} days)
+{% endfor %}
+
+A successful backup means the whole task: backup, retention and the copy to the remote store. Check the dashboard and the last report for what went wrong. You will be reminded every three days while a task stays late.
+
+{% endif %}
+{% if back %}
+These tasks have had a successful backup again: {{ back | join(", ") }}.
+
+{% endif %}
+Kind regards,
+Your back-up system

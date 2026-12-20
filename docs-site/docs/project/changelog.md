@@ -12,6 +12,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 - Reports go through any mail server with SSL or STARTTLS, set with `SMTP_HOST`, `SMTP_SECURITY`, `SMTP_PORT`, `SMTP_USER` and `SMTP_PASSWORD` (or `SMTP_PASSWORD_FILE`); see [the mail server](../user/configuration.md#the-mail-server). Without `SMTP_HOST` they go through Gmail as before, so an install with only the Gmail settings needs no change. The email test on **Settings → Connections** goes through the server that is set, and names it
 - The choice of when reports are emailed: after every run (as before), only when something failed, or in a weekly summary with a report right away when something fails. It is set in the new **Email reports** card on the Schedule page, or as `email_when`, `email_summary_day` and `email_summary_time` in the configuration; see [email reports](../user/monitoring.md#email-reports)
+- A warning when a backup stopped: a task that has had no successful run for longer than its limit is marked on the dashboard, and emailed about once, every three days while it stays so, and once when it is back. The limit follows the task's schedule, a daily task gets two days, or is set with `stale_after_days`; see [a backup that stopped](../user/monitoring.md#a-backup-that-stopped) ([#56](https://github.com/mark-me/mnemosynce/issues/56))
 
 ### 🔄 Changed
 
@@ -20,6 +21,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ### 🐛 Fixed
 
+- The days since the last successful run in a report counted a run whose retention or sync had failed as a success. Only a run in which every step succeeded counts now ([#118](https://github.com/mark-me/mnemosynce/issues/118))
 - A scheduled run that was skipped because the task's previous run was still going, or still waiting for another task's run, was noted only in the application log. It is now a missed run, on the dashboard and in the next report, with the reason, so a task whose runs take longer than the time between them shows ([#90](https://github.com/mark-me/mnemosynce/issues/90))
 - `email_admin` never received the report of a failed run: it was named in the CC header, but the message was only handed to the mail server for `email_report`. It now gets its copy ([#114](https://github.com/mark-me/mnemosynce/issues/114))
 

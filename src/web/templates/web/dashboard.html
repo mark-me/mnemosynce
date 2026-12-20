@@ -141,6 +141,17 @@
 </div>
 {% endfor %}
 
+{% if late %}
+<div class="alert alert-danger d-flex align-items-start gap-2" role="alert" id="late-tasks">
+  <i class="bi bi-hourglass-bottom mt-1"></i>
+  <div>
+    <strong>{{ late | length }} task{{ "" if late | length == 1 else "s" }} without a successful backup for longer than {{ "its" if late | length == 1 else "their" }} limit:</strong>
+    {% for task, info in late.items() %}{{ task }} ({{ info.text | lower }}){{ ", " if not loop.last }}{% endfor %}.
+    {{ help.help_link("user/monitoring", "a-backup-that-stopped", "A backup that stopped in the documentation") }}
+  </div>
+</div>
+{% endif %}
+
 <!-- Summary cards -->
 <div class="row g-3 mb-4">
 
@@ -217,6 +228,9 @@
           <td class="fw-semibold">
             {{ t.task }}
             <span class="badge ms-1 fw-normal" data-run-badge hidden></span>
+            {% if t.task in late %}
+            <span class="badge text-bg-danger ms-1 fw-normal" title="The limit is {{ late[t.task].limit }} days">{{ late[t.task].text }}</span>
+            {% endif %}
             {% if t.total_runs == 0 %}
             <div class="small fw-normal text-body-secondary d-sm-none">Not run yet</div>
             {% endif %}

@@ -16,7 +16,7 @@ from flask import (
     url_for,
 )
 
-from backup_server.config_file import before_backup_errors, email_errors
+from backup_server.config_file import before_backup_errors, email_errors, stale_after_errors
 from web.auth import login_required
 from web.redirects import next_url
 from web.setup_state import is_setup_complete
@@ -174,6 +174,7 @@ def _validate(raw_yaml: str) -> list:
                     name = task.get("name", f"#{i + 1}")
                     errors.append(f"Task '{name}' is missing required key '{key}'.")
             errors.extend(before_backup_errors(task))
+            errors.extend(stale_after_errors(task))
     elif tasks is not None:
         errors.append("'tasks' must be a list.")
     return errors

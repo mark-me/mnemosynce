@@ -165,6 +165,8 @@ A thin SQLite wrapper. The `task_run` table holds the history; each row represen
 
 `_migrate()` adds the columns that came after the first release to an older database.
 
+`get_tasks_last_success()` gives per task the start of its last whole success: a run in which every step succeeded and that was not interrupted. `last_success_ends()` gives per task the end of that run and the end of its last successful backup step, `first_run_starts()` the start of its first run; the [stale check](web-app.md#backups-that-stopped-stalepy) uses them. The table `stale` keeps per task when it was first watched, when it went late and when it was last emailed about, through `stale_states()` and `set_stale_state()`.
+
 A run is written down when it starts. `main()` passes `LogDB.open_run` to `BackupTask` as `on_change`, which calls it when the run starts, and as each step starts and ends, with the step it is on and the path of its lock file. That goes into `run_open`, one row per run that has not ended; `add_task_run()` stores the run and removes that row in one transaction.
 
 `close_interrupted_runs(is_running)` stores the rows left in `run_open` whose lock no process holds (`backup_task.task_lock_held`) as interrupted runs: the steps that finished, the step it was on with `skip_reason` *Interrupted*, the steps after it as not run, and `interrupted = 1`. The web app calls it when it starts; `main()` calls it before a run, and at once when a run stops on an exception. A run from the command line that is still going holds its lock, and is left alone.
@@ -186,6 +188,10 @@ The `notice` table holds interrupted runs and scheduled runs that were missed (`
 ## The weekly summary — `weekly_summary.py`
 
 `summarise(db, tasks, start, end)` collects a summary from `LogDB.runs_between()` and `LogDB.notices_between()`: per task the runs, how many succeeded and the last success, and the runs that went wrong. A failed run is listed by its first failed step; an interrupted run is stored as a run and as a notice, and listed once, by its notice. `compose()` renders `summary_template.html` and `.txt`, with HTML escaped only in the HTML part. `send_summary()` sends it to `email_report`. When it is due is up to the web app ([weekly summary](web-app.md#weekly-summary-weekly_summarypy)); `LogDB.last_summary()` and `set_last_summary()` keep when the last one went out, in the table `summary`.
+
+## The warning when backups stopped — `stale_warning.py`
+
+`compose(late, back, sender, recipients)` renders `stale_template.html` and `.txt` for the tasks that are late and the tasks that are back, with HTML escaped only in the HTML part, and `subject()` names them. When to send it is up to the web app ([backups that stopped](web-app.md#backups-that-stopped-stalepy)).
 
 ## Shell scripts
 

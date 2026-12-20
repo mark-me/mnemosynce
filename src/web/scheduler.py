@@ -98,11 +98,13 @@ def init_scheduler(app) -> None:
     """
     sched = get_scheduler()
     from web.missed_runs import start_watching
+    from web.stale import start_stale_check
     from web.weekly_summary import start_summary
 
     # Before the jobs are registered: what happened while the server was down
     start_watching(app, sched)
     start_summary(app, sched)
+    start_stale_check(app, sched)
     task_schedules = _load_task_schedules(app)
     for task_name, cron in task_schedules.items():
         _register_task_job(app, sched, task_name, cron)
