@@ -6,7 +6,7 @@ icon: lucide/heart-pulse
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.7.0](../roadmap.md#v070) | Done | [#101](https://github.com/mark-me/mnemosynce/issues/101) | [A warning when backups stopped](stale-backup-warning.md), [Monitoring](../../user/monitoring.md) |
+| [v0.7.0](../changelog.md#v070) | Released in v0.7.0: [#120](https://github.com/mark-me/mnemosynce/pull/120) | [#101](https://github.com/mark-me/mnemosynce/issues/101) | [A warning when backups stopped](stale-backup-warning.md), [Monitoring](../../user/monitoring.md) |
 
 ## Why
 

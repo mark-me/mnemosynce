@@ -6,7 +6,7 @@ icon: lucide/hourglass
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.7.0](../roadmap.md#v070) | Done | [#56](https://github.com/mark-me/mnemosynce/issues/56) | [Monitoring](../../user/monitoring.md) |
+| [v0.7.0](../changelog.md#v070) | Released in v0.7.0: [#119](https://github.com/mark-me/mnemosynce/pull/119) | [#56](https://github.com/mark-me/mnemosynce/issues/56) | [Monitoring](../../user/monitoring.md) |
 
 ## Why
 

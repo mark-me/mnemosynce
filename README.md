@@ -17,7 +17,10 @@ A beautiful, reliable backup orchestrator for Linux home servers. Mnemosynce (Mn
 - **Web dashboard** - Real-time status, history, configuration editor, and progress monitoring
 - **Guided setup** - First-time wizard walks you through configuration, SSH keys, and scheduling
 - **Scheduled runs** - Built-in APScheduler with flexible cron-style timing
-- **Email reports** - Rich HTML summaries with log attachments on failures
+- **Email reports** - Through Gmail or any SMTP server: after every run, only when something failed, or as a weekly summary, with log attachments on failures
+- **Stopped-backup warning** - Warns on the dashboard and by email when a task has had no successful backup for longer than its schedule allows
+- **Health check** - `/health` for Docker, `/health/backups` for monitoring tools such as Uptime Kuma
+- **Works offline** - The web UI serves its own styles and scripts, so it needs no internet
 - **Multi-source** - Supports local paths and remote SSH sources (`user@host:/path`)
 
 ## 🔁 Restoring is just copying
@@ -63,6 +66,7 @@ Then open [http://your-server:5000](http://your-server:5000) and follow the setu
 
 > [!IMPORTANT]
 > `GMAIL_PASSWORD` must be a Gmail **app password**, not your regular Google account password. See the [Gmail app password setup guide](https://mark-me.github.io/mnemosynce/user/gmail-app-password/) for instructions.
+> For another mail server, set `SMTP_HOST`, `SMTP_USER` and `SMTP_PASSWORD` instead; see [the mail server](https://mark-me.github.io/mnemosynce/user/configuration/#the-mail-server).
 
 > [!TIP]
 > Before running your first backup, go to **Settings → Connections** and use the **Trust host key** panel for each remote host. SSH refuses to connect non-interactively to unknown hosts, so this step is required before connection tests or backup runs will succeed.
@@ -163,6 +167,9 @@ mnemosynce/
 │   │   ├── config_file.py     # Reads and validates backup_config.yml
 │   │   ├── database.py        # SQLite run log
 │   │   ├── email_report.py    # Composes and sends the HTML status email
+│   │   ├── mail_server.py     # Gmail or any SMTP server, from the environment
+│   │   ├── weekly_summary.py  # Composes the weekly summary email
+│   │   ├── stale_warning.py   # Composes the email when backups stopped
 │   │   ├── main.py            # CLI entry point
 │   │   ├── backup.sh          # rsync snapshot script
 │   │   ├── delete_old_backups.sh    # Retention policy script
@@ -173,13 +180,16 @@ mnemosynce/
 │       ├── app.py             # Flask application factory
 │       ├── scheduler.py       # APScheduler singleton + live log bridging
 │       ├── setup_state.py     # Session-backed setup readiness checks
+│       ├── missed_runs.py     # Heartbeat, interrupted and missed runs
+│       ├── stale.py           # Which tasks are late, and the warning email
+│       ├── health.py          # /health and /health/backups
 │       └── routes/            # One blueprint per feature area
 ├── docs-site/                 # Zensical documentation source
 │   ├── zensical.toml
 │   └── docs/
 │       ├── user/              # User guide
 │       └── developer/         # Developer guide
-├── tests/                     # pytest suite (88 tests, no real I/O)
+├── tests/                     # pytest suite; the functional tests run over SSH in Docker
 ├── docker/Dockerfile
 └── pyproject.toml
 ```
