@@ -6,7 +6,7 @@ icon: lucide/folder-search
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.9.0](../roadmap.md#v090) | Done | [#102](https://github.com/mark-me/mnemosynce/issues/102) | [Restoring files](../../user/restoring.md), [D1](../decisions.md#d1) |
+| [v0.9.0](../changelog.md#v090) | Released in v0.9.0: [#131](https://github.com/mark-me/mnemosynce/pull/131), [#132](https://github.com/mark-me/mnemosynce/pull/132) | [#102](https://github.com/mark-me/mnemosynce/issues/102) | [Restoring files](../../user/restoring.md), [D1](../decisions.md#d1) |
 
 ## Why
 

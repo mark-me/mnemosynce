@@ -12,6 +12,7 @@ A beautiful, reliable backup orchestrator for Linux home servers. Mnemosynce (Mn
 
 - **Snapshot backups** - Efficient daily/weekly/monthly/yearly snapshots using `rsync` + hard links
 - **Simple restores** - Every snapshot is a plain directory; restore a single file or everything with `cp` or `rsync` - no special tool needed
+- **Getting files back** - Browse a snapshot in the web UI and download a file or a folder, find a file in all snapshots with its versions, see what changed between two snapshots, and restore a file or folder to where it came from
 - **Smart retention** - Automatically prunes old backups according to your policy
 - **Remote sync** - Securely mirrors everything to a secondary location over SSH
 - **Web dashboard** - Real-time status, history, configuration editor, and progress monitoring
@@ -26,7 +27,7 @@ A beautiful, reliable backup orchestrator for Linux home servers. Mnemosynce (Mn
 
 ## 🔁 Restoring is just copying
 
-Every snapshot is a **plain, browsable directory**. There is no proprietary format, no import command, no restore wizard. When you need a file back, you already know how:
+Every snapshot is a **plain, browsable directory**. There is no proprietary format and no import command: the web UI can browse a snapshot and put a file back, but you never need it. When you need a file back, you already know how:
 
 ```bash
 # Restore a single file
@@ -173,6 +174,7 @@ mnemosynce/
 │   │   ├── stale_warning.py   # Composes the email when backups stopped
 │   │   ├── space.py           # Counts where the space goes, locally and over SSH
 │   │   ├── store_warning.py   # Composes the email when a store fills up
+│   │   ├── restore.py         # Puts a file or folder of a snapshot back in its source
 │   │   ├── main.py            # CLI entry point
 │   │   ├── backup.sh          # rsync snapshot script
 │   │   ├── delete_old_backups.sh    # Retention policy script
@@ -188,6 +190,8 @@ mnemosynce/
 │       ├── health.py          # /health and /health/backups
 │       ├── store.py           # The stores' pace, and the warning before one is full
 │       ├── docs.py            # The help links, and the help under /help/
+│       ├── snapshot_browser.py # Browse, download and find in the snapshots
+│       ├── snapshot_compare.py # What changed between two snapshots
 │       └── routes/            # One blueprint per feature area
 ├── docs-site/                 # Zensical documentation source
 │   ├── zensical.toml

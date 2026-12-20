@@ -6,7 +6,11 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
-## 🚧 Unreleased
+## 📦 v0.9.0 {#v090}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-20
 
 ### ✨ Added
 

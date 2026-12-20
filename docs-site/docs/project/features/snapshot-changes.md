@@ -6,7 +6,7 @@ icon: lucide/git-compare
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.9.0](../roadmap.md#v090) | Done | [#104](https://github.com/mark-me/mnemosynce/issues/104) | [Browse a snapshot](snapshot-browser.md), [Where the space goes](storage-insight.md) |
+| [v0.9.0](../changelog.md#v090) | Released in v0.9.0: [#133](https://github.com/mark-me/mnemosynce/pull/133) | [#104](https://github.com/mark-me/mnemosynce/issues/104) | [Browse a snapshot](snapshot-browser.md), [Where the space goes](storage-insight.md) |
 
 ## Why
 

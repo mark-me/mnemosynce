@@ -14,15 +14,6 @@ Mnemosynce orchestrates rsync for one home server, and stays that small: snapsho
 
 Each release has a theme. The order can change, and a feature may move to another release when that makes sense. ✅ marks what is on `main` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mnemosynce project](https://github.com/users/mark-me/projects/2) shows where each one stands.
 
-### 🗂️ v0.9.0 · Getting files back {#v090}
-
-Getting a file back now means a shell on the server. These make it a few clicks in the web UI, without changing how snapshots are kept ([D1](decisions.md#d1)):
-
-- ✅ Browse a snapshot: pick a task and a date, walk through its folders, and download a file, or a folder as a zip · [Design](features/snapshot-browser.md) · [#102](https://github.com/mark-me/mnemosynce/issues/102)
-- ✅ Find a file in all snapshots of a task, with the dates each version was there · [Design](features/snapshot-browser.md) · [#102](https://github.com/mark-me/mnemosynce/issues/102)
-- ✅ Restore a file or folder to where it came from, replacing the current version or keeping it beside it · [Design](features/restore-to-source.md) · [#103](https://github.com/mark-me/mnemosynce/issues/103)
-- ✅ What changed between two snapshots: the files added, changed and removed, to see when a file changed or disappeared · [Design](features/snapshot-changes.md) · [#104](https://github.com/mark-me/mnemosynce/issues/104)
-
 ### 🛡️ v0.10.0 · Backups you can count on {#v0100}
 
 - Check a snapshot against the remote store or the source with checksums, by hand and every month by itself: proof that a backup can be read back, not only that it was written · [Design](features/snapshot-check.md) · [#105](https://github.com/mark-me/mnemosynce/issues/105)
