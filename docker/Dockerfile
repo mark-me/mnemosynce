@@ -1,4 +1,15 @@
 # syntax=docker/dockerfile:1
+
+# The user guide of this version, as the help the web app serves under /help/
+# (web/docs.py). Only the built pages go into the image, not Zensical.
+FROM ghcr.io/astral-sh/uv:python3.13-alpine AS help
+WORKDIR /build
+COPY pyproject.toml uv.lock ./
+COPY docs-site/ ./docs-site/
+RUN uv sync --frozen --no-install-project --no-dev --extra docs --no-cache \
+    && cd docs-site \
+    && uv run --frozen --no-sync python build_help.py --strict /build/help
+
 FROM ghcr.io/astral-sh/uv:python3.13-alpine
 
 ARG APP_VERSION=dev
@@ -35,6 +46,9 @@ COPY src/ ./src/
 
 # Copy the README for easy access in the container (optional, but can be helpful for debugging or reference)
 COPY README.md ./
+
+# The help, built in the stage above (HELP_DIR's default in config.py)
+COPY --from=help /build/help/ ./help/
 
 # Without a cache: it would stay in the image, with the build tools in it.
 RUN uv sync --frozen --no-dev --no-cache

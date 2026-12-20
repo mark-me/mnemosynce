@@ -14,6 +14,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 - The local store on the dashboard: its free space, what backups and other data take, how fast it fills over the last 30 days, and about when it is full. When that is within `store_warning_days` (two weeks by default), the dashboard warns and Mnemosynce emails, as it does for a backup that stopped; see [the local store](../user/monitoring.md#the-local-store) ([#58](https://github.com/mark-me/mnemosynce/issues/58))
 - Where the space goes, on the remote store: after a sync that succeeded, the space step also counts the task's folder on the remote store, over SSH with `df`, `du`, `find` and `ls`, so nothing needs to be installed there. The task's page shows the same figures for it, with what could not be counted and why; the dashboard shows a *Remote store* card with its pace, and warns and emails before it is full, as for the local store; see [the remote store](../user/monitoring.md#the-remote-store) ([#58](https://github.com/mark-me/mnemosynce/issues/58))
 
+### 🔄 Changed
+
+- The help is part of the image: the web app serves the user guide of its own version under `/help/`, without a login and without loading anything from outside, and every help link goes there, so the help describes the version that runs. Without that build, as when running from the source, the links go to the [documentation site](https://mark-me.github.io/mnemosynce/) as before; see [the environment variables](../user/docker.md#environment-variables) ([#128](https://github.com/mark-me/mnemosynce/issues/128))
+
 ### 🐛 Fixed
 
 - The configuration guide described the retention rules as 7 days, 4 weeks, 12 months and 5 years. It now says what the retention script keeps: the snapshot of each of the last 7 days, those of the Mondays of this week and the 4 weeks before, and the first of this month and the 12 before and of this year and the 5 before

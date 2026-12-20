@@ -23,7 +23,7 @@ The Flask application lives in `src/web/`. It is created by `create_app()` in `a
 
 ### Help links — `docs.py`
 
-`docs_url(page, anchor=None)` is a template global that gives the URL of a documentation page on the site in `DOCS_URL` (default `https://mark-me.github.io/mnemosynce/`). `page` is the source path below `docs-site/docs` without `.md`, such as `user/scheduling`; `anchor` is a heading's id, such as `cron-expression-reference`.
+`docs_url(page, anchor=None)` is a template global that gives the URL of a documentation page: in the help this app serves under `/help/` when it is built, otherwise on the published documentation (`DEFAULT_DOCS_URL`); `DOCS_URL`, when set, overrides both. `page` is the source path below `docs-site/docs` without `.md`, such as `user/scheduling`; `anchor` is a heading's id, such as `cron-expression-reference`.
 
 A page names its documentation at the top of its template, and `base.html` points the navbar's **Help** item there:
 
@@ -34,6 +34,8 @@ A page names its documentation at the top of its template, and `base.html` point
 ```
 
 `help.page_help(help_page, help_anchor | default(none))` puts the same link next to the page title, and `help.help_link(page, anchor, title)` puts a question mark next to a field or card. `tests/test_help_links.py` checks that every page and section the templates link to exists in `docs-site/docs`, so renaming a page or a heading the UI links to fails the tests.
+
+The help ([D5](../project/decisions.md#d5)) is the user guide alone, built by `docs-site/build_help.py`: it copies `docs/user` and `docs/images`, writes a configuration from `zensical.toml` with the user guide's navigation and without the theme's fonts, builds it, and fails when a page would load a script, stylesheet or font from another site or holds a diagram, for which the theme fetches mermaid from unpkg. The Dockerfile's `help` stage runs it, strictly, and the image keeps only the pages, in `/app/help`, which is `HELP_DIR`'s default. The blueprint in `docs.py` serves them without a login: `/help/` sends you to `/help/user/`, a page's address to its `index.html`, and `send_from_directory` refuses a path outside the folder. To try it from the source, run `uv run --extra docs python build_help.py` in `docs-site`; it builds into `help/` at the root of the repository, which git ignores.
 
 ### Libraries — `vendor.py` and `static/vendor`
 

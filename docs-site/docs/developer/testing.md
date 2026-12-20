@@ -77,6 +77,7 @@ A secret that was pushed has to be revoked and replaced: removing it in a later 
 | `test_health_check.py` | `/health` and `/health/backups`: without a login, the scheduler's heartbeat, the setup, late tasks by the dashboard's rule, a broken config, answers that name no task |
 | `test_storage_insight.py` | Counting the space against `du`, what a snapshot added and would free, the retention rules against `delete_old_backups.sh`, the space step, storing a count, a count that was interrupted, the *Space* column and the task's page |
 | `test_local_store.py` | The pace of the local store, its backups and other data, `store_warning_days`, the warning emails and when they go out, the dashboard's card and warning |
+| `test_help_in_the_app.py` | The help links with and without the built help and with `DOCS_URL`, serving the help under `/help/` without a login and nothing outside it, and `build_help.py`: the user guide only, its configuration, and refusing a page that loads from outside |
 | `test_remote_store.py` | The script that counts the remote store, run with `sh` against `count_task`, reading its output and errors, the count over SSH and on a local path, no count after a failed sync, storing it apart, the remote card, pace and warning, and the remote section of the task's page |
 | `test_main.py` | `main()` end-to-end with fakes, log cleanup, password reader |
 | `test_setup_wizard.py` | `setup_state`, `setup_guard`, wizard routes |
