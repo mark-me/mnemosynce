@@ -6,7 +6,7 @@ icon: lucide/chef-hat
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.6.0](../roadmap.md#v060) | Planned: after [a command before the backup](before-backup.md) | [#71](https://github.com/mark-me/mnemosynce/issues/71) | [A command before the backup](before-backup.md) |
+| [v0.6.0](../roadmap.md#v060) | Done | [#71](https://github.com/mark-me/mnemosynce/issues/71) | [A command before the backup](before-backup.md) |
 
 ## Why
 
@@ -14,7 +14,7 @@ icon: lucide/chef-hat
 
 ## What you see
 
-A user guide page, *Backing up databases and apps*, with the explanation of dumps that is now in the configuration guide, and then one recipe per database and per app. The configuration guide keeps the `before_backup` fields and links to the page.
+A folder in the user guide, [Databases and apps](../../user/databases/index.md): an overview that explains dumps, how `before_backup` runs and the rights the SSH user needs, and then a page per database and per app. The configuration guide keeps the `before_backup` fields and links to the folder.
 
 Every recipe has the same parts:
 
@@ -48,16 +48,17 @@ The recipes:
 - Automatic tests of the recipes against real databases.
 - A recipe for every app. The list grows with what people use and ask for.
 
-## Open questions
+## Decisions
 
-- **Nextcloud and other apps that want maintenance mode** for the whole backup: without a command after the backup, maintenance mode can only be on during the dump. Either the recipe accepts that the files and the database may differ by a few minutes, or the feature gets a command after the backup as well.
-- **InfluxDB and Elasticsearch**: in this list, or later on request.
-- **One page or a folder**: past eight or so recipes, a page per database and per app may read better than one long page.
+- **Nextcloud's maintenance mode** is on only during the dump, not during the copy of the files. The files and the database may differ by the minutes the copy takes; `occ files:scan --all` after a restore puts that right. A command after the backup is not added for it.
+- **InfluxDB and Elasticsearch** come later, on request; they are on the [ideas](../ideas.md#backups) page.
+- **A folder** with a page per database and per app, instead of one long page.
+- **The app's files** often belong to the user the app runs as, so the recipes say the SSH user must be able to read them: `root`, or an ACL.
 
 ## Done when
 
-- [ ] The user guide page explains dumps and holds the recipes; the configuration guide links to it
-- [ ] Recipes for PostgreSQL, MySQL and MariaDB, SQLite, MongoDB and Redis
-- [ ] Recipes for Nextcloud, Home Assistant, Immich, Vaultwarden, Paperless-ngx, and Forgejo or Gitea
-- [ ] Every recipe has every part, and its backup and restore were tested by hand
-- [ ] The guide's current examples are recipes too: SQLite writes under a temporary name, and MariaDB dumps as the app's user instead of root
+- [x] The user guide explains dumps and holds the recipes; the configuration guide links to them
+- [x] Recipes for PostgreSQL, MySQL and MariaDB, SQLite, MongoDB and Redis
+- [x] Recipes for Nextcloud, Home Assistant, Immich, Vaultwarden, Paperless-ngx, and Forgejo or Gitea
+- [x] Every recipe has every part, and its backup and restore were tested by hand
+- [x] The guide's current examples are recipes too: SQLite writes under a temporary name, and MariaDB dumps as the app's user instead of root

@@ -19,7 +19,7 @@ Before you begin, make sure you have:
 
 - [x] [Install](installation.md) Mnemosynce on your backup server
 - [ ] Complete the [first-time setup wizard](setup-wizard.md) in the web UI
-- [ ] Write your [backup configuration](configuration.md)
+- [ ] Write your [backup configuration](configuration.md), with a [recipe](databases/index.md) for each database or app
 - [ ] Generate [SSH keys](ssh-keys.md) for passwordless access to remote hosts
 - [ ] Test connectivity and [set a schedule](scheduling.md)
 - [ ] Watch your first run in the [dashboard and progress view](monitoring.md)

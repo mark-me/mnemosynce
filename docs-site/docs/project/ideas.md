@@ -17,6 +17,7 @@ Things being considered, and not planned in a release yet. Some will happen, som
 
 - **Check a snapshot** against the remote store, or against the source, with rsync's checksums: proof that a backup can be read back, not only that it was written
 - **Ready-made dump settings** for the databases the [recipes](features/database-recipes.md) cover, such as `before_backup: {postgres: {container: app-db, database: app}}`, instead of a command to adapt
+- **Recipes for InfluxDB and Elasticsearch**, next to the [database and app recipes](../user/databases/index.md), when someone asks for them
 - **Cancel a running backup** from the progress view
 - **A bandwidth limit** for the sync to the remote store (rsync's `--bwlimit`), for an upload that should not fill the line in the evening
 - **A remote store per task**, or more than one: a second copy of the most important tasks at another address

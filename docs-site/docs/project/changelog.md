@@ -8,6 +8,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- Tested recipes for backing up databases and apps, in a new section of the user guide, [Databases and apps](../user/databases/index.md): PostgreSQL, MySQL and MariaDB, SQLite, MongoDB and Redis, and Nextcloud, Home Assistant, Immich, Vaultwarden, Paperless-ngx and Forgejo. Each says what to back up, the command that makes the dump, the rights the SSH user needs, how to restore and how to check a dump, and was tested with a backup by Mnemosynce and a restore into a new install. The examples in the configuration guide moved there: the SQLite copy is now written under a temporary name, and the MariaDB dump runs as the app's user instead of root
+
 ### 🐛 Fixed
 
 - The weekday of a schedule was counted from Monday instead of from Sunday as in cron, so the preset *Weekly Sun 03:00* (`0 3 * * 0`) ran on Monday, and `1-5` from Tuesday to Saturday. A weekday now means what it means in cron: `0` and `7` are Sunday, `1-5` is Monday to Friday, and a step such as `*/2` counts from Sunday. A schedule with a weekday number runs on a different day from this version on; one with names, such as `mon-fri`, is not affected
