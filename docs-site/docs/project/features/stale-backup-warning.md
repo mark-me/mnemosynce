@@ -15,13 +15,13 @@ A backup can stop in many ways: a schedule that was switched off by mistake, a t
 ## What you see
 
 - **On the dashboard**, a task without a successful backup for longer than its limit is marked *No backup for 3 days* in red in the task table, and the summary says how many tasks are late.
-- **By email**, once when a task goes over its limit, and again every few days while it stays over, also when no run happens at all to send a report.
+- **By email**, once when a task goes over its limit, again every three days while it stays over, also when no run happens at all to send a report, and once more when a backup succeeds again.
 
 ## Rules
 
 - **The limit is per task**: by default a little more than its schedule (a daily task: two days; a weekly task: eight days), or set by hand, such as `stale_after_days: 3` in the task.
 - **A task without a schedule** has no limit unless one is set by hand; it is started by hand on purpose.
-- **Successful means the whole task**: backup, retention and sync. A task whose sync fails every night is late for the remote store.
+- **Successful means the whole task**: backup, retention and sync. A task whose backup succeeds but whose sync fails every night is late too, and its mark says why: *No copy on the remote store for 3 days*.
 - **The check runs on its own**, every hour, not only after a run, so a server on which nothing runs any more still warns, as long as Mnemosynce itself runs.
 - **The email** goes to `email_report` and `email_admin`, through the [mail server that is set](email-reports.md).
 
@@ -29,10 +29,10 @@ A backup can stop in many ways: a schedule that was switched off by mistake, a t
 
 - A warning from outside, for when the whole server is down; that needs something else to watch it, such as a [health check](../ideas.md).
 
-## Open questions
+## Decisions
 
-- Whether a task whose backup succeeds but whose sync fails counts as late, or gets a warning of its own.
-- How often to repeat the email.
+- **A failing sync makes a task late**, with the reason in the mark, instead of a warning of its own.
+- **The email is repeated every three days** while a task stays late, and one more says when it is back.
 
 ## Done when
 
