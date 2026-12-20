@@ -6,7 +6,7 @@ icon: lucide/folder-search
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.9.0](../roadmap.md#v090) | In progress | [#102](https://github.com/mark-me/mnemosynce/issues/102) | [Restoring files](../../user/restoring.md), [D1](../decisions.md#d1) |
+| [v0.9.0](../roadmap.md#v090) | Done | [#102](https://github.com/mark-me/mnemosynce/issues/102) | [Restoring files](../../user/restoring.md), [D1](../decisions.md#d1) |
 
 ## Why
 
@@ -45,11 +45,15 @@ Getting a file back now means a shell on the server: find the task folder, pick 
 - **Two archives at a time**: each download holds one of the web app's threads for as long as it lasts, and the progress view needs threads too. A third gets *429 Too Many Requests*; a single file is not limited.
 - **A folder shows its first 5,000 entries**, with the number there are.
 - **The tasks are those of the configuration**: a folder in the local store that is not a task, such as of a task that was removed, is not shown.
+- **Finding looks for files whose name holds the text**, case ignored: not folders, whose copies in the snapshots are never the same folder, and not links.
+- **A version is the same file on the disk**, the same inode, in snapshots that follow each other. A change of rights or owner only is a new version too, as the backup then stores a new copy; a file gone for a snapshot and back starts a new range.
+- **The results are sent as they are found**, after each snapshot, as NDJSON that the page reads; stopping the request ends the search.
+- **At most 1,000 files are followed**, the others counted, and **one search runs at a time**, as each holds one of the web app's threads for as long as it walks.
 
 ## Done when
 
 - [x] A task and a snapshot can be picked, and its folders walked
 - [x] A file downloads as it is, a folder as a zip, streamed
-- [ ] Finding a name in all snapshots shows each version with the dates it was there
+- [x] Finding a name in all snapshots shows each version with the dates it was there
 - [x] No path, link or name leads outside the snapshot, checked by a test
-- [ ] The restoring guide describes it, next to the commands
+- [x] The restoring guide describes it, next to the commands
