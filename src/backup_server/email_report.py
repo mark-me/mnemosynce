@@ -54,6 +54,8 @@ def enrich_task_status(lst_task_status: list, db_log: LogDB) -> list:
 _MISSED_REASONS = {
     "down": "Mnemosynce was not running",
     "late": "Mnemosynce would have started it more than five minutes late",
+    "busy": "the previous run of the task was still going",
+    "queued": "the previous run of the task was still waiting for another task's run to finish",
 }
 
 

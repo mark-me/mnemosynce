@@ -11,7 +11,10 @@ When the server starts, ``start_watching``:
   current schedule should have started it after that time, and that did not
   start since, missed a run. Missed runs of one task count as one: the last;
 - has the scheduler report a run it starts more than five minutes late (its
-  ``misfire_grace_time``) as missed too.
+  ``misfire_grace_time``) as missed too;
+- and a run it skips because the task's previous run is still going, or still
+  waits for another task's run to finish: a task has one job, and the
+  scheduler runs one instance of a job at a time.
 
 Nothing starts on its own: a missed run is a warning on the dashboard, with a
 button to run it, and a line in the next report.
@@ -24,7 +27,7 @@ import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from apscheduler.events import EVENT_JOB_MISSED
+from apscheduler.events import EVENT_JOB_MAX_INSTANCES, EVENT_JOB_MISSED
 
 from backup_server.backup_task import task_lock_held
 from backup_server.database import LogDB
@@ -43,6 +46,8 @@ _MAX_FIRE_TIMES = 1_000_000
 REASONS = {
     "down": "the server was not running",
     "late": "the server would have started it more than five minutes late",
+    "busy": "the previous run of the task was still going",
+    "queued": "the previous run of the task was still waiting for another task's run to finish",
 }
 
 _listener = None
@@ -75,8 +80,8 @@ def start_watching(app, sched) -> None:
     global _listener
     if _listener is not None:
         sched.remove_listener(_listener)
-    _listener = lambda event: on_job_missed(app, event)  # noqa: E731
-    sched.add_listener(_listener, EVENT_JOB_MISSED)
+    _listener = lambda event: on_job_not_run(app, event)  # noqa: E731
+    sched.add_listener(_listener, EVENT_JOB_MISSED | EVENT_JOB_MAX_INSTANCES)
 
 
 def read_heartbeat(data_root: Path) -> float | None:
@@ -172,18 +177,39 @@ def find_missed_runs(app, went_down: float, now: float) -> list[str]:
     return missed
 
 
-def on_job_missed(app, event) -> None:
-    """The scheduler did not start a task's run: it would have been more than
-    five minutes late, as after the computer was suspended."""
+def on_job_not_run(app, event) -> None:
+    """The scheduler did not start a task's run, and says so with *event*:
+
+    - ``EVENT_JOB_MISSED``: it would have been more than five minutes late, as
+      after the computer was suspended;
+    - ``EVENT_JOB_MAX_INSTANCES``: the task's job was still running, because
+      its previous run is still going (``busy``), or still waits for the run of
+      other tasks to finish (``queued``), as only one backup runs at a time.
+    """
     job_id = getattr(event, "job_id", "") or ""
     if not job_id.startswith(_TASK_JOB_PREFIX):
         return
     task = job_id[len(_TASK_JOB_PREFIX):]
+    if event.code == EVENT_JOB_MAX_INSTANCES:
+        reason = _busy_or_queued(task)
+        times = event.scheduled_run_times
+    else:
+        reason, times = "late", [event.scheduled_run_time]
     try:
         with LogDB(Path(app.config["DB_PATH"])) as log_db:
-            log_db.add_missed_run(task, event.scheduled_run_time.timestamp(), "late")
+            for when in times:
+                log_db.add_missed_run(task, when.timestamp(), reason)
     except Exception:
         logger.warning("Could not note the missed run of task '%s'", task, exc_info=True)
+
+
+def _busy_or_queued(task: str) -> str:
+    """Why a task's job is still running: ``busy`` when the run going now
+    includes the task, ``queued`` when it waits for that run to finish."""
+    from web.run_state import state
+
+    snapshot = state.snapshot()
+    return "busy" if snapshot["active"] and task in snapshot["tasks"] else "queued"
 
 
 def missed_run_warnings(db_path: Path) -> list[dict]:

@@ -20,6 +20,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ### 🐛 Fixed
 
+- A scheduled run that was skipped because the task's previous run was still going, or still waiting for another task's run, was noted only in the application log. It is now a missed run, on the dashboard and in the next report, with the reason, so a task whose runs take longer than the time between them shows ([#90](https://github.com/mark-me/mnemosynce/issues/90))
 - `email_admin` never received the report of a failed run: it was named in the CC header, but the message was only handed to the mail server for `email_report`. It now gets its copy ([#114](https://github.com/mark-me/mnemosynce/issues/114))
 
 - The web UI loaded Bootstrap, its icons and the configuration editor from public CDNs, so on a network without internet it lost its layout, and when only the editor failed to load the configuration could not be edited at all. Mnemosynce now serves these files itself, at the same versions, and the configuration shows as a plain text box that can be edited and saved when the editor does not load

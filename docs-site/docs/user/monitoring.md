@@ -43,7 +43,7 @@ If the task list in `backup_config.yml` cannot be read (a YAML error, `tasks` no
 A backup can fail to happen in two ways without failing itself:
 
 - **An interrupted run.** When the server or the container restarts during a backup, the run stops halfway. When Mnemosynce starts again, the run is in the history and the recent runs as *Interrupted*, with the step it was on marked *Interrupted* and the steps after it *Not run*. A snapshot it was making never got its date, and the next backup removes what it left.
-- **A missed run.** When the server was down at the time a schedule should have started a backup, or the backup would have started more than five minutes late, the dashboard shows a warning: *The backup of 2026-12-19 04:00 CET did not run: the server was not running.*, with the tasks of that schedule. **Run now** starts those tasks, as the start button of a task does; **Dismiss** removes the warning. It also goes when those tasks ran again.
+- **A missed run.** When the server was down at the time a schedule should have started a backup, the backup would have started more than five minutes late, or the task's previous run was still going or still waiting for another task's run to finish, the dashboard shows a warning: *The backup of 2026-12-19 04:00 CET did not run: the server was not running.*, with the tasks of that schedule. **Run now** starts those tasks, as the start button of a task does; **Dismiss** removes the warning. It also goes when those tasks ran again.
 
 Nothing starts on its own after a restart: a backup at an unexpected moment, during the day, can be worse than a warning. The next [email report](#email-reports) mentions each interrupted and missed run once.
 
