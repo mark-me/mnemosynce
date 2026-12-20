@@ -6,7 +6,7 @@ icon: lucide/undo-2
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.9.0](../roadmap.md#v090) | Done | [#103](https://github.com/mark-me/mnemosynce/issues/103) | [Browse a snapshot](snapshot-browser.md), [Restoring files](../../user/restoring.md), [D2](../decisions.md#d2) |
+| [v0.9.0](../changelog.md#v090) | Released in v0.9.0: [#134](https://github.com/mark-me/mnemosynce/pull/134) | [#103](https://github.com/mark-me/mnemosynce/issues/103) | [Browse a snapshot](snapshot-browser.md), [Restoring files](../../user/restoring.md), [D2](../decisions.md#d2) |
 
 ## Why
 
