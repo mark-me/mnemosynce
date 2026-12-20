@@ -14,7 +14,7 @@ The official image is built from `docker/Dockerfile` and published to the GitHub
 ghcr.io/mark-me/mnemosynce:latest
 ```
 
-It is published for amd64. Versions up to 0.4.1 are published for arm64 too; see the [known issues](../project/known-issues.md#docker) for why later ones are not.
+It is published for amd64 and arm64. Version 0.5.0 is the exception: it was published for amd64 only, because Alpine published no arm64 updates for a while, and an arm64 image would have kept packages with known vulnerabilities. On arm64, go from 0.4.1 straight to 0.6.0 or later.
 
 The image is based on `ghcr.io/astral-sh/uv:python3.13-alpine` and includes:
 
