@@ -20,7 +20,8 @@ A beautiful, reliable backup orchestrator for Linux home servers. Mnemosynce (Mn
 - **Email reports** - Through Gmail or any SMTP server: after every run, only when something failed, or as a weekly summary, with log attachments on failures
 - **Stopped-backup warning** - Warns on the dashboard and by email when a task has had no successful backup for longer than its schedule allows
 - **Health check** - `/health` for Docker, `/health/backups` for monitoring tools such as Uptime Kuma
-- **Works offline** - The web UI serves its own styles and scripts, so it needs no internet
+- **Where the space goes** - Per task and per snapshot, the space the backups really take, and for the local and the remote store how fast they fill, with a warning before one is full
+- **Works offline** - The web UI serves its own styles and scripts, and the user guide of its own version as its help, so it needs no internet
 - **Multi-source** - Supports local paths and remote SSH sources (`user@host:/path`)
 
 ## 🔁 Restoring is just copying
@@ -163,13 +164,15 @@ uv run pytest --cov=src --cov-report=term-missing -m "not functional"
 mnemosynce/
 ├── src/
 │   ├── backup_server/         # Core backup engine - no Flask dependency
-│   │   ├── backup_task.py     # Orchestrates one task: backup → retention → sync
+│   │   ├── backup_task.py     # Orchestrates one task: backup → retention → sync → space
 │   │   ├── config_file.py     # Reads and validates backup_config.yml
 │   │   ├── database.py        # SQLite run log
 │   │   ├── email_report.py    # Composes and sends the HTML status email
 │   │   ├── mail_server.py     # Gmail or any SMTP server, from the environment
 │   │   ├── weekly_summary.py  # Composes the weekly summary email
 │   │   ├── stale_warning.py   # Composes the email when backups stopped
+│   │   ├── space.py           # Counts where the space goes, locally and over SSH
+│   │   ├── store_warning.py   # Composes the email when a store fills up
 │   │   ├── main.py            # CLI entry point
 │   │   ├── backup.sh          # rsync snapshot script
 │   │   ├── delete_old_backups.sh    # Retention policy script
@@ -183,6 +186,8 @@ mnemosynce/
 │       ├── missed_runs.py     # Heartbeat, interrupted and missed runs
 │       ├── stale.py           # Which tasks are late, and the warning email
 │       ├── health.py          # /health and /health/backups
+│       ├── store.py           # The stores' pace, and the warning before one is full
+│       ├── docs.py            # The help links, and the help under /help/
 │       └── routes/            # One blueprint per feature area
 ├── docs-site/                 # Zensical documentation source
 │   ├── zensical.toml

@@ -6,7 +6,7 @@ icon: lucide/life-buoy
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.8.0](../roadmap.md#v080) | Done | [#128](https://github.com/mark-me/mnemosynce/issues/128) | [D5](../decisions.md#d5) · [A web UI without internet](offline-web-ui.md) |
+| [v0.8.0](../changelog.md#v080) | Released in v0.8.0: [#129](https://github.com/mark-me/mnemosynce/pull/129) | [#128](https://github.com/mark-me/mnemosynce/issues/128) | [D5](../decisions.md#d5) · [A web UI without internet](offline-web-ui.md) |
 
 ## Why
 

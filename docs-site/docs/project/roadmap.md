@@ -14,20 +14,6 @@ Mnemosynce orchestrates rsync for one home server, and stays that small: snapsho
 
 Each release has a theme. The order can change, and a feature may move to another release when that makes sense. ✅ marks what is on `main` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mnemosynce project](https://github.com/users/mark-me/projects/2) shows where each one stands.
 
-### 📊 v0.8.0 · Where the space goes {#v080}
-
-Snapshots share every unchanged file through hard links, so a folder of snapshots looks far bigger than the space it takes: each snapshot seems to be a full copy, while a file that did not change is on the disk once. These show the real space ([design](features/storage-insight.md), [#58](https://github.com/mark-me/mnemosynce/issues/58)):
-
-- ✅ Per task, the space its snapshots really take on the disk, counting a shared file once, next to the size they would take as full copies, so you see what the hard links save
-- ✅ Per snapshot, what it added (the files that were new or changed since the snapshot before) and what deleting it would free (the files no other snapshot holds), so it is clear what retention keeps and what it costs
-- ✅ The free space on the local store, and how fast the tasks fill it, with a warning before it runs out
-- ✅ The same for the remote store, as far as it can be read over SSH
-- ✅ Counted after each backup and kept with the run, not on every visit to the page: counting the files of a large task takes a while
-
-And with it:
-
-- ✅ The help of the running version: the image holds the user guide of its own version, and the web app serves it as its help, also without internet · [Design](features/help-in-the-app.md) · [#128](https://github.com/mark-me/mnemosynce/issues/128)
-
 ### 🗂️ v0.9.0 · Getting files back {#v090}
 
 Getting a file back now means a shell on the server. These make it a few clicks in the web UI, without changing how snapshots are kept ([D1](decisions.md#d1)):
