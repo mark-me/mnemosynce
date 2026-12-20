@@ -95,7 +95,7 @@ Every request but GET, HEAD and OPTIONS must carry the session's CSRF token, or 
 
 `RunState` is a module-level singleton (`state = RunState()`) shared between:
 
-- `scheduler.py` (writer) — calls `state.start()`, `state.add_line()`, `state.step_running()`, `state.step_done()`, `state.finish()`.
+- `scheduler.py` (writer) — calls `state.start()`, `state.add_line()`, `state.step_running()`, `state.step_done()`, `state.finish()`; for a restore also `state.restore_started()` and `state.restore_progress()`.
 - `progress.py` (reader) — calls `state.snapshot()` and `state.lines_from(seq)`.
 
 The SSE endpoint at `GET /progress/stream` generates an infinite stream that:
@@ -118,6 +118,8 @@ Besides the steps and the log, a snapshot carries what the progress bars need:
 | `steps[].started_at`, `ended_at` | Epoch seconds, on the server's clock |
 | `estimate` | `{"backup": seconds}` for the current task, from `dashboard_data.get_step_estimates()`: the median of its last five successful backup steps. Empty without history |
 | `sync` | `{snapshots_total, snapshots_done, snapshots_failed, snapshot, files, bytes}` once the sync step started, read from the sync script's progress file (see [Remote sync](backup-engine.md#remote-sync)); kept after the file is removed |
+| `kind` | `backup`, or `restore`: `state.start(kind="restore")` gives the one step `restore` (`RESTORE_STEPS`) |
+| `restore` | `{files, bytes, files_total, bytes_total, at}` of a restore, once it counted what it puts back: what it did so far, and the path rsync is at |
 | `now` | The server's time, so the page computes elapsed time on the server's clock |
 
 The page redraws the bars every second between events, so the backup bar moves without new data.
@@ -144,6 +146,8 @@ The context processor `inject_run_active` gives every template `run_active` (`sc
 3. Calls `backup_server.main.main()` with `progress_file`.
 4. Removes the handler, calls `state.finish()` and removes the temporary folder.
 
+`run_restore(app, restore, work_dir)` runs a restore; the route reserved the run slot, and it releases it at the end. It calls `state.start(kind="restore")`, attaches `_StateHandler`, closes restores a restart interrupted, writes the restore down with `LogDB.start_restore()`, takes the task's lock (`hold_task_lock`) without waiting, refusing when a backup of the task from the command line holds it, runs `Restore.run()` with `on_count` and `on_progress` set to the run state, stores the end, and calls `state.finish()`. As it holds the run slot, a scheduled backup waits for it, and **Run now** is refused. `init_scheduler()` calls `close_open_restores(app)` at startup.
+
 `_StateHandler` adds every record to the log. Records the engine logs with `extra={"progress": {...}}` also move the progress view along; it does not depend on the wording of the messages:
 
 | `event` | Logged by | Action |
@@ -152,6 +156,7 @@ The context processor `inject_run_active` gives every template `run_active` (`sc
 | `step_start` (`step`) | `BackupTask._run_step()` | `state.step_running(step)` |
 | `step_end` (`step`, `success`) | `BackupTask._log_step_result()` | `state.step_done(step, success)` |
 | `step_skipped` (`step`) | `BackupTask._make_skipped_step()` | `state.step_skipped(step)` |
+| `step_start`, `step_end` with step `restore` | `Restore` | the same, for the restore's one step |
 | `task_end` (`success`) | `main()` | — |
 
 ## Missed runs — `missed_runs.py`
@@ -201,6 +206,8 @@ A file downloads with `send_file()`. A folder downloads through `zip_stream()`, 
 
 `GET /snapshots/<task>/compare?old=&new=&path=` is the Changes page; it redirects to put the older snapshot first, and both names are taken from the task folder's list. Its script, `static/js/snapshot_compare.js`, asks `compare/changes` with the same arguments for NDJSON. `snapshot_compare.compare(old, new, base)` walks the folder in both snapshots side by side, each folder's entries by name: an entry in one only is added or removed, with everything under it; a folder in both is walked; a file in both is unchanged when it is the same inode, and otherwise changed, as `rights` when size, modification time and type are equal and mode, owner or group are not, else `content`. A link is compared with `os.readlink()`. It yields `progress` every `_HEARTBEAT` entries and then `done`, with per group the count, the size and the first `MAX_LISTED` (2,000) files, and per folder of `base` its counts and size, largest first. The folder of `path` is resolved in each snapshot with `resolve()`, and may be in one only. A comparison takes the same place as a search.
 
+`GET /snapshots/<task>/<snapshot>/restore?path=` is the Restore page: a file or folder of the snapshot, never the snapshot itself, a link or what Mnemosynce may not read (`404`). It shows the target from `restore.target_of()` with the task's `dir_source`, and `restore.count()` with a budget of `COUNT_BUDGET` (3 s), after which it says *at least*. `POST` to the same address, with `path` and `mode` (`replace` or `keep`), reserves the run slot with `scheduler.try_reserve_run()`, refused with a message while a backup or restore runs, and starts `scheduler.run_restore()` in a thread, then redirects to the progress view. The SSH config is the backups' (`SSH_CONFIG_PATH`), when it exists.
+
 ## Dashboard data — `dashboard_data.py`
 
 Read-only queries against `log.db` returning plain dicts and lists. The routes stay thin — they call these functions and pass the results directly to `render_template`.
@@ -211,7 +218,7 @@ Key functions:
 |----------|---------|
 | `get_summary(db_path)` | Total/success/failed run counts, last run timestamp, task name list |
 | `get_task_stats(db_path)` | Per-task run counts, success rate, last run timestamp |
-| `get_task_history(db_path, task_name, limit)` | Paginated list of runs with step details |
+| `get_task_history(db_path, task_name, limit)` | Paginated list of runs with step details, newest first, the restores of `restore_run` among them: `kind` is `backup` or `restore`, and a restore has the one step `restore`, `going` while it runs |
 | `get_step_estimates(db_path, step, runs)` | Per task, the median duration in seconds of *step* over its last *runs* successful runs; for the progress bars |
 | `get_task_durations(db_path, runs)` | Per task, the median duration of its last *runs* successful runs as a whole, and of each step; for the dashboard's *Usually takes* column |
 | `format_duration(seconds)` | A duration as `45 s`, `12 min` or `1 h 5 min` |

@@ -31,7 +31,9 @@ In the task table the task that runs is marked *Running* with its step, and the 
 
 When the run ends, the card says how it went, *Backup finished* or *Backup failed* with the tasks that failed, and the summary, the task table and the recent runs show the new runs without reloading the page. Close the card with ×.
 
-On every page, a green dot next to **Progress** in the navbar shows that a backup is running. The page checks every two seconds while a backup runs, and every fifteen seconds otherwise, so a scheduled run shows up within a quarter of a minute; it does not check while its tab is in the background.
+A [restore](restoring.md#putting-a-file-back-where-it-came-from) shows in the same card, as *Restore running*, with the files it has done of how many.
+
+On every page, a green dot next to **Progress** in the navbar shows that a backup or a restore is running. The page checks every two seconds while a backup runs, and every fifteen seconds otherwise, so a scheduled run shows up within a quarter of a minute; it does not check while its tab is in the background.
 
 ### Starting one task
 
@@ -67,6 +69,8 @@ When any of the four setup checks are still incomplete (config, SSH key, connect
 
 Click **Full history** (top right of the dashboard) or the clock icon next to any task to see a paginated, filterable log of every run. Expand any row to see step-by-step timing and source/destination paths. A run that was [interrupted](#runs-that-did-not-happen) is marked *Interrupted*.
 
+A [restore](restoring.md#putting-a-file-back-where-it-came-from) is in the history too, marked *Restore*, with one step: from which snapshot and path, to where, and what it did or why it failed. A restore does not count as a run of the task: not in its success rate, not for the [warning when backups stopped](#a-backup-that-stopped), and not in the reports.
+
 ---
 
 ## Progress view
@@ -92,6 +96,8 @@ Above the log, a card shows how far the task that is running has got. A run of a
 
 - **Backup** — the time the backup step has been running, against how long it took in the task's last five successful runs (the middle value, so one unusually slow run does not count much). It shows about how long is left, or once the usual time has passed *taking longer than usual*, with how long it has been running and how long it usually takes. A task that has never finished a backup has no estimate yet: the bar is striped and only shows how long it has been running.
 - **Sync** — the snapshots sent to the remote store, out of the snapshots this run has to send. That number is known before the first one goes: snapshots that are already complete on the remote are not counted, while after a failed sync or a new destination the run has more to send. Below the bar, a counter shows the files and bytes sent so far for the snapshot being sent. A snapshot that fails to send is counted apart, and turns the bar orange.
+
+- **Restore** — for a [restore](restoring.md#putting-a-file-back-where-it-came-from), instead of the two bars above: the files and bytes it has done, of all it puts back, and below the bar the path it is at. Files that are the same already count as done.
 
 The retention step has no bar; it only removes old snapshots and is usually done in seconds. Neither has the space step, which [counts the space](#where-the-space-goes) after the sync.
 

@@ -120,6 +120,15 @@
 <div class="card shadow-sm mb-3 run-progress" id="progress-card" style="display:none">
   <div class="card-body py-2">
     <div class="small fw-semibold mb-2" id="progress-task"></div>
+    <div class="d-flex align-items-center gap-2" id="restore-row" style="display:none !important">
+      <span class="small step-label">Restore</span>
+      <div class="progress flex-grow-1" role="progressbar" aria-label="Restore progress">
+        <div class="progress-bar" id="restore-fill" style="width:0%"></div>
+      </div>
+      <span class="small text-body-secondary text-end" id="restore-text" style="min-width:12rem"></span>
+    </div>
+    <div class="small text-body-secondary text-break mt-1" id="restore-detail"></div>
+    <div id="backup-rows">
     <div class="d-flex align-items-center gap-2 mb-2">
       <span class="small step-label">Backup</span>
       <div class="progress flex-grow-1" role="progressbar" aria-label="Backup progress">
@@ -135,6 +144,7 @@
       <span class="small text-body-secondary text-end" id="sync-text" style="min-width:12rem"></span>
     </div>
     <div class="small text-body-secondary text-end mt-1" id="sync-detail"></div>
+    </div>
   </div>
 </div>
 
@@ -291,6 +301,16 @@
                        failed:"danger", skipped:"secondary bg-opacity-50" };
     const iconMap  = { pending:"circle", running:"arrow-repeat", success:"check",
                        failed:"x", skipped:"dash-circle" };
+    // A restore has other steps than a backup: the badges follow the run
+    const box = document.getElementById("step-badges");
+    const names = (snap.steps || []).map(step => step.name);
+    if (names.length && names.join() !== [...box.children].map(el => el.id.slice(5)).join()) {
+      box.replaceChildren(...names.map(name => {
+        const el = document.createElement("span");
+        el.id = "step-" + name;
+        return el;
+      }));
+    }
     (snap.steps || []).forEach(step => {
       const el = document.getElementById("step-" + step.name);
       if (!el) return;
@@ -433,8 +453,49 @@
     return n ? `${n} snapshot${n === 1 ? "" : "s"} failed` : "";
   }
 
+  const restoreRow    = document.getElementById("restore-row");
+  const restoreFill   = document.getElementById("restore-fill");
+  const restoreText   = document.getElementById("restore-text");
+  const restoreDetail = document.getElementById("restore-detail");
+  const backupRows    = document.getElementById("backup-rows");
+
+  function renderRestore(snap) {
+    progressCard.style.display = "";
+    backupRows.style.display = "none";
+    restoreRow.style.setProperty("display", "flex", "important");
+    progressTask.textContent = snap.task_name || "Restore";
+    const step = (snap.steps || []).find(s => s.name === "restore");
+    const r = snap.restore;
+    restoreDetail.textContent = r && r.at ? `at ${r.at}` : "";
+    if (step && setFinished(step, restoreFill, restoreText, snap)) {
+      if (r) restoreText.textContent += ` · ${r.files} of ${filesText(r.files_total)}`;
+      return;
+    }
+    if (!r) {
+      setBar(restoreFill, null);
+      restoreText.textContent = "Checking the source";
+      return;
+    }
+    const pct = r.bytes_total ? 100 * r.bytes / r.bytes_total
+      : r.files_total ? 100 * r.files / r.files_total : null;
+    setBar(restoreFill, pct === null ? null : Math.min(100, pct));
+    restoreText.textContent =
+      `${r.files} of ${filesText(r.files_total)} · ${fmtBytes(r.bytes)} of ${fmtBytes(r.bytes_total)}`;
+  }
+
+  function filesText(n) {
+    return `${n} file${n === 1 ? "" : "s"}`;
+  }
+
   function renderProgress() {
     const snap = lastSnap;
+    if (snap && snap.kind === "restore") {
+      renderRestore(snap);
+      return;
+    }
+    backupRows.style.display = "";
+    restoreRow.style.setProperty("display", "none", "important");
+    restoreDetail.textContent = "";
     const task = snap && snap.task;
     if (!task || !task.name) {
       progressCard.style.display = "none";

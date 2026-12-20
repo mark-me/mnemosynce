@@ -22,7 +22,7 @@ from apscheduler.triggers.cron import CronTrigger
 from web.clock import server_zone, show
 from web.dashboard_data import get_step_estimates
 from web.mail import mail_settings
-from web.run_state import STEP_NAMES, state
+from web.run_state import RESTORE_STEPS, STEP_NAMES, state
 
 logger = logging.getLogger(__name__)
 
@@ -103,6 +103,7 @@ def init_scheduler(app) -> None:
     from web.weekly_summary import start_summary
 
     # Before the jobs are registered: what happened while the server was down
+    close_open_restores(app)
     start_watching(app, sched)
     start_summary(app, sched)
     start_stale_check(app, sched)
@@ -578,6 +579,83 @@ def _run_backup_locked(app, task_name: str | list[str] | None) -> None:
                 shutil.rmtree(progress_dir, ignore_errors=True)
 
 
+def run_restore(app, restore, work_dir: Path) -> None:
+    """Run a restore (``backup_server.restore.Restore``) in the Flask
+    application context; the caller reserved the run slot
+    (``try_reserve_run``), which is released when the restore ends.
+
+    A restore holds the run slot as a backup does, so a scheduled backup
+    waits for it, and the task's lock (``hold_task_lock``), so a backup of the
+    task from the command line does not run at the same time. It is written
+    down in the restores of the run history as it starts, and again as it
+    ends.
+
+    Args:
+        app: The Flask application.
+        restore: The restore to run.
+        work_dir: The task's folder in the local store, which names its lock.
+    """
+    try:
+        _run_restore_locked(app, restore, work_dir)
+    finally:
+        _run_lock.release()
+
+
+def _run_restore_locked(app, restore, work_dir: Path) -> None:
+    """Body of ``run_restore``; the caller holds the run slot."""
+    from backup_server.backup_task import hold_task_lock
+    from backup_server.database import LogDB
+
+    with app.app_context():
+        state.start(task_name=f"Restore of {restore.path} ({restore.snapshot}) to "
+                              f"{restore.task}", kind="restore")
+        restore.on_progress = state.restore_progress
+        handler = _create_state_handler()
+        pkg_logger = _configure_backup_logger(handler)
+        status = None
+        try:
+            with LogDB(str(app.config["DB_PATH"])) as log_db:
+                log_db.close_open_restores()
+                id_restore = log_db.start_restore(
+                    restore.task, restore.now(), restore.snapshot, restore.path,
+                    f"{restore.login}:{restore.target}" if restore.login else restore.target,
+                    "keep" if restore.keep else "replace",
+                )
+                with hold_task_lock(work_dir) as locked:
+                    if locked:
+                        status = restore.run(on_count=lambda c: state.restore_started(
+                            c.files, c.size))
+                    else:
+                        status = restore.refuse(
+                            f"A run of task '{restore.task}' is going, from the command "
+                            "line: nothing was restored. Try again when it has finished."
+                        )
+                log_db.end_restore(id_restore, status)
+            state.finish(success=bool(status and status["success"]))
+        except Exception as exc:
+            state.add_line(f"[ERROR] {exc}")
+            state.finish(success=False)
+            logger.error("The restore failed: %s", exc, exc_info=True)
+        finally:
+            pkg_logger.removeHandler(handler)
+
+
+def close_open_restores(app) -> None:
+    """Store the restores a restart interrupted as interrupted (see
+    ``LogDB.close_open_restores``)."""
+    from backup_server.database import LogDB
+
+    db = Path(app.config["DB_PATH"])
+    if not db.exists():
+        return
+    try:
+        with LogDB(str(db)) as log_db:
+            if closed := log_db.close_open_restores():
+                logger.warning("%d restore(s) were interrupted by a restart", closed)
+    except Exception:
+        logger.warning("Cannot store the restores that were interrupted", exc_info=True)
+
+
 def _load_estimates(app) -> dict:
     """Expected seconds per task and step for the progress bars: only the
     backup step, from earlier runs. The sync step reports its own progress."""
@@ -661,7 +739,7 @@ def _apply_progress_event(event) -> None:
         state.task_started(event.get("task"), event.get("index", 0), event.get("total", 0))
     elif kind == "task_end":
         state.task_ended(event.get("task"), success=bool(event.get("success")))
-    elif step not in STEP_NAMES:
+    elif step not in STEP_NAMES + RESTORE_STEPS:
         return
     elif kind == "step_start":
         state.step_running(step)

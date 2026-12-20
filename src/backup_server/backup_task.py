@@ -170,8 +170,7 @@ class BackupTask:
 
     def _lock_path(self) -> Path:
         """The lock file of this task: see ``_task_lock``."""
-        key = hashlib.sha256(str(self._work_dir.resolve()).encode()).hexdigest()[:16]
-        return Path(tempfile.gettempdir()) / f"mnemosynce-task-{key}.lock"
+        return task_lock_path(self._work_dir)
 
     @contextlib.contextmanager
     def _task_lock(self) -> Iterator[bool]:
@@ -180,25 +179,15 @@ class BackupTask:
         Backup, retention and sync all change the task's folders, locally and
         on the remote. The web app runs one backup at a time, but a run from
         the command line is another process: this file lock keeps two runs of
-        the same task from overlapping. The lock file is named after the task
-        folder and lives in the temporary directory, not in the task folder,
-        which the sync step copies to the remote.
+        the same task from overlapping. A restore of the task holds it too.
 
         Yields:
             True when this run holds the lock, False when another run has it.
         """
         lock_path = self._lock_path()
         self._status["lock_path"] = str(lock_path)
-        with open(lock_path, "a") as lock_file:
-            try:
-                fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                yield False
-                return
-            try:
-                yield True
-            finally:
-                fcntl.flock(lock_file, fcntl.LOCK_UN)
+        with hold_task_lock(self._work_dir) as locked:
+            yield locked
 
     def _run_steps(self) -> dict:
         """Run backup, retention and sync in order; the caller holds the task lock."""
@@ -830,6 +819,35 @@ def _text(output: str | bytes | None) -> str:
     if isinstance(output, bytes):
         return output.decode("utf-8", errors="replace")
     return output
+
+
+def task_lock_path(work_dir: Path) -> Path:
+    """The lock file of the task whose folder in the local store is *work_dir*.
+
+    It is named after the task folder and lives in the temporary directory,
+    not in the task folder, which the sync step copies to the remote.
+    """
+    key = hashlib.sha256(str(Path(work_dir).resolve()).encode()).hexdigest()[:16]
+    return Path(tempfile.gettempdir()) / f"mnemosynce-task-{key}.lock"
+
+
+@contextlib.contextmanager
+def hold_task_lock(work_dir: Path) -> Iterator[bool]:
+    """Hold the lock of a task (``task_lock_path``) without waiting.
+
+    Yields:
+        True when the caller holds the lock, False when another run has it.
+    """
+    with open(task_lock_path(work_dir), "a") as lock_file:
+        try:
+            fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+            return
+        try:
+            yield True
+        finally:
+            fcntl.flock(lock_file, fcntl.LOCK_UN)
 
 
 def task_lock_held(lock_path: str | None) -> bool:

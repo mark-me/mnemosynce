@@ -1,4 +1,5 @@
-/* Run status: whether a backup is running, for the dashboard and the navbar.
+/* Run status: whether a backup or a restore is running, for the dashboard and
+ * the navbar.
  *
  * RunStatus.start polls the run state (/progress/state) and hands every
  * snapshot to the parts of the page that RunStatus.subscribe registered: every 2 s while a backup runs, every 15 s while
@@ -33,6 +34,14 @@
   function stepProgress(snap, now) {
     const step = currentStep(snap);
     if (!step) return { step: null, pct: null, tone: "", text: "Starting" };
+    if (step.name === "restore") {
+      const r = snap.restore;
+      if (!r) return { step, pct: null, tone: "", text: "Checking the source" };
+      const pct = r.bytes_total ? 100 * r.bytes / r.bytes_total
+        : r.files_total ? 100 * r.files / r.files_total : null;
+      return { step, pct: pct === null ? null : Math.min(100, pct), tone: "",
+               text: `${r.files} of ${r.files_total} file${r.files_total === 1 ? "" : "s"}` };
+    }
     if (step.name === "backup") {
       const elapsed = step.started_at ? now - step.started_at : 0;
       const expected = (snap.estimate || {}).backup;
@@ -83,6 +92,10 @@
   // How the run ended: { ok, text }, from the result of each task. A run goes
   // on after a task that failed, so the run's own result is not enough.
   function outcome(snap) {
+    if (snap.kind === "restore") {
+      return snap.success ? { ok: true, text: "Restored" }
+                          : { ok: false, text: "The restore failed: see Details" };
+    }
     const results = snap.results || {};
     const failed = Object.keys(results).filter(t => !results[t]);
     const total = Object.keys(results).length;

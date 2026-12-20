@@ -22,7 +22,7 @@ import sqlite3
 import statistics
 from pathlib import Path
 
-from backup_server.database import INTERRUPTED_STEP
+from backup_server.database import INTERRUPTED_RESTORE, INTERRUPTED_STEP
 from web.clock import show_unix
 
 # The steps the task table shows how long they usually take
@@ -132,8 +132,9 @@ def get_task_history(db_path: Path, task_name: str | None = None, limit: int = 5
         return []
 
     run_rows, step_rows = _fetch_run_and_step_rows(db_path, task_name, limit)
+    restores = _restore_runs(db_path, task_name, limit)
     if not run_rows:
-        return []
+        return restores
 
     steps_by_run = _index_steps_by_run(step_rows)
 
@@ -158,9 +159,71 @@ def get_task_history(db_path: Path, task_name: str | None = None, limit: int = 5
                 "success": success,
                 "interrupted": bool(r["interrupted"]),
                 "steps": steps_by_run.get(key, []),
+                "kind": "backup",
+                "dt": r["dt_task_start"],
             }
         )
+    if restores:
+        runs = sorted(runs + restores, key=lambda run: run["dt"], reverse=True)[:limit]
     return runs
+
+
+def _restore_runs(db_path: Path, task_name: str | None, limit: int) -> list[dict]:
+    """The latest restores (``LogDB.start_restore``), in the form of the runs
+    of ``get_task_history``, with the one step ``restore``; a restore that is
+    going has no result yet."""
+    where = "WHERE id_task = ?" if task_name else ""
+    params: tuple[object, ...] = (task_name,) if task_name else ()
+    with _connect(db_path) as conn:
+        if not conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' "
+                            "AND name = 'restore_run'").fetchone():
+            return []
+        rows = conn.execute(
+            f"""SELECT id_task, dt_start, dt_end, success, snapshot, path, dir_to, mode,
+                       files, message
+                FROM restore_run {where} ORDER BY dt_start DESC LIMIT ?""",
+            (*params, limit),
+        ).fetchall()
+    runs = []
+    for r in rows:
+        going = r["success"] is None
+        interrupted = r["message"] == INTERRUPTED_RESTORE
+        elapsed = (format_duration_hms(r["dt_end"] - r["dt_start"])
+                   if r["dt_end"] is not None else "—")
+        step = {
+            "step": "restore",
+            "success": bool(r["success"]),
+            "started": _ts(r["dt_start"]),
+            "elapsed": elapsed,
+            "dir_from": f"{r['snapshot']}/{r['path']}",
+            "dir_to": r["dir_to"] or "—",
+            # The message is the reason when it failed, and what it did when not
+            "skip_reason": None if r["success"] else (r["message"] or None),
+            "message": r["message"],
+            "interrupted": interrupted,
+            "going": going,
+        }
+        runs.append({
+            "task": r["id_task"],
+            "started": _ts(r["dt_start"]),
+            "ended": _ts(r["dt_end"]),
+            "elapsed": elapsed,
+            "success": bool(r["success"]),
+            "interrupted": interrupted,
+            "going": going,
+            "steps": [step],
+            "kind": "restore",
+            "mode": r["mode"],
+            "dt": r["dt_start"],
+        })
+    return runs
+
+
+def format_duration_hms(seconds: float) -> str:
+    """*seconds* as ``HH:MM:SS``, as the history shows how long a run took."""
+    h, rem = divmod(int(max(0, seconds)), 3600)
+    m, s = divmod(rem, 60)
+    return f"{h:02d}:{m:02d}:{s:02d}"
 
 
 def _fetch_run_and_step_rows(

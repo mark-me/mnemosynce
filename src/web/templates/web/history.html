@@ -46,12 +46,15 @@
         <div class="d-flex align-items-center gap-3 w-100 me-3">
           {% if run.success %}
             <i class="bi bi-check-circle-fill text-success flex-shrink-0"></i>
+          {% elif run.going %}
+            <i class="bi bi-arrow-repeat text-primary flex-shrink-0"></i>
           {% elif run.interrupted %}
             <i class="bi bi-exclamation-circle-fill text-warning flex-shrink-0"></i>
           {% else %}
             <i class="bi bi-x-circle-fill text-danger flex-shrink-0"></i>
           {% endif %}
           <span class="fw-semibold small flex-shrink-0">{{ run.task }}</span>
+          {% if run.kind == "restore" %}<span class="badge text-bg-info" title="A file or folder put back in the source">Restore</span>{% endif %}
           <span class="text-body-secondary small d-none d-sm-inline">{{ run.started }}</span>
           {% if run.interrupted %}<span class="badge bg-warning text-dark">Interrupted</span>{% endif %}
           <span class="ms-auto text-body-secondary small flex-shrink-0">{{ run.elapsed }}</span>
@@ -73,11 +76,13 @@
           </thead>
           <tbody>
             {% for step in run.steps %}
-            <tr class="{% if not step.success %}table-danger{% endif %}">
+            <tr class="{% if not step.success and not step.going %}table-danger{% endif %}">
               <td class="fw-semibold">{{ step.step }}</td>
               <td>
                 {% if step.success %}
                   <span class="badge bg-success">OK</span>
+                {% elif step.going %}
+                  <span class="badge bg-primary">Running</span>
                 {% elif step.interrupted %}
                   <span class="badge bg-warning text-dark">Interrupted</span>
                 {% elif step.skip_reason %}
@@ -102,6 +107,10 @@
               <td colspan="6" class="text-danger small ps-4">
                 <i class="bi bi-exclamation-triangle me-1"></i>{{ step.skip_reason }}
               </td>
+            </tr>
+            {% elif step.success and step.message %}
+            <tr>
+              <td colspan="6" class="text-body-secondary small ps-4">{{ step.message }}</td>
             </tr>
             {% endif %}
             {% endfor %}
