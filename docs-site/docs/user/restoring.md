@@ -54,6 +54,18 @@ Only the snapshots are shown: never the `.in-progress-` or `.replaced-` folder o
 - **A folder with more than 5,000 entries** shows the first 5,000; the whole folder still downloads as an archive.
 - **Two folders** can download at once; a third waits until one is done. A file can always download.
 
+### Finding a file
+
+When you do not know which snapshot still has a file, or when it changed, **Find a file in all snapshots** on a task's snapshot list searches every snapshot of the task for files whose name holds what you type, such as `invoice` or `.xlsx`; upper and lower case do not matter.
+
+Each file found is listed with its path and its **versions**: the snapshots that hold the same file, such as *2026-03-01 to 2026-04-17*, with its size and when it was last changed, a link to its folder in the last of those snapshots, and a download. A new version starts where the file changed: its content, but also only its permissions or owner, as a snapshot then holds a new copy of it. A file that was gone from a snapshot and came back starts a new range too.
+
+The search walks the snapshots oldest first, and the results grow as it goes: a file found in the first snapshot gets its later versions as the newer snapshots are searched. On a large task that takes a while; **Stop** ends it, and keeps what was found.
+
+- Only files are found, not folders or symbolic links, and only in complete snapshots.
+- At most 1,000 files are listed; when more match, the search says how many more, so you can give more of the name.
+- One search runs at a time.
+
 ---
 
 ## Choosing which snapshot to restore from

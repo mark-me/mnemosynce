@@ -4,11 +4,14 @@ GET /snapshots/                                — the tasks, with their snapsho
 GET /snapshots/<task>/                         — a task's snapshots, newest first
 GET /snapshots/<task>/<snapshot>/?path=<path>  — a folder of a snapshot
 GET /snapshots/<task>/<snapshot>/download?path=<path> — a file, or a folder as zip
+GET /snapshots/<task>/find?q=<name>            — files whose name holds <name>, in
+                                                 every snapshot, as NDJSON while found
 
 Read only; see ``web.snapshot_browser`` for what keeps a path in its snapshot.
 Only the tasks in the configuration can be browsed, in its local store.
 """
 
+import json
 import mimetypes
 from pathlib import Path
 
@@ -21,6 +24,7 @@ from flask import (
     request,
     send_file,
     stream_with_context,
+    url_for,
 )
 from werkzeug.datastructures import Headers
 
@@ -151,4 +155,40 @@ def download(task: str, snapshot: str):
                         mimetype="application/zip", headers=headers)
     # Also when the download is broken off, or never starts
     response.call_on_close(browser.release_archive)
+    return response
+
+
+@bp.route("/<task>/find")
+@login_required
+@setup_complete_required
+def find(task: str):
+    """Find files by name in all snapshots of a task: NDJSON, a line per event
+    of ``snapshot_browser.find_files``, sent as it walks, each version of a
+    file with the addresses of its folder and of its download in the last
+    snapshot that holds it. Stops when the page stops reading."""
+    task_dir = _task_dir(task)
+    query = request.args.get("q", "").strip()
+    if not query or len(query) > browser.MAX_QUERY or "/" in query:
+        return Response(f"Give part of a file name, at most {browser.MAX_QUERY} characters, "
+                        "without a slash.\n", status=400, mimetype="text/plain")
+    if not browser.try_search():
+        return Response("Another search is running; try again when it has finished.\n",
+                        status=429, mimetype="text/plain", headers={"Retry-After": "30"})
+
+    def lines():
+        for event in browser.find_files(task_dir, query):
+            if event["type"] == "file":
+                folder = event["path"].rpartition("/")[0]
+                for v in event["versions"]:
+                    v["size_text"] = format_bytes(v["size"])
+                    v["mtime_text"] = show_unix(v.pop("mtime"))
+                    v["browse"] = url_for("snapshots.browse", task=task, snapshot=v["last"],
+                                          path=folder or None)
+                    v["download"] = url_for("snapshots.download", task=task,
+                                            snapshot=v["last"], path=event["path"])
+            yield json.dumps(event) + "\n"
+
+    response = Response(stream_with_context(lines()), mimetype="application/x-ndjson",
+                        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+    response.call_on_close(browser.release_search)
     return response

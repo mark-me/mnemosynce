@@ -271,3 +271,112 @@ def _add_file(zf: zipfile.ZipFile, pipe: _Pipe, path: Path, arc_name: str,
                 dest.write(chunk)
                 yield pipe.take()
     yield pipe.take()
+
+
+# --- finding a file -----------------------------------------------------------------
+
+# Paths a search follows at most; the files found after that are counted, not listed
+MAX_FOUND = 1000
+# Searches at the same time, each walking every snapshot of a task in a thread
+MAX_SEARCHES = 1
+MAX_QUERY = 200
+# A search says where it is after this many entries, also when it finds nothing,
+# so the page shows it working and a search that was stopped ends soon
+_HEARTBEAT = 5000
+
+_searches = threading.BoundedSemaphore(MAX_SEARCHES)
+
+
+def try_search() -> bool:
+    """Take the place for a search; False when it is taken."""
+    return _searches.acquire(blocking=False)
+
+
+def release_search() -> None:
+    """Give back the place ``try_search`` took."""
+    _searches.release()
+
+
+def _walk_files(root: str, prefix: str = "") -> Iterator[tuple[str, os.DirEntry] | None]:
+    """The regular files under *root*, as (path in the snapshot, entry), and
+    None every ``_HEARTBEAT`` entries. Links are not followed."""
+    count = 0
+    stack = [(root, prefix)]
+    while stack:
+        here, rel = stack.pop()
+        try:
+            with os.scandir(here) as found:
+                entries = list(found)
+        except OSError:
+            continue
+        for entry in entries:
+            count += 1
+            if count % _HEARTBEAT == 0:
+                yield None
+            path = f"{rel}/{entry.name}" if rel else entry.name
+            try:
+                if entry.is_dir(follow_symlinks=False):
+                    stack.append((entry.path, path))
+                elif entry.is_file(follow_symlinks=False):
+                    yield path, entry
+            except OSError:
+                continue
+
+
+def find_files(task_dir: Path, query: str, max_found: int = MAX_FOUND) -> Iterator[dict]:
+    """Find the files whose name holds *query* (case ignored) in every
+    snapshot of a task, and the versions of each, as they are found.
+
+    The snapshots are walked oldest first. A version is a file that is the
+    same file on the disk (the same inode, as the hard links of the snapshots
+    make it) in snapshots that follow each other; a file whose content, rights
+    or owner changed is a new file, so a new version, and so is a file that
+    was gone for a snapshot and came back.
+
+    Yields, as plain dicts:
+        ``{"type": "snapshot", "snapshot", "done", "total"}`` when it starts on
+        a snapshot; ``{"type": "progress", "snapshot", "scanned"}`` now and
+        then within one; after each snapshot, ``{"type": "file", "path",
+        "versions"}`` for every file it found there, each version with
+        ``first``, ``last`` (snapshots), ``size`` and ``mtime``; and at the
+        end ``{"type": "done", "files", "more"}``, *more* being the paths
+        found beyond *max_found*, which are not followed.
+    """
+    needle = query.casefold()
+    names = sorted(snapshots(task_dir))
+    found: dict[str, list[dict]] = {}
+    more: set[str] = set()
+    for index, snapshot in enumerate(names):
+        yield {"type": "snapshot", "snapshot": snapshot, "done": index, "total": len(names)}
+        changed = []
+        scanned = 0
+        for item in _walk_files(os.path.join(task_dir, snapshot)):
+            if item is None:
+                scanned += _HEARTBEAT
+                yield {"type": "progress", "snapshot": snapshot, "scanned": scanned}
+                continue
+            path, entry = item
+            if needle not in entry.name.casefold():
+                continue
+            if path not in found:
+                if len(found) >= max_found:
+                    more.add(path)
+                    continue
+                found[path] = []
+            try:
+                st = entry.stat(follow_symlinks=False)
+            except OSError:
+                continue
+            versions = found[path]
+            last = versions[-1] if versions else None
+            if last and last["inode"] == st.st_ino and last["index"] == index - 1:
+                last["last"], last["index"] = snapshot, index
+            else:
+                versions.append({"first": snapshot, "last": snapshot, "index": index,
+                                 "inode": st.st_ino, "size": st.st_size, "mtime": st.st_mtime})
+            changed.append(path)
+        for path in sorted(changed):
+            yield {"type": "file", "path": path, "versions": [
+                {k: v[k] for k in ("first", "last", "size", "mtime")} for v in found[path]
+            ]}
+    yield {"type": "done", "files": len(found), "more": len(more), "total": len(names)}

@@ -16,6 +16,36 @@
   </a>
 </div>
 
+<div class="card shadow-sm mb-4" id="find">
+  <div class="card-header small fw-semibold">
+    <i class="bi bi-search me-1"></i>Find a file in all snapshots
+    {{ help.help_link("user/restoring", "finding-a-file", "Finding a file in the documentation") }}
+  </div>
+  <div class="card-body">
+    <form class="d-flex flex-wrap gap-2" id="find-form" role="search"
+          data-url="{{ url_for('snapshots.find', task=task) }}">
+      <input type="search" name="q" class="form-control form-control-sm" style="max-width: 24rem"
+             placeholder="Part of a file name, such as invoice or .xlsx" maxlength="200" required
+             aria-label="Part of a file name">
+      <button type="submit" class="btn btn-sm btn-primary" id="find-start">
+        <i class="bi bi-search me-1"></i>Find
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="find-stop" hidden>
+        <i class="bi bi-stop-fill me-1"></i>Stop
+      </button>
+    </form>
+    <div class="small text-body-secondary mt-2" id="find-status" role="status" aria-live="polite"></div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0" id="found" hidden>
+      <thead class="table-secondary">
+        <tr><th>File</th><th>Versions: the snapshots that hold it</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
 <div class="card shadow-sm">
   <div class="table-responsive">
     <table class="table table-sm table-hover align-middle mb-0" id="snapshot-list">
@@ -44,4 +74,8 @@
     </table>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/snapshot_find.js') }}"></script>
 {% endblock %}
