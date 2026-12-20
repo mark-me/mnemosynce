@@ -32,6 +32,7 @@ from web.run_state import state as run_state
 from web.scheduler import TaskConfigError, is_run_active, load_task_names
 from web.setup_guard import setup_complete_required
 from web.stale import late_tasks
+from web.store import local_store
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("dashboard", __name__, url_prefix="/dashboard")
@@ -76,6 +77,7 @@ def index():
         config_error=config_error,
         missed=_missed_runs(db, configured),
         late=_late_tasks(),
+        store=_local_store(),
     )
 
 
@@ -87,6 +89,16 @@ def _late_tasks() -> dict[str, dict]:
     except Exception:
         logger.warning("Cannot work out which tasks are late", exc_info=True)
         return {}
+
+
+def _local_store() -> dict | None:
+    """The local store's space and pace (see ``web.store``); None when it was
+    not counted yet or cannot be read, as the page must show."""
+    try:
+        return local_store(current_app._get_current_object())
+    except Exception:
+        logger.warning("Cannot work out the space of the local store", exc_info=True)
+        return None
 
 
 def _missed_runs(db, configured: list[str]) -> list[dict]:

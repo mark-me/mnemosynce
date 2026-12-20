@@ -191,7 +191,7 @@ A run is written down when it starts. `main()` passes `LogDB.open_run` to `Backu
 
 The `notice` table holds interrupted runs and scheduled runs that were missed (`kind` `interrupted` or `missed`; see [Missed runs](web-app.md#missed-runs-missed_runspy)). `unreported_notices()` gives those no report mentioned yet; `main()` passes them to the report and calls `mark_reported()` when it was sent. `missed_runs()` gives the missed runs the dashboard warns of: not dismissed, and the task did not start since.
 
-`add_task_run()` also stores `status["space"]`, in the same transaction: a row in `space_count` (per task and count: `used`, `full_copies`, the number of snapshots, `store_size`, `store_free`), kept as history, and the task's rows in `snapshot_space` (per snapshot: `added`, `freed`, `full_copy`), replaced by each count. `last_space()` gives per task its last count, `snapshot_space(task)` its snapshots, newest first.
+`add_task_run()` also stores `status["space"]`, in the same transaction: a row in `space_count` (per task and count: `used`, `full_copies`, the number of snapshots, `store_size`, `store_free`), kept as history, and the task's rows in `snapshot_space` (per snapshot: `added`, `freed`, `full_copy`), replaced by each count. `last_space()` gives per task its last count, `snapshot_space(task)` its snapshots, newest first, and `store_samples(since)` the file system's size and free space of every count since then, for the pace of the [local store](web-app.md#the-local-store-storepy).
 
 `LogDB` is used as a context manager (`with LogDB(...) as db:`). The web dashboard reads the same database via the separate `dashboard_data.py` module.
 
@@ -212,6 +212,10 @@ The `notice` table holds interrupted runs and scheduled runs that were missed (`
 ## The warning when backups stopped — `stale_warning.py`
 
 `compose(late, back, sender, recipients)` renders `stale_template.html` and `.txt` for the tasks that are late and the tasks that are back, with HTML escaped only in the HTML part, and `subject()` names them. When to send it is up to the web app ([backups that stopped](web-app.md#backups-that-stopped-stalepy)).
+
+## The warning that the local store fills up — `store_warning.py`
+
+`compose(store, sender, recipients)` renders `store_template.html` and `.txt`: when the store will be full and why, from `web.store.local_store()`, or with `store=None` that it has room again. When to send it is up to the web app ([the local store](web-app.md#the-local-store-storepy)).
 
 ## Shell scripts
 

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mnemosynce — The local store</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f8f9fa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+
+  <!-- Outer wrapper -->
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f8f9fa;">
+    <tr>
+      <td align="center" style="padding:24px 16px;">
+
+        <!-- Email card -->
+        <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.10);">
+
+          <!-- Header — dark navbar style -->
+          <tr>
+            <td style="background-color:#212529;padding:18px 24px;">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="vertical-align:middle;">
+                    <img src="https://raw.githubusercontent.com/mark-me/mnemosynce/main/src/web/static/images/mnemosynce.png" 
+                         width="32" height="32" alt="Mnemosynce" style="display:inline-block;vertical-align:middle;margin-right:10px;border:0;" />
+                    <span style="color:#ffffff;font-size:18px;font-weight:600;vertical-align:middle;">Mnemosynce</span>
+                  </td>
+                  <td align="right" style="vertical-align:middle;">
+                    <span style="color:rgba(255,255,255,0.5);font-size:12px;">Backup warning</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="background-color:#ffffff;padding:28px 24px 24px;">
+              <p style="margin:0 0 20px;color:#343a40;font-size:15px;">Hi there,</p>
+
+              {% if store %}
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;border-collapse:collapse;border:1px solid #f1aeb5;border-radius:6px;background-color:#f8d7da;">
+                <tr>
+                  <td style="padding:14px 16px;">
+                    <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#58151c;">The local store is full in about {{ store.days_left }} days</p>
+                    <p style="margin:0 0 4px;font-size:13px;color:#58151c;">Free: <strong>{{ store.free_text }}</strong> of {{ store.size_text }}</p>
+                    <p style="margin:0 0 4px;font-size:13px;color:#58151c;">Fills up by about {{ store.pace_text }} a day, over the last {{ store.window_days }} days</p>
+                    <p style="margin:0;font-size:13px;color:#58151c;">Backups take {{ store.backups_text }}, other data on the same disk {{ store.other_text }}</p>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0 0 20px;color:#495057;font-size:14px;">When it is full, backups fail. Make room on the disk, or move the store to a larger one. You will be reminded every three days while it stays this close to full.</p>
+              {% else %}
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;border-collapse:collapse;border:1px solid #a3cfbb;border-radius:6px;background-color:#d1e7dd;">
+                <tr>
+                  <td style="padding:14px 16px;">
+                    <p style="margin:0;font-size:14px;color:#0a3622;"><strong>The local store has room again:</strong> at its current pace it is not full within the warning's limit.</p>
+                  </td>
+                </tr>
+              </table>
+              {% endif %}
+
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color:#f8f9fa;padding:16px 24px;border-top:1px solid #dee2e6;">
+              <p style="margin:0;font-size:12px;color:#adb5bd;text-align:center;">
+                Sent by Mnemosynce &mdash; your backup is in good hands.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+        <!-- /Email card -->
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

@@ -152,6 +152,17 @@
 </div>
 {% endif %}
 
+{% if store and store.warning %}
+<div class="alert alert-danger d-flex align-items-start gap-2" role="alert" id="store-warning">
+  <i class="bi bi-hdd mt-1"></i>
+  <div>
+    <strong>The local store is full in about {{ store.days_left }} day{{ "" if store.days_left == 1 else "s" }}</strong>
+    at the pace it filled up over the last {{ store.window_days }} days: {{ store.free_text }} free, and about {{ store.pace_text }} more a day.
+    {{ help.help_link("user/monitoring", "the-local-store", "The local store in the documentation") }}
+  </div>
+</div>
+{% endif %}
+
 <!-- Summary cards -->
 <div class="row g-3 mb-4">
 
@@ -194,6 +205,39 @@
   </div>
 
 </div>
+
+<!-- The local store -->
+{% if store %}
+<div class="card shadow-sm mb-4" id="local-store">
+  <div class="card-header d-flex align-items-center small fw-semibold">
+    <span><i class="bi bi-hdd me-1"></i>Local store</span>
+    <span class="ms-auto fw-normal text-body-secondary">Counted {{ store.counted }}</span>
+  </div>
+  <div class="card-body">
+    <div class="d-flex flex-wrap align-items-baseline gap-2 mb-2">
+      <span class="fs-5 fw-semibold">{{ store.free_text }} free</span>
+      <span class="text-body-secondary">of {{ store.size_text }}</span>
+      <span class="ms-auto small {% if store.warning %}text-danger fw-semibold{% else %}text-body-secondary{% endif %}">
+        {% if store.pace is none %}Not enough history yet to tell how fast it fills
+        {% elif store.days_left is none %}Not filling up over the last {{ store.window_days }} days
+        {% else %}About {{ store.pace_text }} a day: full in about {{ store.days_left }} day{{ "" if store.days_left == 1 else "s" }}{% endif %}
+      </span>
+    </div>
+    <div class="progress-stacked" style="height:10px" title="{{ store.used_share }}% used">
+      <div class="progress" role="progressbar" aria-label="Backups" style="width:{{ store.backups_share }}%">
+        <div class="progress-bar bg-primary"></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Other data" style="width:{{ store.other_share }}%">
+        <div class="progress-bar bg-secondary"></div>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-3 small text-body-secondary mt-2">
+      <span><i class="bi bi-square-fill text-primary me-1"></i>Backups {{ store.backups_text }}</span>
+      <span><i class="bi bi-square-fill text-secondary me-1"></i>Other data {{ store.other_text }}</span>
+    </div>
+  </div>
+</div>
+{% endif %}
 
 <!-- Per-task stats -->
 {% if config_error %}

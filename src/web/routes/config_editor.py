@@ -16,7 +16,12 @@ from flask import (
     url_for,
 )
 
-from backup_server.config_file import before_backup_errors, email_errors, stale_after_errors
+from backup_server.config_file import (
+    before_backup_errors,
+    email_errors,
+    stale_after_errors,
+    store_warning_errors,
+)
 from web.auth import login_required
 from web.redirects import next_url
 from web.setup_state import is_setup_complete
@@ -163,6 +168,7 @@ def _validate(raw_yaml: str) -> list:
     if missing:
         errors.append(f"Missing required keys: {', '.join(missing)}")
     errors.extend(email_errors(parsed))
+    errors.extend(store_warning_errors(parsed))
     tasks = parsed.get("tasks")
     if isinstance(tasks, list):
         for i, task in enumerate(tasks):

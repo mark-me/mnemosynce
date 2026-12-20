@@ -41,7 +41,8 @@ The same figures for the remote store, as far as they can be read there.
 - **After retention** the totals are counted again, as deleting a snapshot changes what the others hold alone.
 - **Free space** is that of the file system the store is on, which other data may share.
 - **On the remote store** the counting runs over SSH with the tools that are there (`du`, `stat`, `df`). When they are missing or give an error, the page shows what it could not count, and the backup is not affected.
-- **The warning** before the store is full goes out as the [warnings for backups that stopped](stale-backup-warning.md) do, when it would be full within a set number of days, two weeks by default.
+- **The warning** before the store is full goes out as the [warnings for backups that stopped](stale-backup-warning.md) do, when it would be full within a set number of days, `store_warning_days`, two weeks by default.
+- **The pace** is a straight line through the free space of the last 30 days of counts, so the space retention frees now and then counts; with less than two days of counts there is no pace yet.
 
 ## Not included
 
@@ -58,6 +59,6 @@ The same figures for the remote store, as far as they can be read there.
 
 - [x] The real space per task and the size as full copies are shown, and match `du` over the task's folder
 - [x] Every snapshot shows what it added and what deleting it would free
-- [ ] The dashboard shows used and free space and about when the store is full, with a warning ahead of it
+- [x] The dashboard shows used and free space and about when the store is full, with a warning ahead of it
 - [ ] The figures for the remote store are shown, or why they could not be counted
 - [x] A backup takes no longer than before, except for the counting after it, which the progress view shows

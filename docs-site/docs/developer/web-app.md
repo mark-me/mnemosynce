@@ -175,6 +175,12 @@ The mail server's settings come from `web/mail.py`: `mail_settings(app)` copies 
 
 `check_stale()` sends one email for the tasks that went late, those that stayed late for `REPEAT_SECONDS` (three days) since the last email, and those that are back, to `email_report` and `email_admin`, and stores that in the table `stale` only when the email went out, so an email that failed is tried at the next check. The dashboard calls `late_tasks()` for its warning and badges, and shows the page without them if that fails.
 
+## The local store — `store.py`
+
+`init_scheduler()` adds the job `store_check`, which runs `check_store(app)` every hour. `local_store(app, now)` reads `LogDB.store_samples()` of the last `WINDOW_DAYS` (30) days, the file system's size and free space as each count found it, and `LogDB.last_space()`: the backups are the tasks in the configuration together, the other data the rest of the used space. `_fill_per_day()` fits a straight line through the free space by least squares; with less than `MIN_HISTORY_DAYS` (2) of counts it gives None. `days_left` is the free space over that pace, `warning` whether it is within `store_warning_days`. The dashboard shows the card and the warning from it, and leaves both out when it fails.
+
+`check_store()` emails through `backup_server.store_warning.compose()` when the warning begins, again after `REPEAT_SECONDS` (three days), and once when it is over, and keeps that in the table `store_warning` (`LogDB.store_warning()` and `set_store_warning()`) only when the email went out.
+
 ## Health check — `health.py`
 
 `/health` and `/health/backups` answer without a login, `200` or `503`, with a JSON body and `Cache-Control: no-store`. `scheduler_problem()` reads the heartbeat that [missed runs](#missed-runs-missed_runspy) writes every minute from a scheduler job: when it is missing or older than `HEARTBEAT_LIMIT` (three minutes), the scheduler has not started or stopped, also when the web app itself still answers. `backups_status()` adds the finished setup, the number of tasks from `load_task_names()`, which refuses a broken config instead of finding no tasks, and the number of tasks in `late_tasks()` of [`stale.py`](#backups-that-stopped-stalepy), so the dashboard, the email and the health check use one rule. The answers give counts only: a broken config is reported without its message, which can name a task, and an exception as *The check failed*, with the details in the log. The image's `HEALTHCHECK` asks `/health` with busybox `wget`, which exits non-zero on a `503`.
