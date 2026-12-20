@@ -40,7 +40,7 @@ In both cases the dashboard shows the run before as the last one, and you find o
 
 ## Done when
 
-- [ ] A run interrupted by a restart is in the history as interrupted, with its task and step
-- [ ] A scheduled run missed while the server was down, or started late, shows as a warning with **Run now**
-- [ ] Nothing starts on its own after a restart
-- [ ] The two known issues are gone from the [known issues](../known-issues.md) page
+- [x] A run interrupted by a restart is in the history as interrupted, with its task and step
+- [x] A scheduled run missed while the server was down, or started late, shows as a warning with **Run now**
+- [x] Nothing starts on its own after a restart
+- [x] The two known issues are gone from the [known issues](../known-issues.md) page

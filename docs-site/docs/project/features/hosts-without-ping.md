@@ -30,7 +30,7 @@ A host that does not answer ping but accepts SSH is backed up like any other. Th
 
 ## Done when
 
-- [ ] A host that drops ping but accepts SSH passes the connection test and is backed up and synced to
-- [ ] A host that is off fails with a message that names both ping and SSH
-- [ ] A host that is off fails within the connect time limit, in the backup and the sync
-- [ ] The known issue is gone from the [known issues](../known-issues.md) page
+- [x] A host that drops ping but accepts SSH passes the connection test and is backed up and synced to
+- [x] A host that is off fails with a message that names both ping and SSH
+- [x] A host that is off fails within the connect time limit, in the backup and the sync
+- [x] The known issue is gone from the [known issues](../known-issues.md) page
