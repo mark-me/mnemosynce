@@ -8,13 +8,18 @@ GET /snapshots/<task>/find?q=<name>            — files whose name holds <name>
                                                  every snapshot, as NDJSON while found
 GET /snapshots/<task>/compare?old=&new=&path=  — what changed between two snapshots
 GET /snapshots/<task>/compare/changes?...      — the same, as NDJSON while compared
+GET /snapshots/<task>/<snapshot>/restore?path= — what a restore of <path> does
+POST /snapshots/<task>/<snapshot>/restore      — start it (``backup_server.restore``)
 
-Read only; see ``web.snapshot_browser`` for what keeps a path in its snapshot.
-Only the tasks in the configuration can be browsed, in its local store.
+The snapshots are only read; see ``web.snapshot_browser`` for what keeps a
+path in its snapshot. A restore writes to the task's source, never to the
+store. Only the tasks in the configuration can be browsed, in its local store.
 """
 
 import json
 import mimetypes
+import os
+import threading
 from pathlib import Path
 
 from flask import (
@@ -22,6 +27,7 @@ from flask import (
     Response,
     abort,
     current_app,
+    flash,
     redirect,
     render_template,
     request,
@@ -31,9 +37,10 @@ from flask import (
 )
 from werkzeug.datastructures import Headers
 
+from backup_server import restore as restoring
 from backup_server.database import LogDB
+from web import scheduler, snapshot_compare
 from web import snapshot_browser as browser
-from web import snapshot_compare
 from web.auth import login_required
 from web.clock import show_unix
 from web.dashboard_data import format_bytes
@@ -270,3 +277,82 @@ def compare_changes(task: str):
                         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
     response.call_on_close(browser.release_search)
     return response
+
+
+# How long the restore page counts the files it would put back; past it, it
+# says "at least"
+COUNT_BUDGET = 3.0
+
+
+def _restore_of(task: str, snapshot: str, path: str) -> tuple[restoring.Restore, Path]:
+    """The restore of *path* of a snapshot to the task's source, and the task's
+    folder; 404 for the snapshot itself, a path that is not there, or one
+    that is not a file or folder Mnemosynce may read."""
+    if not path:
+        abort(404)
+    task_dir = _task_dir(task)
+    place, st = _place(task, snapshot, path)
+    if browser.kind_of(st) not in ("file", "dir") or not os.access(place, os.R_OK):
+        abort(404)
+    config = read_config(current_app)
+    source = next((t.get("dir_source") for t in config.get("tasks") or []
+                   if isinstance(t, dict) and t.get("name") == task), None)
+    if not isinstance(source, str) or not source:
+        abort(404)
+    # The SSH settings of the backups (see main), where there are any
+    ssh_config = Path(current_app.config["SSH_CONFIG_PATH"])
+    # The names as the store has them, not as asked for
+    snapshot_name, *names = place.relative_to(task_dir).parts
+    restore = restoring.Restore(
+        task=task_dir.name, snapshot=snapshot_name, path="/".join(names),
+        place=place, dir_source=source,
+        ssh_config_file=ssh_config if ssh_config.is_file() else None,
+    )
+    return restore, task_dir
+
+
+@bp.route("/<task>/<snapshot>/restore")
+@login_required
+@setup_complete_required
+def restore(task: str, snapshot: str):
+    """What a restore of a file or folder does, before it starts: from where,
+    to where, how many files and how large, and the choice what to do with
+    the current version."""
+    path = request.args.get("path", "").strip("/")
+    plan, _ = _restore_of(task, snapshot, path)
+    counted = restoring.count(plan.place, COUNT_BUDGET)
+    names = path.split("/")
+    crumbs = [{"name": n, "path": "/".join(names[:i + 1])} for i, n in enumerate(names)]
+    return render_template(
+        "web/snapshot_restore.html", task=task, snapshot=snapshot, path=path, crumbs=crumbs,
+        is_dir=plan.is_dir, target=plan.target, where=plan.where, login=plan.login,
+        files=counted.files, size=format_bytes(counted.size), complete=counted.complete,
+        aside=restoring.aside_name(plan.target, plan.now()).rsplit("/", 1)[-1],
+        running=scheduler.is_run_active(),
+    )
+
+
+@bp.route("/<task>/<snapshot>/restore", methods=["POST"])
+@login_required
+@setup_complete_required
+def restore_start(task: str, snapshot: str):
+    """Start a restore in the background, and show its progress."""
+    path = request.form.get("path", "").strip("/")
+    mode = request.form.get("mode", "")
+    plan, task_dir = _restore_of(task, snapshot, path)
+    back = url_for("snapshots.restore", task=plan.task, snapshot=plan.snapshot, path=path)
+    if mode not in restoring.MODES:
+        flash("Choose what happens to the current version.", "warning")
+        return redirect(back)
+    plan.keep = mode == restoring.KEEP
+    if not scheduler.try_reserve_run():
+        flash("A backup or a restore is running; try again when it has finished.", "warning")
+        return redirect(back)
+    app = current_app._get_current_object()
+    try:
+        threading.Thread(target=scheduler.run_restore, args=(app, plan, task_dir),
+                         daemon=True, name="restore").start()
+    except Exception:
+        scheduler.release_run()
+        raise
+    return redirect(url_for("progress.index"))

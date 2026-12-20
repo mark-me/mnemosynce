@@ -31,6 +31,7 @@ _COLUMNS = (
 # Why a step of an interrupted run has no result
 INTERRUPTED_STEP = "Interrupted: Mnemosynce stopped during this step"
 NOT_REACHED_STEP = "Not run: the run was interrupted"
+INTERRUPTED_RESTORE = "Interrupted: Mnemosynce stopped during the restore"
 
 
 class LogDB:
@@ -183,6 +184,25 @@ class LogDB:
             (   store           TEXT PRIMARY KEY,
                 dt_warned       REAL,
                 dt_emailed      REAL
+            )"""
+        )
+        # Restores of a file or folder to the source (see backup_server.restore),
+        # apart from the backup runs, whose results tell whether a task is backed
+        # up. A row without dt_end is a restore that is going, or was interrupted.
+        cursor.execute(
+            """CREATE TABLE IF NOT EXISTS restore_run
+            (   id              INTEGER PRIMARY KEY AUTOINCREMENT,
+                id_task         TEXT,
+                dt_start        REAL,
+                dt_end          REAL,
+                success         INTEGER,
+                snapshot        TEXT,
+                path            TEXT,
+                dir_to          TEXT,
+                mode            TEXT,
+                files           INTEGER,
+                bytes           INTEGER,
+                message         TEXT
             )"""
         )
         # When the last weekly summary was sent (see web.weekly_summary): one row
@@ -672,6 +692,49 @@ class LogDB:
                 "INSERT OR REPLACE INTO stale VALUES (?, ?, ?, ?)",
                 (task, first_seen, dt_late, dt_emailed),
             )
+
+    # ------------------------------------------------------------------
+    # Restores
+    # ------------------------------------------------------------------
+
+    def start_restore(self, task: str, dt_start: float, snapshot: str, path: str,
+                      dir_to: str, mode: str) -> int:
+        """Write down a restore as it starts; returns its id for ``end_restore``."""
+        with self.db:
+            cursor = self.db.execute(
+                """INSERT INTO restore_run (id_task, dt_start, snapshot, path, dir_to, mode)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (task, dt_start, snapshot, path, dir_to, mode),
+            )
+        return cursor.lastrowid
+
+    def end_restore(self, id_restore: int, status: dict) -> None:
+        """Store how a restore ended: ``success``, ``dt_end``, ``files``,
+        ``bytes`` and ``message`` of ``Restore.run``."""
+        with self.db:
+            self.db.execute(
+                """UPDATE restore_run SET dt_end = ?, success = ?, files = ?, bytes = ?,
+                   message = ? WHERE id = ?""",
+                (status.get("dt_end") or time.time(), 1 if status.get("success") else 0,
+                 status.get("files"), status.get("bytes"), status.get("message"),
+                 id_restore),
+            )
+
+    def close_open_restores(self) -> int:
+        """Store the restores that did not end as interrupted: only the web app
+        restores, one run at a time, so none is going when this is called.
+
+        Returns:
+            How many there were.
+        """
+        with self.db:
+            cursor = self.db.execute(
+                """UPDATE restore_run SET success = 0, message = ?
+                   WHERE dt_end IS NULL AND success IS NULL""",
+                (INTERRUPTED_RESTORE,),
+            )
+        return cursor.rowcount
+
 
 def _json_step(step: dict) -> dict:
     """The part of a finished step that is stored with an open run: what the

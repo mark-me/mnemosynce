@@ -184,6 +184,15 @@ assert.deepStrictEqual(RS.outcome({success: true, results: {a: true, b: true}}),
                        {ok: true, text: "All 2 tasks succeeded"});
 assert.strictEqual(RS.outcome({success: false, results: {}}).ok, false);
 
+// A restore: its one step, in files and bytes
+const restoring = {kind: "restore", steps: [{name: "restore", state: "running"}],
+                   restore: {files: 3, bytes: 250, files_total: 10, bytes_total: 1000}};
+assert.deepStrictEqual(RS.stepProgress(restoring, 0),
+  {step: restoring.steps[0], pct: 25, tone: "", text: "3 of 10 files"});
+assert.strictEqual(RS.stepProgress({...restoring, restore: null}, 0).text, "Checking the source");
+assert.deepStrictEqual(RS.outcome({kind: "restore", success: true}), {ok: true, text: "Restored"});
+assert.strictEqual(RS.outcome({kind: "restore", success: false}).ok, false);
+
 assert.strictEqual(RS.fmtDuration(3600 + 120), "1 h 2 min");
 console.log("ok");
 """

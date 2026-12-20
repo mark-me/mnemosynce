@@ -27,6 +27,8 @@ MAX_LINES = 2000
 
 # Step names in execution order — used to derive status badges
 STEP_NAMES = ("backup", "retention", "sync", "space")
+# The one step of a restore (see backup_server.restore)
+RESTORE_STEPS = ("restore",)
 
 
 @dataclass
@@ -73,6 +75,8 @@ class RunState:
             incremental updates.
     """
     active: bool = False
+    # What runs: "backup", or "restore" of a file or folder to its source
+    kind: str = "backup"
     task_name: str | None = None
     started: str | None = None
     ended: str | None = None
@@ -92,6 +96,9 @@ class RunState:
     # last progress read from it (the file is removed when the run ends)
     progress_file: str | None = None
     _sync: dict | None = None
+    # A restore's progress: files and bytes dealt with, of how many, and the
+    # path rsync is at
+    _restore: dict | None = None
     _lines: list = field(default_factory=list)
     _lock: threading.Lock = field(default_factory=threading.Lock)
     # Monotonically increasing sequence number — readers track where they are
@@ -103,6 +110,7 @@ class RunState:
         estimates: dict | None = None,
         progress_file: str | None = None,
         tasks: list[str] | None = None,
+        kind: str = "backup",
     ) -> None:
         """Begin tracking a new backup run with an initial clean state.
 
@@ -117,14 +125,18 @@ class RunState:
                 progress to during this run.
             tasks (list[str] | None): The tasks this run runs, in order, so a
                 reader can tell which are still to come.
+            kind (str): "backup", or "restore": a restore has the one step
+                ``restore``, and its progress (``restore_started``).
         """
         with self._lock:
             self.active = True
+            self.kind = kind
             self.task_name = task_name
             self.started = _now()
             self.ended = None
             self.success = None
-            self.steps = [StepStatus(name=s) for s in STEP_NAMES]
+            self.steps = [StepStatus(name=s)
+                          for s in (RESTORE_STEPS if kind == "restore" else STEP_NAMES)]
             self.current_task = None
             self.task_index = 0
             self.tasks_total = 0
@@ -133,6 +145,7 @@ class RunState:
             self.estimates = estimates or {}
             self.progress_file = progress_file
             self._sync = None
+            self._restore = None
             self._lines = []
             self._seq = 0
 
@@ -160,6 +173,19 @@ class RunState:
         """
         with self._lock:
             self.results[task] = bool(success)
+
+    def restore_started(self, files_total: int, bytes_total: int) -> None:
+        """A restore counted what it puts back: *files_total* files of
+        *bytes_total* bytes in all."""
+        with self._lock:
+            self._restore = {"files": 0, "bytes": 0, "files_total": files_total,
+                             "bytes_total": bytes_total, "at": None}
+
+    def restore_progress(self, files: int, size: int, at: str) -> None:
+        """A restore dealt with *files* files of *size* bytes so far, and is at *at*."""
+        with self._lock:
+            if self._restore is not None:
+                self._restore.update(files=files, bytes=size, at=at)
 
     def finish(self, success: bool) -> None:
         """Mark the current backup run as finished with a final outcome.
@@ -247,6 +273,7 @@ class RunState:
             sync = self._sync if self._sync_started() else None
             return {
                 "active": self.active,
+                "kind": self.kind,
                 "task_name": self.task_name,
                 "started": self.started,
                 "ended": self.ended,
@@ -266,6 +293,7 @@ class RunState:
                 "results": dict(self.results),
                 "estimate": self.estimates.get(self.current_task, {}),
                 "sync": sync,
+                "restore": dict(self._restore) if self._restore else None,
                 "now": time.time(),
                 "seq": self._seq,
             }

@@ -22,6 +22,7 @@ from pathlib import Path
 import pytest
 
 from backup_server.backup_task import BackupTask
+from backup_server.restore import Restore
 
 pytestmark = pytest.mark.functional
 
@@ -289,3 +290,61 @@ def test_a_failing_command_before_the_backup_copies_and_syncs_nothing(ssh_server
     assert _steps(status)["space"] is False  # no new snapshot to count
     assert not (tmp_path / "local" / name / _today()).exists()
     assert ssh_server.sh(f"ls -A /store/{name} 2>/dev/null || true") == ""
+
+
+# --- a restore to a remote source ---------------------------------------------
+
+
+def _restore(server: SshServer, tmp_path: Path, name: str, source: str, path: str,
+             keep: bool) -> dict:
+    snapshot = tmp_path / "local" / name / _today()
+    return Restore(task=name, snapshot=_today(), path=path, place=snapshot / path,
+                   dir_source=server.location(source), keep=keep,
+                   ssh_config_file=server.ssh_config).run()
+
+
+def test_a_file_and_a_folder_are_restored_to_a_remote_source(ssh_server, tmp_path):
+    name = f"restore-{tmp_path.name}"
+    source = f"/data/{name}"
+    ssh_server.sh(f"mkdir -p '{source}/my docs' && echo first > '{source}/my docs/a.txt' && "
+                  f"chmod 640 '{source}/my docs/a.txt' && echo b > {source}/b.txt")
+    assert _run_task(ssh_server, tmp_path, {"name": name,
+                                            "dir_source": ssh_server.location(source)})["success"]
+    ssh_server.sh(f"echo changed > '{source}/my docs/a.txt' && chmod 600 '{source}/my docs/a.txt'"
+                  f" && echo new > '{source}/my docs/new.txt' && rm {source}/b.txt")
+
+    # Replace: the file is back with its rights, a file made since stays
+    status = _restore(ssh_server, tmp_path, name, source, "my docs", keep=False)
+    assert status["success"], status["message"]
+    assert ssh_server.sh(f"cat '{source}/my docs/a.txt'") == "first\n"
+    assert ssh_server.sh(f"stat -c %a '{source}/my docs/a.txt'") == "640\n"
+    assert ssh_server.sh(f"ls '{source}/my docs'").split() == ["a.txt", "new.txt"]
+
+    # A file that was removed comes back
+    assert _restore(ssh_server, tmp_path, name, source, "b.txt", keep=False)["success"]
+    assert ssh_server.sh(f"cat {source}/b.txt") == "b\n"
+
+    # Keep: the current folder steps aside, the snapshot's takes its place whole
+    status = _restore(ssh_server, tmp_path, name, source, "my docs", keep=True)
+    assert status["success"], status["message"]
+    aside = status["aside"].rsplit("/", 1)[1]
+    assert ssh_server.sh(f"ls '{source}/my docs'").split() == ["a.txt"]
+    assert ssh_server.sh(f"ls '{source}/{aside}'").split() == ["a.txt", "new.txt"]
+
+
+def test_a_restore_where_the_login_may_not_write_changes_nothing(ssh_server, tmp_path):
+    name = f"readonly-{tmp_path.name}"
+    source = f"/data/{name}"
+    ssh_server.sh(f"mkdir -p {source}/docs && echo first > {source}/docs/a.txt")
+    assert _run_task(ssh_server, tmp_path, {"name": name,
+                                            "dir_source": ssh_server.location(source)})["success"]
+    ssh_server.sh(f"echo changed > {source}/docs/a.txt && chmod 555 {source}/docs")
+    try:
+        status = _restore(ssh_server, tmp_path, name, source, "docs/a.txt", keep=False)
+    finally:
+        ssh_server.sh(f"chmod 755 {source}/docs")
+    assert status["success"] is False
+    assert status["message"] == (f"Cannot write to {source}/docs on {ssh_server.ip}: the file "
+                                 f"system is read-only, or {USER} may not write there. "
+                                 "Nothing was changed.")
+    assert ssh_server.sh(f"cat {source}/docs/a.txt") == "changed\n"

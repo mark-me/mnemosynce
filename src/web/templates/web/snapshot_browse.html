@@ -47,6 +47,12 @@
        class="btn btn-outline-secondary btn-sm ms-auto" id="download-folder">
       <i class="bi bi-file-earmark-zip me-1"></i>Download this folder
     </a>
+    {% if path %}
+    <a href="{{ url_for('snapshots.restore', task=task, snapshot=snapshot, path=path) }}"
+       class="btn btn-outline-secondary btn-sm ms-2" id="restore-folder">
+      <i class="bi bi-arrow-counterclockwise me-1"></i>Restore this folder
+    </a>
+    {% endif %}
   </div>
   <div class="table-responsive">
     <table class="table table-sm table-hover align-middle mb-0" id="entries">
@@ -77,12 +83,16 @@
           </td>
           <td class="text-end text-nowrap">{{ e.size }}</td>
           <td class="text-nowrap small text-body-secondary">{{ e.mtime }}</td>
-          <td class="text-end">
+          <td class="text-end text-nowrap">
             {% if e.kind in ("file", "dir") and e.readable %}
             <a href="{{ url_for('snapshots.download', task=task, snapshot=snapshot, path=e.path) }}"
                class="btn btn-outline-secondary btn-sm"
                title="{{ 'Download ' ~ e.name ~ (' as a zip' if e.kind == 'dir' else '') }}"
                aria-label="Download {{ e.name }}"><i class="bi {{ 'bi-file-earmark-zip' if e.kind == 'dir' else 'bi-download' }}"></i></a>
+            <a href="{{ url_for('snapshots.restore', task=task, snapshot=snapshot, path=e.path) }}"
+               class="btn btn-outline-secondary btn-sm"
+               title="Restore {{ e.name }} where it came from"
+               aria-label="Restore {{ e.name }}"><i class="bi bi-arrow-counterclockwise"></i></a>
             {% endif %}
           </td>
         </tr>

@@ -108,7 +108,18 @@ The engine logs a `progress` dict with the records the web app's progress view f
 
 ### One run per task
 
-`BackupTask.start()` holds an exclusive file lock for the whole run (backup, retention and sync), in the temporary directory and named after the task folder. A second run of the same task, for example from the command line while the web app runs it, stops at once with every step skipped and "Another run of task '<name>' is in progress" as the reason. Within the web app runs are already one at a time; the lock covers other processes.
+`BackupTask.start()` holds an exclusive file lock for the whole run (backup, retention and sync), in the temporary directory and named after the task folder (`task_lock_path(work_dir)`, taken with `hold_task_lock(work_dir)`). A second run of the same task, for example from the command line while the web app runs it, stops at once with every step skipped and "Another run of task '<name>' is in progress" as the reason. Within the web app runs are already one at a time; the lock covers other processes. A [restore](#restoring-restorepy) of the task holds the same lock.
+
+## Restoring — `restore.py`
+
+`Restore` puts a file or folder of a snapshot back in the task's source. `target_of(dir_source, path)` gives where: the SSH login (`user@host`, or None for a local source) and the same path below the source's folder, as the backup copies `dir_source/` into the snapshot. `Restore.run()` never raises; it logs `step_start` and `step_end` with step `restore` (see [Progress events](#progress-events)) and returns a status with `success`, `message` (why it failed, or what it did), `files`, `bytes`, `written`, `aside`, `dt_start` and `dt_end`.
+
+1. `CHECK_SCRIPT`, a POSIX `sh` script, runs on the machine of the source, through `ssh … sh -s -- <path>` for a remote source and `sh -s` for a local one, so both go the same way. It prints what is at the target (`kind`: `none`, `file`, `dir` or `link`), the nearest folder that exists on the way to it, and whether that folder, and a folder at the target, can be written (`test -w`, false on a read-only mount too). When not, the restore stops with nothing changed; for a local source, `os.statvfs` tells a read-only mount apart. Replacing a folder by a file, or the other way round, is refused too.
+2. `count(place)` counts the files and their size in the snapshot, for the progress; the restore page calls it with a time budget.
+3. `PREPARE_SCRIPT` moves the current version aside to `aside_name(target, now)`, `<target>.before-restore-<date>-<time>`, when it is kept and there is one, and refuses if that name exists; then it makes the folders on the way with `mkdir -p`.
+4. `rsync -a --numeric-ids -ii --out-format='%i %l %n'`, without `--delete`, from the snapshot to the target, over `-e` with the backup's SSH options and config (`rsync_ssh_command()`, quoted as `backup.sh` quotes it). `-ii` lists every item, also those that are the same already, so `_item()` reads each line into its kind, whether it was written, its size and name, and `on_progress` gets the files and bytes done. When rsync fails, the message says after how many files, at which path, and rsync's error.
+
+`refuse(reason)` gives the status of a restore that does not start, logged the same way.
 
 ### Error handling
 
@@ -196,6 +207,8 @@ A run is written down when it starts. `main()` passes `LogDB.open_run` to `Backu
 The `notice` table holds interrupted runs and scheduled runs that were missed (`kind` `interrupted` or `missed`; see [Missed runs](web-app.md#missed-runs-missed_runspy)). `unreported_notices()` gives those no report mentioned yet; `main()` passes them to the report and calls `mark_reported()` when it was sent. `missed_runs()` gives the missed runs the dashboard warns of: not dismissed, and the task did not start since.
 
 `add_task_run()` also stores `status["space"]`, in the same transaction: a row in `space_count` (per task and count: `used`, `full_copies`, the number of snapshots, `store_size`, `store_free`), kept as history, and the task's rows in `snapshot_space` (per snapshot: `added`, `freed`, `full_copy`), replaced by each count. `last_space()` gives per task its last count, `snapshot_space(task)` its snapshots, newest first, and `store_samples(since)` the file system's size and free space of every count since then, for the pace of the [local store](web-app.md#the-stores-storepy). `status["space_remote"]` goes the same way into `remote_space_count`, which also keeps `errors` as a JSON list, and `remote_snapshot_space`; each of these methods takes `store`, `LOCAL` (the default) or `REMOTE`.
+
+The table `restore_run` holds the [restores](#restoring-restorepy), apart from `task_run`, so a restore does not count as a run of the task: not for the last success, the stale check, the success rate or the reports. `start_restore()` writes one down as it starts, with the task, snapshot, path, target and mode, and returns its id; `end_restore(id, status)` stores the end, the result, the files and bytes and the message. `close_open_restores()` marks a restore without an end as interrupted (`INTERRUPTED_RESTORE`); only the web app restores, one run at a time, so it is called when the web app starts and before each restore.
 
 `LogDB` is used as a context manager (`with LogDB(...) as db:`). The web dashboard reads the same database via the separate `dashboard_data.py` module.
 

@@ -44,7 +44,7 @@ While a backup runs, it writes to a folder named `.in-progress-<date>` in the ta
 2. **Pick a snapshot**: the task's snapshots, newest first, with what each backup added where it was counted (see [where the space goes](monitoring.md#where-the-space-goes)). A date on the [space page](monitoring.md#where-the-space-goes) of a task leads here too.
 3. **Walk its folders**, as in a file manager: folders first, then files, with their size and when they were last changed. The path bar goes back up, and the snapshot button at the top opens the same folder in another snapshot.
 
-**Download** a file as it is, or a folder, a whole snapshot included, as a zip archive. The archive is sent while it is written, so it starts at once and needs no room on the server, also for a folder of many gigabytes. Its files are stored as they are, not compressed. A zip archive keeps neither the owner nor the permissions of the files; to put files back with those, use `rsync` as [below](#restoring-files).
+**Download** a file as it is, or a folder, a whole snapshot included, as a zip archive. The archive is sent while it is written, so it starts at once and needs no room on the server, also for a folder of many gigabytes. Its files are stored as they are, not compressed. A zip archive keeps neither the owner nor the permissions of the files; to put files back with those, [restore them where they came from](#putting-a-file-back-where-it-came-from).
 
 Only the snapshots are shown: never the `.in-progress-` or `.replaced-` folder of a run, so whatever you pick is a complete snapshot. Nothing you do here changes a snapshot.
 
@@ -79,6 +79,24 @@ The **Changes** page shows:
 A file is **changed** when the newer snapshot holds a new copy of it: when its content changed, and also when only its permissions or owner did, which the list marks as *rights or owner only*. A symbolic link is changed when it points elsewhere. A file that became a folder, or the other way round, is removed and added.
 
 The comparison walks both snapshots when you ask for it, so for a whole large task it takes a while; the page says how far it is, and **Stop** ends it. Nothing is kept: comparing again walks them again. At most 2,000 files are listed per group, all of them counted; open a folder to see its own. A comparison and a search for a file do not run at the same time.
+
+### Putting a file back where it came from
+
+**Restore**, the :material-restore: button next to a file or folder, or **Restore this folder** above a folder, puts it back in the task's source: the same path the snapshot holds it at, on the same machine, over the same SSH login and key as the backup. It is copied with `rsync -a`, as the backup took it: its content, permissions and times, and the owner as far as the login may set it.
+
+The **Restore** page says exactly what will happen before anything is written: from which snapshot and path, to which path on which machine, and how many files of what size. On a large folder it counts for a few seconds, and then says *at least*. Then choose what happens to the current version:
+
+- **Replace it**: the files of the snapshot are written over the ones there. A file in the folder that is not in the snapshot stays; nothing is deleted.
+- **Keep it beside the restored one**: the current file or folder is renamed first, to `<name>.before-restore-<date>-<time>`, such as `invoice.pdf.before-restore-2026-12-20-143005`, and the snapshot's version takes its place, a folder exactly as it was. Use this to get a folder back as it was, without the files added since.
+
+A file whose folders are gone gets them back. The restore then shows in the dashboard's card and in the [progress view](monitoring.md#progress-view), with the files done of how many, and goes into the [run history](monitoring.md#full-history), marked *Restore*, with what it did or why it failed.
+
+- **It checks first that it can write there.** When the source is mounted read-only, such as a Docker volume that ends in `:ro`, or the SSH user may only read, nothing is changed, and the message says which folder it cannot write to. To restore to such a source, mount it writable, or give the user write access, for as long as you need it.
+- **One run at a time.** A restore does not start while a backup or another restore runs, and a scheduled backup waits until the restore has finished. A backup of the task started from the command line holds off a restore of it too.
+- **A restore that fails halfway** leaves the files it already wrote, and says at which path it stopped. Running it again finishes it: files that are the same already are not written again.
+- **The snapshot is not changed.** The next backup sees the restored files as any other change.
+- **A whole snapshot** is not restored from here: to put a whole task back, use [`rsync`](#restore-an-entire-task-to-its-original-location). Restoring to another path or machine, or from the remote store, is done with `rsync` as well.
+- **A database dump** put back is a file, not the database: the task's `before_backup` command does not run, and the [recipes](databases/index.md) say how to load a dump.
 
 ---
 

@@ -373,6 +373,8 @@
     {% for run in recent %}
     {% if run.success %}
       {% set icon = "bi-check-circle-fill text-success" %}
+    {% elif run.going %}
+      {% set icon = "bi-arrow-repeat text-primary" %}
     {% elif run.interrupted %}
       {% set icon = "bi-exclamation-circle-fill text-warning" %}
     {% else %}
@@ -382,7 +384,7 @@
       <div class="d-flex align-items-center gap-3">
         <i class="bi {{ icon }} flex-shrink-0"></i>
         <div class="flex-grow-1 min-width-0">
-          <div class="fw-semibold small text-truncate">{{ run.task }}</div>
+          <div class="fw-semibold small text-truncate">{{ run.task }}{% if run.kind == "restore" %} <span class="badge text-bg-info fw-normal">Restore</span>{% endif %}</div>
           <div class="text-body-secondary" style="font-size:0.75rem">
             {{ run.started }} &nbsp;·&nbsp;
             {% if run.interrupted %}Interrupted{% else %}{{ run.elapsed }}{% endif %}
@@ -391,8 +393,8 @@
         <!-- Step pills -->
         <div class="d-flex gap-1 flex-shrink-0">
           {% for step in run.steps %}
-          <span class="badge {% if step.success %}bg-success{% elif step.interrupted %}bg-warning text-dark{% else %}bg-danger{% endif %}"
-                title="{{ step.step }}: {{ 'ok' if step.success else ('interrupted' if step.interrupted else 'failed') }}">
+          <span class="badge {% if step.success %}bg-success{% elif step.going %}bg-primary{% elif step.interrupted %}bg-warning text-dark{% else %}bg-danger{% endif %}"
+                title="{{ step.step }}: {{ 'ok' if step.success else ('running' if step.going else ('interrupted' if step.interrupted else 'failed')) }}">
             {{ {"space": "spc"}.get(step.step, step.step[:3]) }}
           </span>
           {% endfor %}
@@ -423,7 +425,8 @@
   (function () {
     const $ = id => document.getElementById(id);
     const card = $("run-card");
-    const STEP_LABELS = { backup: "Backup", retention: "Retention", sync: "Sync", space: "Space" };
+    const STEP_LABELS = { backup: "Backup", retention: "Retention", sync: "Sync", space: "Space",
+                          restore: "Restore" };
     const STEP_STYLE = {
       pending: ["bg-secondary", "circle"],
       running: ["bg-primary", "arrow-repeat"],
@@ -464,7 +467,7 @@
         (busy ? " progress-bar-striped progress-bar-animated" : "");
       fill.style.width = `${busy ? 100 : Math.max(0, Math.min(100, p.pct))}%`;
       fill.parentElement.setAttribute("aria-valuenow", busy ? "" : String(Math.round(p.pct)));
-      $("run-text").textContent = busy || p.step.name !== "backup" || p.tone
+      $("run-text").textContent = busy || !["backup", "restore"].includes(p.step.name) || p.tone
         ? p.text : `${Math.round(p.pct)}% · ${p.text}`;
     }
 
@@ -481,7 +484,7 @@
     function renderRunning(snap) {
       card.hidden = false;
       card.className = "card shadow-sm mb-4 border-primary";
-      setTitle("arrow-repeat", "Backup running");
+      setTitle("arrow-repeat", snap.kind === "restore" ? "Restore running" : "Backup running");
       $("run-task").textContent = RunStatus.taskLabel(snap);
       $("run-time").textContent = snap.started ? `started ${snap.started}` : "";
       show("run-steps", true);
@@ -496,8 +499,9 @@
       const result = RunStatus.outcome(snap);
       card.hidden = false;
       card.className = `card shadow-sm mb-4 border-${result.ok ? "success" : "danger"}`;
+      const what = snap.kind === "restore" ? "Restore" : "Backup";
       setTitle(result.ok ? "check-circle" : "x-circle",
-               result.ok ? "Backup finished" : "Backup failed");
+               result.ok ? `${what} finished` : `${what} failed`);
       $("run-task").textContent = "";
       $("run-time").textContent = snap.ended ? `ended ${snap.ended}` : "";
       show("run-progress", false);
@@ -532,7 +536,8 @@
       });
       document.querySelectorAll("[data-start-button]").forEach(btn => {
         btn.disabled = !!snap.active;
-        btn.title = snap.active ? "A backup is already running" : btn.getAttribute("aria-label");
+        btn.title = snap.active ? `A ${snap.kind === "restore" ? "restore" : "backup"} is running`
+                                : btn.getAttribute("aria-label");
       });
     }
 
