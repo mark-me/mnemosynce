@@ -197,4 +197,4 @@ Mnemosynce always encrypts the connection; a server that offers neither SSL nor 
 
 **Gmail** is used when `SMTP_HOST` is not set: `smtp.gmail.com` on port 465 with SSL, `email_sender` as the login, and `GMAIL_PASSWORD` (or `GMAIL_PASSWORD_FILE`) as its password. That password is an app password, not the password of the Google account; [Gmail app password](gmail-app-password.md) says how to make one.
 
-Test the settings on **Settings → Connections** with **Send test email**: the test says which server it used. When the mail server cannot be used, a backup still runs and is stored; the report is not sent, and the application log says why.
+Test the settings on **Settings → Connections**: the **Email** card names the server that is set, or says that its settings are not complete, and **Run test** sends a test email through it, saying which step failed if one does. When the mail server cannot be used, a backup still runs and is stored; the report is not sent, and the application log says why.

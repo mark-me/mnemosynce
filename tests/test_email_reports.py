@@ -356,6 +356,41 @@ def test_a_refused_login_says_what_to_check(app, client, monkeypatch):
     assert steps[-1]["detail"] == "Authentication failed — check SMTP_USER and SMTP_PASSWORD."
 
 
+_PAGES = ["/connections/", "/setup/connections"]
+
+
+def _email_card(app, client, **settings):
+    """The email test card of the Connections page and the wizard's step (#122)."""
+    app.config["CONFIG_PATH"].write_text(yaml.dump({
+        "email_sender": "me@example.com",
+        "tasks": [{"name": "t", "dir_source": "me@host:/src"}],  # the wizard's step needs a host
+    }))
+    app.config.update(settings)
+    cards = []
+    for page in _PAGES:
+        html = client.get(page).get_data(as_text=True)
+        assert "Gmail SMTP" not in html
+        start = html.index('<i class="bi bi-envelope"></i>')
+        cards.append(html[start:html.index("Run test", start)])
+    return cards
+
+
+def test_the_email_card_names_the_server_that_is_set(app, client):
+    for card in _email_card(app, client, SMTP_HOST="mail.example.com", SMTP_SECURITY="ssl",
+                            SMTP_PASSWORD="pw"):
+        assert "Sends a test email through mail.example.com:465 (SSL)" in card
+
+
+def test_the_email_card_names_gmail_without_smtp_host(app, client):
+    for card in _email_card(app, client, SMTP_HOST="", GMAIL_PASSWORD="pw"):
+        assert "Sends a test email through smtp.gmail.com:465 (SSL)" in card
+
+
+def test_the_email_card_says_when_the_settings_are_not_complete(app, client):
+    for card in _email_card(app, client, SMTP_HOST="mail.example.com", SMTP_PASSWORD=""):
+        assert "Its settings are not\n          complete yet" in card
+
+
 # --- the weekly summary --------------------------------------------------------------
 
 

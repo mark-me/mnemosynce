@@ -6,6 +6,12 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## 🚧 Unreleased
+
+### 🐛 Fixed
+
+- The email test card on **Settings → Connections** and in the setup wizard was still headed *Email (Gmail SMTP)*, said it connected to Gmail and linked to the Gmail guide, also when another mail server was set. It now names the server that is set, such as *smtp.example.com:587 (STARTTLS)*, or says that its settings are not complete, and links to [the mail server](../user/configuration.md#the-mail-server) ([#122](https://github.com/mark-me/mnemosynce/issues/122))
+
 ## 📦 v0.7.0 {#v070}
 
 <span class="md-tag">Release</span>

@@ -29,6 +29,7 @@ import yaml
 from flask import Blueprint, current_app, flash, redirect, render_template, url_for
 
 from web.auth import login_required
+from web.mail import server_label
 from web.routes.config_editor import _config_path, _read_raw
 from web.routes.ssh_keys import _list_keys
 from web.scheduler import get_job_status, load_schedule
@@ -321,6 +322,7 @@ def step_connections():
             ctx["email_report"] = ""
     except Exception:
         ctx["email_report"] = ""
+    ctx["mail_server"] = server_label(app)
     return render_template("web/wizard_connections.html", **ctx)
 
 
