@@ -49,7 +49,8 @@ def _task_dir(task: str) -> Path:
     store, names = _tasks()
     if store is None or task not in names:
         abort(404)
-    return store / task
+    # The name as the configuration has it, not as asked for
+    return store / names[names.index(task)]
 
 
 def _added(task: str) -> dict[str, int]:

@@ -42,7 +42,7 @@ While a backup runs, it writes to a folder named `.in-progress-<date>` in the ta
 
 1. **Pick a task**: the tasks in your configuration, each with its number of snapshots and the newest.
 2. **Pick a snapshot**: the task's snapshots, newest first, with what each backup added where it was counted (see [where the space goes](monitoring.md#where-the-space-goes)). A date on the [space page](monitoring.md#where-the-space-goes) of a task leads here too.
-3. **Walk its folders**, as in a file manager: folders first, then files, with their size and when they were last changed. The path bar goes back up, and the list at the top switches to the same folder in another snapshot.
+3. **Walk its folders**, as in a file manager: folders first, then files, with their size and when they were last changed. The path bar goes back up, and the snapshot button at the top opens the same folder in another snapshot.
 
 **Download** a file as it is, or a folder, a whole snapshot included, as a zip archive. The archive is sent while it is written, so it starts at once and needs no room on the server, also for a folder of many gigabytes. Its files are stored as they are, not compressed. A zip archive keeps neither the owner nor the permissions of the files; to put files back with those, use `rsync` as [below](#restoring-files).
 

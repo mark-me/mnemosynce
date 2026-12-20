@@ -11,15 +11,17 @@
     <span class="badge bg-secondary fw-normal ms-1">{{ task }}</span>
     {{ help.page_help(help_page, help_anchor) }}
   </h2>
-  <div class="ms-auto d-flex gap-2 align-items-center" id="pick-snapshot">
-    <label class="small text-body-secondary" for="snapshot-select">Snapshot</label>
-    <select class="form-select form-select-sm font-monospace" id="snapshot-select"
-            onchange="window.location = this.value">
+  <div class="dropdown ms-auto" id="pick-snapshot">
+    <button class="btn btn-sm btn-outline-secondary dropdown-toggle font-monospace" type="button"
+            data-bs-toggle="dropdown" aria-expanded="false" title="This folder in another snapshot">
+      {{ snapshot }}
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end font-monospace small" style="max-height: 60vh; overflow-y: auto">
       {% for s in snapshots %}
-      <option value="{{ url_for('snapshots.browse', task=task, snapshot=s, path=path or none) }}"
-              {% if s == snapshot %}selected{% endif %}>{{ s }}</option>
+      <li><a class="dropdown-item {% if s == snapshot %}active{% endif %}"
+             href="{{ url_for('snapshots.browse', task=task, snapshot=s, path=path or none) }}">{{ s }}</a></li>
       {% endfor %}
-    </select>
+    </ul>
   </div>
   <a href="{{ url_for('snapshots.task', task=task) }}" class="btn btn-sm btn-outline-secondary">
     <i class="bi bi-arrow-left me-1"></i>All snapshots

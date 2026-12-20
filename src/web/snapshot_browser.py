@@ -94,18 +94,23 @@ def resolve(task_dir: Path, snapshot: str, path: str) -> tuple[Path, os.stat_res
         NotInSnapshot: The snapshot or the path does not exist, or would lead
             outside the snapshot.
     """
-    if not SNAPSHOT_RE.match(snapshot):
+    # The snapshot as the task's folder lists it, not as asked for
+    found = snapshots(task_dir)
+    if snapshot not in found:
         raise NotInSnapshot(snapshot)
-    place = task_dir / snapshot
+    root = os.path.normpath(os.path.join(task_dir, found[found.index(snapshot)]))
+    parts = split_path(path)
+    # Already refused name by name; checked once more as a whole
+    full = os.path.normpath(os.path.join(root, *parts))
+    if full != root and not full.startswith(root + os.sep):
+        raise NotInSnapshot(path)
+    place = Path(full)
     try:
-        st = os.lstat(place)
-        if not stat.S_ISDIR(st.st_mode):
-            raise NotInSnapshot(snapshot)
-        for part in split_path(path):
-            if not stat.S_ISDIR(st.st_mode):
+        # Each folder on the way, from the snapshot down, must be a real folder
+        for folder in reversed(place.parents[:len(parts)]):
+            if not stat.S_ISDIR(os.lstat(folder).st_mode):
                 raise NotInSnapshot(path)
-            place = place / part
-            st = os.lstat(place)
+        st = os.lstat(place)
     except OSError as exc:
         raise NotInSnapshot(path) from exc
     return place, st
