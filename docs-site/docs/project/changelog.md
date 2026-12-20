@@ -6,6 +6,12 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## 🚧 Unreleased
+
+### 🔄 Changed
+
+- The menu of the user guide, on the site and in the help of the web app, groups its pages in *Getting started*, *Setting up backups* and *Day to day*. The groups fold open and closed, and the group of the page you are on is open, so the twelve database and app recipes no longer fill the menu
+
 ## 📦 v0.9.0 {#v090}
 
 <span class="md-tag">Release</span>
