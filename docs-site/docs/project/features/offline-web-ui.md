@@ -18,8 +18,8 @@ Nothing different: the pages look and work as now, also without internet.
 
 ## Rules
 
-- **Mnemosynce serves the files itself**, from its own static folder, at the same versions as now.
-- **The versions are pinned** in one place, and the security scan that checks the CDN libraries now checks these files.
+- **Mnemosynce serves the files itself**, from `src/web/static/vendor`, at the same versions as now. The published files are committed as they are, so the development server and the image serve the same, and the build needs no network.
+- **The versions and checksums are in one file** in that folder, and the security scan that checks the CDN libraries now reads it.
 - **The editor falls back to a plain text box** when its script cannot run, so the configuration can always be edited.
 - **No build step**: the files are copied in as they are published, not bundled.
 
@@ -27,9 +27,9 @@ Nothing different: the pages look and work as now, also without internet.
 
 - Updating Bootstrap or CodeMirror to a new major version; that is a change of its own.
 
-## Open questions
+## Decisions
 
-- How the files get into the repository: committed, or fetched with a fixed checksum when the image is built.
+- **The files are committed**, with their versions and checksums, instead of fetched when the image is built.
 
 ## Done when
 

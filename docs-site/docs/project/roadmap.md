@@ -21,6 +21,11 @@ Each release has a theme. The order can change, and a feature may move to anothe
 - The choice to be emailed only when something failed, or in a weekly summary instead of after every run · [Design](features/email-reports.md) · [#55](https://github.com/mark-me/mnemosynce/issues/55)
 - The web UI's styles, icons and editor served by Mnemosynce itself, so the UI works on a network without internet · [Design](features/offline-web-ui.md) · [#57](https://github.com/mark-me/mnemosynce/issues/57)
 
+The fixes for the [known issues](known-issues.md) in scheduling:
+
+- A scheduled run that is skipped because the previous run of the task is still going is reported, like a missed run: on the dashboard and in the next report · [#90](https://github.com/mark-me/mnemosynce/issues/90)
+- A cron expression with both a day of the month and a weekday runs on a day that matches either, as in cron · [#91](https://github.com/mark-me/mnemosynce/issues/91)
+
 ### 📊 v0.8.0 · Where the space goes {#v080}
 
 Snapshots share every unchanged file through hard links, so a folder of snapshots looks far bigger than the space it takes: each snapshot seems to be a full copy, while a file that did not change is on the disk once. These show the real space ([design](features/storage-insight.md), [#58](https://github.com/mark-me/mnemosynce/issues/58)):
