@@ -1,0 +1,96 @@
+{% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/restoring" %}
+{% set help_anchor = "browsing-a-snapshot-in-the-web-ui" %}
+{% block title %}{{ task }} {{ snapshot }}{% if path %} /{{ path }}{% endif %} - Mnemosynce{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h2 class="h4 mb-0">
+    <i class="bi bi-folder2-open me-2"></i>Snapshots
+    <span class="badge bg-secondary fw-normal ms-1">{{ task }}</span>
+    {{ help.page_help(help_page, help_anchor) }}
+  </h2>
+  <div class="dropdown ms-auto" id="pick-snapshot">
+    <button class="btn btn-sm btn-outline-secondary dropdown-toggle font-monospace" type="button"
+            data-bs-toggle="dropdown" aria-expanded="false" title="This folder in another snapshot">
+      {{ snapshot }}
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end font-monospace small" style="max-height: 60vh; overflow-y: auto">
+      {% for s in snapshots %}
+      <li><a class="dropdown-item {% if s == snapshot %}active{% endif %}"
+             href="{{ url_for('snapshots.browse', task=task, snapshot=s, path=path or none) }}">{{ s }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+  <a href="{{ url_for('snapshots.task', task=task) }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>All snapshots
+  </a>
+</div>
+
+<nav aria-label="Path" class="mb-2">
+  <ol class="breadcrumb mb-0 font-monospace small" id="path-bar">
+    <li class="breadcrumb-item"><a href="{{ url_for('snapshots.browse', task=task, snapshot=snapshot) }}">{{ snapshot }}</a></li>
+    {% for c in crumbs %}
+    {% if loop.last %}<li class="breadcrumb-item active" aria-current="page">{{ c.name }}</li>
+    {% else %}<li class="breadcrumb-item"><a href="{{ url_for('snapshots.browse', task=task, snapshot=snapshot, path=c.path) }}">{{ c.name }}</a></li>{% endif %}
+    {% endfor %}
+  </ol>
+</nav>
+
+<div class="card shadow-sm">
+  <div class="card-header d-flex align-items-center small">
+    <span class="text-body-secondary">
+      {% if shown < total %}The first {{ shown }} of {{ total }} entries{% else %}{{ total }} entr{{ "y" if total == 1 else "ies" }}{% endif %}
+    </span>
+    <a href="{{ url_for('snapshots.download', task=task, snapshot=snapshot, path=path or none) }}"
+       class="btn btn-outline-secondary btn-sm ms-auto" id="download-folder">
+      <i class="bi bi-file-earmark-zip me-1"></i>Download this folder
+    </a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0" id="entries">
+      <thead class="table-secondary">
+        <tr>
+          <th>Name</th>
+          <th class="text-end">Size</th>
+          <th>Modified</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in entries %}
+        <tr>
+          <td class="text-break">
+            {% if e.kind == "dir" %}
+            <i class="bi bi-folder-fill text-warning me-1"></i><a href="{{ url_for('snapshots.browse', task=task, snapshot=snapshot, path=e.path) }}">{{ e.name }}</a>
+            {% elif e.kind == "link" %}
+            <i class="bi bi-link-45deg text-body-secondary me-1"></i>{{ e.name }}
+            <span class="small text-body-secondary">→ {{ e.target }} (a link, not followed)</span>
+            {% elif e.kind == "file" %}
+            <i class="bi bi-file-earmark text-body-secondary me-1"></i>{{ e.name }}
+            {% else %}
+            <i class="bi bi-question-square text-body-secondary me-1"></i>{{ e.name }}
+            <span class="small text-body-secondary">(not a regular file)</span>
+            {% endif %}
+            {% if not e.readable %}<span class="badge text-bg-warning ms-1" title="Mnemosynce may not read it">Cannot be read</span>{% endif %}
+          </td>
+          <td class="text-end text-nowrap">{{ e.size }}</td>
+          <td class="text-nowrap small text-body-secondary">{{ e.mtime }}</td>
+          <td class="text-end">
+            {% if e.kind in ("file", "dir") and e.readable %}
+            <a href="{{ url_for('snapshots.download', task=task, snapshot=snapshot, path=e.path) }}"
+               class="btn btn-outline-secondary btn-sm"
+               title="{{ 'Download ' ~ e.name ~ (' as a zip' if e.kind == 'dir' else '') }}"
+               aria-label="Download {{ e.name }}"><i class="bi {{ 'bi-file-earmark-zip' if e.kind == 'dir' else 'bi-download' }}"></i></a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-body-secondary">This folder is empty.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

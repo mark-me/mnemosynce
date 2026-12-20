@@ -82,7 +82,10 @@
       <tbody>
         {% for s in snapshots %}
         <tr>
-          <td class="font-monospace">{{ s.snapshot }}</td>
+          <td class="font-monospace">
+            {% if which == "local" %}<a href="{{ url_for('snapshots.browse', task=task_name, snapshot=s.snapshot) }}" title="Browse {{ s.snapshot }}">{{ s.snapshot }}</a>
+            {% else %}{{ s.snapshot }}{% endif %}
+          </td>
           <td class="text-end">{{ s.added_text }}</td>
           <td class="text-end">{{ s.freed_text }}</td>
           <td>

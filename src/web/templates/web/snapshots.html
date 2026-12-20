@@ -1,0 +1,39 @@
+{% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/restoring" %}
+{% set help_anchor = "browsing-a-snapshot-in-the-web-ui" %}
+{% block title %}Snapshots - Mnemosynce{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h2 class="h4 mb-0">
+    <i class="bi bi-folder2-open me-2"></i>Snapshots
+    {{ help.page_help(help_page, help_anchor) }}
+  </h2>
+</div>
+
+{% if not store %}
+<div class="alert alert-secondary" id="no-store">The configuration has no local store (<code>dir_backup_local</code>).</div>
+{% else %}
+<div class="card shadow-sm">
+  <div class="card-header small fw-semibold">
+    <i class="bi bi-hdd me-1"></i>Tasks in <span class="font-monospace">{{ store }}</span>
+  </div>
+  <div class="list-group list-group-flush" id="snapshot-tasks">
+    {% for t in tasks %}
+    <a href="{{ url_for('snapshots.task', task=t.name) }}"
+       class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+      <i class="bi bi-folder text-body-secondary"></i>
+      <span class="fw-semibold">{{ t.name }}</span>
+      <span class="ms-auto small text-body-secondary">
+        {% if t.count %}{{ t.count }} snapshot{{ "s" if t.count != 1 }}, newest {{ t.newest }}
+        {% else %}No snapshots yet{% endif %}
+      </span>
+    </a>
+    {% else %}
+    <div class="list-group-item text-body-secondary">The configuration has no tasks.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

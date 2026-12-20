@@ -18,7 +18,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 Getting a file back now means a shell on the server. These make it a few clicks in the web UI, without changing how snapshots are kept ([D1](decisions.md#d1)):
 
-- Browse a snapshot: pick a task and a date, walk through its folders, and download a file, or a folder as a zip · [Design](features/snapshot-browser.md) · [#102](https://github.com/mark-me/mnemosynce/issues/102)
+- ✅ Browse a snapshot: pick a task and a date, walk through its folders, and download a file, or a folder as a zip · [Design](features/snapshot-browser.md) · [#102](https://github.com/mark-me/mnemosynce/issues/102)
 - Find a file in all snapshots of a task, with the dates each version was there · [Design](features/snapshot-browser.md) · [#102](https://github.com/mark-me/mnemosynce/issues/102)
 - Restore a file or folder to where it came from, replacing the current version or keeping it beside it · [Design](features/restore-to-source.md) · [#103](https://github.com/mark-me/mnemosynce/issues/103)
 - What changed between two snapshots: the files added, changed and removed, to see when a file changed or disappeared · [Design](features/snapshot-changes.md) · [#104](https://github.com/mark-me/mnemosynce/issues/104)

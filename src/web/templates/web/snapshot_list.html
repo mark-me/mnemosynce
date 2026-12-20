@@ -1,0 +1,47 @@
+{% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/restoring" %}
+{% set help_anchor = "browsing-a-snapshot-in-the-web-ui" %}
+{% block title %}Snapshots of {{ task }} - Mnemosynce{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h2 class="h4 mb-0">
+    <i class="bi bi-folder2-open me-2"></i>Snapshots
+    <span class="badge bg-secondary fw-normal ms-1">{{ task }}</span>
+    {{ help.page_help(help_page, help_anchor) }}
+  </h2>
+  <a href="{{ url_for('snapshots.index') }}" class="btn btn-sm btn-outline-secondary ms-auto">
+    <i class="bi bi-arrow-left me-1"></i>All tasks
+  </a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0" id="snapshot-list">
+      <thead class="table-secondary">
+        <tr>
+          <th>Snapshot</th>
+          <th class="text-end" title="New or changed since the snapshot before, as last counted">Added</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in snapshots %}
+        <tr>
+          <td><a class="font-monospace" href="{{ url_for('snapshots.browse', task=task, snapshot=s.name) }}">{{ s.name }}</a></td>
+          <td class="text-end">{{ s.added }}</td>
+          <td class="text-end">
+            <a href="{{ url_for('snapshots.download', task=task, snapshot=s.name) }}"
+               class="btn btn-outline-secondary btn-sm" title="Download {{ s.name }} as a zip"
+               aria-label="Download {{ s.name }} as a zip"><i class="bi bi-file-earmark-zip"></i></a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="text-body-secondary">No snapshots yet: the first backup makes one.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

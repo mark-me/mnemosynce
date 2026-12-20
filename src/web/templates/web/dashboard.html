@@ -338,6 +338,13 @@
                 </button>
               </form>
               {% endif %}
+              {% if t.configured %}
+              <a href="{{ url_for('snapshots.task', task=t.task) }}"
+                 class="btn btn-outline-secondary btn-sm" title="Snapshots of {{ t.task }}"
+                 aria-label="Snapshots of {{ t.task }}">
+                <i class="bi bi-folder2-open"></i>
+              </a>
+              {% endif %}
               <a href="{{ url_for('dashboard.history', task_name=t.task) }}"
                  class="btn btn-outline-secondary btn-sm" title="History of {{ t.task }}"
                  aria-label="History of {{ t.task }}">

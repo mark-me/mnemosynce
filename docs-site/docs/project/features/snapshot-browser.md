@@ -6,7 +6,7 @@ icon: lucide/folder-search
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.9.0](../roadmap.md#v090) | Planned | [#102](https://github.com/mark-me/mnemosynce/issues/102) | [Restoring files](../../user/restoring.md), [D1](../decisions.md#d1) |
+| [v0.9.0](../roadmap.md#v090) | In progress | [#102](https://github.com/mark-me/mnemosynce/issues/102) | [Restoring files](../../user/restoring.md), [D1](../decisions.md#d1) |
 
 ## Why
 
@@ -40,11 +40,16 @@ Getting a file back now means a shell on the server: find the task folder, pick 
 ## Decisions
 
 - **A folder downloads as a zip**, which opens everywhere without an extra program. Rights and owner are not in it; [restoring to the source](restore-to-source.md) keeps them.
+- **Built in two parts**: browsing and downloading first, then finding a file.
+- **The files in a zip are stored, not compressed**, so the archive streams as fast as the disk reads, and photos and videos, which most backups hold, would not get smaller anyway.
+- **Two archives at a time**: each download holds one of the web app's threads for as long as it lasts, and the progress view needs threads too. A third gets *429 Too Many Requests*; a single file is not limited.
+- **A folder shows its first 5,000 entries**, with the number there are.
+- **The tasks are those of the configuration**: a folder in the local store that is not a task, such as of a task that was removed, is not shown.
 
 ## Done when
 
-- [ ] A task and a snapshot can be picked, and its folders walked
-- [ ] A file downloads as it is, a folder as a zip, streamed
+- [x] A task and a snapshot can be picked, and its folders walked
+- [x] A file downloads as it is, a folder as a zip, streamed
 - [ ] Finding a name in all snapshots shows each version with the dates it was there
-- [ ] No path, link or name leads outside the snapshot, checked by a test
+- [x] No path, link or name leads outside the snapshot, checked by a test
 - [ ] The restoring guide describes it, next to the commands

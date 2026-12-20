@@ -47,7 +47,7 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v0.7.0 | [A health check](health-check.md) | Released | [#101](https://github.com/mark-me/mnemosynce/issues/101) |
 | v0.8.0 | [Where the space goes](storage-insight.md) | Released | [#58](https://github.com/mark-me/mnemosynce/issues/58) |
 | v0.8.0 | [The help of the running version](help-in-the-app.md) | Released | [#128](https://github.com/mark-me/mnemosynce/issues/128) |
-| v0.9.0 | [Browse a snapshot, and find a file](snapshot-browser.md) | Planned | [#102](https://github.com/mark-me/mnemosynce/issues/102) |
+| v0.9.0 | [Browse a snapshot, and find a file](snapshot-browser.md) | In progress | [#102](https://github.com/mark-me/mnemosynce/issues/102) |
 | v0.9.0 | [Restore to the source](restore-to-source.md) | Planned | [#103](https://github.com/mark-me/mnemosynce/issues/103) |
 | v0.9.0 | [What changed between snapshots](snapshot-changes.md) | Planned | [#104](https://github.com/mark-me/mnemosynce/issues/104) |
 | v0.10.0 | [Check a snapshot](snapshot-check.md) | Planned | [#105](https://github.com/mark-me/mnemosynce/issues/105) |
