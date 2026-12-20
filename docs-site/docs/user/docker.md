@@ -219,6 +219,12 @@ Set `TRUSTED_PROXIES=1` in the container's environment as well. After five faile
 !!! important "SSE and proxy buffering"
     The live progress view uses Server-Sent Events. If your proxy buffers responses, the terminal feed will appear frozen. Set `proxy_buffering off` and `proxy_read_timeout` to at least 60 seconds.
 
+## Health check
+
+The image sets a Docker `HEALTHCHECK`: every minute it asks [`/health`](monitoring.md#health-check) inside the container, so `docker ps` shows Mnemosynce as *healthy* while the web app answers and its scheduler runs, and as *unhealthy* after three failed checks in a row. A backup that is late does not make the container unhealthy; a monitoring tool can watch for that at `/health/backups`.
+
+Both addresses answer without a login, also through a reverse proxy, and only give counts.
+
 ## Updating
 
 ```bash

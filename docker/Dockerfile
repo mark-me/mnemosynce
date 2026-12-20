@@ -52,6 +52,12 @@ VOLUME ["/data"]
 
 EXPOSE 5000
 
+# Docker marks the container healthy while the web app answers and its scheduler runs
+# (web/health.py). A late backup does not make it unhealthy: restarting would not fix it;
+# monitoring tools ask /health/backups for that. busybox wget exits non-zero on a 503.
+HEALTHCHECK --interval=60s --timeout=10s --start-period=30s --retries=3 \
+    CMD wget -q -O /dev/null http://127.0.0.1:5000/health || exit 1
+
 # Run the Flask app via uv so the virtualenv is activated correctly.
 # Gunicorn is used in production for proper request handling.
 # One worker process: the scheduler and the backup runs live in it, so a second

@@ -139,3 +139,22 @@ The summary goes out on `email_summary_day` at `email_summary_time` in the serve
 The subject says whether all went well, such as *Weekly back-up summary · all 14 runs succeeded* or *Weekly back-up summary · 2 problems*.
 
 The web app sends it, so it needs Mnemosynce's web app to run, as it does in Docker. When the server is down at that moment, or the mail server does not answer, the summary goes out once it can; a summary that failed is tried again an hour later. The first summary after choosing `weekly` covers the time from that choice.
+
+---
+
+## Health check
+
+The warnings above need Mnemosynce itself to run. For when it does not, the container hangs or the server is down, something else has to watch it. Two addresses answer without a login, for Docker and for a monitoring tool such as [Uptime Kuma](https://github.com/louislam/uptime-kuma):
+
+| Address | `200` when | For |
+|---------|------------|-----|
+| `/health` | The web app answers and its scheduler runs | Docker's health check, which the image sets: `docker ps` shows the container as *healthy* or *unhealthy* |
+| `/health/backups` | The same, the setup is finished, and no task has gone without a successful backup for longer than its limit, as in [A backup that stopped](#a-backup-that-stopped) | A monitoring tool, which then warns through its own channels |
+
+When not, they answer `503`. Both give a short JSON answer, such as `{"status": "ok", "tasks": 3, "late": 0}` or `{"status": "unhealthy", "reason": "1 of 3 tasks has had no successful backup for too long", "tasks": 3, "late": 1}`. The answer names no task, host or path: whoever can reach the address only learns the counts.
+
+A running backup does not make Mnemosynce unhealthy, however long it takes. A late backup does not fail `/health`: restarting Mnemosynce would not fix it.
+
+### An example: Uptime Kuma
+
+Add a monitor of the type **HTTP(s)**, with as URL the address of Mnemosynce followed by `/health/backups`, such as `http://homeserver:5003/health/backups`, and a heartbeat interval of a few minutes. Uptime Kuma counts a `503` as down, and warns through the notifications set for it. The answer is quick and does not touch SSH or the snapshots, so asking every minute is fine too.

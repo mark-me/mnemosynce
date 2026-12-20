@@ -22,7 +22,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 - ✅ The report of a failed run reaches `email_admin`, which until now was named in its CC header but never sent a copy · [#114](https://github.com/mark-me/mnemosynce/issues/114)
 - ✅ The last successful backup no longer counts a run whose retention or sync failed · [#118](https://github.com/mark-me/mnemosynce/issues/118)
 - ✅ The web UI's styles, icons and editor served by Mnemosynce itself, so the UI works on a network without internet · [Design](features/offline-web-ui.md) · [#57](https://github.com/mark-me/mnemosynce/issues/57)
-- A health check for Docker and for monitoring tools, such as Uptime Kuma, that also fails when a task has had no successful backup for too long · [Design](features/health-check.md) · [#101](https://github.com/mark-me/mnemosynce/issues/101)
+- ✅ A health check for Docker and for monitoring tools, such as Uptime Kuma, that also fails when a task has had no successful backup for too long · [Design](features/health-check.md) · [#101](https://github.com/mark-me/mnemosynce/issues/101)
 
 The fixes for the [known issues](known-issues.md) in scheduling:
 

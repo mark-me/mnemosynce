@@ -6,7 +6,7 @@ icon: lucide/heart-pulse
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.7.0](../roadmap.md#v070) | Planned | [#101](https://github.com/mark-me/mnemosynce/issues/101) | [A warning when backups stopped](stale-backup-warning.md), [Monitoring](../../user/monitoring.md) |
+| [v0.7.0](../roadmap.md#v070) | Done | [#101](https://github.com/mark-me/mnemosynce/issues/101) | [A warning when backups stopped](stale-backup-warning.md), [Monitoring](../../user/monitoring.md) |
 
 ## Why
 
@@ -24,9 +24,9 @@ Each answers `200` with `ok` when all is well and `503` when not, with a short J
 ## Rules
 
 - **Late means what the [warning when backups stopped](stale-backup-warning.md) means**: no successful backup, retention and sync within the task's limit. Both use the same check, so the dashboard, the email and the health check never disagree.
-- **Running means** the web app answers and the scheduler runs. A backup that is running does not make it unhealthy, however long it takes.
+- **Running means** the web app answers and the scheduler runs: it wrote its heartbeat, which it does every minute, in the last three minutes. A backup that is running does not make it unhealthy, however long it takes.
 - **Before the setup is finished** `/health` answers `ok` and `/health/backups` answers `503` with the reason, so a monitoring tool does not report a fresh install as fine.
-- **No details without a login**: the answer names no task, host or path, only the counts. Whoever can reach the address learns nothing about the machines that are backed up.
+- **No details without a login**: the answer names no task, host or path, only the counts; a config that cannot be read is reported as such, without its error. Whoever can reach the address learns nothing about the machines that are backed up.
 - **No login and no CSRF**, and it is cheap: it reads what the dashboard already knows, without SSH or touching the snapshots, so a tool may ask every minute.
 
 ## Not included
@@ -42,7 +42,7 @@ Each answers `200` with `ok` when all is well and `503` when not, with a short J
 
 ## Done when
 
-- [ ] `/health` and `/health/backups` answer without a login, with `200` or `503` and the counts
-- [ ] `/health/backups` fails when a task is late, by the same rule as the dashboard
-- [ ] The image sets a `HEALTHCHECK` on `/health`
-- [ ] The monitoring and Docker guides describe both, with an example for a monitoring tool
+- [x] `/health` and `/health/backups` answer without a login, with `200` or `503` and the counts
+- [x] `/health/backups` fails when a task is late, by the same rule as the dashboard
+- [x] The image sets a `HEALTHCHECK` on `/health`
+- [x] The monitoring and Docker guides describe both, with an example for a monitoring tool
