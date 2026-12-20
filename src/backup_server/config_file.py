@@ -10,6 +10,57 @@ logger = logging.getLogger(__name__)
 DEFAULT_BEFORE_BACKUP_TIMEOUT = 3600
 
 
+# When reports are emailed (email_when): after every run, only when something
+# failed, or in a weekly summary plus an email when something failed
+EMAIL_WHEN = ("every_run", "failures", "weekly")
+DEFAULT_EMAIL_WHEN = "every_run"
+WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+DEFAULT_SUMMARY_DAY = "monday"
+DEFAULT_SUMMARY_TIME = "08:00"
+
+
+def summary_time(value) -> tuple[int, int] | None:
+    """The hour and minute of ``email_summary_time``, or None when it is not a time.
+
+    YAML reads an unquoted time such as ``8:30`` as a number in base 60 (510),
+    so a whole number is taken as minutes after midnight.
+    """
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        hour, minute = divmod(value, 60)
+    elif isinstance(value, str) and len(parts := value.strip().split(":")) == 2 \
+            and all(part.isdigit() for part in parts):
+        hour, minute = int(parts[0]), int(parts[1])
+    else:
+        return None
+    return (hour, minute) if 0 <= hour < 24 and 0 <= minute < 60 else None
+
+
+def email_errors(config: dict) -> list[str]:
+    """Check when reports are emailed: ``email_when``, and the day and time
+    of the weekly summary, ``email_summary_day`` and ``email_summary_time``.
+    All three are optional.
+
+    Returns:
+        Human-readable errors; empty when they are absent or valid.
+    """
+    errors = []
+    if "email_when" in config and config["email_when"] not in EMAIL_WHEN:
+        errors.append(
+            f"email_when must be one of {', '.join(EMAIL_WHEN)}, not '{config['email_when']}'."
+        )
+    day = config.get("email_summary_day")
+    if "email_summary_day" in config and (not isinstance(day, str) or day.lower() not in WEEKDAYS):
+        errors.append(f"email_summary_day must be a day of the week, such as monday, not '{day}'.")
+    if "email_summary_time" in config and summary_time(config["email_summary_time"]) is None:
+        errors.append(
+            f"email_summary_time must be a time such as \"08:00\", "
+            f"not '{config['email_summary_time']}'."
+        )
+    return errors
+
+
 def before_backup_errors(task: dict) -> list[str]:
     """Check a task's ``before_backup`` command and its timeout.
 
@@ -117,6 +168,10 @@ class ConfigFile:
             self.backup_config["email_admin"] = ""
         elif self.backup_config["email_admin"] == self.backup_config["email_report"]:
             self.backup_config["email_admin"] = ""
+        if errors := email_errors(self.backup_config):
+            msg = " ".join(errors)
+            logger.error(msg)
+            raise ValueError(msg)
 
     def _check_tasks_structure(self) -> None:
         """Validate the structure of each task entry in the backup configuration.

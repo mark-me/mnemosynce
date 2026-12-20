@@ -165,9 +165,9 @@ def app(tmp_path):
 
 @pytest.fixture()
 def client(app, monkeypatch):
-    """Test client with setup treated as complete and the Gmail check passing."""
+    """Test client with setup treated as complete and the mail check passing."""
     monkeypatch.setattr("web.setup_guard.is_setup_complete", lambda *a, **k: True)
-    monkeypatch.setattr("web.routes.schedule._check_gmail", lambda app: None)
+    monkeypatch.setattr("web.routes.schedule._check_mail", lambda app: None)
     return app.test_client()
 
 

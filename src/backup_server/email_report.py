@@ -1,6 +1,5 @@
 import logging
 import smtplib
-import ssl
 import time
 from collections.abc import Callable
 from datetime import datetime
@@ -81,53 +80,73 @@ def describe_notices(notices: list) -> list[dict]:
     return lines
 
 
-_SMTP_TIMEOUT_SECONDS = 30
 # Gmail's maximum message size is 25 MB. The limit below is applied to the
 # compressed zip size, since JSON log files compress at roughly 10:1.
 # 20 MB compressed leaves headroom for the HTML body and step log attachments.
 _MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024  # 20 MB (compressed)
 
+# Delivers a message: (sender, recipients, message) -> None. MailServer.send
+# is one; tests pass their own to capture what would be sent.
+Send = Callable[[str, list[str], str], None]
 
-def _smtp_send(sender: str, password: str, recipient: str, message_str: str) -> None:
-    """Send an email via Gmail SMTP SSL. The default smtp_send implementation."""
-    context = ssl.create_default_context()
-    with smtplib.SMTP_SSL(
-        host="smtp.gmail.com", port=465, context=context, timeout=_SMTP_TIMEOUT_SECONDS
-    ) as smtp:
-        smtp.login(sender, password=password)
-        smtp.sendmail(from_addr=sender, to_addrs=recipient, msg=message_str)
+
+def run_failed(lst_task_status: list, notices: list) -> bool:
+    """Whether a run is worth an email when only failures are: a task or one
+    of its steps failed, or an earlier run was interrupted or missed."""
+    return bool(notices) or any(
+        not task["success"] or not all(step.get("success") for step in task["steps"])
+        for task in lst_task_status
+    )
+
+
+def send_message(send: Send, sender: str, recipients: list[str], message: str, what: str) -> bool:
+    """Send a message, and log the outcome instead of raising.
+
+    A report that cannot be sent must not undo the run it reports on: the
+    run is stored already, and the next report or the dashboard shows it.
+
+    Args:
+        what: What the message is, for the log, such as "back-up report".
+
+    Returns:
+        bool: True when the message was sent.
+    """
+    log_ctx = f"{what} email to {', '.join(recipients)} from '{sender}'"
+    try:
+        send(sender, recipients, message)
+    except (smtplib.SMTPException, OSError, ValueError) as exc:
+        logger.error(f"Could not send {log_ctx}: {type(exc).__name__}: {exc}")
+        return False
+    logger.info(f"Sent {log_ctx}")
+    return True
 
 
 class EmailReport:
     def __init__(
         self,
         email_sender: str,
-        email_password: str,
         email_recipient: str,
         db_log: LogDB,
+        send: Send,
         email_admin: str = "",
-        smtp_send: Callable[[str, str, str, str], None] = _smtp_send,
         app_log: Path = None,
     ) -> None:
         """
         Args:
-            email_sender (str): The Gmail address to send from.
-            email_password (str): The Gmail app password.
+            email_sender (str): The address the report is from.
             email_recipient (str): Primary recipient of the report.
             db_log (LogDB): Shared database instance for last-success lookups.
-            email_admin (str): CC'd on failure; leave empty to skip.
-            smtp_send: Callable that delivers the message. Override in tests to
-                       capture outgoing mail without hitting a real SMTP server.
-                       Signature: (sender, password, recipient, message_str) -> None
+            send: Delivers the message: ``MailServer.send``, or in tests a
+                  callable that captures it. Signature: (sender, recipients, message).
+            email_admin (str): Gets a copy (CC) when something failed; leave empty to skip.
             app_log (Path): Path to the application log file to attach. Defaults
                             to log.json in cwd. Override in tests to use a tmp file.
         """
         self._email_sender = email_sender
-        self._email_password = email_password
         self._email_recipient = email_recipient
         self._email_admin = email_admin
         self._db_log = db_log
-        self._smtp_send = smtp_send
+        self._send = send
         self._app_log = app_log or Path("log.json").resolve()
         template_dir = Path(__file__).parent / "templates"
         env = Environment(loader=FileSystemLoader(str(template_dir)))
@@ -148,19 +167,12 @@ class EmailReport:
             bool: True when the email was sent.
         """
         message = self._compose_mail(lst_task_status, notices or [])
-        log_ctx = f"back-up report email to '{self._email_recipient}' from '{self._email_sender}'"
-        try:
-            self._smtp_send(
-                self._email_sender,
-                self._email_password,
-                self._email_recipient,
-                message.as_string(),
-            )
-            logger.info(f"Sent {log_ctx}")
-            return True
-        except smtplib.SMTPSenderRefused:
-            logger.error(f"Could not send {log_ctx}")
-            return False
+        recipients = [self._email_recipient]
+        if message["CC"]:
+            recipients.append(message["CC"])
+        return send_message(
+            self._send, self._email_sender, recipients, message.as_string(), "back-up report"
+        )
 
     def _compose_mail(self, lst_task_status: list, notices: list | None = None) -> MIMEMultipart:
         """Compose and return the MIME message.

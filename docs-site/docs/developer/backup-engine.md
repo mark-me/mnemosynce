@@ -9,17 +9,22 @@ The backup engine (`src/backup_server/`) is a self-contained Python package with
 ## Entry point — `main.py`
 
 ```python
-main(file_config="config.yml", password_reader=_read_password)
+main(file_config="config.yml", mail_settings=None)
 ```
 
 `main()` ties everything together:
 
-1. Reads the Gmail password via `password_reader` (injectable for tests).
-2. Opens a `LogDB` connection and runs each configured task in sequence.
-3. Passes all task statuses to `EmailReport.send_mail()`.
-4. Calls `delete_logs()` to remove per-step log files.
+1. Opens a `LogDB` connection and runs each configured task in sequence.
+2. `_report()` emails the report as `email_when` says: with `every_run` always; with `failures` and `weekly` only when `run_failed()` finds a task or step that failed, or an earlier run that was interrupted or missed. It builds the mail server from `mail_settings`, the environment by default (the web app passes its own copy), and passes `MailServer.send` to `EmailReport`. Settings that are missing or not valid are logged, and the run goes on: the report is not sent, and its notices wait for the next one.
+3. Calls `delete_logs()` to remove per-step log files.
 
-The `password_reader` parameter exists solely to make tests independent of the real filesystem and nix-sops secrets.
+## The mail server — `mail_server.py`
+
+`mail_server(env, sender)` reads the settings in [the mail server](../user/configuration.md#the-mail-server) from a mapping and returns a `MailServer`: `host`, `port`, `security` (`ssl` or `starttls`), `user` and `password` (left out of its `repr`). Without `SMTP_HOST` it is Gmail, with `sender` as the login. A setting that is missing or not valid raises `MailSettingsError`, which names it. `*_PASSWORD_FILE` is read when the password itself is not set.
+
+`MailServer.connect()` opens the connection with the default SSL context: `SMTP_SSL` for `ssl`, and `SMTP` plus `starttls()` for `starttls`, closed again when the server does not offer it. `MailServer.send(sender, recipients, message)` logs in and hands the message to the server for each of `recipients`: an SMTP server delivers to these, not to the addresses in the headers, so a copy for `email_admin` is one of them.
+
+`MAIL_SETTINGS` names the environment variables; the web app copies them from its configuration (`web/mail.py`).
 
 ## `ConfigFile` — `config_file.py`
 
@@ -29,6 +34,7 @@ The `password_reader` parameter exists solely to make tests independent of the r
 - All required top-level keys are present (`dir_backup_local`, `dir_backup_remote`, `email_sender`, `email_report`, `tasks`).
 - Each task has `name` and `dir_source`.
 - `email_admin` is normalised to `""` when absent or equal to `email_report`.
+- `email_errors()` checks `email_when`, `email_summary_day` and `email_summary_time`; `summary_time()` reads the time, also as the number YAML makes of an unquoted `8:30` (minutes in base 60).
 
 Raises `FileNotFoundError` or `KeyError` on validation failure — the web config editor runs the same checks before saving and surfaces them as flash messages.
 
@@ -169,13 +175,17 @@ The `notice` table holds interrupted runs and scheduled runs that were missed (`
 
 ## `EmailReport` — `email_report.py`
 
-`EmailReport.send_mail(lst_task_status, notices)` enriches the raw status dicts, renders HTML and plain-text bodies via Jinja2, attaches any failed-step log files as zips, and sends via Gmail SMTP SSL on port 465. It returns whether the email was sent. `notices`, interrupted and missed runs from `LogDB.unreported_notices()`, get a section *Earlier runs that did not complete*, and their number goes into the subject.
+`EmailReport.send_mail(lst_task_status, notices)` enriches the raw status dicts, renders HTML and plain-text bodies via Jinja2, attaches any failed-step log files as zips, and sends through the `send` it was given (`MailServer.send`, or a fake in tests) to `email_report`, and to `email_admin` when it is in CC. `send_message()` logs a message that could not be sent, with the exception's type, instead of raising, and `send_mail` returns whether the email was sent. `notices`, interrupted and missed runs from `LogDB.unreported_notices()`, get a section *Earlier runs that did not complete*, and their number goes into the subject.
 
 `enrich_task_status()` is a pure function (separated from the class) that:
 
 - Adds `time_task_elapsed`, formatted `dt_task_start`/`dt_task_end`.
 - Looks up the last successful run per task from `LogDB` and sets `days_since_last_success`.
 - Fills in any steps that were never reached (so templates always see all three steps).
+
+## The weekly summary — `weekly_summary.py`
+
+`summarise(db, tasks, start, end)` collects a summary from `LogDB.runs_between()` and `LogDB.notices_between()`: per task the runs, how many succeeded and the last success, and the runs that went wrong. A failed run is listed by its first failed step; an interrupted run is stored as a run and as a notice, and listed once, by its notice. `compose()` renders `summary_template.html` and `.txt`, with HTML escaped only in the HTML part. `send_summary()` sends it to `email_report`. When it is due is up to the web app ([weekly summary](web-app.md#weekly-summary-weekly_summarypy)); `LogDB.last_summary()` and `set_last_summary()` keep when the last one went out, in the table `summary`.
 
 ## Shell scripts
 

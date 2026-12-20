@@ -135,7 +135,7 @@ def test_the_schedule_pages_name_the_zone(amsterdam, tmp_path, monkeypatch):
     cfg.SSH_KEY_DIR = tmp_path / "ssh"
     cfg.SSH_KEY_DIR.mkdir()
     monkeypatch.setattr("web.setup_guard.is_setup_complete", lambda *a, **k: True)
-    monkeypatch.setattr("web.routes.schedule._check_gmail", lambda app: None)
+    monkeypatch.setattr("web.routes.schedule._check_mail", lambda app: None)
     client = create_app(cfg).test_client()
 
     page = client.get("/schedule/").get_data(as_text=True)

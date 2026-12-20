@@ -6,7 +6,7 @@ icon: lucide/mail
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.7.0](../roadmap.md#v070) | Planned | [#55](https://github.com/mark-me/mnemosynce/issues/55) | [Known issues: email](../known-issues.md#email), [Gmail settings](../../user/gmail-app-password.md) |
+| [v0.7.0](../roadmap.md#v070) | Done | [#55](https://github.com/mark-me/mnemosynce/issues/55) | [Known issues: email](../known-issues.md#email), [Gmail settings](../../user/gmail-app-password.md) |
 
 ## Why
 
@@ -24,10 +24,11 @@ icon: lucide/mail
 
 ## Rules
 
-- **The settings** are environment variables, like the Gmail ones now: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` (or `SMTP_PASSWORD_FILE`), and `SMTP_SECURITY`: `ssl` (port 465) or `starttls` (port 587). Without `SMTP_HOST` it is Gmail with `GMAIL_ADDRESS` and `GMAIL_PASSWORD`, as now.
+- **The settings** are environment variables, like the Gmail ones: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` (by default `email_sender`), `SMTP_PASSWORD` (or `SMTP_PASSWORD_FILE`), and `SMTP_SECURITY`: `ssl` (port 465) or `starttls` (port 587); given only one of port and security, the other follows. Without `SMTP_HOST` it is Gmail with `GMAIL_PASSWORD` and `email_sender` as the login, as before. The connection is always encrypted.
+- **A mail server that cannot be used** does not stop a backup: the run is stored, the report is not sent, and the application log says why. **Run now** logs in to the mail server first only when every run is emailed.
 - **The From address** stays `email_sender` in the configuration; the recipients `email_report` and `email_admin` stay as they are.
-- **Only when something failed** means: a task failed, a step failed, or a run was interrupted or missed (see [interrupted and missed runs](interrupted-and-missed-runs.md)). `email_admin` gets the same as now: a copy when something failed.
-- **The weekly summary** goes out on a day and time that can be set, by default Monday morning. Per task it gives the number of runs, how many succeeded and the last successful backup; every run that failed, was interrupted or was missed is listed in full, first. An hourly task stays one line.
+- **Only when something failed** means: a task failed, a step failed, or a run was interrupted or missed (see [interrupted and missed runs](interrupted-and-missed-runs.md)). `email_admin` gets a copy of a report when something failed; it is now delivered, where before it was only named in the CC header ([#114](https://github.com/mark-me/mnemosynce/issues/114)).
+- **The weekly summary** goes out on a day and time that can be set (`email_summary_day` and `email_summary_time`), by default Monday 08:00, to `email_report`. Per task it gives the number of runs, how many succeeded and the last successful backup; every run that failed, was interrupted or was missed is listed in full, first. An hourly task stays one line. The web app sends it: a summary that is due while the server is down, or the mail server does not answer, goes out once it can.
 - **No password in the configuration file**: it stays in the environment or a file, as now.
 
 ## Not included
@@ -42,8 +43,8 @@ icon: lucide/mail
 
 ## Done when
 
-- [ ] Reports and the test email go through any SMTP server with SSL or STARTTLS
-- [ ] An install that only has the Gmail settings works as before
-- [ ] Each of the three choices sends what it says, and `email_admin` still gets the failures
-- [ ] The guides describe the settings, with Gmail as one example
-- [ ] The Gmail known issue is gone from the [known issues](../known-issues.md) page
+- [x] Reports and the test email go through any SMTP server with SSL or STARTTLS
+- [x] An install that only has the Gmail settings works as before
+- [x] Each of the three choices sends what it says, and `email_admin` still gets the failures
+- [x] The guides describe the settings, with Gmail as one example
+- [x] The Gmail known issue is gone from the [known issues](../known-issues.md) page

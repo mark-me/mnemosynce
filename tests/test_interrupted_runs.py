@@ -181,7 +181,7 @@ def _run_main(tmp_path, monkeypatch, task_start):
     monkeypatch.setattr(main_module, "get_config", lambda: type("C", (), {
         "DB_PATH": tmp_path / "log.db", "SSH_CONFIG_PATH": None})())
     monkeypatch.chdir(tmp_path)
-    main_module.main(file_config=str(config), password_reader=lambda _: "pw")
+    main_module.main(file_config=str(config), mail_settings={"GMAIL_PASSWORD": "pw"})
 
 
 def _ok(on_change):
@@ -234,8 +234,8 @@ def test_a_run_stopped_by_an_error_is_stored_as_interrupted_at_once(tmp_path, mo
 def test_the_report_has_a_section_for_earlier_runs(db, tmp_path):
     log = tmp_path / "log.json"
     log.write_text("{}")
-    report = EmailReport("a@example.com", "pw", "a@example.com", db_log=db, app_log=log,
-                         smtp_send=lambda *a: None)
+    report = EmailReport("a@example.com", "a@example.com", db_log=db, app_log=log,
+                         send=lambda *a: None)
     now = time.time()
     status = {"name": "t1", "dt_task_start": now, "dt_task_end": now, "success": True,
               "steps": []}
@@ -252,8 +252,8 @@ def test_the_report_has_a_section_for_earlier_runs(db, tmp_path):
 
 
 def test_the_report_without_earlier_runs_is_as_before(db, tmp_path):
-    report = EmailReport("a@example.com", "pw", "a@example.com", db_log=db,
-                         app_log=tmp_path / "none.json", smtp_send=lambda *a: None)
+    report = EmailReport("a@example.com", "a@example.com", db_log=db,
+                         app_log=tmp_path / "none.json", send=lambda *a: None)
     now = time.time()
     status = {"name": "t1", "dt_task_start": now, "dt_task_end": now, "success": True,
               "steps": []}

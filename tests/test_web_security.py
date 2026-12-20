@@ -203,12 +203,11 @@ def test_wizard_forms_send_endpoint_names(client, monkeypatch):
 def test_email_test_keeps_exception_text_out_of_response(app, client, monkeypatch):
     app.config["GMAIL_ADDRESS"] = "a@example.com"
     app.config["GMAIL_PASSWORD"] = "pw"
-    monkeypatch.setattr("web.routes.connections.socket.getaddrinfo", lambda *a: None)
 
     def boom(*a, **k):
         raise RuntimeError("internal detail /secret/path")
 
-    monkeypatch.setattr("web.routes.connections.smtplib.SMTP_SSL", boom)
+    monkeypatch.setattr("backup_server.mail_server.MailServer.connect", boom)
     resp = client.post("/connections/email", json={})
     body = resp.get_data(as_text=True)
     assert "secret" not in body

@@ -3,15 +3,15 @@
 import logging
 import re
 import smtplib
-import socket
-import ssl
 import subprocess
 from email.message import EmailMessage
 from pathlib import Path
 
 from flask import Blueprint, current_app, jsonify, render_template, request
 
+from backup_server.mail_server import MailServer, MailSettingsError
 from web.auth import login_required
+from web.mail import configured_server, email_sender
 from web.setup_state import connection_targets, mark_connection_tested, tested_hosts
 
 
@@ -145,105 +145,83 @@ def _add_remote_dir_step(steps: list[dict], user: str, host: str, path: str) -> 
     return dir_ok
 
 
-def _test_email(sender: str, password: str, recipient: str) -> dict:
-    """Test Gmail SMTP connectivity, authentication, and sending a test message.
+def _test_email(server: MailServer, sender: str, recipient: str) -> dict:
+    """Send a test message through the mail server that is set, step by step.
 
-    This first checks that the Gmail SMTP endpoint is reachable, then tries
-    to log in with the provided credentials and send a short test email to
-    the given recipient, recording each step along the way.
+    It connects to the server with its encryption, logs in, and sends a short
+    message to *recipient* that names the server, recording each step.
 
     Args:
-        sender (str): The Gmail address used as the SMTP username and From address.
-        password (str): The app-specific or account password for the sender address.
-        recipient (str): The email address that should receive the test message.
+        server: The mail server, from the environment.
+        sender: The From address: ``email_sender`` of the configuration.
+        recipient: The address that should receive the test message.
 
     Returns:
-        dict: A result dictionary with overall ``success`` and a ``steps`` list
-        describing each individual connectivity and send check.
+        dict: ``success``, and ``steps``: each step with ``label``, ``ok`` and ``detail``.
     """
     steps: list[dict] = []
-
-    reachable = _add_smtp_reachability_step(steps)
-    if not reachable:
-        return {"success": False, "steps": steps}
-
-    success = _add_smtp_login_and_send_steps(steps, sender, password, recipient)
-    return {"success": success, "steps": steps}
-
-
-def _add_smtp_reachability_step(steps: list[dict]) -> bool:
-    """Check DNS/port reachability for the Gmail SMTP endpoint and record the step.
-
-    This resolves and connects to ``smtp.gmail.com:465`` with a short timeout
-    to ensure network access is available before attempting SMTP login.
-
-    Args:
-        steps (list[dict]): The list that will be extended with the reachability result.
-
-    Returns:
-        bool: True if the endpoint is reachable, otherwise False.
-    """
+    label = f"Connect to {server.label}"
     try:
-        socket.setdefaulttimeout(5)
-        socket.getaddrinfo("smtp.gmail.com", 465)
-        steps.append({"label": "Reach smtp.gmail.com:465", "ok": True, "detail": ""})
-        return True
-    except OSError as exc:
-        logger.warning("Could not resolve smtp.gmail.com: %s", exc)
+        smtp = server.connect(timeout=10)
+    except (OSError, smtplib.SMTPException) as exc:
+        logger.warning("Could not connect to the mail server %s: %s", server.label, exc)
         steps.append({
-            "label": "Reach smtp.gmail.com:465",
+            "label": label,
             "ok": False,
-            "detail": "Cannot resolve smtp.gmail.com — check DNS and network connectivity.",
+            "detail": "No encrypted connection — check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, "
+                      "and that this server can reach the mail server.",
         })
-        return False
+        return {"success": False, "steps": steps}
+    except Exception:
+        return _failed(steps, label)
+    steps.append({"label": label, "ok": True, "detail": ""})
 
+    with smtp:
+        label = f"Log in as {server.user}"
+        try:
+            smtp.login(server.user, server.password)
+        except smtplib.SMTPAuthenticationError:
+            steps.append({"label": label, "ok": False, "detail": _login_hint(server)})
+            return {"success": False, "steps": steps}
+        except Exception:
+            return _failed(steps, label)
+        steps.append({"label": label, "ok": True, "detail": ""})
 
-def _add_smtp_login_and_send_steps(
-    steps: list[dict],
-    sender: str,
-    password: str,
-    recipient: str,
-) -> bool:
-    """Attempt SMTP login and send a test email, recording each step outcome.
-
-    This opens an SSL connection to Gmail's SMTP server, tries to authenticate
-    with the supplied credentials, and, on success, sends a small test message
-    to the recipient while appending detailed step results.
-    """
-    try:
-        context = ssl.create_default_context()
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=context) as smtp:
-            smtp.login(sender, password)
-            steps.append({"label": f"SMTP login as {sender}", "ok": True, "detail": ""})
+        label = f"Send test email to {recipient}"
+        try:
             msg = EmailMessage()
             msg["From"] = sender
             msg["To"] = recipient
             msg["Subject"] = "Mnemosynce — connection test"
             msg.set_content(
-                "This is a test email from your Mnemosynce web UI.\n"
+                "This is a test email from your Mnemosynce web UI.\n\n"
+                f"It was sent through {server.label}, the mail server the reports go through.\n"
             )
-            smtp.send_message(msg)
-            steps.append({"label": f"Send test email to {recipient}", "ok": True, "detail": ""})
-        return True
-    except smtplib.SMTPAuthenticationError:
-        steps.append(
-            {
-                "label": f"SMTP login as {sender}",
-                "ok": False,
-                "detail": "Authentication failed — check Gmail address and app password.",
-            }
-        )
-        return False
-    except Exception:
-        # The exception text can carry server responses and internals; it goes
-        # to the log, the browser gets a fixed message.
-        logger.exception("Sending the test email failed")
-        steps.append({
-            "label": "Send test email",
-            "ok": False,
-            "detail": "Sending the test email failed; the server log has the details.",
-        })
-        return False
+            smtp.sendmail(sender, [recipient], msg.as_string())
+        except Exception:
+            return _failed(steps, label)
+        steps.append({"label": label, "ok": True, "detail": ""})
+    return {"success": True, "steps": steps}
+
+
+def _login_hint(server: MailServer) -> str:
+    """What to check when the mail server refuses the login."""
+    if server.host == "smtp.gmail.com":
+        return "Authentication failed — check email_sender and the Gmail app password."
+    return "Authentication failed — check SMTP_USER and SMTP_PASSWORD."
+
+
+def _failed(steps: list[dict], label: str) -> dict:
+    """Record a step that failed in an unexpected way. The exception text can
+    carry server responses and internals; it goes to the log, the browser
+    gets a fixed message."""
+    logger.exception("Sending the test email failed at: %s", label)
+    steps.append({
+        "label": label,
+        "ok": False,
+        "detail": "Sending the test email failed; the server log has the details.",
+    })
+    return {"success": False, "steps": steps}
 
 
 @bp.route("/")
@@ -492,23 +470,23 @@ def create_dir():
 @bp.route("/email", methods=["POST"])
 @login_required
 def test_email():
-    """Handle an AJAX request to run email connection tests and return JSON.
+    """Handle an AJAX request to send a test email, and return JSON.
 
-    This reads Gmail credentials from configuration, validates the request
-    payload, runs SMTP reachability/login/send checks, and responds with a
-    structured success flag and step-by-step results.
+    The email goes through the mail server the environment sets (see
+    ``backup_server.mail_server``), from ``email_sender``, to the posted
+    ``recipient`` or else to the sender, with the result of each step.
     """
     data = request.get_json(silent=True) or {}
-    sender = current_app.config.get("GMAIL_ADDRESS", "")
-    password = current_app.config.get("GMAIL_PASSWORD", "")
+    app = current_app._get_current_object()
+    sender = email_sender(app)
     recipient = data.get("recipient", "").strip() or sender
-    if not sender or not password:
+    if not sender:
         return jsonify(
-            {
-                "success": False,
-                "steps": [],
-                "error": "GMAIL_ADDRESS and GMAIL_PASSWORD must be set in the environment.",
-            }
+            {"success": False, "steps": [], "error": "Set email_sender in the configuration first."}
         ), 400
-    result = _test_email(sender, password, recipient)
+    try:
+        server = configured_server(app, sender)
+    except MailSettingsError as exc:
+        return jsonify({"success": False, "steps": [], "error": str(exc)}), 400
+    result = _test_email(server, sender, recipient)
     return jsonify(result)

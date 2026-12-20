@@ -103,6 +103,13 @@ class LogDB:
                 dt_dismissed    REAL
             )"""
         )
+        # When the last weekly summary was sent (see web.weekly_summary): one row
+        cursor.execute(
+            """CREATE TABLE IF NOT EXISTS summary
+            (   id              INTEGER PRIMARY KEY CHECK (id = 1),
+                dt_sent         REAL
+            )"""
+        )
         self.db.commit()
 
     def _migrate(self) -> None:
@@ -349,6 +356,59 @@ class LogDB:
             self.db.executemany(
                 "UPDATE notice SET dt_reported = ? WHERE id = ?", [(time.time(), i) for i in ids]
             )
+
+    # ------------------------------------------------------------------
+    # The weekly summary
+    # ------------------------------------------------------------------
+
+    def runs_between(self, start: float, end: float) -> list[dict]:
+        """The runs that started from *start* up to *end*, oldest first.
+
+        Returns:
+            Dicts with ``task``, ``dt`` (the start), ``success``, ``interrupted``
+            and ``failed_steps``: each step that did not succeed, as a dict
+            with ``step`` and ``reason`` (None when the step gave none).
+        """
+        rows = self.db.execute(
+            """SELECT id_task, dt_task_start, MIN(success_task), MAX(COALESCE(interrupted, 0))
+               FROM task_run WHERE dt_task_start >= ? AND dt_task_start < ?
+               GROUP BY id_task, dt_task_start ORDER BY dt_task_start, id_task""",
+            (start, end),
+        ).fetchall()
+        runs = {
+            (r[0], r[1]): {"task": r[0], "dt": r[1], "success": bool(r[2]),
+                           "interrupted": bool(r[3]), "failed_steps": []}
+            for r in rows
+        }
+        failed = self.db.execute(
+            """SELECT id_task, dt_task_start, id_step, skip_reason FROM task_run
+               WHERE dt_task_start >= ? AND dt_task_start < ? AND success_step = 0
+               ORDER BY dt_step_start""",
+            (start, end),
+        ).fetchall()
+        for task, dt, step, reason in failed:
+            runs[(task, dt)]["failed_steps"].append({"step": step, "reason": reason})
+        return list(runs.values())
+
+    def notices_between(self, start: float, end: float) -> list[dict]:
+        """The interrupted and missed runs from *start* up to *end*, oldest first,
+        in the form of ``unreported_notices``."""
+        rows = self.db.execute(
+            """SELECT id, kind, id_task, dt, detail FROM notice
+               WHERE dt >= ? AND dt < ? ORDER BY dt, id_task""",
+            (start, end),
+        ).fetchall()
+        return [{"id": r[0], "kind": r[1], "task": r[2], "dt": r[3], "detail": r[4]} for r in rows]
+
+    def last_summary(self) -> float | None:
+        """When the last weekly summary was sent, or None before the first."""
+        row = self.db.execute("SELECT dt_sent FROM summary WHERE id = 1").fetchone()
+        return row[0] if row else None
+
+    def set_last_summary(self, dt: float) -> None:
+        """A weekly summary was sent at *dt*, or the summaries start counting from it."""
+        with self.db:
+            self.db.execute("INSERT OR REPLACE INTO summary (id, dt_sent) VALUES (1, ?)", (dt,))
 
     def get_tasks_last_success(self) -> dict:
         """Retrieve the last time a task run has successfully completed

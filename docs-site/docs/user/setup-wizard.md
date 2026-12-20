@@ -48,16 +48,13 @@ Test that the server can reach its sources and send email.
 | Test | What it checks |
 |------|---------------|
 | SSH | Ping → SSH login → (optionally) directory existence. SSH decides: a host that does not answer ping, such as Windows with its default firewall, shows the ping as a warning and passes when SSH works |
-| Email | SMTP reachability → Gmail login → test message sent |
+| Email | Encrypted connection to the [mail server](configuration.md#the-mail-server) → login → test message sent |
 
-The Gmail password field expects a 16-character **app password**, not your
-regular Google account password. If you have not generated one yet, see the
-[Gmail app password](gmail-app-password.md) guide before proceeding with this
-step.
+The mail server and its password are set in the environment, not in the wizard. For Gmail the password is a 16-character **app password**, not your regular Google account password; see the [Gmail app password](gmail-app-password.md) guide.
 
 Before running an SSH test, use the **Trust host key** panel to add each remote host to `known_hosts`. SSH refuses to connect non-interactively to unknown hosts, so this step is required before the connection test (or any backup run) can succeed. Enter the hostname and click **Trust host key** — the application runs `ssh-keyscan` and saves the result to `/data/ssh/known_hosts` automatically.
 
-Once you have trusted the host keys, test every remote host. When all of them pass, the step is marked complete and the **Next** button activates. The email test checks Gmail and does not count for this step. If you cannot get a test to pass, click **Skip for now** and fix it later from **Settings → Connections**.
+Once you have trusted the host keys, test every remote host. When all of them pass, the step is marked complete and the **Next** button activates. The email test checks the mail server and does not count for this step. If you cannot get a test to pass, click **Skip for now** and fix it later from **Settings → Connections**.
 
 ---
 

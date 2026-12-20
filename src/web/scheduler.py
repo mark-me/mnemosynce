@@ -21,6 +21,7 @@ from apscheduler.triggers.cron import CronTrigger
 
 from web.clock import server_zone, show
 from web.dashboard_data import get_step_estimates
+from web.mail import mail_settings
 from web.run_state import STEP_NAMES, state
 
 logger = logging.getLogger(__name__)
@@ -97,9 +98,11 @@ def init_scheduler(app) -> None:
     """
     sched = get_scheduler()
     from web.missed_runs import start_watching
+    from web.weekly_summary import start_summary
 
     # Before the jobs are registered: what happened while the server was down
     start_watching(app, sched)
+    start_summary(app, sched)
     task_schedules = _load_task_schedules(app)
     for task_name, cron in task_schedules.items():
         _register_task_job(app, sched, task_name, cron)
@@ -289,6 +292,56 @@ def save_schedule(app, cfg: dict, task_name: str | None = None) -> None:
             _register_task_job(app, sched, tname, cron)
 
 
+def load_email_settings(app) -> dict:
+    """When reports are emailed, from backup_config.yml, with the defaults
+    filled in: ``when``, ``day`` and ``time`` (``HH:MM``)."""
+    from backup_server.config_file import (
+        DEFAULT_EMAIL_WHEN,
+        DEFAULT_SUMMARY_DAY,
+        DEFAULT_SUMMARY_TIME,
+        summary_time,
+    )
+    from web.mail import read_config
+
+    raw = read_config(app)
+    at = summary_time(raw.get("email_summary_time", DEFAULT_SUMMARY_TIME))
+    return {
+        "when": raw.get("email_when", DEFAULT_EMAIL_WHEN),
+        "day": str(raw.get("email_summary_day", DEFAULT_SUMMARY_DAY)).lower(),
+        "time": f"{at[0]:02d}:{at[1]:02d}" if at else DEFAULT_SUMMARY_TIME,
+    }
+
+
+def save_email_settings(app, when: str, day: str, at: str) -> list[str]:
+    """Write when reports are emailed into backup_config.yml.
+
+    Args:
+        when: ``every_run``, ``failures`` or ``weekly``.
+        day: The day of the weekly summary, such as ``monday``.
+        at: Its time, ``HH:MM``.
+
+    Returns:
+        The errors, as the config editor gives them; nothing is written when
+        there are any.
+    """
+    import yaml as _yaml
+
+    from backup_server.config_file import email_errors
+
+    settings = {"email_when": when, "email_summary_day": day, "email_summary_time": at}
+    if errors := email_errors(settings):
+        return errors
+    with _config_lock:
+        config = _config_path(app)
+        raw = _yaml.safe_load(config.read_text(encoding="utf-8")) or {}
+        raw.update(settings)
+        config.write_text(
+            _yaml.dump(raw, default_flow_style=False, allow_unicode=True, sort_keys=False),
+            encoding="utf-8",
+        )
+    return []
+
+
 def remove_schedule(app, task_name: str | None = None) -> None:
     """Remove the schedule from backup_config.yml and unregister the job(s).
 
@@ -474,7 +527,7 @@ def _run_backup_locked(app, task_name: str | list[str] | None) -> None:
     """Body of ``_run_backup``; the caller holds the run slot."""
     with app.app_context():
         config_path = app.config["CONFIG_PATH"]
-        gmail_password = app.config.get("GMAIL_PASSWORD", "")
+        settings = mail_settings(app)
 
         wanted = [task_name] if isinstance(task_name, str) else task_name
         label = f"task '{', '.join(wanted)}'" if wanted else "all tasks"
@@ -508,7 +561,7 @@ def _run_backup_locked(app, task_name: str | list[str] | None) -> None:
 
         try:
             _run_with_live_output(
-                app, config_path, gmail_password, task_name=task_name, progress_file=progress_file
+                app, config_path, settings, task_name=task_name, progress_file=progress_file
             )
             state.finish(success=True)
             logger.info("Scheduled backup completed successfully — %s", label)
@@ -535,7 +588,7 @@ def _load_estimates(app) -> dict:
 def _run_with_live_output(
     app,
     config_path,
-    gmail_password,
+    mail_settings,
     task_name: str | list[str] | None = None,
     progress_file: str | None = None,
 ) -> None:
@@ -544,7 +597,7 @@ def _run_with_live_output(
     Args:
         app: The Flask application used to provide configuration and context.
         config_path: The path to the backup configuration file.
-        gmail_password: The Gmail or app-specific password used for backup email operations.
+        mail_settings: The settings of the mail server, from the app's configuration.
         task_name: If set, only this task, or these tasks, are executed.
         progress_file: File the sync script writes its progress to.
     """
@@ -556,7 +609,7 @@ def _run_with_live_output(
 
         run_backup(
             file_config=str(config_path),
-            password_reader=lambda _: gmail_password,
+            mail_settings=mail_settings,
             task_name=task_name,
             progress_file=progress_file,
         )

@@ -29,14 +29,19 @@ dir_backup_local: /mnt/backup/local
 # Can be user@host:/path (SSH) or a local path
 dir_backup_remote: user@backup-host:/mnt/backup/remote
 
-# Gmail address used as the SMTP sender
+# The address reports are from; for Gmail also the login
 email_sender: your.account@gmail.com
 
 # Who receives the status report
 email_report: you@example.com
 
-# CC'd only when a task fails. Omit or set equal to email_report to disable.
+# Gets a copy when something failed. Omit or set equal to email_report to disable.
 email_admin: admin@example.com
+
+# When reports are emailed: every_run (default), failures or weekly
+email_when: weekly
+email_summary_day: monday     # the day of the weekly summary
+email_summary_time: "08:00"   # and its time, in the server's time zone
 
 # Global default schedule (optional).
 # Applied to all tasks that don't have their own schedule override.
@@ -82,9 +87,12 @@ tasks:
 |-------|----------|-------------|
 | `dir_backup_local` | Yes | Local directory where task snapshots are stored |
 | `dir_backup_remote` | Yes | Remote destination for the final sync step. Use `user@host:/path` for SSH or an absolute path for a locally-mounted drive |
-| `email_sender` | Yes | Gmail address used as the From address and SMTP username |
-| `email_report` | Yes | Address that receives the status report after every run |
-| `email_admin` | No | Additional CC address for failure-only notifications. Omit or leave equal to `email_report` to disable |
+| `email_sender` | Yes | The address reports are from. It is also the login of the [mail server](#the-mail-server), unless `SMTP_USER` is set |
+| `email_report` | Yes | Address that receives the reports |
+| `email_admin` | No | Gets a copy (CC) of a report when something failed. Omit or leave equal to `email_report` to disable |
+| `email_when` | No | When reports are emailed: `every_run` (the default), `failures` or `weekly`. See [email reports](monitoring.md#email-reports) |
+| `email_summary_day` | No | The day of the weekly summary, such as `friday`. Default `monday` |
+| `email_summary_time` | No | The time of the weekly summary, in quotes, such as `"18:30"`. Default `"08:00"` |
 | `schedule` | No | Global default schedule applied to all tasks (see below) |
 | `tasks` | Yes | List of one or more task definitions (see below) |
 
@@ -150,28 +158,40 @@ Mnemosynce applies a fixed retention window — you cannot currently change it p
 | Monthly | 12 months |
 | Yearly | 5 years |
 
-## Email password
+## The mail server
 
-The Gmail app password is never stored in the config file. Supply it through the environment:
+Reports go through an SMTP server that is set in the environment, never in `backup_config.yml`, so its password is not in the configuration file. Without `SMTP_HOST` they go through Gmail.
+
+| Variable | Description |
+|----------|-------------|
+| `SMTP_HOST` | The mail server, such as `smtp.fastmail.com`. Without it, Gmail is used (see below) |
+| `SMTP_SECURITY` | `starttls`: a connection that is encrypted after it opens, usually on port 587; `ssl`: encrypted from the start, usually on port 465. Without it, port 465 means `ssl` and any other port `starttls` |
+| `SMTP_PORT` | The port. Default `587` with `starttls`, `465` with `ssl` |
+| `SMTP_USER` | The login. Default: `email_sender` |
+| `SMTP_PASSWORD` | The password, or `SMTP_PASSWORD_FILE` with the path of a file that holds it |
+
+Mnemosynce always encrypts the connection; a server that offers neither SSL nor STARTTLS is refused.
 
 === "Docker"
 
-    ```yaml title="docker-compose.yml"
-    environment:
-      GMAIL_PASSWORD: "your-16-char-app-password"
+    ```ini title=".env"
+    SMTP_HOST=smtp.fastmail.com
+    SMTP_SECURITY=ssl
+    SMTP_USER=you@fastmail.com
+    SMTP_PASSWORD=your-app-password
     ```
 
 === "Local / systemd"
 
     ```bash
-    echo "your-app-password" > /etc/mnemosynce/gmail-password
-    chmod 600 /etc/mnemosynce/gmail-password
-    export GMAIL_PASSWORD_FILE=/etc/mnemosynce/gmail-password
+    echo "your-app-password" > /etc/mnemosynce/smtp-password
+    chmod 600 /etc/mnemosynce/smtp-password
+    export SMTP_HOST=smtp.fastmail.com SMTP_SECURITY=ssl
+    export SMTP_PASSWORD_FILE=/etc/mnemosynce/smtp-password
     ```
 
-    [nix-sops](https://github.com/Mic92/sops-nix) users can point `GMAIL_PASSWORD_FILE` at the decrypted secret file.
+    [nix-sops](https://github.com/Mic92/sops-nix) users can point `SMTP_PASSWORD_FILE` at the decrypted secret file.
 
-!!! tip "Gmail app password setup"
-    Gmail requires a dedicated app password for SMTP access — your regular Google
-    password will not work. See [Gmail app password](gmail-app-password.md) for
-    step-by-step instructions.
+**Gmail** is used when `SMTP_HOST` is not set: `smtp.gmail.com` on port 465 with SSL, `email_sender` as the login, and `GMAIL_PASSWORD` (or `GMAIL_PASSWORD_FILE`) as its password. That password is an app password, not the password of the Google account; [Gmail app password](gmail-app-password.md) says how to make one.
+
+Test the settings on **Settings → Connections** with **Send test email**: the test says which server it used. When the mail server cannot be used, a backup still runs and is stored; the report is not sent, and the application log says why.

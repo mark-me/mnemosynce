@@ -2,33 +2,19 @@ import argparse
 import logging
 import os
 import tempfile
-from collections.abc import Callable
+from collections.abc import Mapping
 from pathlib import Path
 
 from config import get_config
 
 from .backup_task import BackupTask, task_lock_held
-from .config_file import ConfigFile
+from .config_file import DEFAULT_EMAIL_WHEN, ConfigFile
 from .database import LogDB
-from .email_report import EmailReport
+from .email_report import EmailReport, run_failed
 from .logging_config import setup_logging
+from .mail_server import MailSettingsError, mail_server
 
 logger = logging.getLogger(__name__)
-
-
-def _read_password(env_var: str) -> str:
-    """Read a password from the file pointed to by an environment variable.
-
-    Args:
-        env_var (str): Name of the environment variable holding the file path.
-
-    Returns:
-        str: The password string.
-    """
-    if password_file := os.environ.get(env_var):
-        return Path(password_file).read_text(encoding="utf-8").strip()
-    else:
-        raise OSError(f"Environment variable '{env_var}' is not set.")
 
 
 def delete_logs(lst_task_status: list) -> None:
@@ -74,7 +60,7 @@ def _capture_run_log(log_path: Path, start_pos: int) -> Path:
 
 def main(
     file_config: str,
-    password_reader: Callable[[str], str] = _read_password,
+    mail_settings: Mapping[str, str] | None = None,
     task_name: str | list[str] | None = None,
     progress_file: str | None = None,
 ) -> None:
@@ -89,9 +75,9 @@ def main(
 
     Args:
         file_config (str): Path to the YAML configuration file.
-        password_reader: Callable that takes an env-var name and returns the
-                         password string. Override in tests to avoid touching
-                         the real filesystem or nix-sops secrets.
+        mail_settings: The settings of the mail server (see
+            ``backup_server.mail_server``); by default the environment. The web
+            app passes its own copy of them.
         task_name (str | list[str] | None): If set, run only the task with
             this name, or the tasks with these names.
         progress_file (str | None): File for the sync script's progress, which
@@ -101,8 +87,8 @@ def main(
         ValueError: If *task_name* is set and names a task that does not exist.
     """
     setup_logging()
-
-    gmail_password = password_reader("GMAIL_PASSWORD_FILE")
+    if mail_settings is None:
+        mail_settings = os.environ
 
     # Record the current end of the log file so we can later extract only the
     # entries written during this run.
@@ -163,21 +149,44 @@ def main(
             lst_task_status.append(status)
 
         run_log_path = _capture_run_log(app_log_path, log_start_pos)
-        email = EmailReport(
-            email_sender=backup["email_sender"],
-            email_password=gmail_password,
-            email_recipient=backup["email_report"],
-            email_admin=backup["email_admin"],
-            db_log=log_db,
-            app_log=run_log_path,
-        )
-        notices = log_db.unreported_notices()
-        if email.send_mail(lst_task_status=lst_task_status, notices=notices):
-            log_db.mark_reported([notice["id"] for notice in notices])
+        _report(backup, mail_settings, log_db, lst_task_status, run_log_path)
 
     delete_logs(lst_task_status=lst_task_status)
     if run_log_path and run_log_path.exists():
         run_log_path.unlink()
+
+
+def _report(
+    backup: dict, mail_settings: Mapping[str, str], log_db: LogDB, lst_task_status: list,
+    run_log_path: Path,
+) -> None:
+    """Email the report of the run, when ``email_when`` asks for one.
+
+    With ``every_run`` every run is reported; with ``failures`` and with
+    ``weekly`` (whose summary the web app sends) only a run in which something
+    failed, or after an earlier run was interrupted or missed. A report that
+    cannot be sent is logged, and its notices wait for the next one.
+    """
+    notices = log_db.unreported_notices()
+    when = backup.get("email_when", DEFAULT_EMAIL_WHEN)
+    if when != "every_run" and not run_failed(lst_task_status, notices):
+        logger.info("No report emailed: nothing failed, and email_when is '%s'", when)
+        return
+    try:
+        server = mail_server(mail_settings, backup["email_sender"])
+    except MailSettingsError as exc:
+        logger.error("Could not send the back-up report: %s", exc)
+        return
+    email = EmailReport(
+        email_sender=backup["email_sender"],
+        email_recipient=backup["email_report"],
+        email_admin=backup["email_admin"],
+        db_log=log_db,
+        send=server.send,
+        app_log=run_log_path,
+    )
+    if email.send_mail(lst_task_status=lst_task_status, notices=notices):
+        log_db.mark_reported([notice["id"] for notice in notices])
 
 
 if __name__ == "__main__":

@@ -31,9 +31,7 @@ None at the moment.
 
 ## 📧 Email reports {#email}
 
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| Reports can only be sent through Gmail: the SMTP server is fixed to `smtp.gmail.com`. | Low | Someone without a Gmail account, or who does not want to use one, gets no reports. | [Gmail settings](../user/gmail-app-password.md), [#67](https://github.com/mark-me/mnemosynce/issues/67) |
+None at the moment.
 
 ## 🌐 Web UI {#web-ui}
 

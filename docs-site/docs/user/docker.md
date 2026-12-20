@@ -56,8 +56,9 @@ volumes:
 | `SECRET_KEY` | Yes (production) | Flask session secret — use a long random string |
 | `ADMIN_USER` | No | Web UI username (default: `admin`) |
 | `ADMIN_PASSWORD` | Yes (production) | Web UI password |
-| `GMAIL_ADDRESS` | Yes | Gmail sender address |
-| `GMAIL_PASSWORD` | Yes | Gmail [app password](gmail-app-password.md) — see setup guide |
+| `SMTP_HOST`, `SMTP_SECURITY`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_PASSWORD_FILE` | For a mail server other than Gmail | The [mail server](configuration.md#the-mail-server) of the reports |
+| `GMAIL_PASSWORD` | For Gmail | Gmail [app password](gmail-app-password.md), used when `SMTP_HOST` is not set |
+| `GMAIL_ADDRESS` | No | The From address of the email test while there is no configuration yet |
 | `DATA_ROOT` | No | Override the data directory (default: `/data`) |
 | `APP_ENV` | No | `production` (default in Docker) or `development` |
 | `TRUSTED_PROXIES` | No | The number of reverse proxies in front of Mnemosynce that set `X-Forwarded-For` (default: `0`). Set it to `1` behind the [nginx example](#reverse-proxy-nginx), so failed logins are counted per client instead of for everyone at once |
@@ -95,6 +96,8 @@ ADMIN_PASSWORD=change-me
 GMAIL_ADDRESS=your.account@gmail.com
 GMAIL_PASSWORD=your-16-char-app-password
 ```
+
+For a mail server other than Gmail, set the `SMTP_` variables of [the mail server](configuration.md#the-mail-server) instead of `GMAIL_PASSWORD`.
 
 ## Tailscale
 
