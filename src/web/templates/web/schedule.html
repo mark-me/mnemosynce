@@ -179,6 +179,54 @@
 </div>
 {% endif %}
 
+<!-- When reports are emailed -->
+<div class="card shadow-sm mt-4" id="email-reports">
+  <div class="card-header d-flex align-items-center gap-2">
+    <i class="bi bi-envelope"></i>Email reports
+    <span class="ms-auto">{{ help.help_link("user/monitoring", "email-reports", "Email reports in the documentation") }}</span>
+  </div>
+  <div class="card-body">
+    <form method="post" action="{{ url_for('schedule.save_email') }}">
+      {{ csrf_field() }}
+      <fieldset class="mb-3">
+        <legend class="form-label small fw-semibold mb-2">When to email</legend>
+        {% for value, label, hint in [
+          ("every_run", "After every run", "A report of each run, also when all went well."),
+          ("failures", "Only when something failed", "A task or step failed, or a run was interrupted or missed."),
+          ("weekly", "A weekly summary", "The runs of the week, plus a report right away when something failed."),
+        ] %}
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="email_when" id="email-when-{{ value }}"
+                 value="{{ value }}" {% if email.when == value %}checked{% endif %}>
+          <label class="form-check-label small" for="email-when-{{ value }}">
+            {{ label }} <span class="text-body-secondary">— {{ hint }}</span>
+          </label>
+        </div>
+        {% endfor %}
+      </fieldset>
+      <div class="row g-2 align-items-end mb-3">
+        <div class="col-auto">
+          <label class="form-label small mb-1" for="email-summary-day">Weekly summary on</label>
+          <select class="form-select form-select-sm" name="email_summary_day" id="email-summary-day">
+            {% for day in weekdays %}
+            <option value="{{ day }}" {% if email.day == day %}selected{% endif %}>{{ day | capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-auto">
+          <label class="form-label small mb-1" for="email-summary-time">at</label>
+          <input type="time" class="form-control form-control-sm" name="email_summary_time"
+                 id="email-summary-time" value="{{ email.time }}" required>
+        </div>
+        <div class="col-auto small text-body-secondary">{{ time_zone }}</div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">
+        <i class="bi bi-floppy me-1"></i>Save
+      </button>
+    </form>
+  </div>
+</div>
+
 <!-- Cron reference -->
 <div class="card shadow-sm mt-4">
   <div class="card-header small"><i class="bi bi-table me-1"></i>Cron reference</div>

@@ -16,9 +16,10 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 ### 📬 v0.7.0 · Hearing about problems {#v070}
 
-- Email through any SMTP server, not only Gmail · [Design](features/email-reports.md) · [#55](https://github.com/mark-me/mnemosynce/issues/55)
+- ✅ Email through any SMTP server, not only Gmail · [Design](features/email-reports.md) · [#55](https://github.com/mark-me/mnemosynce/issues/55)
 - A warning when a task has had no successful backup for a number of days, whatever the reason, the strongest guard against a backup that silently stopped · [Design](features/stale-backup-warning.md) · [#56](https://github.com/mark-me/mnemosynce/issues/56)
-- The choice to be emailed only when something failed, or in a weekly summary instead of after every run · [Design](features/email-reports.md) · [#55](https://github.com/mark-me/mnemosynce/issues/55)
+- ✅ The choice to be emailed only when something failed, or in a weekly summary instead of after every run · [Design](features/email-reports.md) · [#55](https://github.com/mark-me/mnemosynce/issues/55)
+- ✅ The report of a failed run reaches `email_admin`, which until now was named in its CC header but never sent a copy · [#114](https://github.com/mark-me/mnemosynce/issues/114)
 - ✅ The web UI's styles, icons and editor served by Mnemosynce itself, so the UI works on a network without internet · [Design](features/offline-web-ui.md) · [#57](https://github.com/mark-me/mnemosynce/issues/57)
 - A health check for Docker and for monitoring tools, such as Uptime Kuma, that also fails when a task has had no successful backup for too long · [Design](features/health-check.md) · [#101](https://github.com/mark-me/mnemosynce/issues/101)
 

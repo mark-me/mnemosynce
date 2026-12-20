@@ -102,7 +102,15 @@ Use the autoscroll toggle (↓) to pause scrolling when inspecting earlier outpu
 
 ## Email reports
 
-After every scheduled or manual run, Mnemosynce sends an HTML email to `email_report` summarising:
+Mnemosynce emails its reports to `email_report`, through the [mail server](configuration.md#the-mail-server) that is set. When, is a choice, in the **Email reports** card of the Schedule page or as `email_when` in the [configuration](configuration.md#top-level-fields):
+
+| Choice | `email_when` | What is emailed |
+|--------|--------------|-----------------|
+| After every run | `every_run` (the default) | A report after each run, also when all went well |
+| Only when something failed | `failures` | A report after a run in which a task or a step failed, and after a run that follows a run that was interrupted or missed |
+| A weekly summary | `weekly` | A summary once a week, plus a report right away when something failed, as with `failures` |
+
+A report after a run summarises:
 
 - Which tasks ran and whether they succeeded
 - Elapsed time per task and per step
@@ -110,4 +118,15 @@ After every scheduled or manual run, Mnemosynce sends an HTML email to `email_re
 - Attached log files for any failed steps
 - Earlier runs that did not complete: runs that were [interrupted, and scheduled runs that were missed](#runs-that-did-not-happen) since the last report. The subject then says how many, such as *Back-up succeeded · 1 earlier run did not complete*
 
-If `email_admin` is set to a different address from `email_report`, that address is CC'd on failure-only emails.
+If `email_admin` is set to a different address from `email_report`, that address gets a copy (CC) of every report of a run in which something failed. The weekly summary goes to `email_report` only.
+
+### The weekly summary
+
+The summary goes out on `email_summary_day` at `email_summary_time` in the server's time zone, by default on Monday at 08:00, and covers the runs since the summary before:
+
+- Every run that failed, was interrupted or was missed, first, each with its time and what went wrong.
+- Per task: the number of runs, how many succeeded, and the last successful backup. A task that did not run that week is listed with 0 runs.
+
+The subject says whether all went well, such as *Weekly back-up summary · all 14 runs succeeded* or *Weekly back-up summary · 2 problems*.
+
+The web app sends it, so it needs Mnemosynce's web app to run, as it does in Docker. When the server is down at that moment, or the mail server does not answer, the summary goes out once it can; a summary that failed is tried again an hour later. The first summary after choosing `weekly` covers the time from that choice.

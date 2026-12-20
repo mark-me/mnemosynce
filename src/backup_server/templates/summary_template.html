@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mnemosynce — Weekly Summary</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f8f9fa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+
+  <!-- Outer wrapper -->
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f8f9fa;">
+    <tr>
+      <td align="center" style="padding:24px 16px;">
+
+        <!-- Email card -->
+        <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.10);">
+
+          <!-- Header — dark navbar style -->
+          <tr>
+            <td style="background-color:#212529;padding:18px 24px;">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="vertical-align:middle;">
+                    <img src="https://raw.githubusercontent.com/mark-me/mnemosynce/main/src/web/static/images/mnemosynce.png" 
+                         width="32" height="32" alt="Mnemosynce" style="display:inline-block;vertical-align:middle;margin-right:10px;border:0;" />
+                    <span style="color:#ffffff;font-size:18px;font-weight:600;vertical-align:middle;">Mnemosynce</span>
+                  </td>
+                  <td align="right" style="vertical-align:middle;">
+                    <span style="color:rgba(255,255,255,0.5);font-size:12px;">Weekly summary</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="background-color:#ffffff;padding:28px 24px 24px;">
+              <p style="margin:0 0 20px;color:#343a40;font-size:15px;">Hi there,</p>
+              <p style="margin:0 0 24px;color:#343a40;font-size:15px;">Here is the summary of your back-ups from {{ start }} to {{ end }}.</p>
+
+              {% if problems %}
+              <!-- Runs that went wrong, first -->
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;border-collapse:collapse;border:1px solid #f1aeb5;border-radius:6px;background-color:#f8d7da;">
+                <tr>
+                  <td style="padding:12px 14px;">
+                    <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#58151c;">What went wrong</p>
+                    {% for line in problems %}
+                    <p style="margin:0 0 4px;font-size:13px;color:#58151c;"><strong>{{ line.task }}</strong> &mdash; {{ line.when }}: {{ line.text }}</p>
+                    {% endfor %}
+                  </td>
+                </tr>
+              </table>
+              {% endif %}
+
+              <!-- Task table -->
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border-radius:6px;overflow:hidden;border:1px solid #dee2e6;">
+                <tr style="background-color:#f8f9fa;">
+                  <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:600;color:#6c757d;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #dee2e6;">Task</th>
+                  <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:#6c757d;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #dee2e6;">Runs</th>
+                  <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:#6c757d;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #dee2e6;">Succeeded</th>
+                  <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:#6c757d;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #dee2e6;">Last success</th>
+                </tr>
+                {% for task in tasks %}
+                <tr style="{% if not loop.last %}border-bottom:1px solid #dee2e6;{% endif %}">
+                  <td style="padding:12px;font-size:14px;font-weight:600;color:#212529;">
+                    <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background-color:{{ '#198754' if task.ok else '#dc3545' }};margin-right:6px;vertical-align:middle;"></span>
+                    {{ task.name }}
+                  </td>
+                  <td style="padding:12px;text-align:center;font-size:13px;color:#6c757d;">{{ task.runs }}</td>
+                  <td style="padding:12px;text-align:center;font-size:13px;color:#6c757d;">{{ task.succeeded }}</td>
+                  <td style="padding:12px;text-align:center;font-size:13px;color:#6c757d;">{{ task.last_success }}</td>
+                </tr>
+                {% endfor %}
+              </table>
+
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color:#f8f9fa;padding:16px 24px;border-top:1px solid #dee2e6;">
+              <p style="margin:0;font-size:12px;color:#adb5bd;text-align:center;">
+                Sent by Mnemosynce &mdash; your backup is in good hands.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+        <!-- /Email card -->
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

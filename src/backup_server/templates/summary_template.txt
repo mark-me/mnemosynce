@@ -1,0 +1,18 @@
+Hi there,
+
+Here is the summary of your back-ups from {{ start }} to {{ end }}.
+
+{% if problems %}
+What went wrong:
+{% for line in problems %}
+    - {{ line.when }}, {{ line.task }}: {{ line.text }}
+{% endfor %}
+
+{% endif %}
+Per task:
+{% for task in tasks %}
+    - {{ task.name }}: {{ task.succeeded }} of {{ task.runs }} run{{ "" if task.runs == 1 else "s" }} succeeded; last successful backup: {{ task.last_success }}
+{% endfor %}
+
+Kind regards,
+Your back-up system

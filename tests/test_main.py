@@ -63,7 +63,7 @@ def test_main_runs_without_real_secrets(minimal_config, tmp_path, fake_runner, m
 
     main(
         file_config=str(minimal_config),
-        password_reader=lambda _: "fake-password",
+        mail_settings={"GMAIL_PASSWORD": "pw"},
     )
     assert len(sent) == 1
 
@@ -85,25 +85,6 @@ class _FakeBackupTask:
             "dt_task_end": now,
             "steps": [],
         }
-
-
-def test_password_reader_called_with_correct_env_var(minimal_config, monkeypatch):
-    """main() must request the GMAIL_PASSWORD_FILE env var."""
-    requested_vars = []
-
-    import backup_server.main as main_module
-    class _FakeEmail:
-        def __init__(self, **kw): pass
-        def send_mail(self, lst_task_status, notices=None): pass
-    monkeypatch.setattr(main_module, "EmailReport", _FakeEmail)
-    monkeypatch.setattr(main_module, "BackupTask", lambda **kw: _FakeBackupTask(kw["task"]))
-
-    def capturing_reader(env_var):
-        requested_vars.append(env_var)
-        return "fake-password"
-
-    main(file_config=str(minimal_config), password_reader=capturing_reader)
-    assert "GMAIL_PASSWORD_FILE" in requested_vars
 
 
 def _two_task_config(tmp_path, src_dir, dst_dir):
@@ -149,7 +130,7 @@ def test_main_with_task_name_runs_only_that_task(tmp_path, src_dir, dst_dir, mon
     _fake_engine(monkeypatch, started, reported)
     main(
         file_config=str(_two_task_config(tmp_path, src_dir, dst_dir)),
-        password_reader=lambda _: "pw",
+        mail_settings={"GMAIL_PASSWORD": "pw"},
         task_name="second",
     )
     assert started == ["second"]
@@ -163,7 +144,7 @@ def test_main_with_unknown_task_name_raises(tmp_path, src_dir, dst_dir, monkeypa
     with pytest.raises(ValueError, match="gone"):
         main(
             file_config=str(_two_task_config(tmp_path, src_dir, dst_dir)),
-            password_reader=lambda _: "pw",
+            mail_settings={"GMAIL_PASSWORD": "pw"},
             task_name="gone",
         )
     assert started == []

@@ -19,8 +19,15 @@ classDiagram
         +SECRET_KEY: str
         +ADMIN_USER: str
         +ADMIN_PASSWORD: str
+        +SMTP_HOST: str
+        +SMTP_PORT: str
+        +SMTP_SECURITY: str
+        +SMTP_USER: str
+        +SMTP_PASSWORD: str
+        +SMTP_PASSWORD_FILE: str
         +GMAIL_ADDRESS: str
         +GMAIL_PASSWORD: str
+        +GMAIL_PASSWORD_FILE: str
         +ensure_dirs()
     }
     class DevelopmentConfig {
@@ -72,21 +79,22 @@ All configuration values are read from environment variables (or from `.env` in 
 |----------|---------|-------------|
 | `APP_ENV` | `development` | Selects the config class. |
 | `ADMIN_USER` | `admin` | Web UI username. |
-| `GMAIL_ADDRESS` | `""` | Gmail sender address, used as SMTP username. |
-| `GMAIL_PASSWORD` | `""` | Gmail app password (or the content of `GMAIL_PASSWORD_FILE`). |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_PASSWORD_FILE` | `""` | The [mail server](../user/configuration.md#the-mail-server); `web/mail.py` passes them to `backup_server.mail_server`. |
+| `GMAIL_PASSWORD`, `GMAIL_PASSWORD_FILE` | `""` | The Gmail app password, used when `SMTP_HOST` is not set. |
+| `GMAIL_ADDRESS` | `""` | The From address of the email test while there is no configuration yet. |
 | `DATA_ROOT` | `/data` (production), `dev-data/` (development) | Root directory for all persistent data. |
 | `TRUSTED_PROXIES` | `0` | Number of reverse proxies in front of the app whose `X-Forwarded-For` is trusted, for the client address the [login limit](web-app.md#failed-logins-login_limitpy) counts. |
 
-### `GMAIL_PASSWORD_FILE` (CLI mode only)
+### The mail server from the command line
 
-When running the backup engine directly from the command line, the Gmail password is read from a file, not an env var directly:
+When the backup engine runs from the command line, it reads the mail server from the environment itself, a password from a file included:
 
 ```bash
-export GMAIL_PASSWORD_FILE=/etc/mnemosynce/gmail-password
+export SMTP_HOST=smtp.example.com SMTP_PASSWORD_FILE=/etc/mnemosynce/smtp-password
 uv run python -m backup_server.main config.yml
 ```
 
-This is handled by `_read_password()` in `main.py`. The web app reads the password directly from `GMAIL_PASSWORD` in the Flask config instead.
+The web app passes its own copy of the same variables, from the Flask config, to `main(mail_settings=...)`. The weekly summary is sent by the web app only.
 
 ---
 

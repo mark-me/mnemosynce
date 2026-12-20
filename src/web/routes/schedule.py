@@ -2,8 +2,6 @@
 
 import logging
 import smtplib
-import socket
-import ssl
 import threading
 
 from flask import (
@@ -18,17 +16,22 @@ from flask import (
 )
 from markupsafe import escape
 
+from backup_server.config_file import DEFAULT_EMAIL_WHEN, WEEKDAYS
+from backup_server.mail_server import MailSettingsError
 from web.auth import login_required
+from web.mail import configured_server, email_sender, read_config
 from web.redirects import next_url
 from web.scheduler import (
     TaskConfigError,
     _run_backup,
     get_job_status,
     is_run_active,
+    load_email_settings,
     load_schedule,
     load_task_names,
     release_run,
     remove_schedule,
+    save_email_settings,
     save_schedule,
     try_reserve_run,
 )
@@ -75,6 +78,8 @@ def index():
         "web/schedule.html",
         global_cfg=load_schedule(app),
         status=get_job_status(app),
+        email=load_email_settings(app),
+        weekdays=WEEKDAYS,
     )
 
 
@@ -102,6 +107,33 @@ def save():
     return redirect(next_url("schedule.index"))
 
 
+@bp.route("/email", methods=["POST"])
+@login_required
+def save_email():
+    """Save when reports are emailed: after every run, only when something
+    failed, or in a weekly summary, with the summary's day and time."""
+    app = current_app._get_current_object()
+    when = request.form.get("email_when", "")
+    day = request.form.get("email_summary_day", "")
+    at = request.form.get("email_summary_time", "").strip()
+    try:
+        errors = save_email_settings(app, when, day, at)
+    except Exception as exc:
+        errors = [f"Could not save the email settings: {exc}"]
+    for error in errors:
+        flash(escape(error), "danger")
+    if not errors:
+        flash(_EMAIL_SAVED[when], "success")
+    return redirect(next_url("schedule.index"))
+
+
+_EMAIL_SAVED = {
+    "every_run": "Saved: a report is emailed after every run.",
+    "failures": "Saved: a report is emailed only when something failed.",
+    "weekly": "Saved: a weekly summary is emailed, and a report when something failed.",
+}
+
+
 @bp.route("/remove", methods=["POST"])
 @login_required
 def remove():
@@ -112,12 +144,13 @@ def remove():
     return redirect(next_url("schedule.index"))
 
 
-def _check_gmail(app) -> str | None:
-    """Test Gmail SMTP reachability and authentication before a backup run.
+def _check_mail(app) -> str | None:
+    """Log in to the mail server before a backup run, so the run does not
+    fail to send its report.
 
-    Performs a quick SMTP SSL handshake and login attempt using the credentials
-    configured in the Flask app.  Returns an error message string when the
-    check fails, or ``None`` when credentials are valid.
+    Only when a report will be emailed after every run: with ``failures`` or
+    ``weekly`` a run is started even when mail does not work, as most runs
+    send nothing, and a failure to send is logged.
 
     Args:
         app: The Flask application instance.
@@ -125,26 +158,24 @@ def _check_gmail(app) -> str | None:
     Returns:
         str | None: A human-readable error message, or ``None`` on success.
     """
-    sender = app.config.get("GMAIL_ADDRESS", "")
-    password = app.config.get("GMAIL_PASSWORD", "")
-    if not sender or not password:
-        return "GMAIL_ADDRESS and GMAIL_PASSWORD are not set in the environment."
+    config = read_config(app)
+    if config.get("email_when", DEFAULT_EMAIL_WHEN) != "every_run":
+        return None
+    sender = email_sender(app, config)
     try:
-        socket.setdefaulttimeout(5)
-        socket.getaddrinfo("smtp.gmail.com", 465)
-    except OSError:
-        return "Cannot reach smtp.gmail.com:465 — check network connectivity."
+        server = configured_server(app, sender)
+    except MailSettingsError as exc:
+        return str(exc)
     try:
-        context = ssl.create_default_context()
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=context) as smtp:
-            smtp.login(sender, password)
+        with server.connect(timeout=10) as smtp:
+            smtp.login(server.user, server.password)
     except smtplib.SMTPAuthenticationError:
         return (
-            "Gmail authentication failed — the app password in your environment "
-            "is incorrect or has been revoked."
+            f"The mail server {server.label} refused the login of {server.user} — "
+            "the password in your environment is incorrect or has been revoked."
         )
-    except Exception as exc:
-        return f"Gmail SMTP error: {exc}"
+    except (OSError, smtplib.SMTPException) as exc:
+        return f"Cannot reach the mail server {server.label}: {exc}"
     return None
 
 
@@ -160,9 +191,9 @@ def run_now():
     a flash message.
 
     Requires completed setup so a backup cannot be triggered before the
-    configuration and (if needed) SSH keys are in place.  Verifies that Gmail
-    credentials are valid before starting, so the run does not fail at the
-    email-report step.
+    configuration and (if needed) SSH keys are in place.  When every run is
+    emailed, it first logs in to the mail server, so the run does not fail at
+    the email-report step.
 
     The run slot is reserved here, in the request, before the thread starts:
     two clicks at once, or a click during a scheduled run, get the "already in
@@ -193,11 +224,11 @@ def run_now():
             flash(f"There is no task named '{escape(unknown)}' in the configuration.", "danger")
             return redirect(back)
     task_name = task_names[0] if len(task_names) == 1 else (task_names or None)
-    gmail_error = _check_gmail(app)
-    if gmail_error:
-        flash(escape(gmail_error), "danger")
+    mail_error = _check_mail(app)
+    if mail_error:
+        flash(escape(mail_error), "danger")
         flash(
-            "Fix your Gmail credentials in "
+            "Fix the mail settings, and test them in "
             '<a href="/connections/" class="alert-link">Settings → Connections</a> '
             "before running a backup.",
             "warning",

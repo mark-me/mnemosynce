@@ -41,7 +41,7 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v0.6.0 | [Hosts that do not answer ping](hosts-without-ping.md) | Released | [#53](https://github.com/mark-me/mnemosynce/issues/53) |
 | v0.6.0 | [Recipes for databases and apps](database-recipes.md) | Released | [#71](https://github.com/mark-me/mnemosynce/issues/71) |
 | v0.6.0 | [The time zone of schedules](schedule-time-zone.md) | Released | [#54](https://github.com/mark-me/mnemosynce/issues/54) |
-| v0.7.0 | [Email through any server, when you want it](email-reports.md) | Planned | [#55](https://github.com/mark-me/mnemosynce/issues/55) |
+| v0.7.0 | [Email through any server, when you want it](email-reports.md) | Done | [#55](https://github.com/mark-me/mnemosynce/issues/55) |
 | v0.7.0 | [A warning when backups stopped](stale-backup-warning.md) | Planned | [#56](https://github.com/mark-me/mnemosynce/issues/56) |
 | v0.7.0 | [A web UI without internet](offline-web-ui.md) | Done | [#57](https://github.com/mark-me/mnemosynce/issues/57) |
 | v0.7.0 | [A health check](health-check.md) | Planned | [#101](https://github.com/mark-me/mnemosynce/issues/101) |

@@ -4,7 +4,7 @@ icon: lucide/mail
 
 # Gmail app password
 
-Mnemosynce sends backup reports via Gmail's SMTP server. Gmail does not allow
+Mnemosynce sends its reports through Gmail when no other [mail server](configuration.md#the-mail-server) is set. Gmail does not allow
 your regular Google account password to be used for this — you must generate a
 dedicated **app password** instead. App passwords are 16-character strings that
 give a single application access to your Gmail account without exposing your
@@ -52,6 +52,8 @@ Once 2-Step Verification is active, app passwords become available.
 The app password is supplied as an environment variable, never stored in
 `backup_config.yml`.
 
+The login is the `email_sender` address of the configuration, so that is your Gmail address. `GMAIL_ADDRESS` is only the From address of the email test while there is no configuration yet.
+
 **Docker Compose** — add it to your `.env` file:
 
 ```ini title=".env"
@@ -87,7 +89,8 @@ working.
 
 If the test fails, check:
 
-- The `GMAIL_ADDRESS` matches the Google account the app password belongs to.
+- `email_sender` in the configuration is the Google account the app password belongs to.
+- `SMTP_HOST` is not set: with it, the reports go through that server instead.
 - The password was copied without spaces.
 - 2-Step Verification is still active on the account (disabling it invalidates
   all app passwords immediately).

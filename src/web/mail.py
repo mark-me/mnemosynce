@@ -1,0 +1,38 @@
+"""The web app's side of the mail server: its settings, from the app's
+configuration, and the From address, from ``backup_config.yml``."""
+
+from pathlib import Path
+
+import yaml
+
+from backup_server.mail_server import MAIL_SETTINGS, MailServer, mail_server
+
+
+def mail_settings(app) -> dict[str, str]:
+    """The mail server's settings, as the engine reads them from the environment."""
+    return {name: app.config.get(name, "") or "" for name in MAIL_SETTINGS}
+
+
+def read_config(app) -> dict:
+    """``backup_config.yml`` as a dict; empty when it is missing or not valid."""
+    try:
+        raw = yaml.safe_load(Path(app.config["CONFIG_PATH"]).read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError):
+        return {}
+    return raw if isinstance(raw, dict) else {}
+
+
+def email_sender(app, config: dict | None = None) -> str:
+    """The From address of the reports: ``email_sender`` of the configuration,
+    or ``GMAIL_ADDRESS`` while there is no configuration yet."""
+    sender = (read_config(app) if config is None else config).get("email_sender")
+    return str(sender) if sender else app.config.get("GMAIL_ADDRESS", "")
+
+
+def configured_server(app, sender: str) -> MailServer:
+    """The mail server the app's settings describe.
+
+    Raises:
+        MailSettingsError: A setting is missing or not valid.
+    """
+    return mail_server(mail_settings(app), sender)

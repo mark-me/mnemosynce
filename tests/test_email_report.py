@@ -1,5 +1,7 @@
 """Tests for email_report.py."""
 
+import smtplib
+
 import pytest
 
 from backup_server.database import LogDB
@@ -7,14 +9,13 @@ from backup_server.email_report import EmailReport, enrich_task_status
 from tests.helpers import make_step, make_task_status
 
 
-def make_report(db: LogDB, smtp_send=None, app_log=None) -> EmailReport:
+def make_report(db: LogDB, send=None, app_log=None) -> EmailReport:
     return EmailReport(
         email_sender="sender@example.com",
-        email_password="secret",
         email_recipient="recipient@example.com",
         email_admin="admin@example.com",
         db_log=db,
-        smtp_send=smtp_send or (lambda *a: None),
+        send=send or (lambda *a: None),
         app_log=app_log,
     )
 
@@ -115,11 +116,10 @@ def test_compose_mail_no_cc_when_admin_empty(db, tmp_path):
     app_log.write_text("{}")
     report = EmailReport(
         email_sender="s@e.com",
-        email_password="x",
         email_recipient="r@e.com",
         email_admin="",
         db_log=db,
-        smtp_send=lambda *a: None,
+        send=lambda *a: None,
         app_log=app_log,
     )
     message = report._compose_mail([make_task_status("photos", success=False)])
@@ -137,28 +137,55 @@ def test_compose_mail_has_html_and_plain_parts(db, tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# send_mail — captures outgoing calls via fake smtp_send
+# send_mail — captures outgoing calls via a fake send
 # ---------------------------------------------------------------------------
 
-def test_send_mail_calls_smtp_send(db, tmp_path):
+def test_send_mail_sends_to_the_recipient(db, tmp_path):
     app_log = tmp_path / "log.json"
     app_log.write_text("{}")
     sent = []
-    def capture(sender, password, recipient, message_str):
-        sent.append({"sender": sender, "recipient": recipient, "msg": message_str})
+    def capture(sender, recipients, message_str):
+        sent.append({"sender": sender, "recipients": recipients, "msg": message_str})
 
-    report = make_report(db, smtp_send=capture, app_log=app_log)
-    report.send_mail([make_task_status("photos", success=True)])
+    report = make_report(db, send=capture, app_log=app_log)
+    assert report.send_mail([make_task_status("photos", success=True)]) is True
     assert len(sent) == 1
     assert sent[0]["sender"] == "sender@example.com"
-    assert sent[0]["recipient"] == "recipient@example.com"
+    assert sent[0]["recipients"] == ["recipient@example.com"]
+
+
+def test_a_failed_run_is_delivered_to_the_admin_too(db, tmp_path):
+    """The admin's copy is a recipient, not only a CC header (#114)."""
+    app_log = tmp_path / "log.json"
+    app_log.write_text("{}")
+    sent = []
+    report = make_report(db, send=lambda s, r, m: sent.append(r), app_log=app_log)
+    report.send_mail([make_task_status("photos", success=False)])
+    assert sent == [["recipient@example.com", "admin@example.com"]]
+
+
+@pytest.mark.parametrize("error", [
+    smtplib.SMTPAuthenticationError(535, b"not accepted"),
+    smtplib.SMTPServerDisconnected("gone"),
+    ConnectionRefusedError("refused"),
+])
+def test_a_report_that_cannot_be_sent_is_logged_not_raised(db, tmp_path, caplog, error):
+    app_log = tmp_path / "log.json"
+    app_log.write_text("{}")
+
+    def fail(*args):
+        raise error
+
+    report = make_report(db, send=fail, app_log=app_log)
+    assert report.send_mail([make_task_status("photos", success=True)]) is False
+    assert type(error).__name__ in caplog.text
 
 
 def test_send_mail_message_contains_subject(db, tmp_path):
     app_log = tmp_path / "log.json"
     app_log.write_text("{}")
     sent = []
-    report = make_report(db, smtp_send=lambda s, p, r, m: sent.append(m), app_log=app_log)
+    report = make_report(db, send=lambda s, r, m: sent.append(m), app_log=app_log)
     report.send_mail([make_task_status("photos", success=True)])
     assert "Back-up succeeded" in sent[0]
 

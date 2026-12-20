@@ -66,9 +66,17 @@ class BaseConfig:
     # --- Documentation, for the help links ---
     DOCS_URL: str = os.getenv("DOCS_URL", "https://mark-me.github.io/mnemosynce/")
 
-    # --- Email (Gmail) ---
+    # --- Email: the mail server (see backup_server.mail_server) ---
+    # Without SMTP_HOST, reports go through Gmail with GMAIL_PASSWORD.
+    SMTP_HOST: str = os.getenv("SMTP_HOST", "")
+    SMTP_PORT: str = os.getenv("SMTP_PORT", "")
+    SMTP_SECURITY: str = os.getenv("SMTP_SECURITY", "")
+    SMTP_USER: str = os.getenv("SMTP_USER", "")
+    SMTP_PASSWORD: str = os.getenv("SMTP_PASSWORD", "")
+    SMTP_PASSWORD_FILE: str = os.getenv("SMTP_PASSWORD_FILE", "")
     GMAIL_ADDRESS: str = os.getenv("GMAIL_ADDRESS", "")
     GMAIL_PASSWORD: str = os.getenv("GMAIL_PASSWORD", "")
+    GMAIL_PASSWORD_FILE: str = os.getenv("GMAIL_PASSWORD_FILE", "")
 
     def ensure_dirs(self) -> None:
         """Create all required data directories if they do not exist.
@@ -168,6 +176,14 @@ class TestConfig(BaseConfig):
     CSRF_ENABLED: bool = False
     GMAIL_ADDRESS: str = "test@example.com"
     GMAIL_PASSWORD: str = "test-gmail-password"
+    GMAIL_PASSWORD_FILE: str = ""
+    # Not the mail server of the machine the tests run on
+    SMTP_HOST: str = ""
+    SMTP_PORT: str = ""
+    SMTP_SECURITY: str = ""
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_PASSWORD_FILE: str = ""
 
 
 class ProductionConfig(BaseConfig):

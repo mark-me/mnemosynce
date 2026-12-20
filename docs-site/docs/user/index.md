@@ -13,7 +13,7 @@ Before you begin, make sure you have:
 - A Linux server that will run Mnemosynce (the *backup server*)
 - One or more machines whose data you want to back up (can include the backup server itself)
 - A destination for the remote copy — another machine reachable over SSH, or a locally-mounted drive
-- A Gmail account with an [app password](https://support.google.com/accounts/answer/185833) for email reports
+- A mail server for the email reports: any SMTP server with SSL or STARTTLS, or a Gmail account with an [app password](gmail-app-password.md)
 
 ## Steps at a glance
 

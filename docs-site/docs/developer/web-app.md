@@ -162,6 +162,12 @@ A failure in steps 1 to 3 is logged and does not stop the app.
 
 `missed_run_warnings(db_path)` groups the missed runs by moment, so tasks that share a schedule get one warning. The dashboard shows them at the top of `#run-history`, so the warning goes when a run it watched ends. **Run now** posts each task as a `task` field to `/schedule/run-now`; **Dismiss** posts the notices' ids to `POST /dashboard/missed/dismiss`.
 
+## Weekly summary — `weekly_summary.py`
+
+`init_scheduler()` adds the job `weekly_summary`, which runs `check_summary(app)` every five minutes. It reads `backup_config.yml` each time, so a change needs no restart, and does nothing unless `email_when` is `weekly`. `last_moment()` gives the last moment of `email_summary_day` at `email_summary_time` that passed, in the server's time zone, at its wall-clock time across summer time. A summary goes out when none was sent since that moment, covering the time since the last one, and at most the week before the moment. The first check only stores the time as the start. A summary that cannot be sent is tried again after `RETRY_SECONDS` (an hour), so a mail server that is down does not fill the log.
+
+The mail server's settings come from `web/mail.py`: `mail_settings(app)` copies the variables in `MAIL_SETTINGS` from the app's configuration, `email_sender(app)` reads the From address from the configuration (or `GMAIL_ADDRESS` while there is none), and `configured_server()` builds the `MailServer`. The scheduler passes `mail_settings(app)` to the engine; the email test of `/connections/email` and the check before **Run now** use `configured_server()`. The Schedule page's **Email reports** card posts to `POST /schedule/email`, which writes `email_when`, `email_summary_day` and `email_summary_time` with `save_email_settings()`, after the same `email_errors()` check as the config editor.
+
 ## Dashboard data — `dashboard_data.py`
 
 Read-only queries against `log.db` returning plain dicts and lists. The routes stay thin — they call these functions and pass the results directly to `render_template`.

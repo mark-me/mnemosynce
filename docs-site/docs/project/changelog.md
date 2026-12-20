@@ -8,7 +8,19 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- Reports go through any mail server with SSL or STARTTLS, set with `SMTP_HOST`, `SMTP_SECURITY`, `SMTP_PORT`, `SMTP_USER` and `SMTP_PASSWORD` (or `SMTP_PASSWORD_FILE`); see [the mail server](../user/configuration.md#the-mail-server). Without `SMTP_HOST` they go through Gmail as before, so an install with only the Gmail settings needs no change. The email test on **Settings → Connections** goes through the server that is set, and names it
+- The choice of when reports are emailed: after every run (as before), only when something failed, or in a weekly summary with a report right away when something fails. It is set in the new **Email reports** card on the Schedule page, or as `email_when`, `email_summary_day` and `email_summary_time` in the configuration; see [email reports](../user/monitoring.md#email-reports)
+
+### 🔄 Changed
+
+- **Run now** logs in to the mail server first only when every run is emailed; with the other choices it starts the run, and a report that cannot be sent is noted in the application log. A backup whose report cannot be sent is no longer marked as failed in the progress view: the run is stored as it went, and the log says why the email did not go out
+- From the command line, the engine no longer stops before the backup when `GMAIL_PASSWORD_FILE` is not set: it reads the mail server from the environment like the web app, `GMAIL_PASSWORD` included
+
 ### 🐛 Fixed
+
+- `email_admin` never received the report of a failed run: it was named in the CC header, but the message was only handed to the mail server for `email_report`. It now gets its copy ([#114](https://github.com/mark-me/mnemosynce/issues/114))
 
 - The web UI loaded Bootstrap, its icons and the configuration editor from public CDNs, so on a network without internet it lost its layout, and when only the editor failed to load the configuration could not be edited at all. Mnemosynce now serves these files itself, at the same versions, and the configuration shows as a plain text box that can be edited and saved when the editor does not load
 
