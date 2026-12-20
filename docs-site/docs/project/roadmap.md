@@ -14,21 +14,6 @@ Mnemosynce orchestrates rsync for one home server, and stays that small: snapsho
 
 Each release has a theme. The order can change, and a feature may move to another release when that makes sense. ✅ marks what is on `main` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mnemosynce project](https://github.com/users/mark-me/projects/2) shows where each one stands.
 
-### 🛡️ v0.6.0 · A backup you can trust {#v060}
-
-The fixes for the [known issues](known-issues.md) in backups, snapshots and schedules:
-
-- ✅ A snapshot is written under a temporary name and gets its date only when the backup completed, so a backup that is stopped halfway never looks like a complete snapshot, and a failed retry never removes a snapshot that was complete · [Design](features/reliable-snapshots.md) · [#51](https://github.com/mark-me/mnemosynce/issues/51)
-- ✅ Snapshots made with rsync's `--link-dest` instead of a hard-linked copy, so a change to a file's permissions or owner no longer reaches the earlier snapshots · [Design](features/reliable-snapshots.md) · [#51](https://github.com/mark-me/mnemosynce/issues/51)
-- ✅ A sync that is stopped halfway no longer leaves an incomplete snapshot on the remote store: it is written under a temporary name there too, and gets its date only when it was sent completely · [#81](https://github.com/mark-me/mnemosynce/issues/81)
-- ✅ A run that was interrupted by a restart is recorded in the history as interrupted, and reported · [Design](features/interrupted-and-missed-runs.md) · [#52](https://github.com/mark-me/mnemosynce/issues/52)
-- ✅ Every scheduled run that did not start, because the server was down or because it was more than five minutes late, is reported, with the option to run it right away · [Design](features/interrupted-and-missed-runs.md) · [#52](https://github.com/mark-me/mnemosynce/issues/52)
-- ✅ The weekday of a schedule means what it means in cron, so `0` and `7` are Sunday, and the preset *Weekly Sun 03:00* runs on Sunday instead of Monday · [#87](https://github.com/mark-me/mnemosynce/issues/87)
-- ✅ Hosts that do not answer ping can be backed up: the connection test, the backup and the sync try SSH, and SSH decides · [Design](features/hosts-without-ping.md) · [#53](https://github.com/mark-me/mnemosynce/issues/53)
-- ✅ The Docker image is published for arm64 again, next to amd64, now that Alpine publishes arm64 updates again · [#78](https://github.com/mark-me/mnemosynce/issues/78)
-- ✅ Recipes for backing up databases and apps: PostgreSQL, MySQL and MariaDB, SQLite, MongoDB and Redis, and Nextcloud, Home Assistant, Immich, Vaultwarden, Paperless-ngx and Forgejo, each with how to restore it, and tested by hand · [Design](features/database-recipes.md) · [#71](https://github.com/mark-me/mnemosynce/issues/71)
-- ✅ Schedules in the server's own time zone instead of UTC, named on every page that shows a time · [Design](features/schedule-time-zone.md) · [#54](https://github.com/mark-me/mnemosynce/issues/54)
-
 ### 📬 v0.7.0 · Hearing about problems {#v070}
 
 - Email through any SMTP server, not only Gmail · [Design](features/email-reports.md) · [#55](https://github.com/mark-me/mnemosynce/issues/55)

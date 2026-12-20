@@ -6,7 +6,7 @@ icon: lucide/alarm-clock-off
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.6.0](../roadmap.md#v060) | Done | [#52](https://github.com/mark-me/mnemosynce/issues/52) | [Known issues: backups](../known-issues.md#backups), [scheduling](../known-issues.md#scheduling) |
+| [v0.6.0](../changelog.md#v060) | Released in v0.6.0: [#88](https://github.com/mark-me/mnemosynce/pull/88) | [#52](https://github.com/mark-me/mnemosynce/issues/52) | [Known issues: backups](../known-issues.md#backups), [scheduling](../known-issues.md#scheduling) |
 
 ## Why
 

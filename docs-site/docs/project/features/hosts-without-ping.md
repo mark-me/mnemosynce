@@ -6,7 +6,7 @@ icon: lucide/radar
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.6.0](../roadmap.md#v060) | Done | [#53](https://github.com/mark-me/mnemosynce/issues/53) | [Known issues: connections](../known-issues.md#connections) |
+| [v0.6.0](../changelog.md#v060) | Released in v0.6.0: [#89](https://github.com/mark-me/mnemosynce/pull/89) | [#53](https://github.com/mark-me/mnemosynce/issues/53) | [Known issues: connections](../known-issues.md#connections) |
 
 ## Why
 
