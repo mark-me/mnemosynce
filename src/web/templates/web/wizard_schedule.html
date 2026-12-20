@@ -54,7 +54,8 @@
                    value="{{ cfg.cron if cfg else '0 2 * * *' }}"
                    placeholder="0 2 * * *" autocomplete="off"
                    oninput="updateDescription(this.value)">
-            <div class="form-text" id="cron-description">Every day at 02:00 UTC</div>
+            <div class="form-text" id="cron-description">Every day at 02:00</div>
+            <div class="form-text">Times are in the server's time zone, {{ time_zone }}.</div>
           </div>
           <div class="mb-3">
             <div class="small text-body-secondary mb-1">Quick presets</div>
@@ -160,9 +161,9 @@
 {% block extra_scripts %}
 <script>
   const descriptions = {
-    "0 2 * * *":   "Every day at 02:00 UTC",
-    "0 3 * * 0":   "Every Sunday at 03:00 UTC",
-    "0 4 1 * *":   "1st of every month at 04:00 UTC",
+    "0 2 * * *":   "Every day at 02:00",
+    "0 3 * * 0":   "Every Sunday at 03:00",
+    "0 4 1 * *":   "1st of every month at 04:00",
     "0 */6 * * *": "Every 6 hours",
   };
   function updateDescription(val) {

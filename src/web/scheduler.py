@@ -12,12 +12,12 @@ import logging as _logging
 import shutil
 import tempfile
 import threading
-from datetime import UTC
 from pathlib import Path
 
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 
+from web.clock import server_zone, show
 from web.dashboard_data import get_step_estimates
 from web.run_state import STEP_NAMES, state
 
@@ -65,8 +65,8 @@ def is_run_active() -> bool:
 def get_scheduler() -> BackgroundScheduler:
     """Return the shared APScheduler instance used for scheduled backups.
 
-    This lazily creates and starts a singleton BackgroundScheduler configured
-    for UTC, so all scheduled jobs in the app share the same scheduler.
+    This lazily creates and starts a singleton BackgroundScheduler in the
+    server's time zone, so all scheduled jobs in the app share the same scheduler.
 
     Returns:
         The global BackgroundScheduler instance, creating it if necessary.
@@ -75,7 +75,7 @@ def get_scheduler() -> BackgroundScheduler:
     if _scheduler is None:
         with _lock:
             if _scheduler is None:
-                _scheduler = BackgroundScheduler(timezone="UTC")
+                _scheduler = BackgroundScheduler(timezone=server_zone())
                 _scheduler.start()
                 logger.info("APScheduler started")
     return _scheduler
@@ -335,7 +335,7 @@ def _register_task_job(app, sched: BackgroundScheduler, task_name: str, cron: st
         app: The Flask application instance.
         sched: The BackgroundScheduler instance.
         task_name: The name of the task to schedule.
-        cron: A five-field cron expression string in UTC.
+        cron: A five-field cron expression, in the server's time zone.
 
     Raises:
         ValueError: If the cron expression does not contain exactly five fields.
@@ -354,7 +354,7 @@ def _register_task_job(app, sched: BackgroundScheduler, task_name: str, cron: st
 
 
 def cron_trigger(cron: str) -> CronTrigger:
-    """The trigger of a five-field cron expression, in UTC.
+    """The trigger of a five-field cron expression, in the server's time zone.
 
     The weekday field means what it means in cron (see ``cron_weekdays``).
 
@@ -368,7 +368,7 @@ def cron_trigger(cron: str) -> CronTrigger:
     minute, hour, day, month, day_of_week = parts
     return CronTrigger(
         minute=minute, hour=hour, day=day, month=month,
-        day_of_week=cron_weekdays(day_of_week), timezone="UTC",
+        day_of_week=cron_weekdays(day_of_week), timezone=server_zone(),
     )
 
 
@@ -648,10 +648,8 @@ def get_job_status(app) -> dict:
             "has_override": bool(task_override),
             "override": task_override,
             "scheduled": job is not None,
-            "next_run_utc": next_run.astimezone(UTC).isoformat() if next_run else None,
-            "next_run_display": (
-                next_run.astimezone(UTC).strftime("%Y-%m-%d %H:%M UTC") if next_run else "—"
-            ),
+            "next_run_iso": next_run.isoformat() if next_run else None,
+            "next_run_display": show(next_run) if next_run else "—",
         })
 
     return {

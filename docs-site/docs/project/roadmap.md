@@ -26,7 +26,7 @@ The fixes for the [known issues](known-issues.md) in backups, snapshots and sche
 - ✅ The weekday of a schedule means what it means in cron, so `0` and `7` are Sunday, and the preset *Weekly Sun 03:00* runs on Sunday instead of Monday · [#87](https://github.com/mark-me/mnemosynce/issues/87)
 - ✅ Hosts that do not answer ping can be backed up: the connection test, the backup and the sync try SSH, and SSH decides · [Design](features/hosts-without-ping.md) · [#53](https://github.com/mark-me/mnemosynce/issues/53)
 - ✅ Recipes for backing up databases and apps: PostgreSQL, MySQL and MariaDB, SQLite, MongoDB and Redis, and Nextcloud, Home Assistant, Immich, Vaultwarden, Paperless-ngx and Forgejo, each with how to restore it, and tested by hand · [Design](features/database-recipes.md) · [#71](https://github.com/mark-me/mnemosynce/issues/71)
-- A decision on the time zone of schedules: UTC as now, or the server's own time zone, with what changes for existing schedules · [Design](features/schedule-time-zone.md) · [#54](https://github.com/mark-me/mnemosynce/issues/54)
+- ✅ Schedules in the server's own time zone instead of UTC, named on every page that shows a time · [Design](features/schedule-time-zone.md) · [#54](https://github.com/mark-me/mnemosynce/issues/54)
 
 ### 📬 v0.7.0 · Hearing about problems {#v070}
 

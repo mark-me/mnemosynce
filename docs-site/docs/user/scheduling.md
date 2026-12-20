@@ -14,15 +14,15 @@ Enter a five-field cron expression or pick a preset:
 
 | Preset | Expression | Description |
 |--------|-----------|-------------|
-| Daily 04:00 | `0 4 * * *` | Every night at 04:00 UTC |
-| Daily 22:00 | `0 22 * * *` | Every evening at 22:00 UTC |
+| Daily 04:00 | `0 4 * * *` | Every night at 04:00 |
+| Daily 22:00 | `0 22 * * *` | Every evening at 22:00 |
 | Weekly Sun 03:00 | `0 3 * * 0` | Sunday nights |
 | Monthly 1st 04:00 | `0 4 1 * *` | First day of each month |
 
 Check **Enable automatic scheduling** and click **Save**. The upcoming runs table updates immediately to show the next scheduled time for each task.
 
-!!! note "All times are UTC"
-    The scheduler runs in UTC. If you are in a UTC+2 timezone and want a 04:00 local run, use `0 2 * * *`.
+!!! note "Times are in the server's time zone"
+    A schedule runs at the time it says on the server's clock, in summer and in winter. The Schedule page names the time zone. See [the time zone](#the-time-zone).
 
 ## Per-task schedule overrides
 
@@ -73,6 +73,25 @@ To revert a task back to the global schedule, click **Reset** on its card.
 Special characters: `*` any, `,` list, `-` range, `/` step. Weekdays can also be written as names: `sun`, `mon` … `sat`, so `mon-fri` is the same as `1-5`.
 
 Use [crontab.guru](https://crontab.guru) to check an expression before saving.
+
+## The time zone
+
+Schedules run in the server's time zone, and every time in the web UI and the report email is shown in it, with the zone's abbreviation, such as *02:00 CET*. The Schedule page names the zone.
+
+- **In Docker**, the time zone is `TZ` in the container's environment, such as `TZ=Europe/Amsterdam`; see the [Docker guide](docker.md#environment-variables). Without `TZ` it is UTC.
+- **Installed on the host**, it is `TZ` when that is set, and otherwise the system's time zone.
+
+The date of a snapshot folder is the date in the same time zone.
+
+On the two nights a year that the clock moves, a schedule between 02:00 and 03:00 (in Europe; the hour differs elsewhere) runs differently:
+
+- **When summer time starts**, that hour does not exist: a backup at 02:30 runs once, at 03:30.
+- **When summer time ends**, that hour comes twice: a backup at 02:30 runs twice, an hour apart. The second backup replaces the snapshot of the first, as any second backup on a day does.
+
+A schedule outside that hour is not affected.
+
+!!! note "Updating from 0.5 or earlier"
+    Before 0.6.0, schedules ran in UTC. A schedule keeps its cron expression, which now means the server's time: with `TZ=Europe/Amsterdam`, `0 2 * * *` runs at 02:00 instead of 03:00 in winter and 04:00 in summer. To keep a backup at the moment it ran, change the hour on the Schedule page. Without `TZ` nothing changes.
 
 ## Triggering a manual run
 

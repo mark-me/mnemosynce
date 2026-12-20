@@ -75,6 +75,11 @@ def create_app(config: BaseConfig = None) -> Flask:
     from web.docs import docs_url
     app.jinja_env.globals["docs_url"] = docs_url
 
+    # Schedules and every time shown are in the server's time zone; the pages
+    # that ask for a time name it
+    from web.clock import zone_name
+    app.jinja_env.globals["time_zone"] = zone_name()
+
     # Make setup_status available in every template so base.html can switch
     # between the wizard navbar and the operations navbar without extra route
     # logic in each view function.

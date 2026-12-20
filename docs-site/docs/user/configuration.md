@@ -40,9 +40,9 @@ email_admin: admin@example.com
 
 # Global default schedule (optional).
 # Applied to all tasks that don't have their own schedule override.
-# Cron expression is evaluated in UTC.
+# The cron expression is in the server's time zone (TZ).
 schedule:
-  cron: "0 4 * * *"   # every day at 04:00 UTC
+  cron: "0 4 * * *"   # every day at 04:00
   enabled: true
 
 tasks:
@@ -98,7 +98,7 @@ The `schedule` section is optional and is managed by the web UI Schedule page, b
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `cron` | Yes | Standard five-field cron expression evaluated in UTC (e.g. `"0 4 * * *"` for daily at 04:00) |
+| `cron` | Yes | Standard five-field cron expression, in the server's [time zone](scheduling.md#the-time-zone) (e.g. `"0 4 * * *"` for daily at 04:00) |
 | `enabled` | Yes | `true` to activate the schedule, `false` to save it without running |
 
 Setting `enabled: false` preserves the cron expression while suspending automatic runs. A task with no `schedule` key inherits the global schedule. A task with `schedule.enabled: false` is excluded from automatic runs even if the global schedule is enabled.

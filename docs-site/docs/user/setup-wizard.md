@@ -63,13 +63,13 @@ Once you have trusted the host keys, test every remote host. When all of them pa
 
 ### Step 4 — Schedule
 
-Set a cron expression to run backups automatically. This sets the **global default schedule** that applies to all tasks. Use the quick-preset buttons or type your own expression. Per-task schedule overrides can be configured from the full Schedule page after setup is complete.
+Set a cron expression to run backups automatically. This sets the **global default schedule** that applies to all tasks. Use the quick-preset buttons or type your own expression. Times are in the server's [time zone](scheduling.md#the-time-zone), which the step names. Per-task schedule overrides can be configured from the full Schedule page after setup is complete.
 
 | Preset | Expression | Runs |
 |--------|-----------|------|
-| Daily 02:00 | `0 2 * * *` | Every night at 02:00 UTC |
-| Weekly Sun 03:00 | `0 3 * * 0` | Sunday nights at 03:00 UTC |
-| Monthly 1st 04:00 | `0 4 1 * *` | First of each month at 04:00 UTC |
+| Daily 02:00 | `0 2 * * *` | Every night at 02:00 |
+| Weekly Sun 03:00 | `0 3 * * 0` | Sunday nights at 03:00 |
+| Monthly 1st 04:00 | `0 4 1 * *` | First of each month at 04:00 |
 | Every 6 hours | `0 */6 * * *` | Four times a day |
 
 Enable the **Enable automatic scheduling** checkbox and click **Save schedule**.

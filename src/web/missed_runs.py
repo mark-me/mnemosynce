@@ -28,6 +28,7 @@ from apscheduler.events import EVENT_JOB_MISSED
 
 from backup_server.backup_task import task_lock_held
 from backup_server.database import LogDB
+from web.clock import show_unix
 
 logger = logging.getLogger(__name__)
 
@@ -111,7 +112,7 @@ def last_fire_time(cron: str, after: float, until: float) -> float | None:
     """The last time *cron* fires after *after* and at or before *until*.
 
     Args:
-        cron: A five-field cron expression, in UTC, as the scheduler reads it.
+        cron: A five-field cron expression, as the scheduler reads it.
         after: Unix time; a fire time at this moment does not count.
         until: Unix time.
 
@@ -202,7 +203,7 @@ def missed_run_warnings(db_path: Path) -> list[dict]:
     for run in runs:
         key = (run["dt"], run["reason"])
         warning = warnings.setdefault(key, {
-            "when": datetime.fromtimestamp(run["dt"], tz=UTC).strftime("%Y-%m-%d %H:%M UTC"),
+            "when": show_unix(run["dt"]),
             "reason": REASONS.get(run["reason"], run["reason"]),
             "tasks": [],
             "ids": [],

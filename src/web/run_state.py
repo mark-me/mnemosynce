@@ -21,6 +21,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from web.clock import show
+
 MAX_LINES = 2000
 
 # Step names in execution order — used to derive status badges
@@ -347,12 +349,13 @@ def _now() -> str:
     """Return the current time in a compact, human-friendly string format.
 
     This is used to timestamp run and step events with a simple HH:MM:SS
-    representation in UTC suitable for display in the progress view.
+    representation in the server's time zone, with the zone's abbreviation,
+    suitable for display in the progress view.
 
     Returns:
-        str: The current UTC time formatted as ``HH:MM:SS``.
+        str: The current time formatted as ``HH:MM:SS CET``.
     """
-    return datetime.now(tz=UTC).strftime("%H:%M:%S")
+    return show(datetime.now(tz=UTC), "%H:%M:%S")
 
 
 # Module-level singleton — imported by scheduler and routes
