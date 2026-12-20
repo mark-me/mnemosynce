@@ -85,6 +85,8 @@ Every request but GET, HEAD and OPTIONS must carry the session's CSRF token, or 
 | `schedule` | `/schedule` | `login_required` + `setup_complete_required` (index, run-now, status only) |
 | `dashboard` | `/dashboard` | `login_required` + `setup_complete_required` |
 | `progress` | `/progress` | `login_required` + `setup_complete_required` |
+| `snapshots` | `/snapshots` | `login_required` + `setup_complete_required` |
+| `help` | `/help` | — (the user guide; see [help links](#help-links-docspy)) |
 | `health` | `/health` | — (answers without a login; see [the health check](#health-check-healthpy)) |
 
 `schedule.save` and `schedule.remove` are intentionally **not** gated by `setup_complete_required` — the wizard's Schedule step calls them before setup is complete.
@@ -186,6 +188,14 @@ The mail server's settings come from `web/mail.py`: `mail_settings(app)` copies 
 ## Health check — `health.py`
 
 `/health` and `/health/backups` answer without a login, `200` or `503`, with a JSON body and `Cache-Control: no-store`. `scheduler_problem()` reads the heartbeat that [missed runs](#missed-runs-missed_runspy) writes every minute from a scheduler job: when it is missing or older than `HEARTBEAT_LIMIT` (three minutes), the scheduler has not started or stopped, also when the web app itself still answers. `backups_status()` adds the finished setup, the number of tasks from `load_task_names()`, which refuses a broken config instead of finding no tasks, and the number of tasks in `late_tasks()` of [`stale.py`](#backups-that-stopped-stalepy), so the dashboard, the email and the health check use one rule. The answers give counts only: a broken config is reported without its message, which can name a task, and an exception as *The check failed*, with the details in the log. The image's `HEALTHCHECK` asks `/health` with busybox `wget`, which exits non-zero on a `503`.
+
+## Snapshots — `snapshot_browser.py` and `routes/snapshots.py`
+
+The Snapshots pages read the local store, never write to it. `routes/snapshots.py` takes the store (`dir_backup_local`) and the task names from the configuration; any other task is a `404`. `snapshot_browser.snapshots(task_dir)` lists the dated folders (`space.SNAPSHOT_RE`, not followed through a link), newest first, so the `.in-progress-` and `.replaced-` folders of a run never show.
+
+A path comes in the query string, `?path=sub/folder`. `split_path()` refuses `..`, `.`, empty names, a backslash and a NUL; `resolve()` then takes it one name at a time with `lstat`, and every folder on the way must be a real folder, so a link to a folder is not followed. The last name may be a link: the folder view shows it with `os.readlink()`, and a download of it is a `404`. `open_file()` opens a file with `O_NOFOLLOW` and checks it is a regular file, so a link put in its place after `resolve()` is not followed either. `list_folder()` gives at most `MAX_ENTRIES` (5,000), folders first.
+
+A file downloads with `send_file()`. A folder downloads through `zip_stream()`, a generator that writes a `zipfile.ZipFile` with `ZIP_STORED` to `_Pipe`, an unseekable stream, so `zipfile` writes each entry's sizes after it, and yields what was written after every 1 MiB read: the download starts at once and nothing is kept on disk. Links, special files and what cannot be read are left out, listed in `NOT-INCLUDED.txt` at the end. `MAX_ARCHIVES` (2) archives run at once, a semaphore taken by `try_archive()`; the route gives it back with `Response.call_on_close`, which a WSGI server calls also when a download is broken off or never starts. A third archive gets `429`. The test client does not close a response that is not buffered, so the tests close theirs.
 
 ## Dashboard data — `dashboard_data.py`
 

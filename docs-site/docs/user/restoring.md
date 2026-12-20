@@ -4,7 +4,7 @@ icon: lucide/archive-restore
 
 # Restoring from a backup
 
-Mnemosynce stores backups as **plain directories**. Each snapshot is a complete, browsable copy of your source at the time it was taken — no proprietary format, no special tool needed to read it. You restore with `rsync` or `cp`, the same tools that created the backup.
+Mnemosynce stores backups as **plain directories**. Each snapshot is a complete, browsable copy of your source at the time it was taken — no proprietary format, no special tool needed to read it. You restore with `rsync` or `cp`, the same tools that created the backup, or [browse a snapshot in the web UI](#browsing-a-snapshot-in-the-web-ui) and download what you need.
 
 ## Understanding the snapshot layout
 
@@ -33,6 +33,26 @@ While a backup runs, it writes to a folder named `.in-progress-<date>` in the ta
 
 !!! note "Snapshots made before 0.6.0"
     Before 0.6.0 a backup updated the dated folder itself, so a backup that was stopped halfway left a mix of old and new files under its date. A snapshot whose date has a failed or missing run in the [run history](monitoring.md#full-history) may be one; restore from the snapshot before it if in doubt.
+
+---
+
+## Browsing a snapshot in the web UI
+
+**Navigation → Snapshots**, or the folder button of a task on the dashboard, shows the snapshots of the local store, without a shell on the server:
+
+1. **Pick a task**: the tasks in your configuration, each with its number of snapshots and the newest.
+2. **Pick a snapshot**: the task's snapshots, newest first, with what each backup added where it was counted (see [where the space goes](monitoring.md#where-the-space-goes)). A date on the [space page](monitoring.md#where-the-space-goes) of a task leads here too.
+3. **Walk its folders**, as in a file manager: folders first, then files, with their size and when they were last changed. The path bar goes back up, and the list at the top switches to the same folder in another snapshot.
+
+**Download** a file as it is, or a folder, a whole snapshot included, as a zip archive. The archive is sent while it is written, so it starts at once and needs no room on the server, also for a folder of many gigabytes. Its files are stored as they are, not compressed. A zip archive keeps neither the owner nor the permissions of the files; to put files back with those, use `rsync` as [below](#restoring-files).
+
+Only the snapshots are shown: never the `.in-progress-` or `.replaced-` folder of a run, so whatever you pick is a complete snapshot. Nothing you do here changes a snapshot.
+
+- **A symbolic link** is shown with where it points, and is never followed: it does not download, and is not in an archive.
+- **A file Mnemosynce may not read** is marked *Cannot be read*, and does not download.
+- **What is left out of an archive**, such as a link or a file that cannot be read, is listed with the reason in `NOT-INCLUDED.txt` in the archive.
+- **A folder with more than 5,000 entries** shows the first 5,000; the whole folder still downloads as an archive.
+- **Two folders** can download at once; a third waits until one is done. A file can always download.
 
 ---
 

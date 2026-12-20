@@ -6,6 +6,12 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- Browse a snapshot: **Snapshots** in the navbar, or a task's folder button on the dashboard, lists the snapshots of the local store; walk through the folders of one, and download a file, or a folder or a whole snapshot as a zip archive that is sent while it is written. Read only, and only complete snapshots; a symbolic link is shown, never followed. See [browsing a snapshot in the web UI](../user/restoring.md#browsing-a-snapshot-in-the-web-ui) ([#102](https://github.com/mark-me/mnemosynce/issues/102))
+
 ## 📦 v0.8.0 {#v080}
 
 <span class="md-tag">Release</span>
