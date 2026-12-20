@@ -10,6 +10,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ### 🐛 Fixed
 
+- The weekday of a schedule was counted from Monday instead of from Sunday as in cron, so the preset *Weekly Sun 03:00* (`0 3 * * 0`) ran on Monday, and `1-5` from Tuesday to Saturday. A weekday now means what it means in cron: `0` and `7` are Sunday, `1-5` is Monday to Friday, and a step such as `*/2` counts from Sunday. A schedule with a weekday number runs on a different day from this version on; one with names, such as `mon-fri`, is not affected
 - A backup that was stopped halfway, by a restart of the server or the container, left today's snapshot half updated under its normal date. A backup is now written to `.in-progress-<date>` and gets its date only when it completed; the next backup removes what a stopped one left. Snapshots made before this version are not repaired; the [restore guide](../user/restoring.md#understanding-the-snapshot-layout) says how to recognise one
 - When rsync failed on a second backup on the same day, the snapshot the first backup had completed was removed, and the next sync removed it from the remote store too. The day's snapshot is now replaced only by a backup that completed
 - A change to only the permissions or the owner of a file also changed that file in the earlier snapshots, which share it through a hard link. Unchanged files are now linked with rsync's `--link-dest`, and a file whose permissions or owner changed gets a copy of its own

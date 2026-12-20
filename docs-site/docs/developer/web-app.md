@@ -116,7 +116,7 @@ The context processor `inject_run_active` gives every template `run_active` (`sc
 
 ## Scheduler — `scheduler.py`
 
-`get_scheduler()` returns a lazily-initialised `BackgroundScheduler` (APScheduler) singleton configured for UTC. The scheduler is started once at application boot via `init_scheduler(app)`, which first calls `missed_runs.start_watching()` and then registers one job per scheduled task, with the trigger from `cron_trigger(cron)`.
+`get_scheduler()` returns a lazily-initialised `BackgroundScheduler` (APScheduler) singleton configured for UTC. The scheduler is started once at application boot via `init_scheduler(app)`, which first calls `missed_runs.start_watching()` and then registers one job per scheduled task, with the trigger from `cron_trigger(cron)`. The schedule pages validate an expression with the same function. APScheduler counts weekdays from Monday, cron from Sunday, so `cron_weekdays()` works the weekday field out to the days it means in cron (ranges, lists and steps included) and passes them on as day names, which both read the same.
 
 `_run_backup(app, task_name)` is the job function. `task_name` is one task, a list of tasks (the **Run now** of a missed run), or None for all. It:
 

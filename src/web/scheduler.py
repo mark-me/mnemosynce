@@ -356,16 +356,82 @@ def _register_task_job(app, sched: BackgroundScheduler, task_name: str, cron: st
 def cron_trigger(cron: str) -> CronTrigger:
     """The trigger of a five-field cron expression, in UTC.
 
+    The weekday field means what it means in cron (see ``cron_weekdays``).
+
     Raises:
-        ValueError: If the cron expression does not contain exactly five fields.
+        ValueError: If the cron expression does not contain exactly five fields,
+            or a field is not valid.
     """
     parts = cron.strip().split()
     if len(parts) != 5:
         raise ValueError(f"Cron must have 5 fields, got: {cron!r}")
     minute, hour, day, month, day_of_week = parts
     return CronTrigger(
-        minute=minute, hour=hour, day=day, month=month, day_of_week=day_of_week, timezone="UTC"
+        minute=minute, hour=hour, day=day, month=month,
+        day_of_week=cron_weekdays(day_of_week), timezone="UTC",
     )
+
+
+_WEEKDAY_NAMES = ("sun", "mon", "tue", "wed", "thu", "fri", "sat")
+
+
+def cron_weekdays(field: str) -> str:
+    """The weekday field of a cron expression, as APScheduler reads it.
+
+    Cron counts weekdays from Sunday: ``0`` and ``7`` are Sunday, ``1`` Monday.
+    APScheduler counts from Monday, ``0`` being Monday, so a number passed on
+    as it is lands a day later; a step (``*/2``) or a range through the end of
+    the week (``5-7``) counts differently too. The field is worked out to the
+    days it means, in cron, and given as day names, which both read the same.
+
+    Args:
+        field: A cron weekday field: ``*``, numbers 0–7 and names (``sun``),
+            in lists, ranges and steps, such as ``1-5``, ``mon,wed`` or ``*/2``.
+
+    Returns:
+        ``*``, or the days as a list of names, such as ``mon,tue,wed,thu,fri``.
+
+    Raises:
+        ValueError: If the field is not a valid cron weekday field.
+    """
+    if field == "*":
+        return field
+    days: set[int] = set()
+    for item in field.lower().split(","):
+        span, _, step_text = item.partition("/")
+        step = _weekday_number(step_text, allow_step=True) if step_text else 1
+        if span == "*":
+            first, last = 0, 6
+        elif "-" in span:
+            first_text, _, last_text = span.partition("-")
+            first, last = _weekday_number(first_text), _weekday_number(last_text)
+            if last == 0 and first > 0:  # 7 or sun as the end of a range: 5-7, fri-sun
+                last = 7
+            if first > last:
+                raise ValueError(f"Weekday range runs backwards: {item!r}")
+        else:
+            first = _weekday_number(span)
+            last = 6 if step_text else first  # 1/2: from Monday, every other day
+        days.update(day % 7 for day in range(first, last + 1, step))
+    if len(days) == 7:
+        return "*"
+    return ",".join(_WEEKDAY_NAMES[day] for day in sorted(days))
+
+
+def _weekday_number(text: str, allow_step: bool = False) -> int:
+    """A cron weekday (0–7 or a name) as 0–6 from Sunday; a step as itself."""
+    if text.isdigit():
+        number = int(text)
+        if allow_step:
+            if number < 1:
+                raise ValueError(f"A weekday step must be at least 1, got {text!r}")
+            return number
+        if number > 7:
+            raise ValueError(f"A weekday is 0–7 (0 and 7 are Sunday), got {text!r}")
+        return number % 7
+    if not allow_step and text in _WEEKDAY_NAMES:
+        return _WEEKDAY_NAMES.index(text)
+    raise ValueError(f"Not a weekday: {text!r}")
 
 
 def _run_backup(app, task_name: str | list[str] | None = None, *, reserved: bool = False) -> None:
