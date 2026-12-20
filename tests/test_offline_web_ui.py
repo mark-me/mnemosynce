@@ -29,6 +29,14 @@ def test_every_library_file_is_there_with_its_checksum():
     assert result.returncode == 0, result.stdout
 
 
+def test_no_library_file_is_ignored_by_git():
+    files = [str(path.relative_to(ROOT)) for path in VENDOR.rglob("*") if path.is_file()]
+    result = subprocess.run(
+        ["git", "check-ignore", "--no-index", *files], cwd=ROOT, capture_output=True, text=True,
+    )
+    assert result.stdout == "", result.stdout
+
+
 def test_every_library_has_its_license():
     for name, library in libraries().items():
         assert (VENDOR / name / library["version"] / "LICENSE").exists(), name
