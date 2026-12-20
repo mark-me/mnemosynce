@@ -5,6 +5,7 @@ rsync completed; unchanged files are hard links made by rsync's --link-dest.
 Retention and the sync leave anything that is not a dated folder alone.
 """
 
+import fcntl
 import os
 import shutil
 import signal
@@ -143,6 +144,27 @@ def test_a_second_run_that_completes_replaces_the_days_snapshot(setup):
     assert "Replaced the snapshot of" in (task / "backup.log").read_text()
 
 
+def _wait_until_unlocked(lock: Path, seconds: float = 10) -> None:
+    """Wait until no process holds backup.sh's lock on *lock*.
+
+    The children of backup.sh (rsync, and here its ``sleep``) inherit the
+    locked file descriptor. After SIGKILL to the process group, ``wait()``
+    returns when bash is gone, while a child may still be exiting and hold the
+    lock for a moment; a restart of the container has no such moment.
+    """
+    deadline = time.monotonic() + seconds
+    with open(lock, "a") as f:
+        while True:
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                assert time.monotonic() < deadline, f"{lock} is still locked"
+                time.sleep(0.05)
+                continue
+            fcntl.flock(f, fcntl.LOCK_UN)
+            return
+
+
 def test_a_backup_that_is_stopped_leaves_no_dated_folder(setup):
     tmp_path = setup[0]
     task = _task(setup)
@@ -162,6 +184,7 @@ def test_a_backup_that_is_stopped_leaves_no_dated_folder(setup):
     finally:
         os.killpg(proc.pid, signal.SIGKILL)  # as a restart of the container would
         proc.wait()
+    _wait_until_unlocked(Path(f"/tmp/{setup[3]}.lock"))
 
     assert _entries(task) == [f".in-progress-{_today()}"]
 
