@@ -153,6 +153,7 @@ def app(tmp_path):
     cfg.CONFIG_PATH = tmp_path / "backup_config.yml"
     cfg.DB_PATH = tmp_path / "log.db"
     cfg.SSH_KEY_DIR = tmp_path / "ssh"
+    cfg.HELP_DIR = tmp_path / "help"  # not built: the help links go to the published docs
     cfg.SSH_KEY_DIR.mkdir(parents=True, exist_ok=True)
     tasks = [{"name": f"t{i}", "source": "/data", "destination": "/backup"} for i in range(8)]
     cfg.CONFIG_PATH.write_text(yaml.dump({"tasks": tasks}), encoding="utf-8")

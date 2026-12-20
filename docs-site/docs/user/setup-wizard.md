@@ -8,14 +8,7 @@ When you open Mnemosynce for the first time — or whenever the setup checks are
 
 ## The four steps
 
-```mermaid
-flowchart LR
-    A[1 · Configuration] --> B[2 · SSH Keys]
-    B --> C[3 · Connections]
-    C --> D[4 · Schedule]
-    D --> E([Dashboard])
-    style E fill:#1D6A39,color:#fff,stroke:none
-```
+**1 · Configuration** → **2 · SSH Keys** → **3 · Connections** → **4 · Schedule** → the dashboard
 
 !!! info "A local-only setup skips steps 2 and 3"
     If every backup source and the remote store (`dir_backup_remote`) in your configuration are local paths (no `user@host:` syntax), the SSH Keys and Connections steps are skipped automatically — you go straight from Configuration to Schedule. A remote store on another machine needs both steps, even when all sources are local.

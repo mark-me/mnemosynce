@@ -63,7 +63,7 @@ volumes:
 | `APP_ENV` | No | `production` (default in Docker) or `development` |
 | `TRUSTED_PROXIES` | No | The number of reverse proxies in front of Mnemosynce that set `X-Forwarded-For` (default: `0`). Set it to `1` behind the [nginx example](#reverse-proxy-nginx), so failed logins are counted per client instead of for everyone at once |
 | `TZ` | No | The time zone of the schedules and of every time shown, such as `Europe/Amsterdam` (default: UTC). See [the time zone](scheduling.md#the-time-zone) |
-| `DOCS_URL` | No | Where the web UI's help links point (default: `https://mark-me.github.io/mnemosynce/`), for a copy of the documentation hosted elsewhere |
+| `DOCS_URL` | No | Where the web UI's help links point, for a copy of the documentation hosted elsewhere. By default they open the user guide of the running version, which the image holds and Mnemosynce serves under `/help/` without a login |
 
 ## Standard docker-compose.yml
 

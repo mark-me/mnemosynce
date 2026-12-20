@@ -74,6 +74,8 @@ def create_app(config: BaseConfig = None) -> Flask:
     # Answers without a login, for Docker and monitoring tools
     from web.health import bp as health_bp
     app.register_blueprint(health_bp)
+    from web.docs import bp as help_bp
+    app.register_blueprint(help_bp)
 
     # Help links to the documentation, in every template
     from web.docs import docs_url

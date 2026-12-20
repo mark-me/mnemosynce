@@ -15,7 +15,7 @@ The dashboard is the default home after setup. It shows:
 - **A running backup** — while a backup runs, a card at the top (see below)
 - **Missed runs** — a warning for each scheduled backup that did not run (see [Runs that did not happen](#runs-that-did-not-happen))
 - **Summary cards** — total runs, successful runs, failed runs, time of last run
-- **Local store** — its free space, what backups and other data take, and how fast it fills (see [The local store](#the-local-store))
+- **Local and remote store** — for each, its free space, what backups and other data take, and how fast it fills (see [the local store](#the-local-store) and [the remote store](#the-remote-store))
 - **Per-task table** — every task in your configuration with its run counts, success rate progress bar, last run timestamp, how long a run usually takes (the middle value of its last five successful runs; hover for each step), the space its snapshots take (see [Where the space goes](#where-the-space-goes)), a start button and a history button. A task that has not run yet shows *Not run yet*
 - **Recent runs** — the five most recent task runs with step-level badges (bak / ret / syn / spc)
 

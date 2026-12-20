@@ -39,7 +39,7 @@ Unchanged files are stored as hard links across snapshots, so each dated folder 
 
 ## 📖 Documentation
 
-Full user and developer documentation - including a [full restore guide](https://mark-me.github.io/mnemosynce/user/restoring/#restoring-from-the-remote-store) - is available at the project's [GitHub Pages site](https://mark-me.github.io/mnemosynce/). See `docs-site/` for the source, built with [Zensical](https://zensical.org).
+Full user and developer documentation - including a [full restore guide](https://mark-me.github.io/mnemosynce/user/restoring/#restoring-from-the-remote-store) - is available at the project's [GitHub Pages site](https://mark-me.github.io/mnemosynce/). The image also carries the user guide of its own version: **Help** in the web UI opens it, at `/help/`. See `docs-site/` for the source, built with [Zensical](https://zensical.org).
 
 ## 📥 Quick start
 
@@ -186,6 +186,7 @@ mnemosynce/
 │       └── routes/            # One blueprint per feature area
 ├── docs-site/                 # Zensical documentation source
 │   ├── zensical.toml
+│   ├── build_help.py          # The user guide alone, as the help in the image
 │   └── docs/
 │       ├── user/              # User guide
 │       └── developer/         # Developer guide
@@ -193,6 +194,12 @@ mnemosynce/
 ├── docker/Dockerfile
 └── pyproject.toml
 ```
+
+## 💬 Feedback and contributing
+
+- **A bug, or a feature you would like**: open an issue with the [bug or feature form](https://github.com/mark-me/mnemosynce/issues/new/choose).
+- **What is planned**: the [roadmap](https://mark-me.github.io/mnemosynce/project/roadmap/), with a design page per feature.
+- **A security problem**: report it privately, as [SECURITY.md](SECURITY.md) describes, not in an issue.
 
 ## 🙏 Acknowledgements
 

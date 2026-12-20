@@ -63,8 +63,13 @@ class BaseConfig:
     ADMIN_USER: str = os.getenv("ADMIN_USER", "admin")
     ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "dev-password")
 
-    # --- Documentation, for the help links ---
-    DOCS_URL: str = os.getenv("DOCS_URL", "https://mark-me.github.io/mnemosynce/")
+    # --- Documentation, for the help links (see web.docs) ---
+    # The user guide this version serves under /help/, built by
+    # docs-site/build_help.py; the image has it in /app/help.
+    HELP_DIR: Path = Path(os.getenv("HELP_DIR", Path(__file__).parent.parent.parent / "help"))
+    # Another site for the help links; empty: the help above, or without it
+    # the published documentation.
+    DOCS_URL: str = os.getenv("DOCS_URL", "")
 
     # --- Email: the mail server (see backup_server.mail_server) ---
     # Without SMTP_HOST, reports go through Gmail with GMAIL_PASSWORD.

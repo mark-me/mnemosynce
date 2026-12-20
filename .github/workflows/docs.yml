@@ -41,6 +41,12 @@ jobs:
         working-directory: docs-site
         run: uv run --locked --extra docs python -m zensical build --clean --strict
 
+      # The user guide alone, as the image serves it under /help/ (build_help.py): strictly, and
+      # it fails when a page would load something from outside the web app.
+      - name: Build the help of the image
+        working-directory: docs-site
+        run: uv run --locked --extra docs python build_help.py --strict "$RUNNER_TEMP/help"
+
       - name: Upload the site
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

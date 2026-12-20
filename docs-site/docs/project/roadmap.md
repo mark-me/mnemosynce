@@ -24,6 +24,10 @@ Snapshots share every unchanged file through hard links, so a folder of snapshot
 - ✅ The same for the remote store, as far as it can be read over SSH
 - ✅ Counted after each backup and kept with the run, not on every visit to the page: counting the files of a large task takes a while
 
+And with it:
+
+- ✅ The help of the running version: the image holds the user guide of its own version, and the web app serves it as its help, also without internet · [Design](features/help-in-the-app.md) · [#128](https://github.com/mark-me/mnemosynce/issues/128)
+
 ### 🗂️ v0.9.0 · Getting files back {#v090}
 
 Getting a file back now means a shell on the server. These make it a few clicks in the web UI, without changing how snapshots are kept ([D1](decisions.md#d1)):

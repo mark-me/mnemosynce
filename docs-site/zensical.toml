@@ -67,6 +67,7 @@ nav = [
       ]},
       { "v0.8.0 · Where the space goes" = [
         { "Where the space goes"         = "project/features/storage-insight.md" },
+        { "The help of the running version" = "project/features/help-in-the-app.md" },
       ]},
       { "v0.9.0 · Getting files back" = [
         { "Browse a snapshot"            = "project/features/snapshot-browser.md" },

@@ -39,3 +39,13 @@ Mnemosynce orchestrates rsync for one home server, and stays that small. The dec
 **Why:** The backups stay on machines you own. No provider holds your data or can close your account, and a restore needs only SSH and `cp` ([D1](#d1)).
 
 **Rules out:** an account with a storage provider as the remote store.
+
+### D5 · The help comes with the version {#d5}
+
+**Decided:** The image holds the user guide of its own version, and the web app serves it as its help, without a login and without loading anything from outside.
+
+**Why:** The help then describes the fields, pages and rules of the version that runs, not those of the latest code, and works on a network without internet, as the rest of the web UI does.
+
+**Rules out:** help links that depend on the published site for a running copy, and pages in the user guide that load scripts, fonts or diagrams from another site.
+
+**Checked by:** `tests/test_help_in_the_app.py`, and the help's build, which fails when a page would load something from outside.

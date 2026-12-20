@@ -213,3 +213,5 @@ log.*
 log.json
 log.db
 excludes.lst
+# The help, built by docs-site/build_help.py
+/help/
