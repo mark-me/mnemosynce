@@ -35,6 +35,20 @@ A page names its documentation at the top of its template, and `base.html` point
 
 `help.page_help(help_page, help_anchor | default(none))` puts the same link next to the page title, and `help.help_link(page, anchor, title)` puts a question mark next to a field or card. `tests/test_help_links.py` checks that every page and section the templates link to exists in `docs-site/docs`, so renaming a page or a heading the UI links to fails the tests.
 
+### Libraries — `vendor.py` and `static/vendor`
+
+Bootstrap, Bootstrap Icons and CodeMirror are served by Mnemosynce itself, so the web UI works on a network without internet, and no other site can change what runs in its pages. The published files are committed under `static/vendor/<library>/<version>/`, at the same paths as in the published package, so the addresses inside a stylesheet, such as the icon fonts, work unchanged. `static/vendor/libraries.json` lists each library with its version, where it is published, and each file with its SHA-384 checksum.
+
+`vendor(library, path)` is a template global that gives a file's address at the listed version, and refuses a file that is not listed:
+
+```jinja
+<link href="{{ vendor('bootstrap', 'dist/css/bootstrap.min.css') }}" rel="stylesheet">
+```
+
+To update a library, change its version and source in `libraries.json`, run `python3 .github/scripts/vendor_libraries.py fetch`, which downloads every file and prints the checksum of each file that differs, and put those checksums in `libraries.json` after looking at the change. `vendor_libraries.py check` checks the committed files against their checksums; the tests and the security scan run it, and the scan's `npm audit` reads the versions from `libraries.json`.
+
+The configuration editor, `static/js/config_editor.js`, starts CodeMirror over the text box that holds the configuration, and hides the text box only once the editor is there: when CodeMirror does not load or run, the text box stays and can be edited and saved.
+
 ## Authentication — `auth.py`
 
 `login_required` is a decorator that:

@@ -80,6 +80,11 @@ def create_app(config: BaseConfig = None) -> Flask:
     from web.clock import zone_name
     app.jinja_env.globals["time_zone"] = zone_name()
 
+    # Bootstrap, its icons and CodeMirror are served by Mnemosynce itself, so the UI
+    # works without internet
+    from web.vendor import vendor
+    app.jinja_env.globals["vendor"] = vendor
+
     # Make setup_status available in every template so base.html can switch
     # between the wizard navbar and the operations navbar without extra route
     # logic in each view function.

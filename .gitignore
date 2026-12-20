@@ -11,6 +11,8 @@ __pycache__/
 build/
 develop-eggs/
 dist/
+# The web UI's libraries keep their published layout, Bootstrap's dist/ included
+!src/web/static/vendor/**/dist/
 downloads/
 eggs/
 .eggs/

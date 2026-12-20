@@ -1,51 +1,37 @@
-"""Checks the JavaScript and CSS libraries the templates load from CDNs for known vulnerabilities.
+"""Checks the JavaScript and CSS libraries the web UI serves for known vulnerabilities.
 
-Dependabot and Trivy only see package files, not the pinned addresses in the templates under src. This
-reads those addresses, writes them as a package.json, and asks npm audit about them.
+Dependabot and Trivy only see package files, not the libraries kept under
+src/web/static/vendor. This reads their names and versions from vendor/libraries.json, writes
+them as a package.json, and asks npm audit about them.
 
 Only advisories for the libraries themselves count. Their own dependencies are what npm would
 install for Node, not what the browser loads: a library's browser build bundles what it needs.
 
-Exits with 1 when a library the templates load has a vulnerability of moderate severity or
+Exits with 1 when a library the web UI serves has a vulnerability of moderate severity or
 worse, listing it; with 0 otherwise.
 """
 
 import json
-import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-SOURCE = Path(__file__).resolve().parents[2] / "src"
-
-# cdnjs names a library differently from npm now and then
-CDNJS_TO_NPM = {"Sortable": "sortablejs"}
+MANIFEST = Path(__file__).resolve().parents[2] / "src" / "web" / "static" / "vendor" / "libraries.json"
 
 FAILING = {"moderate", "high", "critical"}
 
-ADDRESS = re.compile(
-    r"https://cdn\.jsdelivr\.net/npm/(?P<npm>(?:@[^/@\"]+/)?[^/@\"]+)@(?P<npm_version>[^/\"]+)"
-    r"|https://cdnjs\.cloudflare\.com/ajax/libs/(?P<cdnjs>[^/\"]+)/(?P<cdnjs_version>[^/\"]+)/"
-)
-
 
 def libraries() -> dict[str, str]:
-    """The libraries the templates load, by npm name, with their version."""
-    found = {}
-    for page in sorted(SOURCE.rglob("templates/**/*.html")):
-        for match in ADDRESS.finditer(page.read_text(encoding="utf-8")):
-            if match["npm"]:
-                found[match["npm"]] = match["npm_version"]
-            else:
-                found[CDNJS_TO_NPM.get(match["cdnjs"], match["cdnjs"])] = match["cdnjs_version"]
-    return found
+    """The libraries the web UI serves, by npm name, with their version."""
+    listed = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    return {name: library["version"] for name, library in listed.items()}
 
 
 def audit(found: dict[str, str]) -> dict:
     """npm audit's report for these libraries at these versions."""
     with tempfile.TemporaryDirectory() as folder:
-        package = {"name": "cdn-libraries", "version": "1.0.0", "private": True, "dependencies": found}
+        package = {"name": "web-libraries", "version": "1.0.0", "private": True, "dependencies": found}
         Path(folder, "package.json").write_text(json.dumps(package))
         subprocess.run(
             ["npm", "install", "--package-lock-only", "--ignore-scripts", "--no-audit", "--no-fund"],
@@ -60,7 +46,7 @@ def audit(found: dict[str, str]) -> dict:
 def main() -> int:
     found = libraries()
     if not found:
-        print("No CDN libraries found in the templates; has the address format changed?")
+        print(f"No libraries listed in {MANIFEST}")
         return 1
     for name, version in sorted(found.items()):
         print(f"{name}@{version}")

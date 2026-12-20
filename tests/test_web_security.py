@@ -5,7 +5,7 @@ Covers:
 - Redirects: ``?next=`` only selects allowed pages; the login returns to the
   page kept in the session, and only to a path on this site.
 - Error details from exceptions stay in the server log, not in JSON responses.
-- Every script and stylesheet loaded from a CDN carries an integrity hash.
+- Every script and stylesheet comes from Mnemosynce itself, not from another site.
 - The connection pages' JavaScript parses (checked with node when present).
 """
 
@@ -215,20 +215,19 @@ def test_email_test_keeps_exception_text_out_of_response(app, client, monkeypatc
     assert "server log" in body
 
 
-# --- CDN integrity -----------------------------------------------------------
+# --- nothing loaded from outside ----------------------------------------------
 
 
-@pytest.mark.parametrize("page", ["/config/", "/setup/config"])
-def test_cdn_assets_have_integrity(client, page):
-    page_html = client.get(page).get_data(as_text=True)
-    assets = [
-        a for a in _parse(page_html).external
-        if (a.get("src") or a.get("href", "")).startswith("https://")
-    ]
+@pytest.mark.parametrize("page", ["/dashboard/", "/config/", "/setup/config"])
+def test_pages_load_nothing_from_outside(client, page):
+    """Scripts and stylesheets come from Mnemosynce itself, so no other site can
+    change what runs in the page, and the UI works without internet."""
+    assets = _parse(client.get(page).get_data(as_text=True)).external
     assert assets
     for attrs in assets:
-        assert attrs.get("integrity", "").startswith("sha"), attrs
-        assert attrs.get("crossorigin") == "anonymous", attrs
+        address = attrs.get("src") or attrs.get("href", "")
+        assert address.startswith("/static/"), attrs
+        assert client.get(address).status_code == 200, address
 
 
 # --- connection page scripts -------------------------------------------------
