@@ -176,6 +176,7 @@ def test_a_store_that_is_off_fails_within_the_time_limit(ssh_server, tmp_path):
         "Cannot reach host '192.0.2.1': no answer to ping and no SSH connection as 'backup'"
     ), sync["skip_reason"]
     assert took < 30, took  # ConnectTimeout=10, and a ping of at most 3 s
+    assert "space_remote" not in status  # no sync, so nothing new to count there
 
 
 def _steps(status: dict) -> dict:
@@ -236,6 +237,12 @@ def test_a_remote_source_is_backed_up_and_synced_to_the_remote_store(ssh_server,
     assert _steps(status) == {"backup": True, "retention": True, "sync": True, "space": True}
     assert [s["name"] for s in status["space"]["snapshots"]] == [_today()]
     assert status["space"]["used"] > 0
+    # The remote store is counted over SSH, with the tools there (BusyBox on Alpine)
+    remote_space = status["space_remote"]
+    assert remote_space["errors"] == [], remote_space["errors"]
+    assert [s["name"] for s in remote_space["snapshots"]] == [_today()]
+    assert remote_space["used"] > 0 and remote_space["full_copies"] > 0
+    assert remote_space["store_size"] > remote_space["store_free"] > 0
     snapshot = tmp_path / "local" / name / _today()
     assert (snapshot / "docs" / "a.txt").read_text() == "first\n"
     assert (snapshot / "dump.sql").read_text() == "dump\n"

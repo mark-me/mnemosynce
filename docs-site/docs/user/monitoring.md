@@ -131,7 +131,7 @@ After each backup, a step of its own, **space**, counts the task's folder on the
 | **Freed when deleted** | The files no other snapshot holds. A file that is also linked from elsewhere, such as from another task's folder, would stay on the disk, so it is not counted |
 | **Kept by** | The [retention](configuration.md#retention-policy) rules that keep it: *daily*, *weekly*, *monthly*, *yearly*. *Removed by the next retention* means no rule keeps it any more |
 
-The figures are those of the last count, after the task's last backup; the page says when that was.
+The figures are those of the last count, after the task's last backup; the page says when that was. Below them, the same figures for [the remote store](#the-remote-store).
 
 ### The local store
 
@@ -144,6 +144,16 @@ Each count also writes down the size and free space of the file system the local
 The other data counts too: it fills the same disk, and a store that is full makes backups fail, whatever filled it.
 
 When the store would be full within `store_warning_days` (two weeks by default; see [the configuration](configuration.md#top-level-fields)), the dashboard shows a red warning, and Mnemosynce emails `email_report` and, when it is set and different, `email_admin`: once when the warning begins, every three days while it lasts, and once when the store has room again. It checks every hour, as for [a backup that stopped](#a-backup-that-stopped), and needs the web app to run.
+
+### The remote store
+
+After a sync that succeeded, the space step also counts the task's folder on the remote store: over SSH, with the tools that are on the remote server (`df`, `du`, `find` and `ls`, which every Linux and BusyBox system has), or directly when `dir_backup_remote` is a local path. When the sync did not succeed there is nothing new to count, and the task's page keeps the figures of the last count.
+
+**On the task's page**, under *On the remote store*, the same figures as for the local store: what the task takes, as full copies, the free space, and per snapshot what it added, what deleting it would free, and the retention rule that keeps it (the sync mirrors the local snapshots, so the same rules apply). A file that is linked twice within one snapshot, which only happens when the source has hard links of its own, is not counted as freed on the remote store.
+
+**What it could not count** is listed in a yellow box above them, with the reason, such as a remote server that could not be reached, or a tool that is missing there; a dash marks each figure that is missing. This never makes the step or the task fail, and is not in the [email reports](#email-reports).
+
+**On the dashboard**, a **Remote store** card next to the local one, with its free space, what the backups and other data take, its pace, and about when it is full, worked out as for [the local store](#the-local-store), from the counts of the remote store. When the last count of a task missed a figure, the card names the task, with a link to its page. The warning and its emails work as for the local store, with the same `store_warning_days`, on their own: the subject says *Remote backup store*.
 
 ---
 

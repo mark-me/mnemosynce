@@ -45,7 +45,7 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v0.7.0 | [A warning when backups stopped](stale-backup-warning.md) | Released | [#56](https://github.com/mark-me/mnemosynce/issues/56) |
 | v0.7.0 | [A web UI without internet](offline-web-ui.md) | Released | [#57](https://github.com/mark-me/mnemosynce/issues/57) |
 | v0.7.0 | [A health check](health-check.md) | Released | [#101](https://github.com/mark-me/mnemosynce/issues/101) |
-| v0.8.0 | [Where the space goes](storage-insight.md) | In progress | [#58](https://github.com/mark-me/mnemosynce/issues/58) |
+| v0.8.0 | [Where the space goes](storage-insight.md) | Done | [#58](https://github.com/mark-me/mnemosynce/issues/58) |
 | v0.9.0 | [Browse a snapshot, and find a file](snapshot-browser.md) | Planned | [#102](https://github.com/mark-me/mnemosynce/issues/102) |
 | v0.9.0 | [Restore to the source](restore-to-source.md) | Planned | [#103](https://github.com/mark-me/mnemosynce/issues/103) |
 | v0.9.0 | [What changed between snapshots](snapshot-changes.md) | Planned | [#104](https://github.com/mark-me/mnemosynce/issues/104) |

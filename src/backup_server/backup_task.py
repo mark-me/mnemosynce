@@ -4,6 +4,7 @@ import hashlib
 import logging
 import os
 import re
+import shlex
 import subprocess
 import tempfile
 import time
@@ -11,7 +12,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT
-from .space import SPACE_STEP, count_task
+from .space import REMOTE_SCRIPT, SPACE_STEP, count_task, parse_remote
 
 logger = logging.getLogger(__name__)
 
@@ -419,6 +420,11 @@ class BackupTask:
                 "Task '%s' takes %d bytes in %d snapshots, %d bytes as full copies",
                 self._name, space.used, len(space.snapshots), space.full_copies,
             )
+            if self._status["steps"] and self._step_succeeded("sync"):
+                remote = self._count_remote()
+                self._status["space_remote"] = remote
+                for error in remote["errors"]:
+                    logger.warning("Task '%s' on the remote store: %s", self._name, error)
         except OSError as exc:
             success = False
             message = f"Could not count the space of {task_dir}: {exc}"
@@ -442,6 +448,46 @@ class BackupTask:
         )
         self._status["step"] = None
         self._changed()
+
+    def _step_succeeded(self, step_name: str) -> bool:
+        """Whether the step of this run with *step_name* ran and succeeded."""
+        return any(s["step"] == step_name and s.get("success") for s in self._status["steps"])
+
+    def _count_remote(self) -> dict:
+        """Count the space of the task's folder on the remote store, after a
+        sync that succeeded: over SSH with ``space.REMOTE_SCRIPT`` and the
+        tools there, or with ``count_task`` for a store that is a local path.
+
+        Returns:
+            The figures as ``space.parse_remote`` gives them: None for what
+            could not be counted, with the reasons in ``errors``. Never raises:
+            the backup is done, whatever the count on the remote finds.
+        """
+        now = time.time()
+        if match := _REMOTE_RE.match(self._dir_remote):
+            host = match["host"]
+            task_dir = f"{match['dir'].rstrip('/')}/{self._name}"
+            cmd = self._ssh_cmd(f"{match['user']}@{host}", f"sh -s -- {shlex.quote(task_dir)}")
+            try:
+                result = self._runner(cmd, input=REMOTE_SCRIPT, capture_output=True, text=True)
+            except (subprocess.SubprocessError, OSError) as exc:
+                space = parse_remote("", now)
+                space["errors"].append(f"Could not count the space on {host}: {exc}")
+                return space
+            space = parse_remote(_text(result.stdout), now)
+            if result.returncode != 0:
+                reason = (_text(result.stderr).strip().splitlines() or
+                          [f"exit code {result.returncode}"])[-1]
+                space["errors"].append(f"Could not count the space on {host}: {reason}")
+            return space
+        task_dir = Path(self._dir_remote) / self._name
+        try:
+            space = count_task(task_dir).as_dict()
+            space["errors"] = []
+        except OSError as exc:
+            space = parse_remote("", now)
+            space["errors"].append(f"Could not count the space of {task_dir}: {exc}")
+        return space
 
     def _run_step(
         self,
@@ -644,7 +690,6 @@ class BackupTask:
             self._unreachable = self._unreachable_message(host, user, _text(login.stderr))
             logger.error(self._unreachable)
             return False
-        import shlex
         if (
             self._runner(
                 self._ssh_cmd(f"{user}@{host}", f"test -d {shlex.quote(dir)}"), capture_output=True

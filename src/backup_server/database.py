@@ -7,6 +7,14 @@ from pathlib import Path
 
 from .space import SPACE_STEP
 
+LOCAL = "local"
+REMOTE = "remote"
+# Per store, its tables of the space: the countings, and the snapshots as last counted
+_SPACE_TABLES = {
+    LOCAL: ("space_count", "snapshot_space"),
+    REMOTE: ("remote_space_count", "remote_snapshot_space"),
+}
+
 logger = logging.getLogger(__name__)
 
 STEPS = ("backup", "retention", "sync")
@@ -141,11 +149,38 @@ class LogDB:
                 PRIMARY KEY (id_task, snapshot)
             )"""
         )
-        # The warning that the local store is filling up (see web.store): when
-        # it began and when it was last emailed; one row
+        # The same for the remote store, as far as it could be counted over
+        # SSH: a figure it could not count is NULL, with the reasons in errors
+        # (a JSON list of sentences)
         cursor.execute(
-            """CREATE TABLE IF NOT EXISTS store_warning
-            (   id              INTEGER PRIMARY KEY CHECK (id = 1),
+            """CREATE TABLE IF NOT EXISTS remote_space_count
+            (   id_task         TEXT,
+                dt_counted      REAL,
+                used            INTEGER,
+                full_copies     INTEGER,
+                snapshots       INTEGER,
+                store_size      INTEGER,
+                store_free      INTEGER,
+                errors          TEXT,
+                PRIMARY KEY (id_task, dt_counted)
+            )"""
+        )
+        cursor.execute(
+            """CREATE TABLE IF NOT EXISTS remote_snapshot_space
+            (   id_task         TEXT,
+                snapshot        TEXT,
+                added           INTEGER,
+                freed           INTEGER,
+                full_copy       INTEGER,
+                dt_counted      REAL,
+                PRIMARY KEY (id_task, snapshot)
+            )"""
+        )
+        # The warning that a store is filling up (see web.store), per store
+        # ('local' or 'remote'): when it began and when it was last emailed
+        cursor.execute(
+            """CREATE TABLE IF NOT EXISTS store_warning_state
+            (   store           TEXT PRIMARY KEY,
                 dt_warned       REAL,
                 dt_emailed      REAL
             )"""
@@ -200,71 +235,94 @@ class LogDB:
             self._insert_run(task_status, interrupted)
             if task_status.get("space"):
                 self._insert_space(task_status["name"], task_status["space"])
+            if task_status.get("space_remote"):
+                self._insert_space(task_status["name"], task_status["space_remote"], REMOTE)
             self.db.execute(
                 "DELETE FROM run_open WHERE id_task = ? AND dt_task_start = ?",
                 (task_status["name"], task_status["dt_task_start"]),
             )
 
-    def _insert_space(self, task: str, space: dict) -> None:
-        """Store a counting of the space (``space.TaskSpace.as_dict()``): a row
-        of history, and the task's snapshots as now; the caller commits."""
+    def _insert_space(self, task: str, space: dict, store: str = LOCAL) -> None:
+        """Store a counting of the space (``space.TaskSpace.as_dict()``, or
+        ``space.parse_remote()`` for the remote store): a row of history, and
+        the task's snapshots as now; the caller commits."""
+        count, snapshots = _SPACE_TABLES[store]
+        columns = "id_task, dt_counted, used, full_copies, snapshots, store_size, store_free"
+        values = [task, space["dt_counted"], space["used"], space["full_copies"],
+                  len(space["snapshots"]), space.get("store_size"), space.get("store_free")]
+        if store == REMOTE:
+            columns += ", errors"
+            values.append(json.dumps(space.get("errors") or []))
         self.db.execute(
-            "INSERT OR REPLACE INTO space_count (id_task, dt_counted, used, full_copies, "
-            "snapshots, store_size, store_free) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (task, space["dt_counted"], space["used"], space["full_copies"],
-             len(space["snapshots"]), space.get("store_size"), space.get("store_free")),
+            f"INSERT OR REPLACE INTO {count} ({columns}) "
+            f"VALUES ({', '.join('?' * len(values))})",
+            values,
         )
-        self.db.execute("DELETE FROM snapshot_space WHERE id_task = ?", (task,))
+        self.db.execute(f"DELETE FROM {snapshots} WHERE id_task = ?", (task,))
         self.db.executemany(
-            "INSERT INTO snapshot_space (id_task, snapshot, added, freed, full_copy, dt_counted) "
+            f"INSERT INTO {snapshots} (id_task, snapshot, added, freed, full_copy, dt_counted) "
             "VALUES (?, ?, ?, ?, ?, ?)",
             [(task, s["name"], s["added"], s["freed"], s["full_copy"], space["dt_counted"])
              for s in space["snapshots"]],
         )
 
-    def last_space(self) -> dict[str, dict]:
-        """Per task its last counting of the space: ``used``, ``full_copies``,
-        ``snapshots`` (their number), ``store_size``, ``store_free`` and
-        ``dt_counted``."""
+    def last_space(self, store: str = LOCAL) -> dict[str, dict]:
+        """Per task its last counting of the space on *store*: ``used``,
+        ``full_copies``, ``snapshots`` (their number), ``store_size``,
+        ``store_free`` and ``dt_counted``; for the remote store also ``errors``,
+        what it could not count. A figure not counted is None."""
+        count, _ = _SPACE_TABLES[store]
+        keys = ["dt_counted", "used", "full_copies", "snapshots", "store_size", "store_free"]
+        if store == REMOTE:
+            keys.append("errors")
         rows = self.db.execute(
-            """SELECT id_task, dt_counted, used, full_copies, snapshots, store_size, store_free
-               FROM space_count AS c
-               WHERE dt_counted = (SELECT MAX(dt_counted) FROM space_count
+            f"""SELECT id_task, {', '.join(keys)}
+               FROM {count} AS c
+               WHERE dt_counted = (SELECT MAX(dt_counted) FROM {count}
                                    WHERE id_task = c.id_task)"""
         ).fetchall()
-        keys = ("dt_counted", "used", "full_copies", "snapshots", "store_size", "store_free")
-        return {row[0]: dict(zip(keys, row[1:], strict=True)) for row in rows}
+        spaces = {row[0]: dict(zip(keys, row[1:], strict=True)) for row in rows}
+        if store == REMOTE:
+            for space in spaces.values():
+                space["errors"] = json.loads(space["errors"] or "[]")
+        return spaces
 
-    def store_samples(self, since: float) -> list[tuple[float, int, int]]:
-        """The size and free space of the local store's file system as each
-        count since *since* found it, oldest first: (dt_counted, store_size,
+    def store_samples(self, since: float, store: str = LOCAL) -> list[tuple[float, int, int]]:
+        """The size and free space of the file system of *store* as each count
+        since *since* found it, oldest first: (dt_counted, store_size,
         store_free)."""
+        count, _ = _SPACE_TABLES[store]
         return self.db.execute(
-            "SELECT dt_counted, store_size, store_free FROM space_count "
+            f"SELECT dt_counted, store_size, store_free FROM {count} "
             "WHERE dt_counted >= ? AND store_size IS NOT NULL AND store_free IS NOT NULL "
             "ORDER BY dt_counted",
             (since,),
         ).fetchall()
 
-    def store_warning(self) -> tuple[float | None, float | None]:
-        """When the warning that the local store fills up began, and when it
-        was last emailed; (None, None) when it is not on."""
-        row = self.db.execute("SELECT dt_warned, dt_emailed FROM store_warning").fetchone()
+    def store_warning(self, store: str = LOCAL) -> tuple[float | None, float | None]:
+        """When the warning that *store* fills up began, and when it was last
+        emailed; (None, None) when it is not on."""
+        row = self.db.execute(
+            "SELECT dt_warned, dt_emailed FROM store_warning_state WHERE store = ?", (store,)
+        ).fetchone()
         return (row[0], row[1]) if row else (None, None)
 
-    def set_store_warning(self, dt_warned: float | None, dt_emailed: float | None) -> None:
-        """Store the state of the warning that the local store fills up."""
+    def set_store_warning(self, dt_warned: float | None, dt_emailed: float | None,
+                          store: str = LOCAL) -> None:
+        """Store the state of the warning that *store* fills up."""
         with self.db:
             self.db.execute(
-                "INSERT OR REPLACE INTO store_warning (id, dt_warned, dt_emailed) VALUES (1, ?, ?)",
-                (dt_warned, dt_emailed),
+                "INSERT OR REPLACE INTO store_warning_state (store, dt_warned, dt_emailed) "
+                "VALUES (?, ?, ?)",
+                (store, dt_warned, dt_emailed),
             )
 
-    def snapshot_space(self, task: str) -> list[dict]:
-        """The task's snapshots as last counted, newest first: ``snapshot``,
-        ``added``, ``freed``, ``full_copy`` and ``dt_counted``."""
+    def snapshot_space(self, task: str, store: str = LOCAL) -> list[dict]:
+        """The task's snapshots on *store* as last counted, newest first:
+        ``snapshot``, ``added``, ``freed``, ``full_copy`` and ``dt_counted``."""
+        _, snapshots = _SPACE_TABLES[store]
         rows = self.db.execute(
-            "SELECT snapshot, added, freed, full_copy, dt_counted FROM snapshot_space "
+            "SELECT snapshot, added, freed, full_copy, dt_counted FROM " + snapshots + " "
             "WHERE id_task = ? ORDER BY snapshot DESC",
             (task,),
         ).fetchall()

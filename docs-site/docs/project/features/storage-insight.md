@@ -6,7 +6,7 @@ icon: lucide/hard-drive
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.8.0](../roadmap.md#v080) | In progress | [#58](https://github.com/mark-me/mnemosynce/issues/58) | [Restoring: the snapshot layout](../../user/restoring.md#understanding-the-snapshot-layout) |
+| [v0.8.0](../roadmap.md#v080) | Done | [#58](https://github.com/mark-me/mnemosynce/issues/58) | [Restoring: the snapshot layout](../../user/restoring.md#understanding-the-snapshot-layout) |
 
 ## Why
 
@@ -14,7 +14,7 @@ Snapshots share every unchanged file through hard links. A folder of thirty snap
 
 ## What you see
 
-**On the dashboard**, a storage card for the local store: used and free space, and at the current pace about how long until it is full.
+**On the dashboard**, a storage card for the local store and one for the remote store: used and free space, and at the current pace about how long until it is full.
 
 **In the task table**, per task the space it really takes, and on hover the size its snapshots would take as full copies.
 
@@ -40,7 +40,7 @@ The same figures for the remote store, as far as they can be read there.
 - **Counted after each backup**, for the new snapshot and the task's totals, and kept in the run history. The pages only read what was counted, as counting the files of a large task takes a while.
 - **After retention** the totals are counted again, as deleting a snapshot changes what the others hold alone.
 - **Free space** is that of the file system the store is on, which other data may share.
-- **On the remote store** the counting runs over SSH with the tools that are there (`du`, `stat`, `df`). When they are missing or give an error, the page shows what it could not count, and the backup is not affected.
+- **On the remote store** the counting runs over SSH with the tools that are there (`df`, `du`, `find`, `ls`). When they are missing or give an error, the page shows what it could not count, and the backup is not affected.
 - **The warning** before the store is full goes out as the [warnings for backups that stopped](stale-backup-warning.md) do, when it would be full within a set number of days, `store_warning_days`, two weeks by default.
 - **The pace** is a straight line through the free space of the last 30 days of counts, so the space retention frees now and then counts; with less than two days of counts there is no pace yet.
 
@@ -54,11 +54,14 @@ The same figures for the remote store, as far as they can be read there.
 - **The counting is a step of its own**, *space*, after the sync, with its own badge in the progress view. It runs when the backup made a snapshot, and does not change whether the task succeeded: a count that fails is shown, not reported as a failed backup.
 - **Freed when deleted follows the disk's link count**: a file also linked from anywhere else, such as from another task's folder, would stay on the disk, so it is not counted as freed.
 - **Built in three parts**: the local store with the task's page and the task table; then the dashboard's storage card, the pace and the warning; then the remote store.
+- **The remote store is counted after a sync that succeeded**, in the same space step, with a POSIX `sh` script sent over SSH that uses `df`, `du`, `find` and `ls`, so it needs nothing installed on the remote server; a remote store on a local path is counted as the local store is. When the sync did not succeed, the last figures stay. What it could not count goes with the count and is shown, never as a failure.
+- **Freed on the remote store counts the files with one link**, as `find -links 1` gives them: the same as the local count, except for a file linked twice within one snapshot, which only a source with its own hard links has.
+- **The remote store has its own card, pace and warning**, with the same `store_warning_days`, and its warning is kept and emailed apart from the local store's.
 
 ## Done when
 
 - [x] The real space per task and the size as full copies are shown, and match `du` over the task's folder
 - [x] Every snapshot shows what it added and what deleting it would free
 - [x] The dashboard shows used and free space and about when the store is full, with a warning ahead of it
-- [ ] The figures for the remote store are shown, or why they could not be counted
+- [x] The figures for the remote store are shown, or why they could not be counted
 - [x] A backup takes no longer than before, except for the counting after it, which the progress view shows

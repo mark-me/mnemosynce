@@ -128,6 +128,8 @@ The step `space` (`SPACE_STEP`) runs after the sync, also when retention or the 
 - per snapshot, in date order: `added`, what no earlier snapshot held; `full_copy`, every path counted; `freed`, the inodes whose every link is in that snapshot (a directory, or a file whose `st_nlink` equals the links found in the snapshot). A file linked from anywhere else, another task included, is not freed: it would stay on the disk.
 - `store_size` and `store_free`, from `os.statvfs` of the task folder.
 
+When the sync step of the run succeeded, `BackupTask._count_remote()` counts the task's folder on the remote store too, into `status["space_remote"]`. For `user@host:/dir` it runs `ssh … user@host sh -s -- <dir>/<task>` with `space.REMOTE_SCRIPT` on stdin: a POSIX `sh` script that prints one line per figure, in kB (`df <size> <free>`, `used <kb>`, `added <snapshot> <kb>` from one `du -sk` over every snapshot, `full <snapshot> <kb>` from `du -skl`, and `freed <snapshot> <kb>`, the directories and the files with one link from `find … -exec ls -skd`), or `error <figure> <reason>` for one it could not count, and always exits 0. `parse_remote(output, dt_counted)` turns that into the shape of `TaskSpace.as_dict()`, with None for a figure not counted, plus `errors`, a sentence per figure. A failed `ssh` adds its last stderr line as an error. A remote store on a local path is counted with `count_task`. `_count_remote()` never raises: the remote count never fails the step. A test runs the script with `sh` against the same tree as `count_task`, and the functional tests run it over SSH against BusyBox.
+
 `kept_by(names, today)` names the retention rules that keep each snapshot, by the rules of `delete_old_backups.sh`; a test runs the script and compares.
 
 ### Status dictionary
@@ -158,6 +160,8 @@ The step `space` (`SPACE_STEP`) runs after the sync, also when retention or the 
               "dt_counted": 1714000120.0,
               "snapshots": [{"name": "2026-04-19", "added": 300, "freed": 200,
                              "full_copy": 4900}, ...]},
+    # When the sync succeeded: space.parse_remote(), None for what was not counted
+    "space_remote": {"used": 1200, ..., "errors": ["Could not count ...: ..."]},
 }
 ```
 
@@ -191,7 +195,7 @@ A run is written down when it starts. `main()` passes `LogDB.open_run` to `Backu
 
 The `notice` table holds interrupted runs and scheduled runs that were missed (`kind` `interrupted` or `missed`; see [Missed runs](web-app.md#missed-runs-missed_runspy)). `unreported_notices()` gives those no report mentioned yet; `main()` passes them to the report and calls `mark_reported()` when it was sent. `missed_runs()` gives the missed runs the dashboard warns of: not dismissed, and the task did not start since.
 
-`add_task_run()` also stores `status["space"]`, in the same transaction: a row in `space_count` (per task and count: `used`, `full_copies`, the number of snapshots, `store_size`, `store_free`), kept as history, and the task's rows in `snapshot_space` (per snapshot: `added`, `freed`, `full_copy`), replaced by each count. `last_space()` gives per task its last count, `snapshot_space(task)` its snapshots, newest first, and `store_samples(since)` the file system's size and free space of every count since then, for the pace of the [local store](web-app.md#the-local-store-storepy).
+`add_task_run()` also stores `status["space"]`, in the same transaction: a row in `space_count` (per task and count: `used`, `full_copies`, the number of snapshots, `store_size`, `store_free`), kept as history, and the task's rows in `snapshot_space` (per snapshot: `added`, `freed`, `full_copy`), replaced by each count. `last_space()` gives per task its last count, `snapshot_space(task)` its snapshots, newest first, and `store_samples(since)` the file system's size and free space of every count since then, for the pace of the [local store](web-app.md#the-stores-storepy). `status["space_remote"]` goes the same way into `remote_space_count`, which also keeps `errors` as a JSON list, and `remote_snapshot_space`; each of these methods takes `store`, `LOCAL` (the default) or `REMOTE`.
 
 `LogDB` is used as a context manager (`with LogDB(...) as db:`). The web dashboard reads the same database via the separate `dashboard_data.py` module.
 
@@ -213,9 +217,9 @@ The `notice` table holds interrupted runs and scheduled runs that were missed (`
 
 `compose(late, back, sender, recipients)` renders `stale_template.html` and `.txt` for the tasks that are late and the tasks that are back, with HTML escaped only in the HTML part, and `subject()` names them. When to send it is up to the web app ([backups that stopped](web-app.md#backups-that-stopped-stalepy)).
 
-## The warning that the local store fills up — `store_warning.py`
+## The warning that a store fills up — `store_warning.py`
 
-`compose(store, sender, recipients)` renders `store_template.html` and `.txt`: when the store will be full and why, from `web.store.local_store()`, or with `store=None` that it has room again. When to send it is up to the web app ([the local store](web-app.md#the-local-store-storepy)).
+`compose(which, store, sender, recipients)` renders `store_template.html` and `.txt` for the store `which`, `local` or `remote`: when it will be full and why, from `web.store.store()`, or with `store=None` that it has room again. When to send it is up to the web app ([the stores](web-app.md#the-stores-storepy)).
 
 ## Shell scripts
 

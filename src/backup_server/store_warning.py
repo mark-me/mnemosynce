@@ -1,4 +1,4 @@
-"""The email that the local store is filling up, or has room again.
+"""The email that a store, local or remote, is filling up, or has room again.
 
 ``web.store`` decides when; this composes it.
 """
@@ -10,19 +10,22 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 
-def subject(store: dict | None) -> str:
+def subject(which: str, store: dict | None) -> str:
     """The subject line: when the store will be full, or that it has room."""
+    name = f"{which.capitalize()} backup store"
     if store is None:
-        return "Backup store has room again"
-    return f"Backup store almost full: full in about {store['days_left']} days"
+        return f"{name} has room again"
+    return f"{name} almost full: full in about {store['days_left']} days"
 
 
-def compose(store: dict | None, sender: str, recipients: list[str]) -> MIMEMultipart:
+def compose(which: str, store: dict | None, sender: str,
+            recipients: list[str]) -> MIMEMultipart:
     """The email, in HTML and plain text.
 
     Args:
-        store: The local store as ``web.store.local_store()`` gives it, with
-            display texts, when it fills up; None when it has room again.
+        which: The store, ``local`` or ``remote``.
+        store: The store as ``web.store.store()`` gives it, with display
+            texts, when it fills up; None when it has room again.
         recipients: The To address, then the copy for the admin, if any.
     """
     env = Environment(loader=FileSystemLoader(str(Path(__file__).parent / "templates")),
@@ -32,7 +35,8 @@ def compose(store: dict | None, sender: str, recipients: list[str]) -> MIMEMulti
     message["To"] = recipients[0]
     if len(recipients) > 1:
         message["CC"] = ", ".join(recipients[1:])
-    message["Subject"] = subject(store)
+    message["Subject"] = subject(which, store)
     for mime_subtype, name in (("plain", "store_template.txt"), ("html", "store_template.html")):
-        message.attach(MIMEText(env.get_template(name).render(store=store), mime_subtype))
+        text = env.get_template(name).render(which=which, store=store)
+        message.attach(MIMEText(text, mime_subtype))
     return message
