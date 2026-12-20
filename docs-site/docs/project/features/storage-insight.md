@@ -6,7 +6,7 @@ icon: lucide/hard-drive
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.8.0](../roadmap.md#v080) | Done | [#58](https://github.com/mark-me/mnemosynce/issues/58) | [Restoring: the snapshot layout](../../user/restoring.md#understanding-the-snapshot-layout) |
+| [v0.8.0](../changelog.md#v080) | Released in v0.8.0: [#125](https://github.com/mark-me/mnemosynce/pull/125), [#126](https://github.com/mark-me/mnemosynce/pull/126), [#127](https://github.com/mark-me/mnemosynce/pull/127) | [#58](https://github.com/mark-me/mnemosynce/issues/58) | [Restoring: the snapshot layout](../../user/restoring.md#understanding-the-snapshot-layout) |
 
 ## Why
 
