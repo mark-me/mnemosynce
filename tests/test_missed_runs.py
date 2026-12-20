@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 import yaml
+from apscheduler.events import EVENT_JOB_MAX_INSTANCES, EVENT_JOB_MISSED
 from apscheduler.schedulers.background import BackgroundScheduler
 
 from backup_server.database import LogDB
@@ -143,12 +144,82 @@ def test_the_first_start_without_a_heartbeat_finds_nothing(app, sched):
 
 def test_a_run_the_scheduler_would_start_too_late_is_missed(app):
     scheduled = datetime(2026, 12, 3, 4, 0, tzinfo=UTC)
-    missed_runs.on_job_missed(app, SimpleNamespace(job_id="backup_task_t3",
-                                                   scheduled_run_time=scheduled))
-    missed_runs.on_job_missed(app, SimpleNamespace(job_id="heartbeat",
-                                                   scheduled_run_time=scheduled))
+    for job_id in ("backup_task_t3", "heartbeat"):
+        missed_runs.on_job_not_run(app, SimpleNamespace(
+            code=EVENT_JOB_MISSED, job_id=job_id, scheduled_run_time=scheduled))
     with _db(app) as db:
         assert [(r["task"], r["reason"]) for r in db.missed_runs()] == [("t3", "late")]
+
+
+# --- a run skipped because the task's previous run is still going (#90) ---------------
+
+
+def _skipped(app, task, *times):
+    missed_runs.on_job_not_run(app, SimpleNamespace(
+        code=EVENT_JOB_MAX_INSTANCES, job_id=f"backup_task_{task}",
+        scheduled_run_times=[datetime.fromtimestamp(_ts(t), UTC) for t in times]))
+
+
+@pytest.fixture()
+def running(monkeypatch):
+    """A run of tasks t0 and t1 is going."""
+    from web.run_state import state
+
+    state.start(task_name="t0, t1", tasks=["t0", "t1"])
+    yield
+    state.finish(success=True)
+
+
+def test_a_run_skipped_while_the_task_runs_is_missed_as_busy(app, running):
+    _skipped(app, "t0", "2026-12-03T05:00")
+    with _db(app) as db:
+        assert [(r["task"], r["dt"], r["reason"]) for r in db.missed_runs()] == [
+            ("t0", _ts("2026-12-03T05:00"), "busy")]
+
+
+def test_a_run_skipped_while_another_task_runs_is_missed_as_queued(app, running):
+    _skipped(app, "t5", "2026-12-03T05:00")
+    with _db(app) as db:
+        assert [r["reason"] for r in db.missed_runs()] == ["queued"]
+
+
+def test_the_dashboard_and_the_report_say_why(app, client, running):
+    from backup_server.email_report import describe_notices
+
+    _skipped(app, "t0", "2026-12-03T05:00")
+    html = client.get("/dashboard/").get_data(as_text=True)
+    assert "the previous run of the task was still going" in html
+    with _db(app) as db:
+        lines = describe_notices(db.unreported_notices())
+    assert lines[0]["text"].endswith("did not run: the previous run of the task was still going")
+
+
+def test_the_scheduler_reports_a_run_it_skips(app, sched):
+    """A real scheduler, whose job for a task is still running when it fires again."""
+    import threading
+
+    start_watching(app, sched)
+    release, started = threading.Event(), threading.Event()
+
+    def long_run():
+        started.set()
+        release.wait(10)
+
+    sched.start()
+    try:
+        sched.add_job(long_run, "interval", seconds=1, id="backup_task_t0")
+        assert started.wait(5)
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            with _db(app) as db:
+                if db.missed_runs():
+                    break
+            time.sleep(0.1)
+    finally:
+        release.set()
+        sched.shutdown(wait=True)
+    with _db(app) as db:
+        assert [(r["task"], r["reason"]) for r in db.missed_runs()] == [("t0", "queued")]
 
 
 # --- the dashboard --------------------------------------------------------------------

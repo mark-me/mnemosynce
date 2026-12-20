@@ -19,9 +19,7 @@ None at the moment.
 
 ## ⏰ Scheduling {#scheduling}
 
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| A scheduled run is skipped when the previous run of the same task is still going, or still waiting for another task's run to finish. Only the application log notes it. | Low | A task whose runs take longer than the time between them, such as an hourly schedule with a backup of two hours, makes fewer backups than its schedule says, and nothing on the dashboard or in a report says so. A daily schedule whose run takes less than a day is not affected. | [Triggering a manual run](../user/scheduling.md#triggering-a-manual-run), [#90](https://github.com/mark-me/mnemosynce/issues/90) |
+None at the moment.
 
 ## 🔌 Connections and setup {#connections}
 

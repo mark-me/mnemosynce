@@ -286,8 +286,10 @@ class LogDB:
         Args:
             task: The task.
             dt: When the schedule should have started it (Unix time).
-            reason: Why it did not: ``down`` (the server was not running) or
-                ``late`` (the scheduler would have started it too late).
+            reason: Why it did not: ``down`` (the server was not running),
+                ``late`` (the scheduler would have started it too late),
+                ``busy`` (the task's previous run was still going) or
+                ``queued`` (it was still waiting for another task's run).
 
         Returns:
             True when it was noted; False when this run was noted already.

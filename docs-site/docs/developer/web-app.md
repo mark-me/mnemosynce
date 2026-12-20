@@ -156,7 +156,7 @@ The context processor `inject_run_active` gives every template `run_active` (`sc
 1. It reads `DATA_ROOT/heartbeat`: the last time the app wrote down that it was running, so when it went down.
 2. It stores the runs that were going then as interrupted (`LogDB.close_interrupted_runs`).
 3. With a heartbeat, `find_missed_runs()` takes each task's current schedule and the last time it fired between the heartbeat and now (`last_fire_time()`). When the task did not start since that time, finished or not, `LogDB.add_missed_run(task, time, "down")` notes it. A newer missed run of a task replaces an older one on the dashboard.
-4. It writes the heartbeat, adds the job `heartbeat` that writes it every minute, and listens for APScheduler's `EVENT_JOB_MISSED`: a job it would start more than five minutes late (`misfire_grace_time`) is noted with reason `late`.
+4. It writes the heartbeat, adds the job `heartbeat` that writes it every minute, and has `on_job_not_run()` listen for two APScheduler events about a task's job. `EVENT_JOB_MISSED`: a job it would start more than five minutes late (`misfire_grace_time`) is noted with reason `late`. `EVENT_JOB_MAX_INSTANCES`: the scheduler skipped a fire time because the task's job was still running, as it runs one instance of a job at a time; each skipped time is noted with reason `busy` when the run going now includes the task (`state.tasks`), and `queued` when the job still waits for the run slot.
 
 A failure in steps 1 to 3 is logged and does not stop the app.
 
