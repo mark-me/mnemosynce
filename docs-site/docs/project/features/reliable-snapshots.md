@@ -6,7 +6,7 @@ icon: lucide/shield-check
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.6.0](../roadmap.md#v060) | Done | [#51](https://github.com/mark-me/mnemosynce/issues/51) | [Known issues: backups and snapshots](../known-issues.md#backups) |
+| [v0.6.0](../changelog.md#v060) | Released in v0.6.0: [#82](https://github.com/mark-me/mnemosynce/pull/82) | [#51](https://github.com/mark-me/mnemosynce/issues/51) | [Known issues: backups and snapshots](../known-issues.md#backups) |
 
 ## Why
 

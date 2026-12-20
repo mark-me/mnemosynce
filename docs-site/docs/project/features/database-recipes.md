@@ -6,7 +6,7 @@ icon: lucide/chef-hat
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.6.0](../roadmap.md#v060) | Done | [#71](https://github.com/mark-me/mnemosynce/issues/71) | [A command before the backup](before-backup.md) |
+| [v0.6.0](../changelog.md#v060) | Released in v0.6.0: [#93](https://github.com/mark-me/mnemosynce/pull/93) | [#71](https://github.com/mark-me/mnemosynce/issues/71) | [A command before the backup](before-backup.md) |
 
 ## Why
 
