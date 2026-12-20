@@ -103,6 +103,16 @@ class LogDB:
                 dt_dismissed    REAL
             )"""
         )
+        # The warning when backups stopped (see web.stale): per task when it
+        # started watching it, when the task went late, and when it emailed
+        cursor.execute(
+            """CREATE TABLE IF NOT EXISTS stale
+            (   id_task         TEXT PRIMARY KEY,
+                dt_first_seen   REAL,
+                dt_late         REAL,
+                dt_emailed      REAL
+            )"""
+        )
         # When the last weekly summary was sent (see web.weekly_summary): one row
         cursor.execute(
             """CREATE TABLE IF NOT EXISTS summary
@@ -413,36 +423,63 @@ class LogDB:
             self.db.execute("INSERT OR REPLACE INTO summary (id, dt_sent) VALUES (1, ?)", (dt,))
 
     def get_tasks_last_success(self) -> dict:
-        """Retrieve the last time a task run has successfully completed
+        """When each task last ran successfully as a whole: backup, retention
+        and sync. A run in which one step failed does not count.
 
         Returns:
-            dict: Each task in the database and the last time it ran successfully.
+            dict: Per task the start of its last successful run (Unix time).
         """
-        cursor = self.db.cursor()
-        cursor.execute(
-            """
-            SELECT
-                id_task,
-                MAX(dt_step_start)
-            FROM
-                (
-                    SELECT
-                        id_task,
-                        dt_step_start
-                    FROM
-                        task_run
-                    GROUP BY
-                        id_task,
-                        dt_step_start
-                    HAVING
-                        COUNT(*) = SUM(success_step)
-                )
-            GROUP BY
-                id_task
-            """
-        )
-        return dict(cursor.fetchall())
+        rows = self.db.execute(
+            """SELECT id_task, MAX(dt_task_start) FROM task_run
+               WHERE success_task = 1 AND COALESCE(interrupted, 0) = 0
+               GROUP BY id_task"""
+        ).fetchall()
+        return dict(rows)
 
+    # ------------------------------------------------------------------
+    # The warning when backups stopped
+    # ------------------------------------------------------------------
+
+    def last_success_ends(self) -> dict[str, tuple[float | None, float | None]]:
+        """Per task: when its last run that succeeded as a whole ended, and when
+        its last backup step that succeeded ended, whatever came after it.
+
+        Returns:
+            Per task ``(whole, backup)``, each Unix time or None.
+        """
+        whole = dict(self.db.execute(
+            """SELECT id_task, MAX(COALESCE(dt_task_end, dt_task_start)) FROM task_run
+               WHERE success_task = 1 AND COALESCE(interrupted, 0) = 0 GROUP BY id_task"""
+        ).fetchall())
+        backup = dict(self.db.execute(
+            """SELECT id_task, MAX(COALESCE(dt_step_end, dt_step_start)) FROM task_run
+               WHERE id_step = 'backup' AND success_step = 1 GROUP BY id_task"""
+        ).fetchall())
+        return {task: (whole.get(task), backup.get(task)) for task in set(whole) | set(backup)}
+
+    def first_run_starts(self) -> dict[str, float]:
+        """When each task first started a run."""
+        return dict(self.db.execute(
+            "SELECT id_task, MIN(dt_task_start) FROM task_run GROUP BY id_task"
+        ).fetchall())
+
+    def stale_states(self) -> dict[str, dict]:
+        """What the warning knows per task: ``first_seen`` (when it started
+        watching the task), ``dt_late`` (when the task went over its limit, or
+        None) and ``dt_emailed`` (when it last emailed about it, or None)."""
+        rows = self.db.execute(
+            "SELECT id_task, dt_first_seen, dt_late, dt_emailed FROM stale"
+        ).fetchall()
+        return {r[0]: {"first_seen": r[1], "dt_late": r[2], "dt_emailed": r[3]} for r in rows}
+
+    def set_stale_state(self, task: str, first_seen: float, dt_late: float | None,
+                        dt_emailed: float | None) -> None:
+        """Store what the warning knows about *task*; see ``stale_states``."""
+        with self.db:
+            self.db.execute(
+                "INSERT OR REPLACE INTO stale VALUES (?, ?, ?, ?)",
+                (task, first_seen, dt_late, dt_emailed),
+            )
 
 def _json_step(step: dict) -> dict:
     """The part of a finished step that is stored with an open run: what the

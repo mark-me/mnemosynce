@@ -61,6 +61,22 @@ def email_errors(config: dict) -> list[str]:
     return errors
 
 
+def stale_after_errors(task: dict) -> list[str]:
+    """Check a task's ``stale_after_days``: after how many days without a
+    successful run the task is late. Optional; a whole number of days, 1 or more.
+
+    Returns:
+        Human-readable errors; empty when it is absent or valid.
+    """
+    if "stale_after_days" not in task:
+        return []
+    days = task["stale_after_days"]
+    if isinstance(days, bool) or not isinstance(days, int) or days < 1:
+        return [f"Task '{task.get('name', '?')}': stale_after_days must be a whole number "
+                f"of days, 1 or more."]
+    return []
+
+
 def before_backup_errors(task: dict) -> list[str]:
     """Check a task's ``before_backup`` command and its timeout.
 
@@ -205,7 +221,7 @@ class ConfigFile:
                 ["name", "dir_source"],
                 context=f"task in file '{self._file_config}'",
             )
-            if errors := before_backup_errors(task):
+            if errors := before_backup_errors(task) + stale_after_errors(task):
                 msg = " ".join(errors)
                 logger.error(msg)
                 raise ValueError(msg)

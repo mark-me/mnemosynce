@@ -168,6 +168,12 @@ A failure in steps 1 to 3 is logged and does not stop the app.
 
 The mail server's settings come from `web/mail.py`: `mail_settings(app)` copies the variables in `MAIL_SETTINGS` from the app's configuration, `email_sender(app)` reads the From address from the configuration (or `GMAIL_ADDRESS` while there is none), and `configured_server()` builds the `MailServer`. The scheduler passes `mail_settings(app)` to the engine; the email test of `/connections/email` and the check before **Run now** use `configured_server()`. The Schedule page's **Email reports** card posts to `POST /schedule/email`, which writes `email_when`, `email_summary_day` and `email_summary_time` with `save_email_settings()`, after the same `email_errors()` check as the config editor.
 
+## Backups that stopped — `stale.py`
+
+`init_scheduler()` adds the job `stale_check`, which runs `check_stale(app)` every hour. `limits(config)` gives per task its limit in days: `stale_after_days`, or `default_limit_days(cron)` of the task's schedule or the global one, whether it is enabled or not; the longest gap between two fire times in the next 400 days, in the server's time zone, rounded up to whole days after taking off an hour for summer time, plus a day. A task without a schedule gets no limit. `late_tasks(app, now)` gives the tasks over their limit with the text for the dashboard: counted from the end of the last whole success, or else from the task's first run or the first time it was watched, whichever is earlier.
+
+`check_stale()` sends one email for the tasks that went late, those that stayed late for `REPEAT_SECONDS` (three days) since the last email, and those that are back, to `email_report` and `email_admin`, and stores that in the table `stale` only when the email went out, so an email that failed is tried at the next check. The dashboard calls `late_tasks()` for its warning and badges, and shows the page without them if that fails.
+
 ## Dashboard data — `dashboard_data.py`
 
 Read-only queries against `log.db` returning plain dicts and lists. The routes stay thin — they call these functions and pass the results directly to `render_template`.

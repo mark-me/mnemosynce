@@ -70,6 +70,8 @@ tasks:
     schedule:
       cron: "0 22 * * *"
       enabled: true
+    # Warn when this task has had no successful run for 3 days
+    stale_after_days: 3
 
   - name: AppDatabase
     # Only the dumps, never the database's own files
@@ -122,6 +124,7 @@ See [Scheduling](scheduling.md) for the full guide including the web UI walkthro
 | `excludes` | No | List of rsync-style glob patterns to exclude from the backup |
 | `before_backup` | No | A shell command that runs before the backup copies, on the machine of `dir_source`. For a database dump; see [Databases and apps](databases/index.md) |
 | `before_backup_timeout` | No | How long `before_backup` may run, in seconds. Default `3600` (one hour) |
+| `stale_after_days` | No | Warn when the task has had no successful run for longer than this many days, a whole number of 1 or more. Default: the longest time between two runs of its schedule, plus a day; see [A backup that stopped](monitoring.md#a-backup-that-stopped) |
 
 ## Source path formats
 

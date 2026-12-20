@@ -6,7 +6,7 @@ icon: lucide/hourglass
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.7.0](../roadmap.md#v070) | Planned | [#56](https://github.com/mark-me/mnemosynce/issues/56) | [Monitoring](../../user/monitoring.md) |
+| [v0.7.0](../roadmap.md#v070) | Done | [#56](https://github.com/mark-me/mnemosynce/issues/56) | [Monitoring](../../user/monitoring.md) |
 
 ## Why
 
@@ -20,10 +20,11 @@ A backup can stop in many ways: a schedule that was switched off by mistake, a t
 ## Rules
 
 - **The limit is per task**: by default a little more than its schedule (a daily task: two days; a weekly task: eight days), or set by hand, such as `stale_after_days: 3` in the task.
-- **A task without a schedule** has no limit unless one is set by hand; it is started by hand on purpose.
+- **A task without a schedule** has no limit unless one is set by hand; it is started by hand on purpose. A schedule that is switched off keeps its limit, so a schedule switched off by mistake warns.
 - **Successful means the whole task**: backup, retention and sync. A task whose backup succeeds but whose sync fails every night is late too, and its mark says why: *No copy on the remote store for 3 days*.
 - **The check runs on its own**, every hour, not only after a run, so a server on which nothing runs any more still warns, as long as Mnemosynce itself runs.
-- **The email** goes to `email_report` and `email_admin`, through the [mail server that is set](email-reports.md).
+- **The email** goes to `email_report` and `email_admin`, through the [mail server that is set](email-reports.md), whatever `email_when` says.
+- **The days count from the end** of the last successful run; a task that never succeeded counts from its first run, or from when it was first watched.
 
 ## Not included
 
@@ -36,7 +37,7 @@ A backup can stop in many ways: a schedule that was switched off by mistake, a t
 
 ## Done when
 
-- [ ] A task over its limit is marked on the dashboard and counted in the summary
-- [ ] An email goes out when a task goes over its limit, also without any run
-- [ ] The default limit follows the schedule, and a limit per task can be set
-- [ ] The monitoring guide describes it
+- [x] A task over its limit is marked on the dashboard and counted in the summary
+- [x] An email goes out when a task goes over its limit, also without any run
+- [x] The default limit follows the schedule, and a limit per task can be set
+- [x] The monitoring guide describes it

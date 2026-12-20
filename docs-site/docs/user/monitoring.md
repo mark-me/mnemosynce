@@ -49,6 +49,15 @@ Nothing starts on its own after a restart: a backup at an unexpected moment, dur
 
 Mnemosynce knows how long it was down from a time it writes to `heartbeat` in the data folder every minute. The first start after updating to 0.6.0 has no such time yet, and finds no missed runs.
 
+### A backup that stopped
+
+A backup can also stop without anything failing: a schedule switched off by mistake, a task that fails night after night, or a sync that keeps failing while the local backup works. Each task with a schedule has a limit in days. When the task has had no successful run for longer than its limit, Mnemosynce warns.
+
+- **The limit** is `stale_after_days` in the [task](configuration.md#task-fields). Without it, the limit follows from the task's schedule, or the global schedule: the longest time between two of its runs, plus a day. That gives 2 days for a daily backup and 8 for a weekly one. A schedule that is switched off keeps its limit, so a schedule switched off by mistake is noticed; a task without any schedule has no limit and no warning.
+- **A successful run** is a run in which every step succeeded. When the backup succeeded but the sync did not, the warning says *No copy on the remote store for 3 days*; otherwise *No backup for 3 days*. A task that has never succeeded counts from its first run, or, when it never ran, from when Mnemosynce first watched it.
+- **On the dashboard**, a red warning above the summary names the tasks over their limit, and in the task table such a task has a red badge with the same text. Hover over it to see its limit.
+- **By email**, to `email_report` and, when it is set and different, `email_admin`: once when a task goes over its limit, again every three days while it stays over, and once when it is back. This is separate from the [email reports](#email-reports) and does not depend on `email_when`. Mnemosynce checks every hour; an email that could not be sent is tried again at the next check. The web app does the checking, so it needs the web app to run, as it does in Docker.
+
 ### Readiness strip
 
 When any of the four setup checks are still incomplete (config, SSH key, connection tested, schedule), a warning strip appears at the top of the dashboard with badge indicators and a direct link back to the relevant setup step. When the connection check is open, the strip names the remote hosts that have not passed a test yet; the **Test connections** page lists every host in the configuration with a button to test it.

@@ -28,6 +28,7 @@ from web.missed_runs import missed_run_warnings
 from web.run_state import state as run_state
 from web.scheduler import TaskConfigError, is_run_active, load_task_names
 from web.setup_guard import setup_complete_required
+from web.stale import late_tasks
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("dashboard", __name__, url_prefix="/dashboard")
@@ -71,7 +72,18 @@ def index():
         run=run_state.snapshot(),
         config_error=config_error,
         missed=_missed_runs(db, configured),
+        late=_late_tasks(),
     )
+
+
+def _late_tasks() -> dict[str, dict]:
+    """The tasks without a successful run for longer than their limit (see
+    ``web.stale``); empty when that cannot be read, as the page must show."""
+    try:
+        return late_tasks(current_app._get_current_object())
+    except Exception:
+        logger.warning("Cannot work out which tasks are late", exc_info=True)
+        return {}
 
 
 def _missed_runs(db, configured: list[str]) -> list[dict]:
