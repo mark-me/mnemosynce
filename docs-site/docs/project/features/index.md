@@ -44,5 +44,16 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v0.7.0 | [Email through any server, when you want it](email-reports.md) | Planned | [#55](https://github.com/mark-me/mnemosynce/issues/55) |
 | v0.7.0 | [A warning when backups stopped](stale-backup-warning.md) | Planned | [#56](https://github.com/mark-me/mnemosynce/issues/56) |
 | v0.7.0 | [A web UI without internet](offline-web-ui.md) | Done | [#57](https://github.com/mark-me/mnemosynce/issues/57) |
+| v0.7.0 | [A health check](health-check.md) | Planned | [#101](https://github.com/mark-me/mnemosynce/issues/101) |
 | v0.8.0 | [Where the space goes](storage-insight.md) | Planned | [#58](https://github.com/mark-me/mnemosynce/issues/58) |
+| v0.9.0 | [Browse a snapshot, and find a file](snapshot-browser.md) | Planned | [#102](https://github.com/mark-me/mnemosynce/issues/102) |
+| v0.9.0 | [Restore to the source](restore-to-source.md) | Planned | [#103](https://github.com/mark-me/mnemosynce/issues/103) |
+| v0.9.0 | [What changed between snapshots](snapshot-changes.md) | Planned | [#104](https://github.com/mark-me/mnemosynce/issues/104) |
+| v0.10.0 | [Check a snapshot](snapshot-check.md) | Planned | [#105](https://github.com/mark-me/mnemosynce/issues/105) |
+| v0.10.0 | [Ready-made dump settings](dump-settings.md) | Planned | [#106](https://github.com/mark-me/mnemosynce/issues/106) |
+| v0.10.0 | [A bandwidth limit for the sync](bandwidth-limit.md) | Planned | [#107](https://github.com/mark-me/mnemosynce/issues/107) |
+| v0.11.0 | [A form to edit tasks](task-form.md) | Planned | [#108](https://github.com/mark-me/mnemosynce/issues/108) |
+| v0.11.0 | [The history of the configuration](config-history.md) | Planned | [#109](https://github.com/mark-me/mnemosynce/issues/109) |
+| v0.11.0 | [Move to another server](move-server.md) | Planned | [#110](https://github.com/mark-me/mnemosynce/issues/110) |
+| v0.11.0 | [The remote store's key in the web UI](remote-store-key.md) | Planned | [#111](https://github.com/mark-me/mnemosynce/issues/111) |
 | v1.0.0 | [What stays stable](stability-promise.md) | Planned | [#59](https://github.com/mark-me/mnemosynce/issues/59) |

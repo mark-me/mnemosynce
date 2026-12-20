@@ -11,7 +11,7 @@ Mnemosynce uses SSH keys for two distinct purposes. Understanding which key does
 | Key | Used for | Where it lives |
 |-----|----------|---------------|
 | **Source key** | Pulling data from remote source machines (e.g. your desktop) | Generated in the web UI, stored in `/data/ssh/` |
-| **Remote sync key** | Pushing the local backup to the remote storage host | Hardcoded path: `/root/.ssh/id_ed25519_backup` |
+| **Remote sync key** | Pushing the local backup to the remote storage host | Usually mounted at `/root/.ssh/id_ed25519_backup`; a key made in the web UI works too |
 
 ---
 
@@ -50,14 +50,16 @@ After copying the public key, go to **Settings → Connections** and run an SSH 
 
 ## Remote sync key — manual setup
 
-The `sync_backup_to_remote.sh` script always uses the key at `/root/.ssh/id_ed25519_backup`. Generate it once on the backup server:
+The sync logs in to the remote store with the same SSH settings as the backups, in `/data/ssh/ssh_config`. That file offers every key Mnemosynce knows, to every host: the keys made in the web UI, and the keys mounted at `/root/.ssh/id_ed25519_backup`, `/root/.ssh/id_ed25519` or `/root/.ssh/id_rsa`. The store accepts whichever of them is in its `authorized_keys`. The application writes the file at startup and whenever a key is added or removed in the web UI.
+
+The usual way is a key of its own for the store, made once on the backup server and mounted into the container:
 
 ```bash
 ssh-keygen -t ed25519 -f /root/.ssh/id_ed25519_backup -N ""
 ssh-copy-id -i /root/.ssh/id_ed25519_backup.pub user@backup-host
 ```
 
-This key is **not** managed by the web UI and is not stored in `/data/ssh/`. However, the application detects it automatically at startup and includes it in the generated `/data/ssh/ssh_config`, so the sync script honours it alongside any UI-managed keys.
+A mounted key is not managed by the web UI and is not stored in `/data/ssh/`. A key made on the **SSH Keys** page works for the store as well, once its public key is in the store's `authorized_keys`.
 
 ## Trusting remote host keys
 
