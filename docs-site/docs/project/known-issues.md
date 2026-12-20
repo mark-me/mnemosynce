@@ -42,6 +42,4 @@ None at the moment.
 
 ## 🐳 Docker image {#docker}
 
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| The image is published for amd64 only. Alpine has published no updates for arm64 since 15 December 2026, so an arm64 image would keep `sqlite-libs` with four known HIGH vulnerabilities, which the image scan does not let through. | Medium | On an arm64 machine, such as a Raspberry Pi, pulling `latest` or `0.5.0` fails with *no matching manifest*; a container that is running keeps running. Stay on `ghcr.io/mark-me/mnemosynce:0.4.1` until this is fixed. | [Docker deployment](../user/docker.md#image), [#78](https://github.com/mark-me/mnemosynce/issues/78) |
+None at the moment.
