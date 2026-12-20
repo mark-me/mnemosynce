@@ -155,7 +155,7 @@ def test_an_email_goes_out_when_the_store_will_soon_be_full_and_repeats(app, mai
     assert check_store(app, NOW) is True
     recipients, message = mail[0]
     assert recipients == ["you@x", "admin@x"]
-    assert message["Subject"] == "Backup store almost full: full in about 10 days"
+    assert message["Subject"] == "Local backup store almost full: full in about 10 days"
     text = message.get_body(("plain",)).get_content()
     assert "Fills up by about 1.0 GB a day" in text
     assert check_store(app, NOW + 3600) is False
@@ -170,7 +170,7 @@ def test_an_email_says_when_the_store_has_room_again(app, mail):
     check_store(app, NOW)
     _config(app, store_warning_days=5)
     assert check_store(app, NOW + 3600) is True
-    assert mail[-1][1]["Subject"] == "Backup store has room again"
+    assert mail[-1][1]["Subject"] == "Local backup store has room again"
     assert check_store(app, NOW + 4 * DAY) is False
     assert len(mail) == 2
 
@@ -208,7 +208,7 @@ def test_the_dashboard_shows_the_local_store(app, client, monkeypatch):
     assert 'id="local-store"' in html
     assert "40 GB free" in html and "of 1.0 TB" in html
     assert "About 1.0 GB a day: full in about 40 days" in html
-    assert 'id="store-warning"' not in html
+    assert 'id="local-store-warning"' not in html
 
 
 def test_the_dashboard_warns_when_the_store_will_soon_be_full(app, client, monkeypatch):
@@ -216,7 +216,7 @@ def test_the_dashboard_warns_when_the_store_will_soon_be_full(app, client, monke
     _filling(app, days_left=9)
     monkeypatch.setattr("web.store.time.time", lambda: NOW)
     html = client.get("/dashboard/").get_data(as_text=True)
-    assert 'id="store-warning"' in html
+    assert 'id="local-store-warning"' in html
     assert "The local store is full in about 9 days" in html
 
 

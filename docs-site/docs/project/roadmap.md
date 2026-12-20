@@ -21,7 +21,7 @@ Snapshots share every unchanged file through hard links, so a folder of snapshot
 - ✅ Per task, the space its snapshots really take on the disk, counting a shared file once, next to the size they would take as full copies, so you see what the hard links save
 - ✅ Per snapshot, what it added (the files that were new or changed since the snapshot before) and what deleting it would free (the files no other snapshot holds), so it is clear what retention keeps and what it costs
 - ✅ The free space on the local store, and how fast the tasks fill it, with a warning before it runs out
-- The same for the remote store, as far as it can be read over SSH
+- ✅ The same for the remote store, as far as it can be read over SSH
 - ✅ Counted after each backup and kept with the run, not on every visit to the page: counting the files of a large task takes a while
 
 ### 🗂️ v0.9.0 · Getting files back {#v090}

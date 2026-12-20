@@ -175,11 +175,11 @@ The mail server's settings come from `web/mail.py`: `mail_settings(app)` copies 
 
 `check_stale()` sends one email for the tasks that went late, those that stayed late for `REPEAT_SECONDS` (three days) since the last email, and those that are back, to `email_report` and `email_admin`, and stores that in the table `stale` only when the email went out, so an email that failed is tried at the next check. The dashboard calls `late_tasks()` for its warning and badges, and shows the page without them if that fails.
 
-## The local store — `store.py`
+## The stores — `store.py`
 
-`init_scheduler()` adds the job `store_check`, which runs `check_store(app)` every hour. `local_store(app, now)` reads `LogDB.store_samples()` of the last `WINDOW_DAYS` (30) days, the file system's size and free space as each count found it, and `LogDB.last_space()`: the backups are the tasks in the configuration together, the other data the rest of the used space. `_fill_per_day()` fits a straight line through the free space by least squares; with less than `MIN_HISTORY_DAYS` (2) of counts it gives None. `days_left` is the free space over that pace, `warning` whether it is within `store_warning_days`. The dashboard shows the card and the warning from it, and leaves both out when it fails.
+`init_scheduler()` adds the job `store_check`, which runs `check_store(app)` every hour, and that runs `check_one()` for the local store, then for the remote store. `store(app, which, now)` (or `local_store()` and `remote_store()`) reads, for the store `which`, `LogDB.store_samples()` of the last `WINDOW_DAYS` (30) days, the file system's size and free space as each count found it, and `LogDB.last_space()`: the backups are the tasks in the configuration together, the other data the rest of the used space. `_fill_per_day()` fits a straight line through the free space by least squares; with less than `MIN_HISTORY_DAYS` (2) of counts it gives None. `days_left` is the free space over that pace, `warning` whether it is within `store_warning_days`, and `uncounted` the configured tasks whose last count on that store missed a figure. The dashboard shows a card and a warning per store from it, and leaves out a store when it fails.
 
-`check_store()` emails through `backup_server.store_warning.compose()` when the warning begins, again after `REPEAT_SECONDS` (three days), and once when it is over, and keeps that in the table `store_warning` (`LogDB.store_warning()` and `set_store_warning()`) only when the email went out.
+`check_store()` emails through `backup_server.store_warning.compose()` when the warning begins, again after `REPEAT_SECONDS` (three days), and once when it is over, and keeps that per store in the table `store_warning_state` (`LogDB.store_warning(store)` and `set_store_warning(..., store)`) only when the email went out.
 
 ## Health check — `health.py`
 
@@ -201,4 +201,4 @@ Key functions:
 | `format_duration(seconds)` | A duration as `45 s`, `12 min` or `1 h 5 min` |
 | `format_bytes(size)` | A size in powers of 1000, as `340 MB` or `1.2 GB` |
 
-`get_task_durations()` covers the steps in `STEP_ESTIMATES`, the space step included. The dashboard's *Space* column reads `LogDB.last_space()`; `GET /dashboard/space/<task>` shows a task's last count with `LogDB.snapshot_space()` and `space.kept_by()`, as of today.
+`get_task_durations()` covers the steps in `STEP_ESTIMATES`, the space step included. The dashboard's *Space* column reads `LogDB.last_space()`; `GET /dashboard/space/<task>` shows a task's last count on each store with `LogDB.snapshot_space()` and `space.kept_by()`, as of today, and for the remote store the errors of its last count.

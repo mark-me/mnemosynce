@@ -152,16 +152,17 @@
 </div>
 {% endif %}
 
-{% if store and store.warning %}
-<div class="alert alert-danger d-flex align-items-start gap-2" role="alert" id="store-warning">
+{% for store in stores if store.warning %}
+<div class="alert alert-danger d-flex align-items-start gap-2" role="alert" id="{{ store.which }}-store-warning">
   <i class="bi bi-hdd mt-1"></i>
   <div>
-    <strong>The local store is full in about {{ store.days_left }} day{{ "" if store.days_left == 1 else "s" }}</strong>
+    <strong>The {{ store.which }} store is full in about {{ store.days_left }} day{{ "" if store.days_left == 1 else "s" }}</strong>
     at the pace it filled up over the last {{ store.window_days }} days: {{ store.free_text }} free, and about {{ store.pace_text }} more a day.
-    {{ help.help_link("user/monitoring", "the-local-store", "The local store in the documentation") }}
+    {% if store.which == "local" %}{{ help.help_link("user/monitoring", "the-local-store", "The local store in the documentation") }}
+    {% else %}{{ help.help_link("user/monitoring", "the-remote-store", "The remote store in the documentation") }}{% endif %}
   </div>
 </div>
-{% endif %}
+{% endfor %}
 
 <!-- Summary cards -->
 <div class="row g-3 mb-4">
@@ -206,11 +207,14 @@
 
 </div>
 
-<!-- The local store -->
-{% if store %}
-<div class="card shadow-sm mb-4" id="local-store">
+<!-- The stores, local and remote -->
+{% if stores %}
+<div class="row g-3 mb-4">
+{% for store in stores %}
+<div class="col-lg-6">
+<div class="card shadow-sm h-100" id="{{ store.which }}-store">
   <div class="card-header d-flex align-items-center small fw-semibold">
-    <span><i class="bi bi-hdd me-1"></i>Local store</span>
+    <span><i class="bi {{ 'bi-hdd' if store.which == 'local' else 'bi-hdd-network' }} me-1"></i>{{ store.which | capitalize }} store</span>
     <span class="ms-auto fw-normal text-body-secondary">Counted {{ store.counted }}</span>
   </div>
   <div class="card-body">
@@ -235,7 +239,16 @@
       <span><i class="bi bi-square-fill text-primary me-1"></i>Backups {{ store.backups_text }}</span>
       <span><i class="bi bi-square-fill text-secondary me-1"></i>Other data {{ store.other_text }}</span>
     </div>
+    {% if store.uncounted %}
+    <div class="small text-warning-emphasis mt-2">
+      <i class="bi bi-exclamation-triangle me-1"></i>Not all could be counted for
+      {% for task in store.uncounted %}<a href="{{ url_for('dashboard.space', task_name=task) }}">{{ task }}</a>{{ ", " if not loop.last }}{% endfor %}
+    </div>
+    {% endif %}
   </div>
+</div>
+</div>
+{% endfor %}
 </div>
 {% endif %}
 

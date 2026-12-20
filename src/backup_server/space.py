@@ -203,3 +203,110 @@ def kept_by(names: list[str], today: date | None = None) -> dict[str, list[str]]
             if name in kept:
                 rules[name].append(rule)
     return rules
+
+
+# ----------------------------------------------------------------------------
+# The remote store, over SSH
+# ----------------------------------------------------------------------------
+
+# Counts a task folder on the remote store with the tools that are there, in
+# POSIX sh: df, du, find and ls, as busybox has them too. It prints one line
+# per figure, sizes in kilobytes, and an "error <figure> <message>" line for a
+# figure it could not count; it always exits 0. Argument: the task folder.
+#   df <size> <free>          the file system (df -Pk)
+#   used <kb>                 the task folder, each file once (du -sk)
+#   added <snapshot> <kb>     every snapshot in one du call, oldest first
+#   full <snapshot> <kb>      the snapshot counted as a full copy (du -skl)
+#   freed <snapshot> <kb>     its folders, and its files with one link
+REMOTE_SCRIPT = r"""
+dir=$1
+if ! cd "$dir" 2>/dev/null; then
+    echo "error folder cannot open $dir"
+    exit 0
+fi
+first() { printf '%s' "$1" | head -n 1; }
+if out=$(df -Pk . 2>&1); then
+    printf '%s\n' "$out" | awk 'NR == 2 { print "df", $2, $4 }'
+else
+    echo "error df $(first "$out")"
+fi
+if out=$(du -sk . 2>&1); then
+    echo "used $(printf '%s' "$out" | awk '{ print $1 }')"
+else
+    echo "error used $(first "$out")"
+fi
+snaps=$(ls -1 | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' | LC_ALL=C sort)
+[ -n "$snaps" ] || exit 0
+if out=$(du -sk $snaps 2>&1); then
+    printf '%s\n' "$out" | awk '{ print "added", $2, $1 }'
+else
+    echo "error added $(first "$out")"
+fi
+for s in $snaps; do
+    if out=$(du -skl "$s" 2>&1); then
+        echo "full $s $(printf '%s' "$out" | awk '{ print $1 }')"
+    else
+        echo "error full $(first "$out")"
+        break
+    fi
+done
+for s in $snaps; do
+    if out=$(find "$s" \( -type d -o -links 1 \) -exec ls -skd {} + 2>&1); then
+        echo "freed $s $(printf '%s\n' "$out" | awk '{ n += $1 } END { print n + 0 }')"
+    else
+        echo "error freed $(first "$out")"
+        break
+    fi
+done
+"""
+
+_FIGURES = {
+    "folder": "the task folder",
+    "df": "the size and free space of the file system",
+    "used": "the space the task takes",
+    "added": "what each snapshot added",
+    "full": "the size as full copies",
+    "freed": "what deleting a snapshot would free",
+}
+
+
+def parse_remote(output: str, dt_counted: float) -> dict:
+    """The figures ``REMOTE_SCRIPT`` printed, as ``TaskSpace.as_dict()`` gives
+    them for the local store, in bytes, plus ``errors``: per figure it could
+    not count, a sentence that says which and why. A figure that was not
+    counted is None.
+    """
+    result: dict = {"used": None, "full_copies": None, "store_size": None,
+                    "store_free": None, "dt_counted": dt_counted, "snapshots": [],
+                    "errors": []}
+    snapshots: dict[str, dict] = {}
+
+    def snapshot(name: str) -> dict:
+        if name not in snapshots:
+            snapshots[name] = {"name": name, "added": None, "freed": None, "full_copy": None}
+        return snapshots[name]
+
+    for line in output.splitlines():
+        parts = line.split(" ", 2)
+        try:
+            if parts[0] == "error" and len(parts) >= 2:
+                what = _FIGURES.get(parts[1], parts[1])
+                reason = parts[2].strip() if len(parts) > 2 else "no reason given"
+                result["errors"].append(f"Could not count {what}: {reason}")
+            elif parts[0] == "df" and len(parts) == 3:
+                size, free = parts[1], parts[2]
+                result["store_size"], result["store_free"] = int(size) * 1024, int(free) * 1024
+            elif parts[0] == "used" and len(parts) == 2:
+                result["used"] = int(parts[1]) * 1024
+            elif parts[0] in ("added", "full", "freed") and len(parts) == 3 \
+                    and SNAPSHOT_RE.match(parts[1]):
+                key = {"added": "added", "full": "full_copy", "freed": "freed"}[parts[0]]
+                snapshot(parts[1])[key] = int(parts[2]) * 1024
+        except ValueError:
+            result["errors"].append(f"Could not read the count: {line.strip()}")
+    result["snapshots"] = [snapshots[n] for n in sorted(snapshots)]
+    fulls = [s["full_copy"] for s in result["snapshots"]]
+    if fulls and all(f is not None for f in fulls):
+        result["full_copies"] = sum(fulls)
+    return result
+

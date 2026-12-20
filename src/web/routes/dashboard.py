@@ -15,7 +15,7 @@ import logging
 
 from flask import Blueprint, current_app, redirect, render_template, request, url_for
 
-from backup_server.database import LogDB
+from backup_server.database import LOCAL, REMOTE, LogDB
 from backup_server.space import kept_by
 from web.auth import login_required
 from web.clock import show_unix
@@ -32,7 +32,7 @@ from web.run_state import state as run_state
 from web.scheduler import TaskConfigError, is_run_active, load_task_names
 from web.setup_guard import setup_complete_required
 from web.stale import late_tasks
-from web.store import local_store
+from web.store import local_store, remote_store
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("dashboard", __name__, url_prefix="/dashboard")
@@ -77,7 +77,7 @@ def index():
         config_error=config_error,
         missed=_missed_runs(db, configured),
         late=_late_tasks(),
-        store=_local_store(),
+        stores=_stores(),
     )
 
 
@@ -91,14 +91,20 @@ def _late_tasks() -> dict[str, dict]:
         return {}
 
 
-def _local_store() -> dict | None:
-    """The local store's space and pace (see ``web.store``); None when it was
-    not counted yet or cannot be read, as the page must show."""
-    try:
-        return local_store(current_app._get_current_object())
-    except Exception:
-        logger.warning("Cannot work out the space of the local store", exc_info=True)
-        return None
+def _stores() -> list[dict]:
+    """The local and the remote store's space and pace (see ``web.store``),
+    each left out when it was not counted yet or cannot be read, as the page
+    must show."""
+    stores = []
+    for which, find in (("local", local_store), ("remote", remote_store)):
+        try:
+            found = find(current_app._get_current_object())
+        except Exception:
+            logger.warning("Cannot work out the space of the %s store", which, exc_info=True)
+            continue
+        if found:
+            stores.append(found)
+    return stores
 
 
 def _missed_runs(db, configured: list[str]) -> list[dict]:
@@ -208,11 +214,24 @@ def space(task_name: str):
     what it added, what deleting it would free and the retention rule that
     keeps it."""
     db = _db_path()
-    totals, snapshots = None, []
-    if db.exists():
-        with LogDB(db) as log_db:
-            totals = log_db.last_space().get(task_name)
-            snapshots = log_db.snapshot_space(task_name)
+    stores = {}
+    for which in (LOCAL, REMOTE):
+        totals, snapshots = None, []
+        if db.exists():
+            with LogDB(db) as log_db:
+                totals = log_db.last_space(which).get(task_name)
+                snapshots = log_db.snapshot_space(task_name, which)
+        stores[which] = _store_space(totals, snapshots)
+    return render_template("web/task_space.html", task_name=task_name,
+                           summary=stores[LOCAL]["summary"], snapshots=stores[LOCAL]["rows"],
+                           remote=stores[REMOTE])
+
+
+def _store_space(totals: dict | None, snapshots: list[dict]) -> dict:
+    """A task's space on one store, for the page: ``summary`` (None before
+    its first count), ``rows`` (its snapshots) and ``errors`` (what the
+    remote store's last count could not count). A figure not counted shows
+    as a dash."""
     rules = kept_by([s["snapshot"] for s in snapshots])
     rows = [{
         **s,
@@ -220,25 +239,28 @@ def space(task_name: str):
         "freed_text": format_bytes(s["freed"]),
         "kept_by": rules.get(s["snapshot"], []),
     } for s in snapshots]
-    summary = None
-    if totals:
-        full = totals["full_copies"]
+    if not totals:
+        return {"summary": None, "rows": rows, "errors": []}
+    full = totals["full_copies"]
+    added = [s["added"] for s in snapshots]
+    saved = None
+    if full is not None and None not in added:
         # What the snapshots take together, each file once: without the task's
         # logs, which are in its folder but in no snapshot
-        saved = max(0, full - sum(s["added"] for s in snapshots))
-        summary = {
-            "used": format_bytes(totals["used"]),
-            "full_copies": format_bytes(full),
-            "saved": format_bytes(saved),
-            "saved_share": round(100 * saved / full) if full else 0,
-            "snapshots": totals["snapshots"],
-            "counted": show_unix(totals["dt_counted"]),
-            "store_free": format_bytes(totals["store_free"]),
-            "store_size": format_bytes(totals["store_size"]),
-            "has_store": totals["store_size"] is not None,
-        }
-    return render_template("web/task_space.html", task_name=task_name, summary=summary,
-                           snapshots=rows)
+        saved = max(0, full - sum(added))
+    summary = {
+        "used": format_bytes(totals["used"]),
+        "full_copies": format_bytes(full),
+        "saved": format_bytes(saved),
+        "saved_share": round(100 * saved / full) if saved is not None and full else 0,
+        "has_saved": saved is not None,
+        "snapshots": totals["snapshots"],
+        "counted": show_unix(totals["dt_counted"]),
+        "store_free": format_bytes(totals["store_free"]),
+        "store_size": format_bytes(totals["store_size"]),
+        "has_store": totals["store_size"] is not None,
+    }
+    return {"summary": summary, "rows": rows, "errors": totals.get("errors") or []}
 
 
 @bp.route("/history")
