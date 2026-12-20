@@ -6,6 +6,16 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- Where the space goes, on the local store: after each backup, a new step, *space*, counts what the task's snapshots really take on the disk, each file once, as `du` does. The task table shows it in a *Space* column, with what the snapshots would take as full copies on hover; a page per task lists its snapshots with what each added, what deleting it would free, and the retention rules that keep it. The count does not make a task fail; see [where the space goes](../user/monitoring.md#where-the-space-goes) ([#58](https://github.com/mark-me/mnemosynce/issues/58))
+
+### 🐛 Fixed
+
+- The configuration guide described the retention rules as 7 days, 4 weeks, 12 months and 5 years. It now says what the retention script keeps: the snapshot of each of the last 7 days, those of the Mondays of this week and the 4 weeks before, and the first of this month and the 12 before and of this year and the 5 before
+
 ## 📦 v0.7.1 {#v071}
 
 <span class="md-tag">Release</span>

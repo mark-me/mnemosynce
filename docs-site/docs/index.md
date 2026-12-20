@@ -31,14 +31,15 @@ Mnemosynce is a **backup orchestrator for Linux home servers**. It runs a set of
 
 ## How a backup run works
 
-Each run executes three steps per configured task, in order:
+Each run executes three steps per configured task, in order, and then counts the space its snapshots take:
 
 ```mermaid
 flowchart LR
     A([Source]) -->|rsync| B[Backup\nsnapshot]
     B -->|retention\npolicy| C[Prune old\nsnapshots]
     C -->|rsync over SSH| D([Remote\nstore])
-    D --> E{All tasks\ndone?}
+    D --> S[Count\nspace]
+    S --> E{All tasks\ndone?}
     E -->|yes| F[Email\nreport]
     E -->|no| A
 ```
@@ -46,8 +47,9 @@ flowchart LR
 | Step | What happens |
 |------|-------------|
 | **Backup** | `rsync` from source to a dated snapshot directory, using hard links so unchanged files cost no extra space |
-| **Retention** | Removes snapshots outside the configured window (daily × 7, weekly × 4, monthly × 12, yearly × 5) |
+| **Retention** | Removes the snapshots no [retention rule](user/configuration.md#retention-policy) keeps: the last 7 days, 5 Mondays, 13 months and 6 years |
 | **Sync** | `rsync` the local backup directory to a remote machine over SSH |
+| **Space** | Counts what the task's snapshots really take on the disk, each file once, and what each snapshot added and would free; see [Where the space goes](user/monitoring.md#where-the-space-goes) |
 
 After all tasks finish, an HTML email report summarises what succeeded and what failed, with log files attached for any failed steps.
 

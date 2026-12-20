@@ -26,7 +26,7 @@ from web.clock import show
 MAX_LINES = 2000
 
 # Step names in execution order — used to derive status badges
-STEP_NAMES = ("backup", "retention", "sync")
+STEP_NAMES = ("backup", "retention", "sync", "space")
 
 
 @dataclass

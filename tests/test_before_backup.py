@@ -145,7 +145,8 @@ def test_failing_command_fails_the_backup_step_without_copying(tmp_path, caplog)
     runner, status = _run_failing(tmp_path, (1, "", "pg_dump: connection refused"), caplog)
     assert len(runner.calls) == 1  # backup.sh never ran
     assert status["success"] is False
-    backup, retention, sync = status["steps"]
+    backup, retention, sync, space = status["steps"]
+    assert space.get("skipped")
     assert backup["step"] == "backup" and backup["success"] is False
     assert not backup.get("skipped")
     assert retention.get("skipped") and sync.get("skipped")

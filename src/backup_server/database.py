@@ -5,6 +5,8 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
+from .space import SPACE_STEP
+
 logger = logging.getLogger(__name__)
 
 STEPS = ("backup", "retention", "sync")
@@ -113,6 +115,32 @@ class LogDB:
                 dt_emailed      REAL
             )"""
         )
+        # Where the space goes (see space.py): per counting after a run, what the
+        # task's folder takes and the file system it is on, kept as history; and
+        # per snapshot of the task, as last counted
+        cursor.execute(
+            """CREATE TABLE IF NOT EXISTS space_count
+            (   id_task         TEXT,
+                dt_counted      REAL,
+                used            INTEGER,
+                full_copies     INTEGER,
+                snapshots       INTEGER,
+                store_size      INTEGER,
+                store_free      INTEGER,
+                PRIMARY KEY (id_task, dt_counted)
+            )"""
+        )
+        cursor.execute(
+            """CREATE TABLE IF NOT EXISTS snapshot_space
+            (   id_task         TEXT,
+                snapshot        TEXT,
+                added           INTEGER,
+                freed           INTEGER,
+                full_copy       INTEGER,
+                dt_counted      REAL,
+                PRIMARY KEY (id_task, snapshot)
+            )"""
+        )
         # When the last weekly summary was sent (see web.weekly_summary): one row
         cursor.execute(
             """CREATE TABLE IF NOT EXISTS summary
@@ -161,10 +189,53 @@ class LogDB:
         )
         with self.db:
             self._insert_run(task_status, interrupted)
+            if task_status.get("space"):
+                self._insert_space(task_status["name"], task_status["space"])
             self.db.execute(
                 "DELETE FROM run_open WHERE id_task = ? AND dt_task_start = ?",
                 (task_status["name"], task_status["dt_task_start"]),
             )
+
+    def _insert_space(self, task: str, space: dict) -> None:
+        """Store a counting of the space (``space.TaskSpace.as_dict()``): a row
+        of history, and the task's snapshots as now; the caller commits."""
+        self.db.execute(
+            "INSERT OR REPLACE INTO space_count (id_task, dt_counted, used, full_copies, "
+            "snapshots, store_size, store_free) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (task, space["dt_counted"], space["used"], space["full_copies"],
+             len(space["snapshots"]), space.get("store_size"), space.get("store_free")),
+        )
+        self.db.execute("DELETE FROM snapshot_space WHERE id_task = ?", (task,))
+        self.db.executemany(
+            "INSERT INTO snapshot_space (id_task, snapshot, added, freed, full_copy, dt_counted) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            [(task, s["name"], s["added"], s["freed"], s["full_copy"], space["dt_counted"])
+             for s in space["snapshots"]],
+        )
+
+    def last_space(self) -> dict[str, dict]:
+        """Per task its last counting of the space: ``used``, ``full_copies``,
+        ``snapshots`` (their number), ``store_size``, ``store_free`` and
+        ``dt_counted``."""
+        rows = self.db.execute(
+            """SELECT id_task, dt_counted, used, full_copies, snapshots, store_size, store_free
+               FROM space_count AS c
+               WHERE dt_counted = (SELECT MAX(dt_counted) FROM space_count
+                                   WHERE id_task = c.id_task)"""
+        ).fetchall()
+        keys = ("dt_counted", "used", "full_copies", "snapshots", "store_size", "store_free")
+        return {row[0]: dict(zip(keys, row[1:], strict=True)) for row in rows}
+
+    def snapshot_space(self, task: str) -> list[dict]:
+        """The task's snapshots as last counted, newest first: ``snapshot``,
+        ``added``, ``freed``, ``full_copy`` and ``dt_counted``."""
+        rows = self.db.execute(
+            "SELECT snapshot, added, freed, full_copy, dt_counted FROM snapshot_space "
+            "WHERE id_task = ? ORDER BY snapshot DESC",
+            (task,),
+        ).fetchall()
+        keys = ("snapshot", "added", "freed", "full_copy", "dt_counted")
+        return [dict(zip(keys, row, strict=True)) for row in rows]
 
     def _insert_run(self, task_status: dict, interrupted: bool) -> None:
         """Insert one row per step of a run; the caller commits."""
@@ -187,6 +258,31 @@ class LogDB:
                     1 if interrupted else 0,
                 ),
             )
+
+    def _close_counting_run(self, id_task: str, dt_task_start: float,
+                            dt_step_start: float | None, steps: list[dict]) -> None:
+        """Store a run that stopped while it counted the space as the run it
+        was: its backup, retention and sync ended, so whether it succeeded is
+        known, and it is not an interrupted run. The counting is marked
+        interrupted."""
+        steps = [s for s in steps if s["step"] != SPACE_STEP]
+        steps.append({
+            "step": SPACE_STEP,
+            "success": False,
+            "dt_start": dt_step_start or dt_task_start,
+            "skip_reason": INTERRUPTED_STEP,
+        })
+        success = all(s.get("success") for s in steps if s["step"] in STEPS)
+        status = {"name": id_task, "dt_task_start": dt_task_start,
+                  "dt_task_end": dt_step_start, "success": success, "steps": steps}
+        with self.db:
+            self._insert_run(status, interrupted=False)
+            self.db.execute(
+                "DELETE FROM run_open WHERE id_task = ? AND dt_task_start = ?",
+                (id_task, dt_task_start),
+            )
+        logger.warning("Counting the space of task '%s' was interrupted; its run is stored",
+                       id_task)
 
     # ------------------------------------------------------------------
     # Runs that have not ended, and runs that were interrupted
@@ -240,6 +336,10 @@ class LogDB:
                 continue
             steps = json.loads(steps_json or "[]")
             done = {step["step"] for step in steps}
+            if id_step == SPACE_STEP or (id_step is None and set(STEPS) <= done):
+                # Only the counting of the space stopped: the run did its work
+                self._close_counting_run(id_task, dt_task_start, dt_step_start, steps)
+                continue
             current = id_step or next((s for s in STEPS if s not in done), STEPS[-1])
             steps.append({
                 "step": current,

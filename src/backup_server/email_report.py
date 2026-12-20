@@ -12,6 +12,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from jinja2 import Environment, FileSystemLoader
 
 from .database import LogDB
+from .space import SPACE_STEP
 
 logger = logging.getLogger(__name__)
 
@@ -94,9 +95,12 @@ Send = Callable[[str, list[str], str], None]
 
 def run_failed(lst_task_status: list, notices: list) -> bool:
     """Whether a run is worth an email when only failures are: a task or one
-    of its steps failed, or an earlier run was interrupted or missed."""
+    of its steps failed, or an earlier run was interrupted or missed. Counting
+    the space is not part of the backup: when only that failed, the
+    dashboard shows it."""
     return bool(notices) or any(
-        not task["success"] or not all(step.get("success") for step in task["steps"])
+        not task["success"]
+        or not all(step.get("success") for step in task["steps"] if step["step"] != SPACE_STEP)
         for task in lst_task_status
     )
 

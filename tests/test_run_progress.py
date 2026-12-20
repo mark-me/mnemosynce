@@ -74,7 +74,7 @@ def test_task_started_resets_steps_and_reports_position():
     snap = rs.snapshot()
     assert snap["task"] == {"name": "b", "index": 2, "total": 2}
     assert snap["estimate"] == {"backup": 60}
-    assert [s["state"] for s in snap["steps"]] == ["pending"] * 3
+    assert [s["state"] for s in snap["steps"]] == ["pending"] * 4
 
 
 def test_step_times_and_skipped():
@@ -138,11 +138,13 @@ def _events(caplog) -> list[tuple]:
 
 def test_engine_reports_each_step(work_dir, src_dir, dst_dir, fake_runner, caplog):
     caplog.set_level(logging.INFO, logger="backup_server")
+    (dst_dir / "test-task").mkdir()
     _task(work_dir, src_dir, dst_dir, fake_runner(returncode=0)).start()
     assert _events(caplog) == [
         ("step_start", "backup", None), ("step_end", "backup", True),
         ("step_start", "retention", None), ("step_end", "retention", True),
         ("step_start", "sync", None), ("step_end", "sync", True),
+        ("step_start", "space", None), ("step_end", "space", True),
     ]
 
 
@@ -154,6 +156,7 @@ def test_engine_reports_skipped_steps(work_dir, src_dir, dst_dir, fake_runner_se
     assert _events(caplog) == [
         ("step_start", "backup", None), ("step_end", "backup", False),
         ("step_skipped", "retention", None), ("step_skipped", "sync", None),
+        ("step_skipped", "space", None),
     ]
 
 
@@ -204,7 +207,7 @@ def test_scheduler_applies_progress_events():
     finally:
         state.finish(success=True)
     assert snap["task"] == {"name": "b", "index": 2, "total": 2}
-    assert [s["state"] for s in snap["steps"]] == ["failed", "skipped", "pending"]
+    assert [s["state"] for s in snap["steps"]] == ["failed", "skipped", "pending", "pending"]
     assert snap["seq"] == 5
 
 

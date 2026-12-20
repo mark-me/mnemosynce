@@ -25,6 +25,9 @@ from pathlib import Path
 from backup_server.database import INTERRUPTED_STEP
 from web.clock import show_unix
 
+# The steps the task table shows how long they usually take
+STEP_ESTIMATES = ("backup", "retention", "sync", "space")
+
 
 def _connect(db_path: Path) -> sqlite3.Connection:
     """Open a SQLite connection to the dashboard database with row dict access.
@@ -407,7 +410,7 @@ def get_task_durations(db_path: Path, runs: int = 5) -> dict[str, dict]:
                 (runs,),
             ).fetchall()
             steps = {
-                step: _step_estimates(conn, step, runs) for step in ("backup", "retention", "sync")
+                step: _step_estimates(conn, step, runs) for step in STEP_ESTIMATES
             }
             conn.rollback()  # only read
     except sqlite3.Error:
@@ -436,3 +439,19 @@ def format_duration(seconds: float | None) -> str:
     if mins < 60:
         return f"{mins} min"
     return f"{mins // 60} h {mins % 60} min"
+
+
+def format_bytes(size: int | None) -> str:
+    """A size for display, in powers of 1000 as a disk is sold: ``340 MB``,
+    ``1.2 GB``; ``—`` for none."""
+    if size is None:
+        return "—"
+    value = float(size)
+    for unit in ("B", "kB", "MB", "GB", "TB"):
+        if value < 1000 or unit == "TB":
+            break
+        value /= 1000
+    if unit == "B":
+        return f"{int(value)} B"
+    return f"{value:.1f} {unit}" if value < 10 else f"{value:.0f} {unit}"
+

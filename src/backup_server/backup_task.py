@@ -11,6 +11,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT
+from .space import SPACE_STEP, count_task
 
 logger = logging.getLogger(__name__)
 
@@ -148,7 +149,7 @@ class BackupTask:
                 logger.error(reason)
                 self._status["success"] = False
                 self._status["dt_task_end"] = time.time()
-                for step in ("backup", "retention", "sync"):
+                for step in ("backup", "retention", "sync", SPACE_STEP):
                     self._status["steps"].append(self._make_skipped_step(step, reason=reason))
                 return self._status
             self._status["step"] = None
@@ -214,6 +215,9 @@ class BackupTask:
             )
             self._status["steps"].append(self._make_skipped_step("retention"))
             self._status["steps"].append(self._make_skipped_step("sync"))
+            self._status["steps"].append(
+                self._make_skipped_step(SPACE_STEP, reason="No new snapshot to count")
+            )
             return self._status
 
         success = self._backup()
@@ -238,7 +242,15 @@ class BackupTask:
                 else:
                     success = self._sync_remote()
 
+        # Whether the task succeeded is settled: counting the space does not
+        # change it, and only follows a backup that made a snapshot
         self._status["success"] = success
+        if self._status["steps"][0].get("success"):
+            self._count_space()
+        else:
+            self._status["steps"].append(
+                self._make_skipped_step(SPACE_STEP, reason="No new snapshot to count")
+            )
         self._status["dt_task_end"] = time.time()
         return self._status
 
@@ -384,6 +396,52 @@ class BackupTask:
             dir_from=dir_local,
             dir_to=dir_remote,
         )
+
+    def _count_space(self) -> None:
+        """Count the space the task's snapshots take (``space.count_task``),
+        as the step ``space``, into ``status["space"]``.
+
+        The step fails when the task folder cannot be read; the task does
+        not, as its backup is done. The error goes into the step's log.
+        """
+        step_name = SPACE_STEP
+        task_dir = Path(self._ensure_dir_path(self._dir_local)) / self._name
+        file_log = self._prepare_step_log("_space.log")
+        self._event(f"Task '{self._name}' step '{step_name}' started", "step_start", step=step_name)
+        start_time = time.time()
+        self._status["step"] = {"step": step_name, "dt_start": start_time}
+        self._changed()
+        try:
+            space = count_task(task_dir)
+            self._status["space"] = space.as_dict()
+            success = True
+            logger.info(
+                "Task '%s' takes %d bytes in %d snapshots, %d bytes as full copies",
+                self._name, space.used, len(space.snapshots), space.full_copies,
+            )
+        except OSError as exc:
+            success = False
+            message = f"Could not count the space of {task_dir}: {exc}"
+            logger.error(message)
+            try:
+                file_log.write_text(message + "\n", encoding="utf-8")
+            except OSError:
+                logger.warning("Cannot write %s", file_log, exc_info=True)
+        self._log_step_result(step_name, success, None)
+        self._status["steps"].append(
+            {
+                "step": step_name,
+                "dir_from": str(task_dir),
+                "dir_to": None,
+                "success": success,
+                "dt_start": start_time,
+                "dt_end": time.time(),
+                "time_elapsed": time.strftime("%H:%M:%S", time.gmtime(time.time() - start_time)),
+                "file_log": file_log,
+            }
+        )
+        self._status["step"] = None
+        self._changed()
 
     def _run_step(
         self,

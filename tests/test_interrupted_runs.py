@@ -44,6 +44,7 @@ def test_backup_task_reports_the_run_as_it_goes(tmp_path, src_dir, dst_dir, fake
         ),
     )
     (tmp_path / "remote").mkdir()
+    (dst_dir / "t0").mkdir()
     status = task.start()
 
     assert status["success"]
@@ -52,6 +53,8 @@ def test_backup_task_reports_the_run_as_it_goes(tmp_path, src_dir, dst_dir, fake
         ("backup", []), (None, ["backup"]),
         ("retention", ["backup"]), (None, ["backup", "retention"]),
         ("sync", ["backup", "retention"]), (None, ["backup", "retention", "sync"]),
+        ("space", ["backup", "retention", "sync"]),
+        (None, ["backup", "retention", "sync", "space"]),
     ]
     assert status["lock_path"].endswith(".lock")
 
