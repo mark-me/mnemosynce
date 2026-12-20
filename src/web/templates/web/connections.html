@@ -67,7 +67,8 @@
       <div class="card-body">
         <p class="text-body-secondary small">
           Tests reachability in three steps: ping, SSH login, and (optionally)
-          whether a directory exists on the remote host.
+          whether a directory exists on the remote host. SSH decides: a host
+          that does not answer ping passes when SSH works.
           {% if targets %}A test here counts for the checklist only when user
           and host are exactly those of a host in the configuration.{% endif %}
         </p>
@@ -210,9 +211,11 @@
          </div>`;
     } else {
       steps.forEach(step => {
-        const icon   = step.ok
+        const icon = step.ok
           ? '<i class="bi bi-check-circle-fill text-success me-2"></i>'
-          : '<i class="bi bi-x-circle-fill text-danger me-2"></i>';
+          : step.warning
+            ? '<i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>'
+            : '<i class="bi bi-x-circle-fill text-danger me-2"></i>';
         const detail = step.detail
           ? `<div class="step-detail text-body-secondary">${esc(step.detail)}</div>`
           : "";

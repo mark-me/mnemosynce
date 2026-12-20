@@ -1,4 +1,5 @@
 """Tests for backup_task.py."""
+import subprocess
 from pathlib import Path
 
 from backup_server.backup_task import BackupTask
@@ -81,33 +82,89 @@ def test_test_location_local_missing_dir(work_dir, src_dir, dst_dir, fake_runner
     assert task._test_location("/nonexistent/path/xyz") is False
 
 
-def test_test_location_remote_delegates_to_host_reachable(work_dir, src_dir, dst_dir, fake_runner):
-    # All three subprocess calls (ping, ssh exit, ssh test -d) succeed
-    task = make_task(work_dir, src_dir, dst_dir, fake_runner(returncode=0))
+def _recording_runner(results: dict):
+    """A runner that answers by the command (``ping``, ``exit``, ``test``,
+    ``mkdir``) and records each command it ran."""
+    calls = []
+
+    def runner(cmd, **kwargs):
+        calls.append(cmd)
+        key = "ping" if cmd[0] == "ping" else cmd[-1].split()[0]
+        returncode, stderr = results.get(key, (0, ""))
+        return subprocess.CompletedProcess(cmd, returncode, stdout="", stderr=stderr)
+
+    return runner, calls
+
+
+def test_a_reachable_host_is_not_pinged(work_dir, src_dir, dst_dir):
+    """SSH decides; a host that drops ping, such as Windows, costs no wait."""
+    runner, calls = _recording_runner({"ping": (1, "")})
+    task = make_task(work_dir, src_dir, dst_dir, runner)
+
     assert task._test_location("user@host:/some/dir") is True
+    assert [c[0] for c in calls] == ["ssh", "ssh"]
+    assert calls[0] == ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
+                        "user@host", "exit"]
 
 
-def test_test_location_remote_ping_fails(work_dir, src_dir, dst_dir, fake_runner_sequence):
-    runner = fake_runner_sequence([(1, "")])  # ping fails
+def test_a_host_that_is_off_names_ping_and_ssh(work_dir, src_dir, dst_dir, caplog):
+    runner, calls = _recording_runner({
+        "exit": (255, "ssh: connect to host host port 22: Connection timed out\n"),
+        "ping": (1, ""),
+    })
+    task = make_task(work_dir, src_dir, dst_dir, runner)
+
+    assert task._test_location("user@host:/some/dir") is False
+    assert calls[1] == ["ping", "-c", "1", "-W", "3", "host"]
+    assert task._unreachable == (
+        "Cannot reach host 'host': no answer to ping and no SSH connection as 'user': "
+        "ssh: connect to host host port 22: Connection timed out"
+    )
+    assert task._unreachable in caplog.text
+
+
+def test_a_host_that_refuses_ssh_says_it_answers_ping(work_dir, src_dir, dst_dir):
+    runner, _ = _recording_runner({"exit": (255, "Permission denied (publickey).")})
+    task = make_task(work_dir, src_dir, dst_dir, runner)
+
+    assert task._test_location("user@host:/some/dir") is False
+    assert task._unreachable == (
+        "Host 'host' answers ping, but SSH as 'user' failed: Permission denied (publickey)."
+    )
+
+
+def test_test_location_remote_dir_missing(work_dir, src_dir, dst_dir):
+    """Without create_if_missing a missing folder fails, and is not created."""
+    runner, calls = _recording_runner({"test": (1, "")})
     task = make_task(work_dir, src_dir, dst_dir, runner)
     assert task._test_location("user@host:/some/dir") is False
+    assert not any("mkdir" in c[-1] for c in calls)
 
 
-def test_test_location_remote_ssh_login_fails(work_dir, src_dir, dst_dir, fake_runner_sequence):
-    runner = fake_runner_sequence([(0, ""), (1, "")])  # ping ok, ssh login fails
-    task = make_task(work_dir, src_dir, dst_dir, runner)
-    assert task._test_location("user@host:/some/dir") is False
+def test_an_unreachable_remote_store_is_the_reason_the_sync_did_not_run(
+    work_dir, src_dir, dst_dir
+):
+    runner, _ = _recording_runner({"exit": (255, ""), "ping": (1, "")})
+    task = make_task(work_dir, src_dir, dst_dir, runner, remote="user@store:/backups")
+
+    status = task.start()
+
+    sync = next(s for s in status["steps"] if s["step"] == "sync")
+    assert sync["skip_reason"] == (
+        "Cannot reach host 'store': no answer to ping and no SSH connection as 'user'"
+    )
 
 
-def test_test_location_remote_dir_missing(work_dir, src_dir, dst_dir, fake_runner_sequence):
-    runner = fake_runner_sequence([
-        (0, ""),  # ping
-        (0, ""),  # ssh login
-        (1, ""),  # dir missing
-        (0, ""),  # mkdir succeeds
-    ])
-    task = make_task(work_dir, src_dir, dst_dir, runner)
-    assert task._test_location("user@host:/some/dir") is False
+def test_an_unreachable_source_is_the_reason_the_backup_did_not_run(tmp_path, dst_dir):
+    runner, _ = _recording_runner({"exit": (255, ""), "ping": (0, "")})
+    task = BackupTask(
+        task={"name": "t", "dir_source": "user@pc:/home/user", "excludes": []},
+        dir_local=str(dst_dir), dir_remote=str(dst_dir), work_dir=tmp_path, runner=runner,
+    )
+
+    status = task.start()
+
+    assert status["steps"][0]["skip_reason"] == "Host 'pc' answers ping, but SSH as 'user' failed"
 
 
 # ---------------------------------------------------------------------------
@@ -152,7 +209,7 @@ def test_run_step_creates_log_file_entry(work_dir, src_dir, dst_dir, fake_runner
 # ---------------------------------------------------------------------------
 
 def test_start_full_success(work_dir, src_dir, dst_dir, fake_runner):
-    # ping + ssh-login + ssh-dir + backup + retention + ping + ssh-login + ssh-dir + sync
+    # backup + retention + ssh-login + ssh-dir (the remote store) + sync
     # All succeed
     task = make_task(work_dir, src_dir, dst_dir, fake_runner(returncode=0))
     status = task.start()

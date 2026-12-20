@@ -26,9 +26,7 @@ None at the moment.
 
 ## 🔌 Connections and setup {#connections}
 
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| A remote host must answer a ping before SSH is tried, both in the connection test and before every backup and sync. Some machines do not answer ping while SSH works fine, such as Windows with its default firewall, or a network that drops ICMP. | High | Such a host cannot be backed up: a task with it as its source fails as *not reachable* without a backup, and the sync to a remote store on it is skipped, so the run fails. The connection test fails too, and the *Connection tested* check on the dashboard stays open. | [Step 3 — Connections](../user/setup-wizard.md#step-3-connections), [#66](https://github.com/mark-me/mnemosynce/issues/66) |
+None at the moment.
 
 ## 📧 Email reports {#email}
 

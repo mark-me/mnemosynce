@@ -35,6 +35,7 @@
         <div class="card-body">
           <p class="text-body-secondary small mb-3">
             Tests ping, SSH login, and whether the remote directory exists.
+            SSH decides: a host that does not answer ping passes when SSH works.
           </p>
           <div class="row g-2 mb-2">
             <div class="col-5">
@@ -105,6 +106,7 @@
         <div class="card-body">
           <p class="text-body-secondary small mb-3">
             Tests ping, SSH login, and optionally a remote directory.
+            SSH decides: a host that does not answer ping passes when SSH works.
           </p>
           <div class="row g-2 mb-3">
             <div class="col-5">
@@ -265,7 +267,9 @@
       steps.forEach(step => {
         const icon = step.ok
           ? '<i class="bi bi-check-circle-fill text-success me-2"></i>'
-          : '<i class="bi bi-x-circle-fill text-danger me-2"></i>';
+          : step.warning
+            ? '<i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>'
+            : '<i class="bi bi-x-circle-fill text-danger me-2"></i>';
         const detail = step.detail
           ? `<div class="text-body-secondary small ms-4">${esc(step.detail)}</div>`
           : "";

@@ -118,7 +118,7 @@ def test_remote_source_runs_the_command_over_ssh(tmp_path):
     task._backup()
     cmd, kwargs = runner.calls[0]
     assert cmd == ["ssh", "-F", str(tmp_path / "ssh_config"), "-o", "BatchMode=yes",
-                   "mark@dbhost", "make-dump"]
+                   "-o", "ConnectTimeout=10", "mark@dbhost", "make-dump"]
     assert kwargs["timeout"] == 60
 
 

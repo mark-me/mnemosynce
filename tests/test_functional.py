@@ -3,8 +3,10 @@
 The tests over SSH start an SSH server with rsync in a container, from the base image of
 Mnemosynce's own Dockerfile, and run whole tasks against it: a remote source with a command
 before the backup, and a remote store, as the app runs them, through an SSH config with a key
-and a known_hosts file. They need Docker, ping, ssh, ssh-keygen, ssh-keyscan and rsync, and are
-skipped without them; with MNEMOSYNCE_FUNCTIONAL_REQUIRED=1, as in CI, they fail instead.
+and a known_hosts file. The server does not answer ping, as Windows with its default firewall
+does not: SSH decides whether a host can be reached. They need Docker, ping, ssh, ssh-keygen,
+ssh-keyscan and rsync, and are skipped without them; with MNEMOSYNCE_FUNCTIONAL_REQUIRED=1, as in
+CI, they fail instead.
 
     uv run --extra dev pytest -v -m functional
 """
@@ -95,6 +97,8 @@ def ssh_server(tmp_path_factory):
     started = subprocess.run(
         [
             "docker", "run", "-d", "--rm", "--name", name,
+            # A host that drops ping, as Windows does with its default firewall
+            "--sysctl", "net.ipv4.icmp_echo_ignore_all=1",
             "-v", f"{key}.pub:/tmp/key.pub:ro",
             _base_image(), "sh", "-c", SERVER_SETUP,
         ],
@@ -134,16 +138,43 @@ def ssh_server(tmp_path_factory):
         subprocess.run(["docker", "rm", "-f", name], capture_output=True)
 
 
-def _run_task(server: SshServer, tmp_path: Path, task: dict) -> dict:
+def _run_task(server: SshServer, tmp_path: Path, task: dict, dir_remote: str = "") -> dict:
     work = tmp_path / "work"
     work.mkdir(exist_ok=True)
     return BackupTask(
         task=task,
         dir_local=str(tmp_path / "local"),
-        dir_remote=server.location("/store"),
+        dir_remote=dir_remote or server.location("/store"),
         work_dir=work,
         ssh_config_file=server.ssh_config,
     ).start()
+
+
+def test_the_server_does_not_answer_ping(ssh_server):
+    """What the other tests over SSH rely on: the host drops ping."""
+    ping = subprocess.run(["ping", "-c", "1", "-W", "2", ssh_server.ip], capture_output=True)
+    assert ping.returncode != 0
+
+
+def test_a_store_that_is_off_fails_within_the_time_limit(ssh_server, tmp_path):
+    """No answer to ping or SSH: the sync is skipped after the connect time limit,
+    with a reason that names both."""
+    name = f"off-{tmp_path.name}"
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "a.txt").write_text("a\n")
+    # TEST-NET-1 (RFC 5737): an address nothing answers on
+    begin = time.monotonic()
+    status = _run_task(ssh_server, tmp_path, {"name": name, "dir_source": str(source)},
+                       dir_remote=f"{USER}@192.0.2.1:/store")
+    took = time.monotonic() - begin
+
+    assert _steps(status) == {"backup": True, "retention": True, "sync": False}
+    sync = next(s for s in status["steps"] if s["step"] == "sync")
+    assert sync["skip_reason"].startswith(
+        "Cannot reach host '192.0.2.1': no answer to ping and no SSH connection as 'backup'"
+    ), sync["skip_reason"]
+    assert took < 30, took  # ConnectTimeout=10, and a ping of at most 3 s
 
 
 def _steps(status: dict) -> dict:
