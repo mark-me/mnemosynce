@@ -65,12 +65,12 @@ To revert a task back to the global schedule, click **Reset** on its card.
 │ ┌─────── hour    (0–23)
 │ │ ┌───── day     (1–31)
 │ │ │ ┌─── month   (1–12)
-│ │ │ │ ┌─ weekday (0–6, Sun=0)
+│ │ │ │ ┌─ weekday (0–7, Sun=0 or 7)
 │ │ │ │ │
 0 4 * * *
 ```
 
-Special characters: `*` any, `,` list, `-` range, `/` step.
+Special characters: `*` any, `,` list, `-` range, `/` step. Weekdays can also be written as names: `sun`, `mon` … `sat`, so `mon-fri` is the same as `1-5`.
 
 Use [crontab.guru](https://crontab.guru) to check an expression before saving.
 

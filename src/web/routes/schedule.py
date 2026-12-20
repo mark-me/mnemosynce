@@ -39,14 +39,18 @@ bp = Blueprint("schedule", __name__, url_prefix="/schedule")
 
 
 def _validate_cron(expr: str) -> str | None:
-    from apscheduler.triggers.cron import CronTrigger
+    """An error message for a cron expression the scheduler cannot use, or None.
+
+    Checked with the trigger the scheduler builds, so what is accepted here is
+    what runs.
+    """
+    from web.scheduler import cron_trigger
 
     parts = expr.strip().split()
     if len(parts) != 5:
         return "Cron expression must have exactly 5 fields: minute hour day month weekday"
     try:
-        minute, hour, day, month, day_of_week = parts
-        CronTrigger(minute=minute, hour=hour, day=day, month=month, day_of_week=day_of_week)
+        cron_trigger(expr)
     except Exception as exc:
         return f"Invalid cron expression: {exc}"
     return None
