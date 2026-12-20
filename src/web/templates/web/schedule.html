@@ -7,7 +7,8 @@
 <h2 class="h4 mb-1"><i class="bi bi-clock-history me-2"></i>Schedule {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
 <p class="text-body-secondary small mb-4">
   Set a global default schedule that applies to all tasks, then override
-  individual tasks as needed. All times are in UTC.
+  individual tasks as needed. All times are in the server's time zone,
+  <strong>{{ time_zone }}</strong>.
 </p>
 
 <div class="row g-4">
@@ -84,7 +85,7 @@
       <div class="table-responsive">
         <table class="table table-sm mb-0 small align-middle">
           <thead class="table-secondary">
-            <tr><th>Task</th><th>Cron</th><th>Next run (UTC)</th></tr>
+            <tr><th>Task</th><th>Cron</th><th>Next run</th></tr>
           </thead>
           <tbody>
             {% for t in status.tasks %}

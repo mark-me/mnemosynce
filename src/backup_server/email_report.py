@@ -65,11 +65,12 @@ def describe_notices(notices: list) -> list[dict]:
         notices (list): From ``LogDB.unreported_notices``.
 
     Returns:
-        list[dict]: Per notice ``task``, ``when`` (a local time) and ``text``.
+        list[dict]: Per notice ``task``, ``when`` (a time in the server's time
+        zone, with its abbreviation) and ``text``.
     """
     lines = []
     for notice in notices:
-        when = datetime.fromtimestamp(notice["dt"]).strftime("%Y-%m-%d %H:%M")
+        when = datetime.fromtimestamp(notice["dt"]).astimezone().strftime("%Y-%m-%d %H:%M %Z")
         if notice["kind"] == "interrupted":
             step = notice["detail"]
             text = f"The run that started at {when} was interrupted during the {step} step"

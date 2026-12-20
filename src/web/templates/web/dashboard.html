@@ -398,7 +398,7 @@
       card.className = "card shadow-sm mb-4 border-primary";
       setTitle("arrow-repeat", "Backup running");
       $("run-task").textContent = RunStatus.taskLabel(snap);
-      $("run-time").textContent = snap.started ? `started ${snap.started} UTC` : "";
+      $("run-time").textContent = snap.started ? `started ${snap.started}` : "";
       show("run-steps", true);
       show("run-progress", true);
       $("run-outcome").hidden = true;
@@ -414,7 +414,7 @@
       setTitle(result.ok ? "check-circle" : "x-circle",
                result.ok ? "Backup finished" : "Backup failed");
       $("run-task").textContent = "";
-      $("run-time").textContent = snap.ended ? `ended ${snap.ended} UTC` : "";
+      $("run-time").textContent = snap.ended ? `ended ${snap.ended}` : "";
       show("run-progress", false);
       // The steps are those of the last task; after a run of several the
       // result says which tasks failed instead

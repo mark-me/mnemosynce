@@ -14,6 +14,28 @@ from web import scheduler
 from web.app import create_app
 
 
+def set_time_zone(monkeypatch, name: str) -> None:
+    """Run the rest of a test in time zone *name*: the app's and the C library's."""
+    from web.clock import server_zone
+
+    monkeypatch.setenv("TZ", name)
+    time.tzset()
+    server_zone.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def _utc(monkeypatch):
+    """Every test runs in UTC, whatever the time zone of the machine; a test
+    that is about time zones sets its own with ``set_time_zone``."""
+    from web.clock import server_zone
+
+    set_time_zone(monkeypatch, "UTC")
+    yield
+    monkeypatch.undo()
+    time.tzset()
+    server_zone.cache_clear()
+
+
 @pytest.fixture(autouse=True)
 def _fresh_login_limit():
     """Failed logins in one test never block a login in another."""

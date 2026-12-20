@@ -20,10 +20,10 @@ stored as failed when the server started again.
 
 import sqlite3
 import statistics
-from datetime import UTC, datetime
 from pathlib import Path
 
 from backup_server.database import INTERRUPTED_STEP
+from web.clock import show_unix
 
 
 def _connect(db_path: Path) -> sqlite3.Connection:
@@ -44,7 +44,7 @@ def _connect(db_path: Path) -> sqlite3.Connection:
 
 
 def _ts(unix: float | None) -> str:
-    """Convert a Unix timestamp into a human-readable UTC display string.
+    """Convert a Unix timestamp into a display string in the server's time zone.
 
     This formats timestamps for use in the dashboard views and returns a
     placeholder when no timestamp is available.
@@ -53,11 +53,12 @@ def _ts(unix: float | None) -> str:
         unix (float | None): The Unix timestamp in seconds, or None if missing.
 
     Returns:
-        str: A formatted ``YYYY-MM-DD HH:MM UTC`` string, or ``"—"`` when no value is provided.
+        str: ``YYYY-MM-DD HH:MM`` and the zone's abbreviation, such as ``CET``,
+        or ``"—"`` when no value is provided.
     """
     if unix is None:
         return "—"
-    return datetime.fromtimestamp(unix, tz=UTC).strftime("%Y-%m-%d %H:%M UTC")
+    return show_unix(unix)
 
 
 def get_summary(db_path: Path) -> dict:
