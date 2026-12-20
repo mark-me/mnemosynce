@@ -83,6 +83,7 @@ Every request but GET, HEAD and OPTIONS must carry the session's CSRF token, or 
 | `schedule` | `/schedule` | `login_required` + `setup_complete_required` (index, run-now, status only) |
 | `dashboard` | `/dashboard` | `login_required` + `setup_complete_required` |
 | `progress` | `/progress` | `login_required` + `setup_complete_required` |
+| `health` | `/health` | — (answers without a login; see [the health check](#health-check-healthpy)) |
 
 `schedule.save` and `schedule.remove` are intentionally **not** gated by `setup_complete_required` — the wizard's Schedule step calls them before setup is complete.
 
@@ -173,6 +174,10 @@ The mail server's settings come from `web/mail.py`: `mail_settings(app)` copies 
 `init_scheduler()` adds the job `stale_check`, which runs `check_stale(app)` every hour. `limits(config)` gives per task its limit in days: `stale_after_days`, or `default_limit_days(cron)` of the task's schedule or the global one, whether it is enabled or not; the longest gap between two fire times in the next 400 days, in the server's time zone, rounded up to whole days after taking off an hour for summer time, plus a day. A task without a schedule gets no limit. `late_tasks(app, now)` gives the tasks over their limit with the text for the dashboard: counted from the end of the last whole success, or else from the task's first run or the first time it was watched, whichever is earlier.
 
 `check_stale()` sends one email for the tasks that went late, those that stayed late for `REPEAT_SECONDS` (three days) since the last email, and those that are back, to `email_report` and `email_admin`, and stores that in the table `stale` only when the email went out, so an email that failed is tried at the next check. The dashboard calls `late_tasks()` for its warning and badges, and shows the page without them if that fails.
+
+## Health check — `health.py`
+
+`/health` and `/health/backups` answer without a login, `200` or `503`, with a JSON body and `Cache-Control: no-store`. `scheduler_problem()` reads the heartbeat that [missed runs](#missed-runs-missed_runspy) writes every minute from a scheduler job: when it is missing or older than `HEARTBEAT_LIMIT` (three minutes), the scheduler has not started or stopped, also when the web app itself still answers. `backups_status()` adds the finished setup, the number of tasks from `load_task_names()`, which refuses a broken config instead of finding no tasks, and the number of tasks in `late_tasks()` of [`stale.py`](#backups-that-stopped-stalepy), so the dashboard, the email and the health check use one rule. The answers give counts only: a broken config is reported without its message, which can name a task, and an exception as *The check failed*, with the details in the log. The image's `HEALTHCHECK` asks `/health` with busybox `wget`, which exits non-zero on a `503`.
 
 ## Dashboard data — `dashboard_data.py`
 

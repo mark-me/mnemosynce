@@ -74,6 +74,7 @@ A secret that was pushed has to be revoked and replaced: removing it in a later 
 | `test_email_report.py` | `enrich_task_status`, `EmailReport._compose_mail`, SMTP send, attachments |
 | `test_email_reports.py` | The mail server's settings, SSL and STARTTLS, `email_when` in the engine and on the Schedule page, the email test, and the weekly summary and when it goes out |
 | `test_stale_backup_warning.py` | The last whole success, the limit from the schedule and `stale_after_days`, which tasks are late, the warning emails and when they go out, the dashboard's warning |
+| `test_health_check.py` | `/health` and `/health/backups`: without a login, the scheduler's heartbeat, the setup, late tasks by the dashboard's rule, a broken config, answers that name no task |
 | `test_main.py` | `main()` end-to-end with fakes, log cleanup, password reader |
 | `test_setup_wizard.py` | `setup_state`, `setup_guard`, wizard routes |
 | `test_run_progress.py` | Progress bars: `RunState` tasks and sync progress, the engine's progress events, backup estimates, the sync script's progress file, state events on the stream |

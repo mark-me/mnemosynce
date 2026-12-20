@@ -71,6 +71,10 @@ def create_app(config: BaseConfig = None) -> Flask:
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(progress_bp)
 
+    # Answers without a login, for Docker and monitoring tools
+    from web.health import bp as health_bp
+    app.register_blueprint(health_bp)
+
     # Help links to the documentation, in every template
     from web.docs import docs_url
     app.jinja_env.globals["docs_url"] = docs_url
