@@ -37,7 +37,7 @@ Every pull request runs these checks, and the repository's ruleset for `main` re
 | `functional` | `tests.yml` | `pytest -m functional`, against an SSH server in a container (see [Functional tests](#functional-tests)) |
 | `lint` | `tests.yml` | `ruff check src tests` |
 | `packages` | `security.yml` | Trivy on the Python packages the image installs |
-| `cdn-libraries` | `security.yml` | `npm audit` on the libraries the templates load from CDNs |
+| `cdn-libraries` | `security.yml` | The web UI's libraries in `static/vendor`: their files against their checksums, and `npm audit` on their versions. The name is from when they came from CDNs |
 | `workflows` | `security.yml` | zizmor on `.github/workflows` |
 | `secrets` | `security.yml` | gitleaks on the whole git history (see [Secrets](#secrets)) |
 | `docs` | `docs.yml` | `zensical build --strict` of the documentation |

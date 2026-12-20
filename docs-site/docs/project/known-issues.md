@@ -35,9 +35,7 @@ None at the moment.
 
 ## 🌐 Web UI {#web-ui}
 
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| The web UI loads Bootstrap, its icons and the configuration editor (CodeMirror) from public CDNs. | Low | On a network without internet the UI loses its layout and icons, and the configuration shows as a plain text box, which can still be edited and saved. When only CodeMirror fails to load while Bootstrap's styles do, from the browser's cache for instance, the configuration cannot be edited, on the configuration page or in the setup wizard: the editor stays empty, and Bootstrap hides the text box behind it. Scheduled backups keep running. | [Web application](../developer/web-app.md), [#68](https://github.com/mark-me/mnemosynce/issues/68) |
+None at the moment.
 
 ## 🐳 Docker image {#docker}
 

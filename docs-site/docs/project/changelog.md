@@ -10,6 +10,8 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ### 🐛 Fixed
 
+- The web UI loaded Bootstrap, its icons and the configuration editor from public CDNs, so on a network without internet it lost its layout, and when only the editor failed to load the configuration could not be edited at all. Mnemosynce now serves these files itself, at the same versions, and the configuration shows as a plain text box that can be edited and saved when the editor does not load
+
 - A cron expression with both a day of the month and a weekday ran only on a day that matched both; it now runs on a day that matches either, as in cron, so `0 4 1 * mon` runs every Monday and on the 1st. A field that starts with `*`, such as `*/2`, still counts as not set, as in cron
 
 ## 📦 v0.6.0 {#v060}

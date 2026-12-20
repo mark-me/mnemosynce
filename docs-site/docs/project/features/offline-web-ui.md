@@ -6,7 +6,7 @@ icon: lucide/wifi-off
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.7.0](../roadmap.md#v070) | Planned | [#57](https://github.com/mark-me/mnemosynce/issues/57) | [Known issues: web UI](../known-issues.md#web-ui) |
+| [v0.7.0](../roadmap.md#v070) | Done | [#57](https://github.com/mark-me/mnemosynce/issues/57) | [Known issues: web UI](../known-issues.md#web-ui) |
 
 ## Why
 
@@ -19,7 +19,7 @@ Nothing different: the pages look and work as now, also without internet.
 ## Rules
 
 - **Mnemosynce serves the files itself**, from `src/web/static/vendor`, at the same versions as now. The published files are committed as they are, so the development server and the image serve the same, and the build needs no network.
-- **The versions and checksums are in one file** in that folder, and the security scan that checks the CDN libraries now reads it.
+- **The versions and checksums are in one file** in that folder, `libraries.json`, and the security scan checks the files against it and the versions for known vulnerabilities.
 - **The editor falls back to a plain text box** when its script cannot run, so the configuration can always be edited.
 - **No build step**: the files are copied in as they are published, not bundled.
 
@@ -33,7 +33,7 @@ Nothing different: the pages look and work as now, also without internet.
 
 ## Done when
 
-- [ ] The UI works with the network cable out, including the configuration editor
-- [ ] No page loads anything from outside Mnemosynce
-- [ ] The security scan checks the served libraries for known vulnerabilities
-- [ ] The known issue is gone from the [known issues](../known-issues.md) page
+- [x] The UI works with the network cable out, including the configuration editor
+- [x] No page loads anything from outside Mnemosynce
+- [x] The security scan checks the served libraries for known vulnerabilities
+- [x] The known issue is gone from the [known issues](../known-issues.md) page

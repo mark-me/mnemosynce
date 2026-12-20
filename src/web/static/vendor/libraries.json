@@ -1,0 +1,38 @@
+{
+  "bootstrap": {
+    "version": "5.3.3",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/",
+    "files": {
+      "dist/css/bootstrap.min.css": "sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH",
+      "dist/js/bootstrap.bundle.min.js": "sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz",
+      "LICENSE": "sha384-Od3qiqwbKwD6NhqWJwcwToq0ndDcfh/DtkFeUTQRim6Is0vZwJjyyEJGCvzR8nYQ"
+    }
+  },
+  "bootstrap-icons": {
+    "version": "1.11.3",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/",
+    "files": {
+      "font/bootstrap-icons.min.css": "sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+",
+      "font/fonts/bootstrap-icons.woff2": "sha384-QV+/zNG6sFIQ/qAWRxaR4sjpF37wr046d3pTS5QlogmJfbmyeiWip4YIIGmdK4pa",
+      "font/fonts/bootstrap-icons.woff": "sha384-jiOBsoZ7OEMAq7BXRR05+D5H/5Lna7TAlXVGHhkfH68p5P1eKJTeI4KCIOfBzG/O",
+      "LICENSE": "sha384-LfT9QJSWg5rdFgGpoZQZYmAgmK8qoIufiu7WaZdEtHliNaP0yBEkDhBsr0PFCk4S"
+    }
+  },
+  "codemirror": {
+    "version": "5.65.17",
+    "source": "https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.17/",
+    "files": {
+      "codemirror.min.css": "sha384-zaeBlB/vwYsDRSlFajnDd7OydJ0cWk+c2OWybl3eSUf6hW2EbhlCsQPqKr3gkznT",
+      "theme/material-darker.min.css": "sha384-eZTPTN0EvJdn23s24UDYJmUM2T7C2ZFa3qFLypeBruJv8mZeTusKUAO/j5zPAQ6l",
+      "codemirror.min.js": "sha384-zY7LskBWhR/9yBYvvefVjyNub/c+0+euc8aTrE7kPDGfvoJs/61uUASfSBkpdIwN",
+      "mode/yaml/yaml.min.js": "sha384-9q49Jm3hZMwxEMLImsxPxLiaptHpFz1PVa26Dg6SVIO+rj5kx0cgOM2+4ikKJFH9",
+      "addon/edit/matchbrackets.min.js": "sha384-LjCI3E8qhhxXZvu7+FCvqx9eZYSowFvuJ7z54KsgI/BDPGKEuysqCg/vYiKHvC4Y",
+      "addon/edit/closebrackets.min.js": "sha384-69mJoUoPPF/C7qPs6lLjvXvrt6w225+rmxWqGO3a1glVjITdnnwPQOtG9FRTd2Ni",
+      "addon/selection/active-line.min.js": "sha384-hcxaXyAtJ30s2NeDu1OHWsQRiHiWuYLTbI596+YFb+f2pFhzO0mDuahZziRPPDxg"
+    },
+    "license": {
+      "source": "https://cdn.jsdelivr.net/npm/codemirror@5.65.17/LICENSE",
+      "checksum": "sha384-z3Gj3i+PbcFqfwbydY1COdh4zqvLx2i/VAkUe4dXpfq5PcTWv4vQ6P22s3RpAGes"
+    }
+  }
+}
