@@ -52,6 +52,14 @@ def _versions(config: Path) -> list[Path]:
     return sorted(p for p in folder.iterdir() if _NAME_RE.match(p.name))
 
 
+def _parts(path: Path) -> tuple[datetime, str]:
+    """When a version was kept, and where it came from, by its name."""
+    match = _NAME_RE.match(path.name)
+    if match is None:
+        raise ValueError(f"Not the name of a version: {path.name}")
+    return _moment(match.group(1)), match.group(2)
+
+
 def _keep(config: Path, text: str, source: str) -> str:
     """Keep ``text`` as the newest version; returns its id."""
     folder = history_dir(config)
@@ -61,7 +69,7 @@ def _keep(config: Path, text: str, source: str) -> str:
     # Always after the newest, also when the clock went back or two writes
     # fall in the same microsecond, so the order of the names is the order
     if newest:
-        last = _moment(_NAME_RE.match(newest[-1].name).group(1))
+        last = _parts(newest[-1])[0]
         if stamp <= last:
             stamp = last + timedelta(microseconds=1)
     version_id = f"{stamp:%Y%m%d-%H%M%S-%f}-{source}"
@@ -128,34 +136,26 @@ def versions(config: Path) -> list[dict]:
     timestamp), ``source`` and ``label`` (where it came from, in words)."""
     found = []
     for path in reversed(_versions(config)):
-        stamp, source = _NAME_RE.match(path.name).groups()
-        found.append({"id": path.stem, "time": _moment(stamp).timestamp(), "source": source,
+        moment, source = _parts(path)
+        found.append({"id": path.stem, "time": moment.timestamp(), "source": source,
                       "label": SOURCES.get(source, source)})
     return found
 
 
 def read_version(config: Path, version_id: str) -> str | None:
-    """The text of a version; None when there is no such version."""
-    if not _NAME_RE.match(f"{version_id}.yml"):
-        return None
-    path = history_dir(config) / f"{version_id}.yml"
-    return path.read_text(encoding="utf-8") if path.is_file() else None
+    """The text of a version; None when there is no such version.
 
-
-def previous(config: Path, version_id: str) -> str | None:
-    """The id of the version before ``version_id``; None for the first."""
-    ids = [p.stem for p in _versions(config)]
-    if version_id not in ids:
-        return None
-    index = ids.index(version_id)
-    return ids[index - 1] if index else None
+    The id is looked up among the versions in the folder, so no path is
+    made from it: an id from a request never reaches the file system."""
+    path = next((p for p in _versions(config) if p.stem == version_id), None)
+    return path.read_text(encoding="utf-8") if path and path.is_file() else None
 
 
 def change(old: str, new: str) -> list[dict]:
     """What changed from ``old`` to ``new``, as lines: each with ``kind``,
     ``"removed"``, ``"added"``, ``"same"`` (a line around a change) or
     ``"skip"`` (lines left out between two changes), and ``text``."""
-    lines = []
+    lines: list[dict] = []
     diff = difflib.unified_diff(old.splitlines(), new.splitlines(), lineterm="", n=2)
     for number, line in enumerate(diff):
         if number < 2:          # the --- and +++ lines that name the files
