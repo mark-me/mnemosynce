@@ -170,7 +170,7 @@ def _validate(raw_yaml: str) -> list:
     try:
         parsed = yaml.safe_load(raw_yaml)
     except yaml.YAMLError as exc:
-        return [f"YAML syntax error: {exc}"]
+        return [_syntax_error(exc)]
     if not isinstance(parsed, dict):
         return ["Config must be a YAML mapping."]
     required = ["dir_backup_local", "dir_backup_remote", "email_sender", "email_report", "tasks"]
@@ -207,6 +207,17 @@ def _validate(raw_yaml: str) -> list:
     return errors
 
 
+def _syntax_error(exc: yaml.YAMLError) -> str:
+    """Where the YAML does not parse, in words of our own: the parser's text
+    goes to the log, not into a page or an answer."""
+    logger.debug("YAML refused: %s", exc)
+    mark = getattr(exc, "problem_mark", None)
+    if mark is None:
+        return "YAML syntax error: the text is not valid YAML."
+    return (f"YAML syntax error on line {int(mark.line) + 1}, column {int(mark.column) + 1}: "
+            "check the indentation, a missing colon, or a quote that is not closed.")
+
+
 def _schedule_errors(schedule, what: str) -> list[str]:
     """Check a ``schedule``: a mapping with a cron expression the scheduler
     can use. ``what`` names it in the message."""
@@ -223,7 +234,10 @@ def _schedule_errors(schedule, what: str) -> list[str]:
     try:
         cron_trigger(cron)
     except Exception as exc:
-        return [f"{what}: the cron expression '{cron}' is not valid: {exc}"]
+        logger.debug("Cron expression %r refused: %s", cron, exc)
+        return [f"{what}: the cron expression '{cron}' is not valid: each field takes a "
+                "number in its range, a list, a range or *: minute 0-59, hour 0-23, "
+                "day 1-31, month 1-12, weekday 0-6."]
     return []
 
 

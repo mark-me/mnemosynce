@@ -38,7 +38,7 @@ from backup_server.dumps import DATABASES
 from web import task_form
 from web.auth import login_required
 from web.clock import server_zone, show
-from web.routes.config_editor import _config_path, _validate, _write
+from web.routes.config_editor import _check_local_paths, _config_path, _validate, _write
 from web.scheduler import cron_trigger
 from web.setup_guard import setup_complete_required
 from web.setup_state import remote_locations
@@ -149,12 +149,11 @@ def _written(form) -> tuple[str | None, list[str]]:
     values = task_form.task_values(form, current, glob.get("cron") if glob else None)
     try:
         written = task_form.apply(text, old_name, values)
-    except (ValueError, task_form.TaskNotFound) as exc:
-        return None, [f"The task cannot be written into the configuration: {exc}. "
-                      "Open the configuration editor to fix the file."]
-    except Exception as exc:  # ruamel's errors, for a file that is not YAML
+    except task_form.TaskNotFound:
+        return None, [f"There is no task '{old_name}' in the configuration any more."]
+    except Exception as exc:  # no list of tasks, or ruamel's errors for a file that is not YAML
         logger.warning("Cannot write a task into the configuration: %s", exc)
-        return None, ["The configuration is not valid YAML. "
+        return None, ["The task cannot be written into the configuration as it is. "
                       "Open the configuration editor to fix the file."]
     return written, _validate(written)
 
@@ -217,7 +216,6 @@ def _notes(form) -> list[dict]:
             f"Renaming starts the task afresh as '{name}': a new task folder and a new run "
             f"history. The snapshots of '{old_name}' stay where they are, under the old name, "
             "until you remove them.")})
-    path = (form.get("source_path") or "").strip()
     if form.get("source_kind") == "remote":
         login = (form.get("source_login") or "").strip()
         host = login.split("@", 1)[1] if "@" in login else ""
@@ -226,9 +224,15 @@ def _notes(form) -> list[dict]:
                                   "trust it and test the connection.",
                           "link": url_for("connections.index"),
                           "link_text": "Connections"})
-    elif path.startswith("/") and not Path(path).is_dir():
-        notes.append({"text": f"Path not found: \"{path}\" — make sure the volume is mounted."})
     return notes
+
+
+def _missing_source(written: str, name: str) -> list[dict]:
+    """The editor's warning for the task's local folder, when it is not
+    there: checked on the configuration as it would be written, as a save in
+    the editor checks it."""
+    task = next((t for t in _tasks(_parsed(written)) if t.get("name") == name), None)
+    return [{"text": w} for w in _check_local_paths({"tasks": [task]})] if task else []
 
 
 @bp.route("/check", methods=["POST"])
@@ -246,7 +250,8 @@ def check():
         cron = glob.get("cron") if glob and glob.get("enabled") else ""
     return jsonify({
         "errors": errors,
-        "notes": _notes(form),
+        "notes": _notes(form) + (_missing_source(written, (form.get("name") or "").strip())
+                                 if written else []),
         "next_runs": _next_runs(cron) if schedule != "none" and cron else [],
     })
 

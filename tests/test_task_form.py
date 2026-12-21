@@ -247,3 +247,11 @@ def test_a_task_whose_own_schedule_is_removed_follows_the_global_one(app, client
     scheduler.remove_schedule(app, task_name="docs")
     job = scheduler.get_scheduler().get_job("backup_task_docs")
     assert job is not None and "hour='4'" in str(job.trigger)
+
+
+def test_a_yaml_error_says_where_without_the_parsers_text(client, config):
+    response = client.post("/config/", data={"raw_yaml": "tasks:\n  - name: [a\n"})
+    page = html.unescape(response.get_data(as_text=True))
+    assert response.status_code == 422
+    assert "YAML syntax error on line 3, column 1" in page
+    assert "while parsing" not in page
