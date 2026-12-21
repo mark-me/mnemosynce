@@ -1,6 +1,27 @@
 /* The screenshots of the web UI in the user guide (docs-site/screenshots.py):
-   a thin border sets them off from the page, in both themes */
+   a thin border sets them off from the page, in both themes, and a click
+   enlarges them (javascripts/zoom.js) */
 .md-typeset img.screenshot {
   border: 1px solid var(--md-default-fg-color--lightest);
   border-radius: 0.4rem;
+  cursor: zoom-in;
+}
+
+/* The screenshot enlarged: as large as the window allows, over a dimmed page */
+.screenshot-zoom {
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+}
+.screenshot-zoom::backdrop {
+  background: rgb(0 0 0 / 0.8);
+}
+.screenshot-zoom img {
+  display: block;
+  width: 96vw;
+  height: 96vh;
+  object-fit: contain;
 }

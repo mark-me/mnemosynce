@@ -11,6 +11,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### ✨ Added
 
 - Screenshots of the web UI in the user guide: the dashboard, the progress view, the history and the space of a task, the Snapshots pages, finding a file, the changes between two snapshots, restoring and checking, the configuration editor, the task form and the configuration's history, the Schedule, SSH Keys and Connections pages, the four steps of the setup wizard, and moving to another server. Each is in a light and a dark version, and the one of the guide's theme is shown, on the site and in the help of the web app. A script makes them from the app with demo data ([#147](https://github.com/mark-me/mnemosynce/issues/147))
+- A click on a screenshot in the user guide enlarges it to the size of the window; a click or Escape closes it. With the keyboard: Tab to the screenshot, then Enter
 - Updates and what stays stable: a page in the user guide on how to update, which image tag to use, and what an update keeps as it is from 1.0 on: the configuration file, the data folder, the snapshots, the environment variables, `/health` and `/health/backups`, and an export to move to another server; what may change in any version, and what a major version may change and how. A test starts each new version on the data of the release before it, made by that release's own code; see [updates and what stays stable](../user/updating.md) ([#59](https://github.com/mark-me/mnemosynce/issues/59))
 
 ### 🐛 Fixed
