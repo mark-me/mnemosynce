@@ -4,6 +4,9 @@ site_description = "A backup orchestrator for Linux home servers — user and de
 site_author      = "Mark Zwart"
 copyright        = "Copyright &copy; 2026 Mark Zwart — MIT Licence"
 
+# The border of the screenshots of the web UI
+extra_css = ["stylesheets/screenshots.css"]
+
 nav = [
   { "Home" = "index.md" },
   { "User guide" = [

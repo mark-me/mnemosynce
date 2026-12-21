@@ -21,6 +21,9 @@ Both are made, installed and tested in the web UI, without a shell.
 
 Go to **:lucide-settings: Settings → :lucide-key: SSH Keys** (or the **SSH Keys** step of the setup wizard).
 
+![The SSH Keys page: the remote store's key, making a key, and the keys with their hosts](../images/screens/ssh-keys-light.webp#only-light){ .screenshot loading=lazy }
+![The SSH Keys page: the remote store's key, making a key, and the keys with their hosts](../images/screens/ssh-keys-dark.webp#only-dark){ .screenshot loading=lazy }
+
 ### Generating a key
 
 1. Enter a name — letters, numbers, hyphens, and underscores only (e.g. `desktop_mark`).
@@ -86,7 +89,10 @@ The setup wizard's **Copy key** installs the key tied to that host, or else the 
 
 Before an SSH connection can succeed non-interactively (during a backup run or a connection test), the remote host's public key must be present in `known_hosts`. Use the **Trust host key** panel on **Settings → Connections**:
 
-1. Enter the hostname (e.g. `pibackup` or `desktop-ubuntu`).
+![The Connections page: the hosts in the configuration, tested, and trusting a host key](../images/screens/connections-light.webp#only-light){ .screenshot loading=lazy }
+![The Connections page: the hosts in the configuration, tested, and trusting a host key](../images/screens/connections-dark.webp#only-dark){ .screenshot loading=lazy }
+
+1. Enter the hostname (e.g. `nas` or `laptop`).
 2. Click **Trust host key**.
 
 The application runs `ssh-keyscan` against that host and appends the result to `/data/ssh/known_hosts`. This file is inside the persistent data volume so it survives container restarts.

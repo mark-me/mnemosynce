@@ -10,6 +10,9 @@ Backups can run on a fixed schedule using standard cron expressions, or be trigg
 
 Go to **:lucide-history: Schedule** in the navigation bar (or the Schedule step of the setup wizard) and set a cron expression under **Global default schedule**. This applies to every task that does not have its own override.
 
+![The Schedule page: the global schedule, the upcoming runs, and the tasks' own schedules](../images/screens/schedule-light.webp#only-light){ .screenshot loading=lazy }
+![The Schedule page: the global schedule, the upcoming runs, and the tasks' own schedules](../images/screens/schedule-dark.webp#only-dark){ .screenshot loading=lazy }
+
 Enter a five-field cron expression or pick a preset:
 
 | Preset | Expression | Description |

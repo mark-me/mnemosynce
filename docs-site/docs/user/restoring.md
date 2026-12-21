@@ -40,6 +40,9 @@ While a backup runs, it writes to a folder named `.in-progress-<date>` in the ta
 
 **Navigation → :lucide-folder-open: Snapshots**, or the folder button of a task on the dashboard, shows the snapshots of the local store, without a shell on the server:
 
+![The snapshots of a task, with finding a file and comparing two snapshots above them](../images/screens/snapshots-light.webp#only-light){ .screenshot loading=lazy }
+![The snapshots of a task, with finding a file and comparing two snapshots above them](../images/screens/snapshots-dark.webp#only-dark){ .screenshot loading=lazy }
+
 1. **Pick a task**: the tasks in your configuration, each with its number of snapshots and the newest.
 2. **Pick a snapshot**: the task's snapshots, newest first, with what each backup added where it was counted (see [where the space goes](monitoring.md#where-the-space-goes)), and how long the [retention policy](configuration.md#retention-policy) keeps it: the rules that keep it and until when, or *Goes at the next backup*. A date on the [space page](monitoring.md#where-the-space-goes) of a task leads here too.
 3. **Walk its folders**, as in a file manager: folders first, then files, with their size and when they were last changed. The path bar goes back up, and the snapshot button at the top opens the same folder in another snapshot.
@@ -58,6 +61,9 @@ Only the snapshots are shown: never the `.in-progress-` or `.replaced-` folder o
 
 When you do not know which snapshot still has a file, or when it changed, **:lucide-search: Find a file in all snapshots** on a task's snapshot list searches every snapshot of the task for files whose name holds what you type, such as `invoice` or `.xlsx`; upper and lower case do not matter.
 
+![A file found in all snapshots: its versions, and the snapshots that hold each](../images/screens/find-light.webp#only-light){ .screenshot loading=lazy }
+![A file found in all snapshots: its versions, and the snapshots that hold each](../images/screens/find-dark.webp#only-dark){ .screenshot loading=lazy }
+
 Each file found is listed with its path and its **versions**: the snapshots that hold the same file, such as *2026-03-01 to 2026-04-17*, with its size and when it was last changed, a link to its folder in the last of those snapshots, and a download. A new version starts where the file changed: its content, but also only its permissions or owner, as a snapshot then holds a new copy of it. A file that was gone from a snapshot and came back starts a new range too.
 
 The search walks the snapshots oldest first, and the results grow as it goes: a file found in the first snapshot gets its later versions as the newer snapshots are searched. On a large task that takes a while; **:lucide-square: Stop** ends it, and keeps what was found.
@@ -69,6 +75,9 @@ The search walks the snapshots oldest first, and the results grow as it goes: a 
 ### What changed between two snapshots
 
 To see when a folder lost its files, or what a backup picked up that made it so large, **What changed between two snapshots** on a task's snapshot list compares two of them, by default the newest and the one before it. Any two can be compared; the older one is always *From*.
+
+![What changed between two snapshots: added, changed and removed, by folder](../images/screens/changes-light.webp#only-light){ .screenshot loading=lazy }
+![What changed between two snapshots: added, changed and removed, by folder](../images/screens/changes-dark.webp#only-dark){ .screenshot loading=lazy }
 
 The **:lucide-arrow-left-right: Changes** page shows:
 
@@ -83,6 +92,9 @@ The comparison walks both snapshots when you ask for it, so for a whole large ta
 ### Putting a file back where it came from
 
 **:lucide-rotate-ccw: Restore**, the button next to a file or folder, or **:lucide-rotate-ccw: Restore this folder** above a folder, puts it back in the task's source: the same path the snapshot holds it at, on the same machine, over the same SSH login and key as the backup. It is copied with `rsync -a`, as the backup took it: its content, permissions and times, and the owner as far as the login may set it.
+
+![Restoring a folder of a snapshot to its source, with the choice what to do with the current version](../images/screens/restore-light.webp#only-light){ .screenshot loading=lazy }
+![Restoring a folder of a snapshot to its source, with the choice what to do with the current version](../images/screens/restore-dark.webp#only-dark){ .screenshot loading=lazy }
 
 The **Restore** page says exactly what will happen before anything is written: from which snapshot and path, to which path on which machine, and how many files of what size. On a large folder it counts for a few seconds, and then says *at least*. Then choose what happens to the current version:
 
@@ -183,6 +195,9 @@ The `-e` flag specifies the same key that Mnemosynce uses for its sync step.
 ## Checking a snapshot
 
 A run that succeeded says a backup was written, not that it can be read back. A disk can lose a bit years later, and a file can be damaged on the way to the remote store. A check reads every file of a snapshot again and compares it with another copy, so you find a damaged file before you need it.
+
+![The result of a monthly check that found a file that differs on the remote store](../images/screens/check-light.webp#only-light){ .screenshot loading=lazy }
+![The result of a monthly check that found a file that differs on the remote store](../images/screens/check-dark.webp#only-dark){ .screenshot loading=lazy }
 
 On the **Snapshots** page of a task, **:lucide-shield-check: Check** next to a snapshot offers two choices:
 

@@ -53,6 +53,12 @@ dev = [
 docs = [
     "zensical>=0.1.7",
 ]
+# The screenshots of the web UI in the user guide: docs-site/screenshots.py
+screenshots = [
+    "playwright>=1.50",
+    "pillow>=11.0",
+    "time-machine>=2.16",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

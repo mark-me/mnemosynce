@@ -10,6 +10,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ### ✨ Added
 
+- Screenshots of the web UI in the user guide: the dashboard, the progress view, the history and the space of a task, the Snapshots pages, finding a file, the changes between two snapshots, restoring and checking, the configuration editor, the task form and the configuration's history, the Schedule, SSH Keys and Connections pages, the four steps of the setup wizard, and moving to another server. Each is in a light and a dark version, and the one of the guide's theme is shown, on the site and in the help of the web app. A script makes them from the app with demo data ([#147](https://github.com/mark-me/mnemosynce/issues/147))
 - Updates and what stays stable: a page in the user guide on how to update, which image tag to use, and what an update keeps as it is from 1.0 on: the configuration file, the data folder, the snapshots, the environment variables, `/health` and `/health/backups`, and an export to move to another server; what may change in any version, and what a major version may change and how. A test starts each new version on the data of the release before it, made by that release's own code; see [updates and what stays stable](../user/updating.md) ([#59](https://github.com/mark-me/mnemosynce/issues/59))
 
 ### 🐛 Fixed
@@ -17,6 +18,8 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 - A schedule without `enabled` no longer goes unnoticed: the scheduler did not run it, while the warning for a backup that stopped and the monthly check counted it as on, so the task never ran and a few days later the warning came. The configuration editor now refuses a schedule without `enabled: true` or `false`, as [the configuration](../user/configuration.md#schedule) says it needs, and `enabled: "false"` in quotes no longer runs. Everything that reads a schedule reads it the same way
 - A restart of Mnemosynce in the first night of a month, such as an update of the container, no longer skips that month's [check of the snapshots](../user/configuration.md#monthly-check): up to 06:00 it is planned again, unless it started already
 - The table of environment variables in [the Docker guide](../user/docker.md#environment-variables) names `GMAIL_PASSWORD_FILE`
+- The header rows of the tables in the dark theme, such as the upcoming runs, a snapshot's files and the differences of a check, are dark too, instead of light grey
+- The examples in the empty fields of the SSH Keys and Connections pages, and of the setup wizard, are `laptop`, `me` and `nas` instead of names of a machine of the author's
 
 ## 📦 v0.11.0 {#v0110}
 

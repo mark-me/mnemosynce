@@ -10,6 +10,9 @@ Mnemosynce gives you two live views and a full history log to keep tabs on your 
 
 **Navigation → :lucide-gauge: Dashboard**
 
+![The dashboard: the runs, the local and the remote store, and the tasks](../images/screens/dashboard-light.webp#only-light){ .screenshot loading=lazy }
+![The dashboard: the runs, the local and the remote store, and the tasks](../images/screens/dashboard-dark.webp#only-dark){ .screenshot loading=lazy }
+
 The dashboard is the default home after setup. It shows:
 
 - **A running backup** — while a backup runs, a card at the top (see below)
@@ -69,6 +72,9 @@ When any of the four setup checks are still incomplete (config, SSH key, connect
 
 Click **:lucide-history: Full history** (top right of the dashboard) or the clock icon next to any task to see a paginated, filterable log of every run. Expand any row to see step-by-step timing and source/destination paths. A run that was [interrupted](#runs-that-did-not-happen) is marked *Interrupted*.
 
+![The run history of all tasks, a restore among the backups](../images/screens/history-light.webp#only-light){ .screenshot loading=lazy }
+![The run history of all tasks, a restore among the backups](../images/screens/history-dark.webp#only-dark){ .screenshot loading=lazy }
+
 A [restore](restoring.md#putting-a-file-back-where-it-came-from) is in the history too, marked *Restore*, with one step: from which snapshot and path, to where, and what it did or why it failed. A restore does not count as a run of the task: not in its success rate, not for the [warning when backups stopped](#a-backup-that-stopped), and not in the reports.
 
 A [check of a snapshot](restoring.md#checking-a-snapshot) is in the history as well, marked *Check*, or *Monthly check* for the one that runs by itself: which snapshot against what, the files and bytes read, and what it found, with a link to each difference by path. It does not count as a run of the task either.
@@ -78,6 +84,9 @@ A [check of a snapshot](restoring.md#checking-a-snapshot) is in the history as w
 ## Progress view
 
 **Navigation → :lucide-activity: Progress**
+
+![The progress view during a backup: the second of four tasks at its sync, with the log](../images/screens/progress-light.webp#only-light){ .screenshot loading=lazy }
+![The progress view during a backup: the second of four tasks at its sync, with the log](../images/screens/progress-dark.webp#only-dark){ .screenshot loading=lazy }
 
 The progress view shows a **live terminal feed** of the current or most recent backup run using Server-Sent Events (SSE). The page updates automatically without any polling delay.
 
@@ -122,6 +131,9 @@ Use the autoscroll toggle (↓) to pause scrolling when inspecting earlier outpu
 ## Where the space goes
 
 Snapshots share every unchanged file through hard links: a folder of thirty snapshots looks like thirty full copies, while a file that did not change is on the disk once. Adding up the sizes of the snapshot folders, as a file manager does, gives a number many times too large. Mnemosynce counts the real space instead.
+
+![The space of a task: per snapshot what it added, what deleting it would free, and until when it is kept](../images/screens/space-light.webp#only-light){ .screenshot loading=lazy }
+![The space of a task: per snapshot what it added, what deleting it would free, and until when it is kept](../images/screens/space-dark.webp#only-dark){ .screenshot loading=lazy }
 
 After each backup, a step of its own, **space**, counts the task's folder on the local store, each file on the disk once. It runs after the sync, so the backup itself takes no longer than before; for a large task the counting can take a while, as it reads every file's details. When the backup did not complete, there is no new snapshot and the step is skipped. A count that fails does not make the task fail, and is not a failure the [email reports](#email-reports) mention; the step's log says why.
 
