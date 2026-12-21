@@ -6,7 +6,7 @@ icon: lucide/list-checks
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.11.0](../roadmap.md#v0110) | Planned | [#108](https://github.com/mark-me/mnemosynce/issues/108) | [Configuration](../../user/configuration.md), [Setup wizard](../../user/setup-wizard.md) |
+| [v0.11.0](../roadmap.md#v0110) | Done | [#108](https://github.com/mark-me/mnemosynce/issues/108) | [Configuration](../../user/configuration.md), [Setup wizard](../../user/setup-wizard.md) |
 
 ## Why
 
@@ -41,7 +41,7 @@ Tasks are written in YAML, in the config editor. That asks the administrator to 
 
 ## Done when
 
-- [ ] A task can be added, edited and deleted with the form, with each field explained
-- [ ] The form checks as you type, with the same rules and messages as the editor
-- [ ] A save keeps the comments, order and unknown fields of the file
-- [ ] The configuration guide describes the form next to the YAML
+- [x] A task can be added, edited and deleted with the form, with each field explained
+- [x] The form checks as you type, with the same rules and messages as the editor
+- [x] A save keeps the comments, order and unknown fields of the file
+- [x] The configuration guide describes the form next to the YAML

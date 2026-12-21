@@ -1,0 +1,24 @@
+{% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/configuration" %}
+{% set help_anchor = "the-task-form" %}
+{% block title %}Delete {{ name }} — Mnemosynce{% endblock %}
+
+{% block content %}
+<h2 class="h4 mb-3"><i class="bi bi-trash me-2"></i>Delete the task {{ name }} {{ help.page_help(help_page, help_anchor) }}</h2>
+<div class="card shadow-sm" style="max-width: 44rem">
+  <div class="card-body">
+    <p>The task is taken out of the configuration: it no longer runs, and is no longer on the dashboard.</p>
+    <p class="mb-2"><strong>Its snapshots are kept.</strong> They stay where they are until you remove them by hand:</p>
+    <ul class="font-monospace small">
+      {% for store in stores %}<li>{{ store }}</li>{% endfor %}
+    </ul>
+    <p class="small text-body-secondary">A task added later with the same name continues with those snapshots.</p>
+    <form method="post" class="d-flex gap-2">
+      {{ csrf_field() }}
+      <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Delete the task</button>
+      <a href="{{ url_for('tasks.index') }}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

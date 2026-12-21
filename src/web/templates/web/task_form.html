@@ -1,0 +1,185 @@
+{% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/configuration" %}
+{% set help_anchor = "the-task-form" %}
+{% block title %}{{ "Edit " ~ old_name if old_name else "Add a task" }} — Mnemosynce{% endblock %}
+
+{% macro hint(text, page=none, anchor=none, title=none) -%}
+<div class="form-text">{{ text }}{% if page %} {{ help.help_link(page, anchor, title) }}{% endif %}</div>
+{%- endmacro %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h2 class="h4 mb-0"><i class="bi bi-list-check me-2"></i>{% if old_name %}Edit {{ old_name }}{% else %}Add a task{% endif %}
+    {{ help.page_help(help_page, help_anchor) }}</h2>
+  <a href="{{ url_for('tasks.index') }}" class="btn btn-sm btn-outline-secondary ms-auto">
+    <i class="bi bi-arrow-left me-1"></i>Tasks
+  </a>
+</div>
+
+<form method="post" action="{{ url_for('tasks.save') }}" id="task-form" style="max-width: 52rem"
+      data-check-url="{{ url_for('tasks.check') }}" novalidate>
+  {{ csrf_field() }}
+  <input type="hidden" name="old_name" value="{{ old_name or '' }}">
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <div class="mb-3">
+        <label class="form-label fw-semibold" for="name">Name</label>
+        <input type="text" class="form-control" id="name" name="name" value="{{ values.name }}" required
+               autocomplete="off" maxlength="100">
+        {{ hint("Names the task everywhere: its folder in the stores, its run history, reports and the dashboard. Each task needs a name of its own.",
+                "user/configuration", "task-fields", "Task fields in the documentation") }}
+      </div>
+
+      <fieldset class="mb-3">
+        <legend class="form-label fw-semibold fs-6">Source</legend>
+        <div class="btn-group btn-group-sm mb-2" role="group" aria-label="Where the source is">
+          <input type="radio" class="btn-check" name="source_kind" id="source-local" value="local"
+                 {% if values.source_kind != "remote" %}checked{% endif %}>
+          <label class="btn btn-outline-secondary" for="source-local"><i class="bi bi-hdd me-1"></i>A folder on this server</label>
+          <input type="radio" class="btn-check" name="source_kind" id="source-remote" value="remote"
+                 {% if values.source_kind == "remote" %}checked{% endif %}>
+          <label class="btn btn-outline-secondary" for="source-remote"><i class="bi bi-pc-display me-1"></i>A folder on another machine</label>
+        </div>
+        <div class="row g-2">
+          <div class="col-sm-5" data-show-when="source_kind=remote">
+            <label class="form-label small mb-1" for="source-login">Login and machine</label>
+            <input type="text" class="form-control font-monospace" id="source-login" name="source_login"
+                   value="{{ values.source_login }}" placeholder="user@host" list="known-logins" autocomplete="off">
+            <datalist id="known-logins">{% for login in logins %}<option value="{{ login }}">{% endfor %}</datalist>
+          </div>
+          <div class="col">
+            <label class="form-label small mb-1" for="source-path">Folder</label>
+            <input type="text" class="form-control font-monospace" id="source-path" name="source_path"
+                   value="{{ values.source_path }}" placeholder="/data/photos" autocomplete="off">
+          </div>
+        </div>
+        {{ hint("What is backed up. A folder on another machine is copied over SSH, with the key of this server; the machines already in the configuration are offered.",
+                "user/configuration", "source-path-formats", "Source paths in the documentation") }}
+      </fieldset>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold" for="excludes">Excludes</label>
+        <textarea class="form-control font-monospace" id="excludes" name="excludes" rows="3"
+                  placeholder="Nothing left out">{{ values.excludes }}</textarea>
+        {{ hint("What the backup leaves out, one pattern per line, as rsync reads them: *.tmp leaves out every .tmp file, cache/ every folder named cache.",
+                "user/configuration", "task-fields", "Task fields in the documentation") }}
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <fieldset class="mb-3">
+        <legend class="form-label fw-semibold fs-6">Before the backup</legend>
+        <div class="btn-group btn-group-sm mb-2" role="group" aria-label="What runs before the backup">
+          {% for kind, label in [("none", "Nothing"), ("dump", "A database dump"), ("command", "A command")] %}
+          <input type="radio" class="btn-check" name="before_kind" id="before-{{ kind }}" value="{{ kind }}"
+                 {% if values.before_kind == kind %}checked{% endif %}>
+          <label class="btn btn-outline-secondary" for="before-{{ kind }}">{{ label }}</label>
+          {% endfor %}
+        </div>
+        {{ hint("Runs on the machine of the source, right before the backup copies: a dump makes a consistent copy of a database, which the backup then takes.",
+                "user/databases/index", "ready-made-dump-settings", "Dump settings in the documentation") }}
+
+        <div class="row g-2 mt-1" data-show-when="before_kind=dump">
+          <div class="col-sm-4">
+            <label class="form-label small mb-1" for="dump-kind">Database</label>
+            <select class="form-select" id="dump-kind" name="dump_kind">
+              {% for kind in databases %}<option value="{{ kind }}" {% if values.dump_kind == kind %}selected{% endif %}
+                data-required="{{ databases[kind][0] | join(' ') }}" data-optional="{{ databases[kind][1] | join(' ') }}">{{ kind }}</option>{% endfor %}
+            </select>
+          </div>
+          {% for field in dump_fields %}
+          <div class="col-sm-4" data-dump-field="{{ field }}">
+            <label class="form-label small mb-1" for="dump-{{ field }}">{{ field | capitalize }}
+              <span class="text-body-secondary" data-optional-mark>(optional)</span></label>
+            <input type="text" class="form-control font-monospace" id="dump-{{ field }}" name="dump_{{ field }}"
+                   value="{{ values['dump_' ~ field] }}" autocomplete="off">
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="mt-2" data-show-when="before_kind=command">
+          <label class="form-label small mb-1" for="before-command">Command</label>
+          <textarea class="form-control font-monospace" id="before-command" name="before_command" rows="2">{{ values.before_command }}</textarea>
+        </div>
+
+        <div class="mt-2" data-show-when="before_kind=dump,command" style="max-width: 14rem">
+          <label class="form-label small mb-1" for="before-timeout">Time limit, in seconds</label>
+          <input type="text" inputmode="numeric" class="form-control" id="before-timeout" name="before_timeout"
+                 value="{{ values.before_timeout }}" placeholder="3600" autocomplete="off">
+        </div>
+      </fieldset>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <fieldset class="mb-3">
+        <legend class="form-label fw-semibold fs-6">Schedule</legend>
+        <div class="btn-group btn-group-sm mb-2" role="group" aria-label="When the task runs">
+          {% for kind, label in [("global", "The global schedule"), ("own", "A schedule of its own"), ("none", "Not scheduled")] %}
+          <input type="radio" class="btn-check" name="schedule_kind" id="schedule-{{ kind }}" value="{{ kind }}"
+                 {% if values.schedule_kind == kind %}checked{% endif %}>
+          <label class="btn btn-outline-secondary" for="schedule-{{ kind }}">{{ label }}</label>
+          {% endfor %}
+        </div>
+        <div class="small text-body-secondary" data-show-when="schedule_kind=global">
+          {% if global_schedule and global_schedule.enabled %}The global schedule: <code>{{ global_schedule.cron }}</code>
+          {% else %}No global schedule is enabled: the task runs only when you start it.{% endif %}
+        </div>
+        <div data-show-when="schedule_kind=own" style="max-width: 20rem">
+          <label class="form-label small mb-1" for="cron">Cron expression, in the server's time zone</label>
+          <input type="text" class="form-control font-monospace" id="cron" name="cron" value="{{ values.cron }}"
+                 placeholder="0 3 * * *" autocomplete="off">
+        </div>
+        <div class="small mt-2" id="next-runs" hidden></div>
+        {{ hint("A schedule of its own goes before the global one; with Not scheduled, the task runs only when you start it.",
+                "user/scheduling", "per-task-schedule-overrides", "Per-task schedules in the documentation") }}
+      </fieldset>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-body row g-3">
+      <div class="col-sm-6">
+        <label class="form-label fw-semibold" for="bandwidth">Bandwidth limit of the sync</label>
+        <input type="text" class="form-control" id="bandwidth" name="sync_bandwidth_limit"
+               value="{{ values.sync_bandwidth_limit }}" placeholder="The limit at the top, if any" autocomplete="off">
+        {{ hint("The most its sync to the remote store sends per second, such as 500K or 5M; 0 for no limit. Empty: the limit at the top of the configuration, if any.",
+                "user/configuration", "the-bandwidth-of-the-sync", "The bandwidth of the sync in the documentation") }}
+      </div>
+      <div class="col-sm-6">
+        <label class="form-label fw-semibold" for="stale-after">Late after, in days</label>
+        <input type="text" inputmode="numeric" class="form-control" id="stale-after" name="stale_after_days"
+               value="{{ values.stale_after_days }}" placeholder="From its schedule" autocomplete="off">
+        {{ hint("Warn when the task has had no successful run for longer than this. Empty: worked out from its schedule.",
+                "user/monitoring", "a-backup-that-stopped", "A backup that stopped in the documentation") }}
+      </div>
+    </div>
+  </div>
+
+  <div id="task-checks" aria-live="polite">
+    {% if errors %}
+    <div class="alert alert-danger py-2" id="task-errors">
+      <ul class="mb-0 ps-3">{% for error in errors %}<li class="small">{{ error }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-floppy me-1"></i>Save</button>
+    <a href="{{ url_for('tasks.index') }}" class="btn btn-outline-secondary">Cancel</a>
+    {% if old_name %}
+    <a href="{{ url_for('tasks.delete', name=old_name) }}" class="btn btn-outline-danger ms-auto">
+      <i class="bi bi-trash me-1"></i>Delete</a>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/task_form.js') }}"></script>
+{% endblock %}

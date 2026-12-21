@@ -61,6 +61,7 @@ def create_app(config: BaseConfig = None) -> Flask:
     from web.routes.setup_wizard import bp as setup_bp
     from web.routes.snapshots import bp as snapshots_bp
     from web.routes.ssh_keys import bp as ssh_keys_bp
+    from web.routes.tasks import bp as tasks_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(setup_bp)
@@ -72,6 +73,7 @@ def create_app(config: BaseConfig = None) -> Flask:
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(progress_bp)
     app.register_blueprint(snapshots_bp)
+    app.register_blueprint(tasks_bp)
 
     # Answers without a login, for Docker and monitoring tools
     from web.health import bp as health_bp

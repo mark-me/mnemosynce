@@ -1,0 +1,56 @@
+{% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/configuration" %}
+{% set help_anchor = "the-task-form" %}
+{% block title %}Tasks — Mnemosynce{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h2 class="h4 mb-0"><i class="bi bi-list-check me-2"></i>Tasks {{ help.page_help(help_page, help_anchor) }}</h2>
+  <div class="ms-auto d-flex gap-2">
+    <a href="{{ url_for('config_editor.editor') }}" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-file-earmark-code me-1"></i>YAML editor
+    </a>
+    {% if not broken %}
+    <a href="{{ url_for('tasks.new') }}" class="btn btn-sm btn-primary" id="add-task">
+      <i class="bi bi-plus-lg me-1"></i>Add a task
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+{% if broken %}
+<div class="alert alert-danger" id="not-yaml">
+  The configuration is not valid YAML, so its tasks cannot be shown.
+  <a href="{{ url_for('config_editor.editor') }}" class="alert-link">Open the configuration editor</a> to fix it.
+</div>
+{% else %}
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0" id="task-list">
+      <thead class="table-secondary">
+        <tr><th>Task</th><th>Source</th><th>Schedule</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for t in tasks %}
+        <tr>
+          <td class="fw-semibold">{{ t.name }}
+            {% if t.before %}<i class="bi bi-database ms-1 text-body-secondary" title="Runs a command before the backup"></i>{% endif %}</td>
+          <td class="font-monospace small">{{ t.source }}</td>
+          <td class="small">{{ t.schedule }}</td>
+          <td class="text-end text-nowrap">
+            <a href="{{ url_for('tasks.edit', name=t.name) }}" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-pencil me-1"></i>Edit</a>
+            <a href="{{ url_for('tasks.delete', name=t.name) }}" class="btn btn-sm btn-outline-danger"
+               title="Delete {{ t.name }}" aria-label="Delete {{ t.name }}"><i class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-body-secondary">No tasks yet: add the first one.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
