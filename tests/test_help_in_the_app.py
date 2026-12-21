@@ -1,6 +1,9 @@
 """The user guide of this version, served by the web app under /help/."""
 
 import importlib.util
+import json
+import shutil
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -139,3 +142,79 @@ def test_the_build_refuses_a_page_that_loads_from_outside(tmp_path, html, found)
     (tmp_path / "user").mkdir()
     (tmp_path / "user" / "index.html").write_text(html)
     assert bool(build_help.outside_resources(tmp_path)) is found
+
+
+# --- the help follows the web app's theme ---------------------------------------------
+
+_HEAD = ('<head><script>__md_scope=new URL("../..",location),__md_get=()=>null</script>'
+         '<title>t</title></head><body><script>var palette=__md_get("__palette")</script>')
+
+
+def test_the_script_goes_in_before_the_theme_reads_its_colours():
+    page = build_help.follow_the_app(_HEAD, _site_config()["project"]["theme"]["palette"])
+    assert page.index("__md_scope") < page.index("bs-theme") < page.index("var palette=__md_get")
+    assert page.count("<script>") == 3
+
+
+def test_a_page_without_the_themes_script_fails_the_build():
+    with pytest.raises(ValueError, match="__md_scope"):
+        build_help.follow_the_app("<head></head><body></body>", [])
+
+
+# Runs the script with what it uses of a browser: the theme's storage of the
+# palette, localStorage, matchMedia and the change of the help's toggle
+_JS_THEME = r"""
+const assert = require("assert");
+const script = process.argv[1].replace(/^<script>|<\/script>$/g, "");
+
+function run({app = null, help = null, systemDark = false}) {
+  const store = new Map(app ? [["bs-theme", app]] : []);
+  let palette = help, listener = null;
+  const globals = {
+    localStorage: {getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v)},
+    __md_get: () => palette,
+    __md_set: (key, value) => { assert.strictEqual(key, "__palette"); palette = value; },
+    matchMedia: () => ({matches: systemDark}),
+    document: {addEventListener: (type, fn) => {
+      assert.strictEqual(type, "change");
+      listener = fn;
+    }},
+  };
+  new Function(...Object.keys(globals), script)(...Object.values(globals));
+  const toggle = scheme => listener({target: {name: "__palette",
+                                             getAttribute: () => scheme}});
+  return {palette, store, toggle};
+}
+
+// The app's choice goes first, over the help's own and the system's
+let r = run({app: "dark", help: {index: 0, color: {scheme: "default"}}});
+assert.deepStrictEqual([r.palette.index, r.palette.color.scheme], [1, "slate"]);
+assert.strictEqual(r.palette.color.media, "(prefers-color-scheme: dark)");
+assert.strictEqual(run({app: "light", systemDark: true}).palette.color.scheme, "default");
+
+// Without the app's: the help's own, else the system's
+assert.strictEqual(run({help: {index: 1, color: {scheme: "slate"}}}).palette.color.scheme,
+                   "slate");
+assert.strictEqual(run({systemDark: true}).palette.color.scheme, "slate");
+assert.strictEqual(run({}).palette.color.scheme, "default");
+// Neither writes a choice for the app
+assert.strictEqual(run({systemDark: true}).store.has("bs-theme"), false);
+
+// The help's toggle stores its choice for the app
+r = run({app: "light"});
+r.toggle("slate");
+assert.strictEqual(r.store.get("bs-theme"), "dark");
+r.toggle("default");
+assert.strictEqual(r.store.get("bs-theme"), "light");
+console.log("ok");
+"""
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is not installed")
+def test_the_help_takes_the_apps_theme_and_gives_its_own_back():
+    palettes = _site_config()["project"]["theme"]["palette"]
+    script = build_help._FOLLOW_THE_APP % json.dumps(build_help._colours(palettes))
+    result = subprocess.run(["node", "-e", _JS_THEME, script], capture_output=True, text=True,
+                            timeout=30)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "ok"
