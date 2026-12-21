@@ -6,7 +6,7 @@ icon: lucide/list-checks
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.11.0](../roadmap.md#v0110) | Done | [#108](https://github.com/mark-me/mnemosynce/issues/108) | [Configuration](../../user/configuration.md), [Setup wizard](../../user/setup-wizard.md) |
+| [v0.11.0](../changelog.md#v0110) | Released in v0.11.0: [#156](https://github.com/mark-me/mnemosynce/pull/156) | [#108](https://github.com/mark-me/mnemosynce/issues/108) | [Configuration](../../user/configuration.md), [Setup wizard](../../user/setup-wizard.md) |
 
 ## Why
 

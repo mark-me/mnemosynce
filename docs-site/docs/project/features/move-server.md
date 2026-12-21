@@ -6,7 +6,7 @@ icon: lucide/truck
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.11.0](../roadmap.md#v0110) | Done | [#110](https://github.com/mark-me/mnemosynce/issues/110) | [Docker](../../user/docker.md#volume-mount), [SSH keys](../../user/ssh-keys.md) |
+| [v0.11.0](../changelog.md#v0110) | Released in v0.11.0: [#158](https://github.com/mark-me/mnemosynce/pull/158) | [#110](https://github.com/mark-me/mnemosynce/issues/110) | [Docker](../../user/docker.md#volume-mount), [SSH keys](../../user/ssh-keys.md) |
 
 ## Why
 

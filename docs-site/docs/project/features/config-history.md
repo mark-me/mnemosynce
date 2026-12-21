@@ -6,7 +6,7 @@ icon: lucide/history
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.11.0](../roadmap.md#v0110) | Done | [#109](https://github.com/mark-me/mnemosynce/issues/109) | [Configuration](../../user/configuration.md) |
+| [v0.11.0](../changelog.md#v0110) | Released in v0.11.0: [#155](https://github.com/mark-me/mnemosynce/pull/155) | [#109](https://github.com/mark-me/mnemosynce/issues/109) | [Configuration](../../user/configuration.md) |
 
 ## Why
 
