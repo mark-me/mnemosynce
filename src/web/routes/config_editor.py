@@ -7,6 +7,7 @@ from pathlib import Path
 import yaml
 from flask import (
     Blueprint,
+    abort,
     current_app,
     flash,
     redirect,
@@ -25,7 +26,9 @@ from backup_server.config_file import (
     store_warning_errors,
 )
 from backup_server.dumps import dump_command, dump_errors, is_dump_settings
+from web import config_history as history
 from web.auth import login_required
+from web.clock import show_unix
 from web.redirects import next_url
 from web.setup_state import is_setup_complete
 
@@ -256,6 +259,14 @@ def save():
             dump_commands=_dump_commands(raw),
         ), 422
 
+    source = "setup" if request.args.get("next", "").startswith("setup.") else "editor"
+    return _write(raw, source)
+
+
+def _write(raw: str, source: str, saved: str = "Configuration saved successfully."):
+    """Write a configuration that passed the checks, keep it in the history,
+    and go on: to the connection tests when the remote hosts changed,
+    otherwise back to the editor or the page ``next`` names."""
     # Snapshot remote hosts from the current config before overwriting it,
     # so we can detect whether the save changes which hosts need to be reached.
     old_hosts: set[str] = set()
@@ -268,7 +279,7 @@ def save():
         except Exception:
             pass
 
-    config_path.write_text(raw, encoding="utf-8")
+    history.write_config(config_path, raw, source)
     session.pop(_SESSION_KEY, None)
 
     new_parsed = yaml.safe_load(raw)
@@ -293,7 +304,9 @@ def save():
             return redirect(url_for("connections.index"))
         return redirect(url_for("setup.step_connections"))
 
-    flash("Configuration saved successfully.", "success")
+    flash(saved, "success")
+    if source == "restore":
+        return redirect(url_for("config_editor.history_list"))
     return redirect(next_url("config_editor.editor"))
 
 
@@ -308,3 +321,69 @@ def reset():
     session.pop(_SESSION_KEY, None)
     flash("Edits discarded — reverted to saved version.", "info")
     return redirect(url_for("config_editor.editor"))
+
+
+# ----------------------------------------------------------------------------
+# The history of the configuration
+# ----------------------------------------------------------------------------
+
+@bp.route("/history/")
+@login_required
+def history_list():
+    """Every version of the configuration, newest first, each with its change
+    against the version before."""
+    config = _config_path()
+    history.keep_outside_change(config)
+    found = history.versions(config)
+    texts = {v["id"]: history.read_version(config, v["id"]) or "" for v in found}
+    for index, version in enumerate(found):
+        before = found[index + 1]["id"] if index + 1 < len(found) else None
+        version["shown"] = show_unix(version["time"], "%Y-%m-%d %H:%M:%S")
+        version["change"] = history.change(texts[before] if before else "", texts[version["id"]])
+        version["first"] = before is None
+    return render_template("web/config_history.html", versions=found,
+                           current=found[0]["id"] if found else None)
+
+
+def _version_or_404(version_id: str) -> str:
+    text = history.read_version(_config_path(), version_id)
+    if text is None:
+        abort(404)
+    return text
+
+
+@bp.route("/history/<version_id>")
+@login_required
+def history_version(version_id: str):
+    """A version: what putting it back changes in the configuration as it is
+    now, and whether it still passes the checks."""
+    text = _version_or_404(version_id)
+    config = _config_path()
+    now = config.read_text(encoding="utf-8") if config.exists() else ""
+    version = next(v for v in history.versions(config) if v["id"] == version_id)
+    version["shown"] = show_unix(version["time"], "%Y-%m-%d %H:%M:%S")
+    return render_template("web/config_version.html", version=version, raw_yaml=text,
+                           change=history.change(now, text), errors=_validate(text))
+
+
+@bp.route("/history/<version_id>/restore", methods=["POST"])
+@login_required
+def history_restore(version_id: str):
+    """Put a version back: a save like any other, checked first."""
+    text = _version_or_404(version_id)
+    if errors := _validate(text):
+        for error in errors:
+            flash(error, "danger")
+        return redirect(url_for("config_editor.history_version", version_id=version_id))
+    return _write(text, "restore", "The earlier version is put back.")
+
+
+@bp.route("/history/<version_id>/open")
+@login_required
+def history_open(version_id: str):
+    """A version in the editor, to fix one that no longer passes the checks;
+    nothing is written until it is saved."""
+    text = _version_or_404(version_id)
+    return render_template("web/config_editor.html", raw_yaml=text,
+                           file_exists=_config_path().exists(), errors=_validate(text),
+                           dump_commands=_dump_commands(text))

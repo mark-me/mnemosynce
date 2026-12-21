@@ -1,0 +1,16 @@
+{#- A change between two versions of the configuration: ``config_history.change()``. -#}
+{% macro lines(change) -%}
+{% if change %}
+<pre class="config-change small mb-0"><code>
+{%- for line in change -%}
+{%- if line.kind == "removed" %}<span class="d-block text-danger-emphasis bg-danger-subtle"><span class="user-select-none" aria-label="removed">- </span>{{ line.text }}</span>
+{%- elif line.kind == "added" %}<span class="d-block text-success-emphasis bg-success-subtle"><span class="user-select-none" aria-label="added">+ </span>{{ line.text }}</span>
+{%- elif line.kind == "skip" %}<span class="d-block text-body-secondary">  …</span>
+{%- else %}<span class="d-block text-body-secondary">  {{ line.text }}</span>
+{%- endif -%}
+{%- endfor -%}
+</code></pre>
+{% else %}
+<p class="small text-body-secondary mb-0">No change.</p>
+{% endif %}
+{%- endmacro %}

@@ -17,7 +17,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 ### 🛠️ v0.11.0 · Running it {#v0110}
 
 - A form to edit tasks, next to the YAML editor, with the fields explained and checked as you type · [Design](features/task-form.md) · [#108](https://github.com/mark-me/mnemosynce/issues/108)
-- The history of the configuration: every saved version kept, with its change and a way back · [Design](features/config-history.md) · [#109](https://github.com/mark-me/mnemosynce/issues/109)
+- ✅ The history of the configuration: every saved version kept, with its change and a way back · [Design](features/config-history.md) · [#109](https://github.com/mark-me/mnemosynce/issues/109)
 - Move to another server: an export of the configuration, the keys and the history, encrypted, and an import in the setup wizard · [Design](features/move-server.md) · [#110](https://github.com/mark-me/mnemosynce/issues/110)
 - The remote store's key made, installed and tested in the web UI, as the source keys are · [Design](features/remote-store-key.md) · [#111](https://github.com/mark-me/mnemosynce/issues/111)
 - ✅ How long a snapshot is kept: on the Snapshots page, the retention rules that keep each snapshot and the date until which they do · [Design](features/retention-in-snapshots.md) · [#150](https://github.com/mark-me/mnemosynce/issues/150)

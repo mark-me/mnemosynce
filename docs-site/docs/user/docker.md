@@ -47,7 +47,7 @@ volumes:
 ```
 
 !!! warning "Do not lose this directory"
-    All configuration, run history, SSH keys, and trusted host keys live here. Back it up, or at minimum keep your `backup_config.yml` in version control.
+    All configuration, run history, SSH keys, and trusted host keys live here. Back it up. Every saved version of `backup_config.yml` is kept in it too, in `config_history/`: see [the history of the configuration](configuration.md#the-history-of-the-configuration).
 
 ## Environment variables
 

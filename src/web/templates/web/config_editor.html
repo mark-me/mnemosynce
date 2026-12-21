@@ -37,6 +37,9 @@
   {% else %}
     <span class="badge bg-warning text-dark">Not saved yet</span>
   {% endif %}
+  <a href="{{ url_for('config_editor.history_list') }}" class="btn btn-sm btn-outline-secondary ms-auto">
+    <i class="bi bi-clock-history me-1"></i>History
+  </a>
 </div>
 
 <p class="text-body-secondary small">

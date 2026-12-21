@@ -200,6 +200,17 @@ To switch it off:
 monthly_check: false
 ```
 
+## The history of the configuration
+
+Every save of the configuration is kept: from the editor, the setup wizard and the Schedule page. **:lucide-history: History**, at the top of the configuration editor, lists every version, newest first, with its time, where it came from, and what changed against the version before: lines removed in red, lines added in green.
+
+**:lucide-rotate-ccw: Back to this version** shows what putting that version back changes in the configuration as it is now. **Put this version back** then saves it, with the same checks as a save in the editor: it becomes the newest version, and can be undone in its turn. A version that no longer passes the checks, for example because a field it uses has since been renamed, shows why and cannot be put back as it is; **Open in the editor** opens it to fix, and nothing is written until you save.
+
+An edit of `backup_config.yml` outside Mnemosynce, such as with a text editor on the server, is kept too: before the next save, a file that differs from the last version kept is kept first, marked *Changed outside Mnemosynce*. The first save keeps the file as it was found, before the history began.
+
+!!! tip "A version is a plain file"
+    The versions are in `config_history/` in the data folder, next to `backup_config.yml`, one file per version, named after its time in UTC and where it came from, such as `20261221-113005-123456-editor.yml`. All are kept: a configuration is a few kilobytes. A backup of the data folder keeps them, and without the web UI a version is put back by copying it over `backup_config.yml`.
+
 ## Retention policy
 
 Mnemosynce applies a fixed retention window — you cannot currently change it per-task. After each backup, a snapshot is kept when one of these rules keeps it, and deleted otherwise:

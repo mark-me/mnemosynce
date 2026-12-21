@@ -27,6 +27,7 @@ mnemosynce/
 │   └── web/
 │       ├── app.py              # Flask application factory
 │       ├── auth.py             # Login/logout + login_required decorator
+│       ├── config_history.py   # Every version of backup_config.yml, kept on each write
 │       ├── dashboard_data.py   # Read-only SQLite queries for the dashboard
 │       ├── run_state.py        # Thread-safe live run progress (SSE source)
 │       ├── scheduler.py        # APScheduler singleton + live log bridging
