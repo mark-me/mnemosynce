@@ -48,6 +48,7 @@ def test_a_limit_rsync_takes(value, limit):
     5000000, "5000000", "100",  # rsync would read these as KiB
     "0.4K", "0.1KB",            # below rsync's 512 bytes
     "5x", "5 M", "-5M", "5T", "", None, True, 5.5, ["5M"],
+    "1" * 10 + "M", "1.0001M",  # more digits than any limit needs
 ])
 def test_a_limit_rsync_would_not_take_or_misread(value):
     assert bandwidth_limit_bytes(value) is None
@@ -96,6 +97,13 @@ def test_the_task_limit_goes_first(top, task, limit):
     config = {} if top is None else {"sync_bandwidth_limit": top}
     task_config = {"name": "t"} if task is None else {"name": "t", "sync_bandwidth_limit": task}
     assert sync_bandwidth_limit(config, task_config) == limit
+
+
+def test_a_long_value_is_refused_at_once():
+    start = time.monotonic()
+    assert bandwidth_limit_bytes("9" * 100_000) is None
+    assert bandwidth_limit_bytes("9" * 100_000 + "M") is None
+    assert time.monotonic() - start < 0.1
 
 
 # --- main and BackupTask -----------------------------------------------------

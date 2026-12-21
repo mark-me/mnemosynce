@@ -101,10 +101,13 @@ def stale_after_errors(task: dict) -> list[str]:
 # sync_bandwidth_limit: a number with one of rsync's units, K, M or G (1024,
 # 1024², 1024³ bytes; KB, MB, GB are powers of 1000, KiB, MiB, GiB of 1024),
 # such as 500K or 1.5M, or 0 for no limit. rsync reads a number without a unit
-# as KiB, so 5000000 would be about 5 GB/s: the config refuses it.
+# as KiB, so 5000000 would be about 5 GB/s: the config refuses it. The number
+# is bounded (and so is the text before it is matched), so a long value from
+# the config editor cannot make the match slow.
 _BANDWIDTH_RE = re.compile(
-    r"(?P<number>\d+(?:\.\d+)?)(?P<unit>[KMG])(?P<base>B|iB)?", re.IGNORECASE
+    r"(?P<number>\d{1,9}(?:\.\d{1,3})?)(?P<unit>[KMG])(?P<base>B|iB)?", re.IGNORECASE
 )
+_BANDWIDTH_MAX_LENGTH = 20
 _BANDWIDTH_POWER = {"k": 1, "m": 2, "g": 3}
 # The smallest limit rsync takes, in bytes per second
 _BANDWIDTH_MIN = 512
@@ -120,7 +123,9 @@ def bandwidth_limit_bytes(value) -> int | None:
         return None
     if value == 0 or (isinstance(value, str) and value.strip() == "0"):
         return 0
-    if not isinstance(value, str) or not (match := _BANDWIDTH_RE.fullmatch(value.strip())):
+    if not isinstance(value, str) or len(value) > _BANDWIDTH_MAX_LENGTH:
+        return None
+    if not (match := _BANDWIDTH_RE.fullmatch(value.strip())):
         return None
     base = 1000 if (match["base"] or "").lower() == "b" else 1024
     limit = int(float(match["number"]) * base ** _BANDWIDTH_POWER[match["unit"].lower()])
