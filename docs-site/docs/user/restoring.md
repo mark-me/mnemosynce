@@ -137,19 +137,21 @@ Pick the date that represents the state you want to restore to. The most recent 
 
 ### Restore a single file or directory
 
-Navigate directly into the snapshot and copy what you need:
+A snapshot holds what is in the task's `dir_source`: for a task with `dir_source: /mnt/data`, the file `/mnt/data/documents/report.pdf` is `documents/report.pdf` in each snapshot. Navigate directly into the snapshot and copy what you need:
 
 ```bash
-cp /mnt/backup/local/ServerData/2026-04-19/home/user/documents/report.pdf \
-   /home/user/documents/report.pdf
+cp /mnt/backup/local/ServerData/2026-04-19/documents/report.pdf \
+   /mnt/data/documents/report.pdf
 ```
 
 Or copy an entire subdirectory:
 
 ```bash
-cp -a /mnt/backup/local/ServerData/2026-04-19/home/user/projects/ \
-      /home/user/projects-restored/
+cp -a /mnt/backup/local/ServerData/2026-04-19/projects/ \
+      /mnt/data/projects-restored/
 ```
+
+The paths here are those Mnemosynce sees; in Docker, on the host, use the host's folders of the same mounts.
 
 The `-a` flag preserves permissions, timestamps, and ownership.
 
@@ -160,7 +162,7 @@ Use `rsync` to push the snapshot back to the source — this is the mirror image
 ```bash
 rsync -az --delete \
   /mnt/backup/local/ServerData/2026-04-19/ \
-  /data/
+  /mnt/data/
 ```
 
 !!! warning "--delete will remove files added after the snapshot date"
@@ -182,13 +184,13 @@ rsync -az /mnt/backup/local/DesktopHome/2026-04-19/ \
 If the local backup drive is lost or damaged, restore from the remote store (`dir_backup_remote`) instead. The remote location has the same directory structure, and there too a dated folder is always a complete snapshot: the sync sends a snapshot to `.in-progress-<date>` and gives it the date only when it arrived completely.
 
 ```bash
-rsync -az \
-  -e "ssh -i /root/.ssh/id_ed25519_backup" \
+docker exec mnemosynce rsync -az \
+  -e "ssh -F /data/ssh/ssh_config" \
   user@backup-host:/mnt/backup/remote/ServerData/2026-04-19/ \
-  /data/
+  /mnt/backup/restore/ServerData/
 ```
 
-The `-e` flag specifies the same key that Mnemosynce uses for its sync step.
+It runs in the container, with the SSH settings Mnemosynce writes for its sync (`-F /data/ssh/ssh_config`): the key of the remote store, made in the web UI or mounted, and its trusted host key. It copies to a writable folder of a mount, here `/mnt/backup/restore/`, from where you put the files back as above. Without Docker, give the same `-F` with the `ssh/ssh_config` of the data folder.
 
 ---
 

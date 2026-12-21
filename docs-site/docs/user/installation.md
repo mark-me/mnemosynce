@@ -60,7 +60,7 @@ Use this for development or if you prefer not to use Docker.
 
 - Python 3.12 or newer
 - [`uv`](https://docs.astral.sh/uv/) package manager
-- `rsync` and `openssh-client` available on the system
+- `rsync` and `openssh-client` available on the system, and `sshpass` to install a key on a host with its password
 
 ```bash
 # Install uv if you don't have it
@@ -70,8 +70,8 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 ### Clone and install
 
 ```bash
-git clone https://github.com/mark-me/backup-server.git
-cd backup-server
+git clone https://github.com/mark-me/mnemosynce.git
+cd mnemosynce
 uv sync
 ```
 

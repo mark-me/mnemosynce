@@ -20,7 +20,7 @@ Enter a five-field cron expression or pick a preset:
 | Daily 04:00 | `0 4 * * *` | Every night at 04:00 |
 | Daily 22:00 | `0 22 * * *` | Every evening at 22:00 |
 | Weekly Sun 03:00 | `0 3 * * 0` | Sunday nights |
-| Monthly 1st 04:00 | `0 4 1 * *` | First day of each month |
+| Monthly 1st | `0 4 1 * *` | First day of each month, at 04:00 |
 
 Check **Enable automatic scheduling** and click **:lucide-save: Save**. The upcoming runs table updates immediately to show the next scheduled time for each task.
 
@@ -53,7 +53,7 @@ To revert a task back to the global schedule, click **Reset** on its card. The [
         # no override — inherits 04:00
 
       - name: Desktop_Home
-        dir_source: mark@desktop-ubuntu:/home/mark
+        dir_source: me@laptop:/home/me
         schedule:
           cron: "0 22 * * *"
           enabled: true

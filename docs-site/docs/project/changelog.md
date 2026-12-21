@@ -23,6 +23,13 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 - A schedule without `enabled` no longer goes unnoticed: the scheduler did not run it, while the warning for a backup that stopped and the monthly check counted it as on, so the task never ran and a few days later the warning came. The configuration editor now refuses a schedule without `enabled: true` or `false`, as [the configuration](../user/configuration.md#schedule) says it needs, and `enabled: "false"` in quotes no longer runs. Everything that reads a schedule reads it the same way
 - A restart of Mnemosynce in the first night of a month, such as an update of the container, no longer skips that month's [check of the snapshots](../user/configuration.md#monthly-check): up to 06:00 it is planned again, unless it started already
 - The table of environment variables in [the Docker guide](../user/docker.md#environment-variables) names `GMAIL_PASSWORD_FILE`
+- The user guide, checked against the app where it differed ([#59](https://github.com/mark-me/mnemosynce/issues/59)):
+    - Restoring: a snapshot holds what is in the source, so a file of `/mnt/data` is at `documents/report.pdf` in it, not at its full path; a restore from the remote store runs in the container with Mnemosynce's own SSH settings, `-F /data/ssh/ssh_config`, which hold the store's key wherever it was made
+    - The examples back up `/mnt/data` instead of `/data`, which is Mnemosynce's own data folder in Docker
+    - The Docker guide lists everything in the data folder
+    - Installing without Docker: the repository's address, and `sshpass` among what is needed
+    - The setup wizard: the host cards of the connection step with **Copy key**, the names of the presets, and the Settings menu as it is
+    - Examples name `laptop`, `nas` and `me` instead of machines of the author's
 - The header rows of the tables in the dark theme, such as the upcoming runs, a snapshot's files and the differences of a check, are dark too, instead of light grey
 - The examples in the empty fields of the SSH Keys and Connections pages, and of the setup wizard, are `laptop`, `me` and `nas` instead of names of a machine of the author's
 

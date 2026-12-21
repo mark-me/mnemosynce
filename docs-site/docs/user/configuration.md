@@ -19,7 +19,7 @@ email_report:      you@example.com
 
 tasks:
   - name: ServerData
-    dir_source: /data
+    dir_source: /mnt/data
 ```
 
 ## Full example
@@ -61,7 +61,7 @@ schedule:
 
 tasks:
   - name: ServerData
-    dir_source: /data          # local path on this machine
+    dir_source: /mnt/data      # local path on this machine
     excludes:
       - downloads
       - tmp
