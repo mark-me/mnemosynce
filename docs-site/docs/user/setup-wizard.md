@@ -19,7 +19,7 @@ When you open Mnemosynce for the first time — or whenever the setup checks are
 
 Write your backup configuration in YAML. A template is pre-loaded to get you started. See the [Configuration reference](configuration.md) for every available field.
 
-Click **Save configuration** to validate and persist the file. The **Next** button appears once the file is saved and valid.
+Click **:lucide-save: Save configuration** to validate and persist the file. The **Next** button appears once the file is saved and valid.
 
 ---
 
@@ -62,7 +62,7 @@ Set a cron expression to run backups automatically. This sets the **global defau
 | Monthly 1st 04:00 | `0 4 1 * *` | First of each month at 04:00 |
 | Every 6 hours | `0 */6 * * *` | Four times a day |
 
-Enable the **Enable automatic scheduling** checkbox and click **Save schedule**.
+Enable the **Enable automatic scheduling** checkbox and click **:lucide-save: Save schedule**.
 
 ---
 
@@ -75,7 +75,7 @@ Setup completes via either path — whichever comes first:
 
 Mnemosynce remembers that setup is finished, and which remote hosts passed their connection test, in `setup_state.json` in the data folder. Logging in again, from any browser, or restarting the server takes you to the dashboard, not back into the wizard. Only a missing or invalid `backup_config.yml` brings the wizard back.
 
-A check that fails after setup, for example a schedule you switched off, shows on the dashboard's readiness strip. When you add or change a remote host in the configuration, the editor takes you to **Connections** to test it; until every remote host has passed, the strip shows the connection test as pending.
+A check that fails after setup, for example a schedule you switched off, shows on the dashboard's readiness strip. When you add or change a remote host in the configuration, the editor takes you to **:lucide-wifi: Connections** to test it; until every remote host has passed, the strip shows the connection test as pending.
 
 ---
 

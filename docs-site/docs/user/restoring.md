@@ -38,13 +38,13 @@ While a backup runs, it writes to a folder named `.in-progress-<date>` in the ta
 
 ## Browsing a snapshot in the web UI
 
-**Navigation → Snapshots**, or the folder button of a task on the dashboard, shows the snapshots of the local store, without a shell on the server:
+**Navigation → :lucide-folder-open: Snapshots**, or the folder button of a task on the dashboard, shows the snapshots of the local store, without a shell on the server:
 
 1. **Pick a task**: the tasks in your configuration, each with its number of snapshots and the newest.
 2. **Pick a snapshot**: the task's snapshots, newest first, with what each backup added where it was counted (see [where the space goes](monitoring.md#where-the-space-goes)). A date on the [space page](monitoring.md#where-the-space-goes) of a task leads here too.
 3. **Walk its folders**, as in a file manager: folders first, then files, with their size and when they were last changed. The path bar goes back up, and the snapshot button at the top opens the same folder in another snapshot.
 
-**Download** a file as it is, or a folder, a whole snapshot included, as a zip archive. The archive is sent while it is written, so it starts at once and needs no room on the server, also for a folder of many gigabytes. Its files are stored as they are, not compressed. A zip archive keeps neither the owner nor the permissions of the files; to put files back with those, [restore them where they came from](#putting-a-file-back-where-it-came-from).
+**:lucide-file-archive: Download** a file as it is, or a folder, a whole snapshot included, as a zip archive. The archive is sent while it is written, so it starts at once and needs no room on the server, also for a folder of many gigabytes. Its files are stored as they are, not compressed. A zip archive keeps neither the owner nor the permissions of the files; to put files back with those, [restore them where they came from](#putting-a-file-back-where-it-came-from).
 
 Only the snapshots are shown: never the `.in-progress-` or `.replaced-` folder of a run, so whatever you pick is a complete snapshot. Nothing you do here changes a snapshot.
 
@@ -56,11 +56,11 @@ Only the snapshots are shown: never the `.in-progress-` or `.replaced-` folder o
 
 ### Finding a file
 
-When you do not know which snapshot still has a file, or when it changed, **Find a file in all snapshots** on a task's snapshot list searches every snapshot of the task for files whose name holds what you type, such as `invoice` or `.xlsx`; upper and lower case do not matter.
+When you do not know which snapshot still has a file, or when it changed, **:lucide-search: Find a file in all snapshots** on a task's snapshot list searches every snapshot of the task for files whose name holds what you type, such as `invoice` or `.xlsx`; upper and lower case do not matter.
 
 Each file found is listed with its path and its **versions**: the snapshots that hold the same file, such as *2026-03-01 to 2026-04-17*, with its size and when it was last changed, a link to its folder in the last of those snapshots, and a download. A new version starts where the file changed: its content, but also only its permissions or owner, as a snapshot then holds a new copy of it. A file that was gone from a snapshot and came back starts a new range too.
 
-The search walks the snapshots oldest first, and the results grow as it goes: a file found in the first snapshot gets its later versions as the newer snapshots are searched. On a large task that takes a while; **Stop** ends it, and keeps what was found.
+The search walks the snapshots oldest first, and the results grow as it goes: a file found in the first snapshot gets its later versions as the newer snapshots are searched. On a large task that takes a while; **:lucide-square: Stop** ends it, and keeps what was found.
 
 - Only files are found, not folders or symbolic links, and only in complete snapshots.
 - At most 1,000 files are listed; when more match, the search says how many more, so you can give more of the name.
@@ -70,7 +70,7 @@ The search walks the snapshots oldest first, and the results grow as it goes: a 
 
 To see when a folder lost its files, or what a backup picked up that made it so large, **What changed between two snapshots** on a task's snapshot list compares two of them, by default the newest and the one before it. Any two can be compared; the older one is always *From*.
 
-The **Changes** page shows:
+The **:lucide-arrow-left-right: Changes** page shows:
 
 - **Added**, **changed** and **removed**: the number of files and their size, for a changed file its size now.
 - **By folder, largest first**: the changes counted per folder, and the files in the compared folder itself. Click a folder to compare only that folder; **Only the folder** at the top does the same for any path, such as `photos/2026`, and the path bar goes back up.
@@ -82,7 +82,7 @@ The comparison walks both snapshots when you ask for it, so for a whole large ta
 
 ### Putting a file back where it came from
 
-**Restore**, the :material-restore: button next to a file or folder, or **Restore this folder** above a folder, puts it back in the task's source: the same path the snapshot holds it at, on the same machine, over the same SSH login and key as the backup. It is copied with `rsync -a`, as the backup took it: its content, permissions and times, and the owner as far as the login may set it.
+**:lucide-rotate-ccw: Restore**, the button next to a file or folder, or **:lucide-rotate-ccw: Restore this folder** above a folder, puts it back in the task's source: the same path the snapshot holds it at, on the same machine, over the same SSH login and key as the backup. It is copied with `rsync -a`, as the backup took it: its content, permissions and times, and the owner as far as the login may set it.
 
 The **Restore** page says exactly what will happen before anything is written: from which snapshot and path, to which path on which machine, and how many files of what size. On a large folder it counts for a few seconds, and then says *at least*. Then choose what happens to the current version:
 
@@ -96,7 +96,10 @@ A file whose folders are gone gets them back. The restore then shows in the dash
 - **A restore that fails halfway** leaves the files it already wrote, and says at which path it stopped. Running it again finishes it: files that are the same already are not written again.
 - **The snapshot is not changed.** The next backup sees the restored files as any other change.
 - **A whole snapshot** is not restored from here: to put a whole task back, use [`rsync`](#restore-an-entire-task-to-its-original-location). Restoring to another path or machine, or from the remote store, is done with `rsync` as well.
-- **A database dump** put back is a file, not the database: the task's `before_backup` command does not run, and the [recipes](databases/index.md) say how to load a dump.
+
+!!! warning "A database dump comes back as a file"
+
+    A dump put back is a file, not the database: the task's `before_backup` command does not run. Load the dump into the database yourself; the [recipes](databases/index.md) say how for each database.
 
 ---
 
@@ -181,12 +184,16 @@ The `-e` flag specifies the same key that Mnemosynce uses for its sync step.
 
 A run that succeeded says a backup was written, not that it can be read back. A disk can lose a bit years later, and a file can be damaged on the way to the remote store. A check reads every file of a snapshot again and compares it with another copy, so you find a damaged file before you need it.
 
-On the **Snapshots** page of a task, **Check** next to a snapshot offers two choices:
+On the **Snapshots** page of a task, **:lucide-shield-check: Check** next to a snapshot offers two choices:
 
 - **Against the remote store**: the snapshot here against the same snapshot on the remote store, file by file. Only a snapshot that was sent to the remote store completely can be checked this way; for one that was not, the choice is greyed out.
 - **Against the source**: the snapshot against the source as it is now, leaving out the task's current `excludes`.
 
-The check compares checksums with rsync (`--checksum --dry-run`): each side reads its own files, and only checksums travel over the network. It finds content that differs also when the size and time are the same, and it writes nothing: not to the snapshot, the remote store or the source. Nothing is repaired either: the check names each file, and you put a good copy back by [restoring](#putting-a-file-back-where-it-came-from) it. Rights, owners and times are not compared, only names, content, and where a link points.
+The check compares checksums with rsync (`--checksum --dry-run`): each side reads its own files, and only checksums travel over the network. It finds content that differs also when the size and time are the same, and it writes nothing: not to the snapshot, the remote store or the source. Rights, owners and times are not compared, only names, content, and where a link points.
+
+!!! tip "A file the check found"
+
+    Nothing is repaired: the check names each file. Put a good copy back by [restoring](#putting-a-file-back-where-it-came-from) it, from a snapshot that checked well or from the source, and check the disk the damaged copy was on.
 
 What it finds, by kind:
 
@@ -203,7 +210,7 @@ What it finds, by kind:
 Against the source, a file that changed after the backup differs, as it should; only a file whose content differs while its size and time do not is a fault. A file the check cannot read counts as different: it does not pass.
 
 - **It runs as a run.** The check shows in the dashboard's card and in the [progress view](monitoring.md#progress-view), with the files read of how many. It does not start while a backup, a restore or another check runs, and a scheduled backup waits until it has finished. A backup of the task started from the command line holds it off too.
-- **It reads everything**, so a check of a large task takes as long as reading it from disk. **Stop the check** in the progress view ends it; nothing has to be undone.
+- **It reads everything**, so a check of a large task takes as long as reading it from disk. **:lucide-square: Stop the check** in the progress view ends it; nothing has to be undone.
 - **The result** goes into the [run history](monitoring.md#full-history), marked *Check*, with the files and bytes read. The *Checked* column of the Snapshots page shows the last check of each snapshot; click it for the result, with each difference by path. At most 1,000 differences are listed, faults first, all of them counted.
 
 ### The monthly check
