@@ -113,6 +113,15 @@ def test_the_help_holds_the_user_guide_only(tmp_path):
     assert (config["project"]["docs_dir"], config["project"]["site_dir"]) == ("docs", "site")
 
 
+def test_the_help_has_no_tabs_and_the_site_keeps_them():
+    site = _site_config()
+    assert "navigation.tabs" in site["project"]["theme"]["features"]
+    features = build_help.help_config(site, Path("docs"), Path("site"))["project"]["theme"][
+        "features"]
+    assert not [f for f in features if f.startswith("navigation.tabs")]
+    assert "navigation.instant" in features
+
+
 def test_the_config_is_written_as_toml_that_reads_back():
     config = build_help.help_config(_site_config(), Path("docs"), Path("site"))
     assert tomllib.loads(build_help.to_toml(config)) == config
