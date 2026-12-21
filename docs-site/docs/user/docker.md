@@ -11,10 +11,10 @@ This page covers production Docker deployment in more detail than the [installat
 The official image is built from `docker/Dockerfile` and published to the GitHub Container Registry:
 
 ```
-ghcr.io/mark-me/mnemosynce:latest
+ghcr.io/mark-me/mnemosynce:1
 ```
 
-It is published for amd64 and arm64. Version 0.5.0 is the exception: it was published for amd64 only, because Alpine published no arm64 updates for a while, and an arm64 image would have kept packages with known vulnerabilities. On arm64, go from 0.4.1 straight to 0.6.0 or later.
+`1` follows the releases of version 1; see [which tag to use](updating.md#which-tag) for the others. It is published for amd64 and arm64. Version 0.5.0 is the exception: it was published for amd64 only, because Alpine published no arm64 updates for a while, and an arm64 image would have kept packages with known vulnerabilities. On arm64, go from 0.4.1 straight to 0.6.0 or later.
 
 The image is based on `ghcr.io/astral-sh/uv:python3.13-alpine` and includes:
 
@@ -72,7 +72,7 @@ A minimal production setup exposing the web UI directly on port 5003:
 ```yaml
 services:
   mnemosynce:
-    image: ghcr.io/mark-me/mnemosynce:latest
+    image: ghcr.io/mark-me/mnemosynce:1
     container_name: mnemosynce
     restart: unless-stopped
     ports:
@@ -110,7 +110,7 @@ When the machine running Docker is already enrolled in your Tailscale network, u
 ```yaml
 services:
   mnemosynce:
-    image: ghcr.io/mark-me/mnemosynce:latest
+    image: ghcr.io/mark-me/mnemosynce:1
     container_name: mnemosynce
     restart: unless-stopped
     network_mode: host          # shares host network — Tailscale IPs reachable
@@ -166,7 +166,7 @@ services:
       - "5003:5000"
 
   mnemosynce:
-    image: ghcr.io/mark-me/mnemosynce:latest
+    image: ghcr.io/mark-me/mnemosynce:1
     container_name: mnemosynce
     restart: unless-stopped
     network_mode: "service:tailscale"   # share Tailscale's network namespace
