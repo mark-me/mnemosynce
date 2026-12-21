@@ -26,8 +26,8 @@ Go to **:lucide-settings: Settings → :lucide-key: SSH Keys** (or the **SSH Key
 
 ### Generating a key
 
-1. Enter a name — letters, numbers, hyphens, and underscores only (e.g. `desktop_mark`).
-2. Optionally add a comment (e.g. `backup-server/desktop_mark`).
+1. Enter a name — letters, numbers, hyphens, and underscores only (e.g. `laptop`).
+2. Optionally add a comment (e.g. `backup-server/laptop`).
 3. Click **Generate**.
 
 The private key is saved to `/data/ssh/<name>` with mode `600`. The public key is shown immediately.
@@ -44,7 +44,7 @@ echo "ssh-ed25519 AAAA...rest-of-key..." >> ~/.ssh/authorized_keys
 Or use `ssh-copy-id` from the backup server if you still have password access:
 
 ```bash
-ssh-copy-id -i /data/ssh/desktop_mark.pub user@desktop
+ssh-copy-id -i /data/ssh/laptop.pub me@laptop
 ```
 
 ### Testing the key

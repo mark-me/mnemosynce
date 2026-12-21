@@ -19,7 +19,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 From 1.0 on, an update does not break what you have: the configuration file, the layout of the data folder and of the snapshots, and the environment variables stay as they are, and change only in a new major version ([design](features/stability-promise.md), [#59](https://github.com/mark-me/mnemosynce/issues/59)).
 
 - ✅ A test that upgrades the data of the previous release (configuration, schedule, setup state, run history) and checks that every task still runs
-- The guides checked against the app: everything they describe works as described
+- ✅ The guides checked against the app: everything they describe works as described
 - ✅ A page for self-hosters on what stays stable, and what a major version may change
 - ✅ An image tag per major version, `1`, to follow the releases of 1.x without breaking anything; `latest` becomes the newest release instead of the main branch, whose build is `main`
 - ✅ Going back to an older version: what is not promised, and how with an export

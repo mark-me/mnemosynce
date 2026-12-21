@@ -6,7 +6,7 @@ icon: lucide/badge-check
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.0.0](../roadmap.md#v100) | In progress | [#59](https://github.com/mark-me/mnemosynce/issues/59) | [Updates and what stays stable](../../user/updating.md), [Changelog](../changelog.md) |
+| [v1.0.0](../roadmap.md#v100) | Done | [#59](https://github.com/mark-me/mnemosynce/issues/59) | [Updates and what stays stable](../../user/updating.md), [Changelog](../changelog.md) |
 
 ## Why
 
@@ -49,6 +49,6 @@ Not on the list, free to change in any version: the look of the web UI, its URLs
 
 - [x] The page lists what stays stable and is linked from the user guide
 - [x] A test upgrades the data of the previous release (configuration, schedule, setup state, run history) and checks that every task still runs and every run is still in the history
-- [ ] The guides are checked against the app: everything they describe works as described
+- [x] The guides are checked against the app: everything they describe works as described
 - [x] The image has a tag per major version, `1`, and `latest` is the newest release; the code on the main branch is under `main`
 - [x] The page says that going back to an older version is not promised, and how to do it with an export

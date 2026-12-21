@@ -31,12 +31,15 @@ The single volume `/data` holds all persistent state:
 ```
 /data/
 ├── backup_config.yml   ← your backup configuration (includes schedule)
+├── config_history/     ← every saved version of it
 ├── log.db              ← SQLite run history
-
+├── setup_state.json    ← setup finished, and the hosts that passed a test
+├── heartbeat           ← the time Mnemosynce last ran, for missed runs
 └── ssh/                ← generated SSH keypairs and known_hosts
     ├── ssh_config      ← auto-generated SSH client config
     ├── known_hosts     ← trusted remote host keys
-    └── <keyname>       ← private keys (mode 600)
+    ├── key_hosts.json  ← the hosts each key is offered to
+    └── <keyname>       ← private keys (mode 600), with <keyname>.pub
 ```
 
 Mount your own directory here:
@@ -135,7 +138,7 @@ services:
       tsdproxy.enable: "true"
       tsdproxy.name: "mnemosynce"
       tsdproxy.container_port: "5000"
-      tsdproxy.hostname: "192.168.2.19"
+      tsdproxy.hostname: "192.168.1.10"
       tsdproxy.scheme: "http"
       tsdproxy.autodetect: "false"
     ```
@@ -160,8 +163,8 @@ services:
       - SYS_MODULE
     restart: unless-stopped
     extra_hosts:
-      - "pibackup:100.120.209.59"
-      - "desktop-ubuntu:100.82.72.45"
+      - "nas:100.64.0.2"
+      - "laptop:100.64.0.3"
     ports:
       - "5003:5000"
 
