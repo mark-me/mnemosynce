@@ -90,6 +90,7 @@ nav = [
         { "Configuration history"        = "project/features/config-history.md" },
         { "Move to another server"       = "project/features/move-server.md" },
         { "The remote store's key"       = "project/features/remote-store-key.md" },
+        { "How long a snapshot is kept"  = "project/features/retention-in-snapshots.md" },
       ]},
       { "v1.0.0 · Stable" = [
         { "What stays stable"            = "project/features/stability-promise.md" },
