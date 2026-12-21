@@ -50,7 +50,7 @@ The same structural check is used by the config editor route before saving — t
 
 #### 4. `schedule`
 
-`_check_schedule(app)` returns `True` when `DATA_ROOT/schedule.json` exists and its `"enabled"` field is truthy.
+`_check_schedule(parsed)` returns `True` when at least one task runs by a schedule in `backup_config.yml`, its own or the global one, as the scheduler reads them: `backup_server.config_file.task_cron()`.
 
 ### `has_remote_sources`
 

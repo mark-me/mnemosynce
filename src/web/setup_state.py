@@ -51,6 +51,8 @@ from urllib.parse import quote
 import yaml
 from flask import current_app
 
+from backup_server.config_file import task_cron
+
 logger = logging.getLogger(__name__)
 
 # Kept next to backup_config.yml, in the data folder
@@ -114,17 +116,10 @@ def _check_ssh_key(app) -> bool:
 
 
 def _check_schedule(parsed: dict | None) -> bool:
-    """Return True if at least one task has an enabled schedule: its own, or
-    the global one."""
-    tasks = _tasks(parsed)
-    for task in tasks:
-        task_sched = task.get("schedule") or {}
-        if isinstance(task_sched, dict) and task_sched.get("enabled") and task_sched.get("cron"):
-            return True
-    global_sched = (parsed or {}).get("schedule") or {}
-    if not isinstance(global_sched, dict):
-        return False
-    return bool(global_sched.get("enabled")) and bool(global_sched.get("cron")) and bool(tasks)
+    """Return True if at least one task runs by a schedule: its own, or the
+    global one, as the scheduler reads them (``task_cron``)."""
+    schedule = (parsed or {}).get("schedule")
+    return any(task_cron(task, schedule) for task in _tasks(parsed))
 
 
 def _has_remote_hosts(parsed: dict | None) -> bool:

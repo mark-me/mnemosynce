@@ -34,7 +34,7 @@ flowchart TD
     subgraph Storage["Persistent storage (/data)"]
         YML[backup_config.yml]
         SQLITE[(log.db)]
-        JSON[schedule.json]
+        HISTORY[config_history/]
         KEYS[ssh/]
     end
 
@@ -43,7 +43,6 @@ flowchart TD
     ROUTES --> GUARD
     GUARD --> STATE
     STATE -->|reads| YML
-    STATE -->|reads| JSON
     STATE -->|reads| KEYS
     STATE -->|reads/writes| SETUPJSON[setup_state.json]
 
@@ -57,6 +56,8 @@ flowchart TD
     RS -->|SSE stream| UI
 
     ROUTES -->|reads| SQLITE
+    ROUTES -->|writes| YML
+    ROUTES -->|keeps versions in| HISTORY
 ```
 
 ## Request lifecycle

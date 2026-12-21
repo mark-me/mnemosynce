@@ -232,7 +232,7 @@ docker compose pull
 docker compose up -d
 ```
 
-The `/data` volume is preserved across image updates.
+The `/data` volume is preserved across image updates. Which tag to use, what to read before an update, and what an update keeps as it is: see [updates and what stays stable](updating.md).
 
 ## Moving to another server
 

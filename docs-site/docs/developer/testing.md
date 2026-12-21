@@ -29,6 +29,20 @@ The CI pipeline (`.github/workflows/tests.yml`) runs `pytest -m "not functional"
 
 They need Docker, `ping`, `ssh`, `ssh-keygen`, `ssh-keyscan` and `rsync`. Without them the tests over SSH are skipped, with the reason; with `MNEMOSYNCE_FUNCTIONAL_REQUIRED=1`, as the CI job sets, they fail instead. The container is removed when the tests end.
 
+### The upgrade test
+
+`test_upgrade.py` holds [what stays stable](../user/updating.md#what-stays-stable) to its word. `tests/upgrade/<tag>/` keeps the data of a release as that release made it: the data folder, the local and the remote store with their snapshots, the sources, and `expected.json`, what the release wrote. Per release it starts this version on a copy and checks that the configuration still passes the editor and `ConfigFile`, the schedules still run, setup is still finished, the runs, restores, checks, failed and missed runs are still in the history, the versions of the configuration and the keys with their hosts are still there, every page opens, the snapshots show, and every task still runs, with real rsync, on top of the release's snapshots, without a report email.
+
+`tests/upgrade/make_data.py <tag>` makes that data. It checks the tag out in a git worktree and runs the release's own code in the release's own environment (`uv run --project`), as a user would end up with it: a configuration saved by the wizard and edited, a schedule, a finished setup, an SSH key tied to a host and a trusted host key, two real backups of two local tasks to a remote store on a local path, a failed run, a missed run, a restore, and a monthly check. The folder it ran in becomes `@ROOT@` in every text file, which the test replaces with its own; the run history keeps the paths it stored. The private keys are not kept, so no key is committed and the secrets scan stays quiet: the test puts a new key pair where each one was. `.gitignore` lets `tests/upgrade/` keep `log.db`, the logs and `excludes.lst`.
+
+**After each release**, run it for the new tag and commit the result with the next change, so the next version is tested against it:
+
+```bash
+uv run python tests/upgrade/make_data.py v1.0.0
+```
+
+From 1.0 on, the data of every release of the major version stays; data from before 1.0 may go when a release no longer needs to read it.
+
 ### Checks on a pull request
 
 Every pull request runs these checks, and the repository's ruleset for `main` requires all of them to pass before it can be merged:
@@ -93,6 +107,10 @@ A secret that was pushed has to be revoked and replaced: removing it in a later 
 | `test_dump_settings.py` | Dump settings: the settings checked in the engine and the config editor, the recipe's command for each database with names and paths quoted, where the dump goes and `to`, an SQLite file left out of the backup, the command logged and one written by hand not, the editor showing the command, and SQLite for real with `sqlite3` and with Python, in a backup whose snapshot holds the copy and not the database |
 | `test_bandwidth_limit.py` | `sync_bandwidth_limit`: the values rsync takes and the ones refused, in `ConfigFile` and the config editor; the task's limit before the one at the top; `main` and `BackupTask` passing it on; `--bwlimit` on every rsync to the remote store and none without a limit; a sync slowed by it with real rsync; the speed and the limit in the progress file |
 | `test_run_progress.py` | Progress bars: `RunState` tasks and sync progress, the engine's progress events, backup estimates, the sync script's progress file, state events on the stream |
+| `test_upgrade.py` | The data of each earlier release in `tests/upgrade/`, made by that release: the configuration, the schedules, the setup, the run history, the configuration's history and the keys still there, every page opening, and every task still running on the release's snapshots; see [the upgrade test](#the-upgrade-test) |
+| `test_schedule_enabled.py` | When a schedule runs: a cron expression and `enabled: true`; the task's own schedule or else the global one; the scheduler and the monthly check agreeing; the editor refusing a schedule without `enabled` |
+| `test_move_server.py` | Exporting and importing to move to another server: the format, encryption and its parameters, a wrong password, a damaged file and a newer version refused, only known members read, what an import writes and keeps, and the pages |
+| `test_task_form.py` | The task form: the values from a task and into one, the checks as you type, writing a task while keeping the file's comments and layout, deleting, and the pages |
 | `test_functional.py` | Whole tasks with the real scripts, rsync and ssh, over SSH against a server in a container; restores to a remote source: replacing, keeping the current version beside it, and a folder the login may not write to; and checking a snapshot against a remote store and a remote source (marked `functional`) |
 
 ---

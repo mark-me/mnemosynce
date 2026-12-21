@@ -2,7 +2,7 @@
 
 Free of Flask imports so it can be imported without an application context.
 The Flask app factory calls init_scheduler(app) once at startup.
-Schedule state is persisted to DATA_ROOT/schedule.json.
+The schedules are in backup_config.yml: the global one and each task's own.
 
 This module also drives run_state updates so the progress view has live data.
 """
@@ -30,7 +30,6 @@ logger = logging.getLogger(__name__)
 _scheduler: BackgroundScheduler | None = None
 _job_id = "backup_run"
 _lock = threading.Lock()
-_SCHEDULE_FILE = "schedule.json"
 
 # Held for the whole of a backup run, whoever started it (scheduler or the
 # "Run now" button): backups share run_state and the task data, so only one may
