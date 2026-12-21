@@ -10,6 +10,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ### ✨ Added
 
+- Ready-made dump settings: `before_backup` takes a database and its names instead of a command, such as `postgres: {container: app-db, database: app}`, for PostgreSQL, MySQL, MariaDB, SQLite, MongoDB and Redis. Mnemosynce writes the recipe's dump from them, to the folder of the source; an SQLite database is left out of the backup by itself, with only its copy backed up. The configuration editor checks the names and shows the command that will run; see [ready-made dump settings](../user/databases/index.md#ready-made-dump-settings) ([#106](https://github.com/mark-me/mnemosynce/issues/106))
 - A bandwidth limit for the sync to the remote store: `sync_bandwidth_limit: 5M` at the top of the configuration, or in a task, which goes first, keeps an upload from filling the line. The progress view shows the speed of the sync next to the limit; see [the bandwidth of the sync](../user/configuration.md#the-bandwidth-of-the-sync) ([#107](https://github.com/mark-me/mnemosynce/issues/107))
 
 ### 🔄 Changed

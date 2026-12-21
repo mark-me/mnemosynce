@@ -12,6 +12,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT
+from .dumps import dump_command, dump_excludes, is_dump_settings
 from .space import REMOTE_SCRIPT, SPACE_STEP, count_task, parse_remote
 
 logger = logging.getLogger(__name__)
@@ -119,10 +120,17 @@ class BackupTask:
         # Why the last remote location could not be reached, for the history
         self._unreachable: str | None = None
         self._before_backup = task.get("before_backup")
+        excludes = list(task.get("excludes") or [])
+        # Dump settings: the command is written from them, holds no password,
+        # and so is logged; an SQLite file in the source is left out
+        self._before_backup_written = is_dump_settings(self._before_backup)
+        if self._before_backup_written:
+            self._before_backup = dump_command(task)
+            excludes += [e for e in dump_excludes(task) if e not in excludes]
         self._before_backup_timeout = task.get(
             "before_backup_timeout", DEFAULT_BEFORE_BACKUP_TIMEOUT
         )
-        self._write_excludes(task.get("excludes", []))
+        self._write_excludes(excludes)
 
     def _write_excludes(self, excludes: list) -> None:
         """Write the task's rsync exclude patterns to the excludes list file.
@@ -280,9 +288,10 @@ class BackupTask:
         """Run the task's ``before_backup`` command on the source's machine.
 
         The command's exit status, and the end of its output, go into
-        ``<task>_before_backup.log`` in the working directory. The command
-        itself is not written there or to the log: it may hold a password,
-        and the report email attaches the log when the step fails.
+        ``<task>_before_backup.log`` in the working directory. A command
+        written by hand is not written there or to the log: it may hold a
+        password, and the report email attaches the log when the step fails.
+        A command written from dump settings holds none, and is.
 
         Returns:
             A pair: whether the command succeeded, and the path of its log.
@@ -297,6 +306,8 @@ class BackupTask:
         logger.info(
             "Task '%s': running the before_backup command on %s", self._name, where
         )
+        if self._before_backup_written:
+            logger.info("Task '%s': %s", self._name, self._before_backup)
 
         stdout = stderr = ""
         try:
@@ -336,6 +347,7 @@ class BackupTask:
         """Write the before_backup command's outcome and the end of its output."""
         parts = [
             f"before_backup of task '{self._name}' on {where}: {outcome}",
+            *([f"command: {self._before_backup}"] if self._before_backup_written else []),
             "",
             "--- stderr (end) ---",
             stderr[-_BEFORE_OUTPUT_LIMIT:],

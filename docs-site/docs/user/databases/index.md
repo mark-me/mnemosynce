@@ -6,12 +6,43 @@ icon: lucide/chef-hat
 
 Copying the files of a running database does not give a backup you can rely on: rsync copies them while the database is writing to them, and a restore of such a copy can be damaged. The same goes for anything that keeps changing files while it runs, such as a mail server's index or a virtual machine's disk.
 
-Back up a **dump** instead: a consistent export the database makes of itself. A task's `before_backup` runs a command that makes the dump right before the backup, and the backup then copies the dump like any other file. The pages in this section are recipes for that: one per database and one per app, each tested with a backup by Mnemosynce and a restore into an empty database or a new install.
+Back up a **dump** instead: a consistent export the database makes of itself. A task's `before_backup` makes the dump right before the backup, and the backup then copies the dump like any other file. For PostgreSQL, MySQL, MariaDB, SQLite, MongoDB and Redis it takes the database and a few names, and Mnemosynce writes the command; see [ready-made dump settings](#ready-made-dump-settings). Otherwise it is a command of your own. The pages in this section are recipes for both: one per database and one per app, each tested with a backup by Mnemosynce and a restore into an empty database or a new install.
+
+## Ready-made dump settings
+
+For the databases the recipes cover, `before_backup` takes the database and its names instead of a command:
+
+```yaml
+- name: AppDatabase
+  dir_source: user@server:/srv/dumps/app/
+  before_backup:
+    postgres:
+      container: app-db
+      database: app
+```
+
+| Database | Settings | The dump |
+| -------- | -------- | -------- |
+| `postgres` | `database`; `user` (default: the database's name); `container` for one in Docker | `<database>.dump` |
+| `mariadb`, `mysql` | `container` for one in Docker, or `database` for one on the host | `<container>.sql` or `<database>.sql` |
+| `sqlite` | `file`: the database file's full path | `dumps/<file name>` |
+| `mongodb` | `container`; `database` (without it, every database) | `<database>.archive.gz`, or `<container>.archive.gz` |
+| `redis` | `container` | `dump.rdb` |
+
+- **The command is the recipe's**: the same dump with the same options, written to a temporary name and renamed when it completed. The recipe of each database shows it.
+- **The dump goes to the folder of `dir_source`**, under the name in the table. `to` sets another name, or a folder within the source when it ends in `/`, such as `to: dumps/`; the folder is made when it is missing.
+- **With `container`** the dump runs in that Docker container, with the credentials of the container's own environment. Without it, it runs on the host, with the database's own credentials file: `~/.pgpass` or `~/.my.cnf` of the SSH user. The recipes say what each needs.
+- **For `sqlite`** the database file is left out of the backup by itself, with its `-wal` and `-shm` files, when it lies within `dir_source`: only the copy in `dumps/` is backed up. Where `sqlite3` is missing, Python's `sqlite3` makes the copy.
+- **The names** are checked, in the config editor and when a backup starts: a container, database or user is a name of letters, digits, `_`, `.` and `-`.
+- **The configuration editor shows the command** each task will run, below the editor, and the command is in the step's log, as it holds no password.
+- **`before_backup_timeout`** applies as it does to a command.
+
+For anything else, such as another option, a compressed dump or an app, write the command yourself: the recipe of each database starts from the command the settings write.
 
 ## How `before_backup` works
 
 - **Where it runs.** For a remote source (`user@host:/path`) the command runs on that host over SSH, as that user, with the same keys as the backup. For a local source it runs in a shell on the machine running Mnemosynce; in the Docker image that is the container, which has `bash`, `rsync`, `ssh` and Python, but no database tools. A database on the Docker host is therefore best reached as a remote source, `user@dockerhost:/path`.
-- **When it fails** (an exit code other than 0, or running longer than `before_backup_timeout`), the backup step fails and nothing is copied; retention and sync are skipped. The run history, the progress view and the report email show the failure, and the email attaches `<task>_before_backup.log` with the end of the command's output. The command itself is not logged.
+- **When it fails** (an exit code other than 0, or running longer than `before_backup_timeout`), the backup step fails and nothing is copied; retention and sync are skipped. The run history, the progress view and the report email show the failure, and the email attaches `<task>_before_backup.log` with the end of the command's output. A command you wrote is not logged, as it may hold a password; one written from [dump settings](#ready-made-dump-settings) is.
 - **Each snapshot holds the dumps** as they were at that backup; retention thins them out like any other snapshot. A dump that changed takes its full size in every snapshot, unlike unchanged files, which are hard links.
 
 The fields are described in the [configuration guide](../configuration.md#task-fields).
@@ -34,7 +65,7 @@ The fields are described in the [configuration guide](../configuration.md#task-f
 | Part | What it holds |
 | ---- | ------------- |
 | **For** | The setup it is for, such as *PostgreSQL in Docker, one database* |
-| **Task** | The task's YAML, ready to adapt: the container, database and folder names are examples |
+| **Task** | The task's YAML, with [ready-made dump settings](#ready-made-dump-settings) where they exist, and the command they write, to adapt: the container, database and folder names are examples |
 | **Needs** | The tools on the host, the rights of the SSH user, and where the credentials are kept |
 | **Restore** | The commands that put the dump back, into an empty database or a new install of the app |
 | **Check** | How to see that a dump is good without restoring it |

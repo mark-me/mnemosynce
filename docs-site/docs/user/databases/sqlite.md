@@ -11,6 +11,16 @@ icon: lucide/database
 ```yaml
 - name: App
   dir_source: user@server:/srv/app/
+  before_backup:
+    sqlite:
+      file: /srv/app/app.db
+```
+
+The task backs up the app's whole folder, with the database's own files left out and its copy in `dumps/` included. With the [settings](index.md#ready-made-dump-settings), the database file and its `-wal` and `-shm` files are left out by themselves; they write a command that uses `sqlite3`, or Python where `sqlite3` is missing. Written by hand:
+
+```yaml
+- name: App
+  dir_source: user@server:/srv/app/
   excludes:
     - /app.db
     - /app.db-wal
@@ -20,9 +30,7 @@ icon: lucide/database
     && mv /srv/app/dumps/app.db.tmp /srv/app/dumps/app.db
 ```
 
-The task backs up the app's whole folder, with the database's own files left out and its copy in `dumps/` included.
-
-**Needs**: `sqlite3` on the host, and write access to the database's folder: SQLite needs it for its lock, also to read. Without `sqlite3`, Python does the same:
+**Needs**: `sqlite3` or Python on the host, and write access to the database's folder: SQLite needs it for its lock, also to read. Without `sqlite3`, Python does the same:
 
 ```yaml
   before_backup: >-
@@ -43,4 +51,4 @@ When the folder is only reachable inside the app's container, run either command
 - **The excludes start with `/`**. Without it, `app.db` also matches `dumps/app.db`, and the copy would be left out of the backup too.
 - A plain copy of the file with `cp` is not a backup you can rely on, for the same reason as rsync: it can catch the database halfway through a write, and it misses what is still in the `-wal` file.
 
-**Tested**: SQLite 3.46.1, 2026-12-20: backup while the database was being written to, and the copy passed `integrity_check`; the Python variant as well.
+**Tested**: SQLite 3.46.1, 2026-12-20: backup while the database was being written to, and the copy passed `integrity_check`; the Python variant as well. The ready-made settings, 2026-12-21: with `sqlite3` and with Python, and a backup whose snapshot held the copy and not the database.

@@ -81,11 +81,11 @@ tasks:
   - name: AppDatabase
     # Only the dumps, never the database's own files
     dir_source: user@server:/srv/dumps/app/
-    # Runs on 'server' before the backup copies; see "Databases and apps"
-    before_backup: >-
-      docker exec app-db pg_dump -U app -Fc app
-      > /srv/dumps/app/app.dump.tmp
-      && mv /srv/dumps/app/app.dump.tmp /srv/dumps/app/app.dump
+    # A dump on 'server' before the backup copies; see "Databases and apps"
+    before_backup:
+      postgres:
+        container: app-db
+        database: app
 ```
 
 ## Top-level fields
@@ -129,7 +129,7 @@ See [Scheduling](scheduling.md) for the full guide including the web UI walkthro
 | `name` | Yes | Unique label used in reports and dashboard. It identifies the task everywhere (working directory, run history, schedule, start button), so a config with two tasks of the same name is refused |
 | `dir_source` | Yes | Source to back up. Local absolute path or `user@host:/path` for remote |
 | `excludes` | No | List of rsync-style glob patterns to exclude from the backup |
-| `before_backup` | No | A shell command that runs before the backup copies, on the machine of `dir_source`. For a database dump; see [Databases and apps](databases/index.md) |
+| `before_backup` | No | A shell command that runs before the backup copies, on the machine of `dir_source`, or a database with its names, from which Mnemosynce writes the command. For a database dump; see [Databases and apps](databases/index.md) and [ready-made dump settings](databases/index.md#ready-made-dump-settings) |
 | `before_backup_timeout` | No | How long `before_backup` may run, in seconds. Default `3600` (one hour) |
 | `stale_after_days` | No | Warn when the task has had no successful run for longer than this many days, a whole number of 1 or more. Default: the longest time between two runs of its schedule, plus a day; see [A backup that stopped](monitoring.md#a-backup-that-stopped) |
 | `sync_bandwidth_limit` | No | The most the sync of this task sends per second; goes before the one at the top, and `0` means no limit for this task. See [the bandwidth of the sync](#the-bandwidth-of-the-sync) |
