@@ -9,9 +9,9 @@ from pathlib import Path
 
 from flask import Blueprint, current_app, jsonify, render_template, request
 
-from backup_server.mail_server import MailServer, MailSettingsError
+from backup_server.mail_server import MailServer
 from web.auth import login_required
-from web.mail import configured_server, email_sender, server_label
+from web.mail import email_sender, find_configured_server, server_label
 from web.setup_state import connection_targets, mark_connection_tested, tested_hosts
 
 
@@ -486,9 +486,8 @@ def test_email():
         return jsonify(
             {"success": False, "steps": [], "error": "Set email_sender in the configuration first."}
         ), 400
-    try:
-        server = configured_server(app, sender)
-    except MailSettingsError as exc:
-        return jsonify({"success": False, "steps": [], "error": str(exc)}), 400
+    server, problem = find_configured_server(app, sender)
+    if problem:
+        return jsonify({"success": False, "steps": [], "error": problem}), 400
     result = _test_email(server, sender, recipient)
     return jsonify(result)

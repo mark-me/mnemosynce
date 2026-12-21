@@ -16,6 +16,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ### 🔄 Changed
 
+- The email test and the check before **Run now** say what is wrong with the mail server's settings without passing an exception to the page; a password file that cannot be read is named with the reason, such as *there is no such file* or *Mnemosynce may not read it*
 - The user guide reads more easily: its overview shows the three groups as cards with their pages, a button or menu of the web app is named with the icon it has in the app, and what you must not miss, such as a database dump that comes back as a file or a bandwidth limit without a unit, stands in a box of its own
 - The help in the web app has the app's light or dark theme, and its toggle changes the app's as well. Without a choice, the help and the site follow the system's
 - The menu of the user guide, on the site and in the help of the web app, groups its pages in *Getting started*, *Setting up backups* and *Day to day*. The groups fold open and closed, and the group of the page you are on is open, so the twelve database and app recipes no longer fill the menu

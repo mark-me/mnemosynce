@@ -5,7 +5,13 @@ from pathlib import Path
 
 import yaml
 
-from backup_server.mail_server import MAIL_SETTINGS, MailServer, MailSettingsError, mail_server
+from backup_server.mail_server import (
+    MAIL_SETTINGS,
+    MailServer,
+    MailSettingsError,
+    find_mail_server,
+    mail_server,
+)
 
 
 def mail_settings(app) -> dict[str, str]:
@@ -36,6 +42,13 @@ def configured_server(app, sender: str) -> MailServer:
         MailSettingsError: A setting is missing or not valid.
     """
     return mail_server(mail_settings(app), sender)
+
+
+def find_configured_server(app, sender: str) -> tuple[MailServer | None, str | None]:
+    """The mail server the app's settings describe, or what is wrong with them
+    (``find_mail_server``): for a page that shows the problem, without an
+    exception in between."""
+    return find_mail_server(mail_settings(app), sender)
 
 
 def server_label(app) -> str | None:
