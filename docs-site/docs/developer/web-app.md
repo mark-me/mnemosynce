@@ -57,6 +57,8 @@ The configuration editor, `static/js/config_editor.js`, starts CodeMirror over t
 
 The task form (`routes/tasks.py`, `/tasks`) edits one task at a time. `web/task_form.py` turns the form's text into the task's fields (`task_values()`) and back (`form_values()`), and writes a task into the file or takes one out (`apply()`, `delete()`) with ruamel.yaml's round trip: comments, order, quoting, indentation (guessed with `load_yaml_guess_indent`) and fields the form does not know stay as they were, and a field is assigned only when its value changed. The result goes through the editor's `_validate()` and `_write()`, so the form and the editor refuse and save alike. `/tasks/check` runs the same on every change, a moment after the last key (`static/js/task_form.js`), and adds notes the editor does not give: a local folder that is not there, a host without a trusted key (`ssh-keygen -F` on `known_hosts`), a rename, and the next runs of the schedule. PyYAML stays the reader everywhere else.
 
+**Moving to another server** (`routes/transfer.py`, `/transfer`; `web/transfer.py`). `collect()` reads what an export holds: `backup_config.yml`, `config_history/`, the keys in the SSH folder with `key_hosts.json` and `known_hosts`, and `log.db` through SQLite's backup, so it is consistent while a run writes, with `manifest.json` saying what it holds. `encrypt()` writes `MNEMOSYNCE-EXPORT\n`, a JSON header (format, version, scrypt parameters, salt, nonce) and the gzipped tar encrypted with AES-256-GCM, with the header as associated data, under a key that scrypt derives from the password (N=2^17, r=8, p=1). `decrypt()` refuses a file that is not an export, a newer format or version, and a wrong password or damaged file, which GCM cannot tell apart; it bounds the scrypt parameters of the header. `unpack()` reads only the member names in `_MEMBER_RE`, and `apply()` writes each to a path of its own: it keeps the current configuration in the history, adds the other server's versions, writes the keys (private `0600`), adds the host keys, merges the ties, replaces the run history through SQLite's backup, and writes the configuration as source `import`. Between opening and confirming, the decrypted archive is held in `<DATA_ROOT>/.import/<token>` (`0600`, an hour at most); the token is looked up among the files there, never made into a path. The password is never stored.
+
 ## Authentication — `auth.py`
 
 `login_required` is a decorator that:
@@ -87,6 +89,7 @@ Every request but GET, HEAD and OPTIONS must carry the session's CSRF token, or 
 | `main` | — | `login_required` |
 | `config_editor` | `/config` | `login_required` |
 | `tasks` | `/tasks` | `login_required`, `setup_complete_required` |
+| `transfer` | `/transfer` | `login_required` |
 | `connections` | `/connections` | `login_required` |
 | `ssh_keys` | `/ssh-keys` | `login_required` |
 | `schedule` | `/schedule` | `login_required` + `setup_complete_required` (index, run-now, status only) |

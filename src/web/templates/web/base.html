@@ -98,7 +98,7 @@
           <!-- Settings dropdown -->
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle
-               {% if request.endpoint and request.endpoint.startswith(('config_editor','connections','ssh_keys','tasks')) %}active{% endif %}"
+               {% if request.endpoint and request.endpoint.startswith(('config_editor','connections','ssh_keys','tasks','transfer')) %}active{% endif %}"
                href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
               <i class="bi bi-gear me-1"></i>Settings
             </a>
@@ -129,6 +129,14 @@
                    {% if request.endpoint and request.endpoint.startswith('connections') %}active{% endif %}"
                    href="{{ url_for('connections.index') }}">
                   <i class="bi bi-wifi me-2"></i>Connections
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item
+                   {% if request.endpoint and request.endpoint.startswith('transfer') %}active{% endif %}"
+                   href="{{ url_for('transfer.index') }}">
+                  <i class="bi bi-truck me-2"></i>Move to another server
                 </a>
               </li>
             </ul>

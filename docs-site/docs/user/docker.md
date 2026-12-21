@@ -47,7 +47,7 @@ volumes:
 ```
 
 !!! warning "Do not lose this directory"
-    All configuration, run history, SSH keys, and trusted host keys live here. Back it up. Every saved version of `backup_config.yml` is kept in it too, in `config_history/`: see [the history of the configuration](configuration.md#the-history-of-the-configuration).
+    All configuration, run history, SSH keys, and trusted host keys live here. Back it up. To move them to another server, use [an export](#moving-to-another-server). Every saved version of `backup_config.yml` is kept in it too, in `config_history/`: see [the history of the configuration](configuration.md#the-history-of-the-configuration).
 
 ## Environment variables
 
@@ -233,3 +233,25 @@ docker compose up -d
 ```
 
 The `/data` volume is preserved across image updates.
+
+## Moving to another server
+
+**Settings → :lucide-truck: Move to another server** moves Mnemosynce to a new machine, without copying the data folder by hand.
+
+1. **On the old server, export it.** Choose a password and download the file, `mnemosynce-<date>.export`. It holds the configuration and its history, the SSH keys made in the web UI with the hosts they are for, the trusted host keys, and the run history.
+2. **Bring the snapshots along, or leave them.** An export does not hold them: move the disks of the stores, or leave the stores where they are and mount them on the new server at the paths the configuration names.
+3. **On the new server, import it.** Start the container with its own environment variables, log in, and choose **Import from another server** in the first step of the setup wizard (or under **Settings** later). Give the file and its password: Mnemosynce shows what the export holds before it writes anything, and **Import** puts it in place.
+4. **Test the connections.** After the import, Mnemosynce lists what an export cannot hold and what it did not find on this server, and leads to the connection tests: they prove the new server reaches every machine, with the same keys.
+
+!!! warning "The export holds the private keys"
+    The file holds the keys to every machine that is backed up, so it is always encrypted with the password you choose, with scrypt and AES-256-GCM. Without the password it is of no use, and a lost password means a new export. Keep the password apart from the file, and delete the file once the move is done.
+
+**What an export does not hold**, so set it on the new server yourself:
+
+- The environment variables: the login (`ADMIN_USER`, `ADMIN_PASSWORD`), the mail server (`SMTP_*` or `GMAIL_PASSWORD`), `SECRET_KEY` and `TZ`.
+- The mounts of the stores and of the local sources.
+- Mounted keys, such as `/root/.ssh/id_ed25519_backup`: they come from outside Mnemosynce. The import names those the old server had.
+
+**On a server that already has a configuration**, the import says so first, and replaces it and the run history. The configuration it replaces stays in [the history of the configuration](configuration.md#the-history-of-the-configuration), together with the versions of the other server. Keys of the same name are replaced; other keys stay, and the trusted host keys of both servers are kept.
+
+**From an older version to a newer one** works. An export from a newer Mnemosynce than the one importing it is refused, with both versions named: update the new server first.

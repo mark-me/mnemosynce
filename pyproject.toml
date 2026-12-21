@@ -25,6 +25,7 @@ dependencies = [
     "gunicorn>=27.0.1",
     "APScheduler>=3.10.4",
     "ruamel-yaml>=0.18.10",
+    "cryptography>=44.0.0",
 ]
 
 

@@ -55,7 +55,7 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v0.10.0 | [A bandwidth limit for the sync](bandwidth-limit.md) | Released | [#107](https://github.com/mark-me/mnemosynce/issues/107) |
 | v0.11.0 | [A form to edit tasks](task-form.md) | Done | [#108](https://github.com/mark-me/mnemosynce/issues/108) |
 | v0.11.0 | [The history of the configuration](config-history.md) | Done | [#109](https://github.com/mark-me/mnemosynce/issues/109) |
-| v0.11.0 | [Move to another server](move-server.md) | Planned | [#110](https://github.com/mark-me/mnemosynce/issues/110) |
+| v0.11.0 | [Move to another server](move-server.md) | Done | [#110](https://github.com/mark-me/mnemosynce/issues/110) |
 | v0.11.0 | [The remote store's key in the web UI](remote-store-key.md) | Done | [#111](https://github.com/mark-me/mnemosynce/issues/111) |
 | v0.11.0 | [How long a snapshot is kept](retention-in-snapshots.md) | Done | [#150](https://github.com/mark-me/mnemosynce/issues/150) |
 | v1.0.0 | [What stays stable](stability-promise.md) | Planned | [#59](https://github.com/mark-me/mnemosynce/issues/59) |

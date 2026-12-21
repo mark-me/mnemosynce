@@ -17,7 +17,9 @@ When you open Mnemosynce for the first time — or whenever the setup checks are
 
 ### Step 1 — Configuration
 
-Write your backup configuration in YAML. A template is pre-loaded to get you started. See the [Configuration reference](configuration.md) for every available field.
+Moving from another server? Choose **:lucide-truck: Import from another server** at the top of this step: the export of the old server brings its configuration, keys and history, and the wizard goes on with the connection tests. See [moving to another server](docker.md#moving-to-another-server).
+
+Otherwise, write your backup configuration in YAML. A template is pre-loaded to get you started. See the [Configuration reference](configuration.md) for every available field.
 
 Click **:lucide-save: Save configuration** to validate and persist the file. The **Next** button appears once the file is saved and valid.
 

@@ -1,0 +1,52 @@
+{% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/docker" %}
+{% set help_anchor = "moving-to-another-server" %}
+{% block title %}Import — Mnemosynce{% endblock %}
+
+{% block content %}
+<h2 class="h4 mb-3"><i class="bi bi-box-arrow-in-down me-2"></i>Import this export? {{ help.page_help(help_page, help_anchor) }}</h2>
+
+<div class="card shadow-sm mb-3" style="max-width: 48rem" id="manifest">
+  <div class="card-header small fw-semibold">Made by Mnemosynce {{ manifest.version }} on {{ manifest.created[:16] | replace('T', ' at ') }} UTC</div>
+  <div class="card-body small">
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Tasks</dt>
+      <dd class="col-sm-8">{{ manifest.tasks | join(", ") if manifest.tasks else "None" }}</dd>
+      <dt class="col-sm-4">SSH keys</dt>
+      <dd class="col-sm-8 font-monospace">{{ manifest.get("keys") | join(", ") if manifest.get("keys") else "None" }}</dd>
+      <dt class="col-sm-4">Trusted host keys</dt>
+      <dd class="col-sm-8">{{ manifest.host_keys }}</dd>
+      <dt class="col-sm-4">Run history</dt>
+      <dd class="col-sm-8">{{ manifest.runs }} task run{{ '' if manifest.runs == 1 else 's' }}</dd>
+      <dt class="col-sm-4">Configuration history</dt>
+      <dd class="col-sm-8">{{ manifest.config_versions }} version{{ '' if manifest.config_versions == 1 else 's' }}</dd>
+    </dl>
+    {% if manifest.mounted_keys %}
+    <div class="alert alert-secondary py-2 mt-3 mb-0">The other server also had mounted keys, which an export
+      does not hold: {% for k in manifest.mounted_keys %}<code>{{ k }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.
+      Mount them here too.</div>
+    {% endif %}
+  </div>
+</div>
+
+{% if replaces %}
+<div class="alert alert-warning" style="max-width: 48rem" id="replaces">
+  <strong>This server has a configuration.</strong> The import replaces it, and its run history; the
+  configuration it replaces stays in the <a href="{{ url_for('config_editor.history_list') }}" class="alert-link">history
+  of the configuration</a>. Keys of the same name are replaced; other keys stay.
+</div>
+{% endif %}
+
+<div class="d-flex gap-2">
+  <form method="post" action="{{ url_for('transfer.import_apply', token=token) }}">
+    {{ csrf_field() }}
+    <button type="submit" class="btn btn-primary" {% if running %}disabled title="A run is going on: import when it is done"{% endif %}>
+      <i class="bi bi-box-arrow-in-down me-1"></i>Import</button>
+  </form>
+  <form method="post" action="{{ url_for('transfer.import_cancel', token=token) }}">
+    {{ csrf_field() }}
+    <button type="submit" class="btn btn-outline-secondary">Cancel</button>
+  </form>
+</div>
+{% endblock %}
