@@ -3,7 +3,8 @@
 The image carries this build, so the help always describes the version that
 runs (see docs/project/features/help-in-the-app.md). It is the site of
 zensical.toml with only the user guide: its pages, the images they show, and
-its part of the navigation, without the fonts the site loads from Google, as
+its part of the navigation, without tabs and without the fonts the site loads
+from Google, as
 the web app loads nothing from outside: the build fails when a page would.
 
     uv run --extra docs python build_help.py [--strict] [<site_dir>]
@@ -30,7 +31,12 @@ GUIDE = "User guide"
 
 def help_config(config: dict, docs_dir: Path, site_dir: Path) -> dict:
     """The site's configuration (zensical.toml as read), for the help: the
-    user guide's navigation, the given folders, and no fonts from outside."""
+    user guide's navigation, the given folders, and no fonts from outside.
+
+    Without tabs: the site's tabs are its guides, and the help holds one, so
+    the tabs would be the user guide's groups, each showing only its own
+    pages in the sidebar. Without them the sidebar has the groups that fold,
+    as on the site."""
     project = dict(config["project"])
     guide = next(item[GUIDE] for item in project["nav"] if GUIDE in item)
     project["nav"] = guide
@@ -40,6 +46,8 @@ def help_config(config: dict, docs_dir: Path, site_dir: Path) -> dict:
     project.pop("site_url", None)
     theme = dict(project.get("theme", {}))
     theme["font"] = False
+    theme["features"] = [f for f in theme.get("features", [])
+                         if not f.startswith("navigation.tabs")]
     project["theme"] = theme
     return {**config, "project": project}
 
