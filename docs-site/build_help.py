@@ -26,8 +26,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DOCS = HERE / "docs"
 # What the help holds: the user guide's pages, the images they show, and the
-# stylesheet of the screenshots among them
-PARTS = ("user", "images", "stylesheets")
+# stylesheet and the script of the screenshots among them
+PARTS = ("user", "images", "stylesheets", "javascripts")
 GUIDE = "User guide"
 
 
