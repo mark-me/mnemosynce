@@ -793,6 +793,14 @@ class LogDB:
                  status.get("more") or 0, status.get("message"), id_check),
             )
 
+    def monthly_check_since(self, since: float) -> bool:
+        """Whether a monthly check started at or after *since*, epoch seconds,
+        ended or not."""
+        row = self.db.execute(
+            "SELECT 1 FROM check_run WHERE monthly = 1 AND dt_start >= ? LIMIT 1", (since,),
+        ).fetchone()
+        return row is not None
+
     def close_open_checks(self) -> int:
         """Store the checks that did not end as interrupted: only the web app
         checks, one run at a time, so none is going when this is called.

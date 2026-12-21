@@ -18,6 +18,8 @@ from pathlib import Path
 
 from backup_server.check import REMOTE, Check, synced
 from backup_server.check_report import compose, needs_email
+from backup_server.config_file import task_cron
+from backup_server.database import LogDB
 from backup_server.email_report import send_message
 from backup_server.mail_server import MailSettingsError
 from web import snapshot_browser as browser
@@ -32,10 +34,41 @@ _RUN_JOB = "monthly_check"
 NIGHT_HOURS = (1, 2, 3, 4, 5)
 
 
-def start_monthly_check(app, sched) -> None:
-    """Plan the check each month, just after midnight on the 1st."""
+def start_monthly_check(app, sched, now: datetime | None = None) -> None:
+    """Plan the check each month, just after midnight on the 1st, and plan this
+    month's now when a restart in the first night lost it (``catch_up``)."""
     sched.add_job(plan_monthly_check, "cron", day=1, hour=0, minute=5, args=[app, sched],
                   id=_PLAN_JOB, replace_existing=True)
+    catch_up(app, sched, now)
+
+
+def catch_up(app, sched, now: datetime | None = None) -> datetime | None:
+    """Plan this month's check again after a restart in the first night.
+
+    The planned check lives in the scheduler's memory only, so a restart
+    between 00:05 on the 1st and the check loses it. Up to the end of the
+    last hour the check may start at (``NIGHT_HOURS``), it is planned again,
+    unless a monthly check started this night already.
+
+    Returns:
+        When it runs, or None when nothing was planned.
+    """
+    now = now or datetime.now(server_zone())
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    if now.day != 1 or now < midnight + timedelta(minutes=5) \
+            or now.hour > max(NIGHT_HOURS):
+        return None
+    db = Path(app.config["DB_PATH"])
+    if db.exists():
+        try:
+            with LogDB(str(db)) as log_db:
+                if log_db.monthly_check_since(midnight.timestamp()):
+                    return None
+        except Exception:
+            logger.warning("Cannot read whether the monthly check ran", exc_info=True)
+            return None
+    logger.info("A restart lost this night's monthly check: it is planned again")
+    return plan_monthly_check(app, sched, now)
 
 
 def enabled(config: dict) -> bool:
@@ -55,7 +88,9 @@ def plan_monthly_check(app, sched, now: datetime | None = None) -> datetime | No
         return None
     now = now or datetime.now(server_zone())
     hour = free_hour(_crons(config), now.replace(hour=0, minute=0, second=0, microsecond=0))
-    at = now.replace(hour=hour, minute=0, second=0, microsecond=0)
+    # After a restart in the night (catch_up) the free hour may have gone by
+    at = max(now.replace(hour=hour, minute=0, second=0, microsecond=0),
+             now + timedelta(minutes=1))
     sched.add_job(run_monthly_check, "date", run_date=at, args=[app], id=_RUN_JOB,
                   replace_existing=True, misfire_grace_time=6 * 3600)
     logger.info("The monthly check runs at %s", at.strftime("%Y-%m-%d %H:%M %Z"))
@@ -84,19 +119,10 @@ def free_hour(crons: list[str], midnight: datetime) -> int:
 
 def _crons(config: dict) -> list[str]:
     """The cron expressions of the schedules that are switched on."""
-    def cron(schedule) -> str | None:
-        if isinstance(schedule, dict) and schedule.get("enabled", True) \
-                and isinstance(schedule.get("cron"), str):
-            return schedule["cron"]
-        return None
-
     found = []
-    default = cron(config.get("schedule"))
     for task in config.get("tasks") or []:
-        if isinstance(task, dict):
-            own = cron(task["schedule"]) if "schedule" in task else default
-            if own:
-                found.append(own)
+        if isinstance(task, dict) and (cron := task_cron(task, config.get("schedule"))):
+            found.append(cron)
     return found
 
 

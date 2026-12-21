@@ -120,7 +120,7 @@ The `schedule` section is optional and is managed by the web UI Schedule page, b
 | Field | Required | Description |
 |-------|----------|-------------|
 | `cron` | Yes | Standard five-field cron expression, in the server's [time zone](scheduling.md#the-time-zone) (e.g. `"0 4 * * *"` for daily at 04:00) |
-| `enabled` | Yes | `true` to activate the schedule, `false` to save it without running |
+| `enabled` | Yes | `true` to activate the schedule, `false` to save it without running. The editor refuses a schedule without it, or with a value other than `true` or `false` |
 
 Setting `enabled: false` preserves the cron expression while suspending automatic runs. A task with no `schedule` key inherits the global schedule. A task with `schedule.enabled: false` is excluded from automatic runs even if the global schedule is enabled.
 
@@ -210,6 +210,8 @@ On the first night of each month, Mnemosynce reads the newest snapshot of each t
 !!! note "It takes time"
 
     The check reads every file on both sides, so on a large store it takes hours, and the disks are busy. A scheduled backup waits until it has finished.
+
+A restart of Mnemosynce in that night, such as an update of the container, does not skip it: up to 06:00 the check is planned again, unless it started already.
 
 To switch it off:
 

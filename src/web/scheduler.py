@@ -126,9 +126,10 @@ def _config_path(app) -> Path:
 def _load_task_schedules(app) -> dict[str, str]:
     """Read backup_config.yml and return {task_name: cron} for enabled tasks.
 
-    Each task's effective schedule is its own ``schedule.cron`` if present and
-    enabled, otherwise the top-level ``schedule.cron`` if present and enabled.
-    Tasks with no enabled schedule are omitted.
+    A task runs at its own schedule when it has one, otherwise at the global
+    schedule, each only when it has ``enabled: true``
+    (``backup_server.config_file.task_cron``). Tasks with no schedule that is
+    switched on are omitted.
 
     Args:
         app: The Flask application instance.
@@ -147,19 +148,14 @@ def _load_task_schedules(app) -> dict[str, str]:
         logger.warning("Could not read config for schedules: %s", exc)
         return {}
 
-    global_sched = raw.get("schedule") or {}
-    global_cron = global_sched.get("cron", "") if global_sched.get("enabled") else ""
+    from backup_server.config_file import task_cron
 
     result = {}
-    for task in raw.get("tasks", []):
-        name = task.get("name")
-        if not name:
+    for task in raw.get("tasks") or []:
+        if not isinstance(task, dict) or not task.get("name"):
             continue
-        task_sched = task.get("schedule") or {}
-        if task_sched.get("enabled") and task_sched.get("cron"):
-            result[name] = task_sched["cron"]
-        elif not task_sched and global_cron:
-            result[name] = global_cron
+        if cron := task_cron(task, raw.get("schedule")):
+            result[task["name"]] = cron
     return result
 
 

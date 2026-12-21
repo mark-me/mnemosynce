@@ -57,7 +57,7 @@ volumes:
 | `ADMIN_USER` | No | Web UI username (default: `admin`) |
 | `ADMIN_PASSWORD` | Yes (production) | Web UI password |
 | `SMTP_HOST`, `SMTP_SECURITY`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_PASSWORD_FILE` | For a mail server other than Gmail | The [mail server](configuration.md#the-mail-server) of the reports |
-| `GMAIL_PASSWORD` | For Gmail | Gmail [app password](gmail-app-password.md), used when `SMTP_HOST` is not set |
+| `GMAIL_PASSWORD`, `GMAIL_PASSWORD_FILE` | For Gmail | Gmail [app password](gmail-app-password.md), or the file that holds it, used when `SMTP_HOST` is not set |
 | `GMAIL_ADDRESS` | No | The From address of the email test while there is no configuration yet |
 | `DATA_ROOT` | No | Override the data directory (default: `/data`) |
 | `APP_ENV` | No | `production` (default in Docker) or `development` |
