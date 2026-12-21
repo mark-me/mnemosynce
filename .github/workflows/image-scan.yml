@@ -5,6 +5,10 @@ name: Image scan
 # vulnerability that has a fix, shows before the merge instead of on main, where it would stop
 # every build and the next release. Nothing is pushed.
 #
+# A pull request that changes only documentation skips it (see changes below): the docs
+# workflow builds the help the image carries, strictly, and main's Docker workflow builds and
+# scans the image after the merge.
+#
 # For amd64 only, as the Docker workflow publishes while Alpine publishes no arm64 updates
 # (#78); when that is fixed, arm64 belongs here too.
 on:
@@ -19,7 +23,26 @@ permissions:
   contents: read
 
 jobs:
+  # Whether this pull request changes more than documentation (.github/actions/changed-paths).
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.paths.outputs.code }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Changed paths
+        id: paths
+        uses: ./.github/actions/changed-paths
+
   image-scan:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
 
     steps:

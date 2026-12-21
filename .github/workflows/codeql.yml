@@ -3,8 +3,14 @@ name: CodeQL
 # Follows untrusted input through the Python code and the JavaScript in the templates to where
 # it could do harm, such as a request parameter written into a page unescaped. Findings appear under the
 # repository's Security tab, and on the pull request that brings them in.
+#
+# A pull request that changes only documentation is not analysed: CodeQL is not a required
+# check, so a paths filter on the trigger leaves nothing waiting. main is analysed on every push.
 on:
   pull_request:
+    paths-ignore:
+      - "docs-site/docs/**"
+      - "*.md"
   push:
     branches: [ main ]
   schedule:
