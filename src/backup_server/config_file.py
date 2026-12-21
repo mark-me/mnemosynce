@@ -22,6 +22,23 @@ DEFAULT_SUMMARY_DAY = "monday"
 DEFAULT_SUMMARY_TIME = "08:00"
 
 
+def schedule_on(schedule) -> bool:
+    """Whether a ``schedule`` section runs: a cron expression and
+    ``enabled: true``. Without ``enabled`` it does not run; the configuration
+    editor refuses such a section."""
+    return isinstance(schedule, dict) and schedule.get("enabled") is True \
+        and isinstance(schedule.get("cron"), str) and bool(schedule["cron"].strip())
+
+
+def task_cron(task: dict, global_schedule) -> str | None:
+    """The cron expression *task* runs at, or None when it runs only by hand:
+    its own schedule when it has one, otherwise the global schedule, each only
+    when it is switched on (``schedule_on``)."""
+    own = task.get("schedule")
+    schedule = own if own else global_schedule
+    return schedule["cron"].strip() if schedule_on(schedule) else None
+
+
 def summary_time(value) -> tuple[int, int] | None:
     """The hour and minute of ``email_summary_time``, or None when it is not a time.
 
@@ -319,7 +336,6 @@ class ConfigFile:
                 schedule), so two tasks cannot share one. Also when a task's
                 ``before_backup`` or ``before_backup_timeout`` is invalid.
         """
-        global_schedule = self.backup_config.get("schedule")
         names = [t.get("name") for t in self.backup_config["tasks"] if isinstance(t, dict)]
         duplicates = sorted({n for n in names if n is not None and names.count(n) > 1})
         if duplicates:
@@ -342,16 +358,3 @@ class ConfigFile:
                 raise ValueError(msg)
             if "excludes" not in task:
                 logger.warning(f"No excludes defined for task '{task['name']}'")
-            # Normalise per-task schedule: absent → inherit global; present → validate
-            if "schedule" not in task:
-                task["_effective_schedule"] = global_schedule
-            elif isinstance(task["schedule"], dict) and task["schedule"].get("cron"):
-                sched = task["schedule"]
-                sched.setdefault("enabled", True)
-                task["_effective_schedule"] = sched
-            else:
-                logger.warning(
-                    f"Task '{task['name']}' has an invalid schedule section — "
-                    "falling back to global schedule"
-                )
-                task["_effective_schedule"] = global_schedule

@@ -220,7 +220,9 @@ def _syntax_error(exc: yaml.YAMLError) -> str:
 
 def _schedule_errors(schedule, what: str) -> list[str]:
     """Check a ``schedule``: a mapping with a cron expression the scheduler
-    can use. ``what`` names it in the message."""
+    can use, and ``enabled`` true or false: without it a schedule does not run
+    (``backup_server.config_file.schedule_on``). ``what`` names it in the
+    message."""
     from web.scheduler import cron_trigger
 
     if schedule is None:
@@ -238,6 +240,9 @@ def _schedule_errors(schedule, what: str) -> list[str]:
         return [f"{what}: the cron expression '{cron}' is not valid: each field takes a "
                 "number in its range, a list, a range or *: minute 0-59, hour 0-23, "
                 "day 1-31, month 1-12, weekday 0-6."]
+    if not isinstance(schedule.get("enabled"), bool):
+        return [f"{what} needs enabled: true to run, or enabled: false to keep it "
+                "without running."]
     return []
 
 

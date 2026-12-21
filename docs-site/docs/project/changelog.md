@@ -6,6 +6,14 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## 🚧 Unreleased
+
+### 🐛 Fixed
+
+- A schedule without `enabled` no longer goes unnoticed: the scheduler did not run it, while the warning for a backup that stopped and the monthly check counted it as on, so the task never ran and a few days later the warning came. The configuration editor now refuses a schedule without `enabled: true` or `false`, as [the configuration](../user/configuration.md#schedule) says it needs, and `enabled: "false"` in quotes no longer runs. Everything that reads a schedule reads it the same way
+- A restart of Mnemosynce in the first night of a month, such as an update of the container, no longer skips that month's [check of the snapshots](../user/configuration.md#monthly-check): up to 06:00 it is planned again, unless it started already
+- The table of environment variables in [the Docker guide](../user/docker.md#environment-variables) names `GMAIL_PASSWORD_FILE`
+
 ## 📦 v0.11.0 {#v0110}
 
 <span class="md-tag">Release</span>

@@ -519,6 +519,62 @@ def test_the_monthly_check_is_planned_for_the_night(app, web):
     assert (func, trigger, kw["run_date"]) == (monthly_check.run_monthly_check, "date", at)
 
 
+class _Sched:
+    def __init__(self):
+        self.jobs = []
+
+    def add_job(self, func, trigger, **kw):
+        self.jobs.append((func, trigger, kw))
+
+
+def _at(moment: str) -> datetime:
+    return datetime.fromisoformat(moment).replace(tzinfo=server_zone())
+
+
+def test_a_restart_in_the_first_night_plans_the_monthly_check_again(app, web):
+    sched = _Sched()
+    now = _at("2027-03-01T03:30:00")
+    at = monthly_check.catch_up(app, sched, now)
+    # The free hour, 01:00, has gone by: the check runs in a minute
+    assert at == now + timedelta(minutes=1)
+    ((func, trigger, kw),) = sched.jobs
+    assert (func, trigger, kw["run_date"]) == (monthly_check.run_monthly_check, "date", at)
+
+
+def test_a_restart_before_the_free_hour_keeps_it(app, web):
+    assert monthly_check.catch_up(app, _Sched(), _at("2027-03-01T00:30:00")) \
+        == _at("2027-03-01T01:00:00")
+
+
+@pytest.mark.parametrize("moment", [
+    "2027-03-01T00:02:00",   # before 00:05: the monthly plan still comes
+    "2027-03-01T06:00:00",   # after the last hour the check may start at
+    "2027-03-02T03:00:00",   # not the first of the month
+])
+def test_a_restart_outside_the_first_night_plans_nothing(app, web, moment):
+    sched = _Sched()
+    assert monthly_check.catch_up(app, sched, _at(moment)) is None
+    assert sched.jobs == []
+
+
+def test_a_restart_after_the_monthly_check_started_plans_nothing(app, web):
+    with LogDB(str(app.config["DB_PATH"])) as log_db:
+        log_db.start_check("t", _at("2027-03-01T01:00:00").timestamp(), "2027-02-28",
+                           "remote", monthly=True)
+        log_db.start_check("t", _at("2027-03-01T02:00:00").timestamp(), "2027-02-28",
+                           "remote", monthly=False)
+    sched = _Sched()
+    assert monthly_check.catch_up(app, sched, _at("2027-03-01T03:30:00")) is None
+    assert sched.jobs == []
+
+
+def test_a_check_by_hand_that_night_does_not_count_as_the_monthly_one(app, web):
+    with LogDB(str(app.config["DB_PATH"])) as log_db:
+        log_db.start_check("t", _at("2027-03-01T02:00:00").timestamp(), "2027-02-28",
+                           "remote", monthly=False)
+    assert monthly_check.catch_up(app, _Sched(), _at("2027-03-01T03:30:00")) is not None
+
+
 def test_the_monthly_check_can_be_switched_off(app, web):
     config = yaml.safe_load(app.config["CONFIG_PATH"].read_text())
     app.config["CONFIG_PATH"].write_text(yaml.dump({**config, "monthly_check": False}))
