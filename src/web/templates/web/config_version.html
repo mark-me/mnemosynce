@@ -1,0 +1,47 @@
+{% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% import "web/_config_change.html" as diff %}
+{% set help_page = "user/configuration" %}
+{% set help_anchor = "the-history-of-the-configuration" %}
+{% block title %}Version of {{ version.shown }} — Mnemosynce{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h2 class="h4 mb-0"><i class="bi bi-clock-history me-2"></i>Version of {{ version.shown }}
+    <span class="badge bg-secondary fw-normal ms-1">{{ version.label }}</span>
+    {{ help.page_help(help_page, help_anchor) }}</h2>
+  <a href="{{ url_for('config_editor.history_list') }}" class="btn btn-sm btn-outline-secondary ms-auto">
+    <i class="bi bi-arrow-left me-1"></i>History
+  </a>
+</div>
+
+{% if errors %}
+<div class="alert alert-danger py-2" id="version-errors">
+  <strong><i class="bi bi-exclamation-triangle me-1"></i>This version no longer passes the checks:</strong>
+  <ul class="mb-0 mt-1 ps-3">
+    {% for error in errors %}<li class="small">{{ error }}</li>{% endfor %}
+  </ul>
+  <div class="small mt-2">Open it in the editor to fix it; nothing is written until you save.</div>
+</div>
+{% endif %}
+
+<div class="card shadow-sm mb-3">
+  <div class="card-header small fw-semibold">What putting it back changes in the configuration as it is now</div>
+  <div class="card-body">{{ diff.lines(change) }}</div>
+</div>
+
+<div class="d-flex flex-wrap gap-2">
+  {% if not errors %}
+  <form method="post" action="{{ url_for('config_editor.history_restore', version_id=version.id) }}">
+    {{ csrf_field() }}
+    <button type="submit" class="btn btn-primary" {% if not change %}disabled{% endif %}>
+      <i class="bi bi-arrow-counterclockwise me-1"></i>Put this version back
+    </button>
+  </form>
+  {% endif %}
+  <a href="{{ url_for('config_editor.history_open', version_id=version.id) }}"
+     class="btn {% if errors %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+    <i class="bi bi-pencil me-1"></i>Open in the editor
+  </a>
+</div>
+{% endblock %}

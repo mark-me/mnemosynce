@@ -10,6 +10,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ### ✨ Added
 
+- The history of the configuration: every save, from the editor, the setup wizard or the Schedule page, is kept as a version, and so is an edit of the file outside Mnemosynce, before the next save. **History** on the configuration editor lists them with what each changed; **Back to this version** shows what putting one back changes, and saves it with the same checks as the editor. The versions are plain files in `config_history/` in the data folder; see [the history of the configuration](../user/configuration.md#the-history-of-the-configuration) ([#109](https://github.com/mark-me/mnemosynce/issues/109))
 - How long a snapshot is kept: a column **Kept** on the Snapshots page of a task shows the retention rules that keep each snapshot as badges, *Yearly*, *Monthly*, *Weekly*, *Daily*, with the rule in words as a tooltip, and the date until which they keep it. A snapshot no rule keeps any more says it goes at the next backup. The task's page under *Where the space goes* shows the same, for the local and the remote store; see [the retention policy](../user/configuration.md#retention-policy) ([#150](https://github.com/mark-me/mnemosynce/issues/150))
 
 ## 📦 v0.10.0 {#v0100}

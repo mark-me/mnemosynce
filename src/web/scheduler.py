@@ -20,6 +20,7 @@ from apscheduler.triggers.combining import OrTrigger
 from apscheduler.triggers.cron import CronTrigger
 
 from web.clock import server_zone, show
+from web.config_history import write_config
 from web.dashboard_data import get_step_estimates
 from web.mail import mail_settings
 from web.run_state import CHECK_STEPS, RESTORE_STEPS, STEP_NAMES, state
@@ -286,9 +287,8 @@ def save_schedule(app, cfg: dict, task_name: str | None = None) -> None:
         else:
             raw["schedule"] = entry
 
-        config.write_text(
-            _yaml.dump(raw, default_flow_style=False, allow_unicode=True), encoding="utf-8"
-        )
+        write_config(config, _yaml.dump(raw, default_flow_style=False, allow_unicode=True),
+                     "schedule")
         # Re-register all task jobs to pick up the change
         sched = get_scheduler()
         task_schedules = _load_task_schedules(app)
@@ -343,9 +343,10 @@ def save_email_settings(app, when: str, day: str, at: str) -> list[str]:
         config = _config_path(app)
         raw = _yaml.safe_load(config.read_text(encoding="utf-8")) or {}
         raw.update(settings)
-        config.write_text(
+        write_config(
+            config,
             _yaml.dump(raw, default_flow_style=False, allow_unicode=True, sort_keys=False),
-            encoding="utf-8",
+            "schedule",
         )
     return []
 
@@ -374,9 +375,9 @@ def remove_schedule(app, task_name: str | None = None) -> None:
                             break
                 else:
                     raw.pop("schedule", None)
-                config.write_text(
-                    _yaml.dump(raw, default_flow_style=False, allow_unicode=True), encoding="utf-8"
-                )
+                write_config(config,
+                             _yaml.dump(raw, default_flow_style=False, allow_unicode=True),
+                             "schedule")
             except Exception as exc:
                 logger.warning("Could not update config when removing schedule: %s", exc)
 

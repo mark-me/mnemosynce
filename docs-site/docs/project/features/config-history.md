@@ -6,7 +6,7 @@ icon: lucide/history
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.11.0](../roadmap.md#v0110) | Planned | [#109](https://github.com/mark-me/mnemosynce/issues/109) | [Configuration](../../user/configuration.md) |
+| [v0.11.0](../roadmap.md#v0110) | Done | [#109](https://github.com/mark-me/mnemosynce/issues/109) | [Configuration](../../user/configuration.md) |
 
 ## Why
 
@@ -33,7 +33,7 @@ A save in the config editor overwrites `backup_config.yml`. An exclude removed b
 
 ## Done when
 
-- [ ] Every save from the web UI is kept, with its time and where it came from
-- [ ] A change made outside Mnemosynce is kept before the next save
-- [ ] Each version shows its change, and an old version can be put back, checked like any save
-- [ ] The configuration guide describes it
+- [x] Every save from the web UI is kept, with its time and where it came from
+- [x] A change made outside Mnemosynce is kept before the next save
+- [x] Each version shows its change, and an old version can be put back, checked like any save
+- [x] The configuration guide describes it
