@@ -117,7 +117,7 @@ Besides the steps and the log, a snapshot carries what the progress bars need:
 | `results` | `{task: success}` for each task that ended, from the engine's `task_end` event. A run goes on after a task that failed and ends without an error, so these tell whether all went well |
 | `steps[].started_at`, `ended_at` | Epoch seconds, on the server's clock |
 | `estimate` | `{"backup": seconds}` for the current task, from `dashboard_data.get_step_estimates()`: the median of its last five successful backup steps. Empty without history |
-| `sync` | `{snapshots_total, snapshots_done, snapshots_failed, snapshot, files, bytes}` once the sync step started, read from the sync script's progress file (see [Remote sync](backup-engine.md#remote-sync)); kept after the file is removed |
+| `sync` | `{snapshots_total, snapshots_done, snapshots_failed, snapshot, files, bytes, speed, bwlimit}`, with `bwlimit` in bytes per second or None, once the sync step started, read from the sync script's progress file (see [Remote sync](backup-engine.md#remote-sync)); kept after the file is removed |
 | `kind` | `backup`, or `restore`: `state.start(kind="restore")` gives the one step `restore` (`RESTORE_STEPS`) |
 | `restore` | `{files, bytes, files_total, bytes_total, at}` of a restore, once it counted what it puts back: what it did so far, and the path rsync is at |
 | `now` | The server's time, so the page computes elapsed time on the server's clock |

@@ -8,7 +8,7 @@ from pathlib import Path
 from config import get_config
 
 from .backup_task import BackupTask, task_lock_held
-from .config_file import DEFAULT_EMAIL_WHEN, ConfigFile
+from .config_file import DEFAULT_EMAIL_WHEN, ConfigFile, sync_bandwidth_limit
 from .database import LogDB
 from .email_report import EmailReport, run_failed
 from .logging_config import setup_logging
@@ -132,6 +132,7 @@ def main(
                 ssh_config_file=cfg.SSH_CONFIG_PATH,
                 progress_file=Path(progress_file) if progress_file else None,
                 on_change=log_db.open_run,
+                bandwidth_limit=sync_bandwidth_limit(backup, task_config),
             )
             try:
                 status = task.start()

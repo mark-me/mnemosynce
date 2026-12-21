@@ -94,13 +94,15 @@ A task's optional `before_backup` is a shell command for making a consistent cop
 
 The clean-up and the renames are POSIX `sh` scripts that run in the task folder on the remote: over `ssh -F <ssh_config> -o BatchMode=yes -o ConnectTimeout=10 user@host`, with their arguments quoted for the remote login shell, or in a local `sh` for a local destination. They need nothing on the remote store that the engine did not use already: it checks and creates the remote folder over SSH with `test -d` and `mkdir -p` before the sync.
 
+`main` gives each `BackupTask` its `bandwidth_limit`, from `config_file.sync_bandwidth_limit(config, task)`: the task's `sync_bandwidth_limit`, else the one at the top, None for none or `0`. `BackupTask` passes it to the scripts as `MNEMOSYNCE_SYNC_BWLIMIT`, and the sync script adds `--bwlimit=<limit>` to every rsync that sends to the remote store (not to `--list-only`); without it, none. `config_file.bandwidth_limit_bytes()` is what `ConfigFile` and the config editor check with: rsync's units, a number without one refused (rsync would read it as KiB), at least 512 bytes, or 0.
+
 `BackupTask` passes the step log path it records as `LOG_FILE`, so the report email attaches the script's own log when the step fails; without it the script writes `<task folder>/<task>_sync_remote.log`.
 
 #### Progress file
 
-When `BackupTask` gets a `progress_file` (the web app passes one), the scripts get `MNEMOSYNCE_PROGRESS_FILE` and `MNEMOSYNCE_TASK` in their environment. The sync script then writes its progress to that file as `key=value` lines: `task`, `snapshots_total` (the snapshots this run sends, counted before the first), `snapshots_done` (sent completely), `snapshots_failed`, `snapshot` (the one being sent, empty in between) and `files` and `bytes` sent of it so far. It writes a temporary file and renames it, so a reader never sees half of one. A file it cannot write does not stop the sync; the first failure is noted in the sync log.
+When `BackupTask` gets a `progress_file` (the web app passes one), the scripts get `MNEMOSYNCE_PROGRESS_FILE` and `MNEMOSYNCE_TASK` in their environment. The sync script then writes its progress to that file as `key=value` lines: `task`, `snapshots_total` (the snapshots this run sends, counted before the first), `snapshots_done` (sent completely), `snapshots_failed`, `snapshot` (the one being sent, empty in between), `files` and `bytes` sent of it so far, `speed` (bytes per second, as rsync last measured it) and `bwlimit` (the limit, as in the configuration, or empty). It writes a temporary file and renames it, so a reader never sees half of one. A file it cannot write does not stop the sync; the first failure is noted in the sync log.
 
-The files and bytes come from rsync's `--info=progress2 --no-human-readable --outbuf=N` output, read in a pipe and written at most once a second. That option only adds one summary line per update: it does not make rsync scan the whole snapshot first, as `--no-inc-recursive` would. `pipefail` keeps rsync's exit status as the snapshot's result. Without the variable the script runs rsync as before.
+The files, bytes and speed come from rsync's `--info=progress2 --no-human-readable --outbuf=N` output, read in a pipe and written at most once a second. That option only adds one summary line per update: it does not make rsync scan the whole snapshot first, as `--no-inc-recursive` would. `pipefail` keeps rsync's exit status as the snapshot's result. Without the variable the script runs rsync as before.
 
 #### Progress events
 

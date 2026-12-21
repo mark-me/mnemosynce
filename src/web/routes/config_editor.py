@@ -17,6 +17,7 @@ from flask import (
 )
 
 from backup_server.config_file import (
+    bandwidth_limit_errors,
     before_backup_errors,
     email_errors,
     stale_after_errors,
@@ -169,6 +170,7 @@ def _validate(raw_yaml: str) -> list:
         errors.append(f"Missing required keys: {', '.join(missing)}")
     errors.extend(email_errors(parsed))
     errors.extend(store_warning_errors(parsed))
+    errors.extend(bandwidth_limit_errors(parsed))
     tasks = parsed.get("tasks")
     if isinstance(tasks, list):
         for i, task in enumerate(tasks):

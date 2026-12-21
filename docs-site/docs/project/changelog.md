@@ -8,6 +8,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- A bandwidth limit for the sync to the remote store: `sync_bandwidth_limit: 5M` at the top of the configuration, or in a task, which goes first, keeps an upload from filling the line. The progress view shows the speed of the sync next to the limit; see [the bandwidth of the sync](../user/configuration.md#the-bandwidth-of-the-sync) ([#107](https://github.com/mark-me/mnemosynce/issues/107))
+
 ### 🔄 Changed
 
 - The menu of the user guide, on the site and in the help of the web app, groups its pages in *Getting started*, *Setting up backups* and *Day to day*. The groups fold open and closed, and the group of the page you are on is open, so the twelve database and app recipes no longer fill the menu

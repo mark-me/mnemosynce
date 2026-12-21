@@ -18,7 +18,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 - Check a snapshot against the remote store or the source with checksums, by hand and every month by itself: proof that a backup can be read back, not only that it was written · [Design](features/snapshot-check.md) · [#105](https://github.com/mark-me/mnemosynce/issues/105)
 - Ready-made dump settings for the databases the recipes cover, such as `postgres: {container: app-db, database: app}`, instead of a command to adapt · [Design](features/dump-settings.md) · [#106](https://github.com/mark-me/mnemosynce/issues/106)
-- A bandwidth limit for the sync to the remote store, so an upload does not fill the line · [Design](features/bandwidth-limit.md) · [#107](https://github.com/mark-me/mnemosynce/issues/107)
+- ✅ A bandwidth limit for the sync to the remote store, so an upload does not fill the line · [Design](features/bandwidth-limit.md) · [#107](https://github.com/mark-me/mnemosynce/issues/107)
 
 ### 🛠️ v0.11.0 · Running it {#v0110}
 

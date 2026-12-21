@@ -134,7 +134,14 @@ else
 fi
 '
 
-remote_rsync() { rsync "${RSYNC_SSH[@]}" --log-file="$FILE_LOG" "$@"; }
+# The most the sync may send per second, as rsync's --bwlimit takes it (500K,
+# 5M), so an upload does not fill the line; BackupTask passes the task's
+# sync_bandwidth_limit. Empty: no limit.
+BWLIMIT=${MNEMOSYNCE_SYNC_BWLIMIT:-}
+RSYNC_LIMIT=()
+[[ -n "$BWLIMIT" ]] && RSYNC_LIMIT=(--bwlimit="$BWLIMIT")
+
+remote_rsync() { rsync "${RSYNC_SSH[@]}" "${RSYNC_LIMIT[@]}" --log-file="$FILE_LOG" "$@"; }
 
 # Progress for the web app's progress view, when it asks for it: a small file,
 # rewritten whole (write, then rename) so a reader never sees half of it.
@@ -146,12 +153,13 @@ progress_failed=0   # whose transfer failed
 progress_warned=""
 # Never fails: the progress view is a nicety, the sync goes on without it. The
 # first failure to write is noted in the sync log.
-write_progress() {  # <snapshot> <files> <bytes>
+write_progress() {  # <snapshot> <files> <bytes> [<bytes per second>]
     [[ -n "$PROGRESS_FILE" ]] || return 0
     if ! {
         printf 'task=%s\nsnapshots_total=%s\nsnapshots_done=%s\nsnapshots_failed=%s\n' \
             "$PROGRESS_TASK" "$progress_total" "$progress_done" "$progress_failed"
-        printf 'snapshot=%s\nfiles=%s\nbytes=%s\n' "$1" "${2:-0}" "${3:-0}"
+        printf 'snapshot=%s\nfiles=%s\nbytes=%s\nspeed=%s\nbwlimit=%s\n' \
+            "$1" "${2:-0}" "${3:-0}" "${4:-0}" "$BWLIMIT"
     } > "${PROGRESS_FILE}.tmp" 2>/dev/null || ! mv -f "${PROGRESS_FILE}.tmp" "$PROGRESS_FILE" 2>/dev/null; then
         if [[ -z "$progress_warned" ]]; then
             log "Cannot write the progress file $PROGRESS_FILE; the sync goes on without it"
@@ -162,13 +170,14 @@ write_progress() {  # <snapshot> <files> <bytes>
 }
 
 # Read rsync's --info=progress2 output for <snapshot> and pass the number of
-# files and bytes sent so far to write_progress, at most once a second. The
+# files and bytes sent so far, and the speed, to write_progress, at most once a
+# second. The
 # lines end in a carriage return; a line looks like
 #   1234567B  45%  12345678B/s  0:01:23 (xfr#123, ir-chk=1000/5000)
 # (some rsync versions print the bytes without the B, or with separators).
 # Always succeeds, so that in a pipeline only rsync's exit status counts.
 track_progress() {  # <snapshot>
-    local line bytes="" files=0 last=-1
+    local line bytes="" files=0 speed=0 last=-1
     while IFS= read -r -d $'\r' line || [[ -n "$line" ]]; do
         line=${line##*$'\n'}
         [[ "$line" =~ ^[[:space:]]*([0-9][0-9,.]*) ]] || continue
@@ -176,12 +185,20 @@ track_progress() {  # <snapshot>
         if [[ "$line" =~ xfr\#([0-9]+) ]]; then
             files=${BASH_REMATCH[1]}
         fi
+        # The speed in bytes per second, as 1092752B/s, with separators
+        # (1,092,752B/s) or with two decimals (1092752.00B/s): groups of
+        # thousands have three digits, so two after the last mark are decimals
+        if [[ "$line" =~ [[:space:]]([0-9][0-9,.]*)B?/s ]]; then
+            speed=${BASH_REMATCH[1]}
+            [[ "$speed" =~ [.,][0-9]{2}$ ]] && speed=${speed:0:-3}
+            speed=${speed//[,.]/}
+        fi
         if (( SECONDS != last )); then
-            write_progress "$1" "$files" "$bytes"
+            write_progress "$1" "$files" "$bytes" "$speed"
             last=$SECONDS
         fi
     done
-    [[ -n "$bytes" ]] && write_progress "$1" "$files" "$bytes"
+    [[ -n "$bytes" ]] && write_progress "$1" "$files" "$bytes" "$speed"
     return 0
 }
 
