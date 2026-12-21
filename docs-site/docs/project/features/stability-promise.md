@@ -6,11 +6,11 @@ icon: lucide/badge-check
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.0.0](../roadmap.md#v100) | Done | [#59](https://github.com/mark-me/mnemosynce/issues/59) | [Updates and what stays stable](../../user/updating.md), [Changelog](../changelog.md) |
+| [v1.0.0](../changelog.md#v100) | Released in v1.0.0: [#161](https://github.com/mark-me/mnemosynce/pull/161), [#165](https://github.com/mark-me/mnemosynce/pull/165), [#166](https://github.com/mark-me/mnemosynce/pull/166) | [#59](https://github.com/mark-me/mnemosynce/issues/59) | [Updates and what stays stable](../../user/updating.md), [Changelog](../changelog.md) |
 
 ## Why
 
-Mnemosynce is not at 1.0 yet, and anything may still change between versions. A backup tool is set up once and then left to run for years; an update must not break it, and its snapshots must stay readable without Mnemosynce.
+Before 1.0, anything could still change between versions. A backup tool is set up once and then left to run for years; an update must not break it, and its snapshots must stay readable without Mnemosynce.
 
 ## What you see
 
