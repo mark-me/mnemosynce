@@ -8,6 +8,7 @@ to ``/setup/``.
 GET  /progress/          — HTML page showing live or last run output
 GET  /progress/stream    — SSE stream of log lines and state updates
 GET  /progress/state     — JSON snapshot of the current run state
+POST /progress/stop      — stop the check of a snapshot that is running
 """
 
 import json
@@ -15,8 +16,17 @@ import logging
 import threading
 import time
 
-from flask import Blueprint, Response, render_template, stream_with_context
+from flask import (
+    Blueprint,
+    Response,
+    flash,
+    redirect,
+    render_template,
+    stream_with_context,
+    url_for,
+)
 
+from web import scheduler
 from web.auth import login_required
 from web.run_state import state
 from web.setup_guard import setup_complete_required
@@ -49,6 +59,17 @@ def index():
     """
     snap = state.snapshot()
     return render_template("web/progress.html", snap=snap)
+
+
+@bp.route("/stop", methods=["POST"])
+@login_required
+@setup_complete_required
+def stop():
+    """Stop the check of a snapshot that is running. Only a check can be
+    stopped: it only reads, so it may end at any moment."""
+    if not scheduler.stop_check():
+        flash("No check is running.", "info")
+    return redirect(url_for("progress.index"))
 
 
 @bp.route("/state")

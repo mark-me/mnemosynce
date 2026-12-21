@@ -132,7 +132,7 @@ def test_main_hands_each_task_its_limit(tmp_path, src_dir, dst_dir, monkeypatch)
         def __init__(self, **kw):
             pass
 
-        def send_mail(self, lst_task_status, notices=None):
+        def send_mail(self, lst_task_status, notices=None, checks=None):
             pass
 
     monkeypatch.setattr(main_module, "BackupTask", _task)

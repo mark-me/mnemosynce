@@ -133,6 +133,16 @@ The engine logs a `progress` dict with the records the web app's progress view f
 
 `refuse(reason)` gives the status of a restore that does not start, logged the same way.
 
+## Checking a snapshot — `check.py`
+
+`Check` compares a snapshot of the local store with another copy by checksum, and writes nothing: `rsync -rlDt --checksum --dry-run --delete -ii --out-format='%i %l %n'`. With `against` `REMOTE` the snapshot is the sender and `remote_task_dir(dir_remote, task)/<snapshot>/` the receiver, over `-e` with the backup's SSH options and config when the remote store is `user@host:/path`; with `SOURCE` the source is the sender and the snapshot the receiver, with the task's `excludes.lst`. `-rlDt` without `-p`, `-o` or `-g`: rights and owners are not compared, and with `--checksum` a time alone does not make a difference either.
+
+Every line rsync itemizes is a difference; `_item()` reads it, and `_kind()` names it from its flags. Against the remote store `>f+++` is `missing`, `*deleting` `extra`, and any other change `different`: all faults (`FAULTS`). Against the source the sender is the newer side: `>f+++` is `added`, `*deleting` `removed`, a file whose size and time match but whose checksum does not (`>fc` without `s` or `t`) `damaged`, the one fault, and any other change `changed`. A file that cannot be read on either side has no checksum to match, so it differs. The `f` lines of the sender are the files and bytes read, given to `on_progress`; `count()` of `restore.py` counts the snapshot first, for the total.
+
+`run()` never raises; it logs `step_start` and `step_end` with step `check` and returns a status with `success` (completed without a fault), `completed`, `stopped`, `files`, `bytes`, `faults`, `changed`, `differences` (`[{path, kind}]`, faults first, at most `MAX_LISTED`, 1,000), `more` (those not listed) and `message`. A snapshot that is missing, or that `synced(task_dir, dir_remote, task)` does not list for a check against the remote store, is refused (`refuse(reason)`): `synced_remote.lst` in the task folder, which the sync script writes, names the destination on its first line and then the snapshots sent completely. rsync exit `0` and `24` (files vanished) complete the check; another code does not, and the message gives rsync's last error. `stop()` terminates rsync, from another thread.
+
+`check_report.py` writes the email of checks: `needs_email(status)` for a fault, or for a monthly check that did not complete (never for a stopped one), `subject()`, and `compose()` with `check_template.html` and `.txt`, the first `LISTED_IN_EMAIL` (50) differences of each. `describe_checks()` gives the lines the report after a run and the weekly summary list.
+
 ### Error handling
 
 `_stderr_has_error()` filters rsync stderr to distinguish real failures from known non-fatal warnings:
@@ -222,11 +232,13 @@ The `notice` table holds interrupted runs and scheduled runs that were missed (`
 
 The table `restore_run` holds the [restores](#restoring-restorepy), apart from `task_run`, so a restore does not count as a run of the task: not for the last success, the stale check, the success rate or the reports. `start_restore()` writes one down as it starts, with the task, snapshot, path, target and mode, and returns its id; `end_restore(id, status)` stores the end, the result, the files and bytes and the message. `close_open_restores()` marks a restore without an end as interrupted (`INTERRUPTED_RESTORE`); only the web app restores, one run at a time, so it is called when the web app starts and before each restore.
 
+The table `check_run` holds the [checks of snapshots](#checking-a-snapshot-checkpy), apart from `task_run` as well, with the result, the counts, `differences` as JSON, `monthly` and `dt_reported`. `start_check()` and `end_check(id, status)` write one down; `close_open_checks()` marks one without an end as interrupted (`INTERRUPTED_CHECK`). `last_checks(task)` gives the last check of each snapshot, for the Snapshots page; `unreported_checks()` the checks that ended and no report or summary listed, which `main()` passes to the report, and `checks_between()` those of the summary; both mark them with `mark_checks_reported()` once sent.
+
 `LogDB` is used as a context manager (`with LogDB(...) as db:`). The web dashboard reads the same database via the separate `dashboard_data.py` module.
 
 ## `EmailReport` — `email_report.py`
 
-`EmailReport.send_mail(lst_task_status, notices)` enriches the raw status dicts, renders HTML and plain-text bodies via Jinja2, attaches any failed-step log files as zips, and sends through the `send` it was given (`MailServer.send`, or a fake in tests) to `email_report`, and to `email_admin` when it is in CC. `send_message()` logs a message that could not be sent, with the exception's type, instead of raising, and `send_mail` returns whether the email was sent. `notices`, interrupted and missed runs from `LogDB.unreported_notices()`, get a section *Earlier runs that did not complete*, and their number goes into the subject.
+`EmailReport.send_mail(lst_task_status, notices, checks)` enriches the raw status dicts, renders HTML and plain-text bodies via Jinja2, attaches any failed-step log files as zips, and sends through the `send` it was given (`MailServer.send`, or a fake in tests) to `email_report`, and to `email_admin` when it is in CC. `send_message()` logs a message that could not be sent, with the exception's type, instead of raising, and `send_mail` returns whether the email was sent. `notices`, interrupted and missed runs from `LogDB.unreported_notices()`, get a section *Earlier runs that did not complete*, and their number goes into the subject. `checks`, from `LogDB.unreported_checks()`, get a section *Snapshot checks since the last report*.
 
 `enrich_task_status()` is a pure function (separated from the class) that:
 
@@ -236,7 +248,7 @@ The table `restore_run` holds the [restores](#restoring-restorepy), apart from `
 
 ## The weekly summary — `weekly_summary.py`
 
-`summarise(db, tasks, start, end)` collects a summary from `LogDB.runs_between()` and `LogDB.notices_between()`: per task the runs, how many succeeded and the last success, and the runs that went wrong. A failed run is listed by its first failed step; an interrupted run is stored as a run and as a notice, and listed once, by its notice. `compose()` renders `summary_template.html` and `.txt`, with HTML escaped only in the HTML part. `send_summary()` sends it to `email_report`. When it is due is up to the web app ([weekly summary](web-app.md#weekly-summary-weekly_summarypy)); `LogDB.last_summary()` and `set_last_summary()` keep when the last one went out, in the table `summary`.
+`summarise(db, tasks, start, end)` collects a summary from `LogDB.runs_between()` and `LogDB.notices_between()`: per task the runs, how many succeeded and the last success, and the runs that went wrong. A failed run is listed by its first failed step; an interrupted run is stored as a run and as a notice, and listed once, by its notice. The checks of snapshots of the week come from `LogDB.checks_between()`. `compose()` renders `summary_template.html` and `.txt`, with HTML escaped only in the HTML part. `send_summary()` sends it to `email_report`. When it is due is up to the web app ([weekly summary](web-app.md#weekly-summary-weekly_summarypy)); `LogDB.last_summary()` and `set_last_summary()` keep when the last one went out, in the table `summary`.
 
 ## The warning when backups stopped — `stale_warning.py`
 

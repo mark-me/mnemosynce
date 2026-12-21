@@ -13,6 +13,7 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+from .check_report import describe_checks
 from .database import LogDB
 from .email_report import Send, describe_notices, send_message
 
@@ -46,7 +47,8 @@ def summarise(db: LogDB, tasks: list[str], start: float, end: float) -> dict:
         dict: ``tasks`` (per task ``name``, ``runs``, ``succeeded``,
         ``last_success`` and ``ok``), ``problems`` (per run that failed, was
         interrupted or was missed: ``task``, ``when`` and ``text``, oldest
-        first), ``runs``, ``start`` and ``end``.
+        first), ``checks`` (per check of a snapshot, as ``describe_checks``
+        gives it, with its ``id``), ``runs``, ``start`` and ``end``.
     """
     runs = db.runs_between(start, end)
     names = list(tasks) + sorted({run["task"] for run in runs} - set(tasks))
@@ -76,9 +78,12 @@ def summarise(db: LogDB, tasks: list[str], start: float, end: float) -> dict:
         problems.append({**line, "dt": notice["dt"]})
     problems.sort(key=lambda problem: (problem["dt"], problem["task"]))
 
+    checks = db.checks_between(start, end)
     return {
         "tasks": lines,
         "problems": problems,
+        "checks": [{**line, "id": check["id"]}
+                   for check, line in zip(checks, describe_checks(checks), strict=True)],
         "runs": len(runs),
         "start": _when(start),
         "end": _when(end),
@@ -122,5 +127,8 @@ def send_summary(
              if isinstance(task, dict) and "name" in task]
     summary = summarise(db, tasks, start, end)
     message = compose(summary, config["email_sender"], config["email_report"])
-    return send_message(send, config["email_sender"], [config["email_report"]],
+    sent = send_message(send, config["email_sender"], [config["email_report"]],
                         message.as_string(), "weekly summary")
+    if sent and summary["checks"]:
+        db.mark_checks_reported([check["id"] for check in summary["checks"]])
+    return sent

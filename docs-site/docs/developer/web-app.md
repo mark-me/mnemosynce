@@ -97,7 +97,7 @@ Every request but GET, HEAD and OPTIONS must carry the session's CSRF token, or 
 
 `RunState` is a module-level singleton (`state = RunState()`) shared between:
 
-- `scheduler.py` (writer) — calls `state.start()`, `state.add_line()`, `state.step_running()`, `state.step_done()`, `state.finish()`; for a restore also `state.restore_started()` and `state.restore_progress()`.
+- `scheduler.py` (writer) — calls `state.start()`, `state.add_line()`, `state.step_running()`, `state.step_done()`, `state.finish()`; for a restore also `state.restore_started()` and `state.restore_progress()`, and for a check of a snapshot `state.check_started()`, `state.check_progress()` and `state.stop_requested()`.
 - `progress.py` (reader) — calls `state.snapshot()` and `state.lines_from(seq)`.
 
 The SSE endpoint at `GET /progress/stream` generates an infinite stream that:
@@ -120,8 +120,10 @@ Besides the steps and the log, a snapshot carries what the progress bars need:
 | `steps[].started_at`, `ended_at` | Epoch seconds, on the server's clock |
 | `estimate` | `{"backup": seconds}` for the current task, from `dashboard_data.get_step_estimates()`: the median of its last five successful backup steps. Empty without history |
 | `sync` | `{snapshots_total, snapshots_done, snapshots_failed, snapshot, files, bytes, speed, bwlimit}`, with `bwlimit` in bytes per second or None, once the sync step started, read from the sync script's progress file (see [Remote sync](backup-engine.md#remote-sync)); kept after the file is removed |
-| `kind` | `backup`, or `restore`: `state.start(kind="restore")` gives the one step `restore` (`RESTORE_STEPS`) |
+| `kind` | `backup`, `restore` or `check`: `state.start(kind="restore")` gives the one step `restore` (`RESTORE_STEPS`), `kind="check"` the one step `check` (`CHECK_STEPS`); a check of several tasks has `tasks`, and starts the step over for each |
 | `restore` | `{files, bytes, files_total, bytes_total, at}` of a restore, once it counted what it puts back: what it did so far, and the path rsync is at |
+| `check` | The same for a check (`kind` `check`, the one step `check` of `CHECK_STEPS`): the files and bytes of the snapshot read, of all it holds |
+| `stoppable`, `stopping` | Whether the progress view offers **Stop the check**: only while a check runs; and whether it was asked |
 | `now` | The server's time, so the page computes elapsed time on the server's clock |
 
 The page redraws the bars every second between events, so the backup bar moves without new data.
@@ -150,6 +152,12 @@ The context processor `inject_run_active` gives every template `run_active` (`sc
 
 `run_restore(app, restore, work_dir)` runs a restore; the route reserved the run slot, and it releases it at the end. It calls `state.start(kind="restore")`, attaches `_StateHandler`, closes restores a restart interrupted, writes the restore down with `LogDB.start_restore()`, takes the task's lock (`hold_task_lock`) without waiting, refusing when a backup of the task from the command line holds it, runs `Restore.run()` with `on_count` and `on_progress` set to the run state, stores the end, and calls `state.finish()`. As it holds the run slot, a scheduled backup waits for it, and **Run now** is refused. `init_scheduler()` calls `close_open_restores(app)` at startup.
 
+`run_checks(app, checks, reserved=True, label=None)` runs checks of snapshots (`Check`), one after the other, as one run of kind `check`: the route reserved the run slot, the monthly check passes `reserved=False` and waits for it, as a scheduled backup does. Per check it calls `state.task_started()`, writes the check down with `LogDB.start_check()`, takes the task's lock without waiting, refusing when a backup of the task from the command line holds it, runs `Check.run()` with `on_count` and `on_progress` set to the run state, and stores the end. After the last it calls `monthly_check.email_checks()` with the results. `stop_check()` (`POST /progress/stop`) stops the check that runs and the ones after it: `_current_check` is the one running, under `_check_lock`, and `_stop_checks` is set. `init_scheduler()` calls `close_open_checks(app)` at startup, and `start_monthly_check(app, scheduler)`.
+
+### The monthly check — `monthly_check.py`
+
+`start_monthly_check()` adds a cron job at 00:05 on the 1st of the month, which calls `plan_monthly_check()`: when `monthly_check` is not `false`, it adds a one-off job that runs `run_monthly_check(app)` at `free_hour(crons, midnight)`, the first of `NIGHT_HOURS` (01:00 to 05:00) at which no enabled schedule fires that night, else 01:00, with six hours of grace for a server that was down. `monthly_checks(app, config)` gives per task with snapshots a `Check` against the remote store of its newest snapshot in `synced_remote.lst`, else of its newest, which then says it was not sent. `email_checks(app, statuses)` emails those that `needs_email()` to `email_report`, with `email_admin` in copy.
+
 `_StateHandler` adds every record to the log. Records the engine logs with `extra={"progress": {...}}` also move the progress view along; it does not depend on the wording of the messages:
 
 | `event` | Logged by | Action |
@@ -159,6 +167,7 @@ The context processor `inject_run_active` gives every template `run_active` (`sc
 | `step_end` (`step`, `success`) | `BackupTask._log_step_result()` | `state.step_done(step, success)` |
 | `step_skipped` (`step`) | `BackupTask._make_skipped_step()` | `state.step_skipped(step)` |
 | `step_start`, `step_end` with step `restore` | `Restore` | the same, for the restore's one step |
+| `step_start`, `step_end` with step `check` | `Check` | the same, for the check's one step |
 | `task_end` (`success`) | `main()` | — |
 
 ## Missed runs — `missed_runs.py`
@@ -210,6 +219,8 @@ A file downloads with `send_file()`. A folder downloads through `zip_stream()`, 
 
 `GET /snapshots/<task>/<snapshot>/restore?path=` is the Restore page: a file or folder of the snapshot, never the snapshot itself, a link or what Mnemosynce may not read (`404`). It shows the target from `restore.target_of()` with the task's `dir_source`, and `restore.count()` with a budget of `COUNT_BUDGET` (3 s), after which it says *at least*. `POST` to the same address, with `path` and `mode` (`replace` or `keep`), reserves the run slot with `scheduler.try_reserve_run()`, refused with a message while a backup or restore runs, and starts `scheduler.run_restore()` in a thread, then redirects to the progress view. The SSH config is the backups' (`SSH_CONFIG_PATH`), when it exists.
 
+The task's page lists each snapshot's last check from `LogDB.last_checks()`, and offers **Check**: `POST /snapshots/<task>/<snapshot>/check` with `against` (`remote` or `source`) reserves the run slot, refused with a message while a run is going, starts `scheduler.run_checks()` in a thread with one `Check`, and redirects to the progress view. Against the remote store is offered only for a snapshot that `check.synced()` lists. `GET /snapshots/<task>/checks/<id>` shows a check's result, with each difference by path; a check of another task is a `404`.
+
 ## Dashboard data — `dashboard_data.py`
 
 Read-only queries against `log.db` returning plain dicts and lists. The routes stay thin — they call these functions and pass the results directly to `render_template`.
@@ -220,7 +231,7 @@ Key functions:
 |----------|---------|
 | `get_summary(db_path)` | Total/success/failed run counts, last run timestamp, task name list |
 | `get_task_stats(db_path)` | Per-task run counts, success rate, last run timestamp |
-| `get_task_history(db_path, task_name, limit)` | Paginated list of runs with step details, newest first, the restores of `restore_run` among them: `kind` is `backup` or `restore`, and a restore has the one step `restore`, `going` while it runs |
+| `get_task_history(db_path, task_name, limit)` | Paginated list of runs with step details, newest first, the restores of `restore_run` and the checks of `check_run` among them: `kind` is `backup`, `restore` or `check`; a restore has the one step `restore`, a check the one step `check` with `id_check` and `monthly`, and both `going` while they run |
 | `get_step_estimates(db_path, step, runs)` | Per task, the median duration in seconds of *step* over its last *runs* successful runs; for the progress bars |
 | `get_task_durations(db_path, runs)` | Per task, the median duration of its last *runs* successful runs as a whole, and of each step; for the dashboard's *Usually takes* column |
 | `format_duration(seconds)` | A duration as `45 s`, `12 min` or `1 h 5 min` |

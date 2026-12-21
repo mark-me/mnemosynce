@@ -1,0 +1,75 @@
+{% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/restoring" %}
+{% set help_anchor = "checking-a-snapshot" %}
+{% block title %}Check of {{ check.snapshot }} - {{ task }} - Mnemosynce{% endblock %}
+
+{% set other = "the remote store" if check.against == "remote" else "the source" %}
+{% set kinds = {
+  "missing": ("Missing", "Not on the remote store", "danger"),
+  "extra": ("Extra", "On the remote store, not in the snapshot", "danger"),
+  "different": ("Different", "Other content on the remote store", "danger"),
+  "damaged": ("Damaged", "The size and time of the source, other content: one copy changed without a program writing it", "danger"),
+  "changed": ("Changed", "Changed in the source since the backup", "secondary"),
+  "added": ("Added", "In the source, not in the snapshot: new since the backup", "secondary"),
+  "removed": ("Removed", "In the snapshot, no longer in the source", "secondary"),
+} %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h2 class="h4 mb-0">
+    <i class="bi bi-shield-check me-2"></i>Check of <span class="font-monospace">{{ check.snapshot }}</span>
+    <span class="badge bg-secondary fw-normal ms-1">{{ task }}</span>
+    {{ help.page_help(help_page, help_anchor) }}
+  </h2>
+  <a href="{{ url_for('snapshots.task', task=task) }}" class="btn btn-sm btn-outline-secondary ms-auto">
+    <i class="bi bi-arrow-left me-1"></i>Snapshots
+  </a>
+</div>
+
+<div class="card shadow-sm mb-4" id="check-summary">
+  <div class="card-body">
+    <p class="mb-2">
+      {% if check.success %}<span class="badge text-bg-success">OK</span>
+      {% elif check.dt_end is none %}<span class="badge text-bg-primary">Running</span>
+      {% elif check.faults %}<span class="badge text-bg-danger">Faults found</span>
+      {% elif check.stopped %}<span class="badge text-bg-secondary">Stopped</span>
+      {% elif check.interrupted %}<span class="badge text-bg-warning">Interrupted</span>
+      {% else %}<span class="badge text-bg-warning">Not completed</span>{% endif %}
+      Against {{ other }}{% if check.monthly %}, by the monthly check{% endif %}, {{ started }}
+    </p>
+    <p class="mb-2">{{ check.message }}</p>
+    <p class="small text-body-secondary mb-0">
+      {{ "{:,}".format(check.files) }} file{{ "" if check.files == 1 else "s" }}, {{ size }} read.
+      {% if check.against == "remote" %}
+      Every difference with the remote store is a fault: the copy there is not the snapshot.
+      {% else %}
+      A file changed, added or removed since the backup differs, as it should; only a damaged file is a fault.
+      {% endif %}
+      {% if exists %}<a href="{{ url_for('snapshots.browse', task=task, snapshot=check.snapshot) }}">Browse the snapshot</a>.{% endif %}
+    </p>
+  </div>
+</div>
+
+{% if check.differences %}
+<div class="card shadow-sm">
+  <div class="card-header small fw-semibold">
+    Differences{% if check.more %}: the first {{ check.differences | length }}, of {{ check.differences | length + check.more }}{% endif %}
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0" id="differences">
+      <thead class="table-secondary"><tr><th>What</th><th>Path</th></tr></thead>
+      <tbody>
+        {% for d in check.differences %}
+        {% set k = kinds.get(d.kind, (d.kind, "", "secondary")) %}
+        <tr class="{% if d.kind in faults %}table-danger{% endif %}">
+          <td><span class="badge text-bg-{{ k[2] }}" title="{{ k[1] }}">{{ k[0] }}</span></td>
+          <td class="font-monospace small text-break">{{ d.path }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

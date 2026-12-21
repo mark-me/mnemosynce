@@ -84,6 +84,18 @@ def store_warning_errors(config: dict) -> list[str]:
     return []
 
 
+def monthly_check_errors(config: dict) -> list[str]:
+    """Check ``monthly_check``: whether the newest snapshot of each task is
+    checked against the remote store every month. Optional; true or false.
+
+    Returns:
+        Human-readable errors; empty when it is absent or valid.
+    """
+    if "monthly_check" in config and not isinstance(config["monthly_check"], bool):
+        return [f"monthly_check must be true or false, not '{config['monthly_check']}'."]
+    return []
+
+
 def stale_after_errors(task: dict) -> list[str]:
     """Check a task's ``stale_after_days``: after how many days without a
     successful run the task is late. Optional; a whole number of days, 1 or more.
@@ -286,6 +298,7 @@ class ConfigFile:
             email_errors(self.backup_config)
             + store_warning_errors(self.backup_config)
             + bandwidth_limit_errors(self.backup_config)
+            + monthly_check_errors(self.backup_config)
         ):
             msg = " ".join(errors)
             logger.error(msg)

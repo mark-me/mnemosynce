@@ -121,13 +121,22 @@
   <div class="card-body py-2">
     <div class="small fw-semibold mb-2" id="progress-task"></div>
     <div class="d-flex align-items-center gap-2" id="restore-row" style="display:none !important">
-      <span class="small step-label">Restore</span>
-      <div class="progress flex-grow-1" role="progressbar" aria-label="Restore progress">
+      <span class="small step-label" id="restore-label">Restore</span>
+      <div class="progress flex-grow-1" role="progressbar" aria-label="Restore or check progress">
         <div class="progress-bar" id="restore-fill" style="width:0%"></div>
       </div>
       <span class="small text-body-secondary text-end" id="restore-text" style="min-width:12rem"></span>
     </div>
     <div class="small text-body-secondary text-break mt-1" id="restore-detail"></div>
+    <!-- A check only reads, so it can be stopped at any moment -->
+    <form method="post" action="{{ url_for('progress.stop') }}" id="stop-form" class="mt-2"
+          {% if not snap.stoppable %}hidden{% endif %}>
+      {{ csrf_field() }}
+      <button type="submit" class="btn btn-sm btn-outline-danger" id="stop-button"
+              {% if snap.stopping %}disabled{% endif %}>
+        <i class="bi bi-stop-fill me-1"></i><span>{{ "Stopping…" if snap.stopping else "Stop the check" }}</span>
+      </button>
+    </form>
     <div id="backup-rows">
     <div class="d-flex align-items-center gap-2 mb-2">
       <span class="small step-label">Backup</span>
@@ -463,15 +472,25 @@
   const restoreFill   = document.getElementById("restore-fill");
   const restoreText   = document.getElementById("restore-text");
   const restoreDetail = document.getElementById("restore-detail");
+  const restoreLabel  = document.getElementById("restore-label");
+  const stopForm      = document.getElementById("stop-form");
+  const stopButton    = document.getElementById("stop-button");
   const backupRows    = document.getElementById("backup-rows");
 
+  // A restore, or a check of snapshots: one step, with the files and bytes
+  // dealt with of all there are
   function renderRestore(snap) {
+    const check = snap.kind === "check";
     progressCard.style.display = "";
     backupRows.style.display = "none";
     restoreRow.style.setProperty("display", "flex", "important");
-    progressTask.textContent = snap.task_name || "Restore";
-    const step = (snap.steps || []).find(s => s.name === "restore");
-    const r = snap.restore;
+    restoreLabel.textContent = check ? "Check" : "Restore";
+    const task = snap.task || {};
+    progressTask.textContent = task.total > 1
+      ? `${snap.task_name} · task ${task.index} of ${task.total}: ${task.name}`
+      : snap.task_name || (check ? "Check" : "Restore");
+    const step = (snap.steps || []).find(s => s.name === (check ? "check" : "restore"));
+    const r = check ? snap.check : snap.restore;
     restoreDetail.textContent = r && r.at ? `at ${r.at}` : "";
     if (step && setFinished(step, restoreFill, restoreText, snap)) {
       if (r) restoreText.textContent += ` · ${r.files} of ${filesText(r.files_total)}`;
@@ -479,7 +498,7 @@
     }
     if (!r) {
       setBar(restoreFill, null);
-      restoreText.textContent = "Checking the source";
+      restoreText.textContent = check ? "Counting the snapshot" : "Checking the source";
       return;
     }
     const pct = r.bytes_total ? 100 * r.bytes / r.bytes_total
@@ -495,7 +514,11 @@
 
   function renderProgress() {
     const snap = lastSnap;
-    if (snap && snap.kind === "restore") {
+    stopForm.hidden = !(snap && snap.stoppable);
+    stopButton.disabled = !!(snap && snap.stopping);
+    stopButton.querySelector("span").textContent =
+      snap && snap.stopping ? "Stopping…" : "Stop the check";
+    if (snap && (snap.kind === "restore" || snap.kind === "check")) {
       renderRestore(snap);
       return;
     }

@@ -169,6 +169,7 @@ def _report(
     cannot be sent is logged, and its notices wait for the next one.
     """
     notices = log_db.unreported_notices()
+    checks = log_db.unreported_checks()
     when = backup.get("email_when", DEFAULT_EMAIL_WHEN)
     if when != "every_run" and not run_failed(lst_task_status, notices):
         logger.info("No report emailed: nothing failed, and email_when is '%s'", when)
@@ -186,8 +187,9 @@ def _report(
         send=server.send,
         app_log=run_log_path,
     )
-    if email.send_mail(lst_task_status=lst_task_status, notices=notices):
+    if email.send_mail(lst_task_status=lst_task_status, notices=notices, checks=checks):
         log_db.mark_reported([notice["id"] for notice in notices])
+        log_db.mark_checks_reported([check["id"] for check in checks])
 
 
 if __name__ == "__main__":

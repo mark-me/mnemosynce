@@ -1,0 +1,18 @@
+Hi there,
+
+{% for check in checks %}
+Snapshot {{ check.snapshot }} of {{ check.task }}, checked against {{ check.against }}{% if check.monthly %} by the monthly check{% endif %} on {{ check.when }}:
+{{ check.text }}
+
+{% for d in check.differences %}
+    - {{ d.kind }}: {{ d.path }}
+{% endfor %}
+{% if check.unlisted %}
+    … and {{ check.unlisted }} more; the run history lists them.
+{% endif %}
+
+{% endfor %}
+Missing, extra or different means the copy on the remote store is not the same as the snapshot. Damaged means a file has the size and time of the source but other content: one of the two copies changed without a program writing it. Restore a good copy over it, and check the disk.
+
+Kind regards,
+Your back-up system

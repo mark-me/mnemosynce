@@ -52,7 +52,7 @@ def test_main_runs_without_real_secrets(minimal_config, tmp_path, fake_runner, m
     class FakeEmailReport:
         def __init__(self, *args, **kwargs):
             pass
-        def send_mail(self, lst_task_status, notices=None):
+        def send_mail(self, lst_task_status, notices=None, checks=None):
             sent.append(lst_task_status)
 
     monkeypatch.setattr(main_module, "EmailReport", FakeEmailReport)
@@ -113,7 +113,7 @@ def _fake_engine(monkeypatch, started, reported):
         def __init__(self, **kw):
             pass
 
-        def send_mail(self, lst_task_status, notices=None):
+        def send_mail(self, lst_task_status, notices=None, checks=None):
             reported.append([s["name"] for s in lst_task_status])
 
     def _task(**kw):

@@ -32,6 +32,7 @@ _COLUMNS = (
 INTERRUPTED_STEP = "Interrupted: Mnemosynce stopped during this step"
 NOT_REACHED_STEP = "Not run: the run was interrupted"
 INTERRUPTED_RESTORE = "Interrupted: Mnemosynce stopped during the restore"
+INTERRUPTED_CHECK = "Interrupted: Mnemosynce stopped during the check"
 
 
 class LogDB:
@@ -203,6 +204,33 @@ class LogDB:
                 files           INTEGER,
                 bytes           INTEGER,
                 message         TEXT
+            )"""
+        )
+        # Checks of a snapshot against the remote store or the source (see
+        # backup_server.check), apart from the backup runs. A row without
+        # dt_end is a check that is going, or was interrupted. differences is
+        # JSON: [{"path", "kind"}], faults first; dt_reported is when a report
+        # or summary mentioned it.
+        cursor.execute(
+            """CREATE TABLE IF NOT EXISTS check_run
+            (   id              INTEGER PRIMARY KEY AUTOINCREMENT,
+                id_task         TEXT,
+                dt_start        REAL,
+                dt_end          REAL,
+                success         INTEGER,
+                completed       INTEGER,
+                stopped         INTEGER,
+                snapshot        TEXT,
+                against         TEXT,
+                monthly         INTEGER,
+                files           INTEGER,
+                bytes           INTEGER,
+                faults          INTEGER,
+                changed         INTEGER,
+                differences     TEXT,
+                more            INTEGER,
+                message         TEXT,
+                dt_reported     REAL
             )"""
         )
         # When the last weekly summary was sent (see web.weekly_summary): one row
@@ -734,6 +762,108 @@ class LogDB:
                 (INTERRUPTED_RESTORE,),
             )
         return cursor.rowcount
+
+
+    # ------------------------------------------------------------------
+    # Checks
+    # ------------------------------------------------------------------
+
+    def start_check(self, task: str, dt_start: float, snapshot: str, against: str,
+                    monthly: bool = False) -> int:
+        """Write down a check as it starts; returns its id for ``end_check``."""
+        with self.db:
+            cursor = self.db.execute(
+                """INSERT INTO check_run (id_task, dt_start, snapshot, against, monthly)
+                   VALUES (?, ?, ?, ?, ?)""",
+                (task, dt_start, snapshot, against, 1 if monthly else 0),
+            )
+        return cursor.lastrowid
+
+    def end_check(self, id_check: int, status: dict) -> None:
+        """Store how a check ended, from the status of ``Check.run``."""
+        with self.db:
+            self.db.execute(
+                """UPDATE check_run SET dt_end = ?, success = ?, completed = ?, stopped = ?,
+                   files = ?, bytes = ?, faults = ?, changed = ?, differences = ?, more = ?,
+                   message = ? WHERE id = ?""",
+                (status.get("dt_end") or time.time(), 1 if status.get("success") else 0,
+                 1 if status.get("completed") else 0, 1 if status.get("stopped") else 0,
+                 status.get("files"), status.get("bytes"), status.get("faults"),
+                 status.get("changed"), json.dumps(status.get("differences") or []),
+                 status.get("more") or 0, status.get("message"), id_check),
+            )
+
+    def close_open_checks(self) -> int:
+        """Store the checks that did not end as interrupted: only the web app
+        checks, one run at a time, so none is going when this is called.
+
+        Returns:
+            How many there were.
+        """
+        with self.db:
+            cursor = self.db.execute(
+                """UPDATE check_run SET success = 0, completed = 0, message = ?
+                   WHERE dt_end IS NULL AND success IS NULL""",
+                (INTERRUPTED_CHECK,),
+            )
+        return cursor.rowcount
+
+    def check(self, id_check: int) -> dict | None:
+        """One check, with its differences, or None when there is none by that id."""
+        rows = self._checks("WHERE id = ?", (id_check,))
+        return rows[0] if rows else None
+
+    def checks(self, task: str | None = None, limit: int = 50) -> list[dict]:
+        """The latest checks, of *task* or of all tasks, newest first."""
+        where, params = ("WHERE id_task = ?", (task,)) if task else ("", ())
+        return self._checks(f"{where} ORDER BY dt_start DESC, id DESC LIMIT ?", (*params, limit))
+
+    def last_checks(self, task: str) -> dict[str, dict]:
+        """Per snapshot of *task*, its latest check that ended."""
+        found: dict[str, dict] = {}
+        for check in self._checks("WHERE id_task = ? AND dt_end IS NOT NULL "
+                                  "ORDER BY dt_start DESC, id DESC", (task,)):
+            found.setdefault(check["snapshot"], check)
+        return found
+
+    def unreported_checks(self) -> list[dict]:
+        """The checks that ended and that no report or summary mentioned, oldest first."""
+        return self._checks("WHERE dt_end IS NOT NULL AND dt_reported IS NULL "
+                            "ORDER BY dt_start, id", ())
+
+    def checks_between(self, start: float, end: float) -> list[dict]:
+        """The checks that ended and started from *start* up to *end*, oldest first."""
+        return self._checks("WHERE dt_end IS NOT NULL AND dt_start >= ? AND dt_start < ? "
+                            "ORDER BY dt_start, id", (start, end))
+
+    def mark_checks_reported(self, ids: list[int]) -> None:
+        """A report or summary mentioned these checks."""
+        with self.db:
+            self.db.executemany("UPDATE check_run SET dt_reported = ? WHERE id = ?",
+                                [(time.time(), i) for i in ids])
+
+    def _checks(self, clause: str, params: tuple) -> list[dict]:
+        rows = self.db.execute(
+            f"""SELECT id, id_task, dt_start, dt_end, success, completed, stopped, snapshot,
+                       against, monthly, files, bytes, faults, changed, differences, more,
+                       message, dt_reported
+                FROM check_run {clause}""",
+            params,
+        ).fetchall()
+        keys = ("id", "task", "dt_start", "dt_end", "success", "completed", "stopped",
+                "snapshot", "against", "monthly", "files", "bytes", "faults", "changed",
+                "differences", "more", "message", "dt_reported")
+        checks = []
+        for row in rows:
+            check = dict(zip(keys, row, strict=True))
+            for key in ("success", "completed", "stopped", "monthly"):
+                check[key] = bool(check[key]) if check[key] is not None else None
+            check["differences"] = json.loads(check["differences"] or "[]")
+            for key in ("files", "bytes", "faults", "changed", "more"):
+                check[key] = check[key] or 0
+            check["interrupted"] = check["message"] == INTERRUPTED_CHECK
+            checks.append(check)
+        return checks
 
 
 def _json_step(step: dict) -> dict:

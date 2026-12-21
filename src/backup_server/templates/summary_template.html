@@ -53,6 +53,20 @@
               </table>
               {% endif %}
 
+              {% if checks %}
+              <!-- Snapshot checks -->
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:20px;margin-bottom:20px;border-collapse:collapse;border:1px solid #dee2e6;border-radius:6px;background-color:#f8f9fa;">
+                <tr>
+                  <td style="padding:12px 14px;">
+                    <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#343a40;">Snapshot checks</p>
+                    {% for line in checks %}
+                    <p style="margin:0 0 4px;font-size:13px;color:{{ '#0a3622' if line.ok else '#58151c' }};"><strong>{{ line.task }} {{ line.snapshot }}</strong> against {{ line.against }}, {{ line.when }} &mdash; {{ line.text }}</p>
+                    {% endfor %}
+                  </td>
+                </tr>
+              </table>
+              {% endif %}
+
               <!-- Task table -->
               <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border-radius:6px;overflow:hidden;border:1px solid #dee2e6;">
                 <tr style="background-color:#f8f9fa;">

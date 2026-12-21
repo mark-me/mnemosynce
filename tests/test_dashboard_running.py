@@ -193,6 +193,15 @@ assert.strictEqual(RS.stepProgress({...restoring, restore: null}, 0).text, "Chec
 assert.deepStrictEqual(RS.outcome({kind: "restore", success: true}), {ok: true, text: "Restored"});
 assert.strictEqual(RS.outcome({kind: "restore", success: false}).ok, false);
 
+// A check of a snapshot: the same, until the snapshot is counted
+const checking = {kind: "check", steps: [{name: "check", state: "running"}],
+                  check: {files: 5, bytes: 250, files_total: 10, bytes_total: 1000}};
+assert.strictEqual(RS.stepProgress(checking, 0).text, "5 of 10 files");
+assert.strictEqual(RS.stepProgress({...checking, check: null}, 0).text, "Counting the snapshot");
+assert.deepStrictEqual(RS.outcome({kind: "check", success: true}),
+                       {ok: true, text: "No faults found"});
+assert.strictEqual(RS.outcome({kind: "check", success: false}).ok, false);
+
 assert.strictEqual(RS.fmtDuration(3600 + 120), "1 h 2 min");
 console.log("ok");
 """

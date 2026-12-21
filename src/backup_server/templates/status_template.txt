@@ -18,5 +18,12 @@ Earlier runs that did not complete:
     - {{ line.task }}: {{ line.text }}
 {% endfor %}
 {% endif %}
+{% if checks %}
+Snapshot checks since the last report:
+{% for line in checks %}
+    - {{ line.task }} {{ line.snapshot }} against {{ line.against }} ({{ line.when }}): {{ "OK" if line.ok else "PROBLEM" }}. {{ line.text }}
+{% endfor %}
+
+{% endif %}
 Kind regards,
 Your back-up system

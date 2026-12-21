@@ -31,9 +31,9 @@ In the task table the task that runs is marked *Running* with its step, and the 
 
 When the run ends, the card says how it went, *Backup finished* or *Backup failed* with the tasks that failed, and the summary, the task table and the recent runs show the new runs without reloading the page. Close the card with ×.
 
-A [restore](restoring.md#putting-a-file-back-where-it-came-from) shows in the same card, as *Restore running*, with the files it has done of how many.
+A [restore](restoring.md#putting-a-file-back-where-it-came-from) shows in the same card, as *Restore running*, with the files it has done of how many, and a [check of a snapshot](restoring.md#checking-a-snapshot) as *Check running*, with the files it has read.
 
-On every page, a green dot next to **Progress** in the navbar shows that a backup or a restore is running. The page checks every two seconds while a backup runs, and every fifteen seconds otherwise, so a scheduled run shows up within a quarter of a minute; it does not check while its tab is in the background.
+On every page, a green dot next to **Progress** in the navbar shows that a backup, a restore or a check is running. The page checks every two seconds while a backup runs, and every fifteen seconds otherwise, so a scheduled run shows up within a quarter of a minute; it does not check while its tab is in the background.
 
 ### Starting one task
 
@@ -71,6 +71,8 @@ Click **Full history** (top right of the dashboard) or the clock icon next to an
 
 A [restore](restoring.md#putting-a-file-back-where-it-came-from) is in the history too, marked *Restore*, with one step: from which snapshot and path, to where, and what it did or why it failed. A restore does not count as a run of the task: not in its success rate, not for the [warning when backups stopped](#a-backup-that-stopped), and not in the reports.
 
+A [check of a snapshot](restoring.md#checking-a-snapshot) is in the history as well, marked *Check*, or *Monthly check* for the one that runs by itself: which snapshot against what, the files and bytes read, and what it found, with a link to each difference by path. It does not count as a run of the task either.
+
 ---
 
 ## Progress view
@@ -98,6 +100,7 @@ Above the log, a card shows how far the task that is running has got. A run of a
 - **Sync** — the snapshots sent to the remote store, out of the snapshots this run has to send. That number is known before the first one goes: snapshots that are already complete on the remote are not counted, while after a failed sync or a new destination the run has more to send. Below the bar, a counter shows the files and bytes sent so far for the snapshot being sent, and the speed, with the [limit](configuration.md#the-bandwidth-of-the-sync) when one is set: *1.0 MB/s (limit 1.0 MB/s)*. A snapshot that fails to send is counted apart, and turns the bar orange.
 
 - **Restore** — for a [restore](restoring.md#putting-a-file-back-where-it-came-from), instead of the two bars above: the files and bytes it has done, of all it puts back, and below the bar the path it is at. Files that are the same already count as done.
+- **Check** — for a [check of a snapshot](restoring.md#checking-a-snapshot): the files and bytes of the snapshot read, of all it holds, which it counts first. The monthly check says which task it is on. **Stop the check**, below the bar, ends it, and the tasks after it in a monthly check; only a check can be stopped here, not a backup or a restore.
 
 The retention step has no bar; it only removes old snapshots and is usually done in seconds. Neither has the space step, which [counts the space](#where-the-space-goes) after the sync.
 
@@ -180,6 +183,7 @@ A report after a run summarises:
 - Days since last successful run per task
 - Attached log files for any failed steps
 - Earlier runs that did not complete: runs that were [interrupted, and scheduled runs that were missed](#runs-that-did-not-happen) since the last report. The subject then says how many, such as *Back-up succeeded · 1 earlier run did not complete*
+- The [checks of snapshots](restoring.md#checking-a-snapshot) that ended since the last report or summary, each with what it found. A check that found a fault was emailed at once as well.
 
 If `email_admin` is set to a different address from `email_report`, that address gets a copy (CC) of every report of a run in which something failed. The weekly summary goes to `email_report` only.
 
@@ -189,6 +193,7 @@ The summary goes out on `email_summary_day` at `email_summary_time` in the serve
 
 - Every run that failed, was interrupted or was missed, first, each with its time and what went wrong.
 - Per task: the number of runs, how many succeeded, and the last successful backup. A task that did not run that week is listed with 0 runs.
+- Every [check of a snapshot](restoring.md#checking-a-snapshot) of that week, with what it found, also those in a report after a run.
 
 The subject says whether all went well, such as *Weekly back-up summary · all 14 runs succeeded* or *Weekly back-up summary · 2 problems*.
 

@@ -1,4 +1,4 @@
-/* Run status: whether a backup or a restore is running, for the dashboard and
+/* Run status: whether a backup, a restore or a check is running, for the dashboard and
  * the navbar.
  *
  * RunStatus.start polls the run state (/progress/state) and hands every
@@ -34,9 +34,12 @@
   function stepProgress(snap, now) {
     const step = currentStep(snap);
     if (!step) return { step: null, pct: null, tone: "", text: "Starting" };
-    if (step.name === "restore") {
-      const r = snap.restore;
-      if (!r) return { step, pct: null, tone: "", text: "Checking the source" };
+    if (step.name === "restore" || step.name === "check") {
+      const r = step.name === "check" ? snap.check : snap.restore;
+      if (!r) {
+        return { step, pct: null, tone: "",
+                 text: step.name === "check" ? "Counting the snapshot" : "Checking the source" };
+      }
       const pct = r.bytes_total ? 100 * r.bytes / r.bytes_total
         : r.files_total ? 100 * r.files / r.files_total : null;
       return { step, pct: pct === null ? null : Math.min(100, pct), tone: "",
@@ -95,6 +98,10 @@
     if (snap.kind === "restore") {
       return snap.success ? { ok: true, text: "Restored" }
                           : { ok: false, text: "The restore failed: see Details" };
+    }
+    if (snap.kind === "check") {
+      return snap.success ? { ok: true, text: "No faults found" }
+                          : { ok: false, text: "Faults found, or the check did not complete: see the history" };
     }
     const results = snap.results || {};
     const failed = Object.keys(results).filter(t => !results[t]);

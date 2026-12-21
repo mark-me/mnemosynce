@@ -20,6 +20,7 @@ from backup_server.config_file import (
     bandwidth_limit_errors,
     before_backup_errors,
     email_errors,
+    monthly_check_errors,
     stale_after_errors,
     store_warning_errors,
 )
@@ -175,6 +176,7 @@ def _validate(raw_yaml: str) -> list:
     errors.extend(email_errors(parsed))
     errors.extend(store_warning_errors(parsed))
     errors.extend(bandwidth_limit_errors(parsed))
+    errors.extend(monthly_check_errors(parsed))
     tasks = parsed.get("tasks")
     if isinstance(tasks, list):
         for i, task in enumerate(tasks):
