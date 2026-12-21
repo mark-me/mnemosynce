@@ -8,6 +8,7 @@ Things being considered, and not planned in a release yet. Some will happen, som
 
 ## 💾 Backups
 
+- **Recognise a database or app in a source**, and propose its [recipe](../user/databases/index.md): when the task form or the setup wizard finds a folder of Nextcloud, Immich, Home Assistant or Vaultwarden, a PostgreSQL or MySQL data folder or an SQLite file in a source, it offers to add the dump or the command before the backup that the recipe gives. For a remote source over the SSH connection the task already uses, without anything installed there. After 1.0
 - **Recipes for InfluxDB and Elasticsearch**, next to the [database and app recipes](../user/databases/index.md), when someone asks for them
 - **Cancel a running backup** from the progress view
 - **A remote store per task**, or more than one: a second copy of the most important tasks at another address
