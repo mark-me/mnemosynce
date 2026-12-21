@@ -93,6 +93,7 @@ nav = [
       ]},
       { "v1.0.0 · Stable" = [
         { "What stays stable"            = "project/features/stability-promise.md" },
+        { "Screenshots of the web UI"    = "project/features/ui-screenshots.md" },
       ]},
     ]},
     { "Known issues"      = "project/known-issues.md" },
