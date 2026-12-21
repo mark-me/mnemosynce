@@ -42,14 +42,16 @@ Every pull request runs these checks, and the repository's ruleset for `main` re
 | `cdn-libraries` | `security.yml` | The web UI's libraries in `static/vendor`: their files against their checksums, and `npm audit` on their versions. The name is from when they came from CDNs |
 | `workflows` | `security.yml` | zizmor on `.github/workflows` |
 | `secrets` | `security.yml` | gitleaks on the whole git history (see [Secrets](#secrets)) |
-| `docs` | `docs.yml` | `zensical build --strict` of the documentation |
+| `docs` | `docs.yml` | `zensical build --strict` of the documentation, `build_help.py --strict` of the help, and the tests of the help links and the help's build (`test_help_links.py`, `test_help_in_the_app.py`) |
 | `image-scan` | `image-scan.yml` | Builds the Docker image, without pushing it, and scans it with Trivy as the Docker workflow does before it publishes one |
 
-They run on every pull request, whatever it changes, as a required check that does not run would block the merge. The Docker workflow (`docker-image.yml`) runs `tests.yml` and `security.yml` again on `main` and on a release tag, and builds and publishes the image only when they pass.
+They run on every pull request, not also on each push to its branch, which would run them twice on the same commit. A pull request that changes only documentation skips `tests`, `functional` and `image-scan`: documentation is `docs-site/docs`, `docs-site/zensical.toml`, `docs-site/build_help.py` and the Markdown files in the repository's root, and anything else, `.github/` included, runs everything. A small job, `changes`, asks the action `.github/actions/changed-paths`, which reads what the pull request changes from the merge commit it checks out, and the three jobs run only when it answers `true`. A job skipped that way reports success, so the required check is not left waiting, as it would be with a paths filter on the workflow's trigger. What a change to the guide can break in the app, the `docs` check covers on every pull request. CodeQL, which is not required, skips such a pull request with a paths filter.
+
+The Docker workflow (`docker-image.yml`) runs `tests.yml` and `security.yml` again on `main` and on a release tag, always in full, and builds and publishes the image only when they pass. So a pull request that skipped the tests is tested in full on `main` after the merge.
 
 ### Secrets
 
-The security scan (`.github/workflows/security.yml`) checks the whole git history for committed secrets, such as private keys and API tokens, with [gitleaks](https://github.com/gitleaks/gitleaks), on every push and pull request and weekly. It uses gitleaks' own rules: a `.gitleaks.toml`, a `.gitleaksignore` or a `gitleaks:allow` comment in the repository is not read, so a pull request cannot hide a finding. The log shows the file, line and commit, never the secret.
+The security scan (`.github/workflows/security.yml`) checks the whole git history for committed secrets, such as private keys and API tokens, with [gitleaks](https://github.com/gitleaks/gitleaks), on every pull request, on `main` and weekly. It uses gitleaks' own rules: a `.gitleaks.toml`, a `.gitleaksignore` or a `gitleaks:allow` comment in the repository is not read, so a pull request cannot hide a finding. The log shows the file, line and commit, never the secret.
 
 To check before pushing, with [gitleaks installed](https://github.com/gitleaks/gitleaks#installing):
 

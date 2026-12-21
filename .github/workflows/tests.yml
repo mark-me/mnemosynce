@@ -1,11 +1,11 @@
 name: Tests
 
-# Runs the linter, the tests and the functional tests on every push to a feature branch and
-# every pull request. The Docker workflow calls this one too, and builds no image when one fails.
+# Runs the linter, the tests and the functional tests on every pull request; not also on each
+# push to its branch, which would run them twice on the same commit. A pull request that changes
+# only documentation skips the tests and the functional tests (see changes below); the linter
+# always runs. The Docker workflow calls this one on main and test too, which always runs
+# everything, and builds no image when one fails.
 on:
-  push:
-    # main and test are tested by the Docker workflow, which calls this one.
-    branches-ignore: [main, test]
   pull_request:
   workflow_call:
 
@@ -13,7 +13,26 @@ permissions:
   contents: read
 
 jobs:
+  # Whether this pull request changes more than documentation (.github/actions/changed-paths).
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.paths.outputs.code }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Changed paths
+        id: paths
+        uses: ./.github/actions/changed-paths
+
   tests:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -32,6 +51,8 @@ jobs:
   # a container (see tests/test_functional.py). Required, so a missing tool or a Docker that
   # does not run fails the job instead of skipping the tests.
   functional:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
 
     steps:
