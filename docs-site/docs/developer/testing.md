@@ -47,7 +47,7 @@ Every pull request runs these checks, and the repository's ruleset for `main` re
 
 They run on every pull request, not also on each push to its branch, which would run them twice on the same commit. A pull request that changes only documentation skips `tests`, `functional` and `image-scan`: documentation is `docs-site/docs`, `docs-site/zensical.toml`, `docs-site/build_help.py` and the Markdown files in the repository's root, and anything else, `.github/` included, runs everything. A small job, `changes`, asks the action `.github/actions/changed-paths`, which reads what the pull request changes from the merge commit it checks out, and the three jobs run only when it answers `true`. A job skipped that way reports success, so the required check is not left waiting, as it would be with a paths filter on the workflow's trigger. What a change to the guide can break in the app, the `docs` check covers on every pull request. CodeQL, which is not required, skips such a pull request with a paths filter.
 
-The Docker workflow (`docker-image.yml`) runs `tests.yml` and `security.yml` again on `main` and on a release tag, always in full, and builds and publishes the image only when they pass. So a pull request that skipped the tests is tested in full on `main` after the merge.
+The Docker workflow (`docker-image.yml`) runs `tests.yml` and `security.yml` again on `main` and on a release tag, always in full, and builds and publishes the image only when they pass. So a pull request that skipped the tests is tested in full on `main` after the merge. One build runs per branch or tag at a time: on `main` a newer build, of a merge or the weekly rebuild, waits for the one running, and only on a release tag does it cancel it.
 
 ### Secrets
 
