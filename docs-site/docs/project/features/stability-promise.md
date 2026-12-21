@@ -16,6 +16,8 @@ Mnemosynce is not at 1.0 yet, and anything may still change between versions. A 
 
 - **A page for self-hosters** that lists what stays stable, and what a major version may change.
 - **Update notes** in the changelog for every release that change something on that list, with what to do.
+- **Image tags to follow**: `1` follows every 1.x release, so an update can be left to a tool such as Watchtower without breaking anything; `latest` is the newest release; `main` is the code on the main branch before a release, to try what comes next.
+- **Going back to an older version**: the page says that it is not promised, and how: by importing an export made with that older version.
 
 ## Rules
 
@@ -37,6 +39,8 @@ Not on the list, free to change in any version: the look of the web UI, its URLs
 
 ## Decisions
 
+- **`latest` is the newest release, not the main branch**: most compose files name `latest`, and with it a self-hoster gets what the promise covers. Before 1.0, `latest` followed the main branch; that build is called `main` now.
+- **Going back is not promised**: an older version does not know the fields a newer one added, and may refuse the configuration. An export made with the older version imports into it.
 - **`/health` and `/health/backups` are on the list, `/progress/state` is not**: the health addresses are made for monitoring tools, the progress JSON serves the web UI and may change with it.
 - **The upgrade test runs the release's own code**: the data of each release is made by that release, in a git worktree of its tag, and kept in `tests/upgrade/<tag>/`, without the private keys.
 
@@ -45,3 +49,5 @@ Not on the list, free to change in any version: the look of the web UI, its URLs
 - [x] The page lists what stays stable and is linked from the user guide
 - [x] A test upgrades the data of the previous release (configuration, schedule, setup state, run history) and checks that every task still runs and every run is still in the history
 - [ ] The guides are checked against the app: everything they describe works as described
+- [ ] The image has a tag per major version, `1`, and `latest` is the newest release; the code on the main branch is under `main`
+- [ ] The page says that going back to an older version is not promised, and how to do it with an export
