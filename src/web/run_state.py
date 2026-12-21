@@ -28,8 +28,11 @@ MAX_LINES = 2000
 
 # Step names in execution order — used to derive status badges
 STEP_NAMES = ("backup", "retention", "sync", "space")
-# The one step of a restore (see backup_server.restore)
+# The one step of a restore (see backup_server.restore), and of a check of a
+# snapshot (see backup_server.check)
 RESTORE_STEPS = ("restore",)
+CHECK_STEPS = ("check",)
+_KIND_STEPS = {"restore": RESTORE_STEPS, "check": CHECK_STEPS}
 
 
 @dataclass
@@ -76,7 +79,8 @@ class RunState:
             incremental updates.
     """
     active: bool = False
-    # What runs: "backup", or "restore" of a file or folder to its source
+    # What runs: "backup", "restore" of a file or folder to its source, or
+    # "check" of snapshots
     kind: str = "backup"
     task_name: str | None = None
     started: str | None = None
@@ -97,9 +101,11 @@ class RunState:
     # last progress read from it (the file is removed when the run ends)
     progress_file: str | None = None
     _sync: dict | None = None
-    # A restore's progress: files and bytes dealt with, of how many, and the
-    # path rsync is at
+    # A restore's or a check's progress: files and bytes dealt with, of how
+    # many, and the path rsync is at
     _restore: dict | None = None
+    # Whether a person asked to stop the run (only a check can be stopped)
+    stopping: bool = False
     _lines: list = field(default_factory=list)
     _lock: threading.Lock = field(default_factory=threading.Lock)
     # Monotonically increasing sequence number — readers track where they are
@@ -126,8 +132,9 @@ class RunState:
                 progress to during this run.
             tasks (list[str] | None): The tasks this run runs, in order, so a
                 reader can tell which are still to come.
-            kind (str): "backup", or "restore": a restore has the one step
-                ``restore``, and its progress (``restore_started``).
+            kind (str): "backup", "restore" or "check": a restore has the one
+                step ``restore``, a check the one step ``check``, each with
+                its progress (``restore_started``, ``check_started``).
         """
         with self._lock:
             self.active = True
@@ -136,8 +143,7 @@ class RunState:
             self.started = _now()
             self.ended = None
             self.success = None
-            self.steps = [StepStatus(name=s)
-                          for s in (RESTORE_STEPS if kind == "restore" else STEP_NAMES)]
+            self.steps = [StepStatus(name=s) for s in _KIND_STEPS.get(kind, STEP_NAMES)]
             self.current_task = None
             self.task_index = 0
             self.tasks_total = 0
@@ -147,6 +153,7 @@ class RunState:
             self.progress_file = progress_file
             self._sync = None
             self._restore = None
+            self.stopping = False
             self._lines = []
             self._seq = 0
 
@@ -162,8 +169,10 @@ class RunState:
             self.current_task = task
             self.task_index = index
             self.tasks_total = total
-            self.steps = [StepStatus(name=s) for s in STEP_NAMES]
+            self.steps = [StepStatus(name=s) for s in _KIND_STEPS.get(self.kind, STEP_NAMES)]
             self._sync = None
+            if self.kind == "check":
+                self._restore = None
 
     def task_ended(self, task: str, success: bool) -> None:
         """Record how a task of this run ended.
@@ -187,6 +196,16 @@ class RunState:
         with self._lock:
             if self._restore is not None:
                 self._restore.update(files=files, bytes=size, at=at)
+
+    # A check counts the snapshot first, then reads it: the same progress
+    check_started = restore_started
+    check_progress = restore_progress
+
+    def stop_requested(self) -> None:
+        """A person asked to stop the run; the progress view says it is stopping."""
+        with self._lock:
+            if self.active:
+                self.stopping = True
 
     def finish(self, success: bool) -> None:
         """Mark the current backup run as finished with a final outcome.
@@ -294,7 +313,11 @@ class RunState:
                 "results": dict(self.results),
                 "estimate": self.estimates.get(self.current_task, {}),
                 "sync": sync,
-                "restore": dict(self._restore) if self._restore else None,
+                "restore": dict(self._restore) if self._restore and self.kind == "restore"
+                else None,
+                "check": dict(self._restore) if self._restore and self.kind == "check" else None,
+                "stoppable": self.active and self.kind == "check",
+                "stopping": self.stopping,
                 "now": time.time(),
                 "seq": self._seq,
             }

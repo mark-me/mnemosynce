@@ -22,7 +22,7 @@ from apscheduler.triggers.cron import CronTrigger
 from web.clock import server_zone, show
 from web.dashboard_data import get_step_estimates
 from web.mail import mail_settings
-from web.run_state import RESTORE_STEPS, STEP_NAMES, state
+from web.run_state import CHECK_STEPS, RESTORE_STEPS, STEP_NAMES, state
 
 logger = logging.getLogger(__name__)
 
@@ -98,16 +98,19 @@ def init_scheduler(app) -> None:
     """
     sched = get_scheduler()
     from web.missed_runs import start_watching
+    from web.monthly_check import start_monthly_check
     from web.stale import start_stale_check
     from web.store import start_store_check
     from web.weekly_summary import start_summary
 
     # Before the jobs are registered: what happened while the server was down
     close_open_restores(app)
+    close_open_checks(app)
     start_watching(app, sched)
     start_summary(app, sched)
     start_stale_check(app, sched)
     start_store_check(app, sched)
+    start_monthly_check(app, sched)
     task_schedules = _load_task_schedules(app)
     for task_name, cron in task_schedules.items():
         _register_task_job(app, sched, task_name, cron)
@@ -656,6 +659,136 @@ def close_open_restores(app) -> None:
         logger.warning("Cannot store the restores that were interrupted", exc_info=True)
 
 
+# The check that is running, so a person can stop it, and whether they asked
+# to stop the whole run (the monthly check runs one check per task)
+_check_lock = threading.Lock()
+_current_check = None
+_stop_checks = threading.Event()
+
+
+def run_checks(app, checks: list, *, reserved: bool = True, label: str | None = None) -> None:
+    """Run checks of snapshots (``backup_server.check.Check``), one after the
+    other, in the Flask application context.
+
+    A check holds the run slot as a backup does, so a scheduled backup waits
+    for it, and the task's lock (``hold_task_lock``), so a backup of the task
+    from the command line does not run at the same time. It is written down
+    in the checks of the run history as it starts, and again as it ends. A
+    check that finds a fault, or a monthly check that could not be done, is
+    emailed at once (``web.monthly_check.email_checks``).
+
+    Args:
+        app: The Flask application.
+        checks: The checks to run, in order.
+        reserved: True when the caller reserved the run slot
+            (``try_reserve_run``); otherwise this waits for it, as a
+            scheduled backup does. It is released when the checks end.
+        label: What the progress view calls the run; by default the one check.
+    """
+    if not reserved:
+        _run_lock.acquire()
+    try:
+        _run_checks_locked(app, checks, label)
+    finally:
+        _run_lock.release()
+
+
+def stop_check() -> bool:
+    """Stop the check that is running, and the checks after it.
+
+    Returns:
+        True when a check was running.
+    """
+    with _check_lock:
+        check = _current_check
+        if check is None:
+            return False
+        _stop_checks.set()
+        state.stop_requested()
+        check.stop()
+        return True
+
+
+def _run_checks_locked(app, checks: list, label: str | None) -> None:
+    """Body of ``run_checks``; the caller holds the run slot."""
+    global _current_check
+    from backup_server.backup_task import hold_task_lock
+    from backup_server.check import REMOTE
+    from backup_server.database import LogDB
+    from web.monthly_check import email_checks
+
+    if not checks:
+        return
+    first = checks[0]
+    other = "the remote store" if first.against == REMOTE else "the source"
+    with app.app_context():
+        state.start(task_name=label or f"Check of {first.snapshot} of {first.task} against "
+                                       f"{other}",
+                    tasks=[c.task for c in checks] if len(checks) > 1 else None,
+                    kind="check")
+        _stop_checks.clear()
+        handler = _create_state_handler()
+        pkg_logger = _configure_backup_logger(handler)
+        ended: list[dict] = []
+        try:
+            with LogDB(str(app.config["DB_PATH"])) as log_db:
+                log_db.close_open_checks()
+                for index, check in enumerate(checks, start=1):
+                    if _stop_checks.is_set():
+                        break
+                    if len(checks) > 1:
+                        state.task_started(check.task, index, len(checks))
+                    check.on_progress = state.check_progress
+                    id_check = log_db.start_check(check.task, check.now(), check.snapshot,
+                                                  check.against, check.monthly)
+                    with _check_lock:
+                        _current_check = check
+                    try:
+                        with hold_task_lock(check.task_dir) as locked:
+                            if locked:
+                                status = check.run(on_count=lambda c: state.check_started(
+                                    c.files, c.size))
+                            else:
+                                status = check.refuse(
+                                    f"A run of task '{check.task}' is going, from the command "
+                                    "line: nothing was checked. Try again when it has finished."
+                                )
+                    finally:
+                        with _check_lock:
+                            _current_check = None
+                    log_db.end_check(id_check, status)
+                    if len(checks) > 1:
+                        state.task_ended(check.task, status["success"])
+                    ended.append({**status, "id": id_check})
+            state.finish(success=bool(ended) and all(s["success"] for s in ended))
+        except Exception as exc:
+            state.add_line(f"[ERROR] {exc}")
+            state.finish(success=False)
+            logger.error("The check failed: %s", exc, exc_info=True)
+        finally:
+            pkg_logger.removeHandler(handler)
+        try:
+            email_checks(app, ended)
+        except Exception:
+            logger.error("Could not email the result of the check", exc_info=True)
+
+
+def close_open_checks(app) -> None:
+    """Store the checks a restart interrupted as interrupted (see
+    ``LogDB.close_open_checks``)."""
+    from backup_server.database import LogDB
+
+    db = Path(app.config["DB_PATH"])
+    if not db.exists():
+        return
+    try:
+        with LogDB(str(db)) as log_db:
+            if closed := log_db.close_open_checks():
+                logger.warning("%d check(s) were interrupted by a restart", closed)
+    except Exception:
+        logger.warning("Cannot store the checks that were interrupted", exc_info=True)
+
+
 def _load_estimates(app) -> dict:
     """Expected seconds per task and step for the progress bars: only the
     backup step, from earlier runs. The sync step reports its own progress."""
@@ -739,7 +872,7 @@ def _apply_progress_event(event) -> None:
         state.task_started(event.get("task"), event.get("index", 0), event.get("total", 0))
     elif kind == "task_end":
         state.task_ended(event.get("task"), success=bool(event.get("success")))
-    elif step not in STEP_NAMES + RESTORE_STEPS:
+    elif step not in STEP_NAMES + RESTORE_STEPS + CHECK_STEPS:
         return
     elif kind == "step_start":
         state.step_running(step)

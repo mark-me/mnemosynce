@@ -78,6 +78,8 @@
         <tr>
           <th>Snapshot</th>
           <th class="text-end" title="New or changed since the snapshot before, as last counted">Added</th>
+          <th>Checked
+            {{ help.help_link("user/restoring", "checking-a-snapshot", "Checking a snapshot in the documentation") }}</th>
           <th></th>
         </tr>
       </thead>
@@ -86,14 +88,44 @@
         <tr>
           <td><a class="font-monospace" href="{{ url_for('snapshots.browse', task=task, snapshot=s.name) }}">{{ s.name }}</a></td>
           <td class="text-end">{{ s.added }}</td>
-          <td class="text-end">
+          <td class="small">
+            {% set c = s.check %}
+            {% if c %}
+            <a href="{{ url_for('snapshots.check_result', task=task, id_check=c.id) }}"
+               class="text-decoration-none" title="{{ c.message }}">
+              {% if c.success %}<span class="badge text-bg-success">OK</span>
+              {% elif c.faults %}<span class="badge text-bg-danger">{{ c.faults }} {{ "damaged" if c.against == "source" else ("difference" if c.faults == 1 else "differences") }}</span>
+              {% elif c.stopped %}<span class="badge text-bg-secondary">Stopped</span>
+              {% elif c.interrupted %}<span class="badge text-bg-warning">Interrupted</span>
+              {% else %}<span class="badge text-bg-warning">Not checked</span>{% endif %}
+              <span class="text-body-secondary">against {{ "the remote store" if c.against == "remote" else "the source" }}</span>
+            </a>
+            {% endif %}
+          </td>
+          <td class="text-end text-nowrap">
+            <form method="post" action="{{ url_for('snapshots.check_start', task=task, snapshot=s.name) }}"
+                  class="dropdown d-inline">
+              {{ csrf_field() }}
+              <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                      data-bs-toggle="dropdown" aria-expanded="false" {% if running %}disabled{% endif %}
+                      title="{% if running %}A backup, a restore or a check is running{% else %}Read every file again and compare it with another copy{% endif %}">
+                <i class="bi bi-shield-check"></i> Check
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><button type="submit" name="against" value="remote" class="dropdown-item"
+                            {% if not s.sent %}disabled title="Not on the remote store yet: a sync that succeeds sends it"{% endif %}>
+                  Against the remote store{% if not s.sent %} <span class="small text-body-secondary">(not sent yet)</span>{% endif %}</button></li>
+                <li><button type="submit" name="against" value="source" class="dropdown-item">
+                  Against the source</button></li>
+              </ul>
+            </form>
             <a href="{{ url_for('snapshots.download', task=task, snapshot=s.name) }}"
                class="btn btn-outline-secondary btn-sm" title="Download {{ s.name }} as a zip"
                aria-label="Download {{ s.name }} as a zip"><i class="bi bi-file-earmark-zip"></i></a>
           </td>
         </tr>
         {% else %}
-        <tr><td colspan="3" class="text-body-secondary">No snapshots yet: the first backup makes one.</td></tr>
+        <tr><td colspan="4" class="text-body-secondary">No snapshots yet: the first backup makes one.</td></tr>
         {% endfor %}
       </tbody>
     </table>

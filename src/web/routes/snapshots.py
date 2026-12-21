@@ -10,6 +10,9 @@ GET /snapshots/<task>/compare?old=&new=&path=  — what changed between two snap
 GET /snapshots/<task>/compare/changes?...      — the same, as NDJSON while compared
 GET /snapshots/<task>/<snapshot>/restore?path= — what a restore of <path> does
 POST /snapshots/<task>/<snapshot>/restore      — start it (``backup_server.restore``)
+POST /snapshots/<task>/<snapshot>/check        — check it against the remote store or
+                                                 the source (``backup_server.check``)
+GET  /snapshots/<task>/checks/<id>             — a check, with its differences
 
 The snapshots are only read; see ``web.snapshot_browser`` for what keeps a
 path in its snapshot. A restore writes to the task's source, never to the
@@ -37,6 +40,7 @@ from flask import (
 )
 from werkzeug.datastructures import Headers
 
+from backup_server import check as checking
 from backup_server import restore as restoring
 from backup_server.database import LogDB
 from web import scheduler, snapshot_compare
@@ -95,11 +99,27 @@ def index():
 @login_required
 @setup_complete_required
 def task(task: str):
-    """A task's snapshots, newest first, with what each added where it is known."""
-    found = browser.snapshots(_task_dir(task))
+    """A task's snapshots, newest first, with what each added where it is
+    known, and how its last check ended."""
+    task_dir = _task_dir(task)
+    found = browser.snapshots(task_dir)
     added = _added(task)
-    rows = [{"name": n, "added": format_bytes(added[n]) if n in added else ""} for n in found]
-    return render_template("web/snapshot_list.html", task=task, snapshots=rows)
+    checked = _last_checks(task_dir.name)
+    remote = read_config(current_app).get("dir_backup_remote")
+    sent = checking.synced(task_dir, remote, task_dir.name) if isinstance(remote, str) else set()
+    rows = [{"name": n, "added": format_bytes(added[n]) if n in added else "",
+             "check": checked.get(n), "sent": n in sent} for n in found]
+    return render_template("web/snapshot_list.html", task=task, snapshots=rows,
+                           running=scheduler.is_run_active())
+
+
+def _last_checks(task: str) -> dict[str, dict]:
+    """Per snapshot its latest check that ended (``LogDB.last_checks``)."""
+    db = Path(current_app.config["DB_PATH"])
+    if not db.exists():
+        return {}
+    with LogDB(str(db)) as log_db:
+        return log_db.last_checks(task)
 
 
 def _place(task: str, snapshot: str, path: str):
@@ -277,6 +297,76 @@ def compare_changes(task: str):
                         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
     response.call_on_close(browser.release_search)
     return response
+
+
+def _task_config(task: str) -> dict:
+    """The task's section of the configuration; 404 when it has no dir_source."""
+    config = read_config(current_app)
+    found = next((t for t in config.get("tasks") or []
+                  if isinstance(t, dict) and t.get("name") == task), None)
+    if not found or not isinstance(found.get("dir_source"), str) or not found["dir_source"]:
+        abort(404)
+    return found
+
+
+@bp.route("/<task>/<snapshot>/check", methods=["POST"])
+@login_required
+@setup_complete_required
+def check_start(task: str, snapshot: str):
+    """Check a snapshot against the remote store or the source, in the
+    background, and show its progress."""
+    task_dir = _task_dir(task)
+    if snapshot not in browser.snapshots(task_dir):
+        abort(404)
+    against = request.form.get("against", "")
+    back = url_for("snapshots.task", task=task_dir.name)
+    if against not in checking.AGAINST:
+        flash("Choose what to check the snapshot against.", "warning")
+        return redirect(back)
+    remote = read_config(current_app).get("dir_backup_remote")
+    if not isinstance(remote, str) or not remote:
+        abort(404)
+    ssh_config = Path(current_app.config["SSH_CONFIG_PATH"])
+    check = checking.Check(
+        task=task_dir.name, snapshot=snapshot, against=against, task_dir=task_dir,
+        dir_source=_task_config(task_dir.name)["dir_source"], dir_remote=remote,
+        ssh_config_file=ssh_config if ssh_config.is_file() else None,
+    )
+    if not scheduler.try_reserve_run():
+        flash("A backup, a restore or a check is running; try again when it has finished.",
+              "warning")
+        return redirect(back)
+    app = current_app._get_current_object()
+    try:
+        threading.Thread(target=scheduler.run_checks, args=(app, [check]),
+                         daemon=True, name="check").start()
+    except Exception:
+        scheduler.release_run()
+        raise
+    return redirect(url_for("progress.index"))
+
+
+@bp.route("/<task>/checks/<int:id_check>")
+@login_required
+@setup_complete_required
+def check_result(task: str, id_check: int):
+    """A check of a snapshot: what it read, what it found, and each
+    difference by path."""
+    task_dir = _task_dir(task)
+    db = Path(current_app.config["DB_PATH"])
+    if not db.exists():
+        abort(404)
+    with LogDB(str(db)) as log_db:
+        found = log_db.check(id_check)
+    if found is None or found["task"] != task_dir.name:
+        abort(404)
+    faults = checking.FAULTS[found["against"]]
+    return render_template(
+        "web/snapshot_check.html", task=task_dir.name, check=found, faults=faults,
+        started=show_unix(found["dt_start"]),
+        size=format_bytes(found["bytes"]),
+        exists=found["snapshot"] in browser.snapshots(task_dir),
+    )
 
 
 # How long the restore page counts the files it would put back; past it, it

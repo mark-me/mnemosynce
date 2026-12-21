@@ -159,7 +159,7 @@ class _Email:
     def __init__(self, **kw):
         pass
 
-    def send_mail(self, lst_task_status, notices=None):
+    def send_mail(self, lst_task_status, notices=None, checks=None):
         _Email.sent.append([n["task"] for n in notices or []])
         return _Email.works
 

@@ -55,6 +55,7 @@
           {% endif %}
           <span class="fw-semibold small flex-shrink-0">{{ run.task }}</span>
           {% if run.kind == "restore" %}<span class="badge text-bg-info" title="A file or folder put back in the source">Restore</span>{% endif %}
+          {% if run.kind == "check" %}<span class="badge text-bg-info" title="A snapshot read again and compared with another copy">{{ "Monthly check" if run.monthly else "Check" }}</span>{% endif %}
           <span class="text-body-secondary small d-none d-sm-inline">{{ run.started }}</span>
           {% if run.interrupted %}<span class="badge bg-warning text-dark">Interrupted</span>{% endif %}
           <span class="ms-auto text-body-secondary small flex-shrink-0">{{ run.elapsed }}</span>
@@ -111,6 +112,14 @@
             {% elif step.success and step.message %}
             <tr>
               <td colspan="6" class="text-body-secondary small ps-4">{{ step.message }}</td>
+            </tr>
+            {% endif %}
+            {% if step.id_check and not step.going %}
+            <tr>
+              <td colspan="6" class="small ps-4">
+                <a href="{{ url_for('snapshots.check_result', task=run.task, id_check=step.id_check) }}">
+                  <i class="bi bi-list-ul me-1"></i>What the check found, file by file</a>
+              </td>
             </tr>
             {% endif %}
             {% endfor %}

@@ -11,6 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from jinja2 import Environment, FileSystemLoader
 
+from .check_report import describe_checks
 from .database import LogDB
 from .space import SPACE_STEP
 
@@ -161,7 +162,8 @@ class EmailReport:
             "plain": env.get_template("status_template.txt"),
         }
 
-    def send_mail(self, lst_task_status: list, notices: list | None = None) -> bool:
+    def send_mail(self, lst_task_status: list, notices: list | None = None,
+                  checks: list | None = None) -> bool:
         """Create and send an email reporting on the task execution.
 
         Args:
@@ -172,7 +174,7 @@ class EmailReport:
         Returns:
             bool: True when the email was sent.
         """
-        message = self._compose_mail(lst_task_status, notices or [])
+        message = self._compose_mail(lst_task_status, notices or [], checks or [])
         recipients = [self._email_recipient]
         if message["CC"]:
             recipients.append(message["CC"])
@@ -180,13 +182,17 @@ class EmailReport:
             self._send, self._email_sender, recipients, message.as_string(), "back-up report"
         )
 
-    def _compose_mail(self, lst_task_status: list, notices: list | None = None) -> MIMEMultipart:
+    def _compose_mail(self, lst_task_status: list, notices: list | None = None,
+                      checks: list | None = None) -> MIMEMultipart:
         """Compose and return the MIME message.
 
         Args:
             lst_task_status (list): Dictionaries for each task execution.
             notices (list | None): Earlier runs that were interrupted or missed.
+            checks (list | None): Checks of snapshots since the last report,
+                from ``LogDB.unreported_checks``.
         """
+        lines_checks = describe_checks(checks or [])
         not_completed = describe_notices(notices or [])
         lst_task_status = enrich_task_status(lst_task_status, self._db_log)
         backup_success = all(item["success"] for item in lst_task_status)
@@ -203,7 +209,8 @@ class EmailReport:
         message["Subject"] = subject
 
         for mime_subtype, template in self._templates.items():
-            content = template.render(tasks=lst_task_status, not_completed=not_completed)
+            content = template.render(tasks=lst_task_status, not_completed=not_completed,
+                                      checks=lines_checks)
             message.attach(MIMEText(content, mime_subtype))
 
         self._add_attachment(message, self._app_log)

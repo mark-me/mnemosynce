@@ -9,6 +9,13 @@ What went wrong:
 {% endfor %}
 
 {% endif %}
+{% if checks %}
+Snapshot checks:
+{% for line in checks %}
+    - {{ line.task }} {{ line.snapshot }} against {{ line.against }} ({{ line.when }}): {{ "OK" if line.ok else "PROBLEM" }}. {{ line.text }}
+{% endfor %}
+
+{% endif %}
 Per task:
 {% for task in tasks %}
     - {{ task.name }}: {{ task.succeeded }} of {{ task.runs }} run{{ "" if task.runs == 1 else "s" }} succeeded; last successful backup: {{ task.last_success }}

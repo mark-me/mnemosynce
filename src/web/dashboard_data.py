@@ -22,7 +22,7 @@ import sqlite3
 import statistics
 from pathlib import Path
 
-from backup_server.database import INTERRUPTED_RESTORE, INTERRUPTED_STEP
+from backup_server.database import INTERRUPTED_CHECK, INTERRUPTED_RESTORE, INTERRUPTED_STEP
 from web.clock import show_unix
 
 # The steps the task table shows how long they usually take
@@ -132,9 +132,9 @@ def get_task_history(db_path: Path, task_name: str | None = None, limit: int = 5
         return []
 
     run_rows, step_rows = _fetch_run_and_step_rows(db_path, task_name, limit)
-    restores = _restore_runs(db_path, task_name, limit)
+    restores = _restore_runs(db_path, task_name, limit) + _check_runs(db_path, task_name, limit)
     if not run_rows:
-        return restores
+        return sorted(restores, key=lambda run: run["dt"], reverse=True)[:limit]
 
     steps_by_run = _index_steps_by_run(step_rows)
 
@@ -215,6 +215,58 @@ def _restore_runs(db_path: Path, task_name: str | None, limit: int) -> list[dict
             "kind": "restore",
             "mode": r["mode"],
             "dt": r["dt_start"],
+        })
+    return runs
+
+
+def _check_runs(db_path: Path, task_name: str | None, limit: int) -> list[dict]:
+    """The latest checks of snapshots (``LogDB.start_check``), in the form of
+    the runs of ``get_task_history``, with the one step ``check``; a check
+    that is going has no result yet."""
+    where = "WHERE id_task = ?" if task_name else ""
+    params: tuple[object, ...] = (task_name,) if task_name else ()
+    with _connect(db_path) as conn:
+        if not conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' "
+                            "AND name = 'check_run'").fetchone():
+            return []
+        rows = conn.execute(
+            f"""SELECT id, id_task AS task, dt_start, dt_end, success, snapshot, against,
+                       monthly, message
+                FROM check_run {where} ORDER BY dt_start DESC, id DESC LIMIT ?""",
+            (*params, limit),
+        ).fetchall()
+    runs = []
+    for c in rows:
+        going = c["dt_end"] is None and c["success"] is None
+        interrupted = c["message"] == INTERRUPTED_CHECK
+        elapsed = format_duration_hms(c["dt_end"] - c["dt_start"]) if c["dt_end"] else "—"
+        other = "remote store" if c["against"] == "remote" else "source"
+        step = {
+            "step": "check",
+            "success": bool(c["success"]),
+            "started": _ts(c["dt_start"]),
+            "elapsed": elapsed,
+            "dir_from": c["snapshot"],
+            "dir_to": other,
+            "skip_reason": None if c["success"] else (c["message"] or None),
+            "message": c["message"],
+            "interrupted": interrupted,
+            "going": going,
+            "id_check": c["id"],
+        }
+        runs.append({
+            "task": c["task"],
+            "started": _ts(c["dt_start"]),
+            "ended": _ts(c["dt_end"]),
+            "elapsed": elapsed,
+            "success": bool(c["success"]),
+            "interrupted": interrupted,
+            "going": going,
+            "steps": [step],
+            "kind": "check",
+            "monthly": bool(c["monthly"]),
+            "id_check": c["id"],
+            "dt": c["dt_start"],
         })
     return runs
 

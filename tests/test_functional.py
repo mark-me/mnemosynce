@@ -22,6 +22,7 @@ from pathlib import Path
 import pytest
 
 from backup_server.backup_task import BackupTask
+from backup_server.check import ADDED, DIFFERENT, REMOTE, SOURCE, Check
 from backup_server.restore import Restore
 
 pytestmark = pytest.mark.functional
@@ -368,3 +369,37 @@ def test_a_restore_where_the_login_may_not_write_changes_nothing(ssh_server, tmp
                                  f"system is read-only, or {USER} may not write there. "
                                  "Nothing was changed.")
     assert ssh_server.sh(f"cat {source}/docs/a.txt") == "changed\n"
+
+
+# --- checking a snapshot over SSH ---------------------------------------------
+
+
+def _check(server: SshServer, tmp_path: Path, name: str, source: str, against: str) -> dict:
+    return Check(task=name, snapshot=_today(), against=against,
+                 task_dir=tmp_path / "local" / name, dir_source=server.location(source),
+                 dir_remote=server.location("/store"),
+                 ssh_config_file=server.ssh_config).run()
+
+
+def test_a_snapshot_is_checked_against_the_remote_store_and_a_remote_source(ssh_server,
+                                                                          tmp_path):
+    name = f"check-{tmp_path.name}"
+    source = f"/data/{name}"
+    ssh_server.sh(f"mkdir -p {source}/docs && echo first > {source}/docs/a.txt && "
+                  f"echo b > {source}/b.txt")
+    assert _run_task(ssh_server, tmp_path, {"name": name,
+                                            "dir_source": ssh_server.location(source)})["success"]
+    assert _check(ssh_server, tmp_path, name, source, REMOTE)["success"]
+    assert _check(ssh_server, tmp_path, name, source, SOURCE)["success"]
+
+    # The same size and time, another content: rot on the remote store
+    there = f"/store/{name}/{_today()}/docs/a.txt"
+    ssh_server.sh(f"touch -r {there} /tmp/{name}.time && echo FIRST > {there} && "
+                  f"touch -r /tmp/{name}.time {there}")
+    ssh_server.sh(f"echo new > {source}/new.txt")
+    status = _check(ssh_server, tmp_path, name, source, REMOTE)
+    assert not status["success"] and status["completed"]
+    assert status["differences"] == [{"path": "docs/a.txt", "kind": DIFFERENT}]
+    status = _check(ssh_server, tmp_path, name, source, SOURCE)
+    assert status["success"]
+    assert status["differences"] == [{"path": "new.txt", "kind": ADDED}]

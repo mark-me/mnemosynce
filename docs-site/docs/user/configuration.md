@@ -46,6 +46,9 @@ email_summary_time: "08:00"   # and its time, in the server's time zone
 # The most the sync to the remote store sends per second (optional)
 sync_bandwidth_limit: 5M
 
+# Check the newest snapshots against the remote store every month (default true)
+monthly_check: true
+
 # Global default schedule (optional).
 # Applied to all tasks that don't have their own schedule override.
 # The cron expression is in the server's time zone (TZ).
@@ -102,6 +105,7 @@ tasks:
 | `email_summary_time` | No | The time of the weekly summary, in quotes, such as `"18:30"`. Default `"08:00"` |
 | `store_warning_days` | No | Warn when the local store would be full within this many days at the pace it fills up, a whole number of 1 or more. Default `14`; see [the local store](monitoring.md#the-local-store) |
 | `sync_bandwidth_limit` | No | The most the sync to the remote store sends per second, such as `500K` or `5M`, for every task. Default: no limit; see [the bandwidth of the sync](#the-bandwidth-of-the-sync) |
+| `monthly_check` | No | `false` switches off the check of the newest snapshots against the remote store on the first night of each month. Default `true`; see [the monthly check](#monthly-check) |
 | `schedule` | No | Global default schedule applied to all tasks (see below) |
 | `tasks` | Yes | List of one or more task definitions (see below) |
 
@@ -177,6 +181,16 @@ tasks:
 - **The limit is an average**: rsync sends in bursts and pauses to keep to it.
 
 The [progress view](monitoring.md#progress-bars) shows the speed of the sync next to the limit, so you can see it working. To check what one upload of a size takes: 10 GB at `5M` takes about half an hour.
+
+## Monthly check
+
+On the first night of each month, Mnemosynce reads the newest snapshot of each task that was sent to the remote store, and compares it with the copy there by checksum, at an hour from 01:00 to 05:00 at which no backup is scheduled. A fault is emailed at once. [Checking a snapshot](restoring.md#checking-a-snapshot) says what it finds, and how to check a snapshot by hand.
+
+It reads every file on both sides, so on a large store it takes hours, and the disks are busy. To switch it off:
+
+```yaml
+monthly_check: false
+```
 
 ## Retention policy
 
