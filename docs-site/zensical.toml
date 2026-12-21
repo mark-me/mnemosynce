@@ -133,6 +133,7 @@ text = "Inter"
 code = "JetBrains Mono"
 
 [[project.theme.palette]]
+media       = "(prefers-color-scheme: light)"
 scheme      = "default"
 primary     = "indigo"
 accent      = "indigo"
@@ -140,6 +141,7 @@ toggle.icon = "lucide/sun"
 toggle.name = "Switch to dark mode"
 
 [[project.theme.palette]]
+media       = "(prefers-color-scheme: dark)"
 scheme      = "slate"
 primary     = "indigo"
 accent      = "indigo"

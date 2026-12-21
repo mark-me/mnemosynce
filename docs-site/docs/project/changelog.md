@@ -16,6 +16,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ### 🔄 Changed
 
+- The help in the web app has the app's light or dark theme, and its toggle changes the app's as well. Without a choice, the help and the site follow the system's
 - The menu of the user guide, on the site and in the help of the web app, groups its pages in *Getting started*, *Setting up backups* and *Day to day*. The groups fold open and closed, and the group of the page you are on is open, so the twelve database and app recipes no longer fill the menu
 
 ## 📦 v0.9.0 {#v090}
