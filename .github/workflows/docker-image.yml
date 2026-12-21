@@ -10,11 +10,14 @@ on:
   schedule:
     - cron: "0 4 * * 1"
 
-# One build per branch or tag at a time. A newer one cancels the build still running, so a
-# tag that is moved never ends up pointing to the image of its previous commit.
+# One build per branch or tag at a time. On a tag a newer one cancels the build still running,
+# so a tag that is moved never ends up pointing to the image of its previous commit. On a branch
+# a newer one waits until the running build is done, so the weekly rebuild of main, or the
+# next merge, does not cancel the build of a push: the builds run in order and the last one
+# publishes :latest. Only a build that is still waiting gives way to a newer one.
 concurrency:
   group: docker-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/tags/') }}
 
 # Each job asks for what it needs beyond reading the code.
 permissions:
