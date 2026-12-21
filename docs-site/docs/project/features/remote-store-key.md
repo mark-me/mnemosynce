@@ -6,7 +6,7 @@ icon: lucide/key-round
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.11.0](../roadmap.md#v0110) | Planned | [#111](https://github.com/mark-me/mnemosynce/issues/111) | [SSH keys](../../user/ssh-keys.md), [Known issues: connections](../known-issues.md#connections) |
+| [v0.11.0](../roadmap.md#v0110) | Done | [#111](https://github.com/mark-me/mnemosynce/issues/111) | [SSH keys](../../user/ssh-keys.md), [Known issues: connections](../known-issues.md#connections) |
 
 ## Why
 
@@ -33,7 +33,7 @@ The keys for the sources are made, installed and tested in the web UI. The key f
 
 ## Done when
 
-- [ ] A key for the remote store can be made, installed and tested from the web UI and the setup wizard
-- [ ] A mounted key is shown and keeps working
-- [ ] Each host is offered the key that belongs to it, and a key not tied to a host to every host
-- [ ] The SSH keys guide describes the remote store's key without a shell
+- [x] A key for the remote store can be made, installed and tested from the web UI and the setup wizard
+- [x] A mounted key is shown and keeps working
+- [x] Each host is offered the key that belongs to it, and a key not tied to a host to every host
+- [x] The SSH keys guide describes the remote store's key without a shell

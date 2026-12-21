@@ -23,9 +23,7 @@ None at the moment.
 
 ## 🔌 Connections and setup {#connections}
 
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| Every SSH key is offered to every host, and an SSH server refuses a login after a number of keys it does not accept (`MaxAuthTries`, 6 by default). | Low | With six or more keys made in the web UI, a host whose key comes later in the list, such as a remote store reached with a mounted key, refuses with *Too many authentication failures*: its backups or the sync fail, and so does the connection test. | [SSH keys](../user/ssh-keys.md#remote-sync-key-manual-setup), [#112](https://github.com/mark-me/mnemosynce/issues/112) |
+None at the moment.
 
 ## 📧 Email reports {#email}
 

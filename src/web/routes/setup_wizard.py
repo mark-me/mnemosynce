@@ -31,7 +31,7 @@ from flask import Blueprint, current_app, flash, redirect, render_template, url_
 from web.auth import login_required
 from web.mail import server_label
 from web.routes.config_editor import _config_path, _read_raw
-from web.routes.ssh_keys import _list_keys
+from web.routes.ssh_keys import _config_hosts, _list_keys, remote_store
 from web.scheduler import get_job_status, load_schedule
 from web.setup_state import (
     connection_targets,
@@ -275,6 +275,8 @@ def step_ssh_keys():
 
     ctx = _step_context(status)
     ctx["keys"] = _list_keys()
+    ctx["store"] = remote_store()
+    ctx["known_hosts"] = _config_hosts()
     ctx["next_url"] = _next_url(status, "ssh_key")
     return render_template("web/wizard_ssh_keys.html", **ctx)
 
@@ -308,10 +310,15 @@ def step_connections():
     ctx = _step_context(status)
     ctx["next_url"] = _next_url(status, "connection")
     ctx["remote_hosts"] = _parse_remote_hosts()
-    # Provide the first available public key so the template can offer
-    # ssh-copy-id without the user having to navigate away.
+    # Per host the public key to install, so the template can offer it
+    # without the user having to navigate away: a key tied to the host, else
+    # the first key for every host
     keys = _list_keys()
-    ctx["public_key"] = keys[0]["public_key"] if keys else None
+    for rh in ctx["remote_hosts"]:
+        key = next((k for k in keys if rh["host"] in k["hosts"]), None) \
+            or next((k for k in keys if not k["hosts"]), None)
+        rh["key_name"] = key["name"] if key else None
+        rh["public_key"] = key["public_key"] if key else None
     # Pre-fill the email test field with the report recipient from config.
     try:
         config_path = _config_path()

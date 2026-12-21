@@ -23,7 +23,8 @@ mnemosynce/
 │   │   ├── sync_backup_to_remote.sh  # Remote sync script (uses the managed ssh_config)
 │   │   └── templates/          # Jinja2 email templates
 │   ├── config/
-│   │   └── config.py           # Flask config classes (Dev / Test / Production)
+│   │   ├── config.py           # Flask config classes (Dev / Test / Production)
+│   │   └── key_hosts.py        # Which hosts each SSH key is for; writes ssh_config
 │   └── web/
 │       ├── app.py              # Flask application factory
 │       ├── auth.py             # Login/logout + login_required decorator
