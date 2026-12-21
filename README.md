@@ -13,8 +13,9 @@ A beautiful, reliable backup orchestrator for Linux home servers. Mnemosynce (Mn
 - **Snapshot backups** - Efficient daily/weekly/monthly/yearly snapshots using `rsync` + hard links
 - **Simple restores** - Every snapshot is a plain directory; restore a single file or everything with `cp` or `rsync` - no special tool needed
 - **Getting files back** - Browse a snapshot in the web UI and download a file or a folder, find a file in all snapshots with its versions, see what changed between two snapshots, and restore a file or folder to where it came from
+- **Checking a snapshot** - Reads every file of a snapshot again and compares its checksum with the remote store's copy or the source, by hand and every month by itself, with an email when a file is damaged
 - **Smart retention** - Automatically prunes old backups according to your policy
-- **Remote sync** - Securely mirrors everything to a secondary location over SSH
+- **Remote sync** - Securely mirrors everything to a secondary location over SSH, with a bandwidth limit when you want one
 - **Web dashboard** - Real-time status, history, configuration editor, and progress monitoring
 - **Guided setup** - First-time wizard walks you through configuration, SSH keys, and scheduling
 - **Scheduled runs** - Built-in APScheduler with flexible cron-style timing
@@ -24,6 +25,7 @@ A beautiful, reliable backup orchestrator for Linux home servers. Mnemosynce (Mn
 - **Where the space goes** - Per task and per snapshot, the space the backups really take, and for the local and the remote store how fast they fill, with a warning before one is full
 - **Works offline** - The web UI serves its own styles and scripts, and the user guide of its own version as its help, so it needs no internet
 - **Multi-source** - Supports local paths and remote SSH sources (`user@host:/path`)
+- **Databases and apps** - Ready-made dump settings for PostgreSQL, MySQL, MariaDB, SQLite, MongoDB and Redis, and tested recipes for apps such as Nextcloud and Immich
 
 ## 🔁 Restoring is just copying
 
@@ -175,6 +177,9 @@ mnemosynce/
 │   │   ├── space.py           # Counts where the space goes, locally and over SSH
 │   │   ├── store_warning.py   # Composes the email when a store fills up
 │   │   ├── restore.py         # Puts a file or folder of a snapshot back in its source
+│   │   ├── check.py           # Checks a snapshot against the remote store or the source
+│   │   ├── check_report.py    # Composes the email of a check that found a fault
+│   │   ├── dumps.py           # Writes the dump command from a database and its names
 │   │   ├── main.py            # CLI entry point
 │   │   ├── backup.sh          # rsync snapshot script
 │   │   ├── delete_old_backups.sh    # Retention policy script
@@ -192,6 +197,7 @@ mnemosynce/
 │       ├── docs.py            # The help links, and the help under /help/
 │       ├── snapshot_browser.py # Browse, download and find in the snapshots
 │       ├── snapshot_compare.py # What changed between two snapshots
+│       ├── monthly_check.py   # Plans the monthly check of the snapshots
 │       └── routes/            # One blueprint per feature area
 ├── docs-site/                 # Zensical documentation source
 │   ├── zensical.toml
