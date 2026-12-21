@@ -6,7 +6,7 @@ icon: lucide/database
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.10.0](../roadmap.md#v0100) | Done | [#106](https://github.com/mark-me/mnemosynce/issues/106) | [Ready-made dump settings](../../user/databases/index.md#ready-made-dump-settings), [A command before the backup](before-backup.md) |
+| [v0.10.0](../changelog.md#v0100) | Released in v0.10.0: [#140](https://github.com/mark-me/mnemosynce/pull/140) | [#106](https://github.com/mark-me/mnemosynce/issues/106) | [Ready-made dump settings](../../user/databases/index.md#ready-made-dump-settings), [A command before the backup](before-backup.md) |
 
 ## Why
 

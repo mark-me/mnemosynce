@@ -50,9 +50,9 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v0.9.0 | [Browse a snapshot, and find a file](snapshot-browser.md) | Released | [#102](https://github.com/mark-me/mnemosynce/issues/102) |
 | v0.9.0 | [Restore to the source](restore-to-source.md) | Released | [#103](https://github.com/mark-me/mnemosynce/issues/103) |
 | v0.9.0 | [What changed between snapshots](snapshot-changes.md) | Released | [#104](https://github.com/mark-me/mnemosynce/issues/104) |
-| v0.10.0 | [Check a snapshot](snapshot-check.md) | Done | [#105](https://github.com/mark-me/mnemosynce/issues/105) |
-| v0.10.0 | [Ready-made dump settings](dump-settings.md) | Done | [#106](https://github.com/mark-me/mnemosynce/issues/106) |
-| v0.10.0 | [A bandwidth limit for the sync](bandwidth-limit.md) | Done | [#107](https://github.com/mark-me/mnemosynce/issues/107) |
+| v0.10.0 | [Check a snapshot](snapshot-check.md) | Released | [#105](https://github.com/mark-me/mnemosynce/issues/105) |
+| v0.10.0 | [Ready-made dump settings](dump-settings.md) | Released | [#106](https://github.com/mark-me/mnemosynce/issues/106) |
+| v0.10.0 | [A bandwidth limit for the sync](bandwidth-limit.md) | Released | [#107](https://github.com/mark-me/mnemosynce/issues/107) |
 | v0.11.0 | [A form to edit tasks](task-form.md) | Planned | [#108](https://github.com/mark-me/mnemosynce/issues/108) |
 | v0.11.0 | [The history of the configuration](config-history.md) | Planned | [#109](https://github.com/mark-me/mnemosynce/issues/109) |
 | v0.11.0 | [Move to another server](move-server.md) | Planned | [#110](https://github.com/mark-me/mnemosynce/issues/110) |

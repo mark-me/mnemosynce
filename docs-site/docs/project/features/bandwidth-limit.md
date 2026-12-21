@@ -6,7 +6,7 @@ icon: lucide/gauge
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.10.0](../roadmap.md#v0100) | Done | [#107](https://github.com/mark-me/mnemosynce/issues/107) | [The bandwidth of the sync](../../user/configuration.md#the-bandwidth-of-the-sync) |
+| [v0.10.0](../changelog.md#v0100) | Released in v0.10.0: [#139](https://github.com/mark-me/mnemosynce/pull/139) | [#107](https://github.com/mark-me/mnemosynce/issues/107) | [The bandwidth of the sync](../../user/configuration.md#the-bandwidth-of-the-sync) |
 
 ## Why
 
