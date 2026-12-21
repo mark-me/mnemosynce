@@ -6,7 +6,7 @@ icon: lucide/truck
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.11.0](../roadmap.md#v0110) | Planned | [#110](https://github.com/mark-me/mnemosynce/issues/110) | [Docker](../../user/docker.md#volume-mount), [SSH keys](../../user/ssh-keys.md) |
+| [v0.11.0](../roadmap.md#v0110) | Done | [#110](https://github.com/mark-me/mnemosynce/issues/110) | [Docker](../../user/docker.md#volume-mount), [SSH keys](../../user/ssh-keys.md) |
 
 ## Why
 
@@ -40,8 +40,8 @@ A new server, a reinstall, a move from one disk to another: Mnemosynce's state i
 
 ## Done when
 
-- [ ] An export holds the configuration, the keys and host keys, and both histories, encrypted with a password
-- [ ] An import on a new server, from the setup wizard, gives a working Mnemosynce after the connection tests
-- [ ] An import on a server with a configuration asks first and keeps the replaced one in its history
-- [ ] A wrong password, a damaged file and a file from a newer version are refused with a clear message
-- [ ] The Docker guide describes a move with it
+- [x] An export holds the configuration, the keys and host keys, and both histories, encrypted with a password
+- [x] An import on a new server, from the setup wizard, gives a working Mnemosynce after the connection tests
+- [x] An import on a server with a configuration asks first and keeps the replaced one in its history
+- [x] A wrong password, a damaged file and a file from a newer version are refused with a clear message
+- [x] The Docker guide describes a move with it

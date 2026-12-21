@@ -219,7 +219,7 @@ monthly_check: false
 
 ## The history of the configuration
 
-Every save of the configuration is kept: from the editor, the task form, the setup wizard and the Schedule page. **:lucide-history: History**, at the top of the configuration editor, lists every version, newest first, with its time, where it came from, and what changed against the version before: lines removed in red, lines added in green.
+Every save of the configuration is kept: from the editor, the task form, the setup wizard, the Schedule page and an [import](docker.md#moving-to-another-server). **:lucide-history: History**, at the top of the configuration editor, lists every version, newest first, with its time, where it came from, and what changed against the version before: lines removed in red, lines added in green.
 
 **:lucide-rotate-ccw: Back to this version** shows what putting that version back changes in the configuration as it is now. **Put this version back** then saves it, with the same checks as a save in the editor: it becomes the newest version, and can be undone in its turn. A version that no longer passes the checks, for example because a field it uses has since been renamed, shows why and cannot be put back as it is; **Open in the editor** opens it to fix, and nothing is written until you save.
 

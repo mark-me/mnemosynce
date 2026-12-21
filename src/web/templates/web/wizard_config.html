@@ -30,6 +30,26 @@
 {% endblock %}
 
 {% block wizard_content %}
+{% if not file_exists %}
+<div class="row g-2 mb-3" id="start-choice">
+  <div class="col-sm-6">
+    <div class="card h-100 border-primary">
+      <div class="card-body small">
+        <div class="fw-semibold mb-1"><i class="bi bi-stars me-1"></i>Start fresh</div>
+        Write the configuration below: the stores, the email addresses and the tasks.
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6">
+    <a href="{{ url_for('transfer.index', _anchor='import') }}" class="card h-100 text-decoration-none" id="import-choice">
+      <div class="card-body small">
+        <div class="fw-semibold mb-1"><i class="bi bi-truck me-1"></i>Import from another server</div>
+        <span class="text-body-secondary">The export of a Mnemosynce you move from: its configuration, keys and history.</span>
+      </div>
+    </a>
+  </div>
+</div>
+{% endif %}
 <div class="d-flex align-items-center gap-2 mb-1">
   <h2 class="h5 mb-0"><i class="bi bi-file-earmark-code me-2 text-primary"></i>Configuration {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
   {% if file_exists %}

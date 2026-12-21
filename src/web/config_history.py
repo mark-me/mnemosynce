@@ -30,6 +30,7 @@ SOURCES = {
     "editor": "Configuration editor",
     "setup": "Setup wizard",
     "task_form": "Task form",
+    "import": "Imported from another server",
     "schedule": "Schedule page",
     "restore": "Put back from an earlier version",
     "outside": "Changed outside Mnemosynce",
@@ -113,19 +114,23 @@ def keep_outside_change(config: Path) -> None:
             _keep(config, current, "outside")
 
 
-def write_config(config: Path, text: str, source: str) -> None:
+def write_config(config: Path, text: str, source: str, *, check_outside: bool = True) -> None:
     """Write the configuration and keep it as a version.
 
     Args:
         config: The path of ``backup_config.yml``.
         text: The file as it is to be written.
         source: Where the change came from, a key of ``SOURCES``.
+        check_outside: Keep the file as it is first when it differs from the
+            newest version; an import does that itself, before it adds the
+            versions of the other server.
     """
     if source not in SOURCES:
         raise ValueError(f"Unknown source of a configuration change: {source}")
     config = Path(config)
     with _lock:
-        keep_outside_change(config)
+        if check_outside:
+            keep_outside_change(config)
         _write_atomic(config, text)
         versions = _versions(config)
         if not versions or versions[-1].read_text(encoding="utf-8") != text:
