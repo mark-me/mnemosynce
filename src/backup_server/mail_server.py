@@ -15,6 +15,7 @@ password must not be in the configuration file:
 - ``SMTP_PASSWORD``, or ``SMTP_PASSWORD_FILE`` for a file that holds it.
 """
 
+import os
 import smtplib
 import ssl
 from collections.abc import Mapping
@@ -85,55 +86,84 @@ class MailServer:
             smtp.sendmail(from_addr=sender, to_addrs=recipients, msg=message)
 
 
-def _secret(env: Mapping[str, str], name: str) -> str:
-    """The value of *name*, or else the content of the file *name*_FILE names."""
+def _secret(env: Mapping[str, str], name: str) -> tuple[str, str | None]:
+    """The value of *name*, or else the content of the file *name*_FILE names,
+    with what is wrong when that file cannot be read.
+
+    What is wrong is worked out before the file is read, not taken from an
+    exception, so the message holds only what the settings say.
+    """
     if value := env.get(name) or "":
-        return value
-    if path := (env.get(f"{name}_FILE") or "").strip():
+        return value, None
+    if not (path_text := (env.get(f"{name}_FILE") or "").strip()):
+        return "", None
+    path = Path(path_text)
+    if not path.exists():
+        reason = "there is no such file"
+    elif path.is_dir():
+        reason = "it is a folder"
+    elif not os.access(path, os.R_OK):
+        reason = "Mnemosynce may not read it"
+    else:
         try:
-            return Path(path).read_text(encoding="utf-8").strip()
-        except OSError as exc:
-            raise MailSettingsError(f"Cannot read {name}_FILE ({path}): {exc.strerror}") from exc
-    return ""
+            return path.read_text(encoding="utf-8").strip(), None
+        except (OSError, UnicodeError):
+            reason = "it could not be read as text"
+    return "", f"Cannot read {name}_FILE ({path_text}): {reason}."
 
 
-def mail_server(env: Mapping[str, str], sender: str) -> MailServer:
-    """The mail server the settings in *env* describe.
+def find_mail_server(env: Mapping[str, str], sender: str) -> tuple[MailServer | None, str | None]:
+    """The mail server the settings in *env* describe, or what is wrong with them.
 
     Args:
         env: The environment, or the web app's copy of the settings in it.
         sender: The ``email_sender`` address of the configuration: the login
             for Gmail, and for another server when ``SMTP_USER`` is not set.
 
-    Raises:
-        MailSettingsError: A setting is missing or not valid; the message says which.
+    Returns:
+        ``(server, None)``, or ``(None, problem)`` when a setting is missing
+        or not valid, the problem saying which. It names settings and their
+        values, never a password, and can be shown to the administrator.
     """
     host = (env.get("SMTP_HOST") or "").strip()
     if not host:
-        password = _secret(env, "GMAIL_PASSWORD")
+        password, problem = _secret(env, "GMAIL_PASSWORD")
+        if problem:
+            return None, problem
         if not password:
-            raise MailSettingsError(
-                "No mail server is set: set SMTP_HOST and SMTP_PASSWORD, "
-                "or GMAIL_PASSWORD to send through Gmail."
-            )
-        return MailServer(_GMAIL_HOST, 465, "ssl", sender, password)
+            return None, ("No mail server is set: set SMTP_HOST and SMTP_PASSWORD, "
+                          "or GMAIL_PASSWORD to send through Gmail.")
+        return MailServer(_GMAIL_HOST, 465, "ssl", sender, password), None
 
     security = (env.get("SMTP_SECURITY") or "").strip().lower()
     if security and security not in SECURITIES:
-        raise MailSettingsError(
-            f"SMTP_SECURITY must be 'ssl' or 'starttls', not '{env.get('SMTP_SECURITY')}'."
-        )
+        return None, (f"SMTP_SECURITY must be 'ssl' or 'starttls', "
+                      f"not '{env.get('SMTP_SECURITY')}'.")
     port_text = (env.get("SMTP_PORT") or "").strip()
     if port_text:
         if not port_text.isdigit() or not 0 < int(port_text) < 65536:
-            raise MailSettingsError(f"SMTP_PORT must be a port number, not '{port_text}'.")
+            return None, f"SMTP_PORT must be a port number, not '{port_text}'."
         port = int(port_text)
     else:
         port = _DEFAULT_PORTS[security or "starttls"]
     security = security or ("ssl" if port == 465 else "starttls")
 
     user = (env.get("SMTP_USER") or "").strip() or sender
-    password = _secret(env, "SMTP_PASSWORD")
+    password, problem = _secret(env, "SMTP_PASSWORD")
+    if problem:
+        return None, problem
     if not password:
-        raise MailSettingsError("SMTP_HOST is set without SMTP_PASSWORD or SMTP_PASSWORD_FILE.")
-    return MailServer(host, port, security, user, password)
+        return None, "SMTP_HOST is set without SMTP_PASSWORD or SMTP_PASSWORD_FILE."
+    return MailServer(host, port, security, user, password), None
+
+
+def mail_server(env: Mapping[str, str], sender: str) -> MailServer:
+    """The mail server the settings in *env* describe (``find_mail_server``).
+
+    Raises:
+        MailSettingsError: A setting is missing or not valid; the message says which.
+    """
+    server, problem = find_mail_server(env, sender)
+    if problem:
+        raise MailSettingsError(problem)
+    return server

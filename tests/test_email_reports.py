@@ -2,6 +2,7 @@
 
 import email
 import email.policy
+import os
 import smtplib
 import time
 from datetime import datetime
@@ -12,7 +13,12 @@ import yaml
 import backup_server.main as main_module
 from backup_server.config_file import email_errors, summary_time
 from backup_server.database import LogDB
-from backup_server.mail_server import MailServer, MailSettingsError, mail_server
+from backup_server.mail_server import (
+    MailServer,
+    MailSettingsError,
+    find_mail_server,
+    mail_server,
+)
 from backup_server.weekly_summary import compose, subject, summarise
 from tests.conftest import set_time_zone
 from tests.helpers import make_step, make_task_status
@@ -70,6 +76,28 @@ def test_the_login_is_the_sender_unless_smtp_user_is_set(tmp_path):
 def test_a_missing_or_wrong_setting_is_named(env, message):
     with pytest.raises(MailSettingsError, match=message):
         mail_server(env, "me@example.com")
+
+
+def test_a_password_file_that_cannot_be_read_says_why(tmp_path):
+    folder = tmp_path / "folder"
+    folder.mkdir()
+    locked = tmp_path / "locked"
+    locked.write_text("pw")
+    locked.chmod(0)
+    cases = {str(tmp_path / "gone"): "there is no such file", str(folder): "it is a folder"}
+    if not os.access(locked, os.R_OK):  # as root every file can be read
+        cases[str(locked)] = "Mnemosynce may not read it"
+    for path, reason in cases.items():
+        server, problem = find_mail_server({"GMAIL_PASSWORD_FILE": path}, "me@gmail.com")
+        assert server is None
+        assert problem == f"Cannot read GMAIL_PASSWORD_FILE ({path}): {reason}."
+
+
+def test_finding_the_server_gives_the_problem_instead_of_raising():
+    server, problem = find_mail_server({"SMTP_HOST": "h", "SMTP_PORT": "x"}, "me@example.com")
+    assert (server, problem) == (None, "SMTP_PORT must be a port number, not 'x'.")
+    server, problem = find_mail_server({"GMAIL_PASSWORD": "pw"}, "me@gmail.com")
+    assert (server.host, problem) == ("smtp.gmail.com", None)
 
 
 def test_the_password_is_not_in_the_repr():

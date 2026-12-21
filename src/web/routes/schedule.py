@@ -17,9 +17,8 @@ from flask import (
 from markupsafe import escape
 
 from backup_server.config_file import DEFAULT_EMAIL_WHEN, WEEKDAYS
-from backup_server.mail_server import MailSettingsError
 from web.auth import login_required
-from web.mail import configured_server, email_sender, read_config
+from web.mail import email_sender, find_configured_server, read_config
 from web.redirects import next_url
 from web.scheduler import (
     TaskConfigError,
@@ -162,10 +161,9 @@ def _check_mail(app) -> str | None:
     if config.get("email_when", DEFAULT_EMAIL_WHEN) != "every_run":
         return None
     sender = email_sender(app, config)
-    try:
-        server = configured_server(app, sender)
-    except MailSettingsError as exc:
-        return str(exc)
+    server, problem = find_configured_server(app, sender)
+    if problem:
+        return problem
     try:
         with server.connect(timeout=10) as smtp:
             smtp.login(server.user, server.password)
