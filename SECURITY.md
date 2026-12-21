@@ -11,7 +11,7 @@ Mnemosynce is not yet at 1.0. Security fixes go into the latest release only, so
 | 0.11.x  | :white_check_mark: |
 | < 0.11  | :x:                |
 
-The Docker image `ghcr.io/mark-me/mnemosynce` is rebuilt every Monday, so `:latest` also picks up security fixes for Alpine Linux and its packages between releases.
+The Docker image `ghcr.io/mark-me/mnemosynce` of the newest release is rebuilt every Monday, so `:1` and `:latest` also pick up security fixes for Alpine Linux and its packages between releases; see [which tag to use](https://mark-me.github.io/mnemosynce/user/updating/#which-tag).
 
 ## Reporting a vulnerability
 

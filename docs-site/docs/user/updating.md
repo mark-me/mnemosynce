@@ -17,7 +17,16 @@ docker compose up -d
 
 The data folder (`/data` in the container) keeps everything across the update; see [the volume mount](docker.md#volume-mount). Mnemosynce brings its run history up to date itself when it starts.
 
-**Which tag to use**: a version, such as `ghcr.io/mark-me/mnemosynce:1.0.0`, gives you that release, and you update by changing the number. `latest` follows the newest code on the main branch, before it is released: use it only to try what comes next.
+### Which tag to use {#which-tag}
+
+| Tag | What you get |
+|-----|--------------|
+| `1` | The newest 1.x release. An update never breaks what you have, so you can leave it to a tool such as Watchtower. **The one to use.** |
+| `1.0.0` | Exactly that release. You update by changing the number. |
+| `latest` | The newest release, also of a next major version: an update to 2.0 may then ask something of you, see [what a major version may change](#what-a-major-version-may-change). |
+| `main` | The code on the main branch, before it is released: only to try what comes next. |
+
+`1` and `latest` are built again every Monday, so they get the security fixes of Alpine Linux, which the image is based on, between releases. A version such as `1.0.0` stays the image it was released as.
 
 **Before you update**, read the [changelog](https://mark-me.github.io/mnemosynce/project/changelog/) from your version to the new one. A release that changes something on this page says so under **Update notes**, with what to do.
 
@@ -79,6 +88,12 @@ A major version may change what is on the list above, and then:
 - Mnemosynce brings over what it can itself, such as the run history;
 - what it cannot bring over, such as a field of the configuration that is gone, it names when it starts, instead of running with it.
 
+## Going back to an older version {#going-back}
+
+Going back is not promised. An older version does not know the fields a newer one added to the configuration, and may refuse it; the run history may hold what it does not know either.
+
+To go back after all, import an export made with that older version: before an update, make one with [Move to another server](docker.md#moving-to-another-server) in the version you run. Start the older version on an empty data folder, and import the export in its setup wizard. The runs since that export are not in its history; the snapshots in the stores are untouched.
+
 ## Before 1.0
 
-Until 1.0, a release may still change what is on this page; the changelog says so. Since 0.11.0, a test starts every new version on the data of the release before it, made by that release's own code: it checks that the configuration still passes, the schedule still runs, setup is still finished, the run history and the keys are still there, every page opens, and every task still runs on top of the old snapshots.
+Until 1.0, a release may still change what is on this page; the changelog says so. Until 1.0.0 is released, `latest` is the last build of the main branch; from then on the newest release. Since 0.11.0, a test starts every new version on the data of the release before it, made by that release's own code: it checks that the configuration still passes, the schedule still runs, setup is still finished, the run history and the keys are still there, every page opens, and every task still runs on top of the old snapshots.

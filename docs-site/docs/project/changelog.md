@@ -14,6 +14,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 - A click on a screenshot in the user guide enlarges it to the size of the window; a click or Escape closes it. With the keyboard: Tab to the screenshot, then Enter
 - Updates and what stays stable: a page in the user guide on how to update, which image tag to use, and what an update keeps as it is from 1.0 on: the configuration file, the data folder, the snapshots, the environment variables, `/health` and `/health/backups`, and an export to move to another server; what may change in any version, and what a major version may change and how. A test starts each new version on the data of the release before it, made by that release's own code; see [updates and what stays stable](../user/updating.md) ([#59](https://github.com/mark-me/mnemosynce/issues/59))
 
+### 🔄 Changed
+
+- Image tags: from 1.0.0 on, `1` follows the releases of version 1 and `latest` is the newest release, both built again every Monday for Alpine's security fixes. The code on the main branch is under `main` only. The guides use `1` in their examples, and the update page says [which tag to use](../user/updating.md#which-tag) and [how to go back](../user/updating.md#going-back) to an older version, which is not promised ([#59](https://github.com/mark-me/mnemosynce/issues/59))
+
 ### 🐛 Fixed
 
 - A schedule without `enabled` no longer goes unnoticed: the scheduler did not run it, while the warning for a backup that stopped and the monthly check counted it as on, so the task never ran and a few days later the warning came. The configuration editor now refuses a schedule without `enabled: true` or `false`, as [the configuration](../user/configuration.md#schedule) says it needs, and `enabled: "false"` in quotes no longer runs. Everything that reads a schedule reads it the same way

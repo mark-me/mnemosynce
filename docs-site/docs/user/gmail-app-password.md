@@ -69,7 +69,7 @@ Enter the password as a single 16-character string with no spaces.
 docker run ... \
   -e GMAIL_ADDRESS=your.account@gmail.com \
   -e GMAIL_PASSWORD=abcdefghijklmnop \
-  ghcr.io/mark-me/mnemosynce:latest
+  ghcr.io/mark-me/mnemosynce:1
 ```
 
 **File-based secret** (sops-nix or similar):

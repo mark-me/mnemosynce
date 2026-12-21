@@ -40,6 +40,7 @@ Not on the list, free to change in any version: the look of the web UI, its URLs
 ## Decisions
 
 - **`latest` is the newest release, not the main branch**: most compose files name `latest`, and with it a self-hoster gets what the promise covers. Before 1.0, `latest` followed the main branch; that build is called `main` now.
+- **The weekly rebuild is of the newest release**: `latest` and the newest major version get Alpine's fixes between releases; a version tag stays the image it was released as, so it always names the same thing. `main` is built again with each merge. Before 1.0.0 the weekly rebuild is of main, without `latest`, so no one on `latest` goes back to 0.11.0.
 - **Going back is not promised**: an older version does not know the fields a newer one added, and may refuse the configuration. An export made with the older version imports into it.
 - **`/health` and `/health/backups` are on the list, `/progress/state` is not**: the health addresses are made for monitoring tools, the progress JSON serves the web UI and may change with it.
 - **The upgrade test runs the release's own code**: the data of each release is made by that release, in a git worktree of its tag, and kept in `tests/upgrade/<tag>/`, without the private keys.
@@ -49,5 +50,5 @@ Not on the list, free to change in any version: the look of the web UI, its URLs
 - [x] The page lists what stays stable and is linked from the user guide
 - [x] A test upgrades the data of the previous release (configuration, schedule, setup state, run history) and checks that every task still runs and every run is still in the history
 - [ ] The guides are checked against the app: everything they describe works as described
-- [ ] The image has a tag per major version, `1`, and `latest` is the newest release; the code on the main branch is under `main`
-- [ ] The page says that going back to an older version is not promised, and how to do it with an export
+- [x] The image has a tag per major version, `1`, and `latest` is the newest release; the code on the main branch is under `main`
+- [x] The page says that going back to an older version is not promised, and how to do it with an export

@@ -61,7 +61,7 @@ docker run -d \
   -e ADMIN_PASSWORD=change-me \
   -e GMAIL_ADDRESS=you@gmail.com \
   -e GMAIL_PASSWORD=your-app-password \
-  ghcr.io/mark-me/mnemosynce:latest
+  ghcr.io/mark-me/mnemosynce:1
 ```
 
 Then open [http://your-server:5000](http://your-server:5000) and follow the setup wizard.
