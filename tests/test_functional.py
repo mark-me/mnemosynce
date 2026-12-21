@@ -139,7 +139,9 @@ def ssh_server(tmp_path_factory):
         subprocess.run(["docker", "rm", "-f", name], capture_output=True)
 
 
-def _run_task(server: SshServer, tmp_path: Path, task: dict, dir_remote: str = "") -> dict:
+def _run_task(
+    server: SshServer, tmp_path: Path, task: dict, dir_remote: str = "", **kwargs
+) -> dict:
     work = tmp_path / "work"
     work.mkdir(exist_ok=True)
     return BackupTask(
@@ -148,6 +150,7 @@ def _run_task(server: SshServer, tmp_path: Path, task: dict, dir_remote: str = "
         dir_remote=dir_remote or server.location("/store"),
         work_dir=work,
         ssh_config_file=server.ssh_config,
+        **kwargs,
     ).start()
 
 
@@ -251,6 +254,23 @@ def test_a_remote_source_is_backed_up_and_synced_to_the_remote_store(ssh_server,
     assert _today() in remote
     assert not [e for e in remote if e.startswith((".in-progress-", ".replaced-"))]
     assert ssh_server.sh(f"cat /store/{name}/{_today()}/docs/a.txt") == "first\n"
+
+
+def test_the_sync_over_ssh_keeps_to_the_bandwidth_limit(ssh_server, tmp_path):
+    """300 kB at 100 KiB per second takes the sync about three seconds."""
+    name = f"limited-{tmp_path.name}"
+    source = f"/data/{name}"
+    ssh_server.sh(f"mkdir -p {source} && head -c 300000 /dev/urandom > {source}/photo.raw")
+
+    status = _run_task(
+        ssh_server, tmp_path, {"name": name, "dir_source": ssh_server.location(source)},
+        bandwidth_limit="100K",
+    )
+
+    assert status["success"] is True, status
+    sync = next(step for step in status["steps"] if step["step"] == "sync")
+    assert sync["dt_end"] - sync["dt_start"] >= 1.5
+    assert ssh_server.sh(f"wc -c < /store/{name}/{_today()}/photo.raw").strip() == "300000"
 
 
 def test_a_second_run_on_a_day_replaces_the_snapshot_on_both_ends(ssh_server, tmp_path):

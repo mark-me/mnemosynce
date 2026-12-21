@@ -63,6 +63,7 @@ class BackupTask:
         ssh_config_file: Path = None,
         progress_file: Path = None,
         on_change: Callable[[dict], None] | None = None,
+        bandwidth_limit: str | None = None,
     ) -> None:
         """Construct a BackupTask from a task definition and backup locations.
 
@@ -91,6 +92,9 @@ class BackupTask:
                 it is on (None between steps) and ``lock_path`` the task's lock
                 file. The caller writes the run down with it, so a run that is
                 interrupted is not lost.
+            bandwidth_limit (str | None): The most the sync to the remote store
+                may send per second, as rsync's ``--bwlimit`` takes it, such as
+                ``5M``; passed in ``MNEMOSYNCE_SYNC_BWLIMIT``. None for no limit.
 
         The task's optional ``before_backup`` is a shell command that runs at
         the start of the backup step, on the machine of the source: over SSH
@@ -111,6 +115,7 @@ class BackupTask:
         self._ssh_config_file = ssh_config_file
         self._progress_file = progress_file
         self._on_change = on_change
+        self._bandwidth_limit = bandwidth_limit
         # Why the last remote location could not be reached, for the history
         self._unreachable: str | None = None
         self._before_backup = task.get("before_backup")
@@ -757,6 +762,7 @@ class BackupTask:
             The environment with the variable set, or None (inherit as is) when
             no SSH config file or progress file is configured. With a progress
             file, ``MNEMOSYNCE_TASK`` names the task the progress belongs to.
+            ``MNEMOSYNCE_SYNC_BWLIMIT`` holds the sync's bandwidth limit, if any.
         """
         extra = {}
         if self._ssh_config_file:
@@ -764,6 +770,8 @@ class BackupTask:
         if self._progress_file:
             extra["MNEMOSYNCE_PROGRESS_FILE"] = str(self._progress_file)
             extra["MNEMOSYNCE_TASK"] = self._name
+        if self._bandwidth_limit:
+            extra["MNEMOSYNCE_SYNC_BWLIMIT"] = self._bandwidth_limit
         if not extra:
             return None
         return {**os.environ, **extra}

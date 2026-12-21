@@ -85,6 +85,7 @@ A secret that was pushed has to be revoked and replaced: removing it in a later 
 | `test_remote_store.py` | The script that counts the remote store, run with `sh` against `count_task`, reading its output and errors, the count over SSH and on a local path, no count after a failed sync, storing it apart, the remote card, pace and warning, and the remote section of the task's page |
 | `test_main.py` | `main()` end-to-end with fakes, log cleanup, password reader |
 | `test_setup_wizard.py` | `setup_state`, `setup_guard`, wizard routes |
+| `test_bandwidth_limit.py` | `sync_bandwidth_limit`: the values rsync takes and the ones refused, in `ConfigFile` and the config editor; the task's limit before the one at the top; `main` and `BackupTask` passing it on; `--bwlimit` on every rsync to the remote store and none without a limit; a sync slowed by it with real rsync; the speed and the limit in the progress file |
 | `test_run_progress.py` | Progress bars: `RunState` tasks and sync progress, the engine's progress events, backup estimates, the sync script's progress file, state events on the stream |
 | `test_functional.py` | Whole tasks with the real scripts, rsync and ssh, over SSH against a server in a container, and restores to a remote source: replacing, keeping the current version beside it, and a folder the login may not write to (marked `functional`) |
 

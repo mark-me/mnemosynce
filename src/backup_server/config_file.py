@@ -1,4 +1,5 @@
 import logging
+import re
 from pathlib import Path
 
 import yaml
@@ -95,6 +96,75 @@ def stale_after_errors(task: dict) -> list[str]:
         return [f"Task '{task.get('name', '?')}': stale_after_days must be a whole number "
                 f"of days, 1 or more."]
     return []
+
+
+# sync_bandwidth_limit: a number with one of rsync's units, K, M or G (1024,
+# 1024², 1024³ bytes; KB, MB, GB are powers of 1000, KiB, MiB, GiB of 1024),
+# such as 500K or 1.5M, or 0 for no limit. rsync reads a number without a unit
+# as KiB, so 5000000 would be about 5 GB/s: the config refuses it. The number
+# is bounded (and so is the text before it is matched), so a long value from
+# the config editor cannot make the match slow.
+_BANDWIDTH_RE = re.compile(
+    r"(?P<number>\d{1,9}(?:\.\d{1,3})?)(?P<unit>[KMG])(?P<base>B|iB)?", re.IGNORECASE
+)
+_BANDWIDTH_MAX_LENGTH = 20
+_BANDWIDTH_POWER = {"k": 1, "m": 2, "g": 3}
+# The smallest limit rsync takes, in bytes per second
+_BANDWIDTH_MIN = 512
+
+
+def bandwidth_limit_bytes(value) -> int | None:
+    """The bytes per second of a ``sync_bandwidth_limit``, 0 for no limit.
+
+    Returns:
+        The limit, or None when it is not one rsync takes with a unit.
+    """
+    if isinstance(value, bool):
+        return None
+    if value == 0 or (isinstance(value, str) and value.strip() == "0"):
+        return 0
+    if not isinstance(value, str) or len(value) > _BANDWIDTH_MAX_LENGTH:
+        return None
+    if not (match := _BANDWIDTH_RE.fullmatch(value.strip())):
+        return None
+    base = 1000 if (match["base"] or "").lower() == "b" else 1024
+    limit = int(float(match["number"]) * base ** _BANDWIDTH_POWER[match["unit"].lower()])
+    return limit if limit >= _BANDWIDTH_MIN else None
+
+
+def bandwidth_limit_errors(config: dict) -> list[str]:
+    """Check ``sync_bandwidth_limit``, at the top and in each task. Optional.
+
+    Returns:
+        Human-readable errors; empty when it is absent or valid.
+    """
+    hint = "a speed such as 500K or 5M (bytes per second, at least 512), or 0 for no limit"
+    errors = []
+    top = config.get("sync_bandwidth_limit")
+    if "sync_bandwidth_limit" in config and bandwidth_limit_bytes(top) is None:
+        errors.append(f"sync_bandwidth_limit must be {hint}, not '{top}'.")
+    tasks = config.get("tasks")
+    for task in tasks if isinstance(tasks, list) else []:
+        if isinstance(task, dict) and "sync_bandwidth_limit" in task \
+                and bandwidth_limit_bytes(task["sync_bandwidth_limit"]) is None:
+            errors.append(
+                f"Task '{task.get('name', '?')}': sync_bandwidth_limit must be {hint}, "
+                f"not '{task['sync_bandwidth_limit']}'."
+            )
+    return errors
+
+
+def sync_bandwidth_limit(config: dict, task: dict) -> str | None:
+    """The limit for the sync of *task*, as rsync's ``--bwlimit`` takes it:
+    the task's ``sync_bandwidth_limit``, else the one at the top of *config*.
+
+    Returns:
+        The limit as written, or None for no limit (none set, or 0).
+    """
+    value = task.get("sync_bandwidth_limit", config.get("sync_bandwidth_limit"))
+    if value is None or not bandwidth_limit_bytes(value):
+        return None
+    return str(value).strip()
 
 
 def before_backup_errors(task: dict) -> list[str]:
@@ -204,7 +274,11 @@ class ConfigFile:
             self.backup_config["email_admin"] = ""
         elif self.backup_config["email_admin"] == self.backup_config["email_report"]:
             self.backup_config["email_admin"] = ""
-        if errors := email_errors(self.backup_config) + store_warning_errors(self.backup_config):
+        if errors := (
+            email_errors(self.backup_config)
+            + store_warning_errors(self.backup_config)
+            + bandwidth_limit_errors(self.backup_config)
+        ):
             msg = " ".join(errors)
             logger.error(msg)
             raise ValueError(msg)

@@ -430,7 +430,7 @@
         if (sync.snapshot) {
           syncDetail.textContent =
             `${sync.files} file${sync.files === 1 ? "" : "s"} · ${fmtBytes(sync.bytes)} sent` +
-            (failed ? ` · ${failed}` : "");
+            speedText(sync) + (failed ? ` · ${failed}` : "");
         } else {
           syncDetail.textContent = failed;
         }
@@ -442,6 +442,12 @@
       syncText.textContent += ` · ${sentText(sync)}`;
       syncDetail.textContent = failedText(sync);
     }
+  }
+
+  // The speed of the sync, and the limit set for it: "· 1.0 MB/s (limit 1.0 MB/s)"
+  function speedText(sync) {
+    const limit = sync.bwlimit ? ` (limit ${fmtBytes(sync.bwlimit)}/s)` : "";
+    return sync.speed ? ` · ${fmtBytes(sync.speed)}/s${limit}` : limit ? ` ·${limit}` : "";
   }
 
   function sentText(sync) {

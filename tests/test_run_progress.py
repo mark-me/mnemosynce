@@ -45,7 +45,7 @@ def test_read_sync_progress(tmp_path):
     _progress(f)
     assert read_sync_progress(str(f), "T") == {
         "snapshot": "2026-02-01", "snapshots_total": 3, "snapshots_done": 1,
-        "snapshots_failed": 0, "files": 7, "bytes": 1234,
+        "snapshots_failed": 0, "files": 7, "bytes": 1234, "speed": 0, "bwlimit": None,
     }
 
 
@@ -333,7 +333,8 @@ def test_sync_writes_progress(sync_dirs):
 
     final = read_sync_progress(str(progress), "Task T")
     assert final == {"snapshot": None, "snapshots_total": 2, "snapshots_done": 2,
-                     "snapshots_failed": 0, "files": 0, "bytes": 0}
+                     "snapshots_failed": 0, "files": 0, "bytes": 0,
+                     "speed": 0, "bwlimit": None}
     seen = _writes(writes)
     assert seen[0]["snapshots_total"] == "2" and seen[0]["snapshot"] == ""
     second = [w for w in seen if w["snapshot"] == "2026-02-01"]

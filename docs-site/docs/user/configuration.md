@@ -43,6 +43,9 @@ email_when: weekly
 email_summary_day: monday     # the day of the weekly summary
 email_summary_time: "08:00"   # and its time, in the server's time zone
 
+# The most the sync to the remote store sends per second (optional)
+sync_bandwidth_limit: 5M
+
 # Global default schedule (optional).
 # Applied to all tasks that don't have their own schedule override.
 # The cron expression is in the server's time zone (TZ).
@@ -72,6 +75,8 @@ tasks:
       enabled: true
     # Warn when this task has had no successful run for 3 days
     stale_after_days: 3
+    # Send this task to the remote store at 2 MiB/s at most, not 5
+    sync_bandwidth_limit: 2M
 
   - name: AppDatabase
     # Only the dumps, never the database's own files
@@ -96,6 +101,7 @@ tasks:
 | `email_summary_day` | No | The day of the weekly summary, such as `friday`. Default `monday` |
 | `email_summary_time` | No | The time of the weekly summary, in quotes, such as `"18:30"`. Default `"08:00"` |
 | `store_warning_days` | No | Warn when the local store would be full within this many days at the pace it fills up, a whole number of 1 or more. Default `14`; see [the local store](monitoring.md#the-local-store) |
+| `sync_bandwidth_limit` | No | The most the sync to the remote store sends per second, such as `500K` or `5M`, for every task. Default: no limit; see [the bandwidth of the sync](#the-bandwidth-of-the-sync) |
 | `schedule` | No | Global default schedule applied to all tasks (see below) |
 | `tasks` | Yes | List of one or more task definitions (see below) |
 
@@ -126,6 +132,7 @@ See [Scheduling](scheduling.md) for the full guide including the web UI walkthro
 | `before_backup` | No | A shell command that runs before the backup copies, on the machine of `dir_source`. For a database dump; see [Databases and apps](databases/index.md) |
 | `before_backup_timeout` | No | How long `before_backup` may run, in seconds. Default `3600` (one hour) |
 | `stale_after_days` | No | Warn when the task has had no successful run for longer than this many days, a whole number of 1 or more. Default: the longest time between two runs of its schedule, plus a day; see [A backup that stopped](monitoring.md#a-backup-that-stopped) |
+| `sync_bandwidth_limit` | No | The most the sync of this task sends per second; goes before the one at the top, and `0` means no limit for this task. See [the bandwidth of the sync](#the-bandwidth-of-the-sync) |
 
 ## Source path formats
 
@@ -150,6 +157,26 @@ See [Scheduling](scheduling.md) for the full guide including the web UI walkthro
 Copying the files of a running database does not give a backup you can rely on: rsync copies them while the database is writing to them, and a restore of such a copy can be damaged. Back up a **dump** instead, a consistent export the database makes of itself: `before_backup` runs the command that makes it, right before the backup copies.
 
 [Databases and apps](databases/index.md) explains how `before_backup` runs and what a good dump command looks like, and has tested recipes, with how to restore, for PostgreSQL, MySQL and MariaDB, SQLite, MongoDB and Redis, and for Nextcloud, Home Assistant, Immich, Vaultwarden, Paperless-ngx and Forgejo.
+
+## The bandwidth of the sync
+
+The sync sends everything new to the remote store at full speed. To a remote store at another address that goes over the upload of the internet line, which a large change, such as a folder of photos, can fill for hours. `sync_bandwidth_limit` leaves room for the rest of the house:
+
+```yaml
+sync_bandwidth_limit: 5M      # for every task
+
+tasks:
+  - name: Photos
+    dir_source: /mnt/pool/photos
+    sync_bandwidth_limit: 2M  # for this task
+```
+
+- **The value** is bytes per second, with one of rsync's units: `K`, `M` or `G` for 1024, 1024² or 1024³ (`KB`, `MB` and `GB` for 1000, 1000², 1000³), such as `500K` or `1.5M`. It is rsync's `--bwlimit`. A number without a unit is refused, as rsync would read it as kibibytes: `5000000` would be about 5 GB/s. The smallest limit is 512 bytes per second; `0` means no limit.
+- **A limit in a task** goes before the one at the top; `0` in a task means no limit for that task.
+- **Only the sync** is limited: the backup from the sources usually runs over the local network, and is not.
+- **The limit is an average**: rsync sends in bursts and pauses to keep to it.
+
+The [progress view](monitoring.md#progress-bars) shows the speed of the sync next to the limit, so you can see it working. To check what one upload of a size takes: 10 GB at `5M` takes about half an hour.
 
 ## Retention policy
 

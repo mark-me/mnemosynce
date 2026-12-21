@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from backup_server.config_file import bandwidth_limit_bytes
 from web.clock import show
 
 MAX_LINES = 2000
@@ -346,7 +347,10 @@ def read_sync_progress(path: str, task: str) -> dict | None:
 
     The script rewrites the file whole (write, then rename) with ``key=value``
     lines: ``task``, ``snapshots_total``, ``snapshots_done`` (sent completely),
-    ``snapshots_failed``, ``snapshot``, ``files`` and ``bytes``.
+    ``snapshots_failed``, ``snapshot``, ``files``, ``bytes``, ``speed`` (bytes
+    per second, as rsync last measured it) and ``bwlimit`` (the limit set for
+    the sync, as written in the configuration, or empty), given in bytes per
+    second, or None for no limit.
 
     Args:
         path: The progress file.
@@ -364,8 +368,9 @@ def read_sync_progress(path: str, task: str) -> dict | None:
     )
     if values.get("task") != task:
         return None
-    result: dict = {"snapshot": values.get("snapshot") or None}
-    for key in ("snapshots_total", "snapshots_done", "snapshots_failed", "files", "bytes"):
+    result: dict = {"snapshot": values.get("snapshot") or None,
+                    "bwlimit": bandwidth_limit_bytes(values.get("bwlimit", "")) or None}
+    for key in ("snapshots_total", "snapshots_done", "snapshots_failed", "files", "bytes", "speed"):
         try:
             result[key] = int(values.get(key, "0"))
         except ValueError:
