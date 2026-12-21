@@ -30,6 +30,7 @@ from web import config_history as history
 from web.auth import login_required
 from web.clock import show_unix
 from web.redirects import next_url
+from web.scheduler import refresh_jobs
 from web.setup_state import is_setup_complete
 
 logger = logging.getLogger(__name__)
@@ -180,8 +181,14 @@ def _validate(raw_yaml: str) -> list:
     errors.extend(store_warning_errors(parsed))
     errors.extend(bandwidth_limit_errors(parsed))
     errors.extend(monthly_check_errors(parsed))
+    errors.extend(_schedule_errors(parsed.get("schedule"), "The global schedule"))
     tasks = parsed.get("tasks")
     if isinstance(tasks, list):
+        names = [t.get("name") for t in tasks if isinstance(t, dict)]
+        duplicates = sorted({str(n) for n in names if n is not None and names.count(n) > 1})
+        if duplicates:
+            errors.append(f"Each task needs a name of its own; used more than once: "
+                          f"{', '.join(duplicates)}.")
         for i, task in enumerate(tasks):
             if not isinstance(task, dict):
                 errors.append(f"Task {i + 1} must be a mapping.")
@@ -192,9 +199,32 @@ def _validate(raw_yaml: str) -> list:
                     errors.append(f"Task '{name}' is missing required key '{key}'.")
             errors.extend(before_backup_errors(task))
             errors.extend(stale_after_errors(task))
+            if "schedule" in task:
+                errors.extend(_schedule_errors(
+                    task["schedule"], f"Task '{task.get('name', f'#{i + 1}')}': its schedule"))
     elif tasks is not None:
         errors.append("'tasks' must be a list.")
     return errors
+
+
+def _schedule_errors(schedule, what: str) -> list[str]:
+    """Check a ``schedule``: a mapping with a cron expression the scheduler
+    can use. ``what`` names it in the message."""
+    from web.scheduler import cron_trigger
+
+    if schedule is None:
+        return []
+    if not isinstance(schedule, dict) or "cron" not in schedule:
+        return [f"{what} needs a cron expression, such as cron: \"0 3 * * *\"."]
+    cron = str(schedule["cron"])
+    if len(cron.split()) != 5:
+        return [f"{what}: the cron expression '{cron}' needs exactly 5 fields: "
+                "minute hour day month weekday."]
+    try:
+        cron_trigger(cron)
+    except Exception as exc:
+        return [f"{what}: the cron expression '{cron}' is not valid: {exc}"]
+    return []
 
 
 def _dump_commands(raw_yaml: str) -> list[dict]:
@@ -263,10 +293,12 @@ def save():
     return _write(raw, source)
 
 
-def _write(raw: str, source: str, saved: str = "Configuration saved successfully."):
+def _write(raw: str, source: str, saved: str = "Configuration saved successfully.",
+           done: str | None = None):
     """Write a configuration that passed the checks, keep it in the history,
-    and go on: to the connection tests when the remote hosts changed,
-    otherwise back to the editor or the page ``next`` names."""
+    register the backup jobs again, and go on: to the connection tests when
+    the remote hosts changed, otherwise to the endpoint ``done``, or back to
+    the editor or the page ``next`` names."""
     # Snapshot remote hosts from the current config before overwriting it,
     # so we can detect whether the save changes which hosts need to be reached.
     old_hosts: set[str] = set()
@@ -281,6 +313,7 @@ def _write(raw: str, source: str, saved: str = "Configuration saved successfully
 
     history.write_config(config_path, raw, source)
     session.pop(_SESSION_KEY, None)
+    refresh_jobs(current_app._get_current_object())
 
     new_parsed = yaml.safe_load(raw)
     new_hosts = _extract_remote_hosts(new_parsed) if isinstance(new_parsed, dict) else set()
@@ -305,9 +338,7 @@ def _write(raw: str, source: str, saved: str = "Configuration saved successfully
         return redirect(url_for("setup.step_connections"))
 
     flash(saved, "success")
-    if source == "restore":
-        return redirect(url_for("config_editor.history_list"))
-    return redirect(next_url("config_editor.editor"))
+    return redirect(url_for(done) if done else next_url("config_editor.editor"))
 
 
 @bp.route("/reset", methods=["POST"])
@@ -375,7 +406,8 @@ def history_restore(version_id: str):
         for error in errors:
             flash(error, "danger")
         return redirect(url_for("config_editor.history_version", version_id=version_id))
-    return _write(text, "restore", "The earlier version is put back.")
+    return _write(text, "restore", "The earlier version is put back.",
+                  done="config_editor.history_list")
 
 
 @bp.route("/history/<version_id>/open")

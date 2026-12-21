@@ -4,7 +4,7 @@ icon: lucide/file-code
 
 # Configuration
 
-Mnemosynce is configured through a single YAML file (`backup_config.yml`) edited directly in the web UI or with any text editor.
+Mnemosynce is configured through a single YAML file (`backup_config.yml`): its tasks with [the task form](#the-task-form), and all of it in the YAML editor of the web UI or with any text editor.
 
 ## Minimal example
 
@@ -126,6 +126,23 @@ Setting `enabled: false` preserves the cron expression while suspending automati
 
 See [Scheduling](scheduling.md) for the full guide including the web UI walkthrough.
 
+## The task form
+
+**Settings → :lucide-list-checks: Tasks** lists the tasks, each with **Edit**, and **Add a task**. The form shows every field of a task with a line on what it does: the name, the source, the excludes, what runs before the backup, the schedule, the bandwidth limit of its sync and when it counts as late. It writes the same `backup_config.yml` as the YAML editor, so a task saved in the form is in the editor, and the other way round.
+
+- **The source** is a folder on this server, or a login and a folder on another machine; the machines already in the configuration are offered.
+- **Before the backup**: nothing, a [ready-made database dump](databases/index.md#ready-made-dump-settings), with only the names that database takes, or a command of your own, each with its time limit.
+- **The schedule**: the global one, one of its own, or none, so the task runs only when you start it. The next runs show below it.
+
+**Checked as you type**, with the same checks and messages as a save in the YAML editor: a name another task has, a value that is not valid. The form also says when a local folder is not there, and when Mnemosynce has no trusted host key for the machine yet, with a link to the Connections page. A save is refused for the same reasons as in the editor.
+
+**The rest of the file stays as it was**: its comments, the order of the tasks and fields, and fields the form does not show, also within the task. Only a field you changed is written again; a field that changes loses the comments within it.
+
+!!! warning "Renaming or deleting a task keeps its snapshots"
+    The name is the task's folder in both stores and the key of its run history. A renamed task starts afresh, with a new folder and history; the snapshots of the old name stay where they are. **Delete** takes a task out of the configuration and says where its snapshots are: they stay until you remove them by hand.
+
+A save that changes a remote machine leads to the connection test, as a save in the editor does. Every save is kept in [the history of the configuration](#the-history-of-the-configuration).
+
 ## Task fields
 
 | Field | Required | Description |
@@ -202,7 +219,7 @@ monthly_check: false
 
 ## The history of the configuration
 
-Every save of the configuration is kept: from the editor, the setup wizard and the Schedule page. **:lucide-history: History**, at the top of the configuration editor, lists every version, newest first, with its time, where it came from, and what changed against the version before: lines removed in red, lines added in green.
+Every save of the configuration is kept: from the editor, the task form, the setup wizard and the Schedule page. **:lucide-history: History**, at the top of the configuration editor, lists every version, newest first, with its time, where it came from, and what changed against the version before: lines removed in red, lines added in green.
 
 **:lucide-rotate-ccw: Back to this version** shows what putting that version back changes in the configuration as it is now. **Put this version back** then saves it, with the same checks as a save in the editor: it becomes the newest version, and can be undone in its turn. A version that no longer passes the checks, for example because a field it uses has since been renamed, shows why and cannot be put back as it is; **Open in the editor** opens it to fix, and nothing is written until you save.
 

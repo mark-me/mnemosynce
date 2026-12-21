@@ -29,6 +29,7 @@ HISTORY_DIR = "config_history"
 SOURCES = {
     "editor": "Configuration editor",
     "setup": "Setup wizard",
+    "task_form": "Task form",
     "schedule": "Schedule page",
     "restore": "Put back from an earlier version",
     "outside": "Changed outside Mnemosynce",

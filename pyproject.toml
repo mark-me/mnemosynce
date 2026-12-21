@@ -24,6 +24,7 @@ dependencies = [
     "flask>=3.1.0",
     "gunicorn>=27.0.1",
     "APScheduler>=3.10.4",
+    "ruamel-yaml>=0.18.10",
 ]
 
 

@@ -289,15 +289,25 @@ def save_schedule(app, cfg: dict, task_name: str | None = None) -> None:
 
         write_config(config, _yaml.dump(raw, default_flow_style=False, allow_unicode=True),
                      "schedule")
-        # Re-register all task jobs to pick up the change
+        refresh_jobs(app)
+
+
+def refresh_jobs(app) -> None:
+    """Register the backup jobs again from backup_config.yml, after any change
+    to it: a task added, renamed or deleted, or a schedule changed, in the
+    editor, the task form or the Schedule page. A task with no enabled
+    schedule has no job; one whose cron expression cannot be used is logged
+    and skipped, so the others still run."""
+    with _config_lock:
         sched = get_scheduler()
-        task_schedules = _load_task_schedules(app)
-        # Remove all existing task jobs
         for job in sched.get_jobs():
             if job.id.startswith("backup_task_"):
                 sched.remove_job(job.id)
-        for tname, cron in task_schedules.items():
-            _register_task_job(app, sched, tname, cron)
+        for task_name, cron in _load_task_schedules(app).items():
+            try:
+                _register_task_job(app, sched, task_name, cron)
+            except ValueError as exc:
+                logger.error("Cannot schedule task '%s' with '%s': %s", task_name, cron, exc)
 
 
 def load_email_settings(app) -> dict:
@@ -352,10 +362,12 @@ def save_email_settings(app, when: str, day: str, at: str) -> list[str]:
 
 
 def remove_schedule(app, task_name: str | None = None) -> None:
-    """Remove the schedule from backup_config.yml and unregister the job(s).
+    """Remove a schedule from backup_config.yml and register the jobs again.
 
-    When *task_name* is given only that task's schedule override is removed.
-    Otherwise the global schedule is cleared and all task jobs are removed.
+    When *task_name* is given only that task's schedule override is removed,
+    so the task follows the global schedule again. Otherwise the global
+    schedule is cleared, and only the tasks with an enabled schedule of their
+    own keep a job.
 
     Args:
         app: The Flask application instance.
@@ -380,16 +392,8 @@ def remove_schedule(app, task_name: str | None = None) -> None:
                              "schedule")
             except Exception as exc:
                 logger.warning("Could not update config when removing schedule: %s", exc)
-
-        sched = get_scheduler()
-        if task_name:
-            job_id = f"backup_task_{task_name}"
-            if sched.get_job(job_id):
-                sched.remove_job(job_id)
-        else:
-            for job in sched.get_jobs():
-                if job.id.startswith("backup_task_"):
-                    sched.remove_job(job.id)
+        # A task whose own schedule is removed follows the global one again
+        refresh_jobs(app)
 
 
 def _register_task_job(app, sched: BackgroundScheduler, task_name: str, cron: str) -> None:

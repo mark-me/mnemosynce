@@ -34,7 +34,7 @@ Below the global schedule, the **Per-task overrides** section shows a card for e
 
 The task card is then labelled **override** and its row in the upcoming runs table shows the task-specific cron.
 
-To revert a task back to the global schedule, click **Reset** on its card.
+To revert a task back to the global schedule, click **Reset** on its card. The [task form](configuration.md#the-task-form) sets the same: the global schedule, one of its own, or none.
 
 !!! example "Example — different times for different tasks"
     A server backup runs at 04:00 while a desktop backup runs at 22:00 (when the desktop is most likely to be on):
@@ -118,6 +118,6 @@ The **Email reports** card on the Schedule page sets when reports are emailed: a
 
 ## Schedule persistence
 
-Schedules are stored directly in `backup_config.yml` under the top-level `schedule` key (global) and under each task's `schedule` key (override). They are reloaded automatically when the server starts. Restarting Docker does not lose the schedule.
+Schedules are stored directly in `backup_config.yml` under the top-level `schedule` key (global) and under each task's `schedule` key (override). They are reloaded automatically when the server starts, and after every save of the configuration, from the Schedule page, the task form or the YAML editor. Restarting Docker does not lose the schedule.
 
 A scheduled run that fell in the time the server was down is not run when the server is back: the dashboard warns of it, with a button to run it right away. See [Runs that did not happen](monitoring.md#runs-that-did-not-happen).

@@ -33,6 +33,7 @@ mnemosynce/
 │       ├── scheduler.py        # APScheduler singleton + live log bridging
 │       ├── setup_guard.py      # setup_complete_required decorator
 │       ├── setup_state.py      # Session-backed readiness checks
+│       ├── task_form.py        # A task as form fields, written with ruamel.yaml
 │       ├── routes/             # Flask blueprints (one file per feature area)
 │       │   ├── config_editor.py
 │       │   ├── connections.py
@@ -41,7 +42,8 @@ mnemosynce/
 │       │   ├── progress.py
 │       │   ├── schedule.py
 │       │   ├── setup_wizard.py
-│       │   └── ssh_keys.py
+│       │   ├── ssh_keys.py
+│       │   └── tasks.py
 │       ├── static/             # CSS and images
 │       └── templates/web/      # Jinja2 page templates
 

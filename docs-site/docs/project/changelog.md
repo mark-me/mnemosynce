@@ -10,8 +10,12 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ### ✨ Added
 
+- A form to edit tasks: **Settings → Tasks** lists the tasks, and adds, edits and deletes them with a form that explains each field: the source, on this server or another machine, the excludes, a ready-made dump or a command before the backup, the schedule with its next runs, the bandwidth limit and when it is late. It is checked as you type, with the editor's checks and messages, and says when a folder is not there or a host has no trusted key. A save leaves the rest of `backup_config.yml` as it was, comments and all; see [the task form](../user/configuration.md#the-task-form) ([#108](https://github.com/mark-me/mnemosynce/issues/108))
 - The history of the configuration: every save, from the editor, the setup wizard or the Schedule page, is kept as a version, and so is an edit of the file outside Mnemosynce, before the next save. **History** on the configuration editor lists them with what each changed; **Back to this version** shows what putting one back changes, and saves it with the same checks as the editor. The versions are plain files in `config_history/` in the data folder; see [the history of the configuration](../user/configuration.md#the-history-of-the-configuration) ([#109](https://github.com/mark-me/mnemosynce/issues/109))
 - How long a snapshot is kept: a column **Kept** on the Snapshots page of a task shows the retention rules that keep each snapshot as badges, *Yearly*, *Monthly*, *Weekly*, *Daily*, with the rule in words as a tooltip, and the date until which they keep it. A snapshot no rule keeps any more says it goes at the next backup. The task's page under *Where the space goes* shows the same, for the local and the remote store; see [the retention policy](../user/configuration.md#retention-policy) ([#150](https://github.com/mark-me/mnemosynce/issues/150))
+### 🐛 Fixed
+
+- A save in the configuration editor now registers the scheduled backups again: a task renamed or deleted there, or a schedule changed, no longer keeps its old job until a restart. A task whose own schedule is reset on the Schedule page follows the global schedule again instead of not running. The editor also refuses two tasks with the same name and a cron expression that cannot run, which until now failed only when the backup ran
 
 ## 📦 v0.10.0 {#v0100}
 

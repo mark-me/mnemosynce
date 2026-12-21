@@ -1,0 +1,100 @@
+/* The task form: shows the fields that go with each choice, and checks the
+ * task as it is typed.
+ *
+ * An element with data-show-when="field=value[,value]" shows only while that
+ * radio button field has one of the values; of a ready-made dump, only the
+ * names its database takes, each marked optional or not. The check posts the
+ * form to the server, a moment after the last key, and shows what a save
+ * would refuse, the notes, such as a host without a trusted key, and the
+ * next runs of the schedule. Everything from the server goes into the page
+ * as text. Without this script every field shows, and a save checks the same.
+ */
+(function () {
+  "use strict";
+
+  const form = document.getElementById("task-form");
+  if (!form) return;
+  const checks = document.getElementById("task-checks");
+  const nextRuns = document.getElementById("next-runs");
+  const dumpKind = document.getElementById("dump-kind");
+  let timer = null;
+  let controller = null;
+
+  function chosen(name) {
+    const input = form.querySelector(`input[name="${name}"]:checked`);
+    return input ? input.value : "";
+  }
+
+  function showChoices() {
+    form.querySelectorAll("[data-show-when]").forEach((el) => {
+      const [name, values] = el.dataset.showWhen.split("=");
+      el.hidden = !values.split(",").includes(chosen(name));
+    });
+    const option = dumpKind.selectedOptions[0];
+    const required = option.dataset.required.split(" ").filter(Boolean);
+    const optional = option.dataset.optional.split(" ").filter(Boolean);
+    form.querySelectorAll("[data-dump-field]").forEach((el) => {
+      const field = el.dataset.dumpField;
+      el.hidden = !required.includes(field) && !optional.includes(field);
+      el.querySelector("[data-optional-mark]").hidden = required.includes(field);
+    });
+  }
+
+  function alert(kind, items) {
+    const box = document.createElement("div");
+    box.className = `alert alert-${kind} py-2`;
+    const list = document.createElement("ul");
+    list.className = "mb-0 ps-3";
+    items.forEach((item) => {
+      const li = document.createElement("li");
+      li.className = "small";
+      li.textContent = item.text;
+      if (item.link) {
+        const a = document.createElement("a");
+        a.href = item.link;
+        a.className = "alert-link ms-1";
+        a.textContent = item.link_text;
+        li.append(a);
+      }
+      list.append(li);
+    });
+    box.append(list);
+    return box;
+  }
+
+  function show(result) {
+    checks.replaceChildren();
+    if (result.errors.length) {
+      const box = alert("danger", result.errors.map((text) => ({ text })));
+      box.id = "task-errors";
+      checks.append(box);
+    }
+    if (result.notes.length) checks.append(alert("warning", result.notes));
+    nextRuns.hidden = !result.next_runs.length;
+    nextRuns.textContent = result.next_runs.length
+      ? `Next runs: ${result.next_runs.join(" · ")}` : "";
+  }
+
+  async function check() {
+    if (controller) controller.abort();
+    controller = new AbortController();
+    try {
+      const response = await fetch(form.dataset.checkUrl, {
+        method: "POST", body: new FormData(form), signal: controller.signal,
+      });
+      if (response.ok) show(await response.json());
+    } catch (err) {
+      if (err.name !== "AbortError") console.warn("The task could not be checked", err);
+    }
+  }
+
+  function later() {
+    clearTimeout(timer);
+    timer = setTimeout(check, 400);
+  }
+
+  form.addEventListener("input", later);
+  form.addEventListener("change", () => { showChoices(); later(); });
+  showChoices();
+  check();
+})();

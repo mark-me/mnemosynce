@@ -98,11 +98,18 @@
           <!-- Settings dropdown -->
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle
-               {% if request.endpoint and request.endpoint.startswith(('config_editor','connections','ssh_keys')) %}active{% endif %}"
+               {% if request.endpoint and request.endpoint.startswith(('config_editor','connections','ssh_keys','tasks')) %}active{% endif %}"
                href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
               <i class="bi bi-gear me-1"></i>Settings
             </a>
             <ul class="dropdown-menu">
+              <li>
+                <a class="dropdown-item
+                   {% if request.endpoint and request.endpoint.startswith('tasks') %}active{% endif %}"
+                   href="{{ url_for('tasks.index') }}">
+                  <i class="bi bi-list-check me-2"></i>Tasks
+                </a>
+              </li>
               <li>
                 <a class="dropdown-item
                    {% if request.endpoint and request.endpoint.startswith('config_editor') %}active{% endif %}"
