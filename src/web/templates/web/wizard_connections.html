@@ -62,7 +62,7 @@
                     onclick="runSshTest({{ loop.index }})">
               <i class="bi bi-play me-1"></i>Run test
             </button>
-            {% if public_key %}
+            {% if rh.public_key %}
             <button class="btn btn-outline-secondary btn-sm"
                     id="copy-btn-{{ loop.index }}"
                     title="Trust host key first, then copy the public key to this host"
@@ -72,8 +72,9 @@
             </button>
             {% endif %}
           </div>
-          {% if public_key %}
-          <div class="collapse mt-2" id="copy-form-{{ loop.index }}">
+          {% if rh.public_key %}
+          <div class="collapse mt-2" id="copy-form-{{ loop.index }}"
+               data-key="{{ rh.public_key }}">
             <div class="input-group input-group-sm">
               <input type="password"
                      class="form-control form-control-sm copy-password-{{ loop.index }}"
@@ -85,7 +86,7 @@
               </button>
             </div>
             <div class="form-text small text-body-secondary">
-              Used once to install the key. Never stored.
+              Installs the key <code>{{ rh.key_name }}</code>. The password is used once, never stored.
             </div>
           </div>
           {% endif %}
@@ -204,7 +205,6 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const nextUrl   = {{ (next_url | tojson) if next_url else "null" }};
-  const publicKey = {{ (public_key | tojson) if public_key else "null" }};
 
   // Track pass/fail for every card. null = not yet tested.
   const cardState = {};
@@ -356,6 +356,7 @@
   }
 
   async function copyKey(idx) {
+    const publicKey = document.getElementById(`copy-form-${idx}`)?.dataset.key;
     if (!publicKey) { alert("No public key found. Generate one in the SSH Keys step first."); return; }
     const user       = document.querySelector(`.ssh-user-${idx}`).value.trim();
     const host       = document.querySelector(`.ssh-host-${idx}`).value.trim();

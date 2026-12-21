@@ -13,10 +13,11 @@ Usage in the Flask factory::
 """
 
 import os
-import tempfile
 from pathlib import Path
 
 from dotenv import load_dotenv
+
+from config import key_hosts
 
 # Load .env from project root in development only.
 # In production the container sets env vars directly — no .env file is used.
@@ -97,62 +98,15 @@ class BaseConfig:
         self._write_ssh_config()
 
     def _write_ssh_config(self) -> None:
-        """Write the SSH client config file, listing all private keys in SSH_KEY_DIR
-        and any well-known mounted keys (e.g. keys written by sops-nix at boot).
+        """Write the SSH client config file: each key in SSH_KEY_DIR for the
+        hosts it is tied to, or for every host, and the well-known mounted
+        keys (e.g. keys written by sops-nix at boot); see ``config.key_hosts``.
 
-        Called at startup and whenever keys are added or removed, so that all
-        SSH connections made by the application automatically offer every known
-        identity without needing to pass -i explicitly.
+        Called at startup and whenever keys are added, removed or tied to a
+        host, so that every SSH connection made by the application offers the
+        keys for its host without needing to pass -i explicitly.
         """
-        known_hosts = self.SSH_KEY_DIR / "known_hosts"
-        identity_lines = ""
-
-        # Keys managed by the application in the data volume
-        for pub in sorted(self.SSH_KEY_DIR.glob("*.pub")):
-            priv = pub.with_suffix("")
-            if priv.exists():
-                identity_lines += f"    IdentityFile {priv}\n"
-
-        # Keys mounted into the container from the host (e.g. sops-nix secrets)
-        already_listed = {
-            Path(line.split()[-1])
-            for line in identity_lines.splitlines()
-            if line.strip().startswith("IdentityFile")
-        }
-        for well_known in [
-            Path("/root/.ssh/id_ed25519_backup"),
-            Path("/root/.ssh/id_ed25519"),
-            Path("/root/.ssh/id_rsa"),
-        ]:
-            try:
-                exists = well_known.exists()
-            except (PermissionError, OSError):
-                continue
-            if exists and well_known not in already_listed:
-                identity_lines += f"    IdentityFile {well_known}\n"
-
-        content = (
-            f"Host *\n"
-            f"    UserKnownHostsFile {known_hosts}\n"
-            f"    StrictHostKeyChecking yes\n"
-            f"    IdentitiesOnly yes\n"
-            f"    ServerAliveInterval 60\n"
-            f"    ServerAliveCountMax 10\n"
-            f"{identity_lines}"
-        )
-        # Write a temporary file and rename it over the old one: a backup that
-        # starts ssh meanwhile reads either the old or the new config, never a
-        # half-written one. The rename is atomic within one directory.
-        target = self.SSH_KEY_DIR / "ssh_config"
-        fd, tmp_name = tempfile.mkstemp(dir=self.SSH_KEY_DIR, prefix=".ssh_config.", suffix=".tmp")
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8") as f:
-                f.write(content)
-            os.chmod(tmp_name, 0o644)
-            os.replace(tmp_name, target)
-        except BaseException:
-            Path(tmp_name).unlink(missing_ok=True)
-            raise
+        key_hosts.write_ssh_config(self.SSH_KEY_DIR)
 
 
 class DevelopmentConfig(BaseConfig):

@@ -10,8 +10,10 @@ Mnemosynce uses SSH keys for two distinct purposes. Understanding which key does
 
 | Key | Used for | Where it lives |
 |-----|----------|---------------|
-| **Source key** | Pulling data from remote source machines (e.g. your desktop) | Generated in the web UI, stored in `/data/ssh/` |
-| **Remote sync key** | Pushing the local backup to the remote storage host | Usually mounted at `/root/.ssh/id_ed25519_backup`; a key made in the web UI works too |
+| **Source key** | Pulling data from remote source machines (e.g. your desktop) | Made in the web UI, stored in `/data/ssh/` |
+| **The remote store's key** | Pushing the local backup to the remote store | Made in the web UI as `remote-store` in `/data/ssh/`, or mounted, such as at `/root/.ssh/id_ed25519_backup` |
+
+Both are made, installed and tested in the web UI, without a shell.
 
 ---
 
@@ -48,18 +50,37 @@ After copying the public key, go to **Settings → Connections** and run an SSH 
 
 ---
 
-## Remote sync key — manual setup
+## The remote store's key
 
-The sync logs in to the remote store with the same SSH settings as the backups, in `/data/ssh/ssh_config`. That file offers every key Mnemosynce knows, to every host: the keys made in the web UI, and the keys mounted at `/root/.ssh/id_ed25519_backup`, `/root/.ssh/id_ed25519` or `/root/.ssh/id_rsa`. The store accepts whichever of them is in its `authorized_keys`. The application writes the file at startup and whenever a key is added or removed in the web UI.
+**Settings → :lucide-key: SSH Keys**, and the **SSH Keys** step of the setup wizard, show the remote store in a section of its own: the address the sync logs in to, the key that reaches it, and buttons to set it up.
 
-The usual way is a key of its own for the store, made once on the backup server and mounted into the container:
+1. **:lucide-shield-check: Trust host key** of the store, so SSH knows it is the right machine.
+2. **:lucide-key: Make a key for it**: Mnemosynce makes the key `remote-store` in `/data/ssh/`, offered to the store's host only.
+3. **Install it** with the password of the store's login, once: it puts the public key in the store's `~/.ssh/authorized_keys`. The password is not kept.
+4. **:lucide-play: Test**: the sync's own test, a login with its SSH settings and a look at the store's folder.
 
-```bash
-ssh-keygen -t ed25519 -f /root/.ssh/id_ed25519_backup -N ""
-ssh-copy-id -i /root/.ssh/id_ed25519_backup.pub user@backup-host
-```
+A store that is a folder on this server, such as a mounted drive, is copied to without SSH: the section says it needs no key.
 
-A mounted key is not managed by the web UI and is not stored in `/data/ssh/`. A key made on the **SSH Keys** page works for the store as well, once its public key is in the store's `authorized_keys`.
+When the store moves to another machine, the section says the key is not offered to the new host, with a button to offer it there; install it on the new store and test it.
+
+### A mounted key
+
+A key mounted into the container at `/root/.ssh/id_ed25519_backup`, `/root/.ssh/id_ed25519` or `/root/.ssh/id_rsa`, such as one that sops-nix writes at boot, is shown in the section as **Mounted**. It is offered to the store first, and to every other host as before. It is set up outside Mnemosynce, so the section neither replaces nor deletes it, and offers no key of its own while one is there.
+
+## Which hosts a key is offered to
+
+The backups, the sync and the connection tests log in with the SSH settings in `/data/ssh/ssh_config`, which Mnemosynce writes at startup and whenever a key is made, deleted or tied to hosts. Each key is offered to the hosts it is for:
+
+- **A key tied to hosts** is offered to those hosts only, and first.
+- **A key tied to no host** is offered to every host, after the keys of that host. Every key made before this setting existed is such a key, so it works as before.
+- **The remote store's key** is tied to the store's host.
+
+**Offered to**, below each key on the SSH Keys page, sets its hosts: the names or addresses as the configuration has them after `user@` (such as `desktop` or `192.168.1.20`), separated by spaces; empty for every host. **For**, when you make a key, sets them at once.
+
+!!! tip "Tie keys to their hosts when you have many"
+    An SSH server refuses a login after a number of keys it does not accept, six by default (`MaxAuthTries`): it answers *Too many authentication failures*. Tied to its host, a key is not tried on the others, so that limit is not reached.
+
+The setup wizard's **Copy key** installs the key tied to that host, or else the first key for every host, and names it.
 
 ## Trusting remote host keys
 

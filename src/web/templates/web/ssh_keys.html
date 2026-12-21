@@ -1,5 +1,7 @@
 {% extends "web/base.html" %}
 {% import "web/_help.html" as help %}
+{% import "web/_remote_store_key.html" as remote %}
+{% import "web/_key_hosts.html" as ties %}
 {% set help_page = "user/ssh-keys" %}
 {% block title %}SSH Keys - Mnemosynce{% endblock %}
 
@@ -11,6 +13,9 @@
   Copy the public key to <code>~/.ssh/authorized_keys</code> on each remote host.
 </p>
 
+{{ remote.section(store, none) }}
+{{ ties.datalist(known_hosts) }}
+
 <!-- Generate new key -->
 <div class="card shadow-sm mb-4">
   <div class="card-header d-flex align-items-center gap-2">
@@ -20,7 +25,7 @@
     <form method="post" action="{{ url_for('ssh_keys.generate') }}">
       {{ csrf_field() }}
       <div class="row g-2 align-items-end">
-        <div class="col-12 col-sm-4">
+        <div class="col-12 col-sm-3">
           <label class="form-label small mb-1" for="key-name">
             Key name <span class="text-danger">*</span>
           </label>
@@ -30,7 +35,15 @@
                  pattern="[A-Za-z0-9_\-]+"
                  title="Letters, numbers, hyphens and underscores only">
         </div>
-        <div class="col-12 col-sm-5">
+        <div class="col-12 col-sm-3">
+          <label class="form-label small mb-1" for="key-hosts">
+            For <span class="text-body-secondary">(optional)</span>
+          </label>
+          <input type="text" class="form-control form-control-sm font-monospace"
+                 id="key-hosts" name="hosts" placeholder="Every host" list="config-hosts"
+                 autocomplete="off">
+        </div>
+        <div class="col-12 col-sm-3">
           <label class="form-label small mb-1" for="key-comment">
             Comment <span class="text-body-secondary">(optional)</span>
           </label>
@@ -91,6 +104,7 @@
         Private key file not found — this key may not work.
       </div>
       {% endif %}
+      {{ ties.offered(key, known_hosts, none) }}
     </div>
   </div>
   {% endfor %}
@@ -105,6 +119,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/remote_store_key.js') }}"></script>
 <script>
   function copyKey(inputId, btn) {
     const input = document.getElementById(inputId);
