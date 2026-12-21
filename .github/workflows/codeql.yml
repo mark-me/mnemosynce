@@ -6,10 +6,13 @@ name: CodeQL
 #
 # A pull request that changes only documentation is not analysed: CodeQL is not a required
 # check, so a paths filter on the trigger leaves nothing waiting. main is analysed on every push.
+# The paths are those .github/actions/changed-paths counts as documentation, except
+# docs-site/build_help.py, which is Python and analysed.
 on:
   pull_request:
     paths-ignore:
       - "docs-site/docs/**"
+      - "docs-site/zensical.toml"
       - "*.md"
   push:
     branches: [ main ]
