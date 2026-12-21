@@ -32,11 +32,11 @@ The user guide describes the screens of the web UI in words: the dashboard, the 
 - Screenshots of the emails.
 - Screenshots in the developer guide.
 
-## Open questions
+## Decisions
 
-- Whether the screenshots are committed, or made in the docs build and the image build.
-- Which browser tool the script uses, such as Playwright, as a development dependency only.
-- The limit on their total size.
+- **Committed**: the script is run by hand when a screen changes, and before each release; the docs and image builds need no browser.
+- **Playwright for Python**, with its Chromium, as a development dependency only, so every machine makes the same screenshots.
+- **WebP**, at most **3 MB** for all of them together.
 
 ## Done when
 

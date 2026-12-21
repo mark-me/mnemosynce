@@ -36,6 +36,7 @@ nav = [
     { "Day to day" = [
       { "Monitoring"        = "user/monitoring.md" },
       { "Restoring files"   = "user/restoring.md" },
+      { "Updates and what stays stable" = "user/updating.md" },
     ]},
   ]},
   { "Developer guide" = [

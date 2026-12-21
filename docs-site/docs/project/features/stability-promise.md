@@ -6,7 +6,7 @@ icon: lucide/badge-check
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.0.0](../roadmap.md#v100) | Planned | [#59](https://github.com/mark-me/mnemosynce/issues/59) | [Changelog](../changelog.md) |
+| [v1.0.0](../roadmap.md#v100) | In progress | [#59](https://github.com/mark-me/mnemosynce/issues/59) | [Updates and what stays stable](../../user/updating.md), [Changelog](../changelog.md) |
 
 ## Why
 
@@ -25,20 +25,23 @@ From 1.0 on, these change only in a new major version, and then with a way over:
 - **The data folder**: where the configuration, the schedule, the setup state, the run history and the SSH keys are.
 - **The snapshots**: dated folders of plain files per task, locally and on the remote store, to restore with `cp`.
 - **The environment variables** and the Docker volume.
+- **The addresses for other tools**: the login, and `/health` and `/health/backups` with their answers.
+- **An export to move to another server** imports into every newer version of the same major version.
 - **The run history** opens in the next version, with its runs, which a migration brings over.
 
-Not on the list, free to change in any version: the look of the web UI, its URLs except the login, the log format, the report email's layout.
+Not on the list, free to change in any version: the look of the web UI, its URLs except those above, the JSON of the progress view (`/progress/state`), the log format, the report email's layout, and the files Mnemosynce keeps next to the snapshots for its own use.
 
 ## Not included
 
 - A promise about the Python code as a library: Mnemosynce is an application.
 
-## Open questions
+## Decisions
 
-- Whether the JSON at `/progress/state` should be on the list, for scripts that watch backups.
+- **`/health` and `/health/backups` are on the list, `/progress/state` is not**: the health addresses are made for monitoring tools, the progress JSON serves the web UI and may change with it.
+- **The upgrade test runs the release's own code**: the data of each release is made by that release, in a git worktree of its tag, and kept in `tests/upgrade/<tag>/`, without the private keys.
 
 ## Done when
 
-- [ ] The page lists what stays stable and is linked from the user guide
-- [ ] A test upgrades the data of the previous release (configuration, schedule, setup state, run history) and checks that every task still runs and every run is still in the history
+- [x] The page lists what stays stable and is linked from the user guide
+- [x] A test upgrades the data of the previous release (configuration, schedule, setup state, run history) and checks that every task still runs and every run is still in the history
 - [ ] The guides are checked against the app: everything they describe works as described

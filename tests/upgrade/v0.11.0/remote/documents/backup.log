@@ -1,0 +1,11 @@
+===== Backup documents ma 21 dec 2026 23:41:50 CET =====
+2026-12-21 23:41:50 : No earlier snapshot: a full copy
+2026-12-21 23:41:50 : Starting backup for 2026-12-21 in .in-progress-2026-12-21
+Running rsync from '@ROOT@/sources/documents/' to '@ROOT@/store/documents/.in-progress-2026-12-21'
+2026-12-21 23:41:50 : Backup completed successfully
+===== Backup documents ma 21 dec 2026 23:41:52 CET =====
+2026-12-21 23:41:52 : Unchanged files are linked to the snapshot of 2026-12-21
+2026-12-21 23:41:52 : Starting backup for 2026-12-21 in .in-progress-2026-12-21
+Running rsync from '@ROOT@/sources/documents/' to '@ROOT@/store/documents/.in-progress-2026-12-21'
+2026-12-21 23:41:52 : Replaced the snapshot of 2026-12-21 made earlier today
+2026-12-21 23:41:52 : Backup completed successfully

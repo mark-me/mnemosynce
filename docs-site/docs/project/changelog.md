@@ -4,9 +4,13 @@ icon: lucide/history
 
 # Changelog
 
-All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
+All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
 ## 🚧 Unreleased
+
+### ✨ Added
+
+- Updates and what stays stable: a page in the user guide on how to update, which image tag to use, and what an update keeps as it is from 1.0 on: the configuration file, the data folder, the snapshots, the environment variables, `/health` and `/health/backups`, and an export to move to another server; what may change in any version, and what a major version may change and how. A test starts each new version on the data of the release before it, made by that release's own code; see [updates and what stays stable](../user/updating.md) ([#59](https://github.com/mark-me/mnemosynce/issues/59))
 
 ### 🐛 Fixed
 

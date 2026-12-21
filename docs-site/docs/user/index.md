@@ -43,10 +43,11 @@ This guide covers everything you need to get Mnemosynce running and keeping your
 
     ---
 
-    Follow the runs, the space and the reports, and get files back from a snapshot, or check that it can be read.
+    Follow the runs, the space and the reports, get files back from a snapshot, or check that it can be read, and update Mnemosynce.
 
     - [:lucide-activity: Monitoring](monitoring.md)
     - [:lucide-archive-restore: Restoring files](restoring.md)
+    - [:lucide-badge-check: Updates and what stays stable](updating.md)
 
 </div>
 
@@ -59,3 +60,4 @@ This guide covers everything you need to get Mnemosynce running and keeping your
 5. Test connectivity and [set a schedule](scheduling.md)
 6. Watch your first run in the [dashboard and progress view](monitoring.md)
 7. Know how to [restore files](restoring.md) when you need them
+8. [Update](updating.md) without losing what you have

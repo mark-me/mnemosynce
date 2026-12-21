@@ -120,11 +120,14 @@ the progress stream of a running backup is open.
 
 Both install methods use a single persistent directory (`/data` in Docker, `dev-data/` locally) that holds:
 
-| File | Purpose |
+| Path | Purpose |
 |------|---------|
-| `backup_config.yml` | Your backup task definitions |
+| `backup_config.yml` | Your backup tasks, and their schedules |
+| `config_history/` | Every saved version of the configuration |
 | `log.db` | SQLite database of every run |
-| `schedule.json` | Saved cron schedule |
-| `ssh/` | Generated SSH keypairs |
+| `setup_state.json` | That setup was finished, and the hosts that passed a connection test |
+| `ssh/` | The SSH keys made in the web UI, the hosts each is for, the trusted host keys, and the SSH config made from them |
+
+[What stays stable](updating.md#what-stays-stable) says which of these an update keeps as they are.
 
 Mount or back up this directory — it is everything Mnemosynce needs to survive a restart.

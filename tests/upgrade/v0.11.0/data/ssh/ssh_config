@@ -1,0 +1,9 @@
+Host pc.example
+    IdentityFile @ROOT@/data/ssh/id_ed25519_pc
+
+Host *
+    UserKnownHostsFile @ROOT@/data/ssh/known_hosts
+    StrictHostKeyChecking yes
+    IdentitiesOnly yes
+    ServerAliveInterval 60
+    ServerAliveCountMax 10

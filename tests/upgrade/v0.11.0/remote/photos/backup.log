@@ -1,0 +1,11 @@
+===== Backup photos ma 21 dec 2026 23:41:49 CET =====
+2026-12-21 23:41:49 : No earlier snapshot: a full copy
+2026-12-21 23:41:49 : Starting backup for 2026-12-21 in .in-progress-2026-12-21
+Running rsync from '@ROOT@/sources/photos/' to '@ROOT@/store/photos/.in-progress-2026-12-21'
+2026-12-21 23:41:49 : Backup completed successfully
+===== Backup photos ma 21 dec 2026 23:41:51 CET =====
+2026-12-21 23:41:51 : Unchanged files are linked to the snapshot of 2026-12-21
+2026-12-21 23:41:51 : Starting backup for 2026-12-21 in .in-progress-2026-12-21
+Running rsync from '@ROOT@/sources/photos/' to '@ROOT@/store/photos/.in-progress-2026-12-21'
+2026-12-21 23:41:51 : Replaced the snapshot of 2026-12-21 made earlier today
+2026-12-21 23:41:51 : Backup completed successfully

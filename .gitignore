@@ -215,3 +215,6 @@ log.db
 excludes.lst
 # The help, built by docs-site/build_help.py
 /help/
+
+# The data of a release, for the upgrade test: kept whole, run history and logs included
+!tests/upgrade/**
