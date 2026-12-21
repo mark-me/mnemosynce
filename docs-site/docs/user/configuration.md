@@ -175,10 +175,14 @@ tasks:
     sync_bandwidth_limit: 2M  # for this task
 ```
 
-- **The value** is bytes per second, with one of rsync's units: `K`, `M` or `G` for 1024, 1024² or 1024³ (`KB`, `MB` and `GB` for 1000, 1000², 1000³), such as `500K` or `1.5M`. It is rsync's `--bwlimit`. A number without a unit is refused, as rsync would read it as kibibytes: `5000000` would be about 5 GB/s. The smallest limit is 512 bytes per second; `0` means no limit.
+- **The value** is bytes per second, with one of rsync's units: `K`, `M` or `G` for 1024, 1024² or 1024³ (`KB`, `MB` and `GB` for 1000, 1000², 1000³), such as `500K` or `1.5M`. It is rsync's `--bwlimit`. The smallest limit is 512 bytes per second; `0` means no limit.
 - **A limit in a task** goes before the one at the top; `0` in a task means no limit for that task.
 - **Only the sync** is limited: the backup from the sources usually runs over the local network, and is not.
 - **The limit is an average**: rsync sends in bursts and pauses to keep to it.
+
+!!! warning "A number needs a unit"
+
+    `sync_bandwidth_limit: 5000000` is refused: rsync would read a number without a unit as kibibytes per second, which makes it about 5 GB/s. Write `5M`, or `5MB` for 5,000,000 bytes per second.
 
 The [progress view](monitoring.md#progress-bars) shows the speed of the sync next to the limit, so you can see it working. To check what one upload of a size takes: 10 GB at `5M` takes about half an hour.
 
@@ -186,7 +190,11 @@ The [progress view](monitoring.md#progress-bars) shows the speed of the sync nex
 
 On the first night of each month, Mnemosynce reads the newest snapshot of each task that was sent to the remote store, and compares it with the copy there by checksum, at an hour from 01:00 to 05:00 at which no backup is scheduled. A fault is emailed at once. [Checking a snapshot](restoring.md#checking-a-snapshot) says what it finds, and how to check a snapshot by hand.
 
-It reads every file on both sides, so on a large store it takes hours, and the disks are busy. To switch it off:
+!!! note "It takes time"
+
+    The check reads every file on both sides, so on a large store it takes hours, and the disks are busy. A scheduled backup waits until it has finished.
+
+To switch it off:
 
 ```yaml
 monthly_check: false
@@ -241,4 +249,4 @@ Mnemosynce always encrypts the connection; a server that offers neither SSL nor 
 
 **Gmail** is used when `SMTP_HOST` is not set: `smtp.gmail.com` on port 465 with SSL, `email_sender` as the login, and `GMAIL_PASSWORD` (or `GMAIL_PASSWORD_FILE`) as its password. That password is an app password, not the password of the Google account; [Gmail app password](gmail-app-password.md) says how to make one.
 
-Test the settings on **Settings → Connections**: the **Email** card names the server that is set, or says that its settings are not complete, and **Run test** sends a test email through it, saying which step failed if one does. When the mail server cannot be used, a backup still runs and is stored; the report is not sent, and the application log says why.
+Test the settings on **:lucide-settings: Settings → :lucide-wifi: Connections**: the **Email** card names the server that is set, or says that its settings are not complete, and **Run test** sends a test email through it, saying which step failed if one does. When the mail server cannot be used, a backup still runs and is stored; the report is not sent, and the application log says why.

@@ -1,5 +1,5 @@
 ---
-icon: lucide/clock
+icon: lucide/history
 ---
 
 # Scheduling
@@ -8,7 +8,7 @@ Backups can run on a fixed schedule using standard cron expressions, or be trigg
 
 ## Global default schedule
 
-Go to **Schedule** in the navigation bar (or the Schedule step of the setup wizard) and set a cron expression under **Global default schedule**. This applies to every task that does not have its own override.
+Go to **:lucide-history: Schedule** in the navigation bar (or the Schedule step of the setup wizard) and set a cron expression under **Global default schedule**. This applies to every task that does not have its own override.
 
 Enter a five-field cron expression or pick a preset:
 
@@ -19,7 +19,7 @@ Enter a five-field cron expression or pick a preset:
 | Weekly Sun 03:00 | `0 3 * * 0` | Sunday nights |
 | Monthly 1st 04:00 | `0 4 1 * *` | First day of each month |
 
-Check **Enable automatic scheduling** and click **Save**. The upcoming runs table updates immediately to show the next scheduled time for each task.
+Check **Enable automatic scheduling** and click **:lucide-save: Save**. The upcoming runs table updates immediately to show the next scheduled time for each task.
 
 !!! note "Times are in the server's time zone"
     A schedule runs at the time it says on the server's clock, in summer and in winter. The Schedule page names the time zone. See [the time zone](#the-time-zone).
@@ -30,7 +30,7 @@ Below the global schedule, the **Per-task overrides** section shows a card for e
 
 1. Enter a cron expression in that task's card.
 2. Check **Enable for this task**.
-3. Click **Save override**.
+3. Click **:lucide-save: Save override**.
 
 The task card is then labelled **override** and its row in the upcoming runs table shows the task-specific cron.
 
@@ -97,7 +97,7 @@ A schedule outside that hour is not affected.
 
 ## Triggering a manual run
 
-Click **Run now** on the Schedule page or the Progress page. All tasks run immediately in a background thread and you are redirected to the Progress view to watch them live.
+Click **:lucide-play: Run now** on the Schedule page or the Progress page. All tasks run immediately in a background thread and you are redirected to the Progress view to watch them live.
 
 To run a single task, click the play button next to it in the task table on the [Dashboard](monitoring.md#starting-one-task).
 

@@ -17,7 +17,7 @@ Mnemosynce uses SSH keys for two distinct purposes. Understanding which key does
 
 ## Source keys — managed in the web UI
 
-Go to **Settings → SSH Keys** (or the **SSH Keys** step of the setup wizard).
+Go to **:lucide-settings: Settings → :lucide-key: SSH Keys** (or the **SSH Keys** step of the setup wizard).
 
 ### Generating a key
 

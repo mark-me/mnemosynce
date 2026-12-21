@@ -8,19 +8,54 @@ This guide covers everything you need to get Mnemosynce running and keeping your
 
 ## What you will need
 
-Before you begin, make sure you have:
+- :lucide-server: A Linux server that will run Mnemosynce (the *backup server*)
+- :lucide-monitor-smartphone: One or more machines whose data you want to back up (can include the backup server itself)
+- :lucide-hard-drive-upload: A destination for the remote copy — another machine reachable over SSH, or a locally-mounted drive
+- :lucide-mail: A mail server for the email reports: any SMTP server with SSL or STARTTLS, or a Gmail account with an [app password](gmail-app-password.md)
 
-- A Linux server that will run Mnemosynce (the *backup server*)
-- One or more machines whose data you want to back up (can include the backup server itself)
-- A destination for the remote copy — another machine reachable over SSH, or a locally-mounted drive
-- A mail server for the email reports: any SMTP server with SSL or STARTTLS, or a Gmail account with an [app password](gmail-app-password.md)
+## The guide
+
+<div class="grid cards" markdown>
+
+-   :lucide-rocket: **Getting started**
+
+    ---
+
+    Install Mnemosynce, in Docker or on its own, and let the setup wizard take you through the first configuration.
+
+    - [:lucide-package: Installation](installation.md)
+    - [:lucide-container: Docker](docker.md)
+    - [:lucide-mail: Gmail app password](gmail-app-password.md)
+    - [:lucide-wand: First-time setup](setup-wizard.md)
+
+-   :lucide-settings: **Setting up backups**
+
+    ---
+
+    What to back up and where to, a database or app with its dump, the keys to reach other machines, and when it runs.
+
+    - [:lucide-file-code: Configuration](configuration.md)
+    - [:lucide-chef-hat: Databases and apps](databases/index.md)
+    - [:lucide-key: SSH keys](ssh-keys.md)
+    - [:lucide-history: Scheduling](scheduling.md)
+
+-   :lucide-calendar-check: **Day to day**
+
+    ---
+
+    Follow the runs, the space and the reports, and get files back from a snapshot, or check that it can be read.
+
+    - [:lucide-activity: Monitoring](monitoring.md)
+    - [:lucide-archive-restore: Restoring files](restoring.md)
+
+</div>
 
 ## Steps at a glance
 
-- [x] [Install](installation.md) Mnemosynce on your backup server
-- [ ] Complete the [first-time setup wizard](setup-wizard.md) in the web UI
-- [ ] Write your [backup configuration](configuration.md), with a [recipe](databases/index.md) for each database or app
-- [ ] Generate [SSH keys](ssh-keys.md) for passwordless access to remote hosts
-- [ ] Test connectivity and [set a schedule](scheduling.md)
-- [ ] Watch your first run in the [dashboard and progress view](monitoring.md)
-- [ ] Know how to [restore files](restoring.md) when you need them
+1. [Install](installation.md) Mnemosynce on your backup server
+2. Complete the [first-time setup wizard](setup-wizard.md) in the web UI
+3. Write your [backup configuration](configuration.md), with a [recipe](databases/index.md) for each database or app
+4. Generate [SSH keys](ssh-keys.md) for passwordless access to remote hosts
+5. Test connectivity and [set a schedule](scheduling.md)
+6. Watch your first run in the [dashboard and progress view](monitoring.md)
+7. Know how to [restore files](restoring.md) when you need them

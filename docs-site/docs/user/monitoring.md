@@ -8,7 +8,7 @@ Mnemosynce gives you two live views and a full history log to keep tabs on your 
 
 ## Dashboard
 
-**Navigation → Dashboard**
+**Navigation → :lucide-gauge: Dashboard**
 
 The dashboard is the default home after setup. It shows:
 
@@ -33,7 +33,7 @@ When the run ends, the card says how it went, *Backup finished* or *Backup faile
 
 A [restore](restoring.md#putting-a-file-back-where-it-came-from) shows in the same card, as *Restore running*, with the files it has done of how many, and a [check of a snapshot](restoring.md#checking-a-snapshot) as *Check running*, with the files it has read.
 
-On every page, a green dot next to **Progress** in the navbar shows that a backup, a restore or a check is running. The page checks every two seconds while a backup runs, and every fifteen seconds otherwise, so a scheduled run shows up within a quarter of a minute; it does not check while its tab is in the background.
+On every page, a green dot next to **:lucide-activity: Progress** in the navbar shows that a backup, a restore or a check is running. The page checks every two seconds while a backup runs, and every fifteen seconds otherwise, so a scheduled run shows up within a quarter of a minute; it does not check while its tab is in the background.
 
 ### Starting one task
 
@@ -46,7 +46,7 @@ If the task list in `backup_config.yml` cannot be read (a YAML error, `tasks` no
 A backup can fail to happen in two ways without failing itself:
 
 - **An interrupted run.** When the server or the container restarts during a backup, the run stops halfway. When Mnemosynce starts again, the run is in the history and the recent runs as *Interrupted*, with the step it was on marked *Interrupted* and the steps after it *Not run*. A snapshot it was making never got its date, and the next backup removes what it left.
-- **A missed run.** When the server was down at the time a schedule should have started a backup, the backup would have started more than five minutes late, or the task's previous run was still going or still waiting for another task's run to finish, the dashboard shows a warning: *The backup of 2026-12-19 04:00 CET did not run: the server was not running.*, with the tasks of that schedule. **Run now** starts those tasks, as the start button of a task does; **Dismiss** removes the warning. It also goes when those tasks ran again.
+- **A missed run.** When the server was down at the time a schedule should have started a backup, the backup would have started more than five minutes late, or the task's previous run was still going or still waiting for another task's run to finish, the dashboard shows a warning: *The backup of 2026-12-19 04:00 CET did not run: the server was not running.*, with the tasks of that schedule. **:lucide-play: Run now** starts those tasks, as the start button of a task does; **Dismiss** removes the warning. It also goes when those tasks ran again.
 
 Nothing starts on its own after a restart: a backup at an unexpected moment, during the day, can be worse than a warning. The next [email report](#email-reports) mentions each interrupted and missed run once.
 
@@ -63,11 +63,11 @@ A backup can also stop without anything failing: a schedule switched off by mist
 
 ### Readiness strip
 
-When any of the four setup checks are still incomplete (config, SSH key, connection tested, schedule), a warning strip appears at the top of the dashboard with badge indicators and a direct link back to the relevant setup step. When the connection check is open, the strip names the remote hosts that have not passed a test yet; the **Test connections** page lists every host in the configuration with a button to test it.
+When any of the four setup checks are still incomplete (config, SSH key, connection tested, schedule), a warning strip appears at the top of the dashboard with badge indicators and a direct link back to the relevant setup step. When the connection check is open, the strip names the remote hosts that have not passed a test yet; the **:lucide-wifi: Test connections** page lists every host in the configuration with a button to test it.
 
 ### Full history
 
-Click **Full history** (top right of the dashboard) or the clock icon next to any task to see a paginated, filterable log of every run. Expand any row to see step-by-step timing and source/destination paths. A run that was [interrupted](#runs-that-did-not-happen) is marked *Interrupted*.
+Click **:lucide-history: Full history** (top right of the dashboard) or the clock icon next to any task to see a paginated, filterable log of every run. Expand any row to see step-by-step timing and source/destination paths. A run that was [interrupted](#runs-that-did-not-happen) is marked *Interrupted*.
 
 A [restore](restoring.md#putting-a-file-back-where-it-came-from) is in the history too, marked *Restore*, with one step: from which snapshot and path, to where, and what it did or why it failed. A restore does not count as a run of the task: not in its success rate, not for the [warning when backups stopped](#a-backup-that-stopped), and not in the reports.
 
@@ -77,7 +77,7 @@ A [check of a snapshot](restoring.md#checking-a-snapshot) is in the history as w
 
 ## Progress view
 
-**Navigation → Progress**
+**Navigation → :lucide-activity: Progress**
 
 The progress view shows a **live terminal feed** of the current or most recent backup run using Server-Sent Events (SSE). The page updates automatically without any polling delay.
 
@@ -100,7 +100,7 @@ Above the log, a card shows how far the task that is running has got. A run of a
 - **Sync** — the snapshots sent to the remote store, out of the snapshots this run has to send. That number is known before the first one goes: snapshots that are already complete on the remote are not counted, while after a failed sync or a new destination the run has more to send. Below the bar, a counter shows the files and bytes sent so far for the snapshot being sent, and the speed, with the [limit](configuration.md#the-bandwidth-of-the-sync) when one is set: *1.0 MB/s (limit 1.0 MB/s)*. A snapshot that fails to send is counted apart, and turns the bar orange.
 
 - **Restore** — for a [restore](restoring.md#putting-a-file-back-where-it-came-from), instead of the two bars above: the files and bytes it has done, of all it puts back, and below the bar the path it is at. Files that are the same already count as done.
-- **Check** — for a [check of a snapshot](restoring.md#checking-a-snapshot): the files and bytes of the snapshot read, of all it holds, which it counts first. The monthly check says which task it is on. **Stop the check**, below the bar, ends it, and the tasks after it in a monthly check; only a check can be stopped here, not a backup or a restore.
+- **Check** — for a [check of a snapshot](restoring.md#checking-a-snapshot): the files and bytes of the snapshot read, of all it holds, which it counts first. The monthly check says which task it is on. **:lucide-square: Stop the check**, below the bar, ends it, and the tasks after it in a monthly check; only a check can be stopped here, not a backup or a restore.
 
 The retention step has no bar; it only removes old snapshots and is usually done in seconds. Neither has the space step, which [counts the space](#where-the-space-goes) after the sync.
 
@@ -197,7 +197,11 @@ The summary goes out on `email_summary_day` at `email_summary_time` in the serve
 
 The subject says whether all went well, such as *Weekly back-up summary · all 14 runs succeeded* or *Weekly back-up summary · 2 problems*.
 
-The web app sends it, so it needs Mnemosynce's web app to run, as it does in Docker. When the server is down at that moment, or the mail server does not answer, the summary goes out once it can; a summary that failed is tried again an hour later. The first summary after choosing `weekly` covers the time from that choice.
+!!! note "The web app sends the summary"
+
+    The summary needs Mnemosynce's web app to run, as it does in Docker. Without the web app, no summary goes out.
+
+When the server is down at that moment, or the mail server does not answer, the summary goes out once it can; a summary that failed is tried again an hour later. The first summary after choosing `weekly` covers the time from that choice.
 
 ---
 
