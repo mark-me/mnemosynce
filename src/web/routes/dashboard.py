@@ -16,7 +16,7 @@ import logging
 from flask import Blueprint, current_app, redirect, render_template, request, url_for
 
 from backup_server.database import LOCAL, REMOTE, LogDB
-from backup_server.space import kept_by
+from backup_server.space import retention
 from web.auth import login_required
 from web.clock import show_unix
 from web.dashboard_data import (
@@ -211,8 +211,8 @@ def _with_space(task_stats: list[dict], spaces: dict[str, dict]) -> list[dict]:
 def space(task_name: str):
     """The space a task's snapshots take, as counted after its last backup:
     what the task takes, what it would take as full copies, and per snapshot
-    what it added, what deleting it would free and the retention rule that
-    keeps it."""
+    what it added, what deleting it would free, and the retention rules that
+    keep it and until when."""
     db = _db_path()
     stores = {}
     for which in (LOCAL, REMOTE):
@@ -232,12 +232,12 @@ def _store_space(totals: dict | None, snapshots: list[dict]) -> dict:
     its first count), ``rows`` (its snapshots) and ``errors`` (what the
     remote store's last count could not count). A figure not counted shows
     as a dash."""
-    rules = kept_by([s["snapshot"] for s in snapshots])
+    kept = retention([s["snapshot"] for s in snapshots])
     rows = [{
         **s,
         "added_text": format_bytes(s["added"]),
         "freed_text": format_bytes(s["freed"]),
-        "kept_by": rules.get(s["snapshot"], []),
+        "kept": kept.get(s["snapshot"]),
     } for s in snapshots]
     if not totals:
         return {"summary": None, "rows": rows, "errors": []}

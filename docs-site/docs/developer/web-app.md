@@ -237,4 +237,4 @@ Key functions:
 | `format_duration(seconds)` | A duration as `45 s`, `12 min` or `1 h 5 min` |
 | `format_bytes(size)` | A size in powers of 1000, as `340 MB` or `1.2 GB` |
 
-`get_task_durations()` covers the steps in `STEP_ESTIMATES`, the space step included. The dashboard's *Space* column reads `LogDB.last_space()`; `GET /dashboard/space/<task>` shows a task's last count on each store with `LogDB.snapshot_space()` and `space.kept_by()`, as of today, and for the remote store the errors of its last count.
+`get_task_durations()` covers the steps in `STEP_ESTIMATES`, the space step included. The dashboard's *Space* column reads `LogDB.last_space()`; `GET /dashboard/space/<task>` shows a task's last count on each store with `LogDB.snapshot_space()` and `space.retention()`, as of today, and for the remote store the errors of its last count.

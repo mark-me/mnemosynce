@@ -43,6 +43,7 @@ from werkzeug.datastructures import Headers
 from backup_server import check as checking
 from backup_server import restore as restoring
 from backup_server.database import LogDB
+from backup_server.space import retention
 from web import scheduler, snapshot_compare
 from web import snapshot_browser as browser
 from web.auth import login_required
@@ -100,15 +101,16 @@ def index():
 @setup_complete_required
 def task(task: str):
     """A task's snapshots, newest first, with what each added where it is
-    known, and how its last check ended."""
+    known, until when the retention keeps it, and how its last check ended."""
     task_dir = _task_dir(task)
     found = browser.snapshots(task_dir)
     added = _added(task)
     checked = _last_checks(task_dir.name)
     remote = read_config(current_app).get("dir_backup_remote")
     sent = checking.synced(task_dir, remote, task_dir.name) if isinstance(remote, str) else set()
+    kept = retention(found)
     rows = [{"name": n, "added": format_bytes(added[n]) if n in added else "",
-             "check": checked.get(n), "sent": n in sent} for n in found]
+             "kept": kept.get(n), "check": checked.get(n), "sent": n in sent} for n in found]
     return render_template("web/snapshot_list.html", task=task, snapshots=rows,
                            running=scheduler.is_run_active())
 

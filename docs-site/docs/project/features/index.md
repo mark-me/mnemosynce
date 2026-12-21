@@ -57,6 +57,6 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v0.11.0 | [The history of the configuration](config-history.md) | Planned | [#109](https://github.com/mark-me/mnemosynce/issues/109) |
 | v0.11.0 | [Move to another server](move-server.md) | Planned | [#110](https://github.com/mark-me/mnemosynce/issues/110) |
 | v0.11.0 | [The remote store's key in the web UI](remote-store-key.md) | Planned | [#111](https://github.com/mark-me/mnemosynce/issues/111) |
-| v0.11.0 | [How long a snapshot is kept](retention-in-snapshots.md) | Planned | [#150](https://github.com/mark-me/mnemosynce/issues/150) |
+| v0.11.0 | [How long a snapshot is kept](retention-in-snapshots.md) | Done | [#150](https://github.com/mark-me/mnemosynce/issues/150) |
 | v1.0.0 | [What stays stable](stability-promise.md) | Planned | [#59](https://github.com/mark-me/mnemosynce/issues/59) |
 | v1.0.0 | [Screenshots of the web UI](ui-screenshots.md) | Planned | [#147](https://github.com/mark-me/mnemosynce/issues/147) |

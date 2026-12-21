@@ -6,7 +6,7 @@ icon: lucide/calendar-clock
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.11.0](../roadmap.md#v0110) | Planned | [#150](https://github.com/mark-me/mnemosynce/issues/150) | [Retention policy](../../user/configuration.md#retention-policy), [Browse a snapshot](snapshot-browser.md), [Where the space goes](storage-insight.md) |
+| [v0.11.0](../roadmap.md#v0110) | Done | [#150](https://github.com/mark-me/mnemosynce/issues/150) | [Retention policy](../../user/configuration.md#retention-policy), [Browse a snapshot](snapshot-browser.md), [Where the space goes](storage-insight.md) |
 
 ## Why
 
@@ -41,8 +41,8 @@ The same badges and date replace the names of the rules in the *Kept by* column 
 
 ## Done when
 
-- [ ] The Snapshots page of a task shows per snapshot the rules that keep it, as badges with the rule in words, and the date until which it is kept
-- [ ] A snapshot no rule keeps says it goes at the next backup
-- [ ] The date agrees with `kept_by()` on every day up to it, in a test
-- [ ] The task's page under *Where the space goes* shows the same, for the local and the remote store
-- [ ] The restoring guide and the configuration guide's retention policy describe it
+- [x] The Snapshots page of a task shows per snapshot the rules that keep it, as badges with the rule in words, and the date until which it is kept
+- [x] A snapshot no rule keeps says it goes at the next backup
+- [x] The date agrees with `kept_by()` on every day up to it, in a test
+- [x] The task's page under *Where the space goes* shows the same, for the local and the remote store
+- [x] The restoring guide and the configuration guide's retention policy describe it

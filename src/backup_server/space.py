@@ -18,7 +18,8 @@ task folder once and counts each file on the disk once:
 
 Sizes are the blocks a file takes (``st_blocks``), as ``du`` counts them, not
 its length. ``kept_by()`` names the retention rules that keep a snapshot, by
-the same rules as ``delete_old_backups.sh``.
+the same rules as ``delete_old_backups.sh``, and ``retention()`` adds until
+when they keep it.
 """
 
 import os
@@ -203,6 +204,66 @@ def kept_by(names: list[str], today: date | None = None) -> dict[str, list[str]]
             if name in kept:
                 rules[name].append(rule)
     return rules
+
+
+def _last_of_month(year: int, month: int) -> date:
+    """The last day of a month, where ``month`` may run past 12."""
+    year, month = year + (month - 1) // 12, (month - 1) % 12 + 1
+    following = date(year + 1, 1, 1) if month == 12 else date(year, month + 1, 1)
+    return following - timedelta(days=1)
+
+
+def _kept_until(name: str, rule: str) -> date:
+    """The last day ``rule`` keeps the snapshot ``name``, by the windows of
+    ``kept_by()``."""
+    day = date.fromisoformat(name)
+    if rule == "daily":
+        return day + timedelta(days=6)
+    if rule == "weekly":       # a Monday, kept through the Sunday of the fifth week
+        return day + timedelta(days=34)
+    if rule == "monthly":
+        return _last_of_month(day.year, day.month + 12)
+    return date(day.year + 5, 12, 31)
+
+
+_MONTHS = ("January", "February", "March", "April", "May", "June", "July",
+           "August", "September", "October", "November", "December")
+
+
+def _rule_in_words(name: str, rule: str) -> str:
+    """A rule that keeps the snapshot ``name``, in words, for its tooltip; the
+    month in English, whatever the server's locale."""
+    day = date.fromisoformat(name)
+    if rule == "yearly":
+        return f"The first snapshot of {day.year}: kept for 6 years"
+    if rule == "monthly":
+        return f"The first snapshot of {_MONTHS[day.month - 1]} {day.year}: kept for 13 months"
+    if rule == "weekly":
+        return "A Monday's snapshot: kept for 5 weeks"
+    return "A snapshot of the last 7 days: kept for 7 days"
+
+
+def retention(names: list[str], today: date | None = None) -> dict[str, dict]:
+    """How long the retention keeps each snapshot, for the pages.
+
+    Args:
+        names: The snapshot names, dates such as ``2026-12-16``.
+        today: The day retention runs; today by default.
+
+    Returns:
+        Per name ``rules``, the rules that keep it as ``kept_by()`` gives them,
+        each with its ``rule``, ``label`` and ``title`` (the rule in words), and
+        ``until``, the last day a rule still keeps it as ``YYYY-MM-DD``; None
+        when no rule keeps it, so the next retention removes it.
+    """
+    result = {}
+    for name, rules in kept_by(names, today).items():
+        result[name] = {
+            "rules": [{"rule": r, "label": r.capitalize(), "title": _rule_in_words(name, r)}
+                      for r in rules],
+            "until": max(_kept_until(name, r) for r in rules).isoformat() if rules else None,
+        }
+    return result
 
 
 # ----------------------------------------------------------------------------

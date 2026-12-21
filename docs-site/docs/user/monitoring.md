@@ -138,7 +138,7 @@ After each backup, a step of its own, **space**, counts the task's folder on the
 |--------|---------------|
 | **Added** | The files that were new or changed since the snapshot before: the space that backup took. Counted oldest first, so a file is counted for the first snapshot that holds it |
 | **Freed when deleted** | The files no other snapshot holds. A file that is also linked from elsewhere, such as from another task's folder, would stay on the disk, so it is not counted |
-| **Kept by** | The [retention](configuration.md#retention-policy) rules that keep it: *daily*, *weekly*, *monthly*, *yearly*. *Removed by the next retention* means no rule keeps it any more |
+| **Kept** | The [retention](configuration.md#retention-policy) rules that keep it, *Yearly*, *Monthly*, *Weekly*, *Daily*, and the last day they do. *Goes at the next backup* means no rule keeps it any more |
 
 The figures are those of the last count, after the task's last backup; the page says when that was. Below them, the same figures for [the remote store](#the-remote-store).
 
@@ -158,7 +158,7 @@ When the store would be full within `store_warning_days` (two weeks by default; 
 
 After a sync that succeeded, the space step also counts the task's folder on the remote store: over SSH, with the tools that are on the remote server (`df`, `du`, `find` and `ls`, which every Linux and BusyBox system has), or directly when `dir_backup_remote` is a local path. When the sync did not succeed there is nothing new to count, and the task's page keeps the figures of the last count.
 
-**On the task's page**, under *On the remote store*, the same figures as for the local store: what the task takes, as full copies, the free space, and per snapshot what it added, what deleting it would free, and the retention rule that keeps it (the sync mirrors the local snapshots, so the same rules apply). A file that is linked twice within one snapshot, which only happens when the source has hard links of its own, is not counted as freed on the remote store.
+**On the task's page**, under *On the remote store*, the same figures as for the local store: what the task takes, as full copies, the free space, and per snapshot what it added, what deleting it would free, and how long the retention keeps it (the sync mirrors the local snapshots, so the same rules apply). A file that is linked twice within one snapshot, which only happens when the source has hard links of its own, is not counted as freed on the remote store.
 
 **What it could not count** is listed in a yellow box above them, with the reason, such as a remote server that could not be reached, or a tool that is missing there; a dash marks each figure that is missing. This never makes the step or the task fail, and is not in the [email reports](#email-reports).
 
