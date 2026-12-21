@@ -211,7 +211,16 @@ Mnemosynce applies a fixed retention window — you cannot currently change it p
 | Monthly | The first snapshot of this month and of each of the 12 months before |
 | Yearly | The first snapshot of this year and of each of the 5 years before |
 
-The page of a task under [Where the space goes](monitoring.md#where-the-space-goes) shows which rules keep each snapshot.
+The **Kept** column on the [Snapshots page](restoring.md#browsing-a-snapshot-in-the-web-ui) of a task, and on its page under [Where the space goes](monitoring.md#where-the-space-goes), shows per snapshot the rules that keep it, as badges, and the last day they do: *until 2027-12-31*. The first backup after that day removes it. Hover over a badge for the rule in words. The date follows from the rules, as of today:
+
+| Rule | Kept until |
+|------|------------|
+| Daily | 6 days after the snapshot |
+| Weekly | 34 days after the Monday it was made, the Sunday of the fifth week |
+| Monthly | The last day of the same month a year later |
+| Yearly | 31 December, 5 years later |
+
+A snapshot with more than one rule, such as the first snapshot of a year, which is also the first of its month, is kept until the latest of them. *Goes at the next backup* means no rule keeps it any more: the next backup's retention removes it.
 
 ## The mail server
 

@@ -11,7 +11,7 @@ import pytest
 from backup_server.backup_task import BackupTask
 from backup_server.database import INTERRUPTED_STEP, LogDB
 from backup_server.email_report import run_failed
-from backup_server.space import count_task, kept_by
+from backup_server.space import count_task, kept_by, retention
 from tests.helpers import make_step, make_task_status
 from web.dashboard_data import format_bytes
 
@@ -147,6 +147,51 @@ def test_kept_by_agrees_with_the_retention_script(tmp_path):
     assert left == sorted(n for n, rules in kept_by(names, today).items() if rules)
 
 
+# --- until when ---------------------------------------------------------------------
+
+
+def test_retention_says_until_when_and_why():
+    today = date(2026, 12, 16)  # a Wednesday
+    kept = retention(["2021-06-01", "2025-03-02", "2026-11-03", "2026-12-01", "2026-12-07",
+                      "2026-12-08", "2026-12-14", "2026-12-16"], today)
+    assert kept["2026-12-16"]["until"] == "2026-12-22"           # daily: 6 days on
+    assert kept["2026-12-14"]["until"] == "2027-01-17"           # weekly: the fifth Sunday
+    assert kept["2026-12-07"]["until"] == "2027-01-10"
+    assert kept["2026-12-01"]["until"] == "2027-12-31"           # monthly: 12 months on
+    assert kept["2026-11-03"]["until"] == "2031-12-31"           # yearly wins over monthly
+    assert kept["2021-06-01"]["until"] == "2026-12-31"           # its last year
+    assert kept["2026-12-08"] == {"rules": [], "until": None}    # goes at the next backup
+    assert [r["label"] for r in kept["2026-11-03"]["rules"]] == ["Yearly", "Monthly"]
+    titles = [r["title"] for r in kept["2026-11-03"]["rules"]]
+    assert titles == ["The first snapshot of 2026: kept for 6 years",
+                      "The first snapshot of November 2026: kept for 13 months"]
+
+
+def test_the_month_after_december_is_counted_right():
+    kept = retention(["2026-02-01"], date(2026, 2, 1))
+    assert kept["2026-02-01"]["until"] == "2031-12-31"
+    kept = retention(["2025-01-01", "2025-12-01", "2026-01-05"], date(2026, 1, 5))
+    assert kept["2025-12-01"]["until"] == "2026-12-31"
+
+
+def test_the_date_agrees_with_kept_by_on_every_day():
+    """Run the retention day by day as the script does, removing what no rule
+    keeps: a snapshot stays through its date and goes the day after."""
+    start = date(2026, 12, 16)
+    names = sorted({(start - timedelta(days=d)).isoformat()
+                    for d in [*range(0, 45), 60, 75, 100, 200, 340, 370, 400, 800, 1500, 2100]})
+    until = {n: r["until"] for n, r in retention(names, start).items()}
+    left, day = [n for n in names if until[n]], start
+    last = max(date.fromisoformat(u) for u in until.values() if u)
+    while left:
+        rules = kept_by(left, day)
+        for name in left:
+            assert bool(rules[name]) == (day.isoformat() <= until[name]), (name, day)
+        left = [n for n in left if rules[n]]
+        day += timedelta(days=1)
+    assert day == last + timedelta(days=2)   # the last one went the day after its date
+
+
 # --- the step -----------------------------------------------------------------------
 
 
@@ -260,7 +305,9 @@ def test_the_space_page_lists_the_snapshots(app, client):
     assert '<div class="fs-4 fw-semibold text-success">299 B</div>' in html
     assert ">60% of the full copies<" in html
     assert html.index(names[1]) < html.index(names[0])   # newest first
-    assert "daily" in html
+    assert 'title="A snapshot of the last 7 days: kept for 7 days">Daily</span>' in html
+    assert f"until {retention(names)[names[1]]['until']}" in html
+    assert 'user/configuration/#retention-policy"' in html
 
 
 def test_the_space_page_before_any_count(client):

@@ -6,6 +6,12 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- How long a snapshot is kept: a column **Kept** on the Snapshots page of a task shows the retention rules that keep each snapshot as badges, *Yearly*, *Monthly*, *Weekly*, *Daily*, with the rule in words as a tooltip, and the date until which they keep it. A snapshot no rule keeps any more says it goes at the next backup. The task's page under *Where the space goes* shows the same, for the local and the remote store; see [the retention policy](../user/configuration.md#retention-policy) ([#150](https://github.com/mark-me/mnemosynce/issues/150))
+
 ## 📦 v0.10.0 {#v0100}
 
 <span class="md-tag">Release</span>

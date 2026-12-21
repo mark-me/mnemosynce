@@ -1,0 +1,14 @@
+{#- How long the retention keeps a snapshot: ``space.retention()`` per snapshot. -#}
+{% set colours = {"yearly": "text-bg-primary", "monthly": "text-bg-info",
+                  "weekly": "text-bg-secondary", "daily": "text-bg-light border"} %}
+
+{% macro kept(r) -%}
+{% if r and r.until %}
+<span class="kept">
+  {% for rule in r.rules %}<span class="badge {{ colours[rule.rule] }} me-1" title="{{ rule.title }}">{{ rule.label }}</span>{% endfor %}
+  <span class="small text-body-secondary text-nowrap">until {{ r.until }}</span>
+</span>
+{% else %}
+<span class="small text-body-secondary kept" title="No retention rule keeps it any more">Goes at the next backup</span>
+{% endif %}
+{%- endmacro %}

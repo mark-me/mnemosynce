@@ -15,7 +15,7 @@ import os
 import shutil
 import threading
 import time
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from email import message_from_string
 from pathlib import Path
 
@@ -41,6 +41,7 @@ from backup_server.check_report import compose, describe_checks, needs_email, su
 from backup_server.config_file import monthly_check_errors
 from backup_server.database import INTERRUPTED_CHECK, LogDB
 from backup_server.email_report import EmailReport
+from backup_server.space import retention
 from backup_server.weekly_summary import summarise
 from web import monthly_check, scheduler
 from web.clock import server_zone
@@ -341,6 +342,22 @@ def test_the_snapshot_list_offers_a_check(client, web):
     remote_buttons = html.split('name="against" value="remote"')[1:]
     assert "disabled" not in remote_buttons[0].split(">")[0]
     assert "disabled" in remote_buttons[1].split(">")[0]
+
+
+def test_the_snapshot_list_says_how_long_each_is_kept(client, web):
+    task_dir, _, _ = web
+    today = date.today()
+    newest, first, gone = ((today - timedelta(days=d)).isoformat() for d in (0, 10, 9))
+    for name in (newest, first, gone):
+        (task_dir / name).mkdir(exist_ok=True)
+    html = client.get("/snapshots/docs/").get_data(as_text=True)
+    row = html.split(f">{newest}</a>")[1].split("</tr>")[0]
+    until = retention([newest, first, gone])[newest]["until"]
+    assert ">Daily</span>" in row and f"until {until}" in row
+    if today.weekday() != 2 and first[:7] == gone[:7]:  # no Monday, nor the first of its month
+        row = html.split(f">{gone}</a>")[1].split("</tr>")[0]
+        assert "Goes at the next backup" in row
+    assert 'user/configuration/#retention-policy"' in html
 
 
 def test_a_check_runs_and_goes_into_the_history(app, client, web):
