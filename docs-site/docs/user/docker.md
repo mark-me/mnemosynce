@@ -238,6 +238,9 @@ The `/data` volume is preserved across image updates. Which tag to use, what to 
 
 **Settings → :lucide-truck: Move to another server** moves Mnemosynce to a new machine, without copying the data folder by hand.
 
+![Move to another server: export this server, or import the export of another](../images/screens/transfer-light.webp#only-light){ .screenshot loading=lazy }
+![Move to another server: export this server, or import the export of another](../images/screens/transfer-dark.webp#only-dark){ .screenshot loading=lazy }
+
 1. **On the old server, export it.** Choose a password and download the file, `mnemosynce-<date>.export`. It holds the configuration and its history, the SSH keys made in the web UI with the hosts they are for, the trusted host keys, and the run history.
 2. **Bring the snapshots along, or leave them.** An export does not hold them: move the disks of the stores, or leave the stores where they are and mount them on the new server at the paths the configuration names.
 3. **On the new server, import it.** Start the container with its own environment variables, log in, and choose **Import from another server** in the first step of the setup wizard (or under **Settings** later). Give the file and its password: Mnemosynce shows what the export holds before it writes anything, and **Import** puts it in place.

@@ -6,7 +6,7 @@ icon: lucide/image
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.0.0](../roadmap.md#v100) | Planned | [#147](https://github.com/mark-me/mnemosynce/issues/147) | [User guide](../../user/index.md), [What stays stable](stability-promise.md), [D5](../decisions.md#d5) |
+| [v1.0.0](../roadmap.md#v100) | Done | [#147](https://github.com/mark-me/mnemosynce/issues/147) | [User guide](../../user/index.md), [What stays stable](stability-promise.md), [D5](../decisions.md#d5) |
 
 ## Why
 
@@ -40,7 +40,7 @@ The user guide describes the screens of the web UI in words: the dashboard, the 
 
 ## Done when
 
-- [ ] Each screen the user guide describes has a screenshot next to its text, in a light and a dark version that follow the guide's theme
-- [ ] A script makes them from the web app with demo data, and fails on a screen it cannot open
-- [ ] The screenshots are in the help in the image, within the size limit
-- [ ] The developer guide says how to make them again
+- [x] Each screen the user guide describes has a screenshot next to its text, in a light and a dark version that follow the guide's theme
+- [x] A script makes them from the web app with demo data, and fails on a screen it cannot open
+- [x] The screenshots are in the help in the image, within the size limit
+- [x] The developer guide says how to make them again

@@ -19,6 +19,9 @@ When you open Mnemosynce for the first time — or whenever the setup checks are
 
 Moving from another server? Choose **:lucide-truck: Import from another server** at the top of this step: the export of the old server brings its configuration, keys and history, and the wizard goes on with the connection tests. See [moving to another server](docker.md#moving-to-another-server).
 
+![Step 1 of the setup wizard: the configuration](../images/screens/wizard-config-light.webp#only-light){ .screenshot loading=lazy }
+![Step 1 of the setup wizard: the configuration](../images/screens/wizard-config-dark.webp#only-dark){ .screenshot loading=lazy }
+
 Otherwise, write your backup configuration in YAML. A template is pre-loaded to get you started. See the [Configuration reference](configuration.md) for every available field.
 
 Click **:lucide-save: Save configuration** to validate and persist the file. The **Next** button appears once the file is saved and valid.
@@ -28,6 +31,9 @@ Click **:lucide-save: Save configuration** to validate and persist the file. The
 ### Step 2 — SSH Keys
 
 Generate an ed25519 keypair for each remote host you need to access. After generating a key:
+
+![Step 2 of the setup wizard: the SSH keys](../images/screens/wizard-ssh-keys-light.webp#only-light){ .screenshot loading=lazy }
+![Step 2 of the setup wizard: the SSH keys](../images/screens/wizard-ssh-keys-dark.webp#only-dark){ .screenshot loading=lazy }
 
 1. Copy the public key displayed on screen.
 2. Paste it into `~/.ssh/authorized_keys` on the remote host.
@@ -39,6 +45,9 @@ You can generate as many keys as you need. The private keys never leave the serv
 ### Step 3 — Connections
 
 Test that the server can reach its sources and send email.
+
+![Step 3 of the setup wizard: one host tested, one still to test](../images/screens/wizard-connections-light.webp#only-light){ .screenshot loading=lazy }
+![Step 3 of the setup wizard: one host tested, one still to test](../images/screens/wizard-connections-dark.webp#only-dark){ .screenshot loading=lazy }
 
 | Test | What it checks |
 |------|---------------|
@@ -56,6 +65,9 @@ Once you have trusted the host keys, test every remote host. When all of them pa
 ### Step 4 — Schedule
 
 Set a cron expression to run backups automatically. This sets the **global default schedule** that applies to all tasks. Use the quick-preset buttons or type your own expression. Times are in the server's [time zone](scheduling.md#the-time-zone), which the step names. Per-task schedule overrides can be configured from the full Schedule page after setup is complete.
+
+![Step 4 of the setup wizard: the schedule](../images/screens/wizard-schedule-light.webp#only-light){ .screenshot loading=lazy }
+![Step 4 of the setup wizard: the schedule](../images/screens/wizard-schedule-dark.webp#only-dark){ .screenshot loading=lazy }
 
 | Preset | Expression | Runs |
 |--------|-----------|------|

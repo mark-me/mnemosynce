@@ -1,0 +1,6 @@
+/* The screenshots of the web UI in the user guide (docs-site/screenshots.py):
+   a thin border sets them off from the page, in both themes */
+.md-typeset img.screenshot {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.4rem;
+}

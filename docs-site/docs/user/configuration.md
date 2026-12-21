@@ -6,6 +6,9 @@ icon: lucide/file-code
 
 Mnemosynce is configured through a single YAML file (`backup_config.yml`): its tasks with [the task form](#the-task-form), and all of it in the YAML editor of the web UI or with any text editor.
 
+![The configuration editor, with backup_config.yml](../images/screens/editor-light.webp#only-light){ .screenshot loading=lazy }
+![The configuration editor, with backup_config.yml](../images/screens/editor-dark.webp#only-dark){ .screenshot loading=lazy }
+
 ## Minimal example
 
 ```yaml
@@ -130,6 +133,9 @@ See [Scheduling](scheduling.md) for the full guide including the web UI walkthro
 
 **Settings → :lucide-list-checks: Tasks** lists the tasks, each with **Edit**, and **Add a task**. The form shows every field of a task with a line on what it does: the name, the source, the excludes, what runs before the backup, the schedule, the bandwidth limit of its sync and when it counts as late. It writes the same `backup_config.yml` as the YAML editor, so a task saved in the form is in the editor, and the other way round.
 
+![The task form, editing a task](../images/screens/task-form-light.webp#only-light){ .screenshot loading=lazy }
+![The task form, editing a task](../images/screens/task-form-dark.webp#only-dark){ .screenshot loading=lazy }
+
 - **The source** is a folder on this server, or a login and a folder on another machine; the machines already in the configuration are offered.
 - **Before the backup**: nothing, a [ready-made database dump](databases/index.md#ready-made-dump-settings), with only the names that database takes, or a command of your own, each with its time limit.
 - **The schedule**: the global one, one of its own, or none, so the task runs only when you start it. The next runs show below it.
@@ -222,6 +228,9 @@ monthly_check: false
 ## The history of the configuration
 
 Every save of the configuration is kept: from the editor, the task form, the setup wizard, the Schedule page and an [import](docker.md#moving-to-another-server). **:lucide-history: History**, at the top of the configuration editor, lists every version, newest first, with its time, where it came from, and what changed against the version before: lines removed in red, lines added in green.
+
+![The history of the configuration: each version with what it changed](../images/screens/config-history-light.webp#only-light){ .screenshot loading=lazy }
+![The history of the configuration: each version with what it changed](../images/screens/config-history-dark.webp#only-dark){ .screenshot loading=lazy }
 
 **:lucide-rotate-ccw: Back to this version** shows what putting that version back changes in the configuration as it is now. **Put this version back** then saves it, with the same checks as a save in the editor: it becomes the newest version, and can be undone in its turn. A version that no longer passes the checks, for example because a field it uses has since been renamed, shows why and cannot be put back as it is; **Open in the editor** opens it to fix, and nothing is written until you save.
 

@@ -1,0 +1,653 @@
+"""Make the screenshots of the web UI in the user guide.
+
+Run from the repository, after a change to a screen and before each release::
+
+    uv run --extra screenshots playwright install chromium   # once
+    uv run --extra screenshots python docs-site/screenshots.py
+
+It starts the web app on demo data, opens each screen in a headless Chromium
+(Playwright), in the light and the dark theme, and saves them as WebP in
+``docs/images/screens/``, as ``<name>-light.webp`` and
+``<name>-dark.webp``. A screen that does not open, or a page that logs a
+script error, fails the run, as does a set of screenshots larger than
+``MAX_TOTAL`` together. ``--only NAME`` makes the screenshots of one screen.
+
+The demo data is made up: tasks such as ``photos`` from ``laptop.example`` to a
+remote store on ``nas.example``, with a run history and snapshots. The clock
+stands still at ``NOW``, in the app (time-machine) and in the browser, so the
+same app gives the same screenshots. The app runs in a mount namespace of its
+own (``unshare``) with an empty ``/srv``, so the demo's folders have the paths
+a reader would have, such as ``/srv/backups``, and nothing of this machine
+is in a screenshot.
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import logging
+import os
+import shutil
+import subprocess
+import sys
+import threading
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+OUT = HERE / "docs" / "images" / "screens"
+MAX_TOTAL = 3 * 1024 * 1024
+WIDTH, HEIGHT = 1100, 760
+QUALITY = 80
+SAME_PIXELS = 50
+ZONE = "Europe/Amsterdam"
+# A Monday evening; in the demo's zone, which time-machine then sets as the local one
+NOW = datetime(2027, 3, 15, 21, 40, tzinfo=ZoneInfo(ZONE))
+SRV = Path("/srv")
+DATA = SRV / "mnemosynce"
+STORE = SRV / "backups"
+REMOTE = "backup@nas.example:/volume1/backups"
+LOGIN = ("admin", "demo-password-for-screenshots")
+INSIDE = "MNEMOSYNCE_SCREENSHOTS_INSIDE"
+
+CONFIG = """\
+# Mnemosynce: what to back up, and where to
+dir_backup_local: /srv/backups
+dir_backup_remote: backup@nas.example:/volume1/backups
+email_sender: backups@example.com
+email_report: me@example.com
+email_when: failures
+
+# Every night at three, unless a task has its own schedule
+schedule:
+  cron: "0 3 * * *"
+  enabled: true
+
+tasks:
+  # The pictures on the laptop, over SSH
+  - name: photos
+    dir_source: me@laptop.example:/home/me/Pictures/
+    excludes:
+      - "*.tmp"
+      - .thumbnails/
+
+  - name: documents
+    dir_source: /srv/documents/
+
+  # Nextcloud's files, and its database dumped first
+  - name: nextcloud
+    dir_source: /srv/nextcloud/
+    before_backup:
+      postgres:
+        container: nextcloud-db
+        database: nextcloud
+    schedule:
+      cron: "30 2 * * *"
+      enabled: true
+    sync_bandwidth_limit: 5M
+
+  - name: home-assistant
+    dir_source: /srv/home-assistant/
+    before_backup:
+      sqlite:
+        file: home-assistant_v2.db
+    schedule:
+      cron: "0 4 * * 0"
+      enabled: true
+"""
+
+TASKS = {   # name: (the hour and minute it runs at, the days of the week or None)
+    "photos": ((3, 0), None),
+    "documents": ((3, 0), None),
+    "nextcloud": ((2, 30), None),
+    "home-assistant": ((4, 0), {6}),
+}
+SOURCES = {
+    "photos": {
+        "2026/holiday/beach.jpg": 2_400_000, "2026/holiday/dunes.jpg": 2_100_000,
+        "2026/birthday/cake.jpg": 1_800_000, "2027/snow/garden.jpg": 2_600_000,
+        "2027/snow/street.jpg": 2_300_000, "scans/passport.pdf": 900_000,
+    },
+    "documents": {
+        "taxes/2026/return.pdf": 300_000, "taxes/2026/receipts.xlsx": 120_000,
+        "house/mortgage.pdf": 450_000, "house/insurance.pdf": 210_000,
+        "letters/landlord.odt": 40_000, "notes.md": 6_000,
+    },
+    "nextcloud": {
+        "data/me/files/Projects/plan.odt": 80_000, "data/me/files/Projects/budget.ods": 60_000,
+        "data/me/files/Photos/cat.jpg": 1_500_000, "config/config.php": 4_000,
+        "nextcloud.sql": 3_200_000,
+    },
+    "home-assistant": {
+        "configuration.yaml": 3_000, "automations.yaml": 9_000, "secrets.yaml": 1_000,
+        "home-assistant_v2.db.backup": 5_400_000,
+    },
+}
+ARRIVALS = {   # files that appear on a day, or are gone after one: (size, from, until)
+    "photos": {"2027/spring/tulips.jpg": (2_200_000, "2027-03-13", None),
+               "2027/spring/blossom.jpg": (2_000_000, "2027-03-14", None)},
+    "documents": {"taxes/2027/return.pdf": (320_000, "2027-03-10", None),
+                  "taxes/2027/salary.pdf": (90_000, "2027-03-12", None),
+                  "letters/bank.odt": (35_000, "2027-03-13", None),
+                  "drafts/old-notes.md": (5_000, None, "2027-03-11"),
+                  "drafts/todo.md": (2_000, None, "2027-03-11")},
+    "nextcloud": {}, "home-assistant": {},
+}
+CHANGES = {   # files that change now and then, so the snapshots differ
+    "photos": ["2027/snow/garden.jpg", "scans/passport.pdf"],
+    "documents": ["notes.md", "taxes/2026/receipts.xlsx"],
+    "nextcloud": ["nextcloud.sql", "data/me/files/Projects/plan.odt"],
+    "home-assistant": ["home-assistant_v2.db.backup", "automations.yaml"],
+}
+
+
+# --- the demo data ------------------------------------------------------------
+
+
+def _write(path: Path, size: int, seed: str, moment: datetime) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    block = (seed.encode() * (1 + 4096 // max(1, len(seed))))[:4096]
+    with path.open("wb") as fh:
+        for _ in range(size // 4096):
+            fh.write(block)
+        fh.write(block[: size % 4096])
+    os.utime(path, (moment.timestamp(), moment.timestamp()))
+
+
+def _vary(text: str, spread: int) -> int:
+    """A number from 0 to *spread* that depends on *text* only."""
+    return sum(text.encode()) * 7919 % (spread + 1)
+
+
+def _files(task: str, day: date) -> dict[str, int]:
+    """The files of *task* on *day*, with their sizes."""
+    files = dict(SOURCES[task])
+    for name, (size, since, until) in ARRIVALS[task].items():
+        if (since is None or day.isoformat() >= since) and (until is None
+                                                             or day.isoformat() <= until):
+            files[name] = size
+    return files
+
+
+def _snapshot_days(task: str) -> list[date]:
+    """The snapshots the retention rules keep of a year of backups."""
+    from backup_server.space import kept_by
+
+    (_, days) = TASKS[task]
+    today = NOW.date()
+    candidates = [today - timedelta(days=n) for n in range(400)]
+    if days:
+        candidates = [d for d in candidates if d.weekday() in days]
+    names = [d.isoformat() for d in candidates]
+    kept = kept_by(names, today)
+    return sorted(date.fromisoformat(n) for n, rules in kept.items() if rules)
+
+
+def make_sources() -> None:
+    for task in SOURCES:
+        if task == "photos":
+            continue   # on the laptop
+        for name, size in _files(task, NOW.date()).items():
+            moment = NOW - timedelta(hours=2 + _vary(name, 200))
+            _write(SRV / task / name, size, f"{task}/{name}/now", moment)
+
+
+def make_snapshots() -> dict[str, list[str]]:
+    """The snapshots in the local store, with unchanged files as hard links."""
+    made = {}
+    for task in SOURCES:
+        task_dir = STORE / task
+        previous: Path | None = None
+        names = []
+        ((hour, minute), _) = TASKS[task]
+        for day in _snapshot_days(task):
+            snap = task_dir / day.isoformat()
+            taken = datetime(day.year, day.month, day.day, hour, minute, tzinfo=NOW.tzinfo)
+            for name, size in _files(task, day).items():
+                changes = name in CHANGES[task] and (day.toordinal() % 3 == 0)
+                if previous is not None and not changes and (previous / name).exists():
+                    (snap / name).parent.mkdir(parents=True, exist_ok=True)
+                    os.link(previous / name, snap / name)
+                else:
+                    edited = taken - timedelta(hours=3 + _vary(f"{name}{day}", 20))
+                    _write(snap / name, size + (day.toordinal() % 7) * 1000, f"{name}{day}",
+                           edited)
+            for folder in sorted((p for p in snap.rglob("*") if p.is_dir()), reverse=True):
+                os.utime(folder, (taken.timestamp(), taken.timestamp()))
+            os.utime(snap, (taken.timestamp(), taken.timestamp()))
+            previous = snap
+            names.append(snap.name)
+        made[task] = names
+        # Sent to the remote store: all but the newest of a task that failed
+        sent = names if task != "photos" else names[:-1]
+        (task_dir / "synced_remote.lst").write_text(
+            "".join(f"{REMOTE}/{task} {n}\n" for n in sent))
+    return made
+
+
+def _status(task: str, start: datetime, ok: bool, snapshots: list[str], *,
+            message: str | None = None) -> dict:
+    """A run of *task* as the engine stores it, with the space counted."""
+    size = sum(SOURCES[task].values())
+    jitter = _vary(f"{task}{start}", 60)
+    durations = {"backup": 95 + len(task) * 17 + jitter, "retention": 3 + jitter % 4,
+                 "sync": 140 + len(task) * 9 + jitter * 2, "space": 6 + jitter % 5}
+    steps, at = [], start.timestamp()
+    for step, seconds in durations.items():
+        failed = not ok and step == "backup"
+        steps.append({
+            "step": step, "dir_from": f"/srv/{task}/", "dir_to": f"/srv/backups/{task}",
+            "success": not failed, "dt_start": at, "dt_end": at + seconds,
+            "time_elapsed": str(timedelta(seconds=seconds)).rjust(8, "0"),
+            **({"message": message} if failed else {}),
+        })
+        at += seconds
+        if failed:
+            for rest in list(durations)[list(durations).index(step) + 1:]:
+                steps.append({"step": rest, "success": None, "dt_start": None, "dt_end": None,
+                              "skip_reason": "The backup failed"})
+            break
+    status = {"name": task, "success": ok, "dt_task_start": start.timestamp(),
+              "dt_task_end": at, "steps": steps}
+    if ok:
+        count = len(snapshots)
+        space = {
+            "used": int(size * (1.6 + count * 0.05)), "full_copies": size * count,
+            "store_size": 4_000_000_000_000, "store_free": 2_350_000_000_000 - int(
+                (NOW - start).days * -1_500_000_000),
+            "dt_counted": at,
+            "snapshots": [{"name": n,
+                           "added": size * (4 + _vary(n, 14)) // 100 if i else size,
+                           "freed": size * (1 + _vary(n + task, 9)) // 100 if i else 0,
+                           "full_copy": size}
+                          for i, n in enumerate(snapshots)],
+        }
+        status["space"] = space
+        status["space_remote"] = {**space, "store_size": 8_000_000_000_000,
+                                  "store_free": 5_100_000_000_000 - int(
+                                      (NOW - start).days * -2_000_000_000),
+                                  "errors": []}
+    return status
+
+
+def make_history(snapshots: dict[str, list[str]]) -> None:
+    from backup_server.database import LogDB
+
+    with LogDB(str(DATA / "log.db")) as log_db:
+        for back in range(45, -1, -1):
+            day = NOW.date() - timedelta(days=back)
+            for task, ((hour, minute), days) in TASKS.items():
+                if days and day.weekday() not in days:
+                    continue
+                start = datetime(day.year, day.month, day.day, hour, minute, tzinfo=NOW.tzinfo)
+                if start > NOW:
+                    continue
+                kept = [s for s in snapshots[task] if s <= day.isoformat()]
+                failed = task == "photos" and back in (0, 9)
+                log_db.add_task_run(_status(
+                    task, start, not failed, kept,
+                    message="ssh: connect to host laptop.example port 22: No route to host"))
+        # A run the server missed, and a restore and a check by hand
+        log_db.add_missed_run("documents", (NOW - timedelta(days=2, hours=18)).timestamp(), "down")
+        snap = snapshots["documents"][-2]
+        restore = log_db.start_restore("documents", (NOW - timedelta(days=3)).timestamp(), snap,
+                                       "taxes/2026", "/srv/documents/taxes/2026", "copy")
+        log_db.end_restore(restore, {"success": True, "dt_end": (NOW - timedelta(days=3))
+                                     .timestamp() + 4, "files": 2, "bytes": 420_000,
+                                     "message": None})
+        check = log_db.start_check("nextcloud", (NOW - timedelta(days=14)).timestamp(),
+                                   snapshots["nextcloud"][-15], "remote", monthly=True)
+        log_db.end_check(check, {
+            "dt_end": (NOW - timedelta(days=14)).timestamp() + 310, "success": False,
+            "completed": True, "stopped": False, "files": 214, "bytes": 4_844_000,
+            "faults": 1, "changed": 0, "more": 0, "message": "1 difference: 1 different",
+            "differences": [{"path": "data/me/files/Photos/cat.jpg", "kind": "different"}],
+        })
+
+
+def _key_pair(seed: str, comment: str = "") -> tuple[bytes, str]:
+    """An ed25519 key pair made from *seed*, so every run shows the same keys:
+    the private key in OpenSSH's format, and the public key's line."""
+    import hashlib
+
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    key = Ed25519PrivateKey.from_private_bytes(hashlib.sha256(seed.encode()).digest())
+    private = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.OpenSSH,
+                                serialization.NoEncryption())
+    public = key.public_key().public_bytes(serialization.Encoding.OpenSSH,
+                                           serialization.PublicFormat.OpenSSH).decode()
+    return private, f"{public} {comment}".strip() + "\n"
+
+
+def make_keys() -> None:
+    from config import key_hosts
+
+    ssh = DATA / "ssh"
+    ssh.mkdir(parents=True, exist_ok=True)
+    for name in ("laptop", key_hosts.REMOTE_STORE_KEY):
+        private, public = _key_pair(f"key {name}", "mnemosynce@homeserver")
+        (ssh / name).write_bytes(private)
+        (ssh / name).chmod(0o600)
+        (ssh / f"{name}.pub").write_text(public)
+    key_hosts.tie(ssh, "laptop", ["laptop.example"])
+    key_hosts.tie(ssh, key_hosts.REMOTE_STORE_KEY, ["nas.example"])
+    (ssh / "known_hosts").write_text("".join(
+        f"{host} {_key_pair(f'host {host}')[1]}" for host in ("laptop.example", "nas.example")))
+    key_hosts.write_ssh_config(ssh)
+
+
+def make_config(app) -> None:
+    """The configuration, with a history: the wizard, the task form, the editor."""
+    import time_machine
+
+    from web.config_history import write_config
+    from web.setup_state import mark_connection_tested, mark_setup_complete
+
+    path = DATA / "backup_config.yml"
+    first = CONFIG.split("  - name: home-assistant")[0]
+    steps = [
+        (NOW - timedelta(days=60, hours=7, minutes=28),
+         first.replace("\n    sync_bandwidth_limit: 5M", ""), "setup"),
+        (NOW - timedelta(days=41, hours=1, minutes=3), first, "editor"),
+        (NOW - timedelta(days=12, hours=12, minutes=35), CONFIG, "task_form"),
+    ]
+    for moment, text, source in steps:
+        with time_machine.travel(moment, tick=False):
+            write_config(path, text, source)
+    with app.app_context():
+        for host in ("me@laptop.example", "backup@nas.example"):
+            mark_connection_tested(host)
+        mark_setup_complete()
+
+
+# --- the app ------------------------------------------------------------------
+
+
+def start_app() -> tuple[str, object]:
+    """Start the web app on the demo data, in a thread; its address."""
+    from werkzeug.serving import make_server
+
+    from config.config import BaseConfig
+    from web import scheduler
+    from web.app import create_app
+
+    class Demo(BaseConfig):
+        APP_ENV = "production"
+        TESTING = True   # no scheduler thread of its own: the jobs are registered below
+        DATA_ROOT = DATA
+        CONFIG_PATH = DATA / "backup_config.yml"
+        DB_PATH = DATA / "log.db"
+        SSH_KEY_DIR = DATA / "ssh"
+        KNOWN_HOSTS_PATH = DATA / "ssh" / "known_hosts"
+        SSH_CONFIG_PATH = DATA / "ssh" / "ssh_config"
+        HELP_DIR = DATA / "help"
+        ADMIN_USER, ADMIN_PASSWORD = LOGIN
+        SECRET_KEY = "screenshots"
+        SMTP_HOST = "smtp.example.com"
+        SMTP_USER = "backups@example.com"
+        SMTP_PASSWORD = "demo"
+        GMAIL_PASSWORD = ""
+
+    DATA.mkdir(parents=True, exist_ok=True)
+    app = create_app(Demo())
+    make_config(app)
+    make_keys()
+    make_sources()
+    snapshots = make_snapshots()
+    make_history(snapshots)
+    scheduler.refresh_jobs(app)
+    server = make_server("127.0.0.1", 0, app, threaded=True)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{server.server_port}", app
+
+
+# --- the screens --------------------------------------------------------------
+
+
+@dataclass
+class Screen:
+    """A screenshot: the page, what to do there first, and what to wait for."""
+
+    name: str
+    url: str
+    wait: str | None = None
+    prepare: Callable | None = None
+    height: int = HEIGHT
+    selector: str | None = None
+    # Puts the app in the state the screen shows, and returns what undoes it
+    setup: Callable[[], Callable[[], None]] | None = field(default=None, repr=False)
+
+
+def _find(page) -> None:
+    page.fill("#find-form input[name=q]", "garden")
+    page.click("#find-start")
+
+
+def _running_backup(app) -> Callable[[], None]:
+    """A backup of all tasks, at the sync of the second, each step at its own
+    time before ``NOW``; the undo ends it after the screenshot."""
+    import time_machine
+
+    from web.run_state import state
+
+    progress = DATA / "sync-progress"
+
+    def at(minutes: float):
+        return time_machine.travel(NOW - timedelta(minutes=minutes), tick=False)
+
+    def steps(task: str, index: int, begin: float, length: dict[str, float],
+              lines: list[str]) -> float:
+        with at(begin):
+            state.task_started(task, index, len(TASKS))
+            state.add_line(f"Task '{task}' starting ({index} of {len(TASKS)})")
+        for step, minutes in length.items():
+            with at(begin):
+                state.step_running(step)
+                for line in lines if step == "backup" else []:
+                    state.add_line(line)
+            begin -= minutes
+            if begin <= 0:
+                return begin
+            with at(begin):
+                state.step_done(step, True)
+        return begin
+
+    def start() -> None:
+        with at(13):
+            state.start("all", estimates={"documents": {"backup": 250, "sync": 180}},
+                        progress_file=str(progress), tasks=list(TASKS))
+        steps("photos", 1, 13, {"backup": 4.5, "retention": 0.1, "sync": 2.2, "space": 0.2}, [
+            "Backup of me@laptop.example:/home/me/Pictures/ to /srv/backups/photos/2027-03-15",
+            "receiving incremental file list",
+            "2027/spring/",
+            "2027/spring/blossom.jpg",
+            "sent 1.86K bytes  received 2.10M bytes  total size 14.10M",
+        ])
+        with at(6):
+            state.task_ended("photos", True)
+        steps("documents", 2, 6, {"backup": 3.9, "retention": 0.1, "sync": 9}, [
+            "Backup of /srv/documents/ to /srv/backups/documents/2027-03-15",
+            "sending incremental file list",
+            "letters/bank.odt",
+            "taxes/2027/salary.pdf",
+            "sent 1.13M bytes  received 2.41K bytes  total size 1.33M",
+            "Retention: keeping 23 snapshots, removing 2027-02-07",
+            "Sync to backup@nas.example:/volume1/backups/documents",
+        ])
+        progress.write_text("task=documents\nsnapshots_total=3\nsnapshots_done=1\n"
+                            "snapshots_failed=0\nsnapshot=2027-03-14\nfiles=184\n"
+                            "bytes=96468992\nspeed=4718592\nbwlimit=\n")
+        return lambda: state.finish(True)
+
+    return start
+
+
+def _in_the_wizard() -> Callable[[], None]:
+    """Setup not finished yet: the laptop's connection still to be tested."""
+    path = DATA / "setup_state.json"
+    finished = path.read_text()
+    path.write_text(json.dumps({"tested_hosts": ["backup@nas.example"], "complete": False}))
+    return lambda: path.write_text(finished)
+
+
+def screens(app) -> list[Screen]:
+    docs = sorted(p.name for p in (STORE / "documents").iterdir() if p.is_dir())
+    from backup_server.database import LogDB
+
+    with LogDB(str(DATA / "log.db")) as log_db:
+        id_check = log_db.db.execute("SELECT MAX(id) FROM check_run").fetchone()[0]
+    return [
+        Screen("dashboard", "/dashboard/"),
+        Screen("progress", "/progress/", setup=_running_backup(app),
+               wait="#progress-card:visible"),
+        Screen("history", "/dashboard/history"),
+        Screen("space", "/dashboard/space/nextcloud"),
+        Screen("snapshots", "/snapshots/documents/"),
+        Screen("find", "/snapshots/photos/", prepare=_find, wait="#found:not([hidden])"),
+        Screen("changes", f"/snapshots/documents/compare?old={docs[-8]}&new={docs[-1]}",
+               wait="#compare-result:not([hidden])"),
+        Screen("restore", f"/snapshots/documents/{docs[-2]}/restore?path=taxes/2026"),
+        Screen("check", f"/snapshots/nextcloud/checks/{id_check}"),
+        Screen("editor", "/config/"),
+        Screen("task-form", "/tasks/nextcloud/edit"),
+        Screen("config-history", "/config/history/"),
+        Screen("schedule", "/schedule/"),
+        Screen("ssh-keys", "/ssh-keys/"),
+        Screen("connections", "/connections/"),
+        Screen("transfer", "/transfer/"),
+        Screen("wizard-config", "/setup/config", setup=_in_the_wizard),
+        Screen("wizard-ssh-keys", "/setup/ssh-keys", setup=_in_the_wizard),
+        Screen("wizard-connections", "/setup/connections", setup=_in_the_wizard),
+        Screen("wizard-schedule", "/setup/schedule", setup=_in_the_wizard),
+    ]
+
+
+# --- taking them --------------------------------------------------------------
+
+
+def _to_webp(png: bytes) -> bytes:
+    from PIL import Image
+
+    out = io.BytesIO()
+    Image.open(io.BytesIO(png)).convert("RGB").save(out, "WEBP", quality=QUALITY, method=6)
+    return out.getvalue()
+
+
+def _same(webp: bytes, path: Path) -> bool:
+    """Whether *webp* shows what the screenshot at *path* shows. Chromium
+    draws text a shade differently from run to run, so a screenshot is the
+    same while fewer than ``SAME_PIXELS`` pixels differ clearly; a changed
+    word differs in hundreds."""
+    from PIL import Image, ImageChops
+
+    if not path.exists():
+        return False
+    new, old = (Image.open(f).convert("L") for f in (io.BytesIO(webp), path))
+    if new.size != old.size:
+        return False
+    diff = ImageChops.difference(new, old).point(lambda v: 255 if v > 24 else 0)
+    return diff.histogram()[255] < SAME_PIXELS
+
+
+def shoot(base: str, app, only: set[str] | None) -> dict[str, int]:
+    from playwright.sync_api import sync_playwright
+
+
+    sizes: dict[str, int] = {}
+    todo = [s for s in screens(app) if not only or s.name in only]
+    if only and len(todo) != len(only):
+        raise SystemExit(f"No such screen: {', '.join(sorted(only - {s.name for s in todo}))}")
+    OUT.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        for theme in ("light", "dark"):
+            context = browser.new_context(viewport={"width": WIDTH, "height": HEIGHT},
+                                          color_scheme=theme, timezone_id=ZONE,
+                                          locale="en-GB", device_scale_factor=1)
+            context.add_init_script("localStorage.removeItem('bs-theme')")
+            page = context.new_page()
+            page.clock.install(time=NOW)
+            errors: list[str] = []
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            page.goto(f"{base}/login")
+            page.fill("input[name=username]", LOGIN[0])
+            page.fill("input[name=password]", LOGIN[1])
+            page.click("button[type=submit]")
+            page.wait_for_load_state("networkidle")
+            for screen in todo:
+                undo = screen.setup() if screen.setup else None
+                try:
+                    response = page.goto(base + screen.url)
+                    if response is None or response.status != 200:
+                        raise SystemExit(f"{screen.name}: {screen.url} answered "
+                                         f"{response.status if response else 'nothing'}")
+                    page.add_style_tag(content="*{transition:none!important;"
+                                               "animation:none!important;caret-color:transparent}")
+                    if screen.prepare:
+                        screen.prepare(page)
+                    if screen.wait:
+                        page.wait_for_selector(screen.wait, timeout=15_000)
+                    page.wait_for_load_state("networkidle")
+                    page.clock.run_for(1000)
+                    page.wait_for_timeout(300)
+                    if errors:
+                        raise SystemExit(f"{screen.name}: a script error: {errors[0]}")
+                    png = page.screenshot(clip={"x": 0, "y": 0, "width": WIDTH,
+                                                "height": screen.height})
+                finally:
+                    if undo:
+                        undo()
+                webp = _to_webp(png)
+                path = OUT / f"{screen.name}-{theme}.webp"
+                if _same(webp, path):
+                    webp = path.read_bytes()   # kept as it was, so git sees no change
+                else:
+                    path.write_bytes(webp)
+                sizes[f"{screen.name}-{theme}"] = len(webp)
+            context.close()
+        browser.close()
+    return sizes
+
+
+def inside(only: set[str] | None) -> None:
+    import time_machine
+
+    os.environ["TZ"] = ZONE
+    sys.path.insert(0, str(REPO / "src"))
+    logging.disable(logging.WARNING)
+    with time_machine.travel(NOW, tick=False):
+        base, app = start_app()
+        sizes = shoot(base, app, only)
+    total = sum(p.stat().st_size for p in OUT.glob("*.webp"))
+    for name, size in sorted(sizes.items()):
+        print(f"{name:28} {size // 1024:5} KB")
+    print(f"{'all screenshots':28} {total // 1024:5} KB (at most {MAX_TOTAL // 1024} KB)")
+    if total > MAX_TOTAL:
+        raise SystemExit("The screenshots are larger than MAX_TOTAL together.")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--only", action="append", help="only this screen (repeatable)")
+    args = parser.parse_args()
+    if os.environ.get(INSIDE):
+        inside(set(args.only) if args.only else None)
+        return
+    if not shutil.which("unshare"):
+        raise SystemExit("This script needs unshare (util-linux), for a /srv of its own.")
+    # A mount namespace of its own, as root in a user namespace, with an empty /srv
+    command = ["unshare", "--user", "--map-root-user", "--mount", "sh", "-c",
+               'mount -t tmpfs none /srv && exec "$0" "$@"', sys.executable, __file__,
+               *sum((["--only", o] for o in args.only or []), [])]
+    sys.exit(subprocess.run(command, env={**os.environ, INSIDE: "1"}).returncode)
+
+
+if __name__ == "__main__":
+    main()
