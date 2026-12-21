@@ -23,6 +23,7 @@ from backup_server.config_file import (
     stale_after_errors,
     store_warning_errors,
 )
+from backup_server.dumps import dump_command, dump_errors, is_dump_settings
 from web.auth import login_required
 from web.redirects import next_url
 from web.setup_state import is_setup_complete
@@ -80,7 +81,10 @@ tasks:
       - tmp
       - .cache
     # A database? Back up a dump, made right before the backup copies:
-    # before_backup: docker exec db pg_dump -U app -Fc app > /data/dumps/app.dump
+    # before_backup:
+    #   postgres:
+    #     container: app-db
+    #     database: app
 """
 
 
@@ -188,6 +192,23 @@ def _validate(raw_yaml: str) -> list:
     return errors
 
 
+def _dump_commands(raw_yaml: str) -> list[dict]:
+    """The commands written from the dump settings of the tasks in *raw_yaml*,
+    for the editor to show what will run: ``{"task", "command"}`` per task
+    whose settings are valid. Empty when the YAML does not parse."""
+    try:
+        parsed = yaml.safe_load(raw_yaml)
+    except yaml.YAMLError:
+        return []
+    tasks = parsed.get("tasks") if isinstance(parsed, dict) else None
+    commands = []
+    for task in tasks if isinstance(tasks, list) else []:
+        if (isinstance(task, dict) and is_dump_settings(task.get("before_backup"))
+                and isinstance(task.get("dir_source"), str) and not dump_errors(task)):
+            commands.append({"task": task.get("name", "?"), "command": dump_command(task)})
+    return commands
+
+
 @bp.route("/", methods=["GET"])
 @login_required
 def editor():
@@ -197,11 +218,13 @@ def editor():
     saved configuration file if it exists, or a starter template otherwise.
     """
     session.pop(_SESSION_KEY, None)
+    raw = _read_raw()
     return render_template(
         "web/config_editor.html",
-        raw_yaml=_read_raw(),
+        raw_yaml=raw,
         file_exists=_config_path().exists(),
         errors=[],
+        dump_commands=_dump_commands(raw),
     )
 
 
@@ -228,6 +251,7 @@ def save():
             raw_yaml=raw,
             file_exists=_config_path().exists(),
             errors=errors,
+            dump_commands=_dump_commands(raw),
         ), 422
 
     # Snapshot remote hosts from the current config before overwriting it,

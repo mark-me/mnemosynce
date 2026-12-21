@@ -13,6 +13,14 @@ Many apps use Redis only as a cache or a queue that they fill again by themselve
 ```yaml
 - name: Redis
   dir_source: user@server:/srv/dumps/redis/
+  before_backup:
+    redis:
+      container: app-redis
+```
+
+The [settings](index.md#ready-made-dump-settings) write this command:
+
+```yaml
   before_backup: >-
     docker exec app-redis sh -c 'redis-cli --rdb /tmp/dump.rdb > /dev/null
     && cat /tmp/dump.rdb && rm /tmp/dump.rdb'
@@ -31,4 +39,4 @@ Many apps use Redis only as a cache or a queue that they fill again by themselve
 - **Not `redis-cli --rdb -`.** Writing the dump straight to standard output adds a marker after it, which gives a file that Redis refuses to load, while `redis-check-rdb` calls it fine. The recipe writes the dump to a file in the container and copies that.
 - When the append-only file is on (`appendonly yes`), Redis loads that at start instead of `dump.rdb`. For a restore from `dump.rdb`, start the new container with the append-only file off, then turn it on with `CONFIG SET appendonly yes`.
 
-**Tested**: Redis 8.12.2, 2026-12-20: backup, and restore into a new container.
+**Tested**: Redis 8.12.2, 2026-12-20: backup, and restore into a new container. The ready-made settings, 2026-12-21: the same.

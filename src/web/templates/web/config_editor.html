@@ -87,6 +87,23 @@
     </a>
   </div>
 </form>
+
+{% if dump_commands %}
+<div class="card shadow-sm mt-4" id="dump-commands">
+  <div class="card-body">
+    <h3 class="h6"><i class="bi bi-database me-1"></i>Commands before the backup</h3>
+    <p class="small text-body-secondary mb-2">
+      Written from the dump settings of these tasks: each runs on the machine of the task's
+      source, right before its backup.
+      {{ help.help_link("user/databases/index", "ready-made-dump-settings", "Dump settings in the documentation") }}
+    </p>
+    {% for item in dump_commands %}
+    <div class="small fw-semibold mt-2">{{ item.task }}</div>
+    <pre class="small bg-body-tertiary p-2 mb-0 text-wrap"><code>{{ item.command }}</code></pre>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
 {% endblock %}
 
 {% block extra_scripts %}

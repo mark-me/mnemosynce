@@ -4,6 +4,8 @@ from pathlib import Path
 
 import yaml
 
+from .dumps import dump_errors, is_dump_settings
+
 logger = logging.getLogger(__name__)
 
 # How long a task's before_backup command may run, in seconds, unless the task
@@ -171,8 +173,9 @@ def before_backup_errors(task: dict) -> list[str]:
     """Check a task's ``before_backup`` command and its timeout.
 
     Both are optional. ``before_backup`` is a shell command, run before the
-    backup step on the machine of the task's source; ``before_backup_timeout``
-    is how long it may run, in whole seconds.
+    backup step on the machine of the task's source, or dump settings that
+    write one (see ``dumps``); ``before_backup_timeout`` is how long it may
+    run, in whole seconds.
 
     Args:
         task: One task from the configuration.
@@ -184,8 +187,13 @@ def before_backup_errors(task: dict) -> list[str]:
     errors = []
     if "before_backup" in task:
         command = task["before_backup"]
-        if not isinstance(command, str) or not command.strip():
-            errors.append(f"Task '{name}': before_backup must be a command (text).")
+        if is_dump_settings(command):
+            errors.extend(dump_errors(task))
+        elif not isinstance(command, str) or not command.strip():
+            errors.append(
+                f"Task '{name}': before_backup must be a command (text), "
+                f"or a database with its settings."
+            )
     if "before_backup_timeout" in task:
         timeout = task["before_backup_timeout"]
         if isinstance(timeout, bool) or not isinstance(timeout, int) or timeout <= 0:

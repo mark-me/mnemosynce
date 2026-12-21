@@ -74,14 +74,24 @@ Only dated folders (`YYYY-MM-DD`) are snapshots: retention lists only those, the
 
 ### Before the backup
 
-A task's optional `before_backup` is a shell command for making a consistent copy of data that changes while it is copied, such as a database dump. `_backup()` passes `_run_before_backup` to `_run_step` as `before`, so it runs inside the backup step, after `step_start` and inside the step's timing:
+A task's optional `before_backup` is a shell command for making a consistent copy of data that changes while it is copied, such as a database dump, or dump settings from which `dumps.py` writes one (see below). `_backup()` passes `_run_before_backup` to `_run_step` as `before`, so it runs inside the backup step, after `step_start` and inside the step's timing:
 
 - For a remote source the command runs as `ssh -F <ssh_config> -o BatchMode=yes -o ConnectTimeout=10 user@host <command>`; for a local source as `sh -c <command>`. It gets the same environment as the step scripts.
 - It may run `before_backup_timeout` seconds (default `DEFAULT_BEFORE_BACKUP_TIMEOUT`, 3600).
 - When it exits non-zero, times out or cannot be started, `backup.sh` does not run: the backup step is recorded as failed (not skipped) and retention and sync are skipped.
-- `<task>_before_backup.log` in the work directory gets the outcome and the last 20,000 characters of stderr and of stdout, so a command that writes the dump to stdout cannot fill it. It becomes the step's `file_log`, which the report email attaches on failure. The command itself is written neither there nor to the application log, as it may contain a password.
+- `<task>_before_backup.log` in the work directory gets the outcome and the last 20,000 characters of stderr and of stdout, so a command that writes the dump to stdout cannot fill it. It becomes the step's `file_log`, which the report email attaches on failure. A command written by hand is written neither there nor to the application log, as it may contain a password; a command written from dump settings is written to both, as `command: …` in the log.
 
 `config_file.before_backup_errors()` validates both keys; the engine refuses a config with an invalid one, and the config editor shows the same errors.
+
+#### Dump settings
+
+`before_backup` may be a mapping with one database of `dumps.DATABASES` and its names, such as `{"postgres": {"container": "app-db", "database": "app"}}`. `BackupTask` replaces it with `dump_command(task)` and adds `dump_excludes(task)` to the task's excludes; from then on it runs as a command.
+
+- `dump_errors(task)` checks the settings, for `before_backup_errors()`: one known database, its required and no unknown settings, names of `[A-Za-z0-9_][A-Za-z0-9_.-]*`, an absolute `file` without quotes, a `to` within the source, and an SQLite copy that would not land on the database itself.
+- `dump_path(task)` is where the dump goes, on the machine of the source: the folder of `dir_source` (`source_dir()`, without `user@host:`), with `to` or the default name of the database. `dump_command(task)` writes the recipe's command for a POSIX shell, every name and path quoted with `shlex.quote`: the dump to `<path>.tmp`, then `mv` to the path, after `mkdir -p` when the folder is not the source's. For SQLite it is `sqlite3 … ".backup '<tmp>'"`, or Python's `sqlite3` when `command -v sqlite3` finds none.
+- `dump_excludes(task)` gives, for an SQLite file within the source, `/<relative path>` and its `-wal` and `-shm`, with rsync's wildcard characters escaped.
+
+The config editor shows the command of each task with valid settings (`_dump_commands()`). `tests/test_dump_settings.py` checks the settings, the commands and SQLite for real; `tests/test_dump_settings_databases.py` runs the commands against the official images of the other databases and restores their dumps.
 
 ### Remote sync
 

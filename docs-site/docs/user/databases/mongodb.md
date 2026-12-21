@@ -11,6 +11,15 @@ icon: lucide/database
 ```yaml
 - name: AppDatabase
   dir_source: user@server:/srv/dumps/app/
+  before_backup:
+    mongodb:
+      container: app-mongo
+      database: app
+```
+
+The [settings](index.md#ready-made-dump-settings) write this command, to adapt, for example for a user of its own:
+
+```yaml
   before_backup: >-
     docker exec app-mongo sh -c 'mongodump --quiet --archive --gzip --db app
     --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD"
@@ -36,7 +45,7 @@ docker exec -i app-mongo sh -c 'mongorestore --archive --gzip --drop
 ## Notes
 
 - `--archive --gzip` writes one compressed file to standard output: no pipe needed.
-- Leave out `--db app` for every database of the server.
+- Leave out `database` (or `--db app`) for every database of the server; the dump is then named after the container.
 - `mongodump` reads while the database is in use. For a replica set, add `--oplog` for a dump of one moment.
 
-**Tested**: MongoDB 8.3.18, 2026-12-20: backup, and restore into a new container. A wrong password failed the backup.
+**Tested**: MongoDB 8.3.18, 2026-12-20: backup, and restore into a new container. A wrong password failed the backup. The ready-made settings, 2026-12-21: backup, and restore into a new container.

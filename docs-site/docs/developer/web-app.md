@@ -49,6 +49,8 @@ Bootstrap, Bootstrap Icons and CodeMirror are served by Mnemosynce itself, so th
 
 To update a library, change its version and source in `libraries.json`, run `python3 .github/scripts/vendor_libraries.py fetch`, which downloads every file and prints the checksum of each file that differs, and put those checksums in `libraries.json` after looking at the change. `vendor_libraries.py check` checks the committed files against their checksums; the tests and the security scan run it, and the scan's `npm audit` reads the versions from `libraries.json`.
 
+Below the editor, **Commands before the backup** shows the command written from the [dump settings](backup-engine.md#dump-settings) of each task that has valid ones, from `_dump_commands()` on the YAML shown: saved, or posted with errors.
+
 The configuration editor, `static/js/config_editor.js`, starts CodeMirror over the text box that holds the configuration, and hides the text box only once the editor is there: when CodeMirror does not load or run, the text box stays and can be edited and saved.
 
 ## Authentication — `auth.py`
