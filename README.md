@@ -14,10 +14,12 @@ A beautiful, reliable backup orchestrator for Linux home servers. Mnemosynce (Mn
 - **Simple restores** - Every snapshot is a plain directory; restore a single file or everything with `cp` or `rsync` - no special tool needed
 - **Getting files back** - Browse a snapshot in the web UI and download a file or a folder, find a file in all snapshots with its versions, see what changed between two snapshots, and restore a file or folder to where it came from
 - **Checking a snapshot** - Reads every file of a snapshot again and compares its checksum with the remote store's copy or the source, by hand and every month by itself, with an email when a file is damaged
-- **Smart retention** - Automatically prunes old backups according to your policy
+- **Smart retention** - Automatically prunes old backups according to your policy, and shows for each snapshot which rules keep it and until when
 - **Remote sync** - Securely mirrors everything to a secondary location over SSH, with a bandwidth limit when you want one
 - **Web dashboard** - Real-time status, history, configuration editor, and progress monitoring
-- **Guided setup** - First-time wizard walks you through configuration, SSH keys, and scheduling
+- **Easy configuration** - A form to add, edit and delete tasks with every field explained, next to the YAML editor, and every saved version of the configuration kept, with its change and a way back
+- **Guided setup** - First-time wizard walks you through configuration, SSH keys, and scheduling, and makes, installs and tests the keys for the sources and the remote store
+- **Moving to another server** - One encrypted file takes the configuration, the keys and the history along to a new server
 - **Scheduled runs** - Built-in APScheduler with flexible cron-style timing
 - **Email reports** - Through Gmail or any SMTP server: after every run, only when something failed, or as a weekly summary, with log attachments on failures
 - **Stopped-backup warning** - Warns on the dashboard and by email when a task has had no successful backup for longer than its schedule allows
@@ -185,7 +187,8 @@ mnemosynce/
 │   │   ├── delete_old_backups.sh    # Retention policy script
 │   │   └── sync_backup_to_remote.sh # Remote sync script
 │   ├── config/
-│   │   └── config.py          # Flask config classes (Dev / Test / Production)
+│   │   ├── config.py          # Flask config classes (Dev / Test / Production)
+│   │   └── key_hosts.py       # Which hosts each SSH key is offered to
 │   └── web/
 │       ├── app.py             # Flask application factory
 │       ├── scheduler.py       # APScheduler singleton + live log bridging
@@ -198,6 +201,9 @@ mnemosynce/
 │       ├── snapshot_browser.py # Browse, download and find in the snapshots
 │       ├── snapshot_compare.py # What changed between two snapshots
 │       ├── monthly_check.py   # Plans the monthly check of the snapshots
+│       ├── task_form.py       # Adds, edits and deletes a task, keeping the file's comments
+│       ├── config_history.py  # Every saved version of the configuration
+│       ├── transfer.py        # Export and import, to move to another server
 │       └── routes/            # One blueprint per feature area
 ├── docs-site/                 # Zensical documentation source
 │   ├── zensical.toml

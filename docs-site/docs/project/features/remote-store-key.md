@@ -6,7 +6,7 @@ icon: lucide/key-round
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.11.0](../roadmap.md#v0110) | Done | [#111](https://github.com/mark-me/mnemosynce/issues/111) | [SSH keys](../../user/ssh-keys.md), [Known issues: connections](../known-issues.md#connections) |
+| [v0.11.0](../changelog.md#v0110) | Released in v0.11.0: [#157](https://github.com/mark-me/mnemosynce/pull/157) | [#111](https://github.com/mark-me/mnemosynce/issues/111) | [SSH keys](../../user/ssh-keys.md), [Known issues: connections](../known-issues.md#connections) |
 
 ## Why
 
