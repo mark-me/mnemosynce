@@ -8,6 +8,11 @@ A beautiful, reliable backup orchestrator for Linux home servers. Mnemosynce (Mn
 
 📖 **[Documentation](https://mark-me.github.io/mnemosynce/)**
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs-site/docs/images/screens/dashboard-dark.webp">
+  <img alt="The dashboard: the runs, the local and the remote store, and the tasks" src="docs-site/docs/images/screens/dashboard-light.webp">
+</picture>
+
 ## ✨ Features
 
 - **Snapshot backups** - Efficient daily/weekly/monthly/yearly snapshots using `rsync` + hard links
@@ -27,6 +32,7 @@ A beautiful, reliable backup orchestrator for Linux home servers. Mnemosynce (Mn
 - **Where the space goes** - Per task and per snapshot, the space the backups really take, and for the local and the remote store how fast they fill, with a warning before one is full
 - **Works offline** - The web UI serves its own styles and scripts, and the user guide of its own version as its help, so it needs no internet
 - **Multi-source** - Supports local paths and remote SSH sources (`user@host:/path`)
+- **Stable** - From 1.0 on, an update keeps the configuration, the data folder, the snapshots and the environment variables as they are, until a version 2; the image tag `1` follows version 1
 - **Databases and apps** - Ready-made dump settings for PostgreSQL, MySQL, MariaDB, SQLite, MongoDB and Redis, and tested recipes for apps such as Nextcloud and Immich
 
 ## 🔁 Restoring is just copying
@@ -192,7 +198,7 @@ mnemosynce/
 │   └── web/
 │       ├── app.py             # Flask application factory
 │       ├── scheduler.py       # APScheduler singleton + live log bridging
-│       ├── setup_state.py     # Session-backed setup readiness checks
+│       ├── setup_state.py     # The setup checks, and setup_state.json
 │       ├── missed_runs.py     # Heartbeat, interrupted and missed runs
 │       ├── stale.py           # Which tasks are late, and the warning email
 │       ├── health.py          # /health and /health/backups
@@ -208,6 +214,7 @@ mnemosynce/
 ├── docs-site/                 # Zensical documentation source
 │   ├── zensical.toml
 │   ├── build_help.py          # The user guide alone, as the help in the image
+│   ├── screenshots.py         # The screenshots of the web UI in the user guide
 │   └── docs/
 │       ├── user/              # User guide
 │       └── developer/         # Developer guide

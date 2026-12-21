@@ -96,4 +96,4 @@ To go back after all, import an export made with that older version: before an u
 
 ## Before 1.0
 
-Until 1.0, a release may still change what is on this page; the changelog says so. Until 1.0.0 is released, `latest` is the last build of the main branch; from then on the newest release. Since 0.11.0, a test starts every new version on the data of the release before it, made by that release's own code: it checks that the configuration still passes, the schedule still runs, setup is still finished, the run history and the keys are still there, every page opens, and every task still runs on top of the old snapshots.
+Before 1.0, a release could still change what is on this page; the changelog says so for each. Before 1.0.0, `latest` was the newest build of the main branch. Since 0.11.0, a test starts every new version on the data of the release before it, made by that release's own code: it checks that the configuration still passes, the schedule still runs, setup is still finished, the run history and the keys are still there, every page opens, and every task still runs on top of the old snapshots.

@@ -4,12 +4,12 @@ Mnemosynce is maintained by one person in their spare time. Security reports are
 
 ## Supported versions
 
-Mnemosynce is not yet at 1.0. Security fixes go into the latest release only, so please update to it before reporting.
+Security fixes go into the newest release of the newest major version, so please update to it before reporting. Within a major version an update does not break anything, see [what stays stable](https://mark-me.github.io/mnemosynce/user/updating/).
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 0.11.x  | :white_check_mark: |
-| < 0.11  | :x:                |
+| 1.x     | :white_check_mark: |
+| < 1.0   | :x:                |
 
 The Docker image `ghcr.io/mark-me/mnemosynce` of the newest release is rebuilt every Monday, so `:1` and `:latest` also pick up security fixes for Alpine Linux and its packages between releases; see [which tag to use](https://mark-me.github.io/mnemosynce/user/updating/#which-tag).
 

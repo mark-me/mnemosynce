@@ -6,7 +6,7 @@ icon: lucide/image
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.0.0](../roadmap.md#v100) | Done | [#147](https://github.com/mark-me/mnemosynce/issues/147) | [User guide](../../user/index.md), [What stays stable](stability-promise.md), [D5](../decisions.md#d5) |
+| [v1.0.0](../changelog.md#v100) | Released in v1.0.0: [#162](https://github.com/mark-me/mnemosynce/pull/162), [#163](https://github.com/mark-me/mnemosynce/pull/163) | [#147](https://github.com/mark-me/mnemosynce/issues/147) | [User guide](../../user/index.md), [What stays stable](stability-promise.md), [D5](../decisions.md#d5) |
 
 ## Why
 

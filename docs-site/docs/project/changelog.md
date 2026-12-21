@@ -6,7 +6,17 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
-## 🚧 Unreleased
+## 🎉 v1.0.0 {#v100}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-22
+
+Mnemosynce is stable: from this version on, an update does not break what you have. [Updates and what stays stable](../user/updating.md) lists what stays as it is until a version 2.
+
+### ⚠️ Update notes
+
+- **The image tag `latest`** was the code on the main branch, and is now the newest release. To follow version 1 without ever getting a version that changes what stays stable, use the tag `1`: `ghcr.io/mark-me/mnemosynce:1`. See [which tag to use](../user/updating.md#which-tag).
 
 ### ✨ Added
 
