@@ -19,6 +19,7 @@ The **Help** item in the navbar and every question mark next to a page title, ca
 ## Rules
 
 - **The image holds the user guide of its own version**, built from `docs-site/docs/user` when the image is built. Only the built pages go into the image, not the tools that build them.
+- **The foot of each help page says its version**, after the copyright: "· version 1.0.0", so a page printed or kept open says which version it describes.
 - **No login is needed for the help**: it is the same text as on the public documentation site, and a help link on the login page works too.
 - **Nothing loads from outside**: no fonts from Google, and no diagrams, for which the theme would fetch its script from another site. The build fails when a page would load something from outside.
 - **Without the built help**, as when running from the source before building it, the help links go to the published documentation, as before.

@@ -1,14 +1,16 @@
 # syntax=docker/dockerfile:1
 
 # The user guide of this version, as the help the web app serves under /help/
-# (web/docs.py). Only the built pages go into the image, not Zensical.
+# (web/docs.py), with the version at the foot of each page (tests/test_docs.py
+# checks it). Only the built pages go into the image, not Zensical.
 FROM ghcr.io/astral-sh/uv:python3.13-alpine AS help
+ARG APP_VERSION=dev
 WORKDIR /build
 COPY pyproject.toml uv.lock ./
 COPY docs-site/ ./docs-site/
 RUN uv sync --frozen --no-install-project --no-dev --extra docs --no-cache \
     && cd docs-site \
-    && uv run --frozen --no-sync python build_help.py --strict /build/help
+    && uv run --frozen --no-sync python build_help.py --strict --version "${APP_VERSION}" /build/help
 
 FROM ghcr.io/astral-sh/uv:python3.13-alpine
 

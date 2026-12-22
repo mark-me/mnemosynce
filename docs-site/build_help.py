@@ -8,7 +8,10 @@ from Google, as the web app loads nothing from outside: the build fails when a
 page would. Each page follows the web app's light or dark theme (see
 follow_the_app()).
 
-    uv run --extra docs python build_help.py [--strict] [<site_dir>]
+    uv run --extra docs python build_help.py [--strict] [--version <version>] [<site_dir>]
+
+The foot of each page says which version of the app the help belongs to: the
+copyright line with " · version <version>" after it, dev by default.
 
 The site goes to <site_dir>, ../help by default, where the web app looks for it
 (HELP_DIR). Run from this folder.
@@ -31,7 +34,7 @@ PARTS = ("user", "images", "stylesheets", "javascripts")
 GUIDE = "User guide"
 
 
-def help_config(config: dict, docs_dir: Path, site_dir: Path) -> dict:
+def help_config(config: dict, docs_dir: Path, site_dir: Path, version: str = "dev") -> dict:
     """The site's configuration (zensical.toml as read), for the help: the
     user guide's navigation, the given folders, and no fonts from outside.
 
@@ -45,6 +48,7 @@ def help_config(config: dict, docs_dir: Path, site_dir: Path) -> dict:
     project["docs_dir"] = docs_dir.name
     project["site_dir"] = site_dir.name
     project["site_description"] = "The Mnemosynce user guide"
+    project["copyright"] = f'{project.get("copyright", "Mnemosynce")} · version {version}'
     project.pop("site_url", None)
     theme = dict(project.get("theme", {}))
     theme["font"] = False
@@ -146,7 +150,7 @@ def follow_the_app(page: str, palettes: list[dict]) -> str:
     return page[:found.end()] + script + page[found.end():]
 
 
-def build(site_dir: Path, strict: bool = False) -> None:
+def build(site_dir: Path, strict: bool = False, version: str = "dev") -> None:
     """Build the help into *site_dir*, from a copy of the user guide's pages."""
     config = tomllib.loads((HERE / "zensical.toml").read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory() as tmp:
@@ -156,7 +160,7 @@ def build(site_dir: Path, strict: bool = False) -> None:
         # Zensical builds only into a folder within its project: here, then moved
         built = Path(tmp) / "site"
         config_file = Path(tmp) / "zensical.toml"
-        config_file.write_text(to_toml(help_config(config, docs_dir, built)), encoding="utf-8")
+        config_file.write_text(to_toml(help_config(config, docs_dir, built, version)), encoding="utf-8")
         cmd = [sys.executable, "-m", "zensical", "build", "--clean", "-f", str(config_file)]
         subprocess.run(cmd + (["--strict"] if strict else []), check=True, cwd=tmp)
         if found := outside_resources(built):
@@ -173,5 +177,12 @@ def build(site_dir: Path, strict: bool = False) -> None:
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if a != "--strict"]
-    build(Path(args[0]) if args else HERE.parent / "help", strict="--strict" in sys.argv)
+    args = sys.argv[1:]
+    strict = "--strict" in args
+    version = "dev"
+    if "--version" in args:
+        at = args.index("--version")
+        version = args[at + 1]
+        del args[at:at + 2]
+    args = [a for a in args if a != "--strict"]
+    build(Path(args[0]) if args else HERE.parent / "help", strict=strict, version=version)
