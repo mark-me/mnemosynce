@@ -10,4 +10,4 @@ What is particular to this repository:
 - Decisions: [docs-site/docs/project/decisions.md](docs-site/docs/project/decisions.md).
 - Tests: `uv run --extra dev pytest -v -m "not functional"`, and `uv run --extra dev ruff check src tests`. The functional tests (`uv run --extra dev pytest -v -m functional`) need Docker: they run whole tasks over SSH against a server in a container; see [docs-site/docs/developer/testing.md](docs-site/docs/developer/testing.md).
 - Docs: `docs-site/docs`, built with Zensical. Check a change with `uv run --extra docs python -m zensical build --strict` from `docs-site`, in a copy without `docs-site/.cache`. The image serves the user guide alone as its help: `uv run --extra docs python build_help.py --strict` from `docs-site` builds it the same way.
-- Issue forms and the pull request template come from `mark-me/.github`.
+- Its own issue forms are in [.github/ISSUE_TEMPLATE](.github/ISSUE_TEMPLATE): the shared ones of `mark-me/.github` with links to this project and its parts. The pull request template comes from `mark-me/.github`.

@@ -1,0 +1,37 @@
+name: Feature
+description: Something new Mnemosynce should do
+labels: ["feature"]
+projects: ["mark-me/2"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Some features are left out on purpose: check the [decisions](https://mark-me.github.io/mnemosynce/project/decisions/) and the [roadmap](https://mark-me.github.io/mnemosynce/project/roadmap/) first.
+
+        A feature that is planned gets a page in the [functional design](https://mark-me.github.io/mnemosynce/project/features/); this issue then holds the work.
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The problem it solves, for your backups.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What you see
+      description: The feature as you would meet it.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: The checks that say the feature is finished.
+      value: |
+        - [ ] 
+  - type: textarea
+    id: decisions
+    attributes:
+      label: Decisions
+      description: Does it clash with one of the decisions? If so, which one.

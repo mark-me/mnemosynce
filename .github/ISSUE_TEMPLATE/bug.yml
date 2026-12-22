@@ -1,0 +1,61 @@
+name: Bug
+description: Something in Mnemosynce doesn't work as it should, or as the guide says
+labels: ["bug"]
+projects: ["mark-me/2"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [known issues](https://mark-me.github.io/mnemosynce/project/known-issues/) first: the problem may be there already. For a **security problem**, do not use this form: report it privately, as SECURITY.md says.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What goes wrong
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: What it means for your backups, and what you see.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options:
+        - Installation and first-time setup
+        - Configuration and tasks
+        - Databases
+        - SSH keys and connections
+        - Scheduling
+        - Monitoring and the report email
+        - Restoring files and snapshots
+        - Updating and moving to another server
+        - The help and the documentation
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Risk
+      description: How likely it is to bite, and how bad it is when it does. The owner of the project may change it.
+      options:
+        - High
+        - Medium
+        - Low
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: At the foot of the web UI, or the image tag you run.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Steps to reproduce, the task's configuration, and lines from the log (`docker logs mnemosynce`). Please leave out passwords, keys, host names and anything else private.
