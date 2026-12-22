@@ -15,6 +15,9 @@
   width: 100%;
   height: auto;
   border-radius: 0.4rem;
-  /* The banner is see-through, and its dark blue does not read on the dark theme. */
-  background: #fff;
+}
+
+/* The banner is see-through. Its dark blue hardly reads on the dark theme, so it is lighter there. */
+[data-md-color-scheme="slate"] .md-typeset img.home-banner {
+  filter: brightness(1.35);
 }
