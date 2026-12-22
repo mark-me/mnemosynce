@@ -20,7 +20,7 @@ description: >-
 # changes since it branched off. The caller checks out with fetch-depth: 0, for the merge base.
 # Like every check, a pull request runs its own copy of this action, so one that changes it
 # can change the answer: changes under .github/ need a careful review. The Docker workflow
-# runs everything on main after the merge, whatever this says.
+# runs everything on test, for a release and in the weekly rebuild, whatever this says.
 
 outputs:
   code:
