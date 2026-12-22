@@ -1,22 +1,24 @@
 name: Build & Push Docker Image
 
+# Images are made for a release and for the test branch, not for a merge to main (decision D6).
 on:
   push:
-    branches: [ main, test ]
+    branches: [ test ]
     # A release: the image gets the version as its tag, e.g. :1.2.0, and from 1.0.0 on, when it
-    # is the newest of its major version, :1, and when it is the newest of all, :latest.
+    # is the newest of its minor version, :1.2, of its major version, :1, and of all, :latest.
     tags: [ 'v*.*.*' ]
-  # Rebuilds the newest release every Monday, so :latest and :1 get Alpine's security fixes
-  # even in a week without a release; before 1.0.0 it rebuilds main. Before the weekly scan of
-  # :latest in security.yml, at 06:00.
+  # Rebuilds the newest release every Monday, so :latest, :1 and :1.2 get Alpine's security
+  # fixes even in a week without a release. Before the weekly scan of :latest in security.yml,
+  # at 06:00. It runs on main, so the build cache it writes is the one pull requests and
+  # release tags can read.
   schedule:
     - cron: "0 4 * * 1"
 
 # One build per branch or tag at a time. On a tag a newer one cancels the build still running,
 # so a tag that is moved never ends up pointing to the image of its previous commit. On a branch
-# a newer one waits until the running build is done, so the weekly rebuild of main, or the
-# next merge, does not cancel the build of a push: the builds run in order and the last one
-# publishes its tags. Only a build that is still waiting gives way to a newer one.
+# a newer one waits until the running build is done, so the next weekly rebuild, or the next
+# push to test, does not cancel the build still running: the builds run in order and the last
+# one publishes its tags. Only a build that is still waiting gives way to a newer one.
 concurrency:
   group: docker-${{ github.ref }}
   cancel-in-progress: ${{ startsWith(github.ref, 'refs/tags/') }}
@@ -27,17 +29,20 @@ permissions:
 
 jobs:
   # What to build, and under which tags. The ref: the branch or tag that was pushed, or for the
-  # weekly rebuild the newest release from 1.0.0 on, else main. The tags (see "Extract
-  # metadata"): the branch (:main or :test); the version of a release, only when it is pushed,
-  # so a version always names the image it was released as; from 1.0.0 on the major version
-  # (:1) for the newest release of it, and :latest for the newest release of all. A release
-  # is vX.Y.Z; a tag such as v2.0.0-rc.1 gets its version only.
+  # weekly rebuild the newest release from 1.0.0 on; without one, nothing is built. The tags
+  # (see "Extract metadata"): :test for the test branch; the version of a release, only when
+  # it is pushed, so a version always names the image it was released as; from 1.0.0 on the
+  # minor version (:1.2) and the major version (:1) for the newest release of each, and :latest
+  # for the newest release of all. A release is vX.Y.Z; a tag such as v2.0.0-rc.1 gets its
+  # version only.
   target:
     runs-on: ubuntu-latest
     outputs:
       ref: ${{ steps.target.outputs.ref }}
       branch: ${{ steps.target.outputs.branch }}
       version: ${{ steps.target.outputs.version }}
+      minor: ${{ steps.target.outputs.minor }}
+      newest_of_minor: ${{ steps.target.outputs.newest_of_minor }}
       major: ${{ steps.target.outputs.major }}
       newest_of_major: ${{ steps.target.outputs.newest_of_major }}
       latest: ${{ steps.target.outputs.latest }}
@@ -60,7 +65,8 @@ jobs:
             if [[ -n "$newest" && "$newest" != v0.* ]]; then
               ref="refs/tags/$newest"
             else
-              ref="refs/heads/main"
+              echo "No release from 1.0.0 on to rebuild"
+              exit 0
             fi
           fi
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
@@ -68,9 +74,13 @@ jobs:
             tag=${ref#refs/tags/}
             version=${tag#v}
             major=${version%%.*}
+            minor=$(echo "$version" | cut -d. -f1,2)
             echo "version=$version" >> "$GITHUB_OUTPUT"
+            echo "minor=$minor" >> "$GITHUB_OUTPUT"
             echo "major=$major" >> "$GITHUB_OUTPUT"
             if [[ "$major" != 0 ]]; then
+              [[ "$(releases | grep -F "v$minor." | sed -n 1p)" == "$tag" ]] \
+                && echo "newest_of_minor=true" >> "$GITHUB_OUTPUT"
               [[ "$(releases | grep "^v$major\." | sed -n 1p)" == "$tag" ]] \
                 && echo "newest_of_major=true" >> "$GITHUB_OUTPUT"
               [[ "$(releases | sed -n 1p)" == "$tag" ]] && echo "latest=true" >> "$GITHUB_OUTPUT"
@@ -93,6 +103,7 @@ jobs:
 
   build-and-push:
     needs: [target, tests, security]
+    if: needs.target.outputs.ref != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -138,9 +149,8 @@ jobs:
         id: commit
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      # Tags: as the target job says. Main gets the short commit SHA too; only main, so no other
-      # build of the same commit (test, a release) replaces it with another version.
-      # latest=false: :latest is set below, for the newest release only.
+      # Tags: as the target job says. latest=false: :latest is set below, for the newest release
+      # only.
       - name: Extract metadata (tags, labels)
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
@@ -151,9 +161,9 @@ jobs:
           tags: |
             type=raw,value=${{ needs.target.outputs.branch }},enable=${{ needs.target.outputs.branch != '' }}
             type=raw,value=${{ needs.target.outputs.version }},enable=${{ github.event_name == 'push' && needs.target.outputs.version != '' }}
+            type=raw,value=${{ needs.target.outputs.minor }},enable=${{ needs.target.outputs.newest_of_minor == 'true' }}
             type=raw,value=${{ needs.target.outputs.major }},enable=${{ needs.target.outputs.newest_of_major == 'true' }}
             type=raw,value=latest,enable=${{ needs.target.outputs.latest == 'true' }}
-            type=sha,format=short,enable=${{ needs.target.outputs.ref == 'refs/heads/main' }}
           labels: |
             org.opencontainers.image.revision=${{ steps.commit.outputs.sha }}
             org.opencontainers.image.title=Mnemosynce
@@ -175,17 +185,6 @@ jobs:
             TAG=${TARGET_REF#refs/tags/}
             VERSION=${TAG#v}
             echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-
-          elif [[ "$TARGET_REF" == refs/heads/main ]]; then
-            LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
-            BASE_VERSION=${LATEST_TAG#v}
-            COMMIT_DISTANCE=$(git rev-list --count "${LATEST_TAG}..HEAD" 2>/dev/null || echo "0")
-            if [ "$COMMIT_DISTANCE" -eq 0 ]; then
-              echo "version=${BASE_VERSION}" >> "$GITHUB_OUTPUT"
-            else
-              SHORT_SHA=$(git rev-parse --short=8 HEAD)
-              echo "version=${BASE_VERSION}+dev.${COMMIT_DISTANCE}.${SHORT_SHA}" >> "$GITHUB_OUTPUT"
-            fi
 
           elif [[ "$TARGET_REF" == refs/heads/test ]]; then
             LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
@@ -211,7 +210,7 @@ jobs:
           TARGET_REF: ${{ needs.target.outputs.ref }}
         run: |
           # Test branch: amd64 only for faster builds
-          # Main and release tags: multi-architecture build (amd64, arm64)
+          # Release tags: multi-architecture build (amd64, arm64)
           if [[ "$TARGET_REF" == refs/heads/test ]]; then
             echo "platforms=linux/amd64" >> "$GITHUB_OUTPUT"
           else

@@ -16,7 +16,7 @@ Before 1.0, anything could still change between versions. A backup tool is set u
 
 - **A page for self-hosters** that lists what stays stable, and what a major version may change.
 - **Update notes** in the changelog for every release that change something on that list, with what to do.
-- **Image tags to follow**: `1` follows every 1.x release, so an update can be left to a tool such as Watchtower without breaking anything; `latest` is the newest release; `main` is the code on the main branch before a release, to try what comes next.
+- **Image tags to follow**: `1` follows every 1.x release, so an update can be left to a tool such as Watchtower without breaking anything; `1.0` follows the fixes of 1.0; `latest` is the newest release. There is no image of the main branch ([D6](../decisions.md#d6)).
 - **Going back to an older version**: the page says that it is not promised, and how: by importing an export made with that older version.
 
 ## Rules
@@ -39,8 +39,8 @@ Not on the list, free to change in any version: the look of the web UI, its URLs
 
 ## Decisions
 
-- **`latest` is the newest release, not the main branch**: most compose files name `latest`, and with it a self-hoster gets what the promise covers. Before 1.0, `latest` followed the main branch; that build is called `main` now.
-- **The weekly rebuild is of the newest release**: `latest` and the newest major version get Alpine's fixes between releases; a version tag stays the image it was released as, so it always names the same thing. `main` is built again with each merge. Before 1.0.0 the weekly rebuild is of main, without `latest`, so no one on `latest` goes back to 0.11.0.
+- **`latest` is the newest release, not the main branch**: most compose files name `latest`, and with it a self-hoster gets what the promise covers. Before 1.0, `latest` followed the main branch; that build was called `main` for a while, until [D6](../decisions.md#d6) stopped it.
+- **The weekly rebuild is of the newest release**: `latest` and the newest major version get Alpine's fixes between releases; a version tag stays the image it was released as, so it always names the same thing. Before 1.0.0 the weekly rebuild is of main, without `latest`, so no one on `latest` goes back to 0.11.0.
 - **Going back is not promised**: an older version does not know the fields a newer one added, and may refuse the configuration. An export made with the older version imports into it.
 - **`/health` and `/health/backups` are on the list, `/progress/state` is not**: the health addresses are made for monitoring tools, the progress JSON serves the web UI and may change with it.
 - **The upgrade test runs the release's own code**: the data of each release is made by that release, in a git worktree of its tag, and kept in `tests/upgrade/<tag>/`, without the private keys.
