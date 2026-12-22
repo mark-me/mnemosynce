@@ -49,3 +49,13 @@ Mnemosynce orchestrates rsync for one home server, and stays that small. The dec
 **Rules out:** help links that depend on the published site for a running copy, and pages in the user guide that load scripts, fonts or diagrams from another site.
 
 **Checked by:** `tests/test_help_in_the_app.py`, and the help's build, which fails when a page would load something from outside.
+
+### D6 · Images for releases and the test branch; `latest` is the newest release {#d6}
+
+**Decided:** The Docker image is published for a release tag, for the `test` branch, and in the weekly rebuild of the newest release; not for a merge to `main`. A release `v1.2.3` gets the tags `1.2.3`, and while it is the newest of each, `1.2`, `1` and `latest`; the `test` branch gets `test`. Every pull request that changes more than documentation builds and scans the image without publishing it.
+
+**Why:** An update should keep what people have working ([updates and what stays stable](../user/updating.md)), and code on `main` has not been through a release. Testing happens on `test`, so an image of `main` added nothing but a tag that could be taken for a release.
+
+**Rules out:** `latest`, `1` or `1.2` pointing to anything but a release; publishing an image of `main`.
+
+**Checked by:** `.github/workflows/docker-image.yml`.

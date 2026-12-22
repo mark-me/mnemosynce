@@ -22,11 +22,13 @@ The data folder (`/data` in the container) keeps everything across the update; s
 | Tag | What you get |
 |-----|--------------|
 | `1` | The newest 1.x release. An update never breaks what you have, so you can leave it to a tool such as Watchtower. **The one to use.** |
+| `1.0` | The newest 1.0.x release: fixes only, no new features. |
 | `1.0.0` | Exactly that release. You update by changing the number. |
 | `latest` | The newest release, also of a next major version: an update to 2.0 may then ask something of you, see [what a major version may change](#what-a-major-version-may-change). |
-| `main` | The code on the main branch, before it is released: only to try what comes next. |
 
-`1` and `latest` are built again every Monday, so they get the security fixes of Alpine Linux, which the image is based on, between releases. A version such as `1.0.0` stays the image it was released as.
+There is no image of the main branch: code that is not released yet is not published.
+
+`1`, `1.0` and `latest` are built again every Monday, so they get the security fixes of Alpine Linux, which the image is based on, between releases. A version such as `1.0.0` stays the image it was released as.
 
 **Before you update**, read the [changelog](https://mark-me.github.io/mnemosynce/project/changelog/) from your version to the new one. A release that changes something on this page says so under **Update notes**, with what to do.
 

@@ -6,6 +6,12 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
+## 🚧 Unreleased
+
+### 🔄 Changed
+
+- A merge to the main branch no longer makes an image, so the tag `main` is no longer updated; it was never a release. Each release also gets the tag of its minor version, such as `1.0`, which follows the fixes of that version only. See [which tag to use](../user/updating.md#which-tag)
+
 ## 🎉 v1.0.0 {#v100}
 
 <span class="md-tag">Release</span>

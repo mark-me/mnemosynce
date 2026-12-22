@@ -17,7 +17,7 @@ name: Security scan
 # builds before publishing it.
 #
 # It runs on every pull request, not also on each push to its branch, which would scan the same
-# commit twice; main and test are scanned by the Docker workflow, which calls this one.
+# commit twice; test and the release tags are scanned by the Docker workflow, which calls this one.
 on:
   pull_request:
   schedule:
