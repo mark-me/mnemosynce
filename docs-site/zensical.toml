@@ -6,7 +6,7 @@ site_author      = "Mark Zwart"
 copyright        = "Copyright &copy; 2026 Mark Zwart — MIT Licence"
 
 # The screenshots of the web UI: their border, and a click that enlarges them
-extra_css = ["stylesheets/screenshots.css"]
+extra_css = ["stylesheets/screenshots.css", "stylesheets/home.css"]
 extra_javascript = ["javascripts/zoom.js"]
 
 nav = [

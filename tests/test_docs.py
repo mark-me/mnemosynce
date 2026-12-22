@@ -80,3 +80,16 @@ def test_the_image_builds_its_help_with_its_version():
     help_stage = dockerfile.split("FROM ")[1]
     assert "ARG APP_VERSION" in help_stage
     assert 'build_help.py --strict --version "${APP_VERSION}"' in help_stage
+
+
+def test_the_home_page_opens_with_the_banner_of_the_readme():
+    # The site cannot reach outside its own folder, so it has a copy: a new banner goes to both.
+    readme_banner = ROOT / "assets" / "images" / "banner.png"
+    assert (DOCS / "images" / "banner.png").read_bytes() == readme_banner.read_bytes()
+    page = (DOCS / "index.md").read_text(encoding="utf-8")
+    page = re.sub(r"\A---\n.*?\n---\n", "", page, flags=re.S)
+    heading, first, *_ = [line for line in page.splitlines() if line.strip()]
+    # The heading is hidden, as the picture holds the title; the picture is what follows it at once.
+    assert re.fullmatch(r"# Mnemosynce \{ [^}]*\.home-title\b[^}]*\}", heading), heading
+    banner = r"!\[[^\]]+\]\(images/banner\.png\)\{ [^}]*\.home-banner\b[^}]*\}"
+    assert re.fullmatch(banner, first), first

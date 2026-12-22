@@ -71,7 +71,7 @@ def test_the_help_holds_the_stylesheet_and_the_script_of_the_screenshots():
     help_parts = (DOCS / "build_help.py").read_text()
     site = (DOCS / "zensical.toml").read_text()
     assert '"stylesheets"' in help_parts and '"javascripts"' in help_parts
-    assert 'extra_css = ["stylesheets/screenshots.css"]' in site
+    assert '"stylesheets/screenshots.css"' in site
     assert 'extra_javascript = ["javascripts/zoom.js"]' in site
     assert (DOCS / "docs" / "stylesheets" / "screenshots.css").is_file()
     assert (DOCS / "docs" / "javascripts" / "zoom.js").is_file()
