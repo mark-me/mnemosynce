@@ -11,8 +11,9 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### 🔄 Changed
 
 - A merge to the main branch no longer makes an image, so the tag `main` is no longer updated; it was never a release. Each release also gets the tag of its minor version, such as `1.0`, which follows the fixes of that version only. See [which tag to use](../user/updating.md#which-tag)
+- The foot of each page of the help in the web UI says which version it belongs to, after the copyright
 
-## 🎉 v1.0.0 {#v100}
+## 📦 v1.0.0 {#v100}
 
 <span class="md-tag">Release</span>
 
@@ -215,7 +216,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 - The image fetches Alpine's updates again whenever Alpine published new packages, not once a week. A fix that came out for arm64 later than for amd64 stayed out of the arm64 image until the next week, because the build reused the layer it had cached before, and the scan stopped every build of `main` until then
 - The login cookie is no longer sent with a form posted from another site, so another site cannot change the configuration in the name of a logged-in administrator. With `before_backup` the configuration can hold commands, which made this more important
 
-## 📦 v0.4.1
+## 📦 v0.4.1 {#v041}
 
 <span class="md-tag">Release</span>
 
@@ -227,7 +228,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 - A remote store on another machine now needs the SSH key and a passed connection test when all backup sources are local. The checklist showed both as done without a test, although the sync reaches the store over SSH
 - The connection test no longer cuts the path short when a configured directory has `@` and `:` in its name; only a pasted `user@host:` prefix is removed
 
-## 📦 v0.4.0
+## 📦 v0.4.0 {#v040}
 
 <span class="md-tag">Release</span>
 
@@ -243,7 +244,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 - The step badges on the progress view show the step that is running. They jumped from waiting straight to done or failed, because they looked for log messages the backup never writes. A step that did not run is shown as skipped
 - Logging in no longer sends you back into the setup wizard. With a backup source on another machine, every new login lost the passed connection test and the click on **Finish setup**, because both were kept in the browser session, and every page led back to the wizard. Both are now kept in `setup_state.json` in the data folder. Once setup is finished it stays finished; only a missing or invalid configuration brings the wizard back. The connection test now counts per remote host: it is complete when every remote host in the configuration has passed, and a new or changed host is untested until you test it. The configuration editor takes you to the connections page for that, and the dashboard shows the test as pending meanwhile. A passing email test no longer counts as a connection test. An existing install that has run backups counts as set up, so the wizard does not come back after upgrading
 
-## 📦 v0.3.3
+## 📦 v0.3.3 {#v033}
 
 <span class="md-tag">Release</span>
 
@@ -255,7 +256,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 - The sync log is written to the task folder, so a failed sync is attached to the report email again instead of `not found, skipping`
 - Two runs of the same task can no longer overlap: a run started from the command line while the web app runs that task (or the other way round) stops at once with "Another run of task … is in progress"
 
-## 📦 v0.3.2
+## 📦 v0.3.2 {#v032}
 
 <span class="md-tag">Release</span>
 
@@ -267,7 +268,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 - The backup and sync steps use the SSH settings from the data folder that is configured (`DATA_ROOT`), not always `/data`, and work when its path contains spaces
 - A backup that starts while the SSH settings are being rewritten, for example right after adding a key, reads the complete settings instead of a partly written file
 
-## 📦 v0.3.1
+## 📦 v0.3.1 {#v031}
 
 <span class="md-tag">Release</span>
 
@@ -286,7 +287,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 - Failed email and host-key tests no longer show the server's error text in the browser; the details are in the server log
 - The login compares the user name and password in constant time
 
-## 📦 v0.3.0
+## 📦 v0.3.0 {#v030}
 
 <span class="md-tag">Release</span>
 
@@ -296,7 +297,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 
 - Start a single task from the dashboard: every task in the task table has a play button that backs up only that task. Tasks that have not run yet are listed too
 
-### 🔧 Changed
+### 🔄 Changed
 
 - A config with two tasks of the same name is refused. Such tasks shared one working directory, run history and schedule. Give each task its own name before upgrading
 
@@ -311,7 +312,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 - Saving two schedules at the same moment no longer loses one of them
 - Many open progress pages no longer leave the rest of the web interface waiting: a page past the fourth retries its live view a few seconds later
 
-## 📦 v0.2.0
+## 📦 v0.2.0 {#v020}
 
 <span class="md-tag">Release</span>
 
@@ -332,7 +333,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 - The test email in the setup wizard is filled in with the recipient from the configuration
 - An example `docker-compose.yml`
 
-### 🔧 Changed
+### 🔄 Changed
 
 - The status email has a new look that matches the web interface
 - The status email only attaches the log of this run, compressed, up to 20 MB. A log that is missing or too large is left out instead of stopping the email
@@ -373,7 +374,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 
 ---
 
-## 📦 v0.1.0
+## 📦 v0.1.0 {#v010}
 
 <span class="md-tag">Release</span>
 

@@ -1,5 +1,6 @@
 [project]
 site_name        = "Mnemosynce"
+site_url         = "https://mark-me.github.io/mnemosynce/"
 site_description = "A backup orchestrator for Linux home servers — user and developer documentation."
 site_author      = "Mark Zwart"
 copyright        = "Copyright &copy; 2026 Mark Zwart — MIT Licence"
