@@ -4,16 +4,11 @@ name: CodeQL
 # it could do harm, such as a request parameter written into a page unescaped. Findings appear under the
 # repository's Security tab, and on the pull request that brings them in.
 #
-# A pull request that changes only documentation is not analysed: CodeQL is not a required
-# check, so a paths filter on the trigger leaves nothing waiting. main is analysed on every push.
-# The paths are those .github/actions/changed-paths counts as documentation, except
-# docs-site/build_help.py, which is Python and analysed.
+# It runs on every pull request, documentation only too, so its checks can be required: a
+# matrix job skipped by a condition would not report the names they have, and the ruleset's
+# rule for code scanning results waits for an analysis. main is analysed on every push.
 on:
   pull_request:
-    paths-ignore:
-      - "docs-site/docs/**"
-      - "docs-site/zensical.toml"
-      - "*.md"
   push:
     branches: [ main ]
   schedule:
