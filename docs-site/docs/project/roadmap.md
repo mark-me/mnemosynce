@@ -12,9 +12,15 @@ Mnemosynce orchestrates rsync for one home server, and stays that small: snapsho
 
 ## 🗓️ Planned releases
 
-Each release has a theme. The order can change, and a feature may move to another release when that makes sense. ✅ marks what is on `main` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mnemosynce project](https://github.com/users/mark-me/projects/2) shows where each one stands.
+Each release has a theme. The order can change, and a feature may move to another release when that makes sense. ✅ marks what is on `main` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mnemosynce project](https://github.com/users/mark-me/projects/2) shows where each one stands. A known issue without a release is under [Not planned yet](#not-planned).
 
 No release is planned yet. What may come next is on the [ideas](ideas.md) page.
+
+### 📌 Not planned yet {#not-planned}
+
+The [known issues](known-issues.md) without a release:
+
+- A Pillow version that does not crash on a crafted image, for the script that makes the screenshots; waits for a Pillow release with the fix · [#180](https://github.com/mark-me/mnemosynce/issues/180)
 
 ## 💡 Ideas
 
