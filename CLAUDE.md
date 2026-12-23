@@ -2,11 +2,12 @@
 
 Mnemosynce orchestrates rsync backups for one home server, with a web UI. Mark owns it and decides; you work in it as an assistant.
 
-Follows the playbook, version 2.2: https://github.com/mark-me/.github/blob/main/PLAYBOOK.md. Read it before you change anything: it holds the docs, the roadmap and functional design, the known issues and decisions, the issues and project board, and how to work here (branches, commits, pull requests, language).
+Follows the playbook, version 2.3: https://github.com/mark-me/.github/blob/main/PLAYBOOK.md. Read it before you change anything: it holds the docs, the roadmap and functional design, the known issues and decisions, the issues and project board, and how to work here (branches, commits, pull requests, language).
 
 What is particular to this repository:
 
 - Main branch: `main`. Project board: https://github.com/users/mark-me/projects/2.
+- Branches that stay: `main`, and `test` when there is one (its push builds the `test` image). Others go once merged, as the playbook says.
 - Decisions: [docs-site/docs/project/decisions.md](docs-site/docs/project/decisions.md).
 - Tests: `uv run --extra dev pytest -v -m "not functional"`, and `uv run --extra dev ruff check src tests`. The functional tests (`uv run --extra dev pytest -v -m functional`) need Docker: they run whole tasks over SSH against a server in a container; see [docs-site/docs/developer/testing.md](docs-site/docs/developer/testing.md).
 - Docs: `docs-site/docs`, built with Zensical. Check a change with `uv run --extra docs python -m zensical build --strict` from `docs-site`, in a copy without `docs-site/.cache`. The image serves the user guide alone as its help: `uv run --extra docs python build_help.py --strict` from `docs-site` builds it the same way.
