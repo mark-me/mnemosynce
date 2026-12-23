@@ -35,7 +35,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 
 - Image tags: from 1.0.0 on, `1` follows the releases of version 1 and `latest` is the newest release, both built again every Monday for Alpine's security fixes. The code on the main branch is under `main` only. The guides use `1` in their examples, and the update page says [which tag to use](../user/updating.md#which-tag) and [how to go back](../user/updating.md#going-back) to an older version, which is not promised ([#59](https://github.com/mark-me/mnemosynce/issues/59))
 
-### 🐛 Fixed
+### 🩹 Fixed
 
 - A schedule without `enabled` no longer goes unnoticed: the scheduler did not run it, while the warning for a backup that stopped and the monthly check counted it as on, so the task never ran and a few days later the warning came. The configuration editor now refuses a schedule without `enabled: true` or `false`, as [the configuration](../user/configuration.md#schedule) says it needs, and `enabled: "false"` in quotes no longer runs. Everything that reads a schedule reads it the same way
 - A restart of Mnemosynce in the first night of a month, such as an update of the container, no longer skips that month's [check of the snapshots](../user/configuration.md#monthly-check): up to 06:00 it is planned again, unless it started already
@@ -64,7 +64,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 - The history of the configuration: every save, from the editor, the setup wizard or the Schedule page, is kept as a version, and so is an edit of the file outside Mnemosynce, before the next save. **History** on the configuration editor lists them with what each changed; **Back to this version** shows what putting one back changes, and saves it with the same checks as the editor. The versions are plain files in `config_history/` in the data folder; see [the history of the configuration](../user/configuration.md#the-history-of-the-configuration) ([#109](https://github.com/mark-me/mnemosynce/issues/109))
 - How long a snapshot is kept: a column **Kept** on the Snapshots page of a task shows the retention rules that keep each snapshot as badges, *Yearly*, *Monthly*, *Weekly*, *Daily*, with the rule in words as a tooltip, and the date until which they keep it. A snapshot no rule keeps any more says it goes at the next backup. The task's page under *Where the space goes* shows the same, for the local and the remote store; see [the retention policy](../user/configuration.md#retention-policy) ([#150](https://github.com/mark-me/mnemosynce/issues/150))
 
-### 🐛 Fixed
+### 🩹 Fixed
 
 - A host no longer refuses the login with *Too many authentication failures* because every key was offered to it: a key tied to hosts is offered to those only, and first, and the remote store's key to the store. Keys tied to no host, as every key made before, are still offered to every host. The setup wizard's **Copy key** installs the key for that host instead of always the first one ([#112](https://github.com/mark-me/mnemosynce/issues/112))
 - A save in the configuration editor now registers the scheduled backups again: a task renamed or deleted there, or a schedule changed, no longer keeps its old job until a restart. A task whose own schedule is reset on the Schedule page follows the global schedule again instead of not running. The editor also refuses two tasks with the same name and a cron expression that cannot run, which until now failed only when the backup ran
@@ -117,7 +117,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 
 - The help is part of the image: the web app serves the user guide of its own version under `/help/`, without a login and without loading anything from outside, and every help link goes there, so the help describes the version that runs. Without that build, as when running from the source, the links go to the [documentation site](https://mark-me.github.io/mnemosynce/) as before; see [the environment variables](../user/docker.md#environment-variables) ([#128](https://github.com/mark-me/mnemosynce/issues/128))
 
-### 🐛 Fixed
+### 🩹 Fixed
 
 - The configuration guide described the retention rules as 7 days, 4 weeks, 12 months and 5 years. It now says what the retention script keeps: the snapshot of each of the last 7 days, those of the Mondays of this week and the 4 weeks before, and the first of this month and the 12 before and of this year and the 5 before
 
@@ -127,7 +127,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 
 **🗓️** 2026-12-20
 
-### 🐛 Fixed
+### 🩹 Fixed
 
 - The email test card on **Settings → Connections** and in the setup wizard was still headed *Email (Gmail SMTP)*, said it connected to Gmail and linked to the Gmail guide, also when another mail server was set. It now names the server that is set, such as *smtp.example.com:587 (STARTTLS)*, or says that its settings are not complete, and links to [the mail server](../user/configuration.md#the-mail-server) ([#122](https://github.com/mark-me/mnemosynce/issues/122))
 
@@ -149,7 +149,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 - **Run now** logs in to the mail server first only when every run is emailed; with the other choices it starts the run, and a report that cannot be sent is noted in the application log. A backup whose report cannot be sent is no longer marked as failed in the progress view: the run is stored as it went, and the log says why the email did not go out
 - From the command line, the engine no longer stops before the backup when `GMAIL_PASSWORD_FILE` is not set: it reads the mail server from the environment like the web app, `GMAIL_PASSWORD` included
 
-### 🐛 Fixed
+### 🩹 Fixed
 
 - The days since the last successful run in a report counted a run whose retention or sync had failed as a success. Only a run in which every step succeeded counts now ([#118](https://github.com/mark-me/mnemosynce/issues/118))
 - A scheduled run that was skipped because the task's previous run was still going, or still waiting for another task's run, was noted only in the application log. It is now a missed run, on the dashboard and in the next report, with the reason, so a task whose runs take longer than the time between them shows ([#90](https://github.com/mark-me/mnemosynce/issues/90))
@@ -171,7 +171,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 
 - Schedules run in the server's time zone instead of UTC: `TZ` in the container's environment, such as `TZ=Europe/Amsterdam`, or the system's time zone on a host. A backup set for 02:00 now runs at 02:00 on the server's clock, in summer and in winter. Every time in the web UI and the report email is shown in that zone with its abbreviation, such as *02:00 CET*, and the Schedule page names the zone. **A schedule keeps its cron expression, which now means the server's time**: with `TZ=Europe/Amsterdam`, `0 2 * * *` runs at 02:00 instead of 03:00 in winter and 04:00 in summer. Change the hour on the Schedule page to keep a backup at its old moment. Without `TZ` in Docker nothing changes. See [the time zone](../user/scheduling.md#the-time-zone)
 
-### 🐛 Fixed
+### 🩹 Fixed
 
 - The Docker image is published for arm64 again, next to amd64. Version 0.5.0 was published for amd64 only, because Alpine published no arm64 updates for a while; on arm64, update from 0.4.1 straight to this version
 - The weekday of a schedule was counted from Monday instead of from Sunday as in cron, so the preset *Weekly Sun 03:00* (`0 3 * * 0`) ran on Monday, and `1-5` from Tuesday to Saturday. A weekday now means what it means in cron: `0` and `7` are Sunday, `1-5` is Monday to Friday, and a step such as `*/2` counts from Sunday. A schedule with a weekday number runs on a different day from this version on; one with names, such as `mon-fri`, is not affected
@@ -206,7 +206,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 
 - The Docker image is published for amd64 only, while Alpine publishes no updates for arm64: an arm64 image would keep `sqlite-libs` with known HIGH vulnerabilities. On arm64, stay on `0.4.1`; see the [known issues](known-issues.md#docker)
 
-### 🐛 Fixed
+### 🩹 Fixed
 
 - The progress view showed *Completed* after a run in which a task failed: a run goes on after a failed task, and the view only looked at whether the run as a whole stopped with an error. It now shows *Failed* when any task failed
 
@@ -222,7 +222,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 
 **🗓️** 2026-12-07
 
-### 🐛 Fixed
+### 🩹 Fixed
 
 - The dashboard kept showing *Connection tested* as open after connection tests had passed. The check asks for every remote host in the configuration, the remote store included, with user and host exactly as configured, but the connections page the dashboard links to only had a free-text form and did not say which hosts those were. The connections page now lists the hosts in the configuration, each with whether it passed and buttons to test it and to trust its host key, and the dashboard names the hosts that are still untested. The wizard's connection step shows a host that already passed as passed
 - A remote store on another machine now needs the SSH key and a passed connection test when all backup sources are local. The checklist showed both as done without a test, although the sync reaches the store over SSH
@@ -239,7 +239,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 - The progress view shows progress bars for the task that is running. The backup step is measured against how long it took in the task's last runs, with about how long is left. The sync step counts the snapshots it sends to the remote store, and shows the files and bytes sent of the current one. A run of all tasks says which task it is on, such as *Task 2 of 4*
 - The dashboard shows how long each task usually takes, from its last five successful runs. Hover over it to see the time per step
 
-### 🐛 Fixed
+### 🩹 Fixed
 
 - The step badges on the progress view show the step that is running. They jumped from waiting straight to done or failed, because they looked for log messages the backup never writes. A step that did not run is shown as skipped
 - Logging in no longer sends you back into the setup wizard. With a backup source on another machine, every new login lost the passed connection test and the click on **Finish setup**, because both were kept in the browser session, and every page led back to the wizard. Both are now kept in `setup_state.json` in the data folder. Once setup is finished it stays finished; only a missing or invalid configuration brings the wizard back. The connection test now counts per remote host: it is complete when every remote host in the configuration has passed, and a new or changed host is untested until you test it. The configuration editor takes you to the connections page for that, and the dashboard shows the test as pending meanwhile. A passing email test no longer counts as a connection test. An existing install that has run backups counts as set up, so the wizard does not come back after upgrading
@@ -250,7 +250,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 
 **🗓️** 2026-12-06
 
-### 🐛 Fixed
+### 🩹 Fixed
 
 - The sync step sends each snapshot to the remote on its own, with unchanged files hard-linked to the snapshot before it. It used to send all snapshots of a task in one rsync run with `--hard-links`, which had to hold every file of every snapshot in memory: a task with a million files per snapshot failed on a Raspberry Pi with `exceeded --max-alloc`. Snapshots that are already complete on the remote are skipped, and those that retention removed locally are removed on the remote only when the rest of the sync succeeded
 - The sync log is written to the task folder, so a failed sync is attached to the report email again instead of `not found, skipping`
@@ -262,7 +262,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 
 **🗓️** 2026-12-06
 
-### 🐛 Fixed
+### 🩹 Fixed
 
 - The backup step connects to a remote source with the SSH keys and trusted host keys managed in the web UI, as the sync step and the connection test already did. It used to fall back to the defaults in `/root/.ssh`, so a remote backup source failed with `Host key verification failed` even though the connection test passed
 - The backup and sync steps use the SSH settings from the data folder that is configured (`DATA_ROOT`), not always `/data`, and work when its path contains spaces
@@ -274,7 +274,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 
 **🗓️** 2026-12-06
 
-### 🐛 Fixed
+### 🩹 Fixed
 
 - After logging in you return to the page you asked for including its query string, such as a later page of the run history. Several tabs waiting for a login each return to their own page
 
@@ -301,7 +301,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 
 - A config with two tasks of the same name is refused. Such tasks shared one working directory, run history and schedule. Give each task its own name before upgrading
 
-### 🐛 Fixed
+### 🩹 Fixed
 
 - A run of a task that is no longer in the config, for example renamed just before its schedule fired, now counts as failed instead of succeeding without backing anything up
 - A backup no longer stops when its progress is open in the web interface. With the progress page open for more than two minutes, Gunicorn killed its only worker, and the running backup with it; the run was not recorded. Gunicorn now uses threads, and the documented command no longer uses two workers, which ran every scheduled backup twice
@@ -345,7 +345,7 @@ Mnemosynce is stable: from this version on, an update does not break what you ha
 - Documentation on setting up a Gmail app password, and acknowledgements for the software Mnemosynce uses
 - Updated dependencies, including gunicorn 27, numpy 2.5, python-dateutil 4 and python-json-logger 4
 
-### 🐛 Fixed
+### 🩹 Fixed
 
 - A backup could run twice at the same time
 - The dashboard counted a run as successful when steps were skipped, for example because the remote host was unreachable
