@@ -49,7 +49,7 @@ jobs:
 
       # What a change to the guide can break in the app: a help link to a page or heading that
       # is gone, and the help's build; and the documentation's own checks (tests/test_docs.py). These run here on every pull request, also when one that
-      # changes only documentation skips the other tests (.github/actions/changed-paths).
+      # changes only documentation skips the other tests (the shared action changed-paths).
       - name: Test the help links and the help's build
         run: uv run --locked --extra dev pytest tests/test_help_links.py tests/test_help_in_the_app.py tests/test_docs.py
 
