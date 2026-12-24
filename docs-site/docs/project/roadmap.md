@@ -20,6 +20,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 - ✅ The web UI in your language, starting with Dutch · [Design](features/translations.md) · [#194](https://github.com/mark-me/mnemosynce/issues/194)
 - ✅ **Revert** in the configuration editor discards the edits instead of saving them, and **Remove** in the setup wizard removes the schedule · [#205](https://github.com/mark-me/mnemosynce/issues/205)
 - A check of a snapshot that rsync could not complete always says why · [#209](https://github.com/mark-me/mnemosynce/issues/209)
+- Tests that also pass just after midnight, whatever the time zone of the machine · [#212](https://github.com/mark-me/mnemosynce/issues/212)
 
 ### 🗄️ v1.3.0 · A second copy {#v130}
 
@@ -30,7 +31,6 @@ Each release has a theme. The order can change, and a feature may move to anothe
 The [known issues](known-issues.md) without a release:
 
 - A Pillow version that does not crash on a crafted image, for the script that makes the screenshots; waits for a Pillow release with the fix · [#180](https://github.com/mark-me/mnemosynce/issues/180)
-- Tests that also pass just after midnight, whatever the time zone of the machine · [#212](https://github.com/mark-me/mnemosynce/issues/212)
 
 ## 💡 Ideas
 
