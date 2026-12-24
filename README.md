@@ -15,27 +15,38 @@ A beautiful, reliable backup orchestrator for Linux home servers. Mnemosynce (Mn
 
 ## ✨ Features
 
-- **Snapshot backups** - Efficient daily/weekly/monthly/yearly snapshots using `rsync` + hard links
-- **Simple restores** - Every snapshot is a plain directory; restore a single file or everything with `cp` or `rsync` - no special tool needed
-- **Getting files back** - Browse a snapshot in the web UI and download a file or a folder, find a file in all snapshots with its versions, see what changed between two snapshots, and restore a file or folder to where it came from
-- **Checking a snapshot** - Reads every file of a snapshot again and compares its checksum with the remote store's copy or the source, by hand and every month by itself, with an email when a file is damaged
-- **Safe to interrupt** - Stop a backup in any step, or restart the server halfway: a folder with a date is always a complete snapshot, on both stores, and the next run cleans up and goes on
-- **Smart retention** - Automatically prunes old backups according to your policy, and shows for each snapshot which rules keep it and until when
-- **Remote sync** - Securely mirrors everything to a secondary location over SSH, with a bandwidth limit when you want one
-- **Web dashboard** - Real-time status, history, configuration editor, and progress monitoring
-- **Easy configuration** - A form to add, edit and delete tasks with every field explained, next to the YAML editor, and every saved version of the configuration kept, with its change and a way back
-- **Guided setup** - First-time wizard walks you through configuration, SSH keys, and scheduling, and makes, installs and tests the keys for the sources and the remote store
-- **Moving to another server** - One encrypted file takes the configuration, the keys and the history along to a new server
-- **Scheduled runs** - Built-in APScheduler with flexible cron-style timing
-- **Email reports** - Through Gmail or any SMTP server: after every run, only when something failed, or as a weekly summary, with log attachments on failures
-- **Push notifications** - Through ntfy, Gotify or a webhook, next to email or instead of it, when something needs a look
-- **Stopped-backup warning** - Warns on the dashboard, by email and with a notification when a task has had no successful backup for longer than its schedule allows
-- **Health check** - `/health` for Docker, `/health/backups` for monitoring tools such as Uptime Kuma
-- **Where the space goes** - Per task and per snapshot, the space the backups really take, and for the local and the remote store how fast they fill, with a warning before one is full
-- **Works offline** - The web UI serves its own styles and scripts, and the user guide of its own version as its help, so it needs no internet
-- **Multi-source** - Supports local paths and remote SSH sources (`user@host:/path`)
-- **Stable** - From 1.0 on, an update keeps the configuration, the data folder, the snapshots and the environment variables as they are, until a version 2; the image tag `1` follows version 1
+### 💾 Backing up
+
+- **Snapshots** - Daily, weekly, monthly and yearly, made with `rsync` and hard links: an unchanged file takes no extra space
+- **Sources** - Local folders, and other machines over SSH (`user@host:/path`)
 - **Databases and apps** - Ready-made dump settings for PostgreSQL, MySQL, MariaDB, SQLite, MongoDB and Redis, and tested recipes for apps such as Nextcloud and Immich
+- **Smart retention** - Prunes old snapshots, and shows for each one which rules keep it and until when
+- **A second copy** - Syncs every snapshot to a remote store over SSH, with a bandwidth limit when you want one
+- **Scheduling** - A schedule for everything, or one per task
+
+### 🛟 Getting it back
+
+- **Simple restores** - Every snapshot is a plain folder: `cp` or `rsync` is all you need
+- **In the web UI** - Browse and download, find a file in all snapshots, see what changed between two, and put a file or folder back where it came from
+- **Safe to interrupt** - Stop a backup in any step, or restart the server halfway: a folder with a date is always a complete snapshot, and the next run cleans up and goes on
+- **Checked** - Every month, or when you ask, a snapshot is read again and compared with the remote copy or the source; damaged files are reported
+
+### 🔔 Keeping an eye on it
+
+- **Dashboard** - Status, live progress and history
+- **Email reports** - Through Gmail or any SMTP server: after every run, only when something failed, or as a weekly summary
+- **Push notifications** - Through ntfy, Gotify or a webhook, when something needs a look; next to email or instead of it
+- **Backups that stopped** - A warning when a task has had no successful backup for longer than its schedule allows
+- **Where the space goes** - What each task and snapshot really takes, and a warning before a store is full
+- **Health check** - `/health` for Docker, `/health/backups` for tools such as Uptime Kuma
+
+### 🧰 Setting up and maintaining
+
+- **Guided setup** - A wizard for the configuration, the SSH keys and the schedule
+- **Easy configuration** - A form with every field explained, or the YAML itself, with every saved version kept
+- **Moving to another server** - One encrypted file takes the configuration, the keys and the history along
+- **Works offline** - The web UI and its help need no internet
+- **Stable** - An update within version 1 keeps your configuration, data and snapshots as they are
 
 ## 🔁 Restoring is just copying
 
@@ -85,36 +96,9 @@ Then open [http://your-server:5000](http://your-server:5000) and follow the setu
 > [!TIP]
 > Before running your first backup, go to **Settings → Connections** and use the **Trust host key** panel for each remote host. SSH refuses to connect non-interactively to unknown hosts, so this step is required before connection tests or backup runs will succeed.
 
-### Manual installation
+### Without Docker
 
-```bash
-git clone https://github.com/mark-me/mnemosynce.git
-cd mnemosynce
-uv sync
-cp .env.example .env   # fill in your values
-```
-
-Start the development server:
-
-```bash
-uv run flask --app src/web/app:create_app run --host 0.0.0.0 --port 5000
-```
-
-Or use Gunicorn for production:
-
-```bash
-uv run gunicorn \
-  --bind 0.0.0.0:5000 \
-  --workers 1 \
-  --worker-class gthread \
-  --threads 8 \
-  --timeout 120 \
-  "web.app:create_app()"
-```
-
-Keep it at one worker: the scheduler runs inside the worker, so a second one
-would run every backup twice. The threads keep the dashboard responsive while
-the progress stream of a running backup is open.
+With Python, [`uv`](https://docs.astral.sh/uv/) and `rsync` on the server: see [the local install](https://mark-me.github.io/mnemosynce/user/installation/#option-b-local-python-install).
 
 ## ⚙️ Configuration
 
@@ -151,82 +135,13 @@ tasks:
 
 ## 🛠️ Development
 
-Install dev dependencies:
-
 ```bash
 uv sync --extra dev
+uv run flask --app src/web/app:create_app run --debug   # no login in development mode
+uv run pytest -m "not functional"
 ```
 
-Start the dev server (login is bypassed in development mode):
-
-```bash
-uv run flask --app src/web/app:create_app run --debug
-```
-
-Run the test suite:
-
-```bash
-uv run pytest -m "not functional"          # fast, no Docker needed
-uv run pytest -m functional                # whole tasks over SSH, against a server in a container
-uv run pytest --cov=src --cov-report=term-missing -m "not functional"
-```
-
-## 🗂️ Project structure
-
-```text
-mnemosynce/
-├── src/
-│   ├── backup_server/         # Core backup engine - no Flask dependency
-│   │   ├── backup_task.py     # Orchestrates one task: backup → retention → sync → space
-│   │   ├── config_file.py     # Reads and validates backup_config.yml
-│   │   ├── database.py        # SQLite run log
-│   │   ├── email_report.py    # Composes and sends the HTML status email
-│   │   ├── mail_server.py     # Gmail or any SMTP server, from the environment
-│   │   ├── notify.py          # Push notifications through ntfy, Gotify or a webhook
-│   │   ├── weekly_summary.py  # Composes the weekly summary email
-│   │   ├── stale_warning.py   # Composes the email when backups stopped
-│   │   ├── space.py           # Counts where the space goes, locally and over SSH
-│   │   ├── store_warning.py   # Composes the email when a store fills up
-│   │   ├── restore.py         # Puts a file or folder of a snapshot back in its source
-│   │   ├── check.py           # Checks a snapshot against the remote store or the source
-│   │   ├── check_report.py    # Composes the email of a check that found a fault
-│   │   ├── dumps.py           # Writes the dump command from a database and its names
-│   │   ├── stop.py            # Stops a run that is going, from the web UI
-│   │   ├── main.py            # CLI entry point
-│   │   ├── backup.sh          # rsync snapshot script
-│   │   ├── delete_old_backups.sh    # Retention policy script
-│   │   └── sync_backup_to_remote.sh # Remote sync script
-│   ├── config/
-│   │   ├── config.py          # Flask config classes (Dev / Test / Production)
-│   │   └── key_hosts.py       # Which hosts each SSH key is offered to
-│   └── web/
-│       ├── app.py             # Flask application factory
-│       ├── scheduler.py       # APScheduler singleton + live log bridging
-│       ├── setup_state.py     # The setup checks, and setup_state.json
-│       ├── missed_runs.py     # Heartbeat, interrupted and missed runs
-│       ├── stale.py           # Which tasks are late, and the warning
-│       ├── tell.py            # Sends a warning by email and as a notification
-│       ├── health.py          # /health and /health/backups
-│       ├── store.py           # The stores' pace, and the warning before one is full
-│       ├── docs.py            # The help links, and the help under /help/
-│       ├── snapshot_browser.py # Browse, download and find in the snapshots
-│       ├── snapshot_compare.py # What changed between two snapshots
-│       ├── monthly_check.py   # Plans the monthly check of the snapshots
-│       ├── task_form.py       # Adds, edits and deletes a task, keeping the file's comments
-│       ├── config_history.py  # Every saved version of the configuration
-│       ├── transfer.py        # Export and import, to move to another server
-│       └── routes/            # One blueprint per feature area
-├── docs-site/                 # Zensical documentation source
-│   ├── zensical.toml
-│   ├── build_help.py          # The user guide alone, as the help in the image
-│   ├── screenshots.py         # The screenshots of the web UI in the user guide
-│   └── docs/
-│       ├── user/              # User guide
-│       └── developer/         # Developer guide
-├── tests/                     # pytest suite; the functional tests run over SSH in Docker
-├── docker/Dockerfile
-└── pyproject.toml
-```
+The [developer guide](https://mark-me.github.io/mnemosynce/developer/) has [the setup](https://mark-me.github.io/mnemosynce/developer/setup/), [the repository layout](https://mark-me.github.io/mnemosynce/developer/#repository-layout), how each part works, and [the tests](https://mark-me.github.io/mnemosynce/developer/testing/).
 
 ## 💬 Feedback and contributing
 

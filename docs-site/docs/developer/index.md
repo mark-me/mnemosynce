@@ -12,52 +12,68 @@ This guide is for contributors and anyone who wants to understand, extend, or de
 mnemosynce/
 ├── src/
 │   ├── backup_server/          # Core backup engine (no Flask dependency)
-│   │   ├── backup_task.py      # Orchestrates one task: backup → retention → sync
-│   │   ├── config_file.py      # Reads and validates backup_config.yml
-│   │   ├── database.py         # SQLite writer (LogDB)
-│   │   ├── email_report.py     # Composes and sends the HTML status email
-│   │   ├── notify.py           # Push notifications: ntfy, Gotify or a webhook
-│   │   ├── stop.py             # Stops a run that is going, from the web UI
-│   │   ├── logging_config.py   # JSON structured logging setup
-│   │   ├── main.py             # CLI entry point
-│   │   ├── backup.sh           # rsync snapshot script
-│   │   ├── delete_old_backups.sh     # Retention policy script
-│   │   ├── sync_backup_to_remote.sh  # Remote sync script (uses the managed ssh_config)
-│   │   └── templates/          # Jinja2 email templates
+│   │   ├── backup_task.py             # Orchestrates one task: backup → retention → sync → space
+│   │   ├── config_file.py             # Reads and validates backup_config.yml
+│   │   ├── database.py                # The run history in SQLite (LogDB)
+│   │   ├── dumps.py                   # Writes the dump command from a database and its names
+│   │   ├── space.py                   # Counts where the space goes, locally and over SSH
+│   │   ├── restore.py                 # Puts a file or folder of a snapshot back in its source
+│   │   ├── check.py                   # Checks a snapshot against the remote store or the source
+│   │   ├── stop.py                    # Stops a run that is going, from the web UI
+│   │   ├── mail_server.py             # Gmail or any SMTP server, from the environment
+│   │   ├── notify.py                  # Push notifications: ntfy, Gotify or a webhook
+│   │   ├── email_report.py            # Composes and sends the HTML status email
+│   │   ├── weekly_summary.py          # Composes the weekly summary email
+│   │   ├── stale_warning.py           # Composes the email when backups stopped
+│   │   ├── store_warning.py           # Composes the email when a store fills up
+│   │   ├── check_report.py            # Composes the email of a check that found a fault
+│   │   ├── logging_config.py          # JSON structured logging setup
+│   │   ├── main.py                    # CLI entry point
+│   │   ├── backup.sh                  # rsync snapshot script
+│   │   ├── delete_old_backups.sh      # Retention policy script
+│   │   ├── sync_backup_to_remote.sh   # Remote sync script (uses the managed ssh_config)
+│   │   └── templates/                 # Jinja2 email templates
 │   ├── config/
 │   │   ├── config.py           # Flask config classes (Dev / Test / Production)
 │   │   └── key_hosts.py        # Which hosts each SSH key is for; writes ssh_config
 │   └── web/
-│       ├── app.py              # Flask application factory
-│       ├── auth.py             # Login/logout + login_required decorator
-│       ├── config_history.py   # Every version of backup_config.yml, kept on each write
-│       ├── dashboard_data.py   # Read-only SQLite queries for the dashboard
-│       ├── snapshot_chart.py   # The chart of a task's snapshots
-│       ├── run_state.py        # Thread-safe live run progress (SSE source)
-│       ├── scheduler.py        # APScheduler singleton + live log bridging
-│       ├── setup_guard.py      # setup_complete_required decorator
-│       ├── setup_state.py      # Session-backed readiness checks
-│       ├── task_form.py        # A task as form fields, written with ruamel.yaml
-│       ├── tell.py             # Sends a warning by email and as a notification
-│       ├── transfer.py         # The encrypted export of the data folder, and its import
-│       ├── routes/             # Flask blueprints (one file per feature area)
-│       │   ├── config_editor.py
-│       │   ├── connections.py
-│       │   ├── dashboard.py
-│       │   ├── main.py
-│       │   ├── progress.py
-│       │   ├── schedule.py
-│       │   ├── setup_wizard.py
-│       │   ├── ssh_keys.py
-│       │   ├── tasks.py
-│       │   └── transfer.py
-│       ├── static/             # CSS and images
-│       └── templates/web/      # Jinja2 page templates
-
-├── tests/                      # pytest suite
+│       ├── app.py                     # Flask application factory
+│       ├── auth.py                    # Login/logout + login_required decorator
+│       ├── login_limit.py             # A limit on failed logins
+│       ├── csrf.py                    # Protection against cross-site request forgery
+│       ├── redirects.py               # Where to go after a form, without open redirects
+│       ├── scheduler.py               # APScheduler singleton + live log bridging
+│       ├── run_state.py               # Thread-safe live run progress (SSE source)
+│       ├── clock.py                   # The server's time zone, for schedules and pages
+│       ├── missed_runs.py             # Heartbeat, interrupted and missed runs
+│       ├── monthly_check.py           # Plans the monthly check of the snapshots
+│       ├── weekly_summary.py          # When the weekly summary goes out
+│       ├── stale.py                   # Which tasks are late, and the warning
+│       ├── store.py                   # The stores' pace, and the warning before one is full
+│       ├── tell.py                    # Sends a warning by email and as a notification
+│       ├── mail.py                    # The mail and notification settings of the app
+│       ├── health.py                  # /health and /health/backups
+│       ├── dashboard_data.py          # Read-only SQLite queries for the dashboard
+│       ├── snapshot_browser.py        # Browse, download and find in the snapshots
+│       ├── snapshot_compare.py        # What changed between two snapshots
+│       ├── snapshot_chart.py          # The chart of a task's snapshots
+│       ├── task_form.py               # A task as form fields, written with ruamel.yaml
+│       ├── config_history.py          # Every version of backup_config.yml, kept on each write
+│       ├── transfer.py                # The encrypted export of the data folder, and its import
+│       ├── setup_guard.py             # setup_complete_required decorator
+│       ├── setup_state.py             # The setup checks, and setup_state.json
+│       ├── docs.py                    # The help links, and the help under /help/
+│       ├── vendor.py                  # The libraries the web UI serves itself
+│       ├── version.py                 # The version shown in the web UI
+│       ├── routes/                    # Flask blueprints (one file per feature area)
+│       ├── static/                    # CSS, scripts, libraries and images
+│       └── templates/web/             # Jinja2 page templates
+├── tests/                      # pytest suite; the functional tests run over SSH in Docker
 ├── docker/Dockerfile
-├── pyproject.toml
-└── docs-site/                  # This documentation
+├── docs-site/                  # This documentation
+│   ├── build_help.py           # The user guide alone, as the help in the image
+│   └── screenshots.py          # The screenshots of the web UI in the user guide
+└── pyproject.toml
 ```
 
 ## Key design decisions

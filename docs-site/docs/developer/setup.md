@@ -14,8 +14,8 @@ icon: lucide/terminal
 ## Clone and install
 
 ```bash
-git clone https://github.com/mark-me/backup-server.git
-cd backup-server
+git clone https://github.com/mark-me/mnemosynce.git
+cd mnemosynce
 uv sync --extra dev
 ```
 
