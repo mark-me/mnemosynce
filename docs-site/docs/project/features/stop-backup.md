@@ -6,7 +6,7 @@ icon: lucide/circle-stop
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.1.0](../roadmap.md#v110) | Done | [#190](https://github.com/mark-me/mnemosynce/issues/190) | [A running backup](running-backup.md), [Snapshots you can trust](reliable-snapshots.md), [Interrupted and missed runs](interrupted-and-missed-runs.md) |
+| [v1.1.0](../changelog.md#v110) | Released in v1.1.0: [#203](https://github.com/mark-me/mnemosynce/pull/203) | [#190](https://github.com/mark-me/mnemosynce/issues/190) | [A running backup](running-backup.md), [Snapshots you can trust](reliable-snapshots.md), [Interrupted and missed runs](interrupted-and-missed-runs.md) |
 
 ## Why
 

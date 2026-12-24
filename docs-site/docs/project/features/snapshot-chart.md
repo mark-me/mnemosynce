@@ -6,7 +6,7 @@ icon: lucide/chart-bar
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.1.0](../roadmap.md#v110) | Done | [#192](https://github.com/mark-me/mnemosynce/issues/192) | [Where the space goes](storage-insight.md), [How long a snapshot is kept](retention-in-snapshots.md), [Retention policy](../../user/configuration.md#retention-policy) |
+| [v1.1.0](../changelog.md#v110) | Released in v1.1.0: [#200](https://github.com/mark-me/mnemosynce/pull/200) | [#192](https://github.com/mark-me/mnemosynce/issues/192) | [Where the space goes](storage-insight.md), [How long a snapshot is kept](retention-in-snapshots.md), [Retention policy](../../user/configuration.md#retention-policy) |
 
 ## Why
 
