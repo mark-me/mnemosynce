@@ -6,15 +6,15 @@
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h2 class="h4 mb-0">
-    <i class="bi bi-clock-history me-2"></i>Run History
+  <h1 class="h4 mb-0">
+    <i class="bi bi-clock-history me-2" aria-hidden="true"></i>Run History
     {% if task_name %}
       <span class="badge bg-secondary fw-normal ms-1">{{ task_name }}</span>
     {% endif %}
     {{ help.page_help(help_page, help_anchor | default(none)) }}
-  </h2>
+  </h1>
   <a href="{{ url_for('dashboard.index') }}" class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-arrow-left me-1"></i>Dashboard
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Dashboard
   </a>
 </div>
 
@@ -22,12 +22,14 @@
 {% if tasks %}
 <div class="d-flex flex-wrap gap-1 mb-3">
   <a href="{{ url_for('dashboard.history') }}"
-     class="btn btn-sm {% if not task_name %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+     class="btn btn-sm {% if not task_name %}btn-secondary{% else %}btn-outline-secondary{% endif %}"
+     {% if not task_name %}aria-current="page"{% endif %}>
     All tasks
   </a>
   {% for t in tasks %}
   <a href="{{ url_for('dashboard.history', task_name=t) }}"
-     class="btn btn-sm {% if task_name == t %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+     class="btn btn-sm {% if task_name == t %}btn-secondary{% else %}btn-outline-secondary{% endif %}"
+     {% if task_name == t %}aria-current="page"{% endif %}>
     {{ t }}
   </a>
   {% endfor %}
@@ -42,22 +44,25 @@
   <div class="accordion-item">
     <h2 class="accordion-header">
       <button class="accordion-button collapsed py-2 px-3" type="button"
-              data-bs-toggle="collapse" data-bs-target="#{{ run_id }}">
-        <div class="d-flex align-items-center gap-3 w-100 me-3">
+              data-bs-toggle="collapse" data-bs-target="#{{ run_id }}"
+              aria-expanded="false" aria-controls="{{ run_id }}">
+        <div class="d-flex flex-wrap flex-grow-1 align-items-center column-gap-3 row-gap-1 me-3">
           {% if run.success %}
-            <i class="bi bi-check-circle-fill text-success flex-shrink-0"></i>
+            <i class="bi bi-check-circle-fill text-success flex-shrink-0" aria-hidden="true"></i>
           {% elif run.going %}
-            <i class="bi bi-arrow-repeat text-primary flex-shrink-0"></i>
+            <i class="bi bi-arrow-repeat text-primary flex-shrink-0" aria-hidden="true"></i>
           {% elif run.stopped %}
-            <i class="bi bi-stop-circle-fill text-secondary flex-shrink-0"></i>
+            <i class="bi bi-stop-circle-fill text-secondary flex-shrink-0" aria-hidden="true"></i>
           {% elif run.interrupted %}
-            <i class="bi bi-exclamation-circle-fill text-warning flex-shrink-0"></i>
+            <i class="bi bi-exclamation-circle-fill text-warning flex-shrink-0" aria-hidden="true"></i>
           {% else %}
-            <i class="bi bi-x-circle-fill text-danger flex-shrink-0"></i>
+            <i class="bi bi-x-circle-fill text-danger flex-shrink-0" aria-hidden="true"></i>
           {% endif %}
+          {# Interrupted and stopped have a badge below #}
+          {% if not run.interrupted and not run.stopped %}<span class="visually-hidden">{{ "Succeeded" if run.success else ("Running" if run.going else "Failed") }}:</span>{% endif %}
           <span class="fw-semibold small flex-shrink-0">{{ run.task }}</span>
-          {% if run.kind == "restore" %}<span class="badge text-bg-info" title="A file or folder put back in the source">Restore</span>{% endif %}
-          {% if run.kind == "check" %}<span class="badge text-bg-info" title="A snapshot read again and compared with another copy">{{ "Monthly check" if run.monthly else "Check" }}</span>{% endif %}
+          {% if run.kind == "restore" %}<span class="badge text-bg-info">Restore</span>{% endif %}
+          {% if run.kind == "check" %}<span class="badge text-bg-info">{{ "Monthly check" if run.monthly else "Check" }}</span>{% endif %}
           <span class="text-body-secondary small d-none d-sm-inline">{{ run.started }}</span>
           {% if run.interrupted %}<span class="badge bg-warning text-dark">Interrupted</span>{% endif %}
           {% if run.stopped %}<span class="badge bg-secondary">Stopped</span>{% endif %}
@@ -67,6 +72,10 @@
     </h2>
     <div id="{{ run_id }}" class="accordion-collapse collapse">
       <div class="accordion-body p-0">
+        {% if run.kind in ("restore", "check") %}
+        <p class="small text-body-secondary px-3 pt-2 mb-2">{{ "A file or folder put back in the source." if run.kind == "restore" else "A snapshot read again and compared with another copy." }}</p>
+        {% endif %}
+        <div class="table-responsive">
         <table class="table table-sm mb-0 small">
           <thead class="table-secondary">
             <tr>
@@ -100,19 +109,17 @@
               </td>
               <td class="text-body-secondary d-none d-sm-table-cell">{{ step.started }}</td>
               <td class="font-monospace">{{ step.elapsed }}</td>
-              <td class="text-body-secondary text-truncate d-none d-md-table-cell"
-                  style="max-width:200px" title="{{ step.dir_from }}">
+              <td class="text-body-secondary text-break d-none d-md-table-cell">
                 {{ step.dir_from }}
               </td>
-              <td class="text-body-secondary text-truncate d-none d-md-table-cell"
-                  style="max-width:200px" title="{{ step.dir_to }}">
+              <td class="text-body-secondary text-break d-none d-md-table-cell">
                 {{ step.dir_to }}
               </td>
             </tr>
             {% if not step.success and step.skip_reason %}
             <tr class="{% if not by_stop %}table-danger{% endif %}">
               <td colspan="6" class="{{ 'text-body-secondary' if by_stop else 'text-danger' }} small ps-4">
-                <i class="bi bi-{{ 'stop-circle' if by_stop else 'exclamation-triangle' }} me-1"></i>{{ step.skip_reason }}
+                <i class="bi bi-{{ 'stop-circle' if by_stop else 'exclamation-triangle' }} me-1" aria-hidden="true"></i>{{ step.skip_reason }}
               </td>
             </tr>
             {% elif step.success and step.message %}
@@ -124,13 +131,14 @@
             <tr>
               <td colspan="6" class="small ps-4">
                 <a href="{{ url_for('snapshots.check_result', task=run.task, id_check=step.id_check) }}">
-                  <i class="bi bi-list-ul me-1"></i>What the check found, file by file</a>
+                  <i class="bi bi-list-ul me-1" aria-hidden="true"></i>What the check found, file by file</a>
               </td>
             </tr>
             {% endif %}
             {% endfor %}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   </div>
@@ -142,7 +150,7 @@
   {% if page > 1 %}
   <a href="{{ url_for('dashboard.history', task_name=task_name, page=page-1) }}"
      class="btn btn-sm btn-outline-secondary">
-    <i class="bi bi-chevron-left me-1"></i>Newer
+    <i class="bi bi-chevron-left me-1" aria-hidden="true"></i>Newer
   </a>
   {% else %}
   <span></span>
@@ -151,7 +159,7 @@
   {% if has_more %}
   <a href="{{ url_for('dashboard.history', task_name=task_name, page=page+1) }}"
      class="btn btn-sm btn-outline-secondary">
-    Older<i class="bi bi-chevron-right ms-1"></i>
+    Older<i class="bi bi-chevron-right ms-1" aria-hidden="true"></i>
   </a>
   {% else %}
   <span></span>
@@ -161,7 +169,7 @@
 {% else %}
 <div class="card shadow-sm">
   <div class="card-body text-center text-body-secondary py-5">
-    <i class="bi bi-database display-4 mb-3 d-block opacity-25"></i>
+    <i class="bi bi-database display-4 mb-3 d-block opacity-25" aria-hidden="true"></i>
     No runs recorded
     {% if task_name %}for task <strong>{{ task_name }}</strong>{% endif %} yet.
   </div>

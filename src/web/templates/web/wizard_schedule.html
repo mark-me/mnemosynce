@@ -6,7 +6,7 @@
 
 {% block wizard_content %}
 <div class="mb-1">
-  <h2 class="h5 mb-0"><i class="bi bi-clock-history me-2 text-info"></i>Schedule {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
+  <h1 class="h5 mb-0"><i class="bi bi-clock-history me-2 text-info" aria-hidden="true"></i>Schedule {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
 </div>
 <p class="text-body-secondary small mb-3">
   Configure when backups run automatically.  You can also skip scheduling
@@ -16,12 +16,12 @@
 <!-- All-checks-pass banner -->
 {% if all_checks_pass %}
 <div class="alert alert-success py-2 mb-3 d-flex align-items-center gap-2">
-  <i class="bi bi-check-circle-fill flex-shrink-0"></i>
+  <i class="bi bi-check-circle-fill flex-shrink-0" aria-hidden="true"></i>
   <span class="small">All checks passed — setup is complete.</span>
   <form method="post" action="{{ url_for('setup.complete') }}" class="ms-auto">
     {{ csrf_field() }}
     <button type="submit" class="btn btn-sm btn-success">
-      <i class="bi bi-house me-1"></i>Go to dashboard
+      <i class="bi bi-house me-1" aria-hidden="true"></i>Go to dashboard
     </button>
   </form>
 </div>
@@ -33,7 +33,7 @@
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm">
       <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
-        <i class="bi bi-calendar-event"></i>Cron schedule
+        <i class="bi bi-calendar-event" aria-hidden="true"></i>Cron schedule
       </div>
       <div class="card-body">
         {# Posts to existing schedule.save, which redirects back here #}
@@ -41,14 +41,14 @@
               action="{{ url_for('schedule.save') }}?next=setup.step_schedule">
           {{ csrf_field() }}
           <div class="mb-3">
-            <label class="form-label small mb-1" for="cron-input">
-              Cron expression
+            <div class="mb-1">
+              <label class="form-label small mb-0" for="cron-input">Cron expression</label>
               {{ help.help_link("user/scheduling", "cron-expression-reference", "Cron expressions in the documentation") }}
               <a href="https://crontab.guru" target="_blank" rel="noopener"
                  class="ms-1 text-body-secondary small">
-                crontab.guru <i class="bi bi-box-arrow-up-right"></i>
+                crontab.guru <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
               </a>
-            </label>
+            </div>
             <input type="text" class="form-control form-control-sm font-monospace"
                    id="cron-input" name="cron"
                    value="{{ cfg.cron if cfg else '0 2 * * *' }}"
@@ -74,8 +74,8 @@
             </label>
           </div>
           <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-info btn-sm text-white">
-              <i class="bi bi-floppy me-1"></i>Save schedule
+            <button type="submit" class="btn btn-info btn-sm">
+              <i class="bi bi-floppy me-1" aria-hidden="true"></i>Save schedule
             </button>
             {% if cfg %}
             <form method="post"
@@ -83,7 +83,7 @@
                   onsubmit="return confirm('Remove the schedule?')">
               {{ csrf_field() }}
               <button type="submit" class="btn btn-outline-danger btn-sm">
-                <i class="bi bi-trash me-1"></i>Remove
+                <i class="bi bi-trash me-1" aria-hidden="true"></i>Remove
               </button>
             </form>
             {% endif %}
@@ -98,7 +98,7 @@
 
     <div class="card shadow-sm mb-3">
       <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
-        <i class="bi bi-info-circle"></i>Status
+        <i class="bi bi-info-circle" aria-hidden="true"></i>Status
       </div>
       <div class="card-body">
         {% if job_status.scheduled and job_status.enabled %}
@@ -117,7 +117,7 @@
           <div class="small text-body-secondary">Schedule saved but not active.</div>
         {% else %}
           <div class="text-body-secondary small">
-            <i class="bi bi-calendar-x me-1"></i>No schedule configured yet.
+            <i class="bi bi-calendar-x me-1" aria-hidden="true"></i>No schedule configured yet.
           </div>
         {% endif %}
       </div>
@@ -126,7 +126,7 @@
     <!-- Finish — always shown; "skip scheduling" path -->
     <div class="card shadow-sm">
       <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
-        <i class="bi bi-flag-fill text-success"></i>Finish setup
+        <i class="bi bi-flag-fill text-success" aria-hidden="true"></i>Finish setup
       </div>
       <div class="card-body">
         <p class="small text-body-secondary mb-3">
@@ -140,7 +140,7 @@
         <form method="post" action="{{ url_for('setup.complete') }}">
           {{ csrf_field() }}
           <button type="submit" class="btn btn-success btn-sm w-100">
-            <i class="bi bi-check-lg me-1"></i>
+            <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
             {% if all_checks_pass %}Go to dashboard{% else %}Finish setup anyway{% endif %}
           </button>
         </form>
@@ -153,7 +153,7 @@
 <div class="mt-3">
   <a href="{{ url_for('setup.step_connections') if setup_status.has_remote_sources else url_for('setup.step_config') }}"
      class="btn btn-outline-secondary btn-sm">
-    <i class="bi bi-arrow-left me-1"></i>Back
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back
   </a>
 </div>
 {% endblock %}

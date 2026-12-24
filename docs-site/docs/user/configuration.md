@@ -251,7 +251,7 @@ Mnemosynce applies a fixed retention window — you cannot currently change it p
 | Monthly | The first snapshot of this month and of each of the 12 months before |
 | Yearly | The first snapshot of this year and of each of the 5 years before |
 
-The **Kept** column on the [Snapshots page](restoring.md#browsing-a-snapshot-in-the-web-ui) of a task, and on its page under [Where the space goes](monitoring.md#where-the-space-goes), shows per snapshot the rules that keep it, as badges, and the last day they do: *until 2027-12-31*. The first backup after that day removes it. Hover over a badge for the rule in words. The date follows from the rules, as of today:
+The **Kept** column on the [Snapshots page](restoring.md#browsing-a-snapshot-in-the-web-ui) of a task, and on its page under [Where the space goes](monitoring.md#where-the-space-goes), shows per snapshot the rules that keep it, as badges, and the last day they do: *until 2027-12-31*. The first backup after that day removes it. Below the table is what each badge means. The date follows from the rules, as of today:
 
 | Rule | Kept until |
 |------|------------|

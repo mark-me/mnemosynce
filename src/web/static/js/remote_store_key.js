@@ -16,7 +16,10 @@
     const li = document.createElement("li");
     const icon = document.createElement("i");
     icon.className = `bi ${ok ? "bi-check-circle-fill text-success" : "bi-x-circle-fill text-danger"} me-1`;
-    li.append(icon, label);
+    const said = document.createElement("span");
+    said.className = "visually-hidden";
+    said.textContent = ok ? "Passed: " : "Failed: ";
+    li.append(icon, said, label);
     if (detail) {
       const span = document.createElement("span");
       span.className = "text-body-secondary";
@@ -24,6 +27,7 @@
       li.append(span);
     }
     results.append(li);
+    announce(results.textContent);
   }
 
   async function post(url, body) {
@@ -63,6 +67,7 @@
         line(false, button.textContent.trim(), "The request failed.");
       } finally {
         button.disabled = false;
+        refocus(button);
       }
     });
   });

@@ -9,6 +9,14 @@
   const status   = document.getElementById("lint-status");
   if (!textarea || !host || typeof CodeMirror === "undefined") return;
 
+  // Tab indents, so the keyboard needs another way out (WCAG 2.1.2): after
+  // Escape, Tab goes on to the next field, until the editor has the focus again
+  const TAB_INDENTS = {
+    Tab:         cm => cm.execCommand("indentMore"),
+    "Shift-Tab": cm => cm.execCommand("indentLess"),
+    Esc:         cm => cm.setOption("extraKeys", { Tab: false, "Shift-Tab": false }),
+  };
+
   // Match CodeMirror theme to the current Bootstrap theme
   const isDark = () => document.documentElement.getAttribute("data-bs-theme") === "dark";
 
@@ -23,11 +31,13 @@
     indentUnit: 2,
     tabSize: 2,
     indentWithTabs: false,
-    extraKeys: {
-      Tab:         cm => cm.execCommand("indentMore"),
-      "Shift-Tab": cm => cm.execCommand("indentLess"),
-    },
+    extraKeys: TAB_INDENTS,
+    screenReaderLabel: textarea.getAttribute("aria-label"),
   });
+  editor.on("blur", cm => cm.setOption("extraKeys", TAB_INDENTS));
+  const keys = document.getElementById("editor-keys");
+  keys.hidden = false;
+  editor.getInputField().setAttribute("aria-describedby", keys.id);
   textarea.classList.add("d-none");
 
   // Keep CodeMirror theme in sync when the user toggles dark/light

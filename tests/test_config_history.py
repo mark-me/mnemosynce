@@ -131,7 +131,7 @@ def test_the_history_page_lists_each_version_with_its_change(app, client):
     assert html.count('class="card shadow-sm mb-2 config-version"') == 3
     assert "monthly_check: false</span>" in html
     assert "As it was before the history began" in html
-    assert html.count(">Back to this version</a>") == 2   # not on the current one
+    assert html.count(">Back to this version<") == 2   # not on the current one
     assert 'href="/config/history/"' in client.get("/config/").get_data(as_text=True)
 
 

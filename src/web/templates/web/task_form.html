@@ -10,10 +10,10 @@
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h2 class="h4 mb-0"><i class="bi bi-list-check me-2"></i>{% if old_name %}Edit {{ old_name }}{% else %}Add a task{% endif %}
-    {{ help.page_help(help_page, help_anchor) }}</h2>
+  <h1 class="h4 mb-0"><i class="bi bi-list-check me-2" aria-hidden="true"></i>{% if old_name %}Edit {{ old_name }}{% else %}Add a task{% endif %}
+    {{ help.page_help(help_page, help_anchor) }}</h1>
   <a href="{{ url_for('tasks.index') }}" class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-arrow-left me-1"></i>Tasks
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Tasks
   </a>
 </div>
 
@@ -37,10 +37,10 @@
         <div class="btn-group btn-group-sm mb-2" role="group" aria-label="Where the source is">
           <input type="radio" class="btn-check" name="source_kind" id="source-local" value="local"
                  {% if values.source_kind != "remote" %}checked{% endif %}>
-          <label class="btn btn-outline-secondary" for="source-local"><i class="bi bi-hdd me-1"></i>A folder on this server</label>
+          <label class="btn btn-outline-secondary" for="source-local"><i class="bi bi-hdd me-1" aria-hidden="true"></i>A folder on this server</label>
           <input type="radio" class="btn-check" name="source_kind" id="source-remote" value="remote"
                  {% if values.source_kind == "remote" %}checked{% endif %}>
-          <label class="btn btn-outline-secondary" for="source-remote"><i class="bi bi-pc-display me-1"></i>A folder on another machine</label>
+          <label class="btn btn-outline-secondary" for="source-remote"><i class="bi bi-pc-display me-1" aria-hidden="true"></i>A folder on another machine</label>
         </div>
         <div class="row g-2">
           <div class="col-sm-5" data-show-when="source_kind=remote">
@@ -170,11 +170,11 @@
   </div>
 
   <div class="d-flex flex-wrap gap-2 mb-4">
-    <button type="submit" class="btn btn-primary"><i class="bi bi-floppy me-1"></i>Save</button>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-floppy me-1" aria-hidden="true"></i>Save</button>
     <a href="{{ url_for('tasks.index') }}" class="btn btn-outline-secondary">Cancel</a>
     {% if old_name %}
     <a href="{{ url_for('tasks.delete', name=old_name) }}" class="btn btn-outline-danger ms-auto">
-      <i class="bi bi-trash me-1"></i>Delete</a>
+      <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete</a>
     {% endif %}
   </div>
 </form>

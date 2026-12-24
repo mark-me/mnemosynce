@@ -5,7 +5,7 @@
 {% block title %}Import — Mnemosynce{% endblock %}
 
 {% block content %}
-<h2 class="h4 mb-3"><i class="bi bi-box-arrow-in-down me-2"></i>Import this export? {{ help.page_help(help_page, help_anchor) }}</h2>
+<h1 class="h4 mb-3"><i class="bi bi-box-arrow-in-down me-2" aria-hidden="true"></i>Import this export? {{ help.page_help(help_page, help_anchor) }}</h1>
 
 <div class="card shadow-sm mb-3" style="max-width: 48rem" id="manifest">
   <div class="card-header small fw-semibold">Made by Mnemosynce {{ manifest.version }} on {{ manifest.created[:16] | replace('T', ' at ') }} UTC</div>
@@ -38,11 +38,14 @@
 </div>
 {% endif %}
 
+{% if running %}
+<div class="alert alert-warning py-2 small" style="max-width: 48rem" id="import-busy">A run is going on: import when it is done.</div>
+{% endif %}
 <div class="d-flex gap-2">
   <form method="post" action="{{ url_for('transfer.import_apply', token=token) }}">
     {{ csrf_field() }}
-    <button type="submit" class="btn btn-primary" {% if running %}disabled title="A run is going on: import when it is done"{% endif %}>
-      <i class="bi bi-box-arrow-in-down me-1"></i>Import</button>
+    <button type="submit" class="btn btn-primary" {% if running %}disabled{% endif %}>
+      <i class="bi bi-box-arrow-in-down me-1" aria-hidden="true"></i>Import</button>
   </form>
   <form method="post" action="{{ url_for('transfer.import_cancel', token=token) }}">
     {{ csrf_field() }}

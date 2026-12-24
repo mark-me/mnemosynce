@@ -5,7 +5,7 @@
 {% block title %}Test Connections - Mnemosynce{% endblock %}
 
 {% block content %}
-<h2 class="h4 mb-1"><i class="bi bi-wifi me-2"></i>Test Connections {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
+<h1 class="h4 mb-1"><i class="bi bi-wifi me-2" aria-hidden="true"></i>Test Connections {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
 <p class="text-body-secondary small mb-4">
   Verify that your backup server can reach its sources, destinations,
   mail server and notification service before running a backup.
@@ -15,7 +15,7 @@
 {# The hosts in the config: each must pass a test before setup counts as ready #}
 <div class="card shadow-sm mb-4">
   <div class="card-header d-flex align-items-center gap-2">
-    <i class="bi bi-hdd-network"></i>Hosts in your configuration
+    <i class="bi bi-hdd-network" aria-hidden="true"></i>Hosts in your configuration
     <span class="ms-auto">{{ help.help_link("user/ssh-keys", "testing-the-key", "Testing a connection in the documentation") }}</span>
   </div>
   <div class="card-body">
@@ -40,12 +40,12 @@
           {% endif %}
           <button class="btn btn-outline-warning btn-sm" id="target-trust-{{ loop.index }}"
                   data-host="{{ t.host }}" onclick="runTargetTrust({{ loop.index }})">
-            <i class="bi bi-shield-plus me-1"></i>Trust host key
+            <i class="bi bi-shield-plus me-1" aria-hidden="true"></i>Trust host key
           </button>
           <button class="btn btn-primary btn-sm" id="target-btn-{{ loop.index }}"
                   data-user="{{ t.user }}" data-host="{{ t.host }}" data-path="{{ t.path }}"
                   onclick="runTargetTest({{ loop.index }})">
-            <i class="bi bi-play me-1"></i>Test
+            <i class="bi bi-play me-1" aria-hidden="true"></i>Test
           </button>
         </div>
         <div class="mt-2" id="target-steps-{{ loop.index }}" style="display:none"></div>
@@ -62,7 +62,7 @@
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm h-100">
       <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-terminal"></i>{% if targets %}Other SSH Connection{% else %}SSH Connection{% endif %}
+        <i class="bi bi-terminal" aria-hidden="true"></i>{% if targets %}Other SSH Connection{% else %}SSH Connection{% endif %}
       </div>
       <div class="card-body">
         <p class="text-body-secondary small">
@@ -74,17 +74,17 @@
         </p>
         <div class="row g-2 mb-3">
           <div class="col-5">
-            <label class="form-label small mb-1">User</label>
+            <label class="form-label small mb-1" for="ssh-user">User</label>
             <input type="text" class="form-control form-control-sm"
                    id="ssh-user" placeholder="me">
           </div>
           <div class="col-7">
-            <label class="form-label small mb-1">Host</label>
+            <label class="form-label small mb-1" for="ssh-host">Host</label>
             <input type="text" class="form-control form-control-sm"
                    id="ssh-host" placeholder="laptop">
           </div>
           <div class="col-12">
-            <label class="form-label small mb-1">
+            <label class="form-label small mb-1" for="ssh-path">
               Directory <span class="text-body-secondary">(optional)</span>
             </label>
             <input type="text" class="form-control form-control-sm"
@@ -93,7 +93,7 @@
         </div>
         <button class="btn btn-primary btn-sm w-100" id="ssh-btn"
                 onclick="runTest('ssh')">
-          <i class="bi bi-play me-1"></i>Run test
+          <i class="bi bi-play me-1" aria-hidden="true"></i>Run test
         </button>
       </div>
       <div class="card-footer bg-transparent" id="ssh-results" style="display:none">
@@ -106,7 +106,7 @@
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm h-100">
       <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-shield-check"></i>Trust Host Key
+        <i class="bi bi-shield-check" aria-hidden="true"></i>Trust Host Key
         <span class="ms-auto">{{ help.help_link("user/ssh-keys", "trusting-remote-host-keys", "Trusting host keys in the documentation") }}</span>
       </div>
       <div class="card-body">
@@ -116,13 +116,13 @@
           Run this once per host before testing the SSH connection.
         </p>
         <div class="mb-3">
-          <label class="form-label small mb-1">Host</label>
+          <label class="form-label small mb-1" for="trust-host">Host</label>
           <input type="text" class="form-control form-control-sm"
                  id="trust-host" placeholder="nas">
         </div>
         <button class="btn btn-warning btn-sm w-100" id="trust-btn"
                 onclick="runTrust()">
-          <i class="bi bi-shield-plus me-1"></i>Trust host key
+          <i class="bi bi-shield-plus me-1" aria-hidden="true"></i>Trust host key
         </button>
       </div>
       <div class="card-footer bg-transparent" id="trust-results" style="display:none">
@@ -135,7 +135,7 @@
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm h-100">
       <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-envelope"></i>Email
+        <i class="bi bi-envelope" aria-hidden="true"></i>Email
         <span class="ms-auto">{{ help.help_link("user/configuration", "the-mail-server", "The mail server in the documentation") }}</span>
       </div>
       <div class="card-body">
@@ -147,7 +147,7 @@
           password are read from there: no credentials needed here.
         </p>
         <div class="mb-3">
-          <label class="form-label small mb-1">
+          <label class="form-label small mb-1" for="email-recipient">
             Send test email to
             <span class="text-body-secondary">(leave blank to use sender)</span>
           </label>
@@ -156,7 +156,7 @@
         </div>
         <button class="btn btn-primary btn-sm w-100" id="email-btn"
                 onclick="runTest('email')">
-          <i class="bi bi-play me-1"></i>Run test
+          <i class="bi bi-play me-1" aria-hidden="true"></i>Run test
         </button>
       </div>
       <div class="card-footer bg-transparent" id="email-results" style="display:none">
@@ -169,7 +169,7 @@
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm h-100">
       <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-bell"></i>Notifications
+        <i class="bi bi-bell" aria-hidden="true"></i>Notifications
         <span class="ms-auto">{{ help.help_link("user/configuration", "push-notifications", "Push notifications in the documentation") }}</span>
       </div>
       <div class="card-body">
@@ -183,7 +183,7 @@
         </p>
         <button class="btn btn-primary btn-sm w-100" id="notify-btn"
                 onclick="runTest('notify')" {% if not notifier %}disabled{% endif %}>
-          <i class="bi bi-play me-1"></i>Run test
+          <i class="bi bi-play me-1" aria-hidden="true"></i>Run test
         </button>
       </div>
       <div class="card-footer bg-transparent" id="notify-results" style="display:none">
@@ -220,15 +220,17 @@
       });
       const data = await resp.json();
       const icon = data.success
-        ? '<i class="bi bi-check-circle-fill text-success me-2"></i>'
-        : '<i class="bi bi-x-circle-fill text-danger me-2"></i>';
+        ? '<i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i><span class="visually-hidden">Passed: </span>'
+        : '<i class="bi bi-x-circle-fill text-danger me-2" aria-hidden="true"></i><span class="visually-hidden">Failed: </span>';
       stepsEl.innerHTML = `<div class="step-result">${icon}${esc(data.detail)}</div>`;
       resultsEl.style.display = "block";
+    announce(stepsEl.textContent);
     } catch (err) {
       alert("Request failed: " + err);
     } finally {
       btn.disabled = false;
-      btn.innerHTML = '<i class="bi bi-shield-plus me-1"></i>Trust host key';
+      refocus(btn);
+      btn.innerHTML = '<i class="bi bi-shield-plus me-1" aria-hidden="true"></i>Trust host key';
     }
   }
 
@@ -237,15 +239,15 @@
     if (errorMsg) {
       stepsEl.innerHTML =
         `<div class="text-danger small step-result">
-           <i class="bi bi-exclamation-triangle me-1"></i>${esc(errorMsg)}
+           <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>${esc(errorMsg)}
          </div>`;
     } else {
       steps.forEach(step => {
         const icon = step.ok
-          ? '<i class="bi bi-check-circle-fill text-success me-2"></i>'
+          ? '<i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i><span class="visually-hidden">Passed: </span>'
           : step.warning
-            ? '<i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>'
-            : '<i class="bi bi-x-circle-fill text-danger me-2"></i>';
+            ? '<i class="bi bi-exclamation-triangle-fill text-warning me-2" aria-hidden="true"></i><span class="visually-hidden">Warning: </span>'
+            : '<i class="bi bi-x-circle-fill text-danger me-2" aria-hidden="true"></i><span class="visually-hidden">Failed: </span>';
         const detail = step.detail
           ? `<div class="step-detail text-body-secondary">${esc(step.detail)}</div>`
           : "";
@@ -254,14 +256,16 @@
       });
     }
     resultsEl.style.display = "block";
+    announce(stepsEl.textContent);
   }
 
   function setLoading(id, loading) {
     const btn = document.getElementById(id + "-btn");
     btn.disabled = loading;
+    if (!loading) refocus(btn);
     btn.innerHTML = loading
       ? '<span class="spinner-border spinner-border-sm me-1"></span>Testing…'
-      : '<i class="bi bi-play me-1"></i>Run test';
+      : '<i class="bi bi-play me-1" aria-hidden="true"></i>Run test';
   }
 
   async function postJson(url, body) {
@@ -297,7 +301,8 @@
       alert("Request failed: " + err);
     } finally {
       btn.disabled = false;
-      btn.innerHTML = '<i class="bi bi-play me-1"></i>Test';
+      refocus(btn);
+      btn.innerHTML = '<i class="bi bi-play me-1" aria-hidden="true"></i>Test';
     }
   }
 
@@ -314,6 +319,7 @@
       alert("Request failed: " + err);
     } finally {
       btn.disabled = false;
+      refocus(btn);
     }
   }
 

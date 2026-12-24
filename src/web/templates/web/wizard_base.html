@@ -19,7 +19,9 @@
     padding: 0.75rem 1rem;
     background: var(--bs-tertiary-bg);
     border-bottom: 1px solid var(--bs-border-color);
-    overflow-x: auto;
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+    list-style: none;
   }
 
   .wz-step {
@@ -44,17 +46,17 @@
   }
 
   .wz-bubble.done    { background: var(--bs-success); color: #fff; border-color: var(--bs-success); }
-  .wz-bubble.active  { background: transparent; color: var(--bs-primary); border-color: var(--bs-primary); }
-  .wz-bubble.pending { background: transparent; color: var(--bs-secondary); border-color: var(--bs-secondary-border-subtle); }
+  .wz-bubble.active  { background: transparent; color: var(--ink-primary); border-color: var(--bs-primary); }
+  .wz-bubble.pending { background: transparent; color: var(--ink-secondary); border-color: var(--bs-secondary-border-subtle); }
 
   .wz-label {
     font-size: 0.8125rem;
     font-weight: 500;
     white-space: nowrap;
   }
-  .wz-label.done    { color: var(--bs-success); }
-  .wz-label.active  { color: var(--bs-primary); }
-  .wz-label.pending { color: var(--bs-secondary); }
+  .wz-label.done    { color: var(--ink-success); }
+  .wz-label.active  { color: var(--ink-primary); }
+  .wz-label.pending { color: var(--ink-secondary); }
 
   .wz-connector {
     flex: 1;
@@ -74,27 +76,27 @@
 
 {% block content %}
 <!-- Stepper -->
-<div class="wizard-stepper mb-4">
+<ol class="wizard-stepper mb-4" aria-label="Setup steps">
   {% for step in wizard_steps %}
     {% set idx = loop.index0 %}
     {% set state = "done" if idx < wizard_current else ("active" if idx == wizard_current else "pending") %}
 
-    <div class="wz-step">
+    <li class="wz-step" {% if state == "active" %}aria-current="step"{% endif %}>
       <div class="wz-bubble {{ state }}">
         {% if idx < wizard_current %}
-          <i class="bi bi-check-lg"></i>
+          <i class="bi bi-check-lg" aria-hidden="true"></i>
         {% else %}
           {{ loop.index }}
         {% endif %}
       </div>
-      <span class="wz-label {{ state }}">{{ step.label }}</span>
-    </div>
+      <span class="wz-label {{ state }}">{{ step.label }}{% if state == "done" %}<span class="visually-hidden">, done</span>{% endif %}</span>
+    </li>
 
     {% if not loop.last %}
-      <div class="wz-connector {{ 'done' if idx < wizard_current else '' }}"></div>
+      <li class="wz-connector {{ 'done' if idx < wizard_current else '' }}" role="presentation" aria-hidden="true"></li>
     {% endif %}
   {% endfor %}
-</div>
+</ol>
 
 <!-- Step content supplied by child templates -->
 <div class="wizard-card">

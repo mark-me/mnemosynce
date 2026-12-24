@@ -19,6 +19,7 @@
   const dumpKind = document.getElementById("dump-kind");
   let timer = null;
   let controller = null;
+  let shown = null;
 
   function chosen(name) {
     const input = form.querySelector(`input[name="${name}"]:checked`);
@@ -63,6 +64,16 @@
   }
 
   function show(result) {
+    // The same again is not drawn again: a screen reader would repeat it
+    const found = JSON.stringify([result.errors, result.notes]);
+    if (found !== shown) showChecks(result);
+    shown = found;
+    nextRuns.hidden = !result.next_runs.length;
+    nextRuns.textContent = result.next_runs.length
+      ? `Next runs: ${result.next_runs.join(" · ")}` : "";
+  }
+
+  function showChecks(result) {
     checks.replaceChildren();
     if (result.errors.length) {
       const box = alert("danger", result.errors.map((text) => ({ text })));
@@ -70,9 +81,6 @@
       checks.append(box);
     }
     if (result.notes.length) checks.append(alert("warning", result.notes));
-    nextRuns.hidden = !result.next_runs.length;
-    nextRuns.textContent = result.next_runs.length
-      ? `Next runs: ${result.next_runs.join(" · ")}` : "";
   }
 
   async function check() {

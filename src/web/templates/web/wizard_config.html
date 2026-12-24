@@ -35,7 +35,7 @@
   <div class="col-sm-6">
     <div class="card h-100 border-primary">
       <div class="card-body small">
-        <div class="fw-semibold mb-1"><i class="bi bi-stars me-1"></i>Start fresh</div>
+        <div class="fw-semibold mb-1"><i class="bi bi-stars me-1" aria-hidden="true"></i>Start fresh</div>
         Write the configuration below: the stores, the email addresses and the tasks.
       </div>
     </div>
@@ -43,7 +43,7 @@
   <div class="col-sm-6">
     <a href="{{ url_for('transfer.index', _anchor='import') }}" class="card h-100 text-decoration-none" id="import-choice">
       <div class="card-body small">
-        <div class="fw-semibold mb-1"><i class="bi bi-truck me-1"></i>Import from another server</div>
+        <div class="fw-semibold mb-1"><i class="bi bi-truck me-1" aria-hidden="true"></i>Import from another server</div>
         <span class="text-body-secondary">The export of a Mnemosynce you move from: its configuration, keys and history.</span>
       </div>
     </a>
@@ -51,7 +51,7 @@
 </div>
 {% endif %}
 <div class="d-flex align-items-center gap-2 mb-1">
-  <h2 class="h5 mb-0"><i class="bi bi-file-earmark-code me-2 text-primary"></i>Configuration {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
+  <h1 class="h5 mb-0"><i class="bi bi-file-earmark-code me-2 text-primary" aria-hidden="true"></i>Configuration {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
   {% if file_exists %}
     <span class="badge bg-success">Saved</span>
   {% else %}
@@ -66,7 +66,7 @@
 
 {% if errors %}
 <div class="alert alert-danger py-2 mb-3">
-  <strong><i class="bi bi-exclamation-triangle me-1"></i>Validation errors:</strong>
+  <strong><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>Validation errors:</strong>
   <ul class="mb-0 mt-1 ps-3">
     {% for error in errors %}<li class="small">{{ error }}</li>{% endfor %}
   </ul>
@@ -83,22 +83,26 @@
   <div class="card shadow-sm mb-3">
     <div class="card-body p-0">
       <div class="editor-toolbar">
-        <span class="text-secondary small"><i class="bi bi-filetype-yml me-1"></i>backup_config.yml</span>
+        <span class="text-secondary small"><i class="bi bi-filetype-yml me-1" aria-hidden="true"></i>backup_config.yml</span>
         <span class="ms-auto text-secondary small" id="lint-status"></span>
       </div>
       <textarea name="raw_yaml" id="raw-yaml-input" rows="24" spellcheck="false"
+                aria-label="The configuration, as YAML"
                 class="form-control font-monospace border-0 rounded-0">{{ raw_yaml }}</textarea>
       <div id="codemirror-host"></div>
+      <div class="small text-body-secondary px-3 py-2" id="editor-keys" hidden>
+        Tab indents. To leave the editor with the keyboard: <kbd>Esc</kbd>, then <kbd>Tab</kbd>.
+      </div>
     </div>
   </div>
 
   <div class="d-flex flex-wrap gap-2 align-items-center">
     <button type="submit" class="btn btn-primary">
-      <i class="bi bi-floppy me-1"></i>Save configuration
+      <i class="bi bi-floppy me-1" aria-hidden="true"></i>Save configuration
     </button>
     {% if file_exists and next_url %}
       <a href="{{ next_url }}" class="btn btn-outline-secondary ms-auto">
-        Next <i class="bi bi-arrow-right ms-1"></i>
+        Next <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
       </a>
     {% endif %}
   </div>

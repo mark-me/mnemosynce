@@ -349,7 +349,8 @@ def test_the_space_page_lists_the_snapshots(app, client):
     assert '<div class="fs-4 fw-semibold text-success">299 B</div>' in html
     assert ">60% of the full copies<" in html
     assert html.index(names[1]) < html.index(names[0])   # newest first
-    assert 'title="A snapshot of the last 7 days: kept for 7 days">Daily</span>' in html
+    assert '<span class="badge rule-daily me-1">Daily</span>' in html
+    assert "a snapshot of the last 7 days" in html       # what the badges mean, below the table
     assert f"until {retention(names)[names[1]]['until']}" in html
     assert 'user/configuration/#retention-policy"' in html
 

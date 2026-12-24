@@ -65,6 +65,7 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 markers = [
     "functional: runs real shell scripts, requires project to be set up correctly",
+    "accessibility: opens every page in a browser, requires the screenshots extra and its Chromium",
 ]
 
 [tool.ruff]

@@ -5,7 +5,7 @@
 {% block title %}Move to another server — Mnemosynce{% endblock %}
 
 {% block content %}
-<h2 class="h4 mb-1"><i class="bi bi-truck me-2"></i>Move to another server {{ help.page_help(help_page, help_anchor) }}</h2>
+<h1 class="h4 mb-1"><i class="bi bi-truck me-2" aria-hidden="true"></i>Move to another server {{ help.page_help(help_page, help_anchor) }}</h1>
 <p class="text-body-secondary small mb-4" style="max-width: 48rem">
   An export holds the configuration and its history, the SSH keys made here with the hosts they are for,
   the trusted host keys and the run history. Not the snapshots: they move with their disks, or stay
@@ -17,7 +17,7 @@
   <div class="col-12 col-lg-6">
     <form method="post" action="{{ url_for('transfer.export') }}" class="card shadow-sm h-100" id="export">
       {{ csrf_field() }}
-      <div class="card-header small fw-semibold"><i class="bi bi-box-arrow-up me-1"></i>Export this server</div>
+      <div class="card-header small fw-semibold"><i class="bi bi-box-arrow-up me-1" aria-hidden="true"></i>Export this server</div>
       <div class="card-body">
         <p class="small">The file holds the private keys to every machine that is backed up, so it is always
           encrypted, with a password you choose now. Without it the file is of no use: keep it apart from the file.</p>
@@ -32,7 +32,7 @@
                  minlength="{{ min_password }}" required autocomplete="new-password">
           <div class="form-text">At least {{ min_password }} characters.</div>
         </div>
-        <button type="submit" class="btn btn-primary"><i class="bi bi-download me-1"></i>Download the export</button>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-download me-1" aria-hidden="true"></i>Download the export</button>
       </div>
     </form>
   </div>
@@ -42,7 +42,7 @@
     <form method="post" action="{{ url_for('transfer.import_open') }}" enctype="multipart/form-data"
           class="card shadow-sm h-100" id="import">
       {{ csrf_field() }}
-      <div class="card-header small fw-semibold"><i class="bi bi-box-arrow-in-down me-1"></i>Import from another server</div>
+      <div class="card-header small fw-semibold"><i class="bi bi-box-arrow-in-down me-1" aria-hidden="true"></i>Import from another server</div>
       <div class="card-body">
         <p class="small">The export of the other server, and the password it was made with. Before anything is
           written, you see what it holds{% if has_config %} and what it replaces{% endif %}.</p>
@@ -55,7 +55,7 @@
           <input type="password" class="form-control" id="import-password" name="password" required
                  autocomplete="off">
         </div>
-        <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Open the export</button>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1" aria-hidden="true"></i>Open the export</button>
       </div>
     </form>
   </div>

@@ -8,7 +8,7 @@
 
 {% block wizard_content %}
 <div class="mb-1">
-  <h2 class="h5 mb-0"><i class="bi bi-key me-2 text-warning"></i>SSH Keys {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
+  <h1 class="h5 mb-0"><i class="bi bi-key me-2 text-warning" aria-hidden="true"></i>SSH Keys {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
 </div>
 <p class="text-body-secondary small mb-3">
   Generate an ed25519 keypair for each remote host.  After generating, copy
@@ -22,7 +22,7 @@
 <!-- Generate new key -->
 <div class="card shadow-sm mb-3">
   <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
-    <i class="bi bi-plus-circle"></i>Generate new key
+    <i class="bi bi-plus-circle" aria-hidden="true"></i>Generate new key
   </div>
   <div class="card-body">
     {#
@@ -61,7 +61,7 @@
         </div>
         <div class="col-12 col-sm-3">
           <button type="submit" class="btn btn-warning btn-sm w-100">
-            <i class="bi bi-key me-1"></i>Generate
+            <i class="bi bi-key me-1" aria-hidden="true"></i>Generate
           </button>
         </div>
       </div>
@@ -78,7 +78,7 @@
   <div class="card shadow-sm mb-2">
     <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
       <span class="fw-semibold small">
-        <i class="bi bi-key-fill text-warning me-2"></i>{{ key.name }}
+        <i class="bi bi-key-fill text-warning me-2" aria-hidden="true"></i>{{ key.name }}
       </span>
       <form method="post"
             action="{{ url_for('ssh_keys.delete') }}?next=setup.step_ssh_keys"
@@ -86,7 +86,7 @@
         {{ csrf_field() }}
         <input type="hidden" name="name" value="{{ key.name }}">
         <button type="submit" class="btn btn-outline-danger btn-sm">
-          <i class="bi bi-trash me-1"></i>Delete
+          <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete
         </button>
       </form>
     </div>
@@ -97,16 +97,17 @@
       <div class="input-group input-group-sm">
         <input type="text" class="form-control font-monospace small"
                id="pubkey-{{ loop.index }}"
-               value="{{ key.public_key }}" readonly>
+               value="{{ key.public_key }}" readonly
+               aria-label="The public key {{ key.name }}">
         <button class="btn btn-outline-secondary" type="button"
                 onclick="copyKey('pubkey-{{ loop.index }}', this)"
-                title="Copy to clipboard">
-          <i class="bi bi-clipboard"></i>
+                title="Copy to clipboard" aria-label="Copy the public key {{ key.name }}">
+          <i class="bi bi-clipboard" aria-hidden="true"></i>
         </button>
       </div>
       {% if not key.has_private %}
       <div class="alert alert-warning py-1 px-2 mt-2 small mb-0">
-        <i class="bi bi-exclamation-triangle me-1"></i>
+        <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
         Private key file not found — this key may not work.
       </div>
       {% endif %}
@@ -116,21 +117,21 @@
   {% endfor %}
 {% else %}
   <div class="text-body-secondary small mb-3">
-    <i class="bi bi-info-circle me-1"></i>No keys yet — generate one above.
+    <i class="bi bi-info-circle me-1" aria-hidden="true"></i>No keys yet — generate one above.
   </div>
 {% endif %}
 
 <div class="d-flex justify-content-between align-items-center mt-3">
   <a href="{{ url_for('setup.step_config') }}" class="btn btn-outline-secondary btn-sm">
-    <i class="bi bi-arrow-left me-1"></i>Back
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back
   </a>
   {% if next_url and keys %}
     <a href="{{ next_url }}" class="btn btn-primary btn-sm">
-      Next <i class="bi bi-arrow-right ms-1"></i>
+      Next <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
     </a>
   {% elif next_url %}
     <a href="{{ next_url }}" class="btn btn-outline-secondary btn-sm">
-      Skip for now <i class="bi bi-arrow-right ms-1"></i>
+      Skip for now <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
     </a>
   {% endif %}
 </div>
@@ -142,8 +143,9 @@
   function copyKey(inputId, btn) {
     const input = document.getElementById(inputId);
     navigator.clipboard.writeText(input.value).then(() => {
+      announce("Copied to the clipboard.");
       const original = btn.innerHTML;
-      btn.innerHTML = '<i class="bi bi-check"></i>';
+      btn.innerHTML = '<i class="bi bi-check" aria-hidden="true"></i>';
       btn.classList.replace("btn-outline-secondary", "btn-success");
       setTimeout(() => {
         btn.innerHTML = original;

@@ -2,7 +2,13 @@
    page and anchor as web.docs.docs_url takes them. #}
 {% macro help_link(page, anchor=None, title="Help") -%}
 <a href="{{ docs_url(page, anchor) }}" class="help-link link-secondary"
-   target="_blank" rel="noopener" title="{{ title }}" aria-label="{{ title }}"><i class="bi bi-question-circle"></i></a>
+   target="_blank" rel="noopener" title="{{ title }}" aria-label="{{ title }}"><i class="bi bi-question-circle" aria-hidden="true"></i></a>
+{%- endmacro %}
+
+{# A word with an explanation: a button, so the keyboard and touch reach what hover shows
+   (static/js/a11y.js). For a title on something that is no link or button of its own. #}
+{% macro hint(text, title, cls="") -%}
+<button type="button" class="hint{{ " " ~ cls if cls }}" title="{{ title }}">{{ text }}</button>
 {%- endmacro %}
 
 {# The link next to a page's title: to the section help_page and help_anchor name #}

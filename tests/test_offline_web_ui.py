@@ -75,7 +75,7 @@ const hidden = [];
 const element = id => ({
   id, value: "tasks: []", className: "",
   classList: { add: cls => hidden.push([id, cls]) },
-  addEventListener: () => {},
+  addEventListener: () => {}, getAttribute: () => "",
 });
 globalThis.document = {
   getElementById: element,
@@ -105,6 +105,7 @@ def test_without_codemirror_the_text_box_stays(tmp_path):
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_with_codemirror_the_text_box_makes_way_for_the_editor(tmp_path):
     fake = """
-globalThis.CodeMirror = () => ({ on: () => {}, getValue: () => "", setOption: () => {} });
+globalThis.CodeMirror = () => ({ on: () => {}, getValue: () => "", setOption: () => {},
+  getInputField: () => ({ setAttribute: () => {} }) });
 """
     assert _run_editor_script(tmp_path, fake) == '[["raw-yaml-input","d-none"]]'

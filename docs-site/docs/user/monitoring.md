@@ -20,8 +20,8 @@ The dashboard is the default home after setup. It shows:
 - **Missed runs** — a warning for each scheduled backup that did not run (see [Runs that did not happen](#runs-that-did-not-happen))
 - **Summary cards** — total runs, with how many of them you [stopped](#stopping-a-backup), successful runs, failed runs, time of last run
 - **Local and remote store** — for each, its free space, what backups and other data take, and how fast it fills (see [the local store](#the-local-store) and [the remote store](#the-remote-store))
-- **Per-task table** — every task in your configuration with its run counts, success rate progress bar, last run timestamp, how long a run usually takes (the middle value of its last five successful runs; hover for each step), the space its snapshots take (see [Where the space goes](#where-the-space-goes)), a start button and a history button. A task that has not run yet shows *Not run yet*
-- **Recent runs** — the five most recent task runs with step-level badges (bak / ret / syn / spc)
+- **Per-task table** — every task in your configuration with its run counts, success rate progress bar, last run timestamp, how long a run usually takes (the middle value of its last five successful runs; its hint shows each step), the space its snapshots take (see [Where the space goes](#where-the-space-goes)), a start button and a history button. A task that has not run yet shows *Not run yet*
+- **Recent runs** — the five most recent task runs with a badge per step, which says whether it went well
 
 ### A running backup
 
@@ -96,7 +96,7 @@ A backup can also stop without anything failing: a schedule switched off by mist
 
 - **The limit** is `stale_after_days` in the [task](configuration.md#task-fields). Without it, the limit follows from the task's schedule, or the global schedule: the longest time between two of its runs, plus a day. That gives 2 days for a daily backup and 8 for a weekly one. A schedule that is switched off keeps its limit, so a schedule switched off by mistake is noticed; a task without any schedule has no limit and no warning.
 - **A successful run** is a run in which every step succeeded. When the backup succeeded but the sync did not, the warning says *No copy on the remote store for 3 days*; otherwise *No backup for 3 days*. A task that has never succeeded counts from its first run, or, when it never ran, from when Mnemosynce first watched it.
-- **On the dashboard**, a red warning above the summary names the tasks over their limit, and in the task table such a task has a red badge with the same text. Hover over it to see its limit.
+- **On the dashboard**, a red warning above the summary names the tasks over their limit, and in the task table such a task has a red badge with the same text. Its hint says what the limit is.
 - **By email**, to `email_report` and, when it is set and different, `email_admin`, and with a [notification](#how-you-hear-that-something-is-wrong) when that is set: once when a task goes over its limit, again every three days while it stays over, and once when it is back. This is separate from the [email reports](#email-reports) and does not depend on `email_when`. Mnemosynce checks every hour; a warning that got through neither way is tried again at the next check. The web app does the checking, so it needs the web app to run, as it does in Docker.
 
 ### Readiness strip
@@ -175,7 +175,7 @@ Snapshots share every unchanged file through hard links: a folder of thirty snap
 
 After each backup, a step of its own, **space**, counts the task's folder on the local store, each file on the disk once. It runs after the sync, so the backup itself takes no longer than before; for a large task the counting can take a while, as it reads every file's details. When the backup did not complete, there is no new snapshot and the step is skipped. A count that fails does not make the task fail, and is not a failure the [email reports](#email-reports) mention; the step's log says why.
 
-**In the task table** of the dashboard, the *Space* column shows what the task takes on the disk; hover to see what its snapshots would take as full copies. Click it for the task's page.
+**In the task table** of the dashboard, the *Space* column shows what the task takes on the disk; its hint says what its snapshots would take as full copies. Click it for the task's page.
 
 **On the task's page**:
 

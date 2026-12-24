@@ -51,6 +51,15 @@ This guide covers everything you need to get Mnemosynce running and keeping your
 
 </div>
 
+## With a keyboard, a screen reader or a phone {#for-everyone}
+
+Everything in the web UI works without a mouse:
+
+- **Tab** and **Shift+Tab** go through the page, with a ring around where you are; the first Tab offers a link past the menu. **Enter** opens a link or presses a button.
+- **A word with a dotted line** has an explanation: point at it, go to it with Tab, or tap it. **Escape** closes it.
+- **In the configuration editor** Tab indents. Press **Escape** and then **Tab** to leave it. The [task form](configuration.md#the-task-form) is the other way to edit a task, and the easier one with a screen reader.
+- **A screen reader** hears each step of a running backup and how it ended, not every line of the log.
+
 ## Steps at a glance
 
 1. [Install](installation.md) Mnemosynce on your backup server

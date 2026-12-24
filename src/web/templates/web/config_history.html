@@ -7,10 +7,10 @@
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h2 class="h4 mb-0"><i class="bi bi-clock-history me-2"></i>History of the configuration
-    {{ help.page_help(help_page, help_anchor) }}</h2>
+  <h1 class="h4 mb-0"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>History of the configuration
+    {{ help.page_help(help_page, help_anchor) }}</h1>
   <a href="{{ url_for('config_editor.editor') }}" class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-arrow-left me-1"></i>Configuration
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Configuration
   </a>
 </div>
 
@@ -25,14 +25,14 @@
     <span class="fw-semibold">{{ v.shown }}</span>
     <span class="badge {% if v.source == 'outside' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ v.label }}</span>
     {% if v.id == current %}<span class="badge text-bg-success">Current</span>{% endif %}
-    {% if v.id != current %}
-    <a href="{{ url_for('config_editor.history_version', version_id=v.id) }}"
-       class="btn btn-sm btn-outline-secondary ms-auto"><i class="bi bi-arrow-counterclockwise me-1"></i>Back to this version</a>
-    {% endif %}
   </summary>
   <div class="card-body">
     {% if v.first %}<p class="small text-body-secondary">The first version kept: the whole file.</p>{% endif %}
     {{ diff.lines(v.change) }}
+    {% if v.id != current %}
+    <a href="{{ url_for('config_editor.history_version', version_id=v.id) }}"
+       class="btn btn-sm btn-outline-secondary mt-3"><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Back to this version<span class="visually-hidden">, {{ v.shown }}</span></a>
+    {% endif %}
   </div>
 </details>
 {% else %}

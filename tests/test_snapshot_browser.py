@@ -94,7 +94,8 @@ def test_the_snapshots_need_a_login(app, client, store):
 def test_a_folder_lists_folders_first_with_links_shown_not_followed(client, store):
     html = client.get("/snapshots/photos/2026-12-18/").get_data(as_text=True)
     table = html[html.index('id="entries"'):]
-    names = re.findall(r'<i class="bi bi-[\w-]+ [^"]*me-1"></i>(?:<a [^>]*>)?([^<\n]+)', table)
+    names = re.findall(r'<i class="bi bi-[\w-]+ [^"]*me-1" '
+                       r'aria-hidden="true"></i>(?:<a [^>]*>)?([^<\n]+)', table)
     assert names == ["empty", "sub", "a.txt", "big.bin", "link", "linkdir", "locked.txt"]
     assert "→ /etc/passwd (a link, not followed)" in html
     assert "→ ../2026-12-17 (a link, not followed)" in html

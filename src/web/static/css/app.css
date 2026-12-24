@@ -14,6 +14,23 @@
   --app-footer-bg: #212529;
   --app-card-bg: #ffffff;
   --app-bg-image-opacity: 0.18;
+  /* Colours of text: Bootstrap's own are for a white page, and miss the
+     contrast of WCAG AA (4.5) on ours */
+  --ink-primary: #0a58ca;
+  --ink-secondary: #565e64;
+  --ink-success: #146c43;
+  --ink-danger: #b02a37;
+  --ink-warning: #7a5500;
+  --ink-info: #055160;
+  --ink-focus: #0a58ca;
+}
+
+[data-bs-theme="light"] {
+  --bs-link-color: #0a58ca;
+  --bs-link-color-rgb: 10, 88, 202;
+  --bs-link-hover-color: #084298;
+  --bs-link-hover-color-rgb: 8, 66, 152;
+  --bs-code-color: #a8286a;
 }
 
 /* ---- Dark theme ------------------------------------------- */
@@ -23,6 +40,77 @@
   --app-footer-bg: #0d0f11;
   --app-card-bg: #2b2f32;
   --app-bg-image-opacity: 0.08;
+  --bs-code-color: #e685b5;
+}
+/* The dark theme, and the bars that are dark in both */
+[data-bs-theme="dark"], .navbar, footer, .editor-toolbar, .terminal-toolbar {
+  --ink-primary: #6ea8fe;
+  --ink-secondary: #a7acb1;
+  --ink-success: #75b798;
+  --ink-danger: #ea868f;
+  --ink-warning: #ffda6a;
+  --ink-info: #6edff6;
+  --ink-focus: #9ec5fe;
+}
+
+/* ---- Text and outlined buttons in those colours ----------- */
+.text-primary   { color: var(--ink-primary) !important; }
+.text-secondary, .link-secondary { color: var(--ink-secondary) !important; }
+.text-success   { color: var(--ink-success) !important; }
+.text-danger    { color: var(--ink-danger) !important; }
+.text-warning   { color: var(--ink-warning) !important; }
+.text-info      { color: var(--ink-info) !important; }
+.btn-outline-secondary { --bs-btn-color: var(--ink-secondary); --bs-btn-border-color: var(--ink-secondary); }
+.btn-outline-success   { --bs-btn-color: var(--ink-success);   --bs-btn-border-color: var(--ink-success); }
+.btn-outline-danger    { --bs-btn-color: var(--ink-danger);    --bs-btn-border-color: var(--ink-danger); }
+.btn-outline-warning   { --bs-btn-color: var(--ink-warning);   --bs-btn-border-color: var(--ink-warning); }
+
+/* ---- Where the keyboard is -------------------------------- */
+/* :root, to go before Bootstrap, which takes the outline off its own parts */
+:root :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible,
+:root .btn-check:focus-visible + .btn, .CodeMirror-focused {
+  outline: 3px solid var(--ink-focus);
+  outline-offset: 2px;
+}
+#content:focus { outline: none; }
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 1100;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  background: var(--app-card-bg);
+}
+.skip-link:focus { top: 0.5rem; }
+
+/* ---- Hints: a word with an explanation (js/a11y.js) ------- */
+.hint {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+.hint.badge {
+  padding: var(--bs-badge-padding-y) var(--bs-badge-padding-x);
+  font-size: var(--bs-badge-font-size);
+}
+.hint.text-bg-danger { background: var(--bs-danger); }
+.hint-tip {
+  position: fixed;
+  z-index: 1090;
+  max-width: min(20rem, calc(100vw - 1rem));
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  background: var(--bs-emphasis-color);
+  color: var(--bs-body-bg);
+  font-size: 0.875rem;
+  white-space: pre-line;
 }
 
 /* ---- Base ------------------------------------------------- */
@@ -77,6 +165,20 @@ body.page-home {
   color: var(--bs-table-color);
   border-color: var(--bs-table-border-color);
 }
+/* Likewise a row about something that failed */
+[data-bs-theme="dark"] .table-danger {
+  --bs-table-color: var(--bs-body-color);
+  --bs-table-bg: var(--bs-danger-bg-subtle);
+  --bs-table-border-color: var(--bs-danger-border-subtle);
+  color: var(--bs-table-color);
+  border-color: var(--bs-table-border-color);
+}
+
+/* What is hidden in a cell for who sees it stays within the part that scrolls */
+.table-responsive { position: relative; }
+
+/* A long line of a change wraps, so the keyboard need not scroll it */
+.config-change { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* ---- Footer ----------------------------------------------- */
 footer {
@@ -109,6 +211,9 @@ footer {
 [data-bs-theme="dark"] .CodeMirror {
   border-color: #495057;
 }
+.CodeMirror .CodeMirror-linenumber { color: #595959; }
+[data-bs-theme="dark"] .CodeMirror .CodeMirror-linenumber,
+[data-bs-theme="dark"] .CodeMirror .cm-comment { color: #a5a5a5; }
 
 /* ---- Connection step results ------------------------------ */
 .step-result {
@@ -121,7 +226,6 @@ footer {
 .step-detail {
   font-size: 0.8rem;
   margin-left: 1.6rem;
-  opacity: 0.75;
 }
 
 /* Context help: a quiet question mark next to a title or field */
@@ -133,7 +237,7 @@ footer {
 }
 .help-link:hover,
 .help-link:focus {
-  color: var(--bs-primary) !important;
+  color: var(--ink-primary) !important;
 }
 
 /* A backup is running: a pulsing dot next to Progress in the navbar */
@@ -245,11 +349,13 @@ footer {
   border-radius: 2px;
   vertical-align: -0.0625rem;
 }
-.snapshot-chart-tooltip .tooltip-inner {
-  max-width: 20rem;
-  text-align: left;
-  white-space: pre-line;
-}
 @media (max-width: 575.98px) {
   .chart-row { grid-template-columns: 5.25rem 3.5rem minmax(0, 1fr); font-size: 0.75rem; }
+}
+
+.hint-icon {
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  text-align: center;
+  text-decoration: none;
 }

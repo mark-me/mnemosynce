@@ -4,7 +4,7 @@
 {% block title %}Schedule — Mnemosynce{% endblock %}
 
 {% block content %}
-<h2 class="h4 mb-1"><i class="bi bi-clock-history me-2"></i>Schedule {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
+<h1 class="h4 mb-1"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Schedule {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
 <p class="text-body-secondary small mb-4">
   Set a global default schedule that applies to all tasks, then override
   individual tasks as needed. All times are in the server's time zone,
@@ -17,7 +17,7 @@
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm">
       <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-globe"></i>Global default schedule
+        <i class="bi bi-globe" aria-hidden="true"></i>Global default schedule
         {% if status.global_schedule and status.global_schedule.enabled %}
           <span class="badge bg-success ms-auto">Active</span>
         {% elif status.global_schedule %}
@@ -34,13 +34,13 @@
           {% include "web/_schedule_form_fields.html" with context %}
           <div class="d-flex gap-2 mt-3">
             <button type="submit" class="btn btn-primary btn-sm">
-              <i class="bi bi-floppy me-1"></i>Save
+              <i class="bi bi-floppy me-1" aria-hidden="true"></i>Save
             </button>
             {% if status.global_schedule %}
             <button type="submit" form="remove-global-form"
                     class="btn btn-outline-danger btn-sm"
                     onclick="return confirm('Remove the global schedule?')">
-              <i class="bi bi-trash me-1"></i>Remove
+              <i class="bi bi-trash me-1" aria-hidden="true"></i>Remove
             </button>
             {% endif %}
           </div>
@@ -58,22 +58,22 @@
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm mb-3">
       <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-play-circle"></i>Run backup now
+        <i class="bi bi-play-circle" aria-hidden="true"></i>Run backup now
       </div>
       <div class="card-body">
         <p class="small text-body-secondary mb-3">
           Trigger all tasks immediately, outside the regular schedule.
         </p>
-        <div id="run-status" class="mb-2" style="display:none">
+        <div id="run-status" class="mb-2" role="status" style="display:none">
           <div class="alert alert-info py-2 small mb-0">
-            <span class="spinner-border spinner-border-sm me-2"></span>
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
             Backup is running…
           </div>
         </div>
         <form method="post" action="{{ url_for('schedule.run_now') }}" id="run-now-form">
           {{ csrf_field() }}
           <button type="submit" class="btn btn-success btn-sm w-100" id="run-now-btn">
-            <i class="bi bi-play me-1"></i>Run now
+            <i class="bi bi-play me-1" aria-hidden="true"></i>Run now
           </button>
         </form>
       </div>
@@ -81,7 +81,7 @@
 
     {% if status.tasks %}
     <div class="card shadow-sm">
-      <div class="card-header small"><i class="bi bi-list-check me-1"></i>Upcoming runs</div>
+      <div class="card-header small"><i class="bi bi-list-check me-1" aria-hidden="true"></i>Upcoming runs</div>
       <div class="table-responsive">
         <table class="table table-sm mb-0 small align-middle">
           <thead class="table-secondary">
@@ -93,7 +93,7 @@
               <td>
                 {{ t.name }}
                 {% if t.has_override %}
-                  <span class="badge bg-primary ms-1" title="Task-specific override">override</span>
+                  <span class="badge bg-primary ms-1">override</span>
                 {% endif %}
               </td>
               <td><code>{{ t.cron }}</code></td>
@@ -111,13 +111,13 @@
 
 <!-- Per-task overrides -->
 {% if status.tasks %}
-<h3 class="h5 mt-4 mb-3"><i class="bi bi-sliders me-2"></i>Per-task overrides {{ help.help_link("user/scheduling", "per-task-schedule-overrides", "Per-task schedules in the documentation") }}</h3>
+<h2 class="h5 mt-4 mb-3"><i class="bi bi-sliders me-2" aria-hidden="true"></i>Per-task overrides {{ help.help_link("user/scheduling", "per-task-schedule-overrides", "Per-task schedules in the documentation") }}</h2>
 <div class="row g-3">
   {% for t in status.tasks %}
   <div class="col-12 col-md-6 col-xl-4">
     <div class="card shadow-sm h-100">
       <div class="card-header d-flex align-items-center gap-2 small">
-        <i class="bi bi-hdd me-1"></i><strong>{{ t.name }}</strong>
+        <i class="bi bi-hdd me-1" aria-hidden="true"></i><strong>{{ t.name }}</strong>
         {% if t.has_override %}
           <span class="badge bg-primary ms-auto">override</span>
         {% else %}
@@ -129,14 +129,14 @@
           {{ csrf_field() }}
           <input type="hidden" name="task_name" value="{{ t.name }}">
           <div class="mb-2">
-            <label class="form-label small mb-1" for="cron-{{ loop.index }}">
-              Cron override
+            <div class="mb-1">
+              <label class="form-label small mb-0" for="cron-{{ loop.index }}">Cron override</label>
               {{ help.help_link("user/scheduling", "cron-expression-reference", "Cron expressions in the documentation") }}
               <a href="https://crontab.guru" target="_blank" rel="noopener"
                  class="ms-1 text-body-secondary small">
-                crontab.guru <i class="bi bi-box-arrow-up-right"></i>
+                crontab.guru <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
               </a>
-            </label>
+            </div>
             <input type="text" class="form-control form-control-sm font-monospace"
                    id="cron-{{ loop.index }}" name="cron"
                    value="{{ t.override.cron if t.override else (status.global_schedule.cron if status.global_schedule else '') }}"
@@ -154,13 +154,13 @@
           </div>
           <div class="d-flex gap-2">
             <button type="submit" class="btn btn-primary btn-sm">
-              <i class="bi bi-floppy me-1"></i>Save override
+              <i class="bi bi-floppy me-1" aria-hidden="true"></i>Save override
             </button>
             {% if t.has_override %}
             <button type="submit" form="remove-task-{{ loop.index }}"
                     class="btn btn-outline-secondary btn-sm"
                     onclick="return confirm('Remove override for {{ t.name }}? It will inherit the global schedule.')">
-              <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+              <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Reset
             </button>
             {% endif %}
           </div>
@@ -182,13 +182,13 @@
 <!-- When reports are emailed -->
 <div class="card shadow-sm mt-4" id="email-reports">
   <div class="card-header d-flex align-items-center gap-2">
-    <i class="bi bi-envelope"></i>Email reports
+    <i class="bi bi-envelope" aria-hidden="true"></i>Email reports
     <span class="ms-auto">{{ help.help_link("user/monitoring", "email-reports", "Email reports in the documentation") }}</span>
   </div>
   <div class="card-body">
     {% if email_off %}
     <p class="small mb-3" id="email-off">
-      <i class="bi bi-info-circle me-1"></i>No email is sent: <code>email_sender</code> and
+      <i class="bi bi-info-circle me-1" aria-hidden="true"></i>No email is sent: <code>email_sender</code> and
       <code>email_report</code> are not in the <a href="{{ url_for('config_editor.editor') }}">configuration</a>.
       The choice below counts once they are.
     </p>
@@ -228,7 +228,7 @@
         <div class="col-auto small text-body-secondary">{{ time_zone }}</div>
       </div>
       <button type="submit" class="btn btn-primary btn-sm">
-        <i class="bi bi-floppy me-1"></i>Save
+        <i class="bi bi-floppy me-1" aria-hidden="true"></i>Save
       </button>
     </form>
   </div>
@@ -236,7 +236,7 @@
 
 <!-- Cron reference -->
 <div class="card shadow-sm mt-4">
-  <div class="card-header small"><i class="bi bi-table me-1"></i>Cron reference</div>
+  <div class="card-header small"><i class="bi bi-table me-1" aria-hidden="true"></i>Cron reference</div>
   <div class="card-body p-0">
     <div class="table-responsive">
       <table class="table table-sm table-bordered mb-0 small">

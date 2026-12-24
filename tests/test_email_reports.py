@@ -398,7 +398,7 @@ def _email_card(app, client, **settings):
     for page in _PAGES:
         html = client.get(page).get_data(as_text=True)
         assert "Gmail SMTP" not in html
-        start = html.index('<i class="bi bi-envelope"></i>')
+        start = html.index('<i class="bi bi-envelope" aria-hidden="true"></i>')
         cards.append(html[start:html.index("Run test", start)])
     return cards
 

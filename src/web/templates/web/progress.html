@@ -26,7 +26,7 @@
   .log-line-error   { color: #f85149; }
   .log-line-warning { color: #d29922; }
   .log-line-info    { color: #c9d1d9; }
-  .log-line-debug   { color: #6e7681; }
+  .log-line-debug   { color: #9198a1; }
 
   /* Terminal toolbar */
   .terminal-toolbar {
@@ -49,14 +49,18 @@
   .run-progress .step-label { min-width: 4.5rem; }
 
   /* Pulse animation for the running indicator */
-  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
-  .pulse { animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse {
+    from { box-shadow: 0 0 0 0 rgba(var(--bs-primary-rgb), 0.6); }
+    to   { box-shadow: 0 0 0 0.4rem rgba(var(--bs-primary-rgb), 0); }
+  }
+  .pulse { animation: pulse 1.5s ease-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h2 class="h4 mb-0"><i class="bi bi-activity me-2"></i>Progress {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
+  <h1 class="h4 mb-0"><i class="bi bi-activity me-2" aria-hidden="true"></i>Progress {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
   <!-- Live status indicator; a run goes on after a task that failed, so
        the results of the tasks count too -->
   {% set task_failed = (snap.results or {}).values() | select("sameas", false) | list | length > 0 %}
@@ -85,7 +89,7 @@
       {{ csrf_field() }}
       <button type="submit" class="btn btn-sm btn-success" id="run-btn"
               {% if snap.active %}disabled{% endif %}>
-        <i class="bi bi-play me-1"></i>Run now
+        <i class="bi bi-play me-1" aria-hidden="true"></i>Run now
       </button>
     </form>
   </div>
@@ -101,11 +105,11 @@
       "success": "bg-success",
       "failed":  "bg-danger",
       "stopped": "bg-secondary",
-      "skipped": "bg-secondary bg-opacity-50",
+      "skipped": "text-bg-light border",
     }[step.state] %}
   <span class="badge step-badge {{ cls }}" id="step-{{ step.name }}">
-    <i class="bi bi-{% if step.state == 'success' %}check{% elif step.state == 'failed' %}x{% elif step.state == 'running' %}arrow-repeat{% elif step.state == 'stopped' %}stop-fill{% elif step.state == 'skipped' %}dash-circle{% else %}circle{% endif %} me-1"></i>
-    {{ step.name }}
+    <i class="bi bi-{% if step.state == 'success' %}check{% elif step.state == 'failed' %}x{% elif step.state == 'running' %}arrow-repeat{% elif step.state == 'stopped' %}stop-fill{% elif step.state == 'skipped' %}dash-circle{% else %}circle{% endif %} me-1" aria-hidden="true"></i>
+    {{ step.name }}<span class="visually-hidden">: {{ step.state }}</span>
   </span>
   {% endfor %}
 </div>
@@ -113,7 +117,7 @@
 <div class="d-flex gap-2 mb-3 flex-wrap" id="step-badges">
   {% for name in ["backup", "retention", "sync", "space"] %}
   <span class="badge step-badge bg-secondary" id="step-{{ name }}">
-    <i class="bi bi-circle me-1"></i>{{ name }}
+    <i class="bi bi-circle me-1" aria-hidden="true"></i>{{ name }}
   </span>
   {% endfor %}
 </div>
@@ -132,7 +136,7 @@
         <input type="hidden" name="run" value="{{ snap.run or '' }}">
         <button type="submit" class="btn btn-sm btn-outline-danger py-0" id="stop-button"
                 {% if snap.stopping %}disabled{% endif %}>
-          <i class="bi bi-stop-fill me-1"></i><span>{{ "Stopping…" if snap.stopping else "Stop the " ~ snap.kind }}</span>
+          <i class="bi bi-stop-fill me-1" aria-hidden="true"></i><span>{{ "Stopping…" if snap.stopping else "Stop the " ~ snap.kind }}</span>
         </button>
       </form>
     </div>
@@ -167,14 +171,14 @@
 <!-- Contextual action bar — shown when last run failed -->
 <div id="action-bar" class="mb-3" style="display:none">
   <div class="alert alert-warning py-2 d-flex flex-wrap align-items-center gap-2 mb-0">
-    <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+    <i class="bi bi-exclamation-triangle-fill flex-shrink-0" aria-hidden="true"></i>
     <span class="small" id="action-bar-msg">The last run encountered errors.</span>
     <div class="ms-auto d-flex gap-2 flex-shrink-0">
       <a href="{{ url_for('config_editor.editor') }}" class="btn btn-sm btn-outline-secondary" id="btn-edit-config" style="display:none">
-        <i class="bi bi-file-earmark-code me-1"></i>Edit configuration
+        <i class="bi bi-file-earmark-code me-1" aria-hidden="true"></i>Edit configuration
       </a>
       <a href="{{ url_for('connections.index') }}" class="btn btn-sm btn-outline-secondary" id="btn-test-connections" style="display:none">
-        <i class="bi bi-wifi me-1"></i>Test connections
+        <i class="bi bi-wifi me-1" aria-hidden="true"></i>Test connections
       </a>
     </div>
   </div>
@@ -183,25 +187,27 @@
 <!-- Terminal output -->
 <div class="card shadow-sm">
   <div class="terminal-toolbar">
-    <span class="text-secondary small"><i class="bi bi-terminal me-1"></i>log output</span>
+    <span class="text-secondary small"><i class="bi bi-terminal me-1" aria-hidden="true"></i>log output</span>
     <span class="ms-auto">
-      <button class="btn btn-sm btn-outline-secondary btn-sm py-0 px-2"
-              id="autoscroll-btn" onclick="toggleAutoscroll()" title="Toggle autoscroll">
-        <i class="bi bi-arrow-bar-down" id="autoscroll-icon"></i>
+      <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2"
+              id="autoscroll-btn" onclick="toggleAutoscroll()" title="Follow the newest line"
+              aria-label="Follow the newest line" aria-pressed="true">
+        <i class="bi bi-arrow-bar-down" id="autoscroll-icon" aria-hidden="true"></i>
       </button>
-      <button class="btn btn-sm btn-outline-secondary py-0 px-2 ms-1"
-              onclick="clearLog()" title="Clear display">
-        <i class="bi bi-trash"></i>
+      <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 ms-1"
+              onclick="clearLog()" title="Clear the log shown here" aria-label="Clear the log shown here">
+        <i class="bi bi-trash" aria-hidden="true"></i>
       </button>
     </span>
   </div>
-  <div id="log-output"></div>
+  {# Not a live region: a screen reader would read out every line. announce() says the steps #}
+  <div id="log-output" tabindex="0" role="region" aria-label="Log output"></div>
 </div>
 
 <div class="d-flex justify-content-between mt-2">
   <span class="small text-body-secondary" id="line-count">0 lines</span>
   <a href="{{ url_for('dashboard.history') }}" class="small text-body-secondary">
-    <i class="bi bi-clock-history me-1"></i>View run history
+    <i class="bi bi-clock-history me-1" aria-hidden="true"></i>View run history
   </a>
 </div>
 {% endblock %}
@@ -315,8 +321,8 @@
     runBtn.disabled = active;
 
     // Step badges
-    const stateMap = { pending:"secondary", running:"primary pulse", success:"success",
-                       failed:"danger", stopped:"secondary", skipped:"secondary bg-opacity-50" };
+    const stateMap = { pending:"bg-secondary", running:"bg-primary pulse", success:"bg-success",
+                       failed:"bg-danger", stopped:"bg-secondary", skipped:"text-bg-light border" };
     const iconMap  = { pending:"circle", running:"arrow-repeat", success:"check",
                        failed:"x", stopped:"stop-fill", skipped:"dash-circle" };
     // A restore has other steps than a backup: the badges follow the run
@@ -332,14 +338,16 @@
     (snap.steps || []).forEach(step => {
       const el = document.getElementById("step-" + step.name);
       if (!el) return;
-      const cls   = stateMap[step.state] || "secondary";
+      const cls   = stateMap[step.state] || "bg-secondary";
       const icon  = iconMap[step.state]  || "circle";
-      el.className = `badge step-badge bg-${cls}`;
-      el.innerHTML = `<i class="bi bi-${icon} me-1"></i>${esc(step.name)}`;
+      el.className = `badge step-badge ${cls}`;
+      el.innerHTML = `<i class="bi bi-${icon} me-1" aria-hidden="true"></i>${esc(step.name)}<span class="visually-hidden">: ${esc(step.state)}</span>`;
     });
 
     // Progress bars; the server's clock counts, the page may run ahead or behind
     lastSnap = snap;
+    if (active || wasActive) announce(RunStatus.announcement(snap));
+    wasActive = active;
     if (typeof snap.now === "number") clockSkew = snap.now - Date.now() / 1000;
     renderProgress();
   }
@@ -347,6 +355,7 @@
   // ---- Progress bars -------------------------------------------------------
   let lastSnap  = null;
   let clockSkew = 0;
+  let wasActive = false;
 
   const progressCard = document.getElementById("progress-card");
   const progressTask = document.getElementById("progress-task");
@@ -382,7 +391,8 @@
     fill.className = "progress-bar" + (tone ? ` bg-${tone}` : "") +
       (busy ? " progress-bar-striped progress-bar-animated" : "");
     fill.style.width = `${busy ? 100 : Math.max(0, Math.min(100, pct))}%`;
-    fill.parentElement.setAttribute("aria-valuenow", busy ? "" : String(Math.round(pct)));
+    if (busy) fill.parentElement.removeAttribute("aria-valuenow");
+    else fill.parentElement.setAttribute("aria-valuenow", String(Math.round(pct)));
   }
 
   // A step that ended, was skipped or had to stop; true when it was handled
@@ -564,6 +574,7 @@
     autoscroll = !autoscroll;
     document.getElementById("autoscroll-icon").className =
       autoscroll ? "bi bi-arrow-bar-down" : "bi bi-pause";
+    document.getElementById("autoscroll-btn").setAttribute("aria-pressed", String(autoscroll));
   }
 
   function clearLog() {

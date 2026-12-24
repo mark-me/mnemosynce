@@ -6,13 +6,13 @@
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h2 class="h4 mb-0">
-    <i class="bi bi-arrow-left-right me-2"></i>Changes
+  <h1 class="h4 mb-0">
+    <i class="bi bi-arrow-left-right me-2" aria-hidden="true"></i>Changes
     <span class="badge bg-secondary fw-normal ms-1">{{ task }}</span>
     {{ help.page_help(help_page, help_anchor) }}
-  </h2>
+  </h1>
   <a href="{{ url_for('snapshots.task', task=task) }}" class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-arrow-left me-1"></i>All snapshots
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>All snapshots
   </a>
 </div>
 
@@ -35,7 +35,7 @@
     <input type="text" class="form-control form-control-sm font-monospace" id="compare-path" name="path"
            value="{{ path }}" placeholder="such as photos/2026">
   </div>
-  <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-arrow-left-right me-1"></i>Compare</button>
+  <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-arrow-left-right me-1" aria-hidden="true"></i>Compare</button>
 </form>
 
 <nav aria-label="Folder" class="mb-2">
@@ -55,9 +55,9 @@
      data-browse-new="{{ url_for('snapshots.browse', task=task, snapshot=new) }}"
      data-find="{{ url_for('snapshots.task', task=task) }}">
   <div class="d-flex align-items-center gap-2 mb-3">
-    <div class="small text-body-secondary" id="compare-status" role="status" aria-live="polite">Comparing…</div>
+    <div class="small text-body-secondary" id="compare-status">Comparing…</div>
     <button type="button" class="btn btn-sm btn-outline-secondary" id="compare-stop">
-      <i class="bi bi-stop-fill me-1"></i>Stop
+      <i class="bi bi-stop-fill me-1" aria-hidden="true"></i>Stop
     </button>
   </div>
 
@@ -77,7 +77,7 @@
     </div>
 
     <div class="card shadow-sm mb-4">
-      <div class="card-header small fw-semibold"><i class="bi bi-folder me-1"></i>By folder, largest first</div>
+      <div class="card-header small fw-semibold"><i class="bi bi-folder me-1" aria-hidden="true"></i>By folder, largest first</div>
       <div class="table-responsive">
         <table class="table table-sm table-hover align-middle mb-0" id="by-folder">
           <thead class="table-secondary">
@@ -95,7 +95,7 @@
       <div class="table-responsive">
         <table class="table table-sm align-middle mb-0" id="files-{{ group }}">
           <thead class="table-secondary">
-            <tr><th>File</th><th class="text-end">Size</th><th></th></tr>
+            <tr><th>File</th><th class="text-end">Size</th><th><span class="visually-hidden">Where to find it</span></th></tr>
           </thead>
           <tbody></tbody>
         </table>

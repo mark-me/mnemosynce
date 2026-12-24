@@ -54,6 +54,7 @@ uv run --extra screenshots python docs-site/screenshots.py
 - **Each screen in both themes**: Chromium (Playwright) at 1100 × 760 with `color_scheme` light or dark, which the app follows without a stored choice; transitions and animations off. A page that does not answer `200`, or logs a script error, fails the run.
 - **Kept when unchanged.** Chromium draws text a shade differently from run to run, so a new screenshot replaces the file only when more than `SAME_PIXELS` pixels differ clearly; a run on the same app changes no file.
 - **Small enough for the image**: WebP at quality 80; together at most `MAX_TOTAL`, 3 MB, or the run fails. `--only <name>` makes one screen again.
+- **For the accessibility test too**: `--serve` starts the demo app only, and takes the state to be in, by the name of a screen, from its input.
 
 `tests/test_screenshots.py` checks, without a browser, that every screenshot the guide shows is there in its theme, each light one followed by its dark one, that every file is shown and made by the script, and the size limit.
 
@@ -78,6 +79,18 @@ The configuration editor, `static/js/config_editor.js`, starts CodeMirror over t
 The task form (`routes/tasks.py`, `/tasks`) edits one task at a time. `web/task_form.py` turns the form's text into the task's fields (`task_values()`) and back (`form_values()`), and writes a task into the file or takes one out (`apply()`, `delete()`) with ruamel.yaml's round trip: comments, order, quoting, indentation (guessed with `load_yaml_guess_indent`) and fields the form does not know stay as they were, and a field is assigned only when its value changed. The result goes through the editor's `_validate()` and `_write()`, so the form and the editor refuse and save alike. `/tasks/check` runs the same on every change, a moment after the last key (`static/js/task_form.js`), and adds notes the editor does not give: a local folder that is not there, a host without a trusted key (`ssh-keygen -F` on `known_hosts`), a rename, and the next runs of the schedule. PyYAML stays the reader everywhere else.
 
 **Moving to another server** (`routes/transfer.py`, `/transfer`; `web/transfer.py`). `collect()` reads what an export holds: `backup_config.yml`, `config_history/`, the keys in the SSH folder with `key_hosts.json` and `known_hosts`, and `log.db` through SQLite's backup, so it is consistent while a run writes, with `manifest.json` saying what it holds. `encrypt()` writes `MNEMOSYNCE-EXPORT\n`, a JSON header (format, version, scrypt parameters, salt, nonce) and the gzipped tar encrypted with AES-256-GCM, with the header as associated data, under a key that scrypt derives from the password (N=2^17, r=8, p=1). `decrypt()` refuses a file that is not an export, a newer format or version, and a wrong password or damaged file, which GCM cannot tell apart; it bounds the scrypt parameters of the header. `unpack()` reads only the member names in `_MEMBER_RE`, and `apply()` writes each to a path of its own: it keeps the current configuration in the history, adds the other server's versions, writes the keys (private `0600`), adds the host keys, merges the ties, replaces the run history through SQLite's backup, and writes the configuration as source `import`. Between opening and confirming, the decrypted archive is held in `<DATA_ROOT>/.import/<token>` (`0600`, an hour at most); the token is looked up among the files there, never made into a path. The password is never stored.
+
+### For everyone — `static/js/a11y.js` {#for-everyone}
+
+`base.html` loads `a11y.js` on every page, before the page's own scripts. The test is described under [Checking accessibility](testing.md#checking-accessibility); this is what a page does for it:
+
+- **Hints.** An element with a `title`, or with `data-details`, shows it on hover, on keyboard focus and by touch, in one `#hint-tip`; Escape closes it. A `title` on a text needs something to focus: `help.hint(text, title)` in `_help.html` makes it a `.hint` button. What everyone needs to know is on the page itself, such as the meaning of the *Kept* badges in `retention.legend()`.
+- **`announce(text)`** tells a screen reader what happened, through `#announcer`, the only live region of the layout: the result of a test, how a search ended, and of a run `RunStatus.announcement()`, the task and the step without the figures that change every second. The log is no live region.
+- **`refocus(button)`** gives a button its focus back that was disabled while it worked.
+- **Icons** are decoration, with `aria-hidden="true"`; next to one that means something is its text, for the eye or as `visually-hidden`.
+- **Colours of text** are the `--ink-…` values in `app.css`, per theme, as Bootstrap's own miss the contrast on the page's background. The bars that are dark in both themes take the dark ones.
+- **A page's title** is its `<h1>`, and a column of buttons has a header, also when only a screen reader reads it.
+- **The configuration editor** keeps Tab for indenting: Escape lets the next Tab leave it, as the line below it says.
 
 ## Authentication — `auth.py`
 
@@ -163,7 +176,7 @@ The dashboard's running card and the navbar's dot use the same snapshot, from `G
 
 - `base.html` loads the script in operations mode only, then a page's `extra_scripts` block subscribes with `RunStatus.subscribe(fn)`, and `base.html` starts the one poller with `RunStatus.start(url, initial)`. `initial` is the snapshot in a `<script type="application/json" id="run-state-initial">` element, which the dashboard renders, so the card is right on the first paint.
 - It polls every 2 s while a run is active and every 15 s otherwise, and not while the tab is hidden. An answer that is not JSON (the login page after the session ended) is ignored.
-- `stepProgress`, `taskLabel`, `taskStates`, `outcome` and `stopQuestion` (what the page asks before it stops a run) turn a snapshot into what is shown. They do not touch the page, and `tests/test_dashboard_running.py` and `tests/test_stop_backup.py` run them in Node.
+- `stepProgress`, `taskLabel`, `taskStates`, `outcome`, `announcement` (what a screen reader is told) and `stopQuestion` (what the page asks before it stops a run) turn a snapshot into what is shown. They do not touch the page, and `tests/test_dashboard_running.py` and `tests/test_stop_backup.py` run them in Node.
 - When a run it saw running ends, the dashboard fetches itself and swaps the contents of `#run-history` (summary, task table, recent runs) for the fresh ones.
 
 The context processor `inject_run_active` gives every template `run_active` (`scheduler.is_run_active()`), so the dot is right before the first poll.
@@ -260,7 +273,7 @@ A file downloads with `send_file()`. A folder downloads through `zip_stream()`, 
 
 The task's page lists each snapshot's last check from `LogDB.last_checks()`, and offers **Check**: `POST /snapshots/<task>/<snapshot>/check` with `against` (`remote` or `source`) reserves the run slot, refused with a message while a run is going, starts `scheduler.run_checks()` in a thread with one `Check`, and redirects to the progress view. Against the remote store is offered only for a snapshot that `check.synced()` lists. `GET /snapshots/<task>/checks/<id>` shows a check's result, with each difference by path; a check of another task is a `404`.
 
-The chart above the list comes from `snapshot_chart.chart()`, which turns the figures of `LogDB.snapshot_space()` and `space.retention()` into a width, a rule and the texts per bar, and the totals per rule; it cuts the oldest bar off above `CUT_FROM` (3) times the next one. The template draws the bars as HTML in a `<details>`, `static/js/snapshot_chart.js` adds the tooltips and keeps in the browser's storage whether it is open, and the colours are `--rule-…` in `app.css`, for the bars and the badges of `_kept.html`, with values of their own per theme.
+The chart above the list comes from `snapshot_chart.chart()`, which turns the figures of `LogDB.snapshot_space()` and `space.retention()` into a width, a rule and the texts per bar, and the totals per rule; it cuts the oldest bar off above `CUT_FROM` (3) times the next one. The template draws the bars as HTML in a `<details>`, `a11y.js` shows the texts of a bar, `static/js/snapshot_chart.js` keeps in the browser's storage whether it is open, and the colours are `--rule-…` in `app.css`, for the bars and the badges of `_kept.html`, with values of their own per theme.
 
 ## Dashboard data — `dashboard_data.py`
 

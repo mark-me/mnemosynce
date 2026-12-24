@@ -278,6 +278,6 @@ def test_the_history_shows_an_interrupted_run(app, client):
     history = client.get("/dashboard/history/t0").get_data(as_text=True)
 
     assert "Interrupted" in dashboard
-    assert 'title="backup: interrupted"' in dashboard
+    assert 'backup<span class="visually-hidden">: interrupted</span>' in dashboard
     assert '<span class="badge bg-warning text-dark">Interrupted</span>' in history
     assert INTERRUPTED_STEP in history
