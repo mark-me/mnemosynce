@@ -49,6 +49,7 @@ nav = [
     { "Architecture"      = "developer/architecture.md" },
     { "Setup"             = "developer/setup.md" },
     { "Backup engine"     = "developer/backup-engine.md" },
+    { "Data model"        = "developer/data-model.md" },
     { "Web application"   = "developer/web-app.md" },
     { "Setup wizard"      = "developer/setup-wizard.md" },
     { "Testing"           = "developer/testing.md" },
