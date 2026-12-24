@@ -6,7 +6,7 @@ icon: lucide/languages
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.2.0](../roadmap.md#v120) | Done | [#194](https://github.com/mark-me/mnemosynce/issues/194) | [A web UI everyone can use](accessibility.md), [The help of the running version](help-in-the-app.md) |
+| [v1.2.0](../changelog.md#v120) | Released in v1.2.0: [#208](https://github.com/mark-me/mnemosynce/pull/208), [#210](https://github.com/mark-me/mnemosynce/pull/210), [#211](https://github.com/mark-me/mnemosynce/pull/211) | [#194](https://github.com/mark-me/mnemosynce/issues/194) | [A web UI everyone can use](accessibility.md), [The help of the running version](help-in-the-app.md) |
 
 ## Why
 

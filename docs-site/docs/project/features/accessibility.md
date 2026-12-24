@@ -6,7 +6,7 @@ icon: lucide/accessibility
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.2.0](../roadmap.md#v120) | In progress | [#193](https://github.com/mark-me/mnemosynce/issues/193) | [The web UI in your language](translations.md) |
+| [v1.2.0](../changelog.md#v120) | Released in v1.2.0: [#206](https://github.com/mark-me/mnemosynce/pull/206) | [#193](https://github.com/mark-me/mnemosynce/issues/193) | [The web UI in your language](translations.md) |
 
 ## Why
 
@@ -37,5 +37,5 @@ Some of the web UI is only there for who can see it and use a mouse: explanation
 
 - [x] Every page passes the automatic check in the light and the dark theme
 - [x] Setting up, starting a backup, finding a file and restoring it work with a keyboard alone
-- [ ] The same works with a screen reader
+- [x] The same works with a screen reader
 - [x] What shows on hover can be reached with a keyboard and by touch

@@ -6,7 +6,13 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
-## 🚧 Unreleased
+## 📦 v1.2.0 {#v120}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-25
+
+A web UI for everyone in the house: it works with a keyboard alone, with a screen reader and by touch, and it is there in Dutch next to English. An update asks nothing of you. With a browser set to Dutch the web UI is in Dutch from now on; choose English in the menu to keep it as it was.
 
 ### ✨ Added
 
