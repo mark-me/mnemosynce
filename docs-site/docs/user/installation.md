@@ -6,7 +6,7 @@ icon: lucide/package
 
 Mnemosynce is distributed as a Python package and runs inside Docker in production. Pick the path that suits your setup.
 
-## Option A — Docker (recommended for production)
+## :lucide-container: Option A — Docker (recommended for production)
 
 Docker is the simplest way to run Mnemosynce on a home server. It bundles Python, `rsync`, `ssh`, and the web UI into a single image.
 
@@ -52,7 +52,7 @@ Open `http://<your-server>:5000` in a browser. You will land on the [setup wizar
 
 ---
 
-## Option B — Local Python install
+## :lucide-terminal: Option B — Local Python install
 
 Use this for development or if you prefer not to use Docker.
 
@@ -116,7 +116,7 @@ the progress stream of a running backup is open.
 
 ---
 
-## Data directory
+## :lucide-folder: Data directory
 
 Both install methods use a single persistent directory (`/data` in Docker, `dev-data/` locally) that holds:
 

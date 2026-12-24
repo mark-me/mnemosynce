@@ -6,7 +6,7 @@ icon: lucide/container
 
 This page covers production Docker deployment in more detail than the [installation guide](installation.md).
 
-## Image
+## :lucide-package: Image
 
 The official image is built from `docker/Dockerfile` and published to the GitHub Container Registry:
 
@@ -24,7 +24,7 @@ The image is based on `ghcr.io/astral-sh/uv:python3.13-alpine` and includes:
 - `sshpass` — used by the Connections page to install public keys on remote hosts
 - `bash` — the shell scripts require bash, not sh
 
-## Volume mount
+## :lucide-folder: Volume mount
 
 The single volume `/data` holds all persistent state:
 
@@ -52,7 +52,7 @@ volumes:
 !!! warning "Do not lose this directory"
     All configuration, run history, SSH keys, and trusted host keys live here. Back it up. To move them to another server, use [an export](#moving-to-another-server). Every saved version of `backup_config.yml` is kept in it too, in `config_history/`: see [the history of the configuration](configuration.md#the-history-of-the-configuration).
 
-## Environment variables
+## :lucide-variable: Environment variables
 
 | Variable | Required | Description |
 |----------|----------|-------------|
@@ -70,7 +70,7 @@ volumes:
 | `TZ` | No | The time zone of the schedules and of every time shown, such as `Europe/Amsterdam` (default: UTC). See [the time zone](scheduling.md#the-time-zone) |
 | `DOCS_URL` | No | Where the web UI's help links point, for a copy of the documentation hosted elsewhere. By default they open the user guide of the running version, which the image holds and Mnemosynce serves under `/help/` without a login |
 
-## Standard docker-compose.yml
+## :lucide-file-code: Standard docker-compose.yml
 
 A minimal production setup exposing the web UI directly on port 5003:
 
@@ -104,7 +104,7 @@ GMAIL_PASSWORD=your-16-char-app-password
 
 For a mail server other than Gmail, set the `SMTP_` variables of [the mail server](configuration.md#the-mail-server) instead of `GMAIL_PASSWORD`.
 
-## Tailscale
+## :lucide-network: Tailscale
 
 If your remote backup sources or destinations are only reachable via [Tailscale](https://tailscale.com), the container must be able to route to Tailscale IP addresses (`100.x.x.x`). The simplest approach depends on whether the Docker host is itself a Tailscale node.
 
@@ -193,7 +193,7 @@ Move `ports:` and `extra_hosts:` to the `tailscale` service since it owns the ne
 
 Regardless of which Tailscale approach you use, SSH connections to remote hosts require their host keys to be in `known_hosts` before a backup can sync. Do this once per host from the **Settings → Connections** page using the **Trust host key** panel — enter the hostname and click the button. The key is written to `/data/ssh/known_hosts` inside the persistent volume and survives container restarts.
 
-## Reverse proxy (nginx)
+## :lucide-globe: Reverse proxy (nginx)
 
 To expose Mnemosynce over HTTPS behind nginx:
 
@@ -224,13 +224,13 @@ Set `TRUSTED_PROXIES=1` in the container's environment as well. After five faile
 !!! important "SSE and proxy buffering"
     The live progress view uses Server-Sent Events. If your proxy buffers responses, the terminal feed will appear frozen. Set `proxy_buffering off` and `proxy_read_timeout` to at least 60 seconds.
 
-## Health check
+## :lucide-heart-pulse: Health check
 
 The image sets a Docker `HEALTHCHECK`: every minute it asks [`/health`](monitoring.md#health-check) inside the container, so `docker ps` shows Mnemosynce as *healthy* while the web app answers and its scheduler runs, and as *unhealthy* after three failed checks in a row. A backup that is late does not make the container unhealthy; a monitoring tool can watch for that at `/health/backups`.
 
 Both addresses answer without a login, also through a reverse proxy, and only give counts.
 
-## Updating
+## :lucide-refresh-cw: Updating
 
 ```bash
 docker compose pull
@@ -239,7 +239,7 @@ docker compose up -d
 
 The `/data` volume is preserved across image updates. Which tag to use, what to read before an update, and what an update keeps as it is: see [updates and what stays stable](updating.md).
 
-## Moving to another server
+## :lucide-truck: Moving to another server
 
 **Settings → :lucide-truck: Move to another server** moves Mnemosynce to a new machine, without copying the data folder by hand.
 

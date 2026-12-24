@@ -6,7 +6,7 @@ icon: lucide/activity
 
 Mnemosynce gives you two live views and a full history log to keep tabs on your backups.
 
-## Dashboard
+## :lucide-gauge: Dashboard
 
 **Navigation → :lucide-gauge: Dashboard**
 
@@ -116,7 +116,7 @@ A [check of a snapshot](restoring.md#checking-a-snapshot) is in the history as w
 
 ---
 
-## Progress view
+## :lucide-activity: Progress view
 
 **Navigation → :lucide-activity: Progress**
 
@@ -166,7 +166,7 @@ Use the autoscroll toggle (↓) to pause scrolling when inspecting earlier outpu
 
 ---
 
-## Where the space goes
+## :lucide-hard-drive: Where the space goes
 
 Snapshots share every unchanged file through hard links: a folder of thirty snapshots looks like thirty full copies, while a file that did not change is on the disk once. Adding up the sizes of the snapshot folders, as a file manager does, gives a number many times too large. Mnemosynce counts the real space instead.
 
@@ -216,7 +216,7 @@ After a sync that succeeded, the space step also counts the task's folder on the
 
 ---
 
-## How you hear that something is wrong
+## :lucide-bell: How you hear that something is wrong
 
 By email, with a [push notification](configuration.md#push-notifications) through ntfy, Gotify or a webhook, or both:
 
@@ -237,7 +237,7 @@ With neither set, the dashboard warns that you will not hear when a backup fails
 
 ---
 
-## Email reports
+## :lucide-mail: Email reports
 
 Mnemosynce emails its reports to `email_report`, through the [mail server](configuration.md#the-mail-server) that is set. When, is a choice, in the **Email reports** card of the Schedule page or as `email_when` in the [configuration](configuration.md#top-level-fields):
 
@@ -276,7 +276,7 @@ When the server is down at that moment, or the mail server does not answer, the 
 
 ---
 
-## Health check
+## :lucide-heart-pulse: Health check
 
 The warnings above need Mnemosynce itself to run. For when it does not, the container hangs or the server is down, something else has to watch it. Two addresses answer without a login, for Docker and for a monitoring tool such as [Uptime Kuma](https://github.com/louislam/uptime-kuma):
 

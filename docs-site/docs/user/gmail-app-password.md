@@ -16,7 +16,7 @@ main password.
     to grant SMTP access to a specific application while keeping your main
     account credentials safe.
 
-## Prerequisites
+## :lucide-clipboard-check: Prerequisites
 
 App passwords require **2-Step Verification** to be enabled on your Google
 account. If you have not set it up yet, do that first:
@@ -28,7 +28,7 @@ account. If you have not set it up yet, do that first:
 
 Once 2-Step Verification is active, app passwords become available.
 
-## Generating an app password
+## :lucide-key: Generating an app password
 
 1. Go to [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
    You may be asked to sign in again.
@@ -47,7 +47,7 @@ Once 2-Step Verification is active, app passwords become available.
     Once you close the confirmation dialog, the app password cannot be retrieved.
     If you lose it, delete it and generate a new one.
 
-## Adding the password to Mnemosynce
+## :lucide-container: Adding the password to Mnemosynce
 
 The app password is supplied as an environment variable, never stored in
 `backup_config.yml`.
@@ -80,7 +80,7 @@ chmod 600 /etc/mnemosynce/gmail-password
 export GMAIL_PASSWORD_FILE=/etc/mnemosynce/gmail-password
 ```
 
-## Verifying the password
+## :lucide-circle-check: Verifying the password
 
 Once Mnemosynce is running, go to **:lucide-settings: Settings → :lucide-wifi: Connections** and use the
 **Email** card, which names `smtp.gmail.com:465 (SSL)` while no `SMTP_HOST` is set. Enter a recipient address and click **Run test**.
@@ -95,7 +95,7 @@ If the test fails, check:
 - 2-Step Verification is still active on the account (disabling it invalidates
   all app passwords immediately).
 
-## Revoking an app password
+## :lucide-trash-2: Revoking an app password
 
 If you suspect the password has been compromised, or you no longer need
 Mnemosynce to send email:
