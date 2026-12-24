@@ -6,14 +6,14 @@ icon: lucide/user
 
 This guide covers everything you need to get Mnemosynce running and keeping your data safe — from installation through day-to-day monitoring.
 
-## What you will need
+## :lucide-clipboard-check: What you will need
 
 - :lucide-server: A Linux server that will run Mnemosynce (the *backup server*)
 - :lucide-monitor-smartphone: One or more machines whose data you want to back up (can include the backup server itself)
 - :lucide-hard-drive-upload: A destination for the remote copy — another machine reachable over SSH, or a locally-mounted drive
 - :lucide-mail: A mail server for the email reports: any SMTP server with SSL or STARTTLS, or a Gmail account with an [app password](gmail-app-password.md); or [ntfy, Gotify or a webhook](configuration.md#push-notifications) for notifications instead
 
-## The guide
+## :lucide-book-open: The guide
 
 <div class="grid cards" markdown>
 
@@ -51,7 +51,7 @@ This guide covers everything you need to get Mnemosynce running and keeping your
 
 </div>
 
-## With a keyboard, a screen reader or a phone {#for-everyone}
+## :lucide-accessibility: With a keyboard, a screen reader or a phone {#for-everyone}
 
 Everything in the web UI works without a mouse:
 
@@ -60,13 +60,13 @@ Everything in the web UI works without a mouse:
 - **In the configuration editor** Tab indents. Press **Escape** and then **Tab** to leave it. The [task form](configuration.md#the-task-form) is the other way to edit a task, and the easier one with a screen reader.
 - **A screen reader** hears each step of a running backup and how it ended, not every line of the log.
 
-## In your language {#language}
+## :lucide-languages: In your language {#language}
 
 The web UI is in English and Dutch. It starts in the language of your browser. Choose another one in the menu, next to **Help**; the login page has the choice too. Each browser keeps its own, so someone else in the house can restore a file in Dutch while you work in English.
 
 This guide, the emails, the notifications and the log are in English only. The fields of the configuration file, and what rsync and SSH say, are the same in every language.
 
-## Steps at a glance
+## :lucide-footprints: Steps at a glance
 
 1. [Install](installation.md) Mnemosynce on your backup server
 2. Complete the [first-time setup wizard](setup-wizard.md) in the web UI

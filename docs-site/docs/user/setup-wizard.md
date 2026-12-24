@@ -6,7 +6,7 @@ icon: lucide/wand
 
 When you open Mnemosynce for the first time — or whenever the setup checks are incomplete — you are guided through a four-step wizard before reaching the dashboard. You cannot skip to the monitoring views until setup is finished (or you click **Finish setup anyway**).
 
-## The four steps
+## :lucide-footprints: The four steps
 
 **1 · Configuration** → **2 · SSH Keys** → **3 · Connections** → **4 · Schedule** → the dashboard
 
@@ -82,7 +82,7 @@ Enable the **Enable automatic scheduling** checkbox and click **:lucide-save: Sa
 
 ---
 
-## Finishing setup
+## :lucide-circle-check: Finishing setup
 
 Setup completes via either path — whichever comes first:
 
@@ -95,7 +95,7 @@ A check that fails after setup, for example a schedule you switched off, shows o
 
 ---
 
-## After setup
+## :lucide-arrow-right: After setup
 
 Once setup is complete, the navigation changes:
 
