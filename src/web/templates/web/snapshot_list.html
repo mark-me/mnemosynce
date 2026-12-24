@@ -72,6 +72,34 @@
 </form>
 {% endif %}
 
+{% if chart %}
+<details class="card shadow-sm mb-4" id="snapshot-chart">
+  <summary class="card-header small d-flex flex-wrap align-items-center column-gap-3 row-gap-1">
+    <span class="fw-semibold"><i class="bi bi-chevron-right chart-chevron me-1"></i>What each snapshot added</span>
+    {% for total in chart.totals %}
+    <span class="text-nowrap"><span class="chart-key rule-{{ total.rule }} me-1"></span>{{ total.label }} <span class="fw-semibold">{{ total.added }}</span></span>
+    {% endfor %}
+  </summary>
+  <div class="card-body">
+    <p class="small text-body-secondary mb-2">New or changed since the snapshot before it. A weekly or monthly bar is often longer because it covers the changes of more days.{% if chart.cut %} In the oldest snapshot everything is new; its bar is cut off.{% endif %}
+      {{ help.help_link("user/restoring", "the-size-of-the-snapshots", "The size of the snapshots in the documentation") }}</p>
+    <ul class="list-unstyled mb-0">
+      {% for bar in chart.bars %}
+      <li class="chart-row" {% if bar.details %}tabindex="0" data-details="{{ bar.details }}"{% endif %}>
+        <span class="font-monospace text-nowrap">{{ bar.name }}</span>
+        <span class="text-body-secondary text-truncate">{{ "Goes next" if bar.rule == "none" else bar.label }}</span>
+        <span class="chart-track">
+          {% if bar.added %}<span class="chart-bar rule-{{ bar.rule }}{% if bar.cut %} chart-bar-cut{% endif %}" style="width: {{ bar.width }}%"></span>
+          <span class="chart-size">{{ bar.added }}{% if bar.cut %}<span class="visually-hidden">, bar cut off</span>{% endif %}</span>
+          {% else %}<span class="text-body-secondary text-nowrap">Not counted yet</span>{% endif %}
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</details>
+{% endif %}
+
 <div class="card shadow-sm">
   <div class="table-responsive">
     <table class="table table-sm table-hover align-middle mb-0" id="snapshot-list">
@@ -139,4 +167,5 @@
 
 {% block extra_scripts %}
 <script src="{{ url_for('static', filename='js/snapshot_find.js') }}"></script>
+{% if chart %}<script src="{{ url_for('static', filename='js/snapshot_chart.js') }}"></script>{% endif %}
 {% endblock %}

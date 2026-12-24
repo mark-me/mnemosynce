@@ -40,8 +40,8 @@ While a backup runs, it writes to a folder named `.in-progress-<date>` in the ta
 
 **Navigation → :lucide-folder-open: Snapshots**, or the folder button of a task on the dashboard, shows the snapshots of the local store, without a shell on the server:
 
-![The snapshots of a task, with finding a file and comparing two snapshots above them](../images/screens/snapshots-light.webp#only-light){ .screenshot loading=lazy }
-![The snapshots of a task, with finding a file and comparing two snapshots above them](../images/screens/snapshots-dark.webp#only-dark){ .screenshot loading=lazy }
+![The snapshots of a task, with finding a file, comparing two snapshots and what each snapshot added above them](../images/screens/snapshots-light.webp#only-light){ .screenshot loading=lazy }
+![The snapshots of a task, with finding a file, comparing two snapshots and what each snapshot added above them](../images/screens/snapshots-dark.webp#only-dark){ .screenshot loading=lazy }
 
 1. **Pick a task**: the tasks in your configuration, each with its number of snapshots and the newest.
 2. **Pick a snapshot**: the task's snapshots, newest first, with what each backup added where it was counted (see [where the space goes](monitoring.md#where-the-space-goes)), and how long the [retention policy](configuration.md#retention-policy) keeps it: the rules that keep it and until when, or *Goes at the next backup*. A date on the [space page](monitoring.md#where-the-space-goes) of a task leads here too.
@@ -56,6 +56,21 @@ Only the snapshots are shown: never the `.in-progress-` or `.replaced-` folder o
 - **What is left out of an archive**, such as a link or a file that cannot be read, is listed with the reason in `NOT-INCLUDED.txt` in the archive.
 - **A folder with more than 5,000 entries** shows the first 5,000; the whole folder still downloads as an archive.
 - **Two folders** can download at once; a third waits until one is done. A file can always download.
+
+### The size of the snapshots
+
+**:lucide-chart-bar: What each snapshot added**, above the list of a task's snapshots, says how much came in with the daily, weekly, monthly and yearly ones. Click it to open the chart, which shows which snapshots are the large ones; your browser remembers whether it was open. It is there once the space was counted, after a backup.
+
+![What each snapshot added, a bar per snapshot in the colour of the rule that keeps it, with the total per rule](../images/screens/snapshot-chart-light.webp#only-light){ .screenshot loading=lazy }
+![What each snapshot added, a bar per snapshot in the colour of the rule that keeps it, with the total per rule](../images/screens/snapshot-chart-dark.webp#only-dark){ .screenshot loading=lazy }
+
+- **The length** of a bar is what the snapshot added: the files that were new or changed since the snapshot before it, as in the *Added* column. A weekly or monthly bar is often longer than a daily one, as it covers the changes of more days.
+- **The colour** is the [rule](configuration.md#retention-policy) that keeps the snapshot. When more than one does, it is the one that keeps it longest.
+- **Point at a bar**, tap it or go to it with Tab for its other figures: its size as a full copy, what deleting it would free, and until when it is kept.
+- **The oldest snapshot** holds everything for the first time. When its bar is more than three times as long as the next one, it is cut off, with a gap across it, so the others can still be told apart; the size next to it is the whole size.
+- **The totals**, next to the title, are what the snapshots of each rule added together. It is not what you would win without that rule: later snapshots share the files. What deleting one snapshot frees is with its bar, and on the [space page](monitoring.md#where-the-space-goes).
+
+The figures are those of the last count. A snapshot made since then says *Not counted yet*.
 
 ### Finding a file
 

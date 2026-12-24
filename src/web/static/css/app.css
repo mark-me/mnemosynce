@@ -154,3 +154,102 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   .run-dot { animation: none; }
 }
+
+/* ---- Retention rules: badges and the chart of the snapshots ---- */
+/* One hue that gets stronger the longer a rule keeps a snapshot: darker on a
+   light card, lighter on a dark one */
+:root {
+  --rule-daily: #84b9f3;    --rule-daily-text: #191919;
+  --rule-weekly: #519ced;   --rule-weekly-text: #191919;
+  --rule-monthly: #2370cd;  --rule-monthly-text: #ffffff;
+  --rule-yearly: #0f4a96;   --rule-yearly-text: #ffffff;
+  --rule-none: #8a9096;
+}
+[data-bs-theme="dark"] {
+  --rule-daily: #2370cd;    --rule-daily-text: #ffffff;
+  --rule-weekly: #338ced;   --rule-weekly-text: #191919;
+  --rule-monthly: #84b9f3;  --rule-monthly-text: #191919;
+  --rule-yearly: #cce3fd;   --rule-yearly-text: #191919;
+  --rule-none: #8a9096;
+}
+.badge.rule-daily   { background: var(--rule-daily);   color: var(--rule-daily-text); }
+.badge.rule-weekly  { background: var(--rule-weekly);  color: var(--rule-weekly-text); }
+.badge.rule-monthly { background: var(--rule-monthly); color: var(--rule-monthly-text); }
+.badge.rule-yearly  { background: var(--rule-yearly);  color: var(--rule-yearly-text); }
+
+.chart-bar, .chart-key {
+  forced-color-adjust: none;
+}
+.chart-bar.rule-daily,   .chart-key.rule-daily   { background: var(--rule-daily); }
+.chart-bar.rule-weekly,  .chart-key.rule-weekly  { background: var(--rule-weekly); }
+.chart-bar.rule-monthly, .chart-key.rule-monthly { background: var(--rule-monthly); }
+.chart-bar.rule-yearly,  .chart-key.rule-yearly  { background: var(--rule-yearly); }
+.chart-bar.rule-none,    .chart-key.rule-none    { background: var(--rule-none); }
+
+#snapshot-chart > summary { cursor: pointer; list-style: none; }
+#snapshot-chart > summary::-webkit-details-marker { display: none; }
+#snapshot-chart:not([open]) > summary { border-bottom: 0; }
+.chart-chevron { display: inline-block; transition: transform 0.15s ease; }
+#snapshot-chart[open] .chart-chevron { transform: rotate(90deg); }
+
+.chart-row {
+  display: grid;
+  grid-template-columns: 6.5rem 4.5rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.5rem;
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+.chart-row:hover, .chart-row:focus-visible {
+  background: var(--bs-tertiary-bg);
+}
+/* The bar's room leaves out that of the longest size, so a size always fits */
+.chart-track {
+  display: flex;
+  align-items: center;
+  column-gap: 0.5rem;
+  padding-right: 4.5rem;
+}
+.chart-bar {
+  flex: none;
+  min-width: 2px;
+  height: 0.75rem;
+  border-radius: 0 4px 4px 0;
+}
+/* The oldest snapshot, cut off: a slanted gap across its bar */
+.chart-bar-cut {
+  position: relative;
+}
+.chart-bar-cut::after {
+  content: "";
+  position: absolute;
+  inset: -2px auto -2px 88%;
+  width: 5px;
+  background: var(--app-card-bg);
+  transform: skewX(-20deg);
+}
+.chart-row:hover .chart-bar-cut::after,
+.chart-row:focus-visible .chart-bar-cut::after {
+  background: var(--bs-tertiary-bg);
+}
+.chart-size {
+  white-space: nowrap;
+  margin-right: -4.5rem;
+}
+.chart-key {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+  vertical-align: -0.0625rem;
+}
+.snapshot-chart-tooltip .tooltip-inner {
+  max-width: 20rem;
+  text-align: left;
+  white-space: pre-line;
+}
+@media (max-width: 575.98px) {
+  .chart-row { grid-template-columns: 5.25rem 3.5rem minmax(0, 1fr); font-size: 0.75rem; }
+}

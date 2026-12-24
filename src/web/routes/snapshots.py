@@ -44,7 +44,7 @@ from backup_server import check as checking
 from backup_server import restore as restoring
 from backup_server.database import LogDB
 from backup_server.space import retention
-from web import scheduler, snapshot_compare
+from web import scheduler, snapshot_chart, snapshot_compare
 from web import snapshot_browser as browser
 from web.auth import login_required
 from web.clock import show_unix
@@ -73,14 +73,14 @@ def _task_dir(task: str) -> Path:
     return store / names[names.index(task)]
 
 
-def _added(task: str) -> dict[str, int]:
-    """Per snapshot what it added, as last counted (see ``backup_server.space``)."""
+def _spaces(task: str) -> dict[str, dict]:
+    """Per snapshot its space as last counted: ``added``, ``freed`` and
+    ``full_copy`` (see ``backup_server.space``)."""
     db = Path(current_app.config["DB_PATH"])
     if not db.exists():
         return {}
     with LogDB(str(db)) as log_db:
-        return {s["snapshot"]: s["added"] for s in log_db.snapshot_space(task)
-                if s["added"] is not None}
+        return {s["snapshot"]: s for s in log_db.snapshot_space(task)}
 
 
 @bp.route("/")
@@ -101,10 +101,12 @@ def index():
 @setup_complete_required
 def task(task: str):
     """A task's snapshots, newest first, with what each added where it is
-    known, until when the retention keeps it, and how its last check ended."""
+    known, also as a chart, until when the retention keeps it, and how its
+    last check ended."""
     task_dir = _task_dir(task)
     found = browser.snapshots(task_dir)
-    added = _added(task)
+    spaces = _spaces(task_dir.name)
+    added = {n: s["added"] for n, s in spaces.items() if s["added"] is not None}
     checked = _last_checks(task_dir.name)
     remote = read_config(current_app).get("dir_backup_remote")
     sent = checking.synced(task_dir, remote, task_dir.name) if isinstance(remote, str) else set()
@@ -112,6 +114,7 @@ def task(task: str):
     rows = [{"name": n, "added": format_bytes(added[n]) if n in added else "",
              "kept": kept.get(n), "check": checked.get(n), "sent": n in sent} for n in found]
     return render_template("web/snapshot_list.html", task=task, snapshots=rows,
+                           chart=snapshot_chart.chart(found, spaces, kept),
                            running=scheduler.is_run_active())
 
 
