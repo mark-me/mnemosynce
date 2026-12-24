@@ -354,7 +354,7 @@ def test_the_snapshot_list_says_how_long_each_is_kept(client, web):
     row = html.split(f">{newest}</a>")[1].split("</tr>")[0]
     until = retention([newest, first, gone])[newest]["until"]
     assert ">Daily</span>" in row and f"until {until}" in row
-    if today.weekday() != 2 and first[:7] == gone[:7]:  # no Monday, nor the first of its month
+    if today.weekday() != 2 and first[:7] == gone[:7]:  # not the first of its week or month
         row = html.split(f">{gone}</a>")[1].split("</tr>")[0]
         assert "Goes at the next backup" in row
     assert 'user/configuration/#retention-policy"' in html

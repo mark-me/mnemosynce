@@ -246,7 +246,7 @@ Mnemosynce applies a fixed retention window — you cannot currently change it p
 | Rule | Keeps |
 |------|-------|
 | Daily | The snapshot of each of the last 7 days, today included |
-| Weekly | The snapshot made on Monday, of this week and the 4 weeks before |
+| Weekly | The first snapshot of this week and of each of the 4 weeks before; a week starts on Monday |
 | Monthly | The first snapshot of this month and of each of the 12 months before |
 | Yearly | The first snapshot of this year and of each of the 5 years before |
 
@@ -255,7 +255,7 @@ The **Kept** column on the [Snapshots page](restoring.md#browsing-a-snapshot-in-
 | Rule | Kept until |
 |------|------------|
 | Daily | 6 days after the snapshot |
-| Weekly | 34 days after the Monday it was made, the Sunday of the fifth week |
+| Weekly | The Sunday 4 weeks after the week it was made in |
 | Monthly | The last day of the same month a year later |
 | Yearly | 31 December, 5 years later |
 
