@@ -2,28 +2,28 @@
 {% import "web/_help.html" as help %}
 {% set help_page = "user/setup-wizard" %}
 {% set help_anchor = "step-3-connections" %}
-{% block title %}Test Connections - Mnemosynce{% endblock %}
+{% block title %}{{ _("Test Connections") }} - Mnemosynce{% endblock %}
 
 {% block content %}
-<h1 class="h4 mb-1"><i class="bi bi-wifi me-2" aria-hidden="true"></i>Test Connections {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
+<h1 class="h4 mb-1"><i class="bi bi-wifi me-2" aria-hidden="true"></i>{{ _("Test Connections") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
 <p class="text-body-secondary small mb-4">
-  Verify that your backup server can reach its sources, destinations,
-  mail server and notification service before running a backup.
+  {% trans %}Verify that your backup server can reach its sources, destinations,
+  mail server and notification service before running a backup.{% endtrans %}
 </p>
 
 {% if targets %}
 {# The hosts in the config: each must pass a test before setup counts as ready #}
 <div class="card shadow-sm mb-4">
   <div class="card-header d-flex align-items-center gap-2">
-    <i class="bi bi-hdd-network" aria-hidden="true"></i>Hosts in your configuration
-    <span class="ms-auto">{{ help.help_link("user/ssh-keys", "testing-the-key", "Testing a connection in the documentation") }}</span>
+    <i class="bi bi-hdd-network" aria-hidden="true"></i>{{ _("Hosts in your configuration") }}
+    <span class="ms-auto">{{ help.help_link("user/ssh-keys", "testing-the-key", _("Testing a connection in the documentation")) }}</span>
   </div>
   <div class="card-body">
     <p class="text-body-secondary small mb-3">
-      Every remote host in the configuration must pass a connection test before
+      {% trans %}Every remote host in the configuration must pass a connection test before
       the dashboard's setup checklist counts the connection as tested.
       A host that fails on its key can be trusted first with
-      <em>Trust host key</em>.
+      <em>Trust host key</em>.{% endtrans %}
     </p>
     <ul class="list-group list-group-flush">
       {% for t in targets %}
@@ -34,18 +34,18 @@
             <div class="text-body-secondary small font-monospace">{{ t.path }}</div>
           </div>
           {% if t.tested %}
-          <span class="badge bg-success" id="target-badge-{{ loop.index }}">Tested</span>
+          <span class="badge bg-success" id="target-badge-{{ loop.index }}">{{ _("Tested") }}</span>
           {% else %}
-          <span class="badge bg-warning text-dark" id="target-badge-{{ loop.index }}">Not tested</span>
+          <span class="badge bg-warning text-dark" id="target-badge-{{ loop.index }}">{{ _("Not tested") }}</span>
           {% endif %}
           <button class="btn btn-outline-warning btn-sm" id="target-trust-{{ loop.index }}"
                   data-host="{{ t.host }}" onclick="runTargetTrust({{ loop.index }})">
-            <i class="bi bi-shield-plus me-1" aria-hidden="true"></i>Trust host key
+            <i class="bi bi-shield-plus me-1" aria-hidden="true"></i>{{ _("Trust host key") }}
           </button>
           <button class="btn btn-primary btn-sm" id="target-btn-{{ loop.index }}"
                   data-user="{{ t.user }}" data-host="{{ t.host }}" data-path="{{ t.path }}"
                   onclick="runTargetTest({{ loop.index }})">
-            <i class="bi bi-play me-1" aria-hidden="true"></i>Test
+            <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Test") }}
           </button>
         </div>
         <div class="mt-2" id="target-steps-{{ loop.index }}" style="display:none"></div>
@@ -56,36 +56,40 @@
 </div>
 {% endif %}
 
-<div class="row g-4">
+<div class="row g-4" id="connection-tests"
+     data-ssh-url="{{ url_for('connections.test_ssh') }}"
+     data-trust-url="{{ url_for('connections.trust_host_key') }}"
+     data-email-url="{{ url_for('connections.test_email') }}"
+     data-notify-url="{{ url_for('connections.test_notification') }}">
 
   <!-- SSH test -->
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm h-100">
       <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-terminal" aria-hidden="true"></i>{% if targets %}Other SSH Connection{% else %}SSH Connection{% endif %}
+        <i class="bi bi-terminal" aria-hidden="true"></i>{{ _("Other SSH Connection") if targets else _("SSH Connection") }}
       </div>
       <div class="card-body">
         <p class="text-body-secondary small">
-          Tests reachability in three steps: ping, SSH login, and (optionally)
+          {% trans %}Tests reachability in three steps: ping, SSH login, and (optionally)
           whether a directory exists on the remote host. SSH decides: a host
-          that does not answer ping passes when SSH works.
-          {% if targets %}A test here counts for the checklist only when user
-          and host are exactly those of a host in the configuration.{% endif %}
+          that does not answer ping passes when SSH works.{% endtrans %}
+          {% if targets %}{% trans %}A test here counts for the checklist only when user
+          and host are exactly those of a host in the configuration.{% endtrans %}{% endif %}
         </p>
         <div class="row g-2 mb-3">
           <div class="col-5">
-            <label class="form-label small mb-1" for="ssh-user">User</label>
+            <label class="form-label small mb-1" for="ssh-user">{{ _("User") }}</label>
             <input type="text" class="form-control form-control-sm"
                    id="ssh-user" placeholder="me">
           </div>
           <div class="col-7">
-            <label class="form-label small mb-1" for="ssh-host">Host</label>
+            <label class="form-label small mb-1" for="ssh-host">{{ _("Host") }}</label>
             <input type="text" class="form-control form-control-sm"
                    id="ssh-host" placeholder="laptop">
           </div>
           <div class="col-12">
             <label class="form-label small mb-1" for="ssh-path">
-              Directory <span class="text-body-secondary">(optional)</span>
+              {{ _("Directory") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
             </label>
             <input type="text" class="form-control form-control-sm"
                    id="ssh-path" placeholder="/home/me">
@@ -93,7 +97,7 @@
         </div>
         <button class="btn btn-primary btn-sm w-100" id="ssh-btn"
                 onclick="runTest('ssh')">
-          <i class="bi bi-play me-1" aria-hidden="true"></i>Run test
+          <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run test") }}
         </button>
       </div>
       <div class="card-footer bg-transparent" id="ssh-results" style="display:none">
@@ -106,23 +110,23 @@
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm h-100">
       <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-shield-check" aria-hidden="true"></i>Trust Host Key
-        <span class="ms-auto">{{ help.help_link("user/ssh-keys", "trusting-remote-host-keys", "Trusting host keys in the documentation") }}</span>
+        <i class="bi bi-shield-check" aria-hidden="true"></i>{{ _("Trust Host Key") }}
+        <span class="ms-auto">{{ help.help_link("user/ssh-keys", "trusting-remote-host-keys", _("Trusting host keys in the documentation")) }}</span>
       </div>
       <div class="card-body">
         <p class="text-body-secondary small">
-          Scans a remote host's public key and adds it to <code>known_hosts</code>
+          {% trans %}Scans a remote host's public key and adds it to <code>known_hosts</code>
           so SSH connections from the backup server are trusted automatically.
-          Run this once per host before testing the SSH connection.
+          Run this once per host before testing the SSH connection.{% endtrans %}
         </p>
         <div class="mb-3">
-          <label class="form-label small mb-1" for="trust-host">Host</label>
+          <label class="form-label small mb-1" for="trust-host">{{ _("Host") }}</label>
           <input type="text" class="form-control form-control-sm"
                  id="trust-host" placeholder="nas">
         </div>
         <button class="btn btn-warning btn-sm w-100" id="trust-btn"
                 onclick="runTrust()">
-          <i class="bi bi-shield-plus me-1" aria-hidden="true"></i>Trust host key
+          <i class="bi bi-shield-plus me-1" aria-hidden="true"></i>{{ _("Trust host key") }}
         </button>
       </div>
       <div class="card-footer bg-transparent" id="trust-results" style="display:none">
@@ -135,28 +139,28 @@
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm h-100">
       <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-envelope" aria-hidden="true"></i>Email
-        <span class="ms-auto">{{ help.help_link("user/configuration", "the-mail-server", "The mail server in the documentation") }}</span>
+        <i class="bi bi-envelope" aria-hidden="true"></i>{{ _("Email") }}
+        <span class="ms-auto">{{ help.help_link("user/configuration", "the-mail-server", _("The mail server in the documentation")) }}</span>
       </div>
       <div class="card-body">
         <p class="text-body-secondary small">
-          {% if mail_server %}Sends a test email through {{ mail_server }}, the mail server
-          set in the environment.{% else %}Sends a test
+          {% if mail_server %}{% trans server=mail_server %}Sends a test email through {{ server }}, the mail server
+          set in the environment.{% endtrans %}{% else %}{% trans %}Sends a test
           email through the mail server set in the environment. Its settings are not
-          complete yet: the test says which one is missing.{% endif %} The login and
-          password are read from there: no credentials needed here.
+          complete yet: the test says which one is missing.{% endtrans %}{% endif %} {% trans %}The login and
+          password are read from there: no credentials needed here.{% endtrans %}
         </p>
         <div class="mb-3">
           <label class="form-label small mb-1" for="email-recipient">
-            Send test email to
-            <span class="text-body-secondary">(leave blank to use sender)</span>
+            {{ _("Send test email to") }}
+            <span class="text-body-secondary">{{ _("(leave blank to use sender)") }}</span>
           </label>
           <input type="email" class="form-control form-control-sm"
                  id="email-recipient" placeholder="you@example.com">
         </div>
         <button class="btn btn-primary btn-sm w-100" id="email-btn"
                 onclick="runTest('email')">
-          <i class="bi bi-play me-1" aria-hidden="true"></i>Run test
+          <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run test") }}
         </button>
       </div>
       <div class="card-footer bg-transparent" id="email-results" style="display:none">
@@ -169,21 +173,21 @@
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm h-100">
       <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-bell" aria-hidden="true"></i>Notifications
-        <span class="ms-auto">{{ help.help_link("user/configuration", "push-notifications", "Push notifications in the documentation") }}</span>
+        <i class="bi bi-bell" aria-hidden="true"></i>{{ _("Notifications") }}
+        <span class="ms-auto">{{ help.help_link("user/configuration", "push-notifications", _("Push notifications in the documentation")) }}</span>
       </div>
       <div class="card-body">
         <p class="text-body-secondary small">
-          {% if notifier %}Sends a test notification through {{ notifier }}, the service set
+          {% if notifier %}{% trans service=notifier %}Sends a test notification through {{ service }}, the service set
           in the environment. You get one when a backup failed or something else needs
-          a look.{% elif notifier_problem %}No notifications are sent, as their settings in the
-          environment are not right: {{ notifier_problem }}{% else %}Notifications are off. With
+          a look.{% endtrans %}{% elif notifier_problem %}{% trans problem=notifier_problem %}No notifications are sent, as their settings in the
+          environment are not right: {{ problem }}{% endtrans %}{% else %}{% trans %}Notifications are off. With
           ntfy, Gotify or a webhook set in the environment you get a message when a backup
-          failed or something else needs a look.{% endif %}
+          failed or something else needs a look.{% endtrans %}{% endif %}
         </p>
         <button class="btn btn-primary btn-sm w-100" id="notify-btn"
                 onclick="runTest('notify')" {% if not notifier %}disabled{% endif %}>
-          <i class="bi bi-play me-1" aria-hidden="true"></i>Run test
+          <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run test") }}
         </button>
       </div>
       <div class="card-footer bg-transparent" id="notify-results" style="display:none">
@@ -196,171 +200,6 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script>
-  // Text from the server (host output, paths, error messages) is inserted as
-  // text: escape it before it goes into HTML.
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => (
-    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  async function runTrust() {
-    const host = document.getElementById("trust-host").value.trim();
-    if (!host) { alert("Host is required."); return; }
-
-    const btn = document.getElementById("trust-btn");
-    const stepsEl = document.getElementById("trust-steps");
-    const resultsEl = document.getElementById("trust-results");
-
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Scanning…';
-
-    try {
-      const resp = await fetch("{{ url_for('connections.trust_host_key') }}", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ host }),
-      });
-      const data = await resp.json();
-      const icon = data.success
-        ? '<i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i><span class="visually-hidden">Passed: </span>'
-        : '<i class="bi bi-x-circle-fill text-danger me-2" aria-hidden="true"></i><span class="visually-hidden">Failed: </span>';
-      stepsEl.innerHTML = `<div class="step-result">${icon}${esc(data.detail)}</div>`;
-      resultsEl.style.display = "block";
-    announce(stepsEl.textContent);
-    } catch (err) {
-      alert("Request failed: " + err);
-    } finally {
-      btn.disabled = false;
-      refocus(btn);
-      btn.innerHTML = '<i class="bi bi-shield-plus me-1" aria-hidden="true"></i>Trust host key';
-    }
-  }
-
-  function renderSteps(stepsEl, resultsEl, steps, errorMsg) {
-    stepsEl.innerHTML = "";
-    if (errorMsg) {
-      stepsEl.innerHTML =
-        `<div class="text-danger small step-result">
-           <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>${esc(errorMsg)}
-         </div>`;
-    } else {
-      steps.forEach(step => {
-        const icon = step.ok
-          ? '<i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i><span class="visually-hidden">Passed: </span>'
-          : step.warning
-            ? '<i class="bi bi-exclamation-triangle-fill text-warning me-2" aria-hidden="true"></i><span class="visually-hidden">Warning: </span>'
-            : '<i class="bi bi-x-circle-fill text-danger me-2" aria-hidden="true"></i><span class="visually-hidden">Failed: </span>';
-        const detail = step.detail
-          ? `<div class="step-detail text-body-secondary">${esc(step.detail)}</div>`
-          : "";
-        stepsEl.insertAdjacentHTML("beforeend",
-          `<div class="step-result">${icon}${esc(step.label)}${detail}</div>`);
-      });
-    }
-    resultsEl.style.display = "block";
-    announce(stepsEl.textContent);
-  }
-
-  function setLoading(id, loading) {
-    const btn = document.getElementById(id + "-btn");
-    btn.disabled = loading;
-    if (!loading) refocus(btn);
-    btn.innerHTML = loading
-      ? '<span class="spinner-border spinner-border-sm me-1"></span>Testing…'
-      : '<i class="bi bi-play me-1" aria-hidden="true"></i>Run test';
-  }
-
-  async function postJson(url, body) {
-    const resp = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    return resp.json();
-  }
-
-  function setTargetBadge(idx, text, cls) {
-    const badge = document.getElementById(`target-badge-${idx}`);
-    badge.textContent = text;
-    badge.className = `badge ${cls}`;
-  }
-
-  // Test one host from the configuration; a pass marks it tested
-  async function runTargetTest(idx) {
-    const btn = document.getElementById(`target-btn-${idx}`);
-    const stepsEl = document.getElementById(`target-steps-${idx}`);
-    const { user, host, path } = btn.dataset;
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Testing…';
-    try {
-      const data = await postJson("{{ url_for('connections.test_ssh') }}", { user, host, path });
-      renderSteps(stepsEl, stepsEl, data.steps || [], data.error || null);
-      // The badge shows the stored status, as the dashboard counts it: a
-      // failure here does not undo a pass from another test or browser
-      if (data.tested) setTargetBadge(idx, "Tested", "bg-success");
-      else setTargetBadge(idx, data.success ? "Not saved" : "Failed", "bg-danger");
-    } catch (err) {
-      alert("Request failed: " + err);
-    } finally {
-      btn.disabled = false;
-      refocus(btn);
-      btn.innerHTML = '<i class="bi bi-play me-1" aria-hidden="true"></i>Test';
-    }
-  }
-
-  async function runTargetTrust(idx) {
-    const btn = document.getElementById(`target-trust-${idx}`);
-    const stepsEl = document.getElementById(`target-steps-${idx}`);
-    btn.disabled = true;
-    try {
-      const data = await postJson("{{ url_for('connections.trust_host_key') }}",
-                                  { host: btn.dataset.host });
-      renderSteps(stepsEl, stepsEl, [{ label: "Trust host key", ok: data.success,
-                                       detail: data.detail }], null);
-    } catch (err) {
-      alert("Request failed: " + err);
-    } finally {
-      btn.disabled = false;
-      refocus(btn);
-    }
-  }
-
-  async function runTest(type) {
-    setLoading(type, true);
-    let url, body;
-
-    if (type === "ssh") {
-      const user = document.getElementById("ssh-user").value.trim();
-      const host = document.getElementById("ssh-host").value.trim();
-      const path = document.getElementById("ssh-path").value.trim();
-      if (!user || !host) { alert("User and Host are required."); setLoading(type, false); return; }
-      url  = "{{ url_for('connections.test_ssh') }}";
-      body = { user, host, path };
-    } else if (type === "notify") {
-      url  = "{{ url_for('connections.test_notification') }}";
-      body = {};
-    } else {
-      const recipient = document.getElementById("email-recipient").value.trim();
-      url  = "{{ url_for('connections.test_email') }}";
-      body = { recipient };
-    }
-
-    try {
-      const resp = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const data = await resp.json();
-      renderSteps(
-        document.getElementById(type + "-steps"),
-        document.getElementById(type + "-results"),
-        data.steps || [],
-        data.error || null,
-      );
-    } catch (err) {
-      alert("Request failed: " + err);
-    } finally {
-      setLoading(type, false);
-    }
-  }
-</script>
+<script src="{{ url_for('static', filename='js/connection_steps.js') }}"></script>
+<script src="{{ url_for('static', filename='js/connections.js') }}"></script>
 {% endblock %}

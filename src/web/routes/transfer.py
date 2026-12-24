@@ -13,7 +13,7 @@ wizard on a new server.
 """
 
 import logging
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import yaml
@@ -28,9 +28,12 @@ from flask import (
     request,
     url_for,
 )
+from markupsafe import escape
 
 from web import scheduler, transfer
 from web.auth import login_required
+from web.clock import show
+from web.i18n import N_, _
 from web.routes.config_editor import _check_local_paths
 from web.setup_state import is_setup_complete
 from web.version import app_version
@@ -43,14 +46,15 @@ _MAX_UPLOAD = 512 * 1024 * 1024
 
 # What an export cannot hold, named after an import
 _NOT_IN_THE_FILE = [
-    "ADMIN_USER and ADMIN_PASSWORD, the login of the web UI",
-    "The mail server: SMTP_HOST with SMTP_USER and SMTP_PASSWORD or "
-    "SMTP_PASSWORD_FILE, or with SMTP_LOGIN; or GMAIL_PASSWORD",
-    "The notifications: NOTIFY_SERVICE with NOTIFY_URL and NOTIFY_TOKEN, or their _FILE "
-    "variants, and WEB_URL",
-    "SECRET_KEY, which signs the logins",
-    "TZ, the time zone the schedules run in",
-    "The mounts of the stores and of the local sources, at the paths the configuration names",
+    N_("ADMIN_USER and ADMIN_PASSWORD, the login of the web UI"),
+    N_("The mail server: SMTP_HOST with SMTP_USER and SMTP_PASSWORD or "
+       "SMTP_PASSWORD_FILE, or with SMTP_LOGIN; or GMAIL_PASSWORD"),
+    N_("The notifications: NOTIFY_SERVICE with NOTIFY_URL and NOTIFY_TOKEN, or their _FILE "
+       "variants, and WEB_URL"),
+    N_("SECRET_KEY, which signs the logins"),
+    N_("TZ, the time zone the schedules run in"),
+    N_("The mounts of the stores and of the local sources, at the paths the configuration "
+       "names"),
 ]
 
 
@@ -64,7 +68,7 @@ def _paths() -> tuple[Path, Path, Path, Path]:
 @login_required
 def index():
     """Export this server, or import another's export."""
-    _, config, _, _ = _paths()
+    config = _paths()[1]
     return render_template("web/transfer.html", has_config=config.exists(),
                            min_password=transfer.MIN_PASSWORD,
                            setup_complete=is_setup_complete(current_app._get_current_object()))
@@ -76,14 +80,14 @@ def export():
     """The export file, encrypted with the password given twice."""
     password = request.form.get("password", "")
     if password != request.form.get("password_again", ""):
-        flash("The two passwords are not the same.", "danger")
+        flash(_("The two passwords are not the same."), "danger")
         return redirect(url_for("transfer.index"))
-    _, config, ssh_dir, db = _paths()
+    config, ssh_dir, db = _paths()[1:]
     try:
         payload = transfer.collect(config, ssh_dir, db, app_version())
         blob = transfer.encrypt(payload, password)
     except transfer.ExportError as exc:
-        flash(str(exc), "danger")
+        flash(escape(exc), "danger")
         return redirect(url_for("transfer.index"))
     name = f"mnemosynce-{date.today().isoformat()}.export"
     logger.info("Export made: %d files", len(payload.files))
@@ -96,30 +100,39 @@ def export():
 def import_open():
     """Open an export with its password, and hold it for the confirmation."""
     if (request.content_length or 0) > _MAX_UPLOAD:
-        flash("The file is larger than an export can be.", "danger")
+        flash(_("The file is larger than an export can be."), "danger")
         return redirect(url_for("transfer.index", _anchor="import"))
     upload = request.files.get("file")
     if upload is None or not upload.filename:
-        flash("Choose the export file.", "danger")
+        flash(_("Choose the export file."), "danger")
         return redirect(url_for("transfer.index", _anchor="import"))
-    root, _, _, _ = _paths()
+    root = _paths()[0]
     try:
         archive = transfer.decrypt(upload.read(), request.form.get("password", ""),
                                    app_version())
         transfer.unpack(archive)          # damaged contents are refused here, not later
     except transfer.ExportError as exc:
-        flash(str(exc), "danger")
+        flash(escape(exc), "danger")
         return redirect(url_for("transfer.index", _anchor="import"))
     token = transfer.hold(root, archive)
     return redirect(url_for("transfer.import_review", token=token))
 
 
 def _held_or_404(token: str) -> transfer.Payload:
-    root, _, _, _ = _paths()
+    root = _paths()[0]
     payload = transfer.held(root, token)
     if payload is None:
         abort(404)
     return payload
+
+
+def _made(manifest: dict) -> str:
+    """When the export was made; as the file says it when that is no time."""
+    created = str(manifest.get("created", ""))
+    try:
+        return show(datetime.fromisoformat(created))
+    except ValueError:
+        return created
 
 
 @bp.route("/import/<token>")
@@ -128,8 +141,9 @@ def import_review(token: str):
     """What the export holds, and what an import replaces, before anything
     is written."""
     payload = _held_or_404(token)
-    _, config, _, _ = _paths()
+    config = _paths()[1]
     return render_template("web/transfer_review.html", token=token, manifest=payload.manifest,
+                           created=_made(payload.manifest),
                            replaces=config.exists(), running=scheduler.is_run_active())
 
 
@@ -139,7 +153,7 @@ def import_apply(token: str):
     """Put the held export in place, and say what comes next."""
     payload = _held_or_404(token)
     if scheduler.is_run_active():
-        flash("A backup, a restore or a check is running: import when it is done.", "warning")
+        flash(_("A backup, a restore or a check is running: import when it is done."), "warning")
         return redirect(url_for("transfer.import_review", token=token))
     root, config, ssh_dir, db = _paths()
     transfer.apply(payload, config, ssh_dir, db)
@@ -155,7 +169,7 @@ def import_apply(token: str):
     missing = _check_local_paths(parsed) if isinstance(parsed, dict) else []
     return render_template(
         "web/transfer_done.html", manifest=payload.manifest, missing=missing,
-        not_in_the_file=_NOT_IN_THE_FILE,
+        not_in_the_file=[_(item) for item in _NOT_IN_THE_FILE],
         next_url=url_for("connections.index") if is_setup_complete(app)
         else url_for("setup.step_connections"))
 
@@ -164,7 +178,7 @@ def import_apply(token: str):
 @login_required
 def import_cancel(token: str):
     """Drop the held export; nothing was written."""
-    root, _, _, _ = _paths()
+    root = _paths()[0]
     transfer.release(root, token)
-    flash("The import is cancelled; nothing was changed.", "info")
+    flash(_("The import is cancelled; nothing was changed."), "info")
     return redirect(url_for("transfer.index"))

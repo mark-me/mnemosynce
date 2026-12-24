@@ -2,20 +2,25 @@
 {% import "web/_help.html" as help %}
 {% set help_page = "user/setup-wizard" %}
 {% set help_anchor = "step-3-connections" %}
-{% block title %}Setup - Connections - Mnemosynce{% endblock %}
+{% block title %}{{ _("Setup") }} - {{ _("Connections") }} - Mnemosynce{% endblock %}
 
 {% block wizard_content %}
 <div class="mb-1">
-  <h1 class="h5 mb-0"><i class="bi bi-wifi me-2 text-success" aria-hidden="true"></i>Test Connections {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
+  <h1 class="h5 mb-0"><i class="bi bi-wifi me-2 text-success" aria-hidden="true"></i>{{ _("Test Connections") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
 </div>
 <p class="text-body-secondary small mb-3">
-  Verify that the backup server can reach every remote host and your email
-  provider. All cards must pass before you can continue.
+  {% trans %}Verify that the backup server can reach every remote host and your email
+  provider. All cards must pass before you can continue.{% endtrans %}
 </p>
 
 {# Overall status banner — hidden until JS updates it #}
 
-<div class="row g-3">
+<div class="row g-3" id="connection-tests"
+     data-ssh-url="{{ url_for('connections.test_ssh') }}"
+     data-create-dir-url="{{ url_for('connections.create_dir') }}"
+     data-copy-key-url="{{ url_for('connections.copy_key') }}"
+     data-email-url="{{ url_for('connections.test_email') }}"
+     data-notify-url="{{ url_for('connections.test_notification') }}">
 
   {# ------------------------------------------------------------------ #}
   {# One SSH card per remote host found in the config                   #}
@@ -27,30 +32,30 @@
         <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
           <i class="bi bi-terminal" aria-hidden="true"></i>SSH — {{ rh.user }}@{{ rh.host }}
           {% if rh.tested %}
-          <span class="ms-auto badge bg-success" id="badge-ssh-{{ loop.index }}">Passed</span>
+          <span class="ms-auto badge bg-success" id="badge-ssh-{{ loop.index }}">{{ _("Passed") }}</span>
           {% else %}
-          <span class="ms-auto badge bg-secondary" id="badge-ssh-{{ loop.index }}">Not tested</span>
+          <span class="ms-auto badge bg-secondary" id="badge-ssh-{{ loop.index }}">{{ _("Not tested") }}</span>
           {% endif %}
         </div>
         <div class="card-body">
           <p class="text-body-secondary small mb-3">
-            Tests ping, SSH login, and whether the remote directory exists.
-            SSH decides: a host that does not answer ping passes when SSH works.
+            {% trans %}Tests ping, SSH login, and whether the remote directory exists.
+            SSH decides: a host that does not answer ping passes when SSH works.{% endtrans %}
           </p>
           <div class="row g-2 mb-2">
             <div class="col-5">
-              <label class="form-label small mb-1" for="ssh-user-{{ loop.index }}">User</label>
+              <label class="form-label small mb-1" for="ssh-user-{{ loop.index }}">{{ _("User") }}</label>
               <input type="text" id="ssh-user-{{ loop.index }}" class="form-control form-control-sm ssh-user-{{ loop.index }}"
                      value="{{ rh.user }}">
             </div>
             <div class="col-7">
-              <label class="form-label small mb-1" for="ssh-host-{{ loop.index }}">Host</label>
+              <label class="form-label small mb-1" for="ssh-host-{{ loop.index }}">{{ _("Host") }}</label>
               <input type="text" id="ssh-host-{{ loop.index }}" class="form-control form-control-sm ssh-host-{{ loop.index }}"
                      value="{{ rh.host }}">
             </div>
             <div class="col-12">
               <label class="form-label small mb-1" for="ssh-path-{{ loop.index }}">
-                Directory <span class="text-body-secondary">(optional)</span>
+                {{ _("Directory") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
               </label>
               <input type="text" id="ssh-path-{{ loop.index }}" class="form-control form-control-sm ssh-path-{{ loop.index }}"
                      value="{{ rh.path }}">
@@ -60,16 +65,16 @@
             <button class="btn btn-success btn-sm flex-fill"
                     id="ssh-btn-{{ loop.index }}"
                     onclick="runSshTest({{ loop.index }})">
-              <i class="bi bi-play me-1" aria-hidden="true"></i>Run test
+              <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run test") }}
             </button>
             {% if rh.public_key %}
             <button class="btn btn-outline-secondary btn-sm"
                     id="copy-btn-{{ loop.index }}"
-                    title="Trust host key first, then copy the public key to this host"
+                    title="{{ _('Trust host key first, then copy the public key to this host') }}"
                     data-bs-toggle="collapse" aria-expanded="false"
                     aria-controls="copy-form-{{ loop.index }}"
                     data-bs-target="#copy-form-{{ loop.index }}">
-              <i class="bi bi-key me-1" aria-hidden="true"></i>Copy key
+              <i class="bi bi-key me-1" aria-hidden="true"></i>{{ _("Copy key") }}
             </button>
             {% endif %}
           </div>
@@ -79,16 +84,16 @@
             <div class="input-group input-group-sm">
               <input type="password"
                      class="form-control form-control-sm copy-password-{{ loop.index }}"
-                     placeholder="Remote password" autocomplete="off"
-                     aria-label="The password of {{ rh.user }}@{{ rh.host }}">
+                     placeholder="{{ _('Remote password') }}" autocomplete="off"
+                     aria-label="{{ _('The password of %(login)s', login=rh.user ~ '@' ~ rh.host) }}">
               <button class="btn btn-warning btn-sm"
                       id="copy-submit-{{ loop.index }}"
                       onclick="copyKey({{ loop.index }})">
-                Install
+                {{ _("Install") }}
               </button>
             </div>
             <div class="form-text small text-body-secondary">
-              Installs the key <code>{{ rh.key_name }}</code>. The password is used once, never stored.
+              {% trans key=rh.key_name %}Installs the key <code>{{ key }}</code>. The password is used once, never stored.{% endtrans %}
             </div>
           </div>
           {% endif %}
@@ -103,32 +108,32 @@
     <div class="col-12 col-lg-6">
       <div class="card shadow-sm h-100" id="card-ssh-1">
         <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
-          <i class="bi bi-terminal" aria-hidden="true"></i>SSH Connection
-          <span class="ms-auto badge bg-secondary" id="badge-ssh-1">Not tested</span>
+          <i class="bi bi-terminal" aria-hidden="true"></i>{{ _("SSH Connection") }}
+          <span class="ms-auto badge bg-secondary" id="badge-ssh-1">{{ _("Not tested") }}</span>
         </div>
         <div class="card-body">
           <p class="text-body-secondary small mb-3">
-            Tests ping, SSH login, and optionally a remote directory.
-            SSH decides: a host that does not answer ping passes when SSH works.
+            {% trans %}Tests ping, SSH login, and optionally a remote directory.
+            SSH decides: a host that does not answer ping passes when SSH works.{% endtrans %}
           </p>
           <div class="row g-2 mb-3">
             <div class="col-5">
-              <label class="form-label small mb-1" for="ssh-user-1">User</label>
+              <label class="form-label small mb-1" for="ssh-user-1">{{ _("User") }}</label>
               <input type="text" id="ssh-user-1" class="form-control form-control-sm ssh-user-1" placeholder="me">
             </div>
             <div class="col-7">
-              <label class="form-label small mb-1" for="ssh-host-1">Host</label>
+              <label class="form-label small mb-1" for="ssh-host-1">{{ _("Host") }}</label>
               <input type="text" id="ssh-host-1" class="form-control form-control-sm ssh-host-1" placeholder="laptop">
             </div>
             <div class="col-12">
               <label class="form-label small mb-1" for="ssh-path-1">
-                Directory <span class="text-body-secondary">(optional)</span>
+                {{ _("Directory") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
               </label>
               <input type="text" id="ssh-path-1" class="form-control form-control-sm ssh-path-1" placeholder="/home/me">
             </div>
           </div>
           <button class="btn btn-success btn-sm w-100" id="ssh-btn-1" onclick="runSshTest(1)">
-            <i class="bi bi-play me-1" aria-hidden="true"></i>Run test
+            <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run test") }}
           </button>
         </div>
         <div class="card-footer bg-transparent" id="ssh-results-1" style="display:none">
@@ -145,20 +150,20 @@
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm h-100" id="card-email">
       <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
-        <i class="bi bi-envelope" aria-hidden="true"></i>Email
-        <span class="ms-auto badge bg-secondary" id="badge-email">Not tested</span>
+        <i class="bi bi-envelope" aria-hidden="true"></i>{{ _("Email") }}
+        <span class="ms-auto badge bg-secondary" id="badge-email">{{ _("Not tested") }}</span>
       </div>
       <div class="card-body">
         <p class="text-body-secondary small mb-3">
-          {% if mail_server %}Sends a test email through {{ mail_server }}, the mail server
-          set in the environment.{% else %}Sends a test
+          {% if mail_server %}{% trans server=mail_server %}Sends a test email through {{ server }}, the mail server
+          set in the environment.{% endtrans %}{% else %}{% trans %}Sends a test
           email through the mail server set in the environment. Its settings are not
-          complete yet: the test says which one is missing.{% endif %} The login and
-          password are read from there: no credentials needed here.
+          complete yet: the test says which one is missing.{% endtrans %}{% endif %} {% trans %}The login and
+          password are read from there: no credentials needed here.{% endtrans %}
         </p>
         <div class="mb-3">
           <label class="form-label small mb-1" for="email-recipient">
-            Send to <span class="text-body-secondary">(leave blank to use sender)</span>
+            {{ _("Send to") }} <span class="text-body-secondary">{{ _("(leave blank to use sender)") }}</span>
           </label>
           <input type="email" class="form-control form-control-sm"
                  id="email-recipient"
@@ -166,7 +171,7 @@
                  placeholder="you@example.com">
         </div>
         <button class="btn btn-success btn-sm w-100" id="email-btn" onclick="runEmailTest()">
-          <i class="bi bi-play me-1" aria-hidden="true"></i>Run test
+          <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run test") }}
         </button>
       </div>
       <div class="card-footer bg-transparent" id="email-results" style="display:none">
@@ -183,17 +188,17 @@
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm h-100" id="card-notify">
       <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
-        <i class="bi bi-bell" aria-hidden="true"></i>Notifications
-        <span class="ms-auto badge bg-secondary" id="badge-notify">Not tested</span>
+        <i class="bi bi-bell" aria-hidden="true"></i>{{ _("Notifications") }}
+        <span class="ms-auto badge bg-secondary" id="badge-notify">{{ _("Not tested") }}</span>
       </div>
       <div class="card-body">
         <p class="text-body-secondary small mb-3">
-          {% if notifier %}Sends a test notification through {{ notifier }}, the service
-          set in the environment.{% else %}The settings of the notifications in the
-          environment are not right: the test says what is wrong.{% endif %}
+          {% if notifier %}{% trans service=notifier %}Sends a test notification through {{ service }}, the service
+          set in the environment.{% endtrans %}{% else %}{% trans %}The settings of the notifications in the
+          environment are not right: the test says what is wrong.{% endtrans %}{% endif %}
         </p>
         <button class="btn btn-success btn-sm w-100" id="notify-btn" onclick="runNotifyTest()">
-          <i class="bi bi-play me-1" aria-hidden="true"></i>Run test
+          <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run test") }}
         </button>
       </div>
       <div class="card-footer bg-transparent" id="notify-results" style="display:none">
@@ -210,19 +215,19 @@
 {% if setup_status.connection %}
 <p class="text-body-secondary small mt-2 mb-2">
   <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-  A test was passed in a previous session. Run the tests above to re-verify all connections before continuing.
+  {{ _("A test was passed in a previous session. Run the tests above to re-verify all connections before continuing.") }}
 </p>
 {% endif %}
 
 <div class="d-flex justify-content-between align-items-center mt-2">
   <a href="{{ url_for('setup.step_ssh_keys') }}" class="btn btn-outline-secondary btn-sm">
-    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Back") }}
   </a>
   {% if next_url %}
     <a href="{{ next_url }}"
        class="btn btn-sm {% if setup_status.connection %}btn-primary{% else %}btn-outline-secondary{% endif %}"
        id="next-btn">
-      {% if setup_status.connection %}Next{% else %}Skip for now{% endif %}
+      {{ _("Next") if setup_status.connection else _("Skip for now") }}
       <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
     </a>
   {% endif %}
@@ -230,272 +235,6 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script>
-  // Text from the server (host output, paths, error messages) is inserted as
-  // text: escape it before it goes into HTML.
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => (
-    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const nextUrl   = {{ (next_url | tojson) if next_url else "null" }};
-
-  // Track pass/fail for every card. null = not yet tested.
-  const cardState = {};
-  const sshCardCount = {{ remote_hosts | length if remote_hosts else 1 }};
-  for (let i = 1; i <= sshCardCount; i++) cardState[`ssh-${i}`] = null;
-  if (document.getElementById("card-email")) cardState["email"] = null;
-  if (document.getElementById("card-notify")) cardState["notify"] = null;
-
-  function setCardBadge(badgeId, success) {
-    const badge = document.getElementById(badgeId);
-    if (!badge) return;
-    if (success === null) {
-      badge.textContent = "Not tested";
-      badge.className   = "ms-auto badge bg-secondary";
-    } else {
-      badge.textContent = success ? "Passed" : "Failed";
-      badge.className   = `ms-auto badge ${success ? "bg-success" : "bg-danger"}`;
-    }
-  }
-
-  function updateOverallBanner() {
-    const states  = Object.values(cardState);
-    const allDone = states.every(s => s !== null);
-    const allPass = states.every(s => s === true);
-    const banner  = document.getElementById("overall-banner");
-    const nextBtn = document.getElementById("next-btn");
-
-    if (!allDone) {
-      banner.style.display = "none";
-      return;
-    }
-
-    banner.style.display = "block";
-    announce(allPass ? "All connection tests passed." : "Not all connection tests passed.");
-
-    if (allPass) {
-      banner.innerHTML = `
-        <div class="alert alert-success py-2 d-flex align-items-center gap-2 mb-0">
-          <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-          <span class="small">All connection tests passed — you're good to continue.</span>
-          ${nextUrl ? `<a href="${nextUrl}" class="btn btn-sm btn-success ms-auto">Next <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>` : ""}
-        </div>`;
-      if (nextBtn) {
-        nextBtn.textContent = "Next ";
-        nextBtn.insertAdjacentHTML("beforeend", '<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>');
-        nextBtn.classList.remove("btn-outline-secondary");
-        nextBtn.classList.add("btn-primary");
-      }
-    } else {
-      const failCount = states.filter(s => s === false).length;
-      banner.innerHTML = `
-        <div class="alert alert-warning py-2 d-flex align-items-center gap-2 mb-0">
-          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
-          <span class="small">${failCount} test${failCount > 1 ? "s" : ""} failed — fix the issues above and re-run.</span>
-        </div>`;
-    }
-  }
-
-  function renderSteps(stepsEl, resultsEl, steps, errorMsg, idx) {
-    stepsEl.innerHTML = "";
-    if (errorMsg) {
-      stepsEl.innerHTML =
-        `<div class="text-danger small"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>${esc(errorMsg)}</div>`;
-    } else {
-      steps.forEach(step => {
-        const icon = step.ok
-          ? '<i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i><span class="visually-hidden">Passed: </span>'
-          : step.warning
-            ? '<i class="bi bi-exclamation-triangle-fill text-warning me-2" aria-hidden="true"></i><span class="visually-hidden">Warning: </span>'
-            : '<i class="bi bi-x-circle-fill text-danger me-2" aria-hidden="true"></i><span class="visually-hidden">Failed: </span>';
-        const detail = step.detail
-          ? `<div class="text-body-secondary small ms-4">${esc(step.detail)}</div>`
-          : "";
-        const createBtn = (!step.ok && step.label && step.label.startsWith("Directory ") && idx != null)
-          ? `<button type="button" class="btn btn-outline-warning btn-sm ms-4 mt-1 js-create-dir"
-                     data-idx="${idx}" data-path="${esc(step.label.replace('Directory ', ''))}">
-               <i class="bi bi-folder-plus me-1" aria-hidden="true"></i>Create directory
-             </button>`
-          : "";
-        stepsEl.insertAdjacentHTML("beforeend",
-          `<div class="py-1">${icon}${esc(step.label)}${detail}${createBtn}</div>`);
-      });
-      stepsEl.querySelectorAll(".js-create-dir").forEach(b =>
-        b.addEventListener("click", () => createDir(Number(b.dataset.idx), b.dataset.path)));
-    }
-    resultsEl.style.display = "block";
-    announce(stepsEl.textContent);
-  }
-
-  function renderMessage(stepsEl, resultsEl, ok, message) {
-    const icon = ok
-      ? '<i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i><span class="visually-hidden">Passed: </span>'
-      : '<i class="bi bi-x-circle-fill text-danger me-2" aria-hidden="true"></i><span class="visually-hidden">Failed: </span>';
-    stepsEl.innerHTML = `<div class="py-1">${icon}${esc(message)}</div>`;
-    resultsEl.style.display = "block";
-    announce(stepsEl.textContent);
-  }
-
-  async function runSshTest(idx) {
-    const user = document.querySelector(`.ssh-user-${idx}`).value.trim();
-    const host = document.querySelector(`.ssh-host-${idx}`).value.trim();
-    const path = document.querySelector(`.ssh-path-${idx}`).value.trim();
-    if (!user || !host) { alert("User and Host are required."); return; }
-
-    const btn   = document.getElementById(`ssh-btn-${idx}`);
-    const badge = document.getElementById(`badge-ssh-${idx}`);
-    btn.disabled      = true;
-    btn.innerHTML     = '<span class="spinner-border spinner-border-sm me-1"></span>Testing…';
-    badge.textContent = "Testing…";
-    badge.className   = "ms-auto badge bg-secondary";
-
-    try {
-      const resp = await fetch("{{ url_for('connections.test_ssh') }}", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user, host, path }),
-      });
-      const data = await resp.json();
-      renderSteps(
-        document.getElementById(`ssh-steps-${idx}`),
-        document.getElementById(`ssh-results-${idx}`),
-        data.steps || [], data.error || null, idx,
-      );
-      cardState[`ssh-${idx}`] = !!data.success;
-      setCardBadge(`badge-ssh-${idx}`, data.success);
-      updateOverallBanner();
-    } catch (err) {
-      cardState[`ssh-${idx}`] = false;
-      setCardBadge(`badge-ssh-${idx}`, false);
-      updateOverallBanner();
-      alert("Request failed: " + err);
-    } finally {
-      btn.disabled  = false;
-      refocus(btn);
-      btn.innerHTML = '<i class="bi bi-play me-1" aria-hidden="true"></i>Run test';
-    }
-  }
-
-  async function createDir(idx, path) {
-    const user = document.querySelector(`.ssh-user-${idx}`).value.trim();
-    const host = document.querySelector(`.ssh-host-${idx}`).value.trim();
-    const resp = await fetch("{{ url_for('connections.create_dir') }}", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ user, host, path }),
-    });
-    const data = await resp.json();
-    renderMessage(
-      document.getElementById(`ssh-steps-${idx}`),
-      document.getElementById(`ssh-results-${idx}`),
-      data.success, data.detail,
-    );
-    if (data.success) setTimeout(() => runSshTest(idx), 500);
-  }
-
-  async function copyKey(idx) {
-    const publicKey = document.getElementById(`copy-form-${idx}`)?.dataset.key;
-    if (!publicKey) { alert("No public key found. Generate one in the SSH Keys step first."); return; }
-    const user       = document.querySelector(`.ssh-user-${idx}`).value.trim();
-    const host       = document.querySelector(`.ssh-host-${idx}`).value.trim();
-    const passwordEl = document.querySelector(`.copy-password-${idx}`);
-    const password   = passwordEl ? passwordEl.value : "";
-    if (!user || !host) { alert("User and Host are required."); return; }
-    if (!password)      { alert("Enter the remote password to install the key."); return; }
-
-    const btn = document.getElementById(`copy-submit-${idx}`);
-    btn.disabled  = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Installing…';
-
-    try {
-      const resp = await fetch("{{ url_for('connections.copy_key') }}", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user, host, key: publicKey, password }),
-      });
-      const data = await resp.json();
-      if (passwordEl) passwordEl.value = "";
-      renderMessage(
-        document.getElementById(`ssh-steps-${idx}`),
-        document.getElementById(`ssh-results-${idx}`),
-        data.success, data.detail,
-      );
-      if (data.success) {
-        const collapse = document.getElementById(`copy-form-${idx}`);
-        if (collapse) bootstrap.Collapse.getInstance(collapse)?.hide();
-      }
-    } catch (err) {
-      if (passwordEl) passwordEl.value = "";
-      alert("Request failed: " + err);
-    } finally {
-      btn.disabled  = false;
-      refocus(btn);
-      btn.innerHTML = "Install";
-    }
-  }
-
-  async function runNotifyTest() {
-    const btn = document.getElementById("notify-btn");
-    btn.disabled  = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Testing…';
-    let success = false;
-    try {
-      const resp = await fetch("{{ url_for('connections.test_notification') }}", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: "{}",
-      });
-      const data = await resp.json();
-      renderSteps(
-        document.getElementById("notify-steps"),
-        document.getElementById("notify-results"),
-        data.steps || [], data.error || null,
-      );
-      success = !!data.success;
-    } catch (err) {
-      alert("Request failed: " + err);
-    } finally {
-      cardState["notify"] = success;
-      setCardBadge("badge-notify", success);
-      updateOverallBanner();
-      btn.disabled  = false;
-      refocus(btn);
-      btn.innerHTML = '<i class="bi bi-play me-1" aria-hidden="true"></i>Run test';
-    }
-  }
-
-  async function runEmailTest() {
-    const recipient = document.getElementById("email-recipient").value.trim();
-    const btn       = document.getElementById("email-btn");
-    const badge     = document.getElementById("badge-email");
-    btn.disabled      = true;
-    btn.innerHTML     = '<span class="spinner-border spinner-border-sm me-1"></span>Testing…';
-    badge.textContent = "Testing…";
-    badge.className   = "ms-auto badge bg-secondary";
-
-    try {
-      const resp = await fetch("{{ url_for('connections.test_email') }}", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ recipient }),
-      });
-      const data = await resp.json();
-      renderSteps(
-        document.getElementById("email-steps"),
-        document.getElementById("email-results"),
-        data.steps || [], data.error || null,
-      );
-      cardState["email"] = !!data.success;
-      setCardBadge("badge-email", data.success);
-      updateOverallBanner();
-    } catch (err) {
-      cardState["email"] = false;
-      setCardBadge("badge-email", false);
-      updateOverallBanner();
-      alert("Request failed: " + err);
-    } finally {
-      btn.disabled  = false;
-      refocus(btn);
-      btn.innerHTML = '<i class="bi bi-play me-1" aria-hidden="true"></i>Run test';
-    }
-  }
-</script>
+<script src="{{ url_for('static', filename='js/connection_steps.js') }}"></script>
+<script src="{{ url_for('static', filename='js/wizard_connections.js') }}"></script>
 {% endblock %}

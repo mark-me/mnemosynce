@@ -70,7 +70,7 @@
     shown = found;
     nextRuns.hidden = !result.next_runs.length;
     nextRuns.textContent = result.next_runs.length
-      ? `Next runs: ${result.next_runs.join(" · ")}` : "";
+      ? _("Next runs: %(times)s", { times: result.next_runs.join(" · ") }) : "";
   }
 
   function showChecks(result) {

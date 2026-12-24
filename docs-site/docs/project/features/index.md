@@ -65,5 +65,5 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.1.0 | [The size of the snapshots in a chart](snapshot-chart.md) | Released | [#192](https://github.com/mark-me/mnemosynce/issues/192) |
 | v1.1.0 | [Email through a server without a password](mail-without-password.md) | Released | [#198](https://github.com/mark-me/mnemosynce/issues/198) |
 | v1.2.0 | [A web UI everyone can use](accessibility.md) | In progress | [#193](https://github.com/mark-me/mnemosynce/issues/193) |
-| v1.2.0 | [The web UI in your language](translations.md) | In progress | [#194](https://github.com/mark-me/mnemosynce/issues/194) |
+| v1.2.0 | [The web UI in your language](translations.md) | Done | [#194](https://github.com/mark-me/mnemosynce/issues/194) |
 | v1.3.0 | [More than one remote store](more-remote-stores.md) | Planned | [#195](https://github.com/mark-me/mnemosynce/issues/195) |

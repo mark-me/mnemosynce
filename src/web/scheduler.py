@@ -23,6 +23,7 @@ from backup_server.stop import StopSignal
 from web.clock import server_zone, show
 from web.config_history import write_config
 from web.dashboard_data import get_step_estimates
+from web.i18n import _
 from web.mail import mail_settings, notify_settings
 from web.run_state import CHECK_STEPS, RESTORE_STEPS, STEP_NAMES, state
 
@@ -187,21 +188,24 @@ def load_task_names(app) -> list[str]:
     try:
         raw = _yaml.safe_load(config.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, _yaml.YAMLError) as exc:
-        raise TaskConfigError(f"Could not read {config.name}: {exc}") from exc
+        raise TaskConfigError(
+            _("Could not read %(file)s: %(error)s", file=config.name, error=exc)) from exc
     if raw is None:
         return []
     if not isinstance(raw, dict):
-        raise TaskConfigError(f"{config.name} does not contain a mapping at the top level")
+        raise TaskConfigError(
+            _("%(file)s does not contain a mapping at the top level", file=config.name))
     tasks = raw.get("tasks") or []
     if not isinstance(tasks, list):
-        raise TaskConfigError(f"'tasks' in {config.name} is not a list")
+        raise TaskConfigError(_("'tasks' in %(file)s is not a list", file=config.name))
     names = []
     for task in tasks:
         name = task.get("name") if isinstance(task, dict) else None
         if not isinstance(name, str) or not name:
-            raise TaskConfigError(f"A task in {config.name} has no name")
+            raise TaskConfigError(_("A task in %(file)s has no name", file=config.name))
         if name in names:
-            raise TaskConfigError(f"Task name '{name}' is used more than once in {config.name}")
+            raise TaskConfigError(_("Task name '%(task)s' is used more than once in %(file)s",
+                                    task=name, file=config.name))
         names.append(name)
     return names
 
@@ -433,7 +437,7 @@ def cron_trigger(cron: str) -> BaseTrigger:
     """
     parts = cron.strip().split()
     if len(parts) != 5:
-        raise ValueError(f"Cron must have 5 fields, got: {cron!r}")
+        raise ValueError(_("Cron must have 5 fields, got: %(text)s", text=repr(cron)))
     minute, hour, day, month, day_of_week = parts
     weekdays = cron_weekdays(day_of_week)
 
@@ -474,17 +478,17 @@ def cron_weekdays(field: str) -> str:
         return field
     days: set[int] = set()
     for item in field.lower().split(","):
-        span, _, step_text = item.partition("/")
+        span, _slash, step_text = item.partition("/")
         step = _weekday_number(step_text, allow_step=True) if step_text else 1
         if span == "*":
             first, last = 0, 6
         elif "-" in span:
-            first_text, _, last_text = span.partition("-")
+            first_text, _dash, last_text = span.partition("-")
             first, last = _weekday_number(first_text), _weekday_number(last_text)
             if last == 0 and first > 0:  # 7 or sun as the end of a range: 5-7, fri-sun
                 last = 7
             if first > last:
-                raise ValueError(f"Weekday range runs backwards: {item!r}")
+                raise ValueError(_("Weekday range runs backwards: %(text)s", text=repr(item)))
         else:
             first = _weekday_number(span)
             last = 6 if step_text else first  # 1/2: from Monday, every other day
@@ -500,14 +504,16 @@ def _weekday_number(text: str, allow_step: bool = False) -> int:
         number = int(text)
         if allow_step:
             if number < 1:
-                raise ValueError(f"A weekday step must be at least 1, got {text!r}")
+                raise ValueError(
+                    _("A weekday step must be at least 1, got %(text)s", text=repr(text)))
             return number
         if number > 7:
-            raise ValueError(f"A weekday is 0–7 (0 and 7 are Sunday), got {text!r}")
+            raise ValueError(
+                _("A weekday is 0–7 (0 and 7 are Sunday), got %(text)s", text=repr(text)))
         return number % 7
     if not allow_step and text in _WEEKDAY_NAMES:
         return _WEEKDAY_NAMES.index(text)
-    raise ValueError(f"Not a weekday: {text!r}")
+    raise ValueError(_("Not a weekday: %(text)s", text=repr(text)))
 
 
 def _run_backup(app, task_name: str | list[str] | None = None, *, reserved: bool = False) -> None:

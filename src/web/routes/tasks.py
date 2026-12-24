@@ -33,11 +33,13 @@ from flask import (
     request,
     url_for,
 )
+from markupsafe import escape
 
 from backup_server.dumps import DATABASES
 from web import task_form
 from web.auth import login_required
 from web.clock import server_zone, show
+from web.i18n import _
 from web.routes.config_editor import _check_local_paths, _config_path, _validate, _write
 from web.scheduler import cron_trigger
 from web.setup_guard import setup_complete_required
@@ -80,11 +82,12 @@ def _global_schedule(parsed: dict) -> dict | None:
 def _schedule_text(task: dict, parsed: dict) -> str:
     own = task.get("schedule") if isinstance(task.get("schedule"), dict) else None
     if own:
-        return f"Own: {own.get('cron')}" if own.get("enabled") else "Not scheduled"
+        return _("Own: %(cron)s", cron=own.get("cron")) if own.get("enabled") \
+            else _("Not scheduled")
     glob = _global_schedule(parsed)
     if glob and glob.get("enabled"):
-        return f"Global: {glob.get('cron')}"
-    return "Not scheduled"
+        return _("Global: %(cron)s", cron=glob.get("cron"))
+    return _("Not scheduled")
 
 
 # ----------------------------------------------------------------------------
@@ -150,11 +153,12 @@ def _written(form) -> tuple[str | None, list[str]]:
     try:
         written = task_form.apply(text, old_name, values)
     except task_form.TaskNotFound:
-        return None, [f"There is no task '{old_name}' in the configuration any more."]
+        return None, [_("There is no task '%(task)s' in the configuration any more.",
+                        task=old_name)]
     except Exception as exc:  # no list of tasks, or ruamel's errors for a file that is not YAML
         logger.warning("Cannot write a task into the configuration: %s", exc)
-        return None, ["The task cannot be written into the configuration as it is. "
-                      "Open the configuration editor to fix the file."]
+        return None, [_("The task cannot be written into the configuration as it is. "
+                        "Open the configuration editor to fix the file.")]
     return written, _validate(written)
 
 
@@ -169,7 +173,8 @@ def save():
         values = {k: request.form.get(k, "") for k in task_form.form_values(None)}
         return _render_form(values, old_name, errors, 422)
     name = request.form.get("name", "").strip()
-    return _write(written, "task_form", f"Task '{name}' saved.", done="tasks.index")
+    return _write(written, "task_form", _("Task '%(task)s' saved.", task=escape(name)),
+                  done="tasks.index")
 
 
 # ----------------------------------------------------------------------------
@@ -196,7 +201,7 @@ def _next_runs(cron: str, count: int = 3) -> list[str]:
     except Exception:
         return []
     runs, previous, now = [], None, datetime.now(server_zone())
-    for _ in range(count):
+    for _number in range(count):
         moment = trigger.get_next_fire_time(previous, now)
         if moment is None:
             break
@@ -212,18 +217,18 @@ def _notes(form) -> list[dict]:
     old_name = form.get("old_name") or ""
     name = (form.get("name") or "").strip()
     if old_name and name and name != old_name:
-        notes.append({"text": (
-            f"Renaming starts the task afresh as '{name}': a new task folder and a new run "
-            f"history. The snapshots of '{old_name}' stay where they are, under the old name, "
-            "until you remove them.")})
+        notes.append({"text": _(
+            "Renaming starts the task afresh as '%(new)s': a new task folder and a new run "
+            "history. The snapshots of '%(old)s' stay where they are, under the old name, "
+            "until you remove them.", new=name, old=old_name)})
     if form.get("source_kind") == "remote":
         login = (form.get("source_login") or "").strip()
         host = login.split("@", 1)[1] if "@" in login else ""
         if host and not _trusted(host):
-            notes.append({"text": f"Mnemosynce has no trusted host key for {host} yet: "
-                                  "trust it and test the connection.",
+            notes.append({"text": _("Mnemosynce has no trusted host key for %(host)s yet: "
+                                    "trust it and test the connection.", host=host),
                           "link": url_for("connections.index"),
-                          "link_text": "Connections"})
+                          "link_text": _("Connections")})
     return notes
 
 
@@ -276,7 +281,8 @@ def delete(name: str):
     written = task_form.delete(text, name)
     if errors := _validate(written):
         for error in errors:
-            flash(error, "danger")
+            flash(escape(error), "danger")
         return redirect(url_for("tasks.index"))
-    return _write(written, "task_form", f"Task '{name}' deleted; its snapshots are kept.",
+    return _write(written, "task_form", _("Task '%(task)s' deleted; its snapshots are kept.",
+                                           task=escape(name)),
                   done="tasks.index")

@@ -9,7 +9,8 @@ A browser that chose a language carries it in a cookie, so everyone in the house
 their own; until then the language is the first one of the browser that there is. Outside a
 request, as in the emails and the log, everything is in English.
 
-``_`` and ``ngettext`` are for Python; templates have them too, with ``{% trans %}``, and
+``_`` and ``ngettext`` are for Python, and ``N_`` marks a text in a constant, which ``_``
+translates where it is shown; templates have them too, with ``{% trans %}``, and
 scripts through ``static/js/i18n.js``, which gets the texts of the scripts from
 ``script_texts()``.
 """
@@ -42,6 +43,10 @@ bp = Blueprint("language", __name__)
 
 _ = flask_babel.gettext
 ngettext = flask_babel.ngettext
+
+
+def N_(text: str) -> str:  # noqa: N802 - the name gettext uses for a text translated later
+    return text
 
 
 def _file(code: str) -> Path:

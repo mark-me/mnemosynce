@@ -1,6 +1,9 @@
 """Shared fixtures for the test suite: the backup engine, and the web app
 (``app``, ``client`` and ``slow_backup``)."""
+import functools
+import inspect
 import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -8,6 +11,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from backup_server import config_file, dumps, mail_server, notify
 from backup_server.backup_task import BackupTask
 from backup_server.check import Check
 from backup_server.database import LogDB
@@ -50,7 +54,43 @@ def _messages_can_be_translated(monkeypatch):
         watch(owner, "refuse", lambda status: status["message"])
     watch(BackupTask, "_make_skipped_step", lambda step: step["skip_reason"])
     yield
+    unknown += [p for p in _SETTING_PROBLEMS if not recognized(p)]
+    _SETTING_PROBLEMS.clear()
     assert unknown == [], "add the text to web/messages.py"
+
+
+# What the engine found wrong with a setting in the current test
+_SETTING_PROBLEMS: list[str] = []
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _watch_the_checks_of_the_settings():
+    """Keep every problem the engine finds with a setting, for the fixture above. Modules
+    import these checks by name, so each name that is one of them is replaced."""
+    def watched(check, problems_of):
+        @functools.wraps(check)
+        def run(*args, **kwargs):
+            result = check(*args, **kwargs)
+            _SETTING_PROBLEMS.extend(problems_of(result))
+            return result
+        return run
+
+    def one(problem):
+        return [problem] if problem else []
+
+    checks = {check: watched(check, list) for check in (
+        *(value for name, value in vars(config_file).items() if name.endswith("_errors")),
+        dumps.dump_errors)}
+    checks |= {check: watched(check, lambda result: one(result[1]))
+               for check in (mail_server.find_mail_server, notify.find_notifier)}
+    with pytest.MonkeyPatch.context() as patch:
+        for module in [m for m in sys.modules.values()
+                       if getattr(m, "__name__", "").startswith(("backup_server", "web", "test_"))]:
+            for name, value in list(vars(module).items()):
+                if inspect.isfunction(value) and value in checks:
+                    patch.setattr(module, name, checks[value])
+        patch.setattr(notify.Notifier, "send", watched(notify.Notifier.send, one))
+        yield
 
 
 @pytest.fixture(autouse=True)

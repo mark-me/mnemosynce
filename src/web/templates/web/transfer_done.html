@@ -2,31 +2,31 @@
 {% import "web/_help.html" as help %}
 {% set help_page = "user/docker" %}
 {% set help_anchor = "moving-to-another-server" %}
-{% block title %}Imported — Mnemosynce{% endblock %}
+{% block title %}{{ _("Imported") }} — Mnemosynce{% endblock %}
 
 {% block content %}
-<h1 class="h4 mb-3"><i class="bi bi-check-circle me-2 text-success" aria-hidden="true"></i>Imported {{ help.page_help(help_page, help_anchor) }}</h1>
+<h1 class="h4 mb-3"><i class="bi bi-check-circle me-2 text-success" aria-hidden="true"></i>{{ _("Imported") }} {{ help.page_help(help_page, help_anchor) }}</h1>
 <div style="max-width: 48rem">
-  <p>The configuration, the keys and the history of the other server are in place. Test the connections
-    next: they prove this server reaches every machine.</p>
+  <p>{% trans %}The configuration, the keys and the history of the other server are in place. Test the connections
+    next: they prove this server reaches every machine.{% endtrans %}</p>
 
   {% if missing %}
   <div class="alert alert-warning" id="missing">
-    <strong>Not found on this server:</strong>
+    <strong>{{ _("Not found on this server:") }}</strong>
     <ul class="mb-0 small">{% for m in missing %}<li>{{ m }}</li>{% endfor %}</ul>
   </div>
   {% endif %}
 
   <div class="card shadow-sm mb-3" id="not-in-the-file">
-    <div class="card-header small fw-semibold">Not in an export: set these on this server</div>
+    <div class="card-header small fw-semibold">{{ _("Not in an export: set these on this server") }}</div>
     <div class="card-body small">
       <ul class="mb-0">
         {% for item in not_in_the_file %}<li>{{ item }}</li>{% endfor %}
-        {% for k in manifest.mounted_keys or [] %}<li>The mounted key <code>{{ k }}</code></li>{% endfor %}
+        {% for k in manifest.mounted_keys or [] %}<li>{% trans key=k %}The mounted key <code>{{ key }}</code>{% endtrans %}</li>{% endfor %}
       </ul>
     </div>
   </div>
 
-  <a href="{{ next_url }}" class="btn btn-primary"><i class="bi bi-wifi me-1" aria-hidden="true"></i>Test the connections</a>
+  <a href="{{ next_url }}" class="btn btn-primary"><i class="bi bi-wifi me-1" aria-hidden="true"></i>{{ _("Test the connections") }}</a>
 </div>
 {% endblock %}

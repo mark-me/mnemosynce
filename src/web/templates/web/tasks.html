@@ -2,18 +2,18 @@
 {% import "web/_help.html" as help %}
 {% set help_page = "user/configuration" %}
 {% set help_anchor = "the-task-form" %}
-{% block title %}Tasks — Mnemosynce{% endblock %}
+{% block title %}{{ _("Tasks") }} — Mnemosynce{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h1 class="h4 mb-0"><i class="bi bi-list-check me-2" aria-hidden="true"></i>Tasks {{ help.page_help(help_page, help_anchor) }}</h1>
+  <h1 class="h4 mb-0"><i class="bi bi-list-check me-2" aria-hidden="true"></i>{{ _("Tasks") }} {{ help.page_help(help_page, help_anchor) }}</h1>
   <div class="ms-auto d-flex gap-2">
     <a href="{{ url_for('config_editor.editor') }}" class="btn btn-sm btn-outline-secondary">
-      <i class="bi bi-file-earmark-code me-1" aria-hidden="true"></i>YAML editor
+      <i class="bi bi-file-earmark-code me-1" aria-hidden="true"></i>{{ _("YAML editor") }}
     </a>
     {% if not broken %}
     <a href="{{ url_for('tasks.new') }}" class="btn btn-sm btn-primary" id="add-task">
-      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add a task
+      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ _("Add a task") }}
     </a>
     {% endif %}
   </div>
@@ -21,33 +21,33 @@
 
 {% if broken %}
 <div class="alert alert-danger" id="not-yaml">
-  The configuration is not valid YAML, so its tasks cannot be shown.
-  <a href="{{ url_for('config_editor.editor') }}" class="alert-link">Open the configuration editor</a> to fix it.
+  {% trans url=url_for('config_editor.editor') %}The configuration is not valid YAML, so its tasks cannot be shown.
+  <a href="{{ url }}" class="alert-link">Open the configuration editor</a> to fix it.{% endtrans %}
 </div>
 {% else %}
 <div class="card shadow-sm">
   <div class="table-responsive">
     <table class="table table-sm table-hover align-middle mb-0" id="task-list">
       <thead class="table-secondary">
-        <tr><th>Task</th><th>Source</th><th>Schedule</th><th><span class="visually-hidden">Actions</span></th></tr>
+        <tr><th>{{ _("Task") }}</th><th>{{ _("Source") }}</th><th>{{ _("Schedule") }}</th><th><span class="visually-hidden">{{ _("Actions") }}</span></th></tr>
       </thead>
       <tbody>
         {% for t in tasks %}
         <tr>
           <td class="fw-semibold">{{ t.name }}
-            {% if t.before %}<button type="button" class="hint hint-icon ms-1 text-body-secondary" title="Runs a command before the backup"
-                    aria-label="Runs a command before the backup"><i class="bi bi-database" aria-hidden="true"></i></button>{% endif %}</td>
+            {% if t.before %}<button type="button" class="hint hint-icon ms-1 text-body-secondary" title="{{ _('Runs a command before the backup') }}"
+                    aria-label="{{ _('Runs a command before the backup') }}"><i class="bi bi-database" aria-hidden="true"></i></button>{% endif %}</td>
           <td class="font-monospace small">{{ t.source }}</td>
           <td class="small">{{ t.schedule }}</td>
           <td class="text-end text-nowrap">
             <a href="{{ url_for('tasks.edit', name=t.name) }}" class="btn btn-sm btn-outline-secondary">
-              <i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit<span class="visually-hidden"> {{ t.name }}</span></a>
+              <i class="bi bi-pencil me-1" aria-hidden="true"></i>{{ _("Edit") }}<span class="visually-hidden"> {{ t.name }}</span></a>
             <a href="{{ url_for('tasks.delete', name=t.name) }}" class="btn btn-sm btn-outline-danger"
-               title="Delete {{ t.name }}" aria-label="Delete {{ t.name }}"><i class="bi bi-trash" aria-hidden="true"></i></a>
+               title="{{ _('Delete %(name)s', name=t.name) }}" aria-label="{{ _('Delete %(name)s', name=t.name) }}"><i class="bi bi-trash" aria-hidden="true"></i></a>
           </td>
         </tr>
         {% else %}
-        <tr><td colspan="4" class="text-body-secondary">No tasks yet: add the first one.</td></tr>
+        <tr><td colspan="4" class="text-body-secondary">{{ _("No tasks yet: add the first one.") }}</td></tr>
         {% endfor %}
       </tbody>
     </table>

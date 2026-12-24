@@ -13,6 +13,7 @@ from backup_server.mail_server import (
     mail_server,
 )
 from backup_server.notify import NOTIFY_SETTINGS
+from web.messages import stored
 
 
 def mail_settings(app) -> dict[str, str]:
@@ -53,14 +54,15 @@ def configured_server(app, sender: str) -> MailServer:
 def find_configured_server(app, sender: str) -> tuple[MailServer | None, str | None]:
     """The mail server the app's settings describe, or what is wrong with them
     (``find_mail_server``): for a page that shows the problem, without an
-    exception in between."""
-    return find_mail_server(mail_settings(app), sender)
+    exception in between, in the language of the page."""
+    server, problem = find_mail_server(mail_settings(app), sender)
+    return server, stored(problem) or None
 
 
 def server_label(app) -> str | None:
     """The mail server that is set, as a person reads it, such as
     ``smtp.gmail.com:465 (SSL)``; None while its settings are not complete."""
     try:
-        return configured_server(app, email_sender(app)).label
+        return stored(configured_server(app, email_sender(app)).label)
     except MailSettingsError:
         return None

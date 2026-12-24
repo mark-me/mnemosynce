@@ -3,20 +3,20 @@
 {% import "web/_config_change.html" as diff %}
 {% set help_page = "user/configuration" %}
 {% set help_anchor = "the-history-of-the-configuration" %}
-{% block title %}History of the configuration — Mnemosynce{% endblock %}
+{% block title %}{{ _("History of the configuration") }} — Mnemosynce{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h1 class="h4 mb-0"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>History of the configuration
+  <h1 class="h4 mb-0"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>{{ _("History of the configuration") }}
     {{ help.page_help(help_page, help_anchor) }}</h1>
   <a href="{{ url_for('config_editor.editor') }}" class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Configuration
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Configuration") }}
   </a>
 </div>
 
 <p class="text-body-secondary small">
-  Every version of <code>backup_config.yml</code>, newest first, with what changed against the
-  version before. They are kept in <code>{{ config.CONFIG_PATH.parent }}/config_history</code>.
+  {% trans folder=config.CONFIG_PATH.parent %}Every version of <code>backup_config.yml</code>, newest first, with what changed against the
+  version before. They are kept in <code>{{ folder }}/config_history</code>.{% endtrans %}
 </p>
 
 {% for v in versions %}
@@ -24,18 +24,18 @@
   <summary class="card-header d-flex flex-wrap align-items-center gap-2 small">
     <span class="fw-semibold">{{ v.shown }}</span>
     <span class="badge {% if v.source == 'outside' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ v.label }}</span>
-    {% if v.id == current %}<span class="badge text-bg-success">Current</span>{% endif %}
+    {% if v.id == current %}<span class="badge text-bg-success">{{ _("Current") }}</span>{% endif %}
   </summary>
   <div class="card-body">
-    {% if v.first %}<p class="small text-body-secondary">The first version kept: the whole file.</p>{% endif %}
+    {% if v.first %}<p class="small text-body-secondary">{{ _("The first version kept: the whole file.") }}</p>{% endif %}
     {{ diff.lines(v.change) }}
     {% if v.id != current %}
     <a href="{{ url_for('config_editor.history_version', version_id=v.id) }}"
-       class="btn btn-sm btn-outline-secondary mt-3"><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Back to this version<span class="visually-hidden">, {{ v.shown }}</span></a>
+       class="btn btn-sm btn-outline-secondary mt-3"><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>{{ _("Back to this version") }}<span class="visually-hidden">, {{ v.shown }}</span></a>
     {% endif %}
   </div>
 </details>
 {% else %}
-<div class="alert alert-secondary">No version kept yet: the first save keeps one.</div>
+<div class="alert alert-secondary">{{ _("No version kept yet: the first save keeps one.") }}</div>
 {% endfor %}
 {% endblock %}

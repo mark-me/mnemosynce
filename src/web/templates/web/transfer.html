@@ -2,14 +2,14 @@
 {% import "web/_help.html" as help %}
 {% set help_page = "user/docker" %}
 {% set help_anchor = "moving-to-another-server" %}
-{% block title %}Move to another server — Mnemosynce{% endblock %}
+{% block title %}{{ _("Move to another server") }} — Mnemosynce{% endblock %}
 
 {% block content %}
-<h1 class="h4 mb-1"><i class="bi bi-truck me-2" aria-hidden="true"></i>Move to another server {{ help.page_help(help_page, help_anchor) }}</h1>
+<h1 class="h4 mb-1"><i class="bi bi-truck me-2" aria-hidden="true"></i>{{ _("Move to another server") }} {{ help.page_help(help_page, help_anchor) }}</h1>
 <p class="text-body-secondary small mb-4" style="max-width: 48rem">
-  An export holds the configuration and its history, the SSH keys made here with the hosts they are for,
+  {% trans %}An export holds the configuration and its history, the SSH keys made here with the hosts they are for,
   the trusted host keys and the run history. Not the snapshots: they move with their disks, or stay
-  where they are and the new server mounts them.
+  where they are and the new server mounts them.{% endtrans %}
 </p>
 
 <div class="row g-4">
@@ -17,22 +17,22 @@
   <div class="col-12 col-lg-6">
     <form method="post" action="{{ url_for('transfer.export') }}" class="card shadow-sm h-100" id="export">
       {{ csrf_field() }}
-      <div class="card-header small fw-semibold"><i class="bi bi-box-arrow-up me-1" aria-hidden="true"></i>Export this server</div>
+      <div class="card-header small fw-semibold"><i class="bi bi-box-arrow-up me-1" aria-hidden="true"></i>{{ _("Export this server") }}</div>
       <div class="card-body">
-        <p class="small">The file holds the private keys to every machine that is backed up, so it is always
-          encrypted, with a password you choose now. Without it the file is of no use: keep it apart from the file.</p>
+        <p class="small">{% trans %}The file holds the private keys to every machine that is backed up, so it is always
+          encrypted, with a password you choose now. Without it the file is of no use: keep it apart from the file.{% endtrans %}</p>
         <div class="mb-2">
-          <label class="form-label small mb-1" for="export-password">Password</label>
+          <label class="form-label small mb-1" for="export-password">{{ _("Password") }}</label>
           <input type="password" class="form-control" id="export-password" name="password"
                  minlength="{{ min_password }}" required autocomplete="new-password">
         </div>
         <div class="mb-3">
-          <label class="form-label small mb-1" for="export-password-again">The password again</label>
+          <label class="form-label small mb-1" for="export-password-again">{{ _("The password again") }}</label>
           <input type="password" class="form-control" id="export-password-again" name="password_again"
                  minlength="{{ min_password }}" required autocomplete="new-password">
-          <div class="form-text">At least {{ min_password }} characters.</div>
+          <div class="form-text">{% trans count=min_password %}At least {{ count }} characters.{% endtrans %}</div>
         </div>
-        <button type="submit" class="btn btn-primary"><i class="bi bi-download me-1" aria-hidden="true"></i>Download the export</button>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-download me-1" aria-hidden="true"></i>{{ _("Download the export") }}</button>
       </div>
     </form>
   </div>
@@ -42,20 +42,21 @@
     <form method="post" action="{{ url_for('transfer.import_open') }}" enctype="multipart/form-data"
           class="card shadow-sm h-100" id="import">
       {{ csrf_field() }}
-      <div class="card-header small fw-semibold"><i class="bi bi-box-arrow-in-down me-1" aria-hidden="true"></i>Import from another server</div>
+      <div class="card-header small fw-semibold"><i class="bi bi-box-arrow-in-down me-1" aria-hidden="true"></i>{{ _("Import from another server") }}</div>
       <div class="card-body">
-        <p class="small">The export of the other server, and the password it was made with. Before anything is
-          written, you see what it holds{% if has_config %} and what it replaces{% endif %}.</p>
+        <p class="small">{{ _("The export of the other server, and the password it was made with.") }}
+          {{ _("Before anything is written, you see what it holds and what it replaces.") if has_config
+             else _("Before anything is written, you see what it holds.") }}</p>
         <div class="mb-2">
-          <label class="form-label small mb-1" for="import-file">Export file</label>
+          <label class="form-label small mb-1" for="import-file">{{ _("Export file") }}</label>
           <input type="file" class="form-control" id="import-file" name="file" accept=".export" required>
         </div>
         <div class="mb-3">
-          <label class="form-label small mb-1" for="import-password">Password</label>
+          <label class="form-label small mb-1" for="import-password">{{ _("Password") }}</label>
           <input type="password" class="form-control" id="import-password" name="password" required
                  autocomplete="off">
         </div>
-        <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1" aria-hidden="true"></i>Open the export</button>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1" aria-hidden="true"></i>{{ _("Open the export") }}</button>
       </div>
     </form>
   </div>

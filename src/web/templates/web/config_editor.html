@@ -1,7 +1,7 @@
 {% extends "web/base.html" %}
 {% import "web/_help.html" as help %}
 {% set help_page = "user/configuration" %}
-{% block title %}Configuration — Mnemosynce{% endblock %}
+{% block title %}{{ _("Configuration") }} — Mnemosynce{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{{ vendor('codemirror', 'codemirror.min.css') }}">
@@ -30,25 +30,25 @@
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h1 class="h4 mb-0"><i class="bi bi-file-earmark-code me-2" aria-hidden="true"></i>Configuration {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
+  <h1 class="h4 mb-0"><i class="bi bi-file-earmark-code me-2" aria-hidden="true"></i>{{ _("Configuration") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
   {% if file_exists %}
-    <span class="badge bg-success">Saved</span>
+    <span class="badge bg-success">{{ _("Saved") }}</span>
   {% else %}
-    <span class="badge bg-warning text-dark">Not saved yet</span>
+    <span class="badge bg-warning text-dark">{{ _("Not saved yet") }}</span>
   {% endif %}
   <a href="{{ url_for('config_editor.history_list') }}" class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-clock-history me-1" aria-hidden="true"></i>History
+    <i class="bi bi-clock-history me-1" aria-hidden="true"></i>{{ _("History") }}
   </a>
 </div>
 
 <p class="text-body-secondary small">
-  Edit your backup YAML below and click <strong>Save</strong>.
-  File location: <code>{{ config.CONFIG_PATH }}</code>
+  {% trans path=config.CONFIG_PATH %}Edit your backup YAML below and click <strong>Save</strong>.
+  File location: <code>{{ path }}</code>{% endtrans %}
 </p>
 
 {% if errors %}
 <div class="alert alert-danger py-2">
-  <strong><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>Validation errors:</strong>
+  <strong><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ _("Validation errors:") }}</strong>
   <ul class="mb-0 mt-1 ps-3">
     {% for error in errors %}<li class="small">{{ error }}</li>{% endfor %}
   </ul>
@@ -66,27 +66,27 @@
         <span class="ms-auto text-secondary small" id="lint-status"></span>
       </div>
       <textarea name="raw_yaml" id="raw-yaml-input" rows="24" spellcheck="false"
-                aria-label="The configuration, as YAML"
+                aria-label="{{ _('The configuration, as YAML') }}"
                 class="form-control font-monospace border-0 rounded-0">{{ raw_yaml }}</textarea>
       <div id="codemirror-host"></div>
       <div class="small text-body-secondary px-3 py-2" id="editor-keys" hidden>
-        Tab indents. To leave the editor with the keyboard: <kbd>Esc</kbd>, then <kbd>Tab</kbd>.
+        {% trans %}Tab indents. To leave the editor with the keyboard: <kbd>Esc</kbd>, then <kbd>Tab</kbd>.{% endtrans %}
       </div>
     </div>
   </div>
 
   <div class="d-flex flex-wrap gap-2 mt-3">
     <button type="submit" class="btn btn-primary">
-      <i class="bi bi-floppy me-1" aria-hidden="true"></i>Save
+      <i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ _("Save") }}
     </button>
     {% if file_exists %}
     <button type="submit" form="revert-form" class="btn btn-outline-secondary"
-            onclick="return confirm('Discard all unsaved edits?')">
-      <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Revert
+            data-confirm="{{ _('Discard all unsaved edits?') }}">
+      <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>{{ _("Revert") }}
     </button>
     {% endif %}
     <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary ms-auto">
-      <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancel
+      <i class="bi bi-x-lg me-1" aria-hidden="true"></i>{{ _("Cancel") }}
     </a>
   </div>
 </form>
@@ -99,11 +99,11 @@
 {% if dump_commands %}
 <div class="card shadow-sm mt-4" id="dump-commands">
   <div class="card-body">
-    <h2 class="h6"><i class="bi bi-database me-1" aria-hidden="true"></i>Commands before the backup</h2>
+    <h2 class="h6"><i class="bi bi-database me-1" aria-hidden="true"></i>{{ _("Commands before the backup") }}</h2>
     <p class="small text-body-secondary mb-2">
-      Written from the dump settings of these tasks: each runs on the machine of the task's
-      source, right before its backup.
-      {{ help.help_link("user/databases/index", "ready-made-dump-settings", "Dump settings in the documentation") }}
+      {% trans %}Written from the dump settings of these tasks: each runs on the machine of the task's
+      source, right before its backup.{% endtrans %}
+      {{ help.help_link("user/databases/index", "ready-made-dump-settings", _("Dump settings in the documentation")) }}
     </p>
     {% for item in dump_commands %}
     <div class="small fw-semibold mt-2">{{ item.task }}</div>

@@ -6,11 +6,11 @@ icon: lucide/languages
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.2.0](../roadmap.md#v120) | In progress | [#194](https://github.com/mark-me/mnemosynce/issues/194) | [A web UI everyone can use](accessibility.md), [The help of the running version](help-in-the-app.md) |
+| [v1.2.0](../roadmap.md#v120) | Done | [#194](https://github.com/mark-me/mnemosynce/issues/194) | [A web UI everyone can use](accessibility.md), [The help of the running version](help-in-the-app.md) |
 
 ## Why
 
-The web UI is in English only. Restoring a file is something others in the house may have to do as well, at a moment that is stressful enough, and not everyone reads English easily.
+The web UI was in English only. Restoring a file is something others in the house may have to do as well, at a moment that is stressful enough, and not everyone reads English easily.
 
 ## What you see
 
@@ -44,8 +44,8 @@ The web UI is in English only. Restoring a file is something others in the house
 
 ## Done when
 
-- [ ] Every page can be used in Dutch, the setup wizard and the messages included
-- [ ] The language follows the browser until one is chosen, and the choice is kept
-- [ ] A test fails on a text without a Dutch translation
-- [ ] The developer guide describes how to add a language
-- [ ] The user guide describes how to choose one
+- [x] Every page can be used in Dutch, the setup wizard and the messages included
+- [x] The language follows the browser until one is chosen, and the choice is kept
+- [x] A test fails on a text without a Dutch translation
+- [x] The developer guide describes how to add a language
+- [x] The user guide describes how to choose one

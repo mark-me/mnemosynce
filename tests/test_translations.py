@@ -28,21 +28,10 @@ _spec.loader.exec_module(update)
 
 TRANSLATED = sorted(set(i18n.languages()) - {"en"})
 
-# Not translated yet: the pages and scripts of the next parts of #194. Each part takes its own
-# off, and nothing goes on
-LATER_PAGES = {
-    "_config_change.html", "_key_hosts.html", "_remote_store_key.html",
-    "config_editor.html", "config_history.html", "config_version.html", "connections.html",
-    "index.html", "ssh_keys.html", "task_delete.html", "task_form.html", "tasks.html",
-    "transfer.html", "transfer_done.html", "transfer_review.html", "wizard_base.html",
-    "wizard_config.html", "wizard_connections.html", "wizard_schedule.html",
-    "wizard_ssh_keys.html",
-}
-LATER_SCRIPTS = {"config_editor.js", "remote_store_key.js", "task_form.js"}
-LATER_ROUTES = {"config_editor.py", "connections.py", "main.py",
-                "setup_wizard.py", "ssh_keys.py", "tasks.py", "transfer.py"}
-# The same in every language
-NAMES = {"Mnemosynce", "crontab.guru"}
+# The same in every language: names, and the examples in empty fields
+NAMES = {"Mnemosynce", "crontab.guru", "SSH — @", "backup_config.yml",
+         "me", "laptop", "nas", "home/me", "data/photos", "backup-server/laptop", "user@host",
+         "you@example.com"}
 
 
 @pytest.fixture
@@ -112,6 +101,7 @@ class _Texts(HTMLParser):
 def _plain_texts(source: str) -> list[str]:
     """What of a template cannot be translated: text outside ``{{ _() }}`` and
     ``{% trans %}``, and text in quotes that a ``{{ }}`` puts on the page as it is."""
+    source = re.sub(r"{% block body_class %}.*?{% endblock %}", "", source)
     html = re.sub(r"{#.*?#}|{%-?\s*trans\b.*?endtrans\s*-?%}", "", source, flags=re.S)
     html = re.sub(r"{%.*?%}|{{.*?}}", "", html, flags=re.S)
     found = [" ".join(t.split()) for t in _Texts(html).found if re.search(r"[^\W\d_]{2}", t)]
@@ -144,10 +134,7 @@ def _plain_texts(source: str) -> list[str]:
 @pytest.mark.parametrize("page", sorted(p.name for p in TEMPLATES.glob("*.html")))
 def test_a_page_has_no_text_that_cannot_be_translated(page):
     found = _plain_texts((TEMPLATES / page).read_text(encoding="utf-8"))
-    if page in LATER_PAGES:
-        assert found, f"{page} is done: take it off LATER_PAGES"
-    else:
-        assert found == []
+    assert found == []
 
 
 def test_a_text_that_cannot_be_translated_is_found():
@@ -166,13 +153,11 @@ def test_a_script_has_no_text_that_cannot_be_translated(script):
     source = (WEB / "static" / "js" / script).read_text(encoding="utf-8")
     source = re.sub(r"/\*.*?\*/|(?<!:)//[^\n]*", "", source, flags=re.S)
     source = _CALL.sub("(", source)
+    source = re.sub(r"console\.warn\(.*", "", source)     # not on the page
     found = [t for t in re.findall(r'"(?:[^"\\\n]|\\.)*"|`[^`]*`', source)
              if re.search(r"[A-Z][a-z]+ [a-z]|[a-z]{2,} [a-z]{2,} [a-z]{2,}", t)
              and not re.search(r"\bbtn\b|text-|\[title", t)]
-    if script in LATER_SCRIPTS:
-        assert found, f"{script} is done: take it off LATER_SCRIPTS"
-    else:
-        assert found == []
+    assert found == []
 
 
 def _plain_messages(path: Path) -> list[str]:
@@ -188,8 +173,7 @@ def _plain_messages(path: Path) -> list[str]:
 @pytest.mark.parametrize("path", [WEB / "auth.py", *sorted((WEB / "routes").glob("*.py"))],
                          ids=lambda p: p.name)
 def test_a_message_can_be_translated(path):
-    if path.name not in LATER_ROUTES:
-        assert _plain_messages(path) == []
+    assert _plain_messages(path) == []
 
 
 # --- which language ---------------------------------------------------------------

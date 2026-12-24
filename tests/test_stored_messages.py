@@ -1,10 +1,11 @@
-"""What the engine wrote down in English is shown in the language of the page. That every message
+"""What the engine says in English is shown in the language of the page. That every message
 the engine makes is known, the fixture ``_messages_can_be_translated`` checks in all tests."""
 import pytest
 
 from backup_server import check, database, space, stop
 from backup_server.check import REMOTE, SOURCE, Check
 from backup_server.database import LogDB
+from backup_server.dumps import dump_errors
 from backup_server.space import parse_remote
 from web import messages
 from web.messages import recognized, stored
@@ -143,3 +144,59 @@ def test_the_pages_show_it(app, client):
     assert "1 bestand teruggezet naar /s/a.txt op deze machine" in dutch.get_data(as_text=True)
     page = client.get("/dashboard/history").get_data(as_text=True)
     assert "Restored 1 file to /s/a.txt on this machine" in page
+
+
+@pytest.mark.parametrize("message, shown", [
+    ("relay.lan:25 (not encrypted, no login)",
+     "relay.lan:25 (niet versleuteld, zonder aanmelding)"),
+    ("smtp.gmail.com:465 (SSL)", "smtp.gmail.com:465 (SSL)"),
+    ("Cannot read SMTP_PASSWORD_FILE (/run/a: b): there is no such file.",
+     "Kan SMTP_PASSWORD_FILE (/run/a: b) niet lezen: dat bestand is er niet."),
+    ("SMTP_LOGIN is 'none', but SMTP_USER and SMTP_PASSWORD are set: remove one or the other.",
+     "SMTP_LOGIN is 'none', maar SMTP_USER en SMTP_PASSWORD zijn ook ingesteld: haal het een of "
+     "het ander weg."),
+    ("The server did not answer within 10 seconds.",
+     "De server antwoordde niet binnen 10 seconden."),
+])
+def test_what_is_wrong_with_a_setting(dutch, message, shown):
+    assert stored(message) == shown
+
+
+def test_every_problem_with_the_dump_settings(dutch):
+    """Each says which task and setting it is about, in Dutch, also where one text is the
+    beginning of another."""
+    def errors(**task):
+        return [stored(e) for e in dump_errors({"name": "a", "dir_source": "/s", **task})]
+
+    assert errors(before_backup={"mysql": {}}) == [
+        "Taak 'a': before_backup: mysql heeft 'container' nodig voor een database in Docker, of "
+        "'database' voor een op de machine zelf, niet allebei."]
+    assert errors(before_backup={"postgres": {"port": 1}}) == [
+        "Taak 'a': before_backup: postgres heeft geen instelling 'port'; wel database, user, "
+        "container, to.",
+        "Taak 'a': before_backup: postgres heeft 'database' nodig."]
+
+
+DUTCH = {"Accept-Language": "nl"}
+
+
+def test_the_pages_say_what_is_wrong_with_a_setting(app, client):
+    app.config.update(NOTIFY_SERVICE="ntfy", NOTIFY_URL="")
+    wrong = "NOTIFY_SERVICE is ingesteld zonder NOTIFY_URL of NOTIFY_URL_FILE."
+    for page in ("/dashboard/", "/connections/"):
+        assert wrong in client.get(page, headers=DUTCH).get_data(as_text=True)
+    answer = client.post("/connections/notification", json={}, headers=DUTCH)
+    assert answer.get_json()["error"] == wrong
+    assert client.post("/connections/notification", json={}).get_json()["error"] == \
+        "NOTIFY_SERVICE is set without NOTIFY_URL or NOTIFY_URL_FILE."
+
+
+def test_the_editor_says_what_is_wrong(client):
+    raw = "dir_backup_local: /l\ndir_backup_remote: /r\nmonthly_check: <b>\nemail_when: x\n" \
+          "schedule: {cron: 0 99 * * *, enabled: true}\ntasks:\n  - name: a\n"
+    page = client.post("/config/", data={"raw_yaml": raw}, headers=DUTCH).get_data(as_text=True)
+    for said in ("monthly_check moet true of false zijn", "email_when moet een van deze zijn",
+                 "Het algemene schema: de cron-expressie", "ontbreekt het verplichte veld"):
+        assert page.count(said) == 2, said      # above the page, and in it
+    # What comes from the configuration is no markup, also in a message above the page
+    assert "niet &#39;&lt;b&gt;&#39;" in page and "'<b>'" not in page

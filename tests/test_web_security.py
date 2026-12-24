@@ -241,8 +241,10 @@ def test_connection_page_scripts_parse(app, client, page, tmp_path):
     )
     resp = client.get(page)
     assert resp.status_code == 200
-    scripts = _parse(resp.get_data(as_text=True)).inline_scripts
-    assert any("const esc" in s for s in scripts)
+    parsed = _parse(resp.get_data(as_text=True))
+    own = [a["src"] for a in parsed.external if a.get("src", "").startswith("/static/js/")]
+    assert any("connection_steps.js" in src for src in own)
+    scripts = parsed.inline_scripts + [client.get(src).get_data(as_text=True) for src in own]
     for i, script in enumerate(scripts):
         f = tmp_path / f"s{i}.js"
         f.write_text(script, encoding="utf-8")

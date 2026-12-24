@@ -416,7 +416,7 @@ def test_the_email_card_names_gmail_without_smtp_host(app, client):
 
 def test_the_email_card_says_when_the_settings_are_not_complete(app, client):
     for card in _email_card(app, client, SMTP_HOST="mail.example.com", SMTP_PASSWORD=""):
-        assert "Its settings are not\n          complete yet" in card
+        assert "Its settings are not complete yet" in " ".join(card.split())
 
 
 # --- the weekly summary --------------------------------------------------------------

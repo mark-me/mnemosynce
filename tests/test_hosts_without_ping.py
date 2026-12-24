@@ -74,6 +74,8 @@ def test_a_host_that_answers_ping_but_refuses_ssh(fake_run):
 def test_both_test_pages_show_a_warning_step(page):
     from pathlib import Path
 
-    html = (Path(connections.__file__).parents[1] / "templates" / "web" / page).read_text()
-    assert "step.warning" in html
-    assert "bi-exclamation-triangle-fill text-warning" in html
+    web = Path(connections.__file__).parents[1]
+    assert "js/connection_steps.js" in (web / "templates" / "web" / page).read_text()
+    script = (web / "static" / "js" / "connection_steps.js").read_text()
+    assert "step.warning" in script
+    assert "bi-exclamation-triangle-fill text-warning" in script

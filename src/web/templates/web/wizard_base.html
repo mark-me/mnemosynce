@@ -76,7 +76,7 @@
 
 {% block content %}
 <!-- Stepper -->
-<ol class="wizard-stepper mb-4" aria-label="Setup steps">
+<ol class="wizard-stepper mb-4" aria-label="{{ _('Setup steps') }}">
   {% for step in wizard_steps %}
     {% set idx = loop.index0 %}
     {% set state = "done" if idx < wizard_current else ("active" if idx == wizard_current else "pending") %}
@@ -89,7 +89,7 @@
           {{ loop.index }}
         {% endif %}
       </div>
-      <span class="wz-label {{ state }}">{{ step.label }}{% if state == "done" %}<span class="visually-hidden">, done</span>{% endif %}</span>
+      <span class="wz-label {{ state }}">{{ _(step.label) }}{% if state == "done" %}<span class="visually-hidden">, {{ _("done") }}</span>{% endif %}</span>
     </li>
 
     {% if not loop.last %}
