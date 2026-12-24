@@ -45,10 +45,11 @@ def summarise(db: LogDB, tasks: list[str], start: float, end: float) -> dict:
 
     Returns:
         dict: ``tasks`` (per task ``name``, ``runs``, ``succeeded``,
+        ``stopped`` (by a person: not a problem, not a success),
         ``last_success`` and ``ok``), ``problems`` (per run that failed, was
         interrupted or was missed: ``task``, ``when`` and ``text``, oldest
         first), ``checks`` (per check of a snapshot, as ``describe_checks``
-        gives it, with its ``id``), ``runs``, ``start`` and ``end``.
+        gives it, with its ``id``), ``runs``, ``stopped``, ``start`` and ``end``.
     """
     runs = db.runs_between(start, end)
     names = list(tasks) + sorted({run["task"] for run in runs} - set(tasks))
@@ -58,20 +59,22 @@ def summarise(db: LogDB, tasks: list[str], start: float, end: float) -> dict:
     for name in names:
         own = [run for run in runs if run["task"] == name]
         succeeded = sum(run["success"] for run in own)
+        stopped = sum(run["stopped"] for run in own)
         last = last_success.get(name)
         lines.append({
             "name": name,
             "runs": len(own),
             "succeeded": succeeded,
+            "stopped": stopped,
             "last_success": _when(last) if last else "never",
-            "ok": bool(own) and succeeded == len(own),
+            "ok": succeeded > 0 and succeeded + stopped == len(own),
         })
 
     # Interrupted runs are stored as runs and as notices: the notice says it.
     problems = [
         {"task": run["task"], "dt": run["dt"], "when": _when(run["dt"]), "text": _failure(run)}
         for run in runs
-        if not run["success"] and not run["interrupted"]
+        if not (run["success"] or run["interrupted"] or run["stopped"])
     ]
     for notice, line in zip(notices := db.notices_between(start, end),
                             describe_notices(notices), strict=True):
@@ -85,6 +88,7 @@ def summarise(db: LogDB, tasks: list[str], start: float, end: float) -> dict:
         "checks": [{**line, "id": check["id"]}
                    for check, line in zip(checks, describe_checks(checks), strict=True)],
         "runs": len(runs),
+        "stopped": sum(run["stopped"] for run in runs),
         "start": _when(start),
         "end": _when(end),
     }
@@ -97,6 +101,9 @@ def subject(summary: dict) -> str:
         return f"Weekly back-up summary · {count} problem{'s' if count > 1 else ''}"
     if not summary["runs"]:
         return "Weekly back-up summary · no runs"
+    if summary["stopped"]:
+        return (f"Weekly back-up summary · {summary['runs'] - summary['stopped']} succeeded, "
+                f"{summary['stopped']} stopped")
     return f"Weekly back-up summary · all {summary['runs']} runs succeeded"
 
 

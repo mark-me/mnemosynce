@@ -156,6 +156,7 @@ def _with_configured_tasks(task_stats: list[dict], configured: list[str]) -> lis
             "total_runs": 0,
             "successful": 0,
             "failed": 0,
+            "stopped": 0,
             "success_rate": 0,
             "last_run_ts": "—",
         }

@@ -18,7 +18,7 @@ The dashboard is the default home after setup. It shows:
 - **A running backup** — while a backup runs, a card at the top (see below)
 - **Nobody is told** — a warning when neither email nor notifications are set (see [How you hear that something is wrong](#how-you-hear-that-something-is-wrong))
 - **Missed runs** — a warning for each scheduled backup that did not run (see [Runs that did not happen](#runs-that-did-not-happen))
-- **Summary cards** — total runs, successful runs, failed runs, time of last run
+- **Summary cards** — total runs, with how many of them you [stopped](#stopping-a-backup), successful runs, failed runs, time of last run
 - **Local and remote store** — for each, its free space, what backups and other data take, and how fast it fills (see [the local store](#the-local-store) and [the remote store](#the-remote-store))
 - **Per-task table** — every task in your configuration with its run counts, success rate progress bar, last run timestamp, how long a run usually takes (the middle value of its last five successful runs; hover for each step), the space its snapshots take (see [Where the space goes](#where-the-space-goes)), a start button and a history button. A task that has not run yet shows *Not run yet*
 - **Recent runs** — the five most recent task runs with step-level badges (bak / ret / syn / spc)
@@ -31,13 +31,47 @@ While a backup runs, whether scheduled or started by hand, a card at the top of 
 - the steps of that task: done, running, still to come, or skipped
 - how far the current step is: the backup against how long it usually takes, with about how long is left; the sync in snapshots sent, such as *snapshot 2 of 3*. Removing old snapshots has no measure, so its bar only shows that it is busy
 
-In the task table the task that runs is marked *Running* with its step, and the tasks after it in the run *Waiting*. **Details** opens the Progress view with the log.
+In the task table the task that runs is marked *Running* with its step, and the tasks after it in the run *Waiting*. **Details** opens the Progress view with the log, and **:lucide-square: Stop** [stops the run](#stopping-a-backup).
 
-When the run ends, the card says how it went, *Backup finished* or *Backup failed* with the tasks that failed, and the summary, the task table and the recent runs show the new runs without reloading the page. Close the card with ×.
+When the run ends, the card says how it went, *Backup finished*, *Backup stopped* or *Backup failed* with the tasks that failed, and the summary, the task table and the recent runs show the new runs without reloading the page. Close the card with ×.
 
 A [restore](restoring.md#putting-a-file-back-where-it-came-from) shows in the same card, as *Restore running*, with the files it has done of how many, and a [check of a snapshot](restoring.md#checking-a-snapshot) as *Check running*, with the files it has read.
 
 On every page, a green dot next to **:lucide-activity: Progress** in the navbar shows that a backup, a restore or a check is running. The page checks every two seconds while a backup runs, and every fifteen seconds otherwise, so a scheduled run shows up within a quarter of a minute; it does not check while its tab is in the background.
+
+### Stopping a backup
+
+**:lucide-square: Stop**, on the card of the running backup, or **Stop the backup** on the [Progress view](#progress-view), ends a run that was started by mistake or that is in the way. It asks first, and says what happens to the task that is running and which tasks do not run. It then shows *Stopping…* until the step it is on has ended.
+
+Stop ends the whole run: the task that is running and the tasks after it. Tasks that finished before it stay as they were. The snapshots you have stay whole, whenever you stop: [when a backup is cut short](#when-a-backup-is-cut-short) says what happens in each step.
+
+In the history and the recent runs, the run is marked *Stopped*, with the step it was on. It counts neither as successful nor as failed, and is left out of the success rate. Nothing is reported, by email or notification, as you know; only when a task before it in the same run failed, that is reported as usual. The warning when [a backup stopped](#a-backup-that-stopped) does not see it as a success, so it still comes when no other run follows.
+
+The schedule does not change. A task with a schedule of its own that was waiting for this run is another run, and starts once this one has stopped.
+
+!!! note "A command before the backup"
+    A [command before the backup](configuration.md#databases-and-other-data-that-changes-while-it-is-copied) on this server is ended. One on a remote source may go on there until it is done, as only the SSH connection to it is ended.
+
+A backup started from the command line is stopped there, and a restore cannot be stopped: it could leave a folder half replaced.
+
+### When a backup is cut short
+
+Your snapshots survive a backup that does not finish, whether you [stopped it](#stopping-a-backup) or the server or the container restarted halfway. A backup is written to a folder of its own, and gets its date only once it is complete. So **a folder with a date is a complete snapshot**, on the local and on the remote store, and there is nothing to repair: the next run removes what was left, and goes on from there.
+
+| | You click Stop | The server or container restarts |
+|---|---|---|
+| **During the backup** | The unfinished snapshot is removed at once | What is left of it has no date; the next backup removes it |
+| **During the retention** | The step finishes first | The old snapshot it was removing has lost its date; the next backup removes the rest |
+| **During the sync** | The transfer ends. The new snapshot stays in the local store | The same |
+| **During the space count** | Only the counting ends; the backup was complete, and its run is stored as such | The same |
+| **Tasks after it in the run** | Do not run | Do not run |
+| **In the history** | *Stopped* | *Interrupted*, once Mnemosynce runs again |
+| **What you hear** | Nothing, unless a task before it in the run failed | It is in the next [report or notification](#how-you-hear-that-something-is-wrong) |
+
+After both, the next run starts on schedule; nothing is caught up by itself. Its sync sends only the snapshots that are not complete on the remote store yet. The one that was on its way starts again.
+
+!!! note "A power cut"
+    When the power fails, the disk may lose what was written in the last moments, also of a snapshot that had just been completed. [Check the newest snapshot](restoring.md#checking-a-snapshot) when that happened right after a backup.
 
 ### Starting one task
 
@@ -49,7 +83,7 @@ If the task list in `backup_config.yml` cannot be read (a YAML error, `tasks` no
 
 A backup can fail to happen in two ways without failing itself:
 
-- **An interrupted run.** When the server or the container restarts during a backup, the run stops halfway. When Mnemosynce starts again, the run is in the history and the recent runs as *Interrupted*, with the step it was on marked *Interrupted* and the steps after it *Not run*. A snapshot it was making never got its date, and the next backup removes what it left.
+- **An interrupted run.** When the server or the container restarts during a backup, the run stops halfway. When Mnemosynce starts again, the run is in the history and the recent runs as *Interrupted*, with the step it was on marked *Interrupted* and the steps after it *Not run*. Your snapshots stay whole; see [when a backup is cut short](#when-a-backup-is-cut-short).
 - **A missed run.** When the server was down at the time a schedule should have started a backup, the backup would have started more than five minutes late, or the task's previous run was still going or still waiting for another task's run to finish, the dashboard shows a warning: *The backup of 2026-12-19 04:00 CET did not run: the server was not running.*, with the tasks of that schedule. **:lucide-play: Run now** starts those tasks, as the start button of a task does; **Dismiss** removes the warning. It also goes when those tasks ran again.
 
 Nothing starts on its own after a restart: a backup at an unexpected moment, during the day, can be worse than a warning. The next [email report](#email-reports) mentions each interrupted and missed run once.
@@ -71,7 +105,7 @@ When any of the four setup checks are still incomplete (config, SSH key, connect
 
 ### Full history
 
-Click **:lucide-history: Full history** (top right of the dashboard) or the clock icon next to any task to see a paginated, filterable log of every run. Expand any row to see step-by-step timing and source/destination paths. A run that was [interrupted](#runs-that-did-not-happen) is marked *Interrupted*.
+Click **:lucide-history: Full history** (top right of the dashboard) or the clock icon next to any task to see a paginated, filterable log of every run. Expand any row to see step-by-step timing and source/destination paths. A run that was [interrupted](#runs-that-did-not-happen) is marked *Interrupted*, and one that was [stopped](#stopping-a-backup) *Stopped*.
 
 ![The run history of all tasks, a restore among the backups](../images/screens/history-light.webp#only-light){ .screenshot loading=lazy }
 ![The run history of all tasks, a restore among the backups](../images/screens/history-dark.webp#only-dark){ .screenshot loading=lazy }
@@ -98,6 +132,7 @@ The progress view shows a **live terminal feed** of the current or most recent b
 | :material-circle: `Running` (pulsing blue) | A backup is in progress |
 | :material-check-circle: `Completed` (green) | Last run finished successfully, every task in it |
 | :material-close-circle: `Failed` (red) | Last run encountered an error, or a task in it failed |
+| :material-stop-circle: `Stopped` (grey) | You [stopped](#stopping-a-backup) the last run |
 | :material-circle-outline: `No run yet` (grey) | No backup has been run |
 
 Step badges (**backup**, **retention**, **sync**, **space**) show the state of each individual step in the same colour scheme. A step that did not run because an earlier one failed is shown greyed out as skipped.
@@ -110,7 +145,9 @@ Above the log, a card shows how far the task that is running has got. A run of a
 - **Sync** — the snapshots sent to the remote store, out of the snapshots this run has to send. That number is known before the first one goes: snapshots that are already complete on the remote are not counted, while after a failed sync or a new destination the run has more to send. Below the bar, a counter shows the files and bytes sent so far for the snapshot being sent, and the speed, with the [limit](configuration.md#the-bandwidth-of-the-sync) when one is set: *1.0 MB/s (limit 1.0 MB/s)*. A snapshot that fails to send is counted apart, and turns the bar orange.
 
 - **Restore** — for a [restore](restoring.md#putting-a-file-back-where-it-came-from), instead of the two bars above: the files and bytes it has done, of all it puts back, and below the bar the path it is at. Files that are the same already count as done.
-- **Check** — for a [check of a snapshot](restoring.md#checking-a-snapshot): the files and bytes of the snapshot read, of all it holds, which it counts first. The monthly check says which task it is on. **:lucide-square: Stop the check**, below the bar, ends it, and the tasks after it in a monthly check; only a check can be stopped here, not a backup or a restore.
+- **Check** — for a [check of a snapshot](restoring.md#checking-a-snapshot): the files and bytes of the snapshot read, of all it holds, which it counts first. The monthly check says which task it is on. **:lucide-square: Stop the check**, above the bar, ends it, and the tasks after it in a monthly check.
+
+**:lucide-square: Stop the backup**, above the bars, [stops the run](#stopping-a-backup).
 
 The retention step has no bar; it only removes old snapshots and is usually done in seconds. Neither has the space step, which [counts the space](#where-the-space-goes) after the sync.
 
@@ -225,7 +262,7 @@ If `email_admin` is set to a different address from `email_report`, that address
 
 The summary goes out on `email_summary_day` at `email_summary_time` in the server's time zone, by default on Monday at 08:00, and covers the runs since the summary before:
 
-- Every run that failed, was interrupted or was missed, first, each with its time and what went wrong.
+- Every run that failed, was interrupted or was missed, first, each with its time and what went wrong. A run you stopped is not among them; the number of runs says how many were stopped.
 - Per task: the number of runs, how many succeeded, and the last successful backup. A task that did not run that week is listed with 0 runs.
 - Every [check of a snapshot](restoring.md#checking-a-snapshot) of that week, with what it found, also those in a report after a run.
 

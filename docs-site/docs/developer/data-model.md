@@ -104,7 +104,7 @@ The lines are dotted because the database does not enforce them: there is no tab
 
 ### `task_run`
 
-The steps of a run are rows of their own, so what belongs to the whole run (`dt_task_start`, `dt_task_end`, `success_task`, `interrupted`) is the same in each of them. To count runs, group by `id_task` and `dt_task_start`.
+The steps of a run are rows of their own, so what belongs to the whole run (`dt_task_start`, `dt_task_end`, `success_task`, `interrupted`, `stopped`) is the same in each of them. To count runs, group by `id_task` and `dt_task_start`.
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -121,6 +121,7 @@ The steps of a run are rows of their own, so what belongs to the whole run (`dt_
 | `time_elapsed` | TEXT | `HH:MM:SS` string |
 | `skip_reason` | TEXT | Why a step did not run, or did not finish |
 | `interrupted` | INTEGER | 1 for every row of a run that was interrupted |
+| `stopped` | INTEGER | 1 for every row of a run that a person [stopped](backup-engine.md#stopping-a-run-stoppy): `success_task` is 0, but it did not fail |
 
 ## Conventions
 

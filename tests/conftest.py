@@ -185,7 +185,8 @@ def slow_backup(monkeypatch):
     release = threading.Event()
     calls: list = []
 
-    def fake(app, config_path, gmail_password, task_name=None, progress_file=None):
+    def fake(app, config_path, gmail_password, task_name=None, progress_file=None,
+             stop=None):
         calls.append(task_name)
         started.set()
         assert release.wait(5)

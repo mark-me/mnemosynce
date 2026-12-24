@@ -125,7 +125,7 @@ Every request but GET, HEAD and OPTIONS must carry the session's CSRF token, or 
 
 `RunState` is a module-level singleton (`state = RunState()`) shared between:
 
-- `scheduler.py` (writer) — calls `state.start()`, `state.add_line()`, `state.step_running()`, `state.step_done()`, `state.finish()`; for a restore also `state.restore_started()` and `state.restore_progress()`, and for a check of a snapshot `state.check_started()`, `state.check_progress()` and `state.stop_requested()`.
+- `scheduler.py` (writer) — calls `state.start()`, `state.add_line()`, `state.step_running()`, `state.step_done()`, `state.finish()`; for a restore also `state.restore_started()` and `state.restore_progress()`, for a check of a snapshot `state.check_started()` and `state.check_progress()`, and when a person stops a backup or a check `state.stop_requested()`.
 - `progress.py` (reader) — calls `state.snapshot()` and `state.lines_from(seq)`.
 
 The SSE endpoint at `GET /progress/stream` generates an infinite stream that:
@@ -144,14 +144,15 @@ Besides the steps and the log, a snapshot carries what the progress bars need:
 |-----|---------|
 | `task` | `{name, index, total}`: the task that is running, and its place in a run of all tasks |
 | `tasks` | The tasks of the run, in the order they run, from the config as the run starts; the engine runs them in the same order |
-| `results` | `{task: success}` for each task that ended, from the engine's `task_end` event. A run goes on after a task that failed and ends without an error, so these tell whether all went well |
+| `run` | Names the run. The Stop forms send it back, so a click on a page that shows an earlier run stops nothing |
+| `results` | `{task: success}` for each task that ended, from the engine's `task_end` event; None for a task that was stopped. A run goes on after a task that failed and ends without an error, so these tell whether all went well |
 | `steps[].started_at`, `ended_at` | Epoch seconds, on the server's clock |
 | `estimate` | `{"backup": seconds}` for the current task, from `dashboard_data.get_step_estimates()`: the median of its last five successful backup steps. Empty without history |
 | `sync` | `{snapshots_total, snapshots_done, snapshots_failed, snapshot, files, bytes, speed, bwlimit}`, with `bwlimit` in bytes per second or None, once the sync step started, read from the sync script's progress file (see [Remote sync](backup-engine.md#remote-sync)); kept after the file is removed |
 | `kind` | `backup`, `restore` or `check`: `state.start(kind="restore")` gives the one step `restore` (`RESTORE_STEPS`), `kind="check"` the one step `check` (`CHECK_STEPS`); a check of several tasks has `tasks`, and starts the step over for each |
 | `restore` | `{files, bytes, files_total, bytes_total, at}` of a restore, once it counted what it puts back: what it did so far, and the path rsync is at |
 | `check` | The same for a check (`kind` `check`, the one step `check` of `CHECK_STEPS`): the files and bytes of the snapshot read, of all it holds |
-| `stoppable`, `stopping` | Whether the progress view offers **Stop the check**: only while a check runs; and whether it was asked |
+| `stoppable`, `stopping`, `stopped` | Whether the pages offer **Stop**: while a backup or a check runs, not a restore; whether it was asked; and whether the backup that ended was stopped |
 | `now` | The server's time, so the page computes elapsed time on the server's clock |
 
 The page redraws the bars every second between events, so the backup bar moves without new data.
@@ -162,7 +163,7 @@ The dashboard's running card and the navbar's dot use the same snapshot, from `G
 
 - `base.html` loads the script in operations mode only, then a page's `extra_scripts` block subscribes with `RunStatus.subscribe(fn)`, and `base.html` starts the one poller with `RunStatus.start(url, initial)`. `initial` is the snapshot in a `<script type="application/json" id="run-state-initial">` element, which the dashboard renders, so the card is right on the first paint.
 - It polls every 2 s while a run is active and every 15 s otherwise, and not while the tab is hidden. An answer that is not JSON (the login page after the session ended) is ignored.
-- `stepProgress`, `taskLabel`, `taskStates` and `outcome` turn a snapshot into what is shown. They do not touch the page, and `tests/test_dashboard_running.py` runs them in Node.
+- `stepProgress`, `taskLabel`, `taskStates`, `outcome` and `stopQuestion` (what the page asks before it stops a run) turn a snapshot into what is shown. They do not touch the page, and `tests/test_dashboard_running.py` and `tests/test_stop_backup.py` run them in Node.
 - When a run it saw running ends, the dashboard fetches itself and swaps the contents of `#run-history` (summary, task table, recent runs) for the fresh ones.
 
 The context processor `inject_run_active` gives every template `run_active` (`scheduler.is_run_active()`), so the dot is right before the first poll.
@@ -175,12 +176,14 @@ The context processor `inject_run_active` gives every template `run_active` (`sc
 
 1. Makes a private temporary folder for the sync script's progress file, and calls `state.start()` with the backup estimates and that file. If the folder cannot be made, the run goes on without a progress file.
 2. Attaches `_StateHandler` to the `backup_server` logger to bridge log records into `RunState`.
-3. Calls `backup_server.main.main()` with `progress_file`.
+3. Calls `backup_server.main.main()` with `progress_file`, and with a `StopSignal` that is in `_current_backup` while the run goes.
 4. Removes the handler, calls `state.finish()` and removes the temporary folder.
 
 `run_restore(app, restore, work_dir)` runs a restore; the route reserved the run slot, and it releases it at the end. It calls `state.start(kind="restore")`, attaches `_StateHandler`, closes restores a restart interrupted, writes the restore down with `LogDB.start_restore()`, takes the task's lock (`hold_task_lock`) without waiting, refusing when a backup of the task from the command line holds it, runs `Restore.run()` with `on_count` and `on_progress` set to the run state, stores the end, and calls `state.finish()`. As it holds the run slot, a scheduled backup waits for it, and **Run now** is refused. `init_scheduler()` calls `close_open_restores(app)` at startup.
 
-`run_checks(app, checks, reserved=True, label=None)` runs checks of snapshots (`Check`), one after the other, as one run of kind `check`: the route reserved the run slot, the monthly check passes `reserved=False` and waits for it, as a scheduled backup does. Per check it calls `state.task_started()`, writes the check down with `LogDB.start_check()`, takes the task's lock without waiting, refusing when a backup of the task from the command line holds it, runs `Check.run()` with `on_count` and `on_progress` set to the run state, and stores the end. After the last it calls `monthly_check.tell_checks()` with the results. `stop_check()` (`POST /progress/stop`) stops the check that runs and the ones after it: `_current_check` is the one running, under `_check_lock`, and `_stop_checks` is set. `init_scheduler()` calls `close_open_checks(app)` at startup, and `start_monthly_check(app, scheduler)`.
+`run_checks(app, checks, reserved=True, label=None)` runs checks of snapshots (`Check`), one after the other, as one run of kind `check`: the route reserved the run slot, the monthly check passes `reserved=False` and waits for it, as a scheduled backup does. Per check it calls `state.task_started()`, writes the check down with `LogDB.start_check()`, takes the task's lock without waiting, refusing when a backup of the task from the command line holds it, runs `Check.run()` with `on_count` and `on_progress` set to the run state, and stores the end. After the last it calls `monthly_check.tell_checks()` with the results. `init_scheduler()` calls `close_open_checks(app)` at startup, and `start_monthly_check(app, scheduler)`.
+
+`stop_run(run)` (`POST /progress/stop`) stops the backup or the check that is running, and returns at once. For a backup it calls `stop()` on `_current_backup` ([Stopping a run](backup-engine.md#stopping-a-run-stoppy)); for a check it stops `_current_check`, and `_stop_checks` keeps the ones after it from starting. `_stop_lock` guards them. When `run` is not the run that is going, it stops nothing.
 
 ### The monthly check — `monthly_check.py`
 

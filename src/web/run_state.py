@@ -44,12 +44,13 @@ class StepStatus:
 
     Attributes:
         name (str): The logical name of the step, such as "backup" or "sync".
-        state (str): The current state of the step: "pending", "running", "success", or "failed".
+        state (str): The current state of the step: "pending", "running", "success", "failed",
+            "stopped" (by a person) or "skipped".
         started (str | None): The time the step entered the running state, or None if not started.
         ended (str | None): The time the step finished, or None if it has not yet completed.
     """
     name: str
-    state: str = "pending"   # pending | running | success | failed | skipped
+    state: str = "pending"   # pending | running | success | failed | stopped | skipped
     started: str | None = None
     ended: str | None = None
     # Epoch seconds, for progress computed against the server's clock
@@ -79,6 +80,8 @@ class RunState:
             incremental updates.
     """
     active: bool = False
+    # Names this run, so a Stop clicked on a page of an earlier run stops nothing
+    run: str | None = None
     # What runs: "backup", "restore" of a file or folder to its source, or
     # "check" of snapshots
     kind: str = "backup"
@@ -92,7 +95,7 @@ class RunState:
     task_index: int = 0
     tasks_total: int = 0
     # The tasks of this run in the order they run, and the result of each
-    # task that ended: {task: success}
+    # task that ended: {task: success}, None for a task that was stopped
     tasks: list = field(default_factory=list)
     results: dict = field(default_factory=dict)
     # Expected seconds per task and step, from earlier runs: {task: {step: secs}}
@@ -104,8 +107,10 @@ class RunState:
     # A restore's or a check's progress: files and bytes dealt with, of how
     # many, and the path rsync is at
     _restore: dict | None = None
-    # Whether a person asked to stop the run (only a check can be stopped)
+    # Whether a person asked to stop the run (a restore cannot be stopped), and
+    # whether the backup that ended was
     stopping: bool = False
+    stopped: bool = False
     _lines: list = field(default_factory=list)
     _lock: threading.Lock = field(default_factory=threading.Lock)
     # Monotonically increasing sequence number — readers track where they are
@@ -138,6 +143,7 @@ class RunState:
         """
         with self._lock:
             self.active = True
+            self.run = str(time.time_ns())
             self.kind = kind
             self.task_name = task_name
             self.started = _now()
@@ -154,6 +160,7 @@ class RunState:
             self._sync = None
             self._restore = None
             self.stopping = False
+            self.stopped = False
             self._lines = []
             self._seq = 0
 
@@ -174,15 +181,15 @@ class RunState:
             if self.kind == "check":
                 self._restore = None
 
-    def task_ended(self, task: str, success: bool) -> None:
+    def task_ended(self, task: str, success: bool, stopped: bool = False) -> None:
         """Record how a task of this run ended.
 
         A run goes on after a task that failed, and ends as a whole without
         an error, so the result of each task is what tells whether all went
-        well.
+        well. A task that was *stopped* did neither: its result is None.
         """
         with self._lock:
-            self.results[task] = bool(success)
+            self.results[task] = None if stopped else bool(success)
 
     def restore_started(self, files_total: int, bytes_total: int) -> None:
         """A restore counted what it puts back: *files_total* files of
@@ -207,7 +214,7 @@ class RunState:
             if self.active:
                 self.stopping = True
 
-    def finish(self, success: bool) -> None:
+    def finish(self, success: bool, stopped: bool = False) -> None:
         """Mark the current backup run as finished with a final outcome.
 
         This records the end time, sets the success flag, and marks the run
@@ -215,6 +222,7 @@ class RunState:
 
         Args:
             success (bool): True if the run completed successfully, False if it failed.
+            stopped (bool): Whether a person stopped it.
         """
         self._refresh_sync()  # the file is removed after the run
         with self._lock:
@@ -222,6 +230,7 @@ class RunState:
             self.active = False
             self.ended = _now()
             self.success = success
+            self.stopped = stopped
 
     def add_line(self, line: str) -> None:
         """Append a new log line to the rolling buffer and bump the sequence.
@@ -262,7 +271,7 @@ class RunState:
                 if s.name == step_name:
                     s.state = "skipped"
 
-    def step_done(self, step_name: str, success: bool) -> None:
+    def step_done(self, step_name: str, success: bool, stopped: bool = False) -> None:
         """Mark a named step as finished and record its final outcome.
 
         This updates the matching step's state to success or failed and
@@ -271,11 +280,12 @@ class RunState:
         Args:
             step_name (str): The logical name of the step that has finished.
             success (bool): True if the step completed successfully, False if it failed.
+            stopped (bool): Whether it ended because a person stopped the run.
         """
         with self._lock:
             for s in self.steps:
                 if s.name == step_name:
-                    s.state = "success" if success else "failed"
+                    s.state = "success" if success else "stopped" if stopped else "failed"
                     s.ended = _now()
                     s.ended_at = time.time()
 
@@ -293,6 +303,7 @@ class RunState:
             sync = self._sync if self._sync_started() else None
             return {
                 "active": self.active,
+                "run": self.run,
                 "kind": self.kind,
                 "task_name": self.task_name,
                 "started": self.started,
@@ -316,8 +327,9 @@ class RunState:
                 "restore": dict(self._restore) if self._restore and self.kind == "restore"
                 else None,
                 "check": dict(self._restore) if self._restore and self.kind == "check" else None,
-                "stoppable": self.active and self.kind == "check",
+                "stoppable": self.active and self.kind in ("backup", "check"),
                 "stopping": self.stopping,
+                "stopped": self.stopped,
                 "now": time.time(),
                 "seq": self._seq,
             }

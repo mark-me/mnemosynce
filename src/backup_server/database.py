@@ -21,11 +21,13 @@ STEPS = ("backup", "retention", "sync")
 
 # Columns added after the first release, with their type: _migrate adds them
 # to an older database.
-_ADDED_COLUMNS = {"skip_reason": "TEXT", "interrupted": "INTEGER"}
+_ADDED_COLUMNS = {"skip_reason": "TEXT", "interrupted": "INTEGER",
+                  "stopped": "INTEGER"}
 
 _COLUMNS = (
     "id_task, dt_task_start, dt_task_end, success_task, id_step, dt_step_start, "
-    "dt_step_end, success_step, dir_from, dir_to, time_elapsed, skip_reason, interrupted"
+    "dt_step_end, success_step, dir_from, dir_to, time_elapsed, skip_reason, interrupted, "
+    "stopped"
 )
 
 # Why a step of an interrupted run has no result
@@ -381,7 +383,7 @@ class LogDB:
         """Insert one row per step of a run; the caller commits."""
         for step in task_status["steps"]:
             self.db.execute(
-                f"INSERT INTO task_run ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                f"INSERT INTO task_run ({_COLUMNS}) VALUES ({', '.join('?' * 14)})",
                 (
                     task_status["name"],
                     task_status["dt_task_start"],
@@ -396,6 +398,7 @@ class LogDB:
                     step.get("time_elapsed", ""),
                     step.get("skip_reason", None),
                     1 if interrupted else 0,
+                    1 if task_status.get("stopped") else 0,
                 ),
             )
 
@@ -617,19 +620,21 @@ class LogDB:
         """The runs that started from *start* up to *end*, oldest first.
 
         Returns:
-            Dicts with ``task``, ``dt`` (the start), ``success``, ``interrupted``
-            and ``failed_steps``: each step that did not succeed, as a dict
-            with ``step`` and ``reason`` (None when the step gave none).
+            Dicts with ``task``, ``dt`` (the start), ``success``, ``interrupted``,
+            ``stopped`` (by a person, see ``stop.py``) and ``failed_steps``:
+            each step that did not succeed, as a dict with ``step`` and
+            ``reason`` (None when the step gave none).
         """
         rows = self.db.execute(
-            """SELECT id_task, dt_task_start, MIN(success_task), MAX(COALESCE(interrupted, 0))
+            """SELECT id_task, dt_task_start, MIN(success_task), MAX(COALESCE(interrupted, 0)),
+                      MAX(COALESCE(stopped, 0))
                FROM task_run WHERE dt_task_start >= ? AND dt_task_start < ?
                GROUP BY id_task, dt_task_start ORDER BY dt_task_start, id_task""",
             (start, end),
         ).fetchall()
         runs = {
             (r[0], r[1]): {"task": r[0], "dt": r[1], "success": bool(r[2]),
-                           "interrupted": bool(r[3]), "failed_steps": []}
+                           "interrupted": bool(r[3]), "stopped": bool(r[4]), "failed_steps": []}
             for r in rows
         }
         failed = self.db.execute(

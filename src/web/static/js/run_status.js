@@ -93,7 +93,8 @@
   }
 
   // How the run ended: { ok, text }, from the result of each task. A run goes
-  // on after a task that failed, so the run's own result is not enough.
+  // on after a task that failed, so the run's own result is not enough. With
+  // stopped: a person stopped it, and nothing failed before that.
   function outcome(snap) {
     if (snap.kind === "restore") {
       return snap.success ? { ok: true, text: "Restored" }
@@ -104,7 +105,8 @@
                           : { ok: false, text: "Faults found, or the check did not complete: see the history" };
     }
     const results = snap.results || {};
-    const failed = Object.keys(results).filter(t => !results[t]);
+    // null: the task was stopped, by a person
+    const failed = Object.keys(results).filter(t => results[t] === false);
     const total = Object.keys(results).length;
     if (snap.success === false) return { ok: false, text: "The backup run stopped with an error" };
     if (failed.length) {
@@ -112,7 +114,45 @@
                text: total > 1 ? `${failed.length} of ${total} tasks failed: ${failed.join(", ")}`
                                : `${failed[0]} failed` };
     }
+    if (snap.stopped) {
+      const all = (snap.tasks || []).length;
+      const done = Object.keys(results).filter(t => results[t]).length;
+      return { ok: false, stopped: true,
+               text: all > 1 ? `Stopped: ${done} of ${all} tasks finished`
+                 : done ? "Stopped while counting the space: the backup is complete"
+                 : "Stopped: earlier snapshots are as they were" };
+    }
     return { ok: true, text: total > 1 ? `All ${total} tasks succeeded` : "Succeeded" };
+  }
+
+  // What stopping the run does now, to ask before it is done
+  function stopQuestion(snap) {
+    if (snap.kind === "check") return "Stop the check? It only reads: nothing changes.";
+    const task = snap.task || {};
+    const step = (currentStep(snap) || {}).name;
+    const lines = ["Stop this backup?", ""];
+    if (step === "backup") {
+      lines.push(`The snapshot of ${task.name} that is being made is removed. ` +
+                 "Earlier snapshots stay as they are.");
+    } else if (step === "retention") {
+      lines.push(`Removing old snapshots of ${task.name} finishes first. The new snapshot ` +
+                 "stays, and the next run sends it to the remote store.");
+    } else if (step === "sync") {
+      lines.push(`The new snapshot of ${task.name} stays on the local store. The next run ` +
+                 "sends what is not on the remote store yet.");
+    } else if (step === "space") {
+      lines.push(`The backup of ${task.name} is complete; only counting its space stops.`);
+    } else {
+      lines.push("Snapshots that are complete stay as they are.");
+    }
+    const waiting = Object.entries(taskStates(snap)).filter(([, st]) => st === "waiting")
+      .map(([name]) => name);
+    if (waiting.length) {
+      lines.push(`${waiting.length === 1 ? "This task does" : "These tasks do"} not run: ` +
+                 `${waiting.join(", ")}.`);
+    }
+    lines.push("The schedule does not change.");
+    return lines.join("\n");
   }
 
   // ---- Polling -------------------------------------------------------------
@@ -179,6 +219,7 @@
   }
 
   const api = { fmtDuration, currentStep, stepProgress, taskLabel, taskStates, outcome,
+                stopQuestion,
                 subscribe, start };
   root.RunStatus = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

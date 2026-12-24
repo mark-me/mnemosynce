@@ -8,7 +8,7 @@ to ``/setup/``.
 GET  /progress/          — HTML page showing live or last run output
 GET  /progress/stream    — SSE stream of log lines and state updates
 GET  /progress/state     — JSON snapshot of the current run state
-POST /progress/stop      — stop the check of a snapshot that is running
+POST /progress/stop      — stop the backup or the check that is running
 """
 
 import json
@@ -22,6 +22,7 @@ from flask import (
     flash,
     redirect,
     render_template,
+    request,
     stream_with_context,
     url_for,
 )
@@ -65,11 +66,17 @@ def index():
 @login_required
 @setup_complete_required
 def stop():
-    """Stop the check of a snapshot that is running. Only a check can be
-    stopped: it only reads, so it may end at any moment."""
-    if not scheduler.stop_check():
-        flash("No check is running.", "info")
-    return redirect(url_for("progress.index"))
+    """Stop the backup or the check that is running (``scheduler.stop_run``). A
+    restore cannot be stopped.
+
+    The form names the run its page showed (``run``), so a click that comes
+    after that run ended does not stop the next one. ``from`` says which page
+    to go back to: ``dashboard``, or the progress view.
+    """
+    if not scheduler.stop_run(request.form.get("run") or None):
+        flash("Nothing was stopped: that run has ended.", "info")
+    back = "dashboard.index" if request.form.get("from") == "dashboard" else "progress.index"
+    return redirect(url_for(back))
 
 
 @bp.route("/state")

@@ -50,12 +50,49 @@ log() {
 # A snapshot is written to a folder of its own and gets its date only when rsync
 # completed, so a dated folder is always a complete snapshot:
 #   .in-progress-<date>  the backup being written; removed when it fails, and by
-#                        the next backup when it was stopped
+#                        the next backup when it was stopped; also a snapshot
+#                        that retention is removing
 #   .replaced-<date>     the day's previous snapshot, for the moment the new one
 #                        takes its name
 # Retention and the sync only look at dated folders.
 IN_PROGRESS=".in-progress-"
 REPLACED=".replaced-"
+
+# Asked to stop (SIGTERM, from the web UI's Stop): rsync and the other programs
+# end, and this script removes the incomplete backup and ends too. Parts that
+# must not be cut short ignore the signal, as do the programs started there.
+stopped=""
+trap 'stopped=1' TERM
+
+# Removes a folder. A folder in it without write permission gets it first, as rm
+# cannot empty it when Mnemosynce does not run as root. Only folders: a file can
+# be shared with other snapshots, its permissions too.
+discard() {  # <folder>
+    rm -rf -- "$1" 2>/dev/null && return
+    find "$1" -type d ! -perm -700 -exec chmod u+rwx {} \;
+    rm -rf -- "$1"
+}
+
+DIR_WORK=""
+LOCK_FILE=""
+on_exit() {
+    trap '' TERM
+    # Not there any more once the backup is complete and has its date
+    if [[ -n "$DIR_WORK" && -d "$DIR_WORK" ]]; then
+        discard "$DIR_WORK"
+    fi
+    [[ -z "$LOCK_FILE" ]] || rm -f -- "$LOCK_FILE"
+}
+
+# The snapshot of <day> is about to be replaced: the version on the remote store
+# is no longer the same, so the sync must send it again, also when it only runs
+# after a newer snapshot was made.
+forget_synced() {  # <day>
+    local file="${DIR_SNAPSHOT}/synced_remote.lst"
+    [[ -f "$file" ]] || return 0
+    awk -v day="$1" '$0 != day' "$file" > "${file}.tmp"
+    mv -- "${file}.tmp" "$file"
+}
 
 # Removes what a backup that was stopped left behind. A .replaced-<date> whose
 # date is missing was stopped between the two renames below: it is the day's
@@ -66,14 +103,14 @@ clean_up_stopped_backup() {
         name=$(basename "$entry")
         case $name in
             "$IN_PROGRESS"*)
-                log "Removing $name, left by a backup that was stopped"
-                rm -rf -- "$entry"
+                log "Removing $name, left by a backup or retention that was stopped"
+                discard "$entry"
                 ;;
             "$REPLACED"*)
                 day=${name#"$REPLACED"}
                 if [[ -e "${DIR_SNAPSHOT}/${day}" ]]; then
                     log "Removing $name, replaced by a later backup that day"
-                    rm -rf -- "$entry"
+                    discard "$entry"
                 else
                     log "Restoring $day from $name, left by a backup that was stopped"
                     mv -- "$entry" "${DIR_SNAPSHOT}/${day}"
@@ -101,7 +138,7 @@ create_backup() {
         echo "Another backup is already running for $NAME_SNAPSHOT"
         exit 1
     }
-    trap 'rm -f "$LOCK_FILE"' EXIT
+    trap on_exit EXIT
 
     mkdir -p "$DIR_SNAPSHOT"
 
@@ -145,6 +182,10 @@ create_backup() {
         log "No earlier snapshot: a full copy"
     fi
 
+    if [[ -n "$stopped" ]]; then
+        log "Stopped before the backup started"
+        exit 1
+    fi
     mkdir -p "$DIR_WORK"
     log "Starting backup for $TODAY in $(basename "$DIR_WORK")"
     echo "Running rsync from '$DIR_SOURCE' to '$DIR_WORK'" >> "$FILE_LOG"
@@ -157,17 +198,24 @@ create_backup() {
         "${RSYNC_SSH[@]}" \
         "$DIR_SOURCE"/ "$DIR_WORK"/ >> "$FILE_LOG" 2>&1
     then
-        log "ERROR during rsync, removing the incomplete backup; the snapshots stay as they were"
-        rm -rf -- "$DIR_WORK"
+        # on_exit removes the incomplete backup
+        if [[ -n "$stopped" ]]; then
+            log "Stopped, removing the incomplete backup; the snapshots stay as they were"
+        else
+            log "ERROR during rsync, removing the incomplete backup; the snapshots stay as they were"
+        fi
         exit 1
     fi
 
     # The backup is complete: it takes the date. A snapshot made earlier today
-    # steps aside first, and is removed once the new one has its name.
+    # steps aside first, and is removed once the new one has its name. Not to be
+    # cut short: in between, the day has no snapshot under its name.
+    trap '' TERM
     if [[ -d "$DIR_TODAY" ]]; then
+        forget_synced "$TODAY"
         mv -- "$DIR_TODAY" "$DIR_OLD"
         mv -- "$DIR_WORK" "$DIR_TODAY"
-        rm -rf -- "$DIR_OLD"
+        discard "$DIR_OLD"
         log "Replaced the snapshot of $TODAY made earlier today"
     else
         mv -- "$DIR_WORK" "$DIR_TODAY"

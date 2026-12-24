@@ -48,6 +48,8 @@
             <i class="bi bi-check-circle-fill text-success flex-shrink-0"></i>
           {% elif run.going %}
             <i class="bi bi-arrow-repeat text-primary flex-shrink-0"></i>
+          {% elif run.stopped %}
+            <i class="bi bi-stop-circle-fill text-secondary flex-shrink-0"></i>
           {% elif run.interrupted %}
             <i class="bi bi-exclamation-circle-fill text-warning flex-shrink-0"></i>
           {% else %}
@@ -58,6 +60,7 @@
           {% if run.kind == "check" %}<span class="badge text-bg-info" title="A snapshot read again and compared with another copy">{{ "Monthly check" if run.monthly else "Check" }}</span>{% endif %}
           <span class="text-body-secondary small d-none d-sm-inline">{{ run.started }}</span>
           {% if run.interrupted %}<span class="badge bg-warning text-dark">Interrupted</span>{% endif %}
+          {% if run.stopped %}<span class="badge bg-secondary">Stopped</span>{% endif %}
           <span class="ms-auto text-body-secondary small flex-shrink-0">{{ run.elapsed }}</span>
         </div>
       </button>
@@ -77,7 +80,8 @@
           </thead>
           <tbody>
             {% for step in run.steps %}
-            <tr class="{% if not step.success and not step.going %}table-danger{% endif %}">
+            {% set by_stop = step.stopped or step.not_run %}
+            <tr class="{% if not step.success and not step.going and not by_stop %}table-danger{% endif %}">
               <td class="fw-semibold">{{ step.step }}</td>
               <td>
                 {% if step.success %}
@@ -86,6 +90,8 @@
                   <span class="badge bg-primary">Running</span>
                 {% elif step.interrupted %}
                   <span class="badge bg-warning text-dark">Interrupted</span>
+                {% elif step.stopped %}
+                  <span class="badge bg-secondary">Stopped</span>
                 {% elif step.skip_reason %}
                   <span class="badge bg-secondary">Skipped</span>
                 {% else %}
@@ -104,9 +110,9 @@
               </td>
             </tr>
             {% if not step.success and step.skip_reason %}
-            <tr class="table-danger">
-              <td colspan="6" class="text-danger small ps-4">
-                <i class="bi bi-exclamation-triangle me-1"></i>{{ step.skip_reason }}
+            <tr class="{% if not by_stop %}table-danger{% endif %}">
+              <td colspan="6" class="{{ 'text-body-secondary' if by_stop else 'text-danger' }} small ps-4">
+                <i class="bi bi-{{ 'stop-circle' if by_stop else 'exclamation-triangle' }} me-1"></i>{{ step.skip_reason }}
               </td>
             </tr>
             {% elif step.success and step.message %}

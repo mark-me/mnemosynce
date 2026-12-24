@@ -460,7 +460,7 @@ def test_a_running_check_can_be_stopped_from_the_progress_view(app, client, web,
 def test_stopping_without_a_check_does_nothing(client, web):
     response = client.post("/progress/stop")
     assert response.status_code == 302
-    assert not scheduler.stop_check()
+    assert not scheduler.stop_run()
 
 
 def test_a_check_a_restart_interrupted_is_marked(app, web):

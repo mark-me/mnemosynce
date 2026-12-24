@@ -60,6 +60,18 @@ RSYNC_SSH=(-e "$ssh_command")
 
 log() { printf '%s\n' "$*" >> "$FILE_LOG"; }
 
+# Asked to stop (SIGTERM, from the web UI's Stop): rsync and ssh end, and this
+# script ends too, before it takes the next step. A snapshot that did not arrive
+# completely keeps its .in-progress- name on the remote.
+stopped=""
+trap 'stopped=1' TERM
+end_when_stopped() {
+    [[ -n "$stopped" ]] || return 0
+    echo "The sync was stopped" >&2
+    log "===== Sync stopped $(date) ====="
+    exit 1
+}
+
 # A snapshot is sent to .in-progress-<date> on the remote and renamed to the date
 # only when it arrived completely, as backup.sh does locally; a snapshot that was
 # there already steps aside as .replaced-<date> for that moment. The renames are
@@ -99,22 +111,33 @@ remote_sh() {  # <script> <args...>
     "${REMOTE_SSH[@]}" "$REMOTE_TARGET" "$command" <<< "$script"
 }
 
+# For the scripts below: removes a folder. A folder in it without write permission
+# gets it first, as rm cannot empty it when the remote user is not root. Only
+# folders: a file can be shared with other snapshots, its permissions too.
+DISCARD='
+discard() {
+    rm -rf -- "$1" 2>/dev/null && return
+    find "$1" -type d ! -perm -700 -exec chmod u+rwx {} \;
+    rm -rf -- "$1"
+}
+'
+
 # Removes what a sync that was stopped left on the remote store. A
 # .replaced-<date> whose date is missing was stopped between the two renames:
 # it is the complete snapshot of that day, and gets its name back.
-CLEAN_UP_REMOTE='
+CLEAN_UP_REMOTE=$DISCARD'
 cd "$1" || exit 1
 for d in .in-progress-*; do
     [ -d "$d" ] || continue
     echo "Removing $d, left by a sync that was stopped"
-    rm -rf -- "$d" || exit 1
+    discard "$d" || exit 1
 done
 for d in .replaced-*; do
     [ -d "$d" ] || continue
     day=${d#.replaced-}
     if [ -e "$day" ]; then
         echo "Removing $d, replaced by a later sync"
-        rm -rf -- "$d" || exit 1
+        discard "$d" || exit 1
     else
         echo "Restoring $day from $d, left by a sync that was stopped"
         mv -- "$d" "$day" || exit 1
@@ -124,14 +147,23 @@ done
 
 # Gives the snapshot that arrived completely its date, replacing the one that
 # was there.
-COMPLETE_REMOTE='
+COMPLETE_REMOTE=$DISCARD'
 cd "$1" || exit 1
 s=$2
 if [ -d "$s" ]; then
-    mv -- "$s" ".replaced-$s" && mv -- ".in-progress-$s" "$s" && rm -rf -- ".replaced-$s"
+    mv -- "$s" ".replaced-$s" && mv -- ".in-progress-$s" "$s" && discard ".replaced-$s"
 else
     mv -- ".in-progress-$s" "$s"
 fi
+'
+
+# Removes a snapshot. It loses its date first: when the removal is cut short, what
+# is left does not look like a whole snapshot, and the next sync removes it.
+REMOVE_REMOTE=$DISCARD'
+cd "$1" || exit 1
+s=$2
+[ -d "$s" ] || exit 0
+mv -- "$s" ".in-progress-$s" && discard ".in-progress-$s"
 '
 
 # The most the sync may send per second, as rsync's --bwlimit takes it (500K,
@@ -214,7 +246,11 @@ sync_snapshot() {  # <snapshot> <rsync args...>
     fi
 }
 
-contains() { grep -qxF -- "$2" <<< "$1"; }
+# Whether <lines> has the line <line>. Without another program: one that is ended
+# by a stop would say no, and a snapshot that is there would count as gone.
+contains() {  # <lines> <line>
+    [[ $'\n'"$1"$'\n' == *$'\n'"$2"$'\n'* ]]
+}
 
 if [[ ! -d "$DIR_TASK" ]]; then
     echo "No backups found in $DIR_TASK" >&2
@@ -230,6 +266,7 @@ echo "===== Sync $NAME_SNAPSHOT to $DIR_TASK_REMOTE $(date) =====" > "$FILE_LOG"
 if ! remote_rsync -azh --numeric-ids --delete --exclude="/*/${SNAPSHOT_GLOB}/" \
     --exclude="/*/.in-progress-*/" --exclude="/*/.replaced-*/" \
     "$DIR_TASK" "${DIR_REMOTE_ROOT}/"; then
+    end_when_stopped
     echo "Cannot sync the task folder to $DIR_TASK_REMOTE" >&2
     exit 1
 fi
@@ -237,18 +274,24 @@ fi
 # What a stopped sync left is removed before the snapshots on the remote are
 # listed: a snapshot it had set aside gets its name back first.
 if ! remote_sh "$CLEAN_UP_REMOTE" >> "$FILE_LOG" 2>&1; then
+    end_when_stopped
     echo "Cannot clean up what a stopped sync left in $DIR_TASK_REMOTE" >&2
     log "Cannot clean up what a stopped sync left in $DIR_TASK_REMOTE"
     exit 1
 fi
 
-local_snapshots=$(
+if ! local_snapshots=$(
     shopt -s nullglob
     for dir in "$DIR_TASK"/$SNAPSHOT_GLOB/; do
         basename "$dir"
     done | LC_ALL=C sort
-)
+); then
+    end_when_stopped
+    echo "Cannot list the snapshots in $DIR_TASK" >&2
+    exit 1
+fi
 if ! remote_listing=$(rsync "${RSYNC_SSH[@]}" --list-only "${DIR_TASK_REMOTE}/"); then
+    end_when_stopped
     echo "Cannot list the snapshots in $DIR_TASK_REMOTE" >&2
     exit 1
 fi
@@ -264,7 +307,8 @@ if [[ -f "$FILE_SYNCED" ]]; then
         log "The remote destination changed since the last sync; sending every snapshot"
     fi
 fi
-newest=$(tail -n 1 <<< "$local_snapshots")
+newest=${local_snapshots##*$'\n'}
+end_when_stopped
 
 # 2. Each snapshot, oldest first. Snapshots do not change once a newer one
 #    exists, so one that is already complete on the remote is skipped; the
@@ -286,6 +330,7 @@ previous=""
 now_synced=""
 while read -r snapshot; do
     [[ -n "$snapshot" ]] || continue
+    [[ -z "$stopped" ]] || break
     if already_complete "$snapshot"; then
         log "Snapshot $snapshot is already on the remote"
         now_synced+="$snapshot"$'\n'
@@ -308,16 +353,25 @@ while read -r snapshot; do
     rc=0
     sync_snapshot "$snapshot" "${args[@]}" "${DIR_TASK}/${snapshot}/" \
         "${DIR_TASK_REMOTE}/${IN_PROGRESS}${snapshot}/" || rc=$?
-    if [[ $rc -eq 0 ]] && ! remote_sh "$COMPLETE_REMOTE" "$snapshot" >> "$FILE_LOG" 2>&1; then
-        echo "Cannot give snapshot $snapshot its name on the remote" >&2
-        log "Cannot give snapshot $snapshot its name on the remote"
-        rc=1
+    if [[ $rc -eq 0 ]]; then
+        # Not to be cut short: in between, a snapshot that is sent again has no
+        # version under its name
+        trap '' TERM
+        if ! remote_sh "$COMPLETE_REMOTE" "$snapshot" >> "$FILE_LOG" 2>&1; then
+            echo "Cannot give snapshot $snapshot its name on the remote" >&2
+            log "Cannot give snapshot $snapshot its name on the remote"
+            rc=1
+        fi
+        trap 'stopped=1' TERM
     fi
     if [[ $rc -eq 0 ]]; then
         now_synced+="$snapshot"$'\n'
         previous=$snapshot
         progress_done=$((progress_done + 1))
         write_progress "" 0 0
+    elif [[ -n "$stopped" ]]; then
+        log "Stopped while sending snapshot $snapshot; the next sync sends it"
+        break
     else
         echo "Syncing snapshot $snapshot failed (rsync exit code $rc)" >&2
         log "Syncing snapshot $snapshot failed (rsync exit code $rc)"
@@ -330,28 +384,26 @@ while read -r snapshot; do
     fi
 done <<< "$local_snapshots"
 
-printf '%s\n%s' "$SYNCED_HEADER" "$now_synced" > "$FILE_SYNCED"
-
-# 3. Snapshots that retention removed locally are removed on the remote too, but
-#    only when everything else succeeded. Syncing an empty folder with only that
-#    snapshot included deletes it, and works for local and SSH destinations alike.
-# The removal syncs from an empty folder: without one (mktemp failed) the
-# source would become "/", so the removal is skipped and the step fails.
-if [[ $status -eq 0 ]]; then
-    if ! empty=$(mktemp -d) || [[ -z "$empty" || ! -d "$empty" ]]; then
-        echo "Cannot create a temporary folder; not removing snapshots from the remote" >&2
-        log "Cannot create a temporary folder; not removing snapshots from the remote"
-        status=1
-    fi
-fi
-if [[ $status -eq 0 ]]; then
-    trap 'rmdir "$empty"' EXIT
+if [[ -n "$stopped" ]]; then
+    # The snapshots it did not get to are on the remote as they were
     while read -r snapshot; do
         [[ -n "$snapshot" ]] || continue
+        contains "$now_synced" "$snapshot" || now_synced+="$snapshot"$'\n'
+    done <<< "$synced"
+fi
+printf '%s\n%s' "$SYNCED_HEADER" "$now_synced" > "$FILE_SYNCED"
+end_when_stopped
+
+# 3. Snapshots that retention removed locally are removed on the remote too, but
+#    only when everything else succeeded.
+if [[ $status -eq 0 ]]; then
+    while read -r snapshot; do
+        [[ -n "$snapshot" ]] || continue
+        end_when_stopped
         if ! contains "$local_snapshots" "$snapshot"; then
             log "Removing snapshot $snapshot from the remote"
-            if ! remote_rsync -r --delete --include="/${snapshot}/***" --exclude='*' \
-                "${empty}/" "${DIR_TASK_REMOTE}/"; then
+            if ! remote_sh "$REMOVE_REMOTE" "$snapshot" >> "$FILE_LOG" 2>&1; then
+                end_when_stopped
                 echo "Removing snapshot $snapshot from the remote failed" >&2
                 status=1
             fi

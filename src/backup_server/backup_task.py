@@ -14,6 +14,7 @@ from pathlib import Path
 from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT
 from .dumps import dump_command, dump_excludes, is_dump_settings
 from .space import REMOTE_SCRIPT, SPACE_STEP, count_task, parse_remote
+from .stop import NOT_RUN_STEP, STOPPED_SPACE, STOPPED_STEP, Stopped, StopSignal
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +46,10 @@ _SSH_OPTIONS = ("-o", "BatchMode=yes", "-o", f"ConnectTimeout={SSH_CONNECT_TIMEO
 # email that attaches it.
 _BEFORE_OUTPUT_LIMIT = 20_000
 
+# How long a before_backup command may take to end when the run is stopped,
+# before it is ended by force
+_BEFORE_STOP_SECONDS = 10
+
 
 class BackupTask:
     """Execute a configured backup task and record detailed step status.
@@ -65,6 +70,7 @@ class BackupTask:
         progress_file: Path = None,
         on_change: Callable[[dict], None] | None = None,
         bandwidth_limit: str | None = None,
+        stop: StopSignal | None = None,
     ) -> None:
         """Construct a BackupTask from a task definition and backup locations.
 
@@ -96,6 +102,10 @@ class BackupTask:
             bandwidth_limit (str | None): The most the sync to the remote store
                 may send per second, as rsync's ``--bwlimit`` takes it, such as
                 ``5M``; passed in ``MNEMOSYNCE_SYNC_BWLIMIT``. None for no limit.
+            stop (StopSignal | None): Ends the run when it is asked to stop:
+                the step it is on is ended (the retention finishes first), and
+                the steps after it do not run. The status then has ``stopped``,
+                and is not a success. None for a run that cannot be stopped.
 
         The task's optional ``before_backup`` is a shell command that runs at
         the start of the backup step, on the machine of the source: over SSH
@@ -117,6 +127,7 @@ class BackupTask:
         self._progress_file = progress_file
         self._on_change = on_change
         self._bandwidth_limit = bandwidth_limit
+        self._stop = stop
         # Why the last remote location could not be reached, for the history
         self._unreachable: str | None = None
         self._before_backup = task.get("before_backup")
@@ -204,7 +215,7 @@ class BackupTask:
 
     def _run_steps(self) -> dict:
         """Run backup, retention and sync in order; the caller holds the task lock."""
-        if not self._test_locations_local():
+        if not self._test_locations_local() and not self._asked_to_stop():
             self._status["success"] = False
             self._status["dt_task_end"] = time.time()
             # Record a synthetic step so the failure appears in run history
@@ -223,32 +234,28 @@ class BackupTask:
             )
             return self._status
 
-        success = self._backup()
-        if not success:
-            self._status["steps"].append(self._make_skipped_step("retention"))
-            self._status["steps"].append(self._make_skipped_step("sync"))
-        else:
-            success = self._apply_retention_policy()
-            if not success:
-                self._status["steps"].append(self._make_skipped_step("sync"))
+        success = True
+        for step_name, run in (
+            ("backup", self._backup),
+            ("retention", self._apply_retention_policy),
+            ("sync", self._reach_and_sync_remote),
+        ):
+            if success and self._asked_to_stop():
+                self._status["stopped"] = True
+                success = False
+            if success:
+                success = run()
+            elif self._status.get("stopped"):
+                self._status["steps"].append(self._make_skipped_step(step_name, NOT_RUN_STEP))
             else:
-                remote_ok = self._test_location_remote()
-                if not remote_ok:
-                    self._status["steps"].append(
-                        self._make_skipped_step(
-                            "sync",
-                            reason=self._unreachable
-                            or f"Remote destination not reachable: {self._dir_remote}",
-                        )
-                    )
-                    success = False
-                else:
-                    success = self._sync_remote()
+                self._status["steps"].append(self._make_skipped_step(step_name))
 
         # Whether the task succeeded is settled: counting the space does not
         # change it, and only follows a backup that made a snapshot
         self._status["success"] = success
-        if self._status["steps"][0].get("success"):
+        if self._status.get("stopped"):
+            self._status["steps"].append(self._make_skipped_step(SPACE_STEP, NOT_RUN_STEP))
+        elif self._status["steps"][0].get("success"):
             self._count_space()
         else:
             self._status["steps"].append(
@@ -256,6 +263,19 @@ class BackupTask:
             )
         self._status["dt_task_end"] = time.time()
         return self._status
+
+    def _asked_to_stop(self) -> bool:
+        """Whether this run was asked to stop."""
+        return self._stop is not None and self._stop.asked
+
+    def _run_command(
+        self, cmd: list, kill_after: float | None = None, **kwargs
+    ) -> subprocess.CompletedProcess:
+        """Run a command that ends when the run is asked to stop. *kwargs* are
+        those of ``subprocess.run``; for *kill_after* see ``StopSignal.run``."""
+        if self._stop is None:
+            return self._runner(cmd, **kwargs)
+        return self._stop.run(cmd, kill_after=kill_after, **kwargs)
 
     # ------------------------------------------------------------------
     # Steps
@@ -311,8 +331,9 @@ class BackupTask:
 
         stdout = stderr = ""
         try:
-            result = self._runner(
+            result = self._run_command(
                 cmd,
+                kill_after=_BEFORE_STOP_SECONDS,
                 capture_output=True,
                 text=True,
                 timeout=self._before_backup_timeout,
@@ -329,9 +350,16 @@ class BackupTask:
             success = False
             outcome = f"could not be started: {exc}"
 
+        stopped = not success and self._asked_to_stop()
+        if stopped:
+            outcome = "ended, as the run was stopped"
+            if match:
+                outcome += f"; it may still finish on {where}"
         self._write_before_log(log_path, where, outcome, stdout, stderr)
         if success:
             logger.info("Task '%s': the before_backup command succeeded", self._name)
+        elif stopped:
+            logger.info("Task '%s': the before_backup command was %s", self._name, outcome)
         else:
             logger.error(
                 "Task '%s': the before_backup command on %s failed (%s); nothing is backed up",
@@ -376,7 +404,23 @@ class BackupTask:
             cmd=cmd,
             log_suffix="_remove_old.log",
             dir_from=self._dir_local,
+            # It is short: it finishes, and no snapshot is left half removed
+            stoppable=False,
         )
+
+    def _reach_and_sync_remote(self) -> bool:
+        """The sync step, when the remote store can be reached; otherwise the
+        step is recorded as not run, with the reason."""
+        if self._test_location_remote():
+            return self._sync_remote()
+        if self._asked_to_stop():
+            self._status["stopped"] = True
+            reason = NOT_RUN_STEP
+        else:
+            reason = (self._unreachable
+                      or f"Remote destination not reachable: {self._dir_remote}")
+        self._status["steps"].append(self._make_skipped_step("sync", reason=reason))
+        return False
 
     def _sync_remote(self) -> bool:
         """Synchronise this task's local backups to the remote destination.
@@ -409,17 +453,23 @@ class BackupTask:
         as the step ``space``, into ``status["space"]``.
 
         The step fails when the task folder cannot be read; the task does
-        not, as its backup is done. The error goes into the step's log.
+        not, as its backup is done. The error goes into the step's log. A run
+        that is asked to stop by now is still the run it was: only the count
+        is recorded as stopped.
         """
         step_name = SPACE_STEP
+        if self._asked_to_stop():
+            self._status["steps"].append(self._make_skipped_step(step_name, STOPPED_SPACE))
+            return
         task_dir = Path(self._ensure_dir_path(self._dir_local)) / self._name
         file_log = self._prepare_step_log("_space.log")
         self._event(f"Task '{self._name}' step '{step_name}' started", "step_start", step=step_name)
         start_time = time.time()
         self._status["step"] = {"step": step_name, "dt_start": start_time}
         self._changed()
+        stopped = False
         try:
-            space = count_task(task_dir)
+            space = count_task(task_dir, check=self._stop.check if self._stop else None)
             self._status["space"] = space.as_dict()
             success = True
             logger.info(
@@ -431,6 +481,8 @@ class BackupTask:
                 self._status["space_remote"] = remote
                 for error in remote["errors"]:
                     logger.warning("Task '%s' on the remote store: %s", self._name, error)
+        except Stopped:
+            success, stopped = False, True
         except OSError as exc:
             success = False
             message = f"Could not count the space of {task_dir}: {exc}"
@@ -439,7 +491,7 @@ class BackupTask:
                 file_log.write_text(message + "\n", encoding="utf-8")
             except OSError:
                 logger.warning("Cannot write %s", file_log, exc_info=True)
-        self._log_step_result(step_name, success, None)
+        self._log_step_result(step_name, success, None, stopped)
         self._status["steps"].append(
             {
                 "step": step_name,
@@ -450,6 +502,7 @@ class BackupTask:
                 "dt_end": time.time(),
                 "time_elapsed": time.strftime("%H:%M:%S", time.gmtime(time.time() - start_time)),
                 "file_log": file_log,
+                **({"skip_reason": STOPPED_SPACE} if stopped else {}),
             }
         )
         self._status["step"] = None
@@ -466,8 +519,11 @@ class BackupTask:
 
         Returns:
             The figures as ``space.parse_remote`` gives them: None for what
-            could not be counted, with the reasons in ``errors``. Never raises:
-            the backup is done, whatever the count on the remote finds.
+            could not be counted, with the reasons in ``errors``. What it
+            cannot count raises nothing: the backup is done.
+
+        Raises:
+            Stopped: The run was asked to stop.
         """
         now = time.time()
         if match := _REMOTE_RE.match(self._dir_remote):
@@ -475,11 +531,15 @@ class BackupTask:
             task_dir = f"{match['dir'].rstrip('/')}/{self._name}"
             cmd = self._ssh_cmd(f"{match['user']}@{host}", f"sh -s -- {shlex.quote(task_dir)}")
             try:
-                result = self._runner(cmd, input=REMOTE_SCRIPT, capture_output=True, text=True)
+                result = self._run_command(
+                    cmd, input=REMOTE_SCRIPT, capture_output=True, text=True
+                )
             except (subprocess.SubprocessError, OSError) as exc:
                 space = parse_remote("", now)
                 space["errors"].append(f"Could not count the space on {host}: {exc}")
                 return space
+            if self._stop and result.returncode != 0:
+                self._stop.check()
             space = parse_remote(_text(result.stdout), now)
             if result.returncode != 0:
                 reason = (_text(result.stderr).strip().splitlines() or
@@ -488,7 +548,9 @@ class BackupTask:
             return space
         task_dir = Path(self._dir_remote) / self._name
         try:
-            space = count_task(task_dir).as_dict()
+            space = count_task(
+                task_dir, check=self._stop.check if self._stop else None
+            ).as_dict()
             space["errors"] = []
         except OSError as exc:
             space = parse_remote("", now)
@@ -504,6 +566,7 @@ class BackupTask:
         dir_to: str = None,
         check_stderr: bool = False,
         before: Callable[[], tuple[bool, Path]] | None = None,
+        stoppable: bool = True,
     ) -> bool:
         """Execute a single backup step command and record its result.
 
@@ -521,6 +584,8 @@ class BackupTask:
             before (Callable | None): Runs first, as part of the step: when it
                 fails, *cmd* does not run, and the step fails with the log it
                 returns.
+            stoppable (bool): Whether *cmd* is ended when the run is asked to
+                stop; otherwise it finishes first.
 
         Returns:
             bool: True if the step completed successfully, otherwise False.
@@ -533,11 +598,14 @@ class BackupTask:
         self._changed()
         before_ok, before_log = before() if before else (True, None)
         if before_ok:
-            success, result = self._execute_step_command(cmd, check_stderr)
+            success, result = self._execute_step_command(cmd, check_stderr, stoppable)
         else:
             success, result, file_log = False, None, before_log
+        stopped = stoppable and not success and self._asked_to_stop()
+        if stopped:
+            self._status["stopped"] = True
 
-        self._log_step_result(step_name, success, result)
+        self._log_step_result(step_name, success, result, stopped)
 
         self._status["steps"].append(
             {
@@ -549,6 +617,7 @@ class BackupTask:
                 "dt_end": time.time(),
                 "time_elapsed": time.strftime("%H:%M:%S", time.gmtime(time.time() - start_time)),
                 "file_log": file_log,
+                **({"skip_reason": STOPPED_STEP} if stopped else {}),
             }
         )
         self._status["step"] = None
@@ -571,18 +640,21 @@ class BackupTask:
         return self._work_dir / (self._name + log_suffix)
 
     def _execute_step_command(
-        self, cmd: list, check_stderr: bool
+        self, cmd: list, check_stderr: bool, stoppable: bool = True
     ) -> tuple[bool, subprocess.CompletedProcess | None]:
         """Run the step command using the configured runner and determine success.
 
         This executes the command, checks the return code, optionally
         inspects stderr for ignorable rsync warnings, and returns the
-        final success flag along with the CompletedProcess (if any).
+        final success flag along with the CompletedProcess (if any). A
+        command that was asked to stop and failed is never a success.
         """
+        run = self._run_command if stoppable else self._runner
         try:
-            result = self._runner(cmd, capture_output=True, text=True, env=self._script_env())
+            result = run(cmd, capture_output=True, text=True, env=self._script_env())
             success = result.returncode == 0
-            if not success and check_stderr and result.stderr.strip():
+            if (not success and check_stderr and result.stderr.strip()
+                    and not self._asked_to_stop()):
                 success = self._stderr_has_no_fatal_errors(result.stderr)
         except (subprocess.SubprocessError, OSError) as exc:
             # OSError: the script or bash cannot be started. The step fails
@@ -596,6 +668,7 @@ class BackupTask:
         step_name: str,
         success: bool,
         result: subprocess.CompletedProcess | None,
+        stopped: bool = False,
     ) -> None:
         """Log a human-readable summary of the step outcome and any stderr.
 
@@ -606,6 +679,11 @@ class BackupTask:
             self._event(
                 f"Task '{self._name}' step '{step_name}' succeeded",
                 "step_end", step=step_name, success=True,
+            )
+        elif stopped:
+            self._event(
+                f"Task '{self._name}' step '{step_name}' stopped",
+                "step_end", step=step_name, success=False, stopped=True,
             )
         else:
             self._event(
@@ -629,16 +707,16 @@ class BackupTask:
             bool: True if both locations are reachable, otherwise False.
         """
         source_ok = self._test_location(self._dir_source, create_if_missing=False)
-        if not source_ok:
+        if not source_ok and not self._asked_to_stop():
             logger.error(f"Cannot reach back-up source '{self._dir_source}'")
         dest_ok = self._test_location(self._dir_local, create_if_missing=True)
-        if not dest_ok:
+        if not dest_ok and not self._asked_to_stop():
             logger.error(f"Cannot reach back-up local destination '{self._dir_local}'")
         return source_ok and dest_ok
 
     def _test_location_remote(self) -> bool:
         reachable = self._test_location(self._dir_remote, create_if_missing=True)
-        if not reachable:
+        if not reachable and not self._asked_to_stop():
             logger.error(f"Cannot reach back-up remote destination '{self._dir_remote}'")
         return reachable
 
@@ -689,22 +767,26 @@ class BackupTask:
         Returns:
             bool: True if all connectivity and directory checks succeed, otherwise False.
         """
-        login = self._runner(
+        login = self._run_command(
             self._ssh_cmd(f"{user}@{host}", "exit"), capture_output=True, text=True
         )
+        if login.returncode != 0 and self._asked_to_stop():
+            return False
         if login.returncode != 0:
             self._unreachable = self._unreachable_message(host, user, _text(login.stderr))
             logger.error(self._unreachable)
             return False
         if (
-            self._runner(
+            self._run_command(
                 self._ssh_cmd(f"{user}@{host}", f"test -d {shlex.quote(dir)}"), capture_output=True
             ).returncode
             != 0
         ):
+            if self._asked_to_stop():
+                return False
             if create_if_missing:
                 logger.warning(f"Directory '{dir}' not found on '{host}', creating it")
-                mkdir_result = self._runner(
+                mkdir_result = self._run_command(
                     self._ssh_cmd(f"{user}@{host}", f"mkdir -p {shlex.quote(dir)}"),
                     capture_output=True,
                     text=True,
@@ -726,7 +808,7 @@ class BackupTask:
     def _unreachable_message(self, host: str, user: str, ssh_error: str) -> str:
         """Why SSH to *host* failed: the host is off or not on the network (no
         answer to ping either), or it is there and refuses SSH."""
-        ping = self._runner(["ping", "-c", "1", "-W", "3", host], capture_output=True)
+        ping = self._run_command(["ping", "-c", "1", "-W", "3", host], capture_output=True)
         detail = f": {ssh_error.strip()}" if ssh_error.strip() else ""
         if ping.returncode != 0:
             return (
