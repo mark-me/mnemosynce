@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 jobs:
-  # Whether this pull request changes more than documentation (.github/actions/changed-paths).
+  # Whether this pull request changes more than documentation (the shared action changed-paths).
   changes:
     runs-on: ubuntu-latest
     outputs:
@@ -28,7 +28,12 @@ jobs:
 
       - name: Changed paths
         id: paths
-        uses: ./.github/actions/changed-paths
+        uses: mark-me/.github/actions/changed-paths@9ee446600fcf7eec9fe8af20ecca542ec7bea679 # v1.0.0
+        with:
+          documentation: |
+            docs-site/docs/*
+            docs-site/zensical.toml
+            docs-site/build_help.py
 
   tests:
     needs: changes
