@@ -33,6 +33,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 The [known issues](known-issues.md) without a release:
 
+- Weekly snapshots for a backup on another day than Monday; waits for a decision · [#197](https://github.com/mark-me/mnemosynce/issues/197)
 - A Pillow version that does not crash on a crafted image, for the script that makes the screenshots; waits for a Pillow release with the fix · [#180](https://github.com/mark-me/mnemosynce/issues/180)
 
 ## 💡 Ideas

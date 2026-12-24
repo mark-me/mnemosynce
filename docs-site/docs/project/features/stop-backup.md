@@ -35,9 +35,12 @@ A backup that was started by mistake, or that fills the line while it is needed 
 - Stopping one task and going on with the next.
 - Stopping a restore: it can leave a folder half replaced.
 
+## Decisions
+
+- **No report is emailed for a stopped run**: whoever stopped it knows. It is in the history.
+
 ## Open questions
 
-- Is a report emailed for a stopped run, or does it only show in the next one? Whoever stopped it knows; the proposal is to email none.
 - What happens to a command before the backup that runs on a remote source? Ending the SSH connection does not always end the command there.
 
 ## Done when

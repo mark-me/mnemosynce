@@ -23,7 +23,7 @@ Email is the only way Mnemosynce tells you something by itself. When the mail se
 - **Three kinds**: ntfy, Gotify, and a webhook that gets a JSON message, for anything else.
 - **Next to email or instead of it.** Email stays as it is for who sets nothing.
 - **Off by default**, and there is no server filled in. With a public server, such as ntfy.sh, the names of the tasks go to someone else; the guide says so, and how to use a server of your own.
-- **Tokens stay out of the configuration**, as the mail server's password does: in the environment, or in a file it points to.
+- **The address and the token stay out of the configuration**, as the mail server's password does: in the environment, or in a file it points to.
 - **The same moments as the emails**: a warning is repeated and ended as its email is, not every hour.
 - **A notification that fails** is logged and does not change the result of the backup. Email and notifications do not wait for each other.
 
@@ -33,11 +33,14 @@ Email is the only way Mnemosynce tells you something by itself. When the mail se
 - Other services, such as Telegram or Matrix: ntfy, Gotify or the webhook can pass a message on.
 - A weekly summary as a notification.
 
+## Decisions
+
+- **Failures and warnings only**, not every run: a notification then always means that something needs a look.
+- **The address is set in the environment**, as the token is: an ntfy topic on a public server is as good as a password.
+
 ## Open questions
 
-- Which notifications can be chosen: failures and warnings only, or every run as well, as `email_when` has it?
 - `email_sender` and `email_report` are required now. Instead of email means they become optional; what does a configuration need at least?
-- Does the address go in the configuration file or in the environment? An ntfy topic on a public server is as good as a password.
 
 ## Done when
 
