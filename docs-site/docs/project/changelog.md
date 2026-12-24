@@ -8,10 +8,15 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- A chart on the Snapshots page of a task, which opens with a click: what each snapshot added, in the colour of the retention rule that keeps it. The total for the daily, weekly, monthly and yearly ones shows without opening it. See [the size of the snapshots](../user/restoring.md#the-size-of-the-snapshots) ([#192](https://github.com/mark-me/mnemosynce/issues/192))
+
 ### 🔄 Changed
 
 - A merge to the main branch no longer makes an image, so the tag `main` is no longer updated; it was never a release. Each release also gets the tag of its minor version, such as `1.0`, which follows the fixes of that version only. See [which tag to use](../user/updating.md#which-tag)
 - The foot of each page of the help in the web UI says which version it belongs to, after the copyright
+- The badges of the retention rules, in the *Kept* column, are in one series of blues: the longer a rule keeps a snapshot, the stronger the colour. The chart of the snapshots uses the same
 
 ### 🩹 Fixed
 

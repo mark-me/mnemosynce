@@ -30,6 +30,7 @@ mnemosynce/
 │       ├── auth.py             # Login/logout + login_required decorator
 │       ├── config_history.py   # Every version of backup_config.yml, kept on each write
 │       ├── dashboard_data.py   # Read-only SQLite queries for the dashboard
+│       ├── snapshot_chart.py   # The chart of a task's snapshots
 │       ├── run_state.py        # Thread-safe live run progress (SSE source)
 │       ├── scheduler.py        # APScheduler singleton + live log bridging
 │       ├── setup_guard.py      # setup_complete_required decorator

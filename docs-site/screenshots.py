@@ -425,6 +425,13 @@ class Screen:
     setup: Callable[[], Callable[[], None]] | None = field(default=None, repr=False)
 
 
+def _chart(page) -> None:
+    """The chart of the snapshots, opened, at the top of the window."""
+    page.click("#snapshot-chart > summary")
+    page.evaluate("document.getElementById('snapshot-chart').scrollIntoView()")
+    page.mouse.move(0, 0)
+
+
 def _find(page) -> None:
     page.fill("#find-form input[name=q]", "garden")
     page.click("#find-start")
@@ -511,6 +518,8 @@ def screens(app) -> list[Screen]:
         Screen("space", "/dashboard/space/nextcloud"),
         Screen("snapshots", "/snapshots/documents/"),
         Screen("find", "/snapshots/photos/", prepare=_find, wait="#found:not([hidden])"),
+        # After the other pages with the chart: the browser remembers that it is open
+        Screen("snapshot-chart", "/snapshots/documents/", prepare=_chart),
         Screen("changes", f"/snapshots/documents/compare?old={docs[-8]}&new={docs[-1]}",
                wait="#compare-result:not([hidden])"),
         Screen("restore", f"/snapshots/documents/{docs[-2]}/restore?path=taxes/2026"),

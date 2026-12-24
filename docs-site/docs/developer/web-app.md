@@ -249,6 +249,8 @@ A file downloads with `send_file()`. A folder downloads through `zip_stream()`, 
 
 The task's page lists each snapshot's last check from `LogDB.last_checks()`, and offers **Check**: `POST /snapshots/<task>/<snapshot>/check` with `against` (`remote` or `source`) reserves the run slot, refused with a message while a run is going, starts `scheduler.run_checks()` in a thread with one `Check`, and redirects to the progress view. Against the remote store is offered only for a snapshot that `check.synced()` lists. `GET /snapshots/<task>/checks/<id>` shows a check's result, with each difference by path; a check of another task is a `404`.
 
+The chart above the list comes from `snapshot_chart.chart()`, which turns the figures of `LogDB.snapshot_space()` and `space.retention()` into a width, a rule and the texts per bar, and the totals per rule; it cuts the oldest bar off above `CUT_FROM` (3) times the next one. The template draws the bars as HTML in a `<details>`, `static/js/snapshot_chart.js` adds the tooltips and keeps in the browser's storage whether it is open, and the colours are `--rule-…` in `app.css`, for the bars and the badges of `_kept.html`, with values of their own per theme.
+
 ## Dashboard data — `dashboard_data.py`
 
 Read-only queries against `log.db` returning plain dicts and lists. The routes stay thin — they call these functions and pass the results directly to `render_template`.
