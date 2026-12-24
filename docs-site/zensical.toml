@@ -107,6 +107,7 @@ nav = [
         { "Stop a running backup"        = "project/features/stop-backup.md" },
         { "Push notifications"           = "project/features/push-notifications.md" },
         { "The snapshots in a chart"     = "project/features/snapshot-chart.md" },
+        { "Email without a password"     = "project/features/mail-without-password.md" },
       ]},
       { "v1.2.0 · For everyone" = [
         { "A web UI everyone can use"    = "project/features/accessibility.md" },

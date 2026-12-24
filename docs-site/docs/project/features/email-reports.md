@@ -34,7 +34,7 @@ icon: lucide/mail
 ## Not included
 
 - Other ways to be told, such as ntfy or a webhook; see [push notifications](push-notifications.md).
-- Mail without a password (a relay on the local network); possible later with an empty password.
+- Mail without a password (a relay on the local network); see [email through a server without a password](mail-without-password.md).
 
 ## Decisions
 

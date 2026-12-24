@@ -63,6 +63,7 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.1.0 | [Stop a running backup](stop-backup.md) | Planned | [#190](https://github.com/mark-me/mnemosynce/issues/190) |
 | v1.1.0 | [Push notifications](push-notifications.md) | Planned | [#191](https://github.com/mark-me/mnemosynce/issues/191) |
 | v1.1.0 | [The size of the snapshots in a chart](snapshot-chart.md) | Planned | [#192](https://github.com/mark-me/mnemosynce/issues/192) |
+| v1.1.0 | [Email through a server without a password](mail-without-password.md) | Planned | [#198](https://github.com/mark-me/mnemosynce/issues/198) |
 | v1.2.0 | [A web UI everyone can use](accessibility.md) | Planned | [#193](https://github.com/mark-me/mnemosynce/issues/193) |
 | v1.2.0 | [The web UI in your language](translations.md) | Planned | [#194](https://github.com/mark-me/mnemosynce/issues/194) |
 | v1.3.0 | [More than one remote store](more-remote-stores.md) | Planned | [#195](https://github.com/mark-me/mnemosynce/issues/195) |
