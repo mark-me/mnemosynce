@@ -30,6 +30,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 The [known issues](known-issues.md) without a release:
 
 - A Pillow version that does not crash on a crafted image, for the script that makes the screenshots; waits for a Pillow release with the fix · [#180](https://github.com/mark-me/mnemosynce/issues/180)
+- Tests that also pass just after midnight, whatever the time zone of the machine · [#212](https://github.com/mark-me/mnemosynce/issues/212)
 
 ## 💡 Ideas
 

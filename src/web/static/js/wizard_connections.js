@@ -1,8 +1,6 @@
 /* The connections step of the setup wizard: a card per host, one for the email and one for the
  * notifications, each with its test, and what they say together. */
 
-const nextUrl = document.getElementById("next-btn")?.href;
-
 // Track pass/fail for every card. null = not yet tested.
 const cardState = {};
 document.querySelectorAll("[id^='card-']").forEach(card => {
@@ -31,35 +29,39 @@ function updateOverallBanner() {
   }
 
   const failed = states.filter(s => !s).length;
-  const arrow = '<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>';
   banner.style.display = "block";
   announce(failed ? _("Not all connection tests passed.") : _("All connection tests passed."));
   if (failed) {
-    banner.innerHTML = `
-      <div class="alert alert-warning py-2 d-flex align-items-center gap-2 mb-0">
-        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
-        <span class="small">${ngettext("%(num)s test failed — fix the issues above and re-run.",
-                                       "%(num)s tests failed — fix the issues above and re-run.", failed)}</span>
-      </div>`;
+    showBanner(banner, "alert-warning", "bi-exclamation-triangle-fill",
+               ngettext("%(num)s test failed — fix the issues above and re-run.",
+                        "%(num)s tests failed — fix the issues above and re-run.", failed));
     return;
   }
-  banner.innerHTML = `
-    <div class="alert alert-success py-2 d-flex align-items-center gap-2 mb-0">
-      <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-      <span class="small">${_("All connection tests passed — you're good to continue.")}</span>
-      ${nextUrl ? `<a href="${esc(nextUrl)}" class="btn btn-sm btn-success ms-auto">${_("Next")} ${arrow}</a>` : ""}
-    </div>`;
+  const alert = showBanner(banner, "alert-success", "bi-check-circle-fill",
+                           _("All connection tests passed — you're good to continue."));
   if (nextBtn) {
-    nextBtn.innerHTML = `${_("Next")} ${arrow}`;
+    const next = el("a", "btn btn-sm btn-success ms-auto", ...nextLabel());
+    next.href = nextBtn.href;
+    alert.append(next);
+    nextBtn.replaceChildren(...nextLabel());
     nextBtn.classList.replace("btn-outline-secondary", "btn-primary");
   }
+}
+
+const nextLabel = () => [`${_("Next")} `, icon("bi-arrow-right ms-1")];
+
+function showBanner(banner, colour, name, text) {
+  const alert = el("div", `alert ${colour} py-2 d-flex align-items-center gap-2 mb-0`,
+                   icon(name), el("span", "small", text));
+  banner.replaceChildren(alert);
+  return alert;
 }
 
 /* Run the test of a card, with what its button and badge show meanwhile */
 async function testCard(card, prefix, suffix, url, body, after) {
   const btn = document.getElementById(`${prefix}-btn${suffix}`);
   btn.disabled = true;
-  btn.innerHTML = busyLabel(_("Testing…"));
+  showBusy(btn, _("Testing…"));
   setCardBadge(card, _("Testing…"), "bg-secondary");
   try {
     const data = await postJson(url, body);
@@ -73,7 +75,7 @@ async function testCard(card, prefix, suffix, url, body, after) {
   } finally {
     btn.disabled = false;
     refocus(btn);
-    btn.innerHTML = iconLabel("bi-play", _("Run test"));
+    showLabel(btn, "bi-play", _("Run test"));
   }
 }
 
@@ -90,17 +92,16 @@ function sshLogin(idx) {
 async function runSshTest(idx) {
   const login = sshLogin(idx);
   if (!login) return;
-  let missing;    // the folder the test did not find, as the server read it
   await testCard(`ssh-${idx}`, "ssh", `-${idx}`, TESTS.sshUrl,
                  { ...login, path: sshField(idx, "path") },
                  step => {
-                   if (!step.missing_dir) return "";
-                   missing = step.missing_dir;
-                   return `<button type="button" class="btn btn-outline-warning btn-sm ms-4 mt-1 js-create-dir">
-                             ${iconLabel("bi-folder-plus", _("Create directory"))}</button>`;
+                   if (!step.missing_dir) return null;
+                   const button = el("button", "btn btn-outline-warning btn-sm ms-4 mt-1 js-create-dir");
+                   button.type = "button";
+                   showLabel(button, "bi-folder-plus", _("Create directory"));
+                   button.addEventListener("click", () => createDir(idx, step.missing_dir));
+                   return button;
                  });
-  document.querySelector(`#ssh-steps-${idx} .js-create-dir`)
-    ?.addEventListener("click", () => createDir(idx, missing));
 }
 
 /* What an action on a card's host answered, where its steps are */
@@ -132,7 +133,7 @@ async function copyKey(idx) {
 
   const btn = document.getElementById(`copy-submit-${idx}`);
   btn.disabled = true;
-  btn.innerHTML = busyLabel(_("Installing…"));
+  showBusy(btn, _("Installing…"));
   try {
     const data = await postJson(TESTS.copyKeyUrl, { ...login, key: form.dataset.key, password });
     showAnswer(idx, data);

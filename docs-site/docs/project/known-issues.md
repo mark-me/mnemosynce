@@ -44,3 +44,4 @@ None at the moment.
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
 | Pillow, the package the script for the user guide's screenshots uses, can crash on a crafted image in its `ImageMath` part ([CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)). There is no Pillow release with a fix yet. | Low | None for a running Mnemosynce: Pillow is not in the Docker image, and the script does not use `ImageMath`. | [#180](https://github.com/mark-me/mnemosynce/issues/180) |
+| The tests that stop a backup work out today in the time zone of the machine and run in UTC, so they fail while those are different days. | Low | None for a running Mnemosynce, nor for the checks on GitHub. In the Netherlands the tests fail in the first hour after midnight, in summer the first two. | [Testing](../developer/testing.md), [#212](https://github.com/mark-me/mnemosynce/issues/212) |

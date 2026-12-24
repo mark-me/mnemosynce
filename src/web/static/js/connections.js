@@ -7,7 +7,7 @@ async function runTrust() {
 
   const btn = document.getElementById("trust-btn");
   btn.disabled = true;
-  btn.innerHTML = busyLabel(_("Scanning…"));
+  showBusy(btn, _("Scanning…"));
   try {
     const data = await postJson(TESTS.trustUrl, { host });
     renderSteps(document.getElementById("trust-steps"), document.getElementById("trust-results"),
@@ -17,7 +17,7 @@ async function runTrust() {
   } finally {
     btn.disabled = false;
     refocus(btn);
-    btn.innerHTML = iconLabel("bi-shield-plus", _("Trust host key"));
+    showLabel(btn, "bi-shield-plus", _("Trust host key"));
   }
 }
 
@@ -25,7 +25,8 @@ function setLoading(id, loading) {
   const btn = document.getElementById(id + "-btn");
   btn.disabled = loading;
   if (!loading) refocus(btn);
-  btn.innerHTML = loading ? busyLabel(_("Testing…")) : iconLabel("bi-play", _("Run test"));
+  if (loading) showBusy(btn, _("Testing…"));
+  else showLabel(btn, "bi-play", _("Run test"));
 }
 
 function setTargetBadge(idx, text, cls) {
@@ -40,7 +41,7 @@ async function runTargetTest(idx) {
   const stepsEl = document.getElementById(`target-steps-${idx}`);
   const { user, host, path } = btn.dataset;
   btn.disabled = true;
-  btn.innerHTML = busyLabel(_("Testing…"));
+  showBusy(btn, _("Testing…"));
   try {
     const data = await postJson(TESTS.sshUrl, { user, host, path });
     renderSteps(stepsEl, stepsEl, data.steps || [], data.error || null);
@@ -53,7 +54,7 @@ async function runTargetTest(idx) {
   } finally {
     btn.disabled = false;
     refocus(btn);
-    btn.innerHTML = iconLabel("bi-play", _("Test"));
+    showLabel(btn, "bi-play", _("Test"));
   }
 }
 
