@@ -12,9 +12,11 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 - A chart on the Snapshots page of a task, which opens with a click: what each snapshot added, in the colour of the retention rule that keeps it. The total for the daily, weekly, monthly and yearly ones shows without opening it. See [the size of the snapshots](../user/restoring.md#the-size-of-the-snapshots) ([#192](https://github.com/mark-me/mnemosynce/issues/192))
 - Email through a mail server without a login, such as a relay in the home network: `SMTP_LOGIN=none`, and `SMTP_SECURITY=none` for one without encryption. See [a mail server without a login](../user/configuration.md#a-mail-server-without-a-login) ([#198](https://github.com/mark-me/mnemosynce/issues/198))
+- Push notifications through ntfy, Gotify or a webhook when a run failed, backups stopped, a store fills up, a check found a fault or an email could not be sent, next to the emails or instead of them. Off until you set it in the environment, with a test on the Connections page. See [push notifications](../user/configuration.md#push-notifications) ([#191](https://github.com/mark-me/mnemosynce/issues/191))
 
 ### 🔄 Changed
 
+- `email_sender` and `email_report` are optional: leave out both, and Mnemosynce sends no email. The dashboard warns when neither email nor notifications are set ([#191](https://github.com/mark-me/mnemosynce/issues/191))
 - A merge to the main branch no longer makes an image, so the tag `main` is no longer updated; it was never a release. Each release also gets the tag of its minor version, such as `1.0`, which follows the fixes of that version only. See [which tag to use](../user/updating.md#which-tag)
 - The foot of each page of the help in the web UI says which version it belongs to, after the copyright
 - The badges of the retention rules, in the *Kept* column, are in one series of blues: the longer a rule keeps a snapshot, the stronger the colour. The chart of the snapshots uses the same

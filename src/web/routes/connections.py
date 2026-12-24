@@ -10,8 +10,9 @@ from pathlib import Path
 from flask import Blueprint, current_app, jsonify, render_template, request
 
 from backup_server.mail_server import MailServer
+from backup_server.notify import Notification, Notifier, find_notifier
 from web.auth import login_required
-from web.mail import email_sender, find_configured_server, server_label
+from web.mail import email_sender, find_configured_server, notify_settings, server_label
 from web.setup_state import connection_targets, mark_connection_tested, tested_hosts
 
 
@@ -252,7 +253,16 @@ def index():
         "web/connections.html",
         targets=connection_targets(app),
         mail_server=server_label(app),
+        **notifications(app),
     )
+
+
+def notifications(app) -> dict:
+    """What the Notifications card shows: ``notifier``, the service as a person
+    reads it, and ``notifier_problem``, what is wrong with its settings; both
+    None when notifications are off."""
+    notifier, problem = find_notifier(notify_settings(app))
+    return {"notifier": notifier.label if notifier else None, "notifier_problem": problem}
 
 
 @bp.route("/ssh", methods=["POST"])
@@ -505,3 +515,36 @@ def test_email():
         return jsonify({"success": False, "steps": [], "error": problem}), 400
     result = _test_email(server, sender, recipient)
     return jsonify(result)
+
+
+@bp.route("/notification", methods=["POST"])
+@login_required
+def test_notification():
+    """Handle an AJAX request to send a test notification, and return JSON.
+
+    It goes through the service the environment sets (see
+    ``backup_server.notify``), with the result.
+    """
+    notifier, problem = find_notifier(notify_settings(current_app._get_current_object()))
+    if notifier is None:
+        return jsonify({"success": False, "steps": [], "error": problem or (
+            "Notifications are off: set NOTIFY_SERVICE and NOTIFY_URL in the environment.")}), 400
+    return jsonify(_test_notification(notifier))
+
+
+def _test_notification(notifier: Notifier) -> dict:
+    """Send a test notification.
+
+    Returns:
+        dict: ``success``, and ``steps``: the one step, as ``_test_email`` gives them.
+    """
+    problem = notifier.send(Notification(
+        "test", "Mnemosynce: test notification",
+        ("Notifications work. You get one when something needs a look.",), problem=False))
+    if problem:
+        logger.warning("No test notification through %s: %s", notifier.label, problem)
+    return {"success": problem is None, "steps": [{
+        "label": f"Send a test notification through {notifier.label}",
+        "ok": problem is None,
+        "detail": problem or "",
+    }]}

@@ -16,7 +16,7 @@ from flask import (
 )
 from markupsafe import escape
 
-from backup_server.config_file import DEFAULT_EMAIL_WHEN, WEEKDAYS
+from backup_server.config_file import DEFAULT_EMAIL_WHEN, WEEKDAYS, email_addresses
 from web.auth import login_required
 from web.mail import email_sender, find_configured_server, read_config
 from web.redirects import next_url
@@ -79,6 +79,7 @@ def index():
         status=get_job_status(app),
         email=load_email_settings(app),
         weekdays=WEEKDAYS,
+        email_off=email_addresses(read_config(app)) is None,
     )
 
 
@@ -147,7 +148,8 @@ def _check_mail(app) -> str | None:
     """Log in to the mail server before a backup run, so the run does not
     fail to send its report.
 
-    Only when a report will be emailed after every run: with ``failures`` or
+    Only when a report will be emailed after every run: without addresses no
+    email is sent, and with ``failures`` or
     ``weekly`` a run is started even when mail does not work, as most runs
     send nothing, and a failure to send is logged.
 
@@ -158,7 +160,8 @@ def _check_mail(app) -> str | None:
         str | None: A human-readable error message, or ``None`` on success.
     """
     config = read_config(app)
-    if config.get("email_when", DEFAULT_EMAIL_WHEN) != "every_run":
+    if config.get("email_when", DEFAULT_EMAIL_WHEN) != "every_run" \
+            or email_addresses(config) is None:
         return None
     sender = email_sender(app, config)
     server, problem = find_configured_server(app, sender)

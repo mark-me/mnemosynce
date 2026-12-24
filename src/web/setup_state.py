@@ -51,7 +51,7 @@ from urllib.parse import quote
 import yaml
 from flask import current_app
 
-from backup_server.config_file import task_cron
+from backup_server.config_file import EMAIL_KEYS, REQUIRED_KEYS, email_addresses, task_cron
 
 logger = logging.getLogger(__name__)
 
@@ -90,8 +90,10 @@ def _read_config(app) -> dict | None:
 
 def _check_config(parsed: dict | None) -> bool:
     """Return True if the config exists and has all required keys."""
-    required = ["dir_backup_local", "dir_backup_remote", "email_sender", "email_report", "tasks"]
-    return parsed is not None and all(k in parsed for k in required)
+    if parsed is None:
+        return False
+    required = REQUIRED_KEYS + (EMAIL_KEYS if email_addresses(parsed) else [])
+    return all(k in parsed for k in required)
 
 
 def _tasks(parsed: dict | None) -> list[dict]:

@@ -28,7 +28,7 @@ Each check is evaluated freshly on every call to `get_setup_status()`, which rea
 
 - `CONFIG_PATH` exists, and
 - it parses as valid YAML, and
-- all five required keys are present: `dir_backup_local`, `dir_backup_remote`, `email_sender`, `email_report`, `tasks`.
+- the required keys are present: `dir_backup_local`, `dir_backup_remote`, `tasks`, and `email_sender` with `email_report` when one of them is filled in.
 
 The same structural check is used by the config editor route before saving — the web UI and the setup state are always in agreement.
 

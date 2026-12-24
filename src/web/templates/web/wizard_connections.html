@@ -136,6 +136,7 @@
     </div>
   {% endif %}
 
+  {% if not email_off %}
   {# ------------------------------------------------------------------ #}
   {# Email test                                                          #}
   {# ------------------------------------------------------------------ #}
@@ -171,6 +172,34 @@
       </div>
     </div>
   </div>
+
+  {% endif %}
+  {% if notifier or notifier_problem %}
+  {# ------------------------------------------------------------------ #}
+  {# Notification test, when notifications are set                       #}
+  {# ------------------------------------------------------------------ #}
+  <div class="col-12 col-lg-6">
+    <div class="card shadow-sm h-100" id="card-notify">
+      <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
+        <i class="bi bi-bell"></i>Notifications
+        <span class="ms-auto badge bg-secondary" id="badge-notify">Not tested</span>
+      </div>
+      <div class="card-body">
+        <p class="text-body-secondary small mb-3">
+          {% if notifier %}Sends a test notification through {{ notifier }}, the service
+          set in the environment.{% else %}The settings of the notifications in the
+          environment are not right: the test says what is wrong.{% endif %}
+        </p>
+        <button class="btn btn-success btn-sm w-100" id="notify-btn" onclick="runNotifyTest()">
+          <i class="bi bi-play me-1"></i>Run test
+        </button>
+      </div>
+      <div class="card-footer bg-transparent" id="notify-results" style="display:none">
+        <div id="notify-steps"></div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
 
 </div>
 
@@ -210,7 +239,8 @@
   const cardState = {};
   const sshCardCount = {{ remote_hosts | length if remote_hosts else 1 }};
   for (let i = 1; i <= sshCardCount; i++) cardState[`ssh-${i}`] = null;
-  cardState["email"] = null;
+  if (document.getElementById("card-email")) cardState["email"] = null;
+  if (document.getElementById("card-notify")) cardState["notify"] = null;
 
   function setCardBadge(badgeId, success) {
     const badge = document.getElementById(badgeId);
@@ -392,6 +422,35 @@
     } finally {
       btn.disabled  = false;
       btn.innerHTML = "Install";
+    }
+  }
+
+  async function runNotifyTest() {
+    const btn = document.getElementById("notify-btn");
+    btn.disabled  = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Testing…';
+    let success = false;
+    try {
+      const resp = await fetch("{{ url_for('connections.test_notification') }}", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
+      const data = await resp.json();
+      renderSteps(
+        document.getElementById("notify-steps"),
+        document.getElementById("notify-results"),
+        data.steps || [], data.error || null,
+      );
+      success = !!data.success;
+    } catch (err) {
+      alert("Request failed: " + err);
+    } finally {
+      cardState["notify"] = success;
+      setCardBadge("badge-notify", success);
+      updateOverallBanner();
+      btn.disabled  = false;
+      btn.innerHTML = '<i class="bi bi-play me-1"></i>Run test';
     }
   }
 

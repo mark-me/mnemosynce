@@ -28,9 +28,11 @@ import logging
 import yaml
 from flask import Blueprint, current_app, flash, redirect, render_template, url_for
 
+from backup_server.config_file import email_addresses
 from web.auth import login_required
-from web.mail import server_label
+from web.mail import read_config, server_label
 from web.routes.config_editor import _config_path, _read_raw
+from web.routes.connections import notifications
 from web.routes.ssh_keys import _config_hosts, _list_keys, remote_store
 from web.scheduler import get_job_status, load_schedule
 from web.setup_state import (
@@ -330,6 +332,10 @@ def step_connections():
     except Exception:
         ctx["email_report"] = ""
     ctx["mail_server"] = server_label(app)
+    ctx.update(notifications(app))
+    # Without addresses in the configuration no email is sent: nothing to test
+    config = read_config(app)
+    ctx["email_off"] = bool(config) and email_addresses(config) is None
     return render_template("web/wizard_connections.html", **ctx)
 
 

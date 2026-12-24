@@ -46,6 +46,8 @@ _NOT_IN_THE_FILE = [
     "ADMIN_USER and ADMIN_PASSWORD, the login of the web UI",
     "The mail server: SMTP_HOST with SMTP_USER and SMTP_PASSWORD or "
     "SMTP_PASSWORD_FILE, or with SMTP_LOGIN; or GMAIL_PASSWORD",
+    "The notifications: NOTIFY_SERVICE with NOTIFY_URL and NOTIFY_TOKEN, or their _FILE "
+    "variants, and WEB_URL",
     "SECRET_KEY, which signs the logins",
     "TZ, the time zone the schedules run in",
     "The mounts of the stores and of the local sources, at the paths the configuration names",

@@ -18,8 +18,10 @@ from flask import (
 )
 
 from backup_server.config_file import (
+    REQUIRED_KEYS,
     bandwidth_limit_errors,
     before_backup_errors,
+    email_address_errors,
     email_errors,
     monthly_check_errors,
     stale_after_errors,
@@ -76,6 +78,7 @@ def _empty_template() -> str:
 # Mnemosynce configuration
 dir_backup_local: /mnt/backup/local
 dir_backup_remote: user@backup-host:/mnt/backup/remote
+# Who the reports are from and go to; leave out both to get no email
 email_sender: your.account@gmail.com
 email_report: you@example.com
 # email_admin: admin@example.com
@@ -173,10 +176,10 @@ def _validate(raw_yaml: str) -> list:
         return [_syntax_error(exc)]
     if not isinstance(parsed, dict):
         return ["Config must be a YAML mapping."]
-    required = ["dir_backup_local", "dir_backup_remote", "email_sender", "email_report", "tasks"]
-    missing = [k for k in required if k not in parsed]
+    missing = [k for k in REQUIRED_KEYS if k not in parsed]
     if missing:
         errors.append(f"Missing required keys: {', '.join(missing)}")
+    errors.extend(email_address_errors(parsed))
     errors.extend(email_errors(parsed))
     errors.extend(store_warning_errors(parsed))
     errors.extend(bandwidth_limit_errors(parsed))

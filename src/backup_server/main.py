@@ -8,11 +8,12 @@ from pathlib import Path
 from config import get_config
 
 from .backup_task import BackupTask, task_lock_held
-from .config_file import DEFAULT_EMAIL_WHEN, ConfigFile, sync_bandwidth_limit
+from .config_file import DEFAULT_EMAIL_WHEN, ConfigFile, email_addresses, sync_bandwidth_limit
 from .database import LogDB
 from .email_report import EmailReport, run_failed
 from .logging_config import setup_logging
 from .mail_server import MailSettingsError, mail_server
+from .notify import email_failed, failed_run, find_notifier, notify
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +65,8 @@ def main(
     task_name: str | list[str] | None = None,
     progress_file: str | None = None,
 ) -> None:
-    """Run backup tasks and send a status report email.
+    """Run backup tasks, and tell how they went: a report by email, and a
+    notification when something failed.
 
     When *task_name* is given only that task, or those tasks, are executed, in
     config order; otherwise all tasks in the config are run in order.
@@ -76,8 +78,9 @@ def main(
     Args:
         file_config (str): Path to the YAML configuration file.
         mail_settings: The settings of the mail server (see
-            ``backup_server.mail_server``); by default the environment. The web
-            app passes its own copy of them.
+            ``backup_server.mail_server``) and of the notifications (see
+            ``backup_server.notify``); by default the environment. The web app
+            passes its own copy of them.
         task_name (str | list[str] | None): If set, run only the task with
             this name, or the tasks with these names.
         progress_file (str | None): File for the sync script's progress, which
@@ -158,38 +161,76 @@ def main(
 
 
 def _report(
-    backup: dict, mail_settings: Mapping[str, str], log_db: LogDB, lst_task_status: list,
+    backup: dict, settings: Mapping[str, str], log_db: LogDB, lst_task_status: list,
     run_log_path: Path,
 ) -> None:
+    """Tell how the run went: by email (``_email_report``), and with a
+    notification when something failed, an earlier run was interrupted or
+    missed, or the email could not be sent.
+
+    The two do not wait for each other. The notices were told when either got
+    through; otherwise they wait for the next run.
+    """
+    notices = log_db.unreported_notices()
+    checks = log_db.unreported_checks()
+    # Made before the report, which adds the steps that did not run
+    note = failed_run(lst_task_status, notices) if run_failed(lst_task_status, notices) else None
+    addresses = email_addresses(backup)
+    emailed = None
+    if addresses is not None:
+        emailed = _email_report(backup, addresses, settings, log_db, lst_task_status,
+                                notices, checks, run_log_path)
+        if emailed is False:
+            note = note.without_email() if note else email_failed(
+                "back-up report", ("Nothing failed in the backup itself.",))
+    told = notify(settings, note) if note else False
+
+    # Nobody to tell: the notices are not kept for the day there is
+    nobody = addresses is None and find_notifier(settings) == (None, None)
+    if emailed or told or nobody:
+        log_db.mark_reported([notice["id"] for notice in notices])
+    # A notification does not name the checks: they wait for an email. A check
+    # that found a fault was told when it ended.
+    if emailed or addresses is None:
+        log_db.mark_checks_reported([check["id"] for check in checks])
+
+
+def _email_report(
+    backup: dict, addresses: tuple[str, str], settings: Mapping[str, str], log_db: LogDB,
+    lst_task_status: list, notices: list, checks: list, run_log_path: Path,
+) -> bool | None:
     """Email the report of the run, when ``email_when`` asks for one.
 
     With ``every_run`` every run is reported; with ``failures`` and with
     ``weekly`` (whose summary the web app sends) only a run in which something
-    failed, or after an earlier run was interrupted or missed. A report that
-    cannot be sent is logged, and its notices wait for the next one.
+    failed, or after an earlier run was interrupted or missed.
+
+    Returns:
+        True when it was sent, False when it could not be, which is logged,
+        and None when there was nothing to email.
     """
-    notices = log_db.unreported_notices()
-    checks = log_db.unreported_checks()
     when = backup.get("email_when", DEFAULT_EMAIL_WHEN)
     if when != "every_run" and not run_failed(lst_task_status, notices):
         logger.info("No report emailed: nothing failed, and email_when is '%s'", when)
-        return
+        return None
+    sender, report = addresses
+    if not sender or not report:
+        logger.error("Could not send the back-up report: email_sender or email_report is empty")
+        return False
     try:
-        server = mail_server(mail_settings, backup["email_sender"])
+        server = mail_server(settings, sender)
     except MailSettingsError as exc:
         logger.error("Could not send the back-up report: %s", exc)
-        return
+        return False
     email = EmailReport(
-        email_sender=backup["email_sender"],
-        email_recipient=backup["email_report"],
+        email_sender=sender,
+        email_recipient=report,
         email_admin=backup["email_admin"],
         db_log=log_db,
         send=server.send,
         app_log=run_log_path,
     )
-    if email.send_mail(lst_task_status=lst_task_status, notices=notices, checks=checks):
-        log_db.mark_reported([notice["id"] for notice in notices])
-        log_db.mark_checks_reported([check["id"] for check in checks])
+    return email.send_mail(lst_task_status=lst_task_status, notices=notices, checks=checks)
 
 
 if __name__ == "__main__":

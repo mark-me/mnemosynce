@@ -1,5 +1,5 @@
-"""The web app's side of the mail server: its settings, from the app's
-configuration, and the From address, from ``backup_config.yml``."""
+"""The web app's side of the mail server and the notifications: their
+settings, from the app's configuration, and the From address, from ``backup_config.yml``."""
 
 from pathlib import Path
 
@@ -12,11 +12,17 @@ from backup_server.mail_server import (
     find_mail_server,
     mail_server,
 )
+from backup_server.notify import NOTIFY_SETTINGS
 
 
 def mail_settings(app) -> dict[str, str]:
     """The mail server's settings, as the engine reads them from the environment."""
     return {name: app.config.get(name, "") or "" for name in MAIL_SETTINGS}
+
+
+def notify_settings(app) -> dict[str, str]:
+    """The settings of the notifications, as ``backup_server.notify`` reads them."""
+    return {name: app.config.get(name, "") or "" for name in NOTIFY_SETTINGS}
 
 
 def read_config(app) -> dict:

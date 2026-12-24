@@ -16,6 +16,7 @@ Mnemosynce gives you two live views and a full history log to keep tabs on your 
 The dashboard is the default home after setup. It shows:
 
 - **A running backup** — while a backup runs, a card at the top (see below)
+- **Nobody is told** — a warning when neither email nor notifications are set (see [How you hear that something is wrong](#how-you-hear-that-something-is-wrong))
 - **Missed runs** — a warning for each scheduled backup that did not run (see [Runs that did not happen](#runs-that-did-not-happen))
 - **Summary cards** — total runs, successful runs, failed runs, time of last run
 - **Local and remote store** — for each, its free space, what backups and other data take, and how fast it fills (see [the local store](#the-local-store) and [the remote store](#the-remote-store))
@@ -62,7 +63,7 @@ A backup can also stop without anything failing: a schedule switched off by mist
 - **The limit** is `stale_after_days` in the [task](configuration.md#task-fields). Without it, the limit follows from the task's schedule, or the global schedule: the longest time between two of its runs, plus a day. That gives 2 days for a daily backup and 8 for a weekly one. A schedule that is switched off keeps its limit, so a schedule switched off by mistake is noticed; a task without any schedule has no limit and no warning.
 - **A successful run** is a run in which every step succeeded. When the backup succeeded but the sync did not, the warning says *No copy on the remote store for 3 days*; otherwise *No backup for 3 days*. A task that has never succeeded counts from its first run, or, when it never ran, from when Mnemosynce first watched it.
 - **On the dashboard**, a red warning above the summary names the tasks over their limit, and in the task table such a task has a red badge with the same text. Hover over it to see its limit.
-- **By email**, to `email_report` and, when it is set and different, `email_admin`: once when a task goes over its limit, again every three days while it stays over, and once when it is back. This is separate from the [email reports](#email-reports) and does not depend on `email_when`. Mnemosynce checks every hour; an email that could not be sent is tried again at the next check. The web app does the checking, so it needs the web app to run, as it does in Docker.
+- **By email**, to `email_report` and, when it is set and different, `email_admin`, and with a [notification](#how-you-hear-that-something-is-wrong) when that is set: once when a task goes over its limit, again every three days while it stays over, and once when it is back. This is separate from the [email reports](#email-reports) and does not depend on `email_when`. Mnemosynce checks every hour; a warning that got through neither way is tried again at the next check. The web app does the checking, so it needs the web app to run, as it does in Docker.
 
 ### Readiness strip
 
@@ -164,7 +165,7 @@ Each count also writes down the size and free space of the file system the local
 
 The other data counts too: it fills the same disk, and a store that is full makes backups fail, whatever filled it.
 
-When the store would be full within `store_warning_days` (two weeks by default; see [the configuration](configuration.md#top-level-fields)), the dashboard shows a red warning, and Mnemosynce emails `email_report` and, when it is set and different, `email_admin`: once when the warning begins, every three days while it lasts, and once when the store has room again. It checks every hour, as for [a backup that stopped](#a-backup-that-stopped), and needs the web app to run.
+When the store would be full within `store_warning_days` (two weeks by default; see [the configuration](configuration.md#top-level-fields)), the dashboard shows a red warning, and Mnemosynce emails `email_report` and, when it is set and different, `email_admin`, and sends a [notification](#how-you-hear-that-something-is-wrong) when that is set: once when the warning begins, every three days while it lasts, and once when the store has room again. It checks every hour, as for [a backup that stopped](#a-backup-that-stopped), and needs the web app to run.
 
 ### The remote store
 
@@ -175,6 +176,27 @@ After a sync that succeeded, the space step also counts the task's folder on the
 **What it could not count** is listed in a yellow box above them, with the reason, such as a remote server that could not be reached, or a tool that is missing there; a dash marks each figure that is missing. This never makes the step or the task fail, and is not in the [email reports](#email-reports).
 
 **On the dashboard**, a **Remote store** card next to the local one, with its free space, what the backups and other data take, its pace, and about when it is full, worked out as for [the local store](#the-local-store), from the counts of the remote store. When the last count of a task missed a figure, the card names the task, with a link to its page. The warning and its emails work as for the local store, with the same `store_warning_days`, on their own: the subject says *Remote backup store*.
+
+---
+
+## How you hear that something is wrong
+
+By email, with a [push notification](configuration.md#push-notifications) through ntfy, Gotify or a webhook, or both:
+
+| When | Email | Notification |
+|------|-------|--------------|
+| A run failed, or an earlier one was interrupted or missed | The [report](#email-reports), with the details and the logs | The task and the step that failed |
+| [A backup stopped](#a-backup-that-stopped) | Yes | Yes |
+| [A store fills up](#the-local-store) | Yes | Yes |
+| [A check of a snapshot](restoring.md#checking-a-snapshot) found a fault, or the monthly check could not be done | Yes | Yes |
+| An email could not be sent | | Yes |
+| A run went well, or the week is over | As [`email_when`](#email-reports) says | No |
+
+- **A notification always means that something needs a look**, or that a warning is over. `email_when` does not change it.
+- **They do not wait for each other.** When the email cannot be sent, the notification says so; when the notification cannot be sent, the application log says why. Neither changes the result of the backup.
+- **A warning is repeated every three days**, both ways, and ended once. It counts as told when the email or the notification got through; when neither did, Mnemosynce tries again an hour later.
+
+With neither set, the dashboard warns that you will not hear when a backup fails. It also warns when the settings of the notifications are not right.
 
 ---
 
@@ -213,7 +235,7 @@ The subject says whether all went well, such as *Weekly back-up summary · all 1
 
     The summary needs Mnemosynce's web app to run, as it does in Docker. Without the web app, no summary goes out.
 
-When the server is down at that moment, or the mail server does not answer, the summary goes out once it can; a summary that failed is tried again an hour later. The first summary after choosing `weekly` covers the time from that choice.
+When the server is down at that moment, or the mail server does not answer, the summary goes out once it can; a summary that failed is tried again an hour later. With [notifications](#how-you-hear-that-something-is-wrong) set, one says that it could not be sent. The first summary after choosing `weekly` covers the time from that choice.
 
 ---
 

@@ -94,14 +94,18 @@ _MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024  # 20 MB (compressed)
 Send = Callable[[str, list[str], str], None]
 
 
+def step_failed(step: dict) -> bool:
+    """Whether a step of the backup failed. Counting the space is not part of
+    the backup: when only that failed, the dashboard shows it."""
+    return not step.get("success") and step["step"] != SPACE_STEP
+
+
 def run_failed(lst_task_status: list, notices: list) -> bool:
-    """Whether a run is worth an email when only failures are: a task or one
-    of its steps failed, or an earlier run was interrupted or missed. Counting
-    the space is not part of the backup: when only that failed, the
-    dashboard shows it."""
+    """Whether a run is worth an email when only failures are, and a
+    notification: a task or one of its steps failed, or an earlier run was
+    interrupted or missed."""
     return bool(notices) or any(
-        not task["success"]
-        or not all(step.get("success") for step in task["steps"] if step["step"] != SPACE_STEP)
+        not task["success"] or any(step_failed(step) for step in task["steps"])
         for task in lst_task_status
     )
 

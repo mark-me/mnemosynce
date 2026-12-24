@@ -8,7 +8,7 @@
 <h2 class="h4 mb-1"><i class="bi bi-wifi me-2"></i>Test Connections {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
 <p class="text-body-secondary small mb-4">
   Verify that your backup server can reach its sources, destinations,
-  and email provider before running a backup.
+  mail server and notification service before running a backup.
 </p>
 
 {% if targets %}
@@ -165,6 +165,33 @@
     </div>
   </div>
 
+  <!-- Notification test -->
+  <div class="col-12 col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-bell"></i>Notifications
+        <span class="ms-auto">{{ help.help_link("user/configuration", "push-notifications", "Push notifications in the documentation") }}</span>
+      </div>
+      <div class="card-body">
+        <p class="text-body-secondary small">
+          {% if notifier %}Sends a test notification through {{ notifier }}, the service set
+          in the environment. You get one when a backup failed or something else needs
+          a look.{% elif notifier_problem %}No notifications are sent, as their settings in the
+          environment are not right: {{ notifier_problem }}{% else %}Notifications are off. With
+          ntfy, Gotify or a webhook set in the environment you get a message when a backup
+          failed or something else needs a look.{% endif %}
+        </p>
+        <button class="btn btn-primary btn-sm w-100" id="notify-btn"
+                onclick="runTest('notify')" {% if not notifier %}disabled{% endif %}>
+          <i class="bi bi-play me-1"></i>Run test
+        </button>
+      </div>
+      <div class="card-footer bg-transparent" id="notify-results" style="display:none">
+        <div id="notify-steps"></div>
+      </div>
+    </div>
+  </div>
+
 </div>
 {% endblock %}
 
@@ -301,6 +328,9 @@
       if (!user || !host) { alert("User and Host are required."); setLoading(type, false); return; }
       url  = "{{ url_for('connections.test_ssh') }}";
       body = { user, host, path };
+    } else if (type === "notify") {
+      url  = "{{ url_for('connections.test_notification') }}";
+      body = {};
     } else {
       const recipient = document.getElementById("email-recipient").value.trim();
       url  = "{{ url_for('connections.test_email') }}";

@@ -8,9 +8,9 @@ off (``enabled: false``) keeps its limit, so a schedule switched off by
 mistake warns; a task without any schedule has no limit unless it sets one.
 
 The dashboard asks ``late_tasks`` when it is shown. A job checks every hour
-(``check_stale``) and emails ``email_report`` and ``email_admin`` when a task
-goes late, again every three days while it stays late, and once when it is
-back, also when no run happens at all to send a report.
+(``check_stale``) and tells the owner (``web.tell``) when a task goes late,
+again every three days while it stays late, and once when it is back, also
+when no run happens at all to send a report.
 """
 
 import logging
@@ -21,11 +21,11 @@ from functools import lru_cache
 from pathlib import Path
 
 from backup_server.database import LogDB
-from backup_server.email_report import send_message
-from backup_server.mail_server import MailSettingsError
-from backup_server.stale_warning import compose
+from backup_server.notify import Notification
+from backup_server.stale_warning import compose, subject
 from web.clock import server_zone
-from web.mail import configured_server, read_config
+from web.mail import read_config
+from web.tell import tell
 
 logger = logging.getLogger(__name__)
 
@@ -148,19 +148,20 @@ def _late(db: LogDB, task_limits: dict[str, int], now: float) -> tuple[dict, dic
 
 
 def check_stale(app, now: float | None = None) -> bool:
-    """Email about the tasks that went late, stay late, or are back.
+    """Tell about the tasks that went late, stay late, or are back, by email
+    and with a notification.
 
     A task that goes over its limit is in the next email; while it stays over,
     again every three days; when it has a successful run again, once more. One
-    email holds all of them. When it cannot be sent, nothing is marked as
-    emailed, so the next check tries again.
+    message holds all of them. When neither can be sent, nothing is marked as
+    told, so the next check tries again.
 
     Args:
         app: The Flask application.
         now: The time to check at (Unix time); the current time by default.
 
     Returns:
-        bool: True when an email was sent.
+        bool: True when an email or notification was sent.
     """
     now = time.time() if now is None else now
     config = read_config(app)
@@ -183,7 +184,7 @@ def check_stale(app, now: float | None = None) -> bool:
                 db.set_stale_state(task, states[task]["first_seen"], None, None)
         if not (went_late or still_late or back):
             return False
-        if not _email(app, config, late, went_late + still_late, back):
+        if not _tell(app, config, late, went_late + still_late, back):
             return False
         for task in went_late:
             db.set_stale_state(task, states[task]["first_seen"], now, now)
@@ -194,23 +195,14 @@ def check_stale(app, now: float | None = None) -> bool:
     return True
 
 
-def _email(app, config: dict, late: dict, late_names: list[str], back: list[str]) -> bool:
-    """Send one email about *late_names* and *back*; True when it was sent."""
-    sender, report = config.get("email_sender"), config.get("email_report")
-    if not sender or not report:
-        logger.error("Cannot email that backups stopped: email_sender or email_report is not set")
-        return False
-    try:
-        server = configured_server(app, str(sender))
-    except MailSettingsError as exc:
-        logger.error("Could not email that backups stopped: %s", exc)
-        return False
-    recipients = [str(report)]
-    admin = config.get("email_admin")
-    if admin and admin != report:
-        recipients.append(str(admin))
+def _tell(app, config: dict, late: dict, late_names: list[str], back: list[str]) -> bool:
+    """Tell about *late_names* and *back*; True when an email or notification was sent."""
     lines = [{"task": task, **late[task]} for task in late_names]
-    message = compose(lines, back, str(sender), recipients)
-    return send_message(server.send, str(sender), recipients, message.as_string(),
-                        "late backups")
-
+    note = Notification(
+        "backups_stopped", subject(lines, back),
+        (*(f"{line['task']}: {line['text']}" for line in lines),
+         *(f"{task}: has a successful backup again" for task in back)),
+        problem=bool(lines),
+    )
+    return tell(app, config, "late backups",
+                lambda sender, recipients: compose(lines, back, sender, recipients), note)

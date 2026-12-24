@@ -85,6 +85,16 @@ class BaseConfig:
     GMAIL_PASSWORD: str = os.getenv("GMAIL_PASSWORD", "")
     GMAIL_PASSWORD_FILE: str = os.getenv("GMAIL_PASSWORD_FILE", "")
 
+    # --- Push notifications (see backup_server.notify) ---
+    # Without NOTIFY_SERVICE there are none.
+    NOTIFY_SERVICE: str = os.getenv("NOTIFY_SERVICE", "")
+    NOTIFY_URL: str = os.getenv("NOTIFY_URL", "")
+    NOTIFY_URL_FILE: str = os.getenv("NOTIFY_URL_FILE", "")
+    NOTIFY_TOKEN: str = os.getenv("NOTIFY_TOKEN", "")
+    NOTIFY_TOKEN_FILE: str = os.getenv("NOTIFY_TOKEN_FILE", "")
+    # The address of this web UI, for the link in a notification
+    WEB_URL: str = os.getenv("WEB_URL", "")
+
     def ensure_dirs(self) -> None:
         """Create all required data directories if they do not exist.
 
@@ -145,6 +155,13 @@ class TestConfig(BaseConfig):
     SMTP_PASSWORD: str = ""
     SMTP_PASSWORD_FILE: str = ""
     SMTP_LOGIN: str = ""
+    # Nor its notifications
+    NOTIFY_SERVICE: str = ""
+    NOTIFY_URL: str = ""
+    NOTIFY_URL_FILE: str = ""
+    NOTIFY_TOKEN: str = ""
+    NOTIFY_TOKEN_FILE: str = ""
+    WEB_URL: str = ""
 
 
 class ProductionConfig(BaseConfig):

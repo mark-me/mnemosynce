@@ -186,6 +186,13 @@
     <span class="ms-auto">{{ help.help_link("user/monitoring", "email-reports", "Email reports in the documentation") }}</span>
   </div>
   <div class="card-body">
+    {% if email_off %}
+    <p class="small mb-3" id="email-off">
+      <i class="bi bi-info-circle me-1"></i>No email is sent: <code>email_sender</code> and
+      <code>email_report</code> are not in the <a href="{{ url_for('config_editor.editor') }}">configuration</a>.
+      The choice below counts once they are.
+    </p>
+    {% endif %}
     <form method="post" action="{{ url_for('schedule.save_email') }}">
       {{ csrf_field() }}
       <fieldset class="mb-3">

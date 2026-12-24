@@ -16,6 +16,7 @@ mnemosynce/
 │   │   ├── config_file.py      # Reads and validates backup_config.yml
 │   │   ├── database.py         # SQLite writer (LogDB)
 │   │   ├── email_report.py     # Composes and sends the HTML status email
+│   │   ├── notify.py           # Push notifications: ntfy, Gotify or a webhook
 │   │   ├── logging_config.py   # JSON structured logging setup
 │   │   ├── main.py             # CLI entry point
 │   │   ├── backup.sh           # rsync snapshot script
@@ -36,6 +37,7 @@ mnemosynce/
 │       ├── setup_guard.py      # setup_complete_required decorator
 │       ├── setup_state.py      # Session-backed readiness checks
 │       ├── task_form.py        # A task as form fields, written with ruamel.yaml
+│       ├── tell.py             # Sends a warning by email and as a notification
 │       ├── transfer.py         # The encrypted export of the data folder, and its import
 │       ├── routes/             # Flask blueprints (one file per feature area)
 │       │   ├── config_editor.py

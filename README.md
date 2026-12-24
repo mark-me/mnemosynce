@@ -27,7 +27,8 @@ A beautiful, reliable backup orchestrator for Linux home servers. Mnemosynce (Mn
 - **Moving to another server** - One encrypted file takes the configuration, the keys and the history along to a new server
 - **Scheduled runs** - Built-in APScheduler with flexible cron-style timing
 - **Email reports** - Through Gmail or any SMTP server: after every run, only when something failed, or as a weekly summary, with log attachments on failures
-- **Stopped-backup warning** - Warns on the dashboard and by email when a task has had no successful backup for longer than its schedule allows
+- **Push notifications** - Through ntfy, Gotify or a webhook, next to email or instead of it, when something needs a look
+- **Stopped-backup warning** - Warns on the dashboard, by email and with a notification when a task has had no successful backup for longer than its schedule allows
 - **Health check** - `/health` for Docker, `/health/backups` for monitoring tools such as Uptime Kuma
 - **Where the space goes** - Per task and per snapshot, the space the backups really take, and for the local and the remote store how fast they fill, with a warning before one is full
 - **Works offline** - The web UI serves its own styles and scripts, and the user guide of its own version as its help, so it needs no internet
@@ -180,6 +181,7 @@ mnemosynce/
 │   │   ├── database.py        # SQLite run log
 │   │   ├── email_report.py    # Composes and sends the HTML status email
 │   │   ├── mail_server.py     # Gmail or any SMTP server, from the environment
+│   │   ├── notify.py          # Push notifications through ntfy, Gotify or a webhook
 │   │   ├── weekly_summary.py  # Composes the weekly summary email
 │   │   ├── stale_warning.py   # Composes the email when backups stopped
 │   │   ├── space.py           # Counts where the space goes, locally and over SSH
@@ -200,7 +202,8 @@ mnemosynce/
 │       ├── scheduler.py       # APScheduler singleton + live log bridging
 │       ├── setup_state.py     # The setup checks, and setup_state.json
 │       ├── missed_runs.py     # Heartbeat, interrupted and missed runs
-│       ├── stale.py           # Which tasks are late, and the warning email
+│       ├── stale.py           # Which tasks are late, and the warning
+│       ├── tell.py            # Sends a warning by email and as a notification
 │       ├── health.py          # /health and /health/backups
 │       ├── store.py           # The stores' pace, and the warning before one is full
 │       ├── docs.py            # The help links, and the help under /help/

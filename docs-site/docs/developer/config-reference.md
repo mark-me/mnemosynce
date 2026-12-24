@@ -29,6 +29,12 @@ classDiagram
         +GMAIL_ADDRESS: str
         +GMAIL_PASSWORD: str
         +GMAIL_PASSWORD_FILE: str
+        +NOTIFY_SERVICE: str
+        +NOTIFY_URL: str
+        +NOTIFY_URL_FILE: str
+        +NOTIFY_TOKEN: str
+        +NOTIFY_TOKEN_FILE: str
+        +WEB_URL: str
         +ensure_dirs()
     }
     class DevelopmentConfig {
@@ -83,6 +89,7 @@ All configuration values are read from environment variables (or from `.env` in 
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_PASSWORD_FILE`, `SMTP_LOGIN` | `""` | The [mail server](../user/configuration.md#the-mail-server); `web/mail.py` passes them to `backup_server.mail_server`. |
 | `GMAIL_PASSWORD`, `GMAIL_PASSWORD_FILE` | `""` | The Gmail app password, used when `SMTP_HOST` is not set. |
 | `GMAIL_ADDRESS` | `""` | The From address of the email test while there is no configuration yet. |
+| `NOTIFY_SERVICE`, `NOTIFY_URL`, `NOTIFY_URL_FILE`, `NOTIFY_TOKEN`, `NOTIFY_TOKEN_FILE`, `WEB_URL` | `""` | The [push notifications](../user/configuration.md#push-notifications); `web/mail.py` passes them to `backup_server.notify`. |
 | `DATA_ROOT` | `/data` (production), `dev-data/` (development) | Root directory for all persistent data. |
 | `TRUSTED_PROXIES` | `0` | Number of reverse proxies in front of the app whose `X-Forwarded-For` is trusted, for the client address the [login limit](web-app.md#failed-logins-login_limitpy) counts. |
 
@@ -95,7 +102,7 @@ export SMTP_HOST=smtp.example.com SMTP_PASSWORD_FILE=/etc/mnemosynce/smtp-passwo
 uv run python -m backup_server.main config.yml
 ```
 
-The web app passes its own copy of the same variables, from the Flask config, to `main(mail_settings=...)`. The weekly summary is sent by the web app only.
+The [push notifications](../user/configuration.md#push-notifications) are read from the environment in the same way. The web app passes its own copy of all these variables, from the Flask config, to `main(mail_settings=...)`. The weekly summary is sent by the web app only.
 
 ---
 

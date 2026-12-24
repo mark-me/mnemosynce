@@ -22,7 +22,7 @@ from apscheduler.triggers.cron import CronTrigger
 from web.clock import server_zone, show
 from web.config_history import write_config
 from web.dashboard_data import get_step_estimates
-from web.mail import mail_settings
+from web.mail import mail_settings, notify_settings
 from web.run_state import CHECK_STEPS, RESTORE_STEPS, STEP_NAMES, state
 
 logger = logging.getLogger(__name__)
@@ -535,7 +535,7 @@ def _run_backup_locked(app, task_name: str | list[str] | None) -> None:
     """Body of ``_run_backup``; the caller holds the run slot."""
     with app.app_context():
         config_path = app.config["CONFIG_PATH"]
-        settings = mail_settings(app)
+        settings = {**mail_settings(app), **notify_settings(app)}
 
         wanted = [task_name] if isinstance(task_name, str) else task_name
         label = f"task '{', '.join(wanted)}'" if wanted else "all tasks"
@@ -675,7 +675,7 @@ def run_checks(app, checks: list, *, reserved: bool = True, label: str | None = 
     from the command line does not run at the same time. It is written down
     in the checks of the run history as it starts, and again as it ends. A
     check that finds a fault, or a monthly check that could not be done, is
-    emailed at once (``web.monthly_check.email_checks``).
+    told at once (``web.monthly_check.tell_checks``).
 
     Args:
         app: The Flask application.
@@ -715,7 +715,7 @@ def _run_checks_locked(app, checks: list, label: str | None) -> None:
     from backup_server.backup_task import hold_task_lock
     from backup_server.check import REMOTE
     from backup_server.database import LogDB
-    from web.monthly_check import email_checks
+    from web.monthly_check import tell_checks
 
     if not checks:
         return
@@ -768,7 +768,7 @@ def _run_checks_locked(app, checks: list, label: str | None) -> None:
         finally:
             pkg_logger.removeHandler(handler)
         try:
-            email_checks(app, ended)
+            tell_checks(app, ended)
         except Exception:
             logger.error("Could not email the result of the check", exc_info=True)
 
@@ -812,7 +812,8 @@ def _run_with_live_output(
     Args:
         app: The Flask application used to provide configuration and context.
         config_path: The path to the backup configuration file.
-        mail_settings: The settings of the mail server, from the app's configuration.
+        mail_settings: The settings of the mail server and the notifications, from
+            the app's configuration.
         task_name: If set, only this task, or these tasks, are executed.
         progress_file: File the sync script writes its progress to.
     """
