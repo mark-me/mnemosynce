@@ -1,7 +1,7 @@
 {% extends "web/base.html" %}
 {% import "web/_help.html" as help %}
 {% set help_page = "user/index" %}
-{% block title %}Home - Mnemosynce{% endblock %}
+{% block title %}{{ _("Home") }} - Mnemosynce{% endblock %}
 {% block body_class %}page-home{% endblock %}
 
 {% block content %}
@@ -16,7 +16,7 @@
     <div class="mb-4">
       <h1 class="h3"><i class="bi bi-hdd-stack me-2" aria-hidden="true"></i>Mnemosynce {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
       <p class="text-body-secondary">
-        Manage your backup configuration, test connections, and schedule runs.
+        {{ _("Manage your backup configuration, test connections, and schedule runs.") }}
       </p>
     </div>
 
@@ -27,15 +27,15 @@
         <div class="card h-100 shadow-sm">
           <div class="card-body text-center p-3 p-md-4">
             <i class="bi bi-file-earmark-code display-6 text-primary mb-2 mb-md-3 d-block" aria-hidden="true"></i>
-            <h2 class="h6 card-title">Configuration</h2>
+            <h2 class="h6 card-title">{{ _("Configuration") }}</h2>
             <p class="card-text text-body-secondary small d-none d-md-block">
-              Edit your backup YAML configuration.
+              {{ _("Edit your backup YAML configuration.") }}
             </p>
           </div>
           <div class="card-footer bg-transparent border-0 pb-3 text-center">
             <a href="{{ url_for('config_editor.editor') }}"
                class="btn btn-sm btn-primary w-100 w-md-auto">
-              <i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit
+              <i class="bi bi-pencil me-1" aria-hidden="true"></i>{{ _("Edit") }}
             </a>
           </div>
         </div>
@@ -46,15 +46,15 @@
         <div class="card h-100 shadow-sm">
           <div class="card-body text-center p-3 p-md-4">
             <i class="bi bi-wifi display-6 text-success mb-2 mb-md-3 d-block" aria-hidden="true"></i>
-            <h2 class="h6 card-title">Connections</h2>
+            <h2 class="h6 card-title">{{ _("Connections") }}</h2>
             <p class="card-text text-body-secondary small d-none d-md-block">
-              Verify SSH and email connectivity.
+              {{ _("Verify SSH and email connectivity.") }}
             </p>
           </div>
           <div class="card-footer bg-transparent border-0 pb-3 text-center">
             <a href="{{ url_for('connections.index') }}"
                class="btn btn-sm btn-success w-100 w-md-auto">
-              <i class="bi bi-wifi me-1" aria-hidden="true"></i>Test
+              <i class="bi bi-wifi me-1" aria-hidden="true"></i>{{ _("Test") }}
             </a>
           </div>
         </div>
@@ -65,15 +65,15 @@
         <div class="card h-100 shadow-sm">
           <div class="card-body text-center p-3 p-md-4">
             <i class="bi bi-key display-6 text-warning mb-2 mb-md-3 d-block" aria-hidden="true"></i>
-            <h2 class="h6 card-title">SSH Keys</h2>
+            <h2 class="h6 card-title">{{ _("SSH Keys") }}</h2>
             <p class="card-text text-body-secondary small d-none d-md-block">
-              Generate and manage SSH keys.
+              {{ _("Generate and manage SSH keys.") }}
             </p>
           </div>
           <div class="card-footer bg-transparent border-0 pb-3 text-center">
             <a href="{{ url_for('ssh_keys.index') }}"
                class="btn btn-sm btn-warning w-100 w-md-auto">
-              <i class="bi bi-key me-1" aria-hidden="true"></i>Manage
+              <i class="bi bi-key me-1" aria-hidden="true"></i>{{ _("Manage") }}
             </a>
           </div>
         </div>
@@ -84,15 +84,15 @@
         <div class="card h-100 shadow-sm">
           <div class="card-body text-center p-3 p-md-4">
             <i class="bi bi-clock-history display-6 text-info mb-2 mb-md-3 d-block" aria-hidden="true"></i>
-            <h2 class="h6 card-title">Schedule</h2>
+            <h2 class="h6 card-title">{{ _("Schedule") }}</h2>
             <p class="card-text text-body-secondary small d-none d-md-block">
-              Configure when backups run automatically.
+              {{ _("Configure when backups run automatically.") }}
             </p>
           </div>
           <div class="card-footer bg-transparent border-0 pb-3 text-center">
             <a href="{{ url_for('schedule.index') }}"
                class="btn btn-sm btn-info w-100 w-md-auto">
-              <i class="bi bi-clock-history me-1" aria-hidden="true"></i>Schedule
+              <i class="bi bi-clock-history me-1" aria-hidden="true"></i>{{ _("Schedule") }}
             </a>
           </div>
         </div>
@@ -103,15 +103,15 @@
         <div class="card h-100 shadow-sm">
           <div class="card-body text-center p-3 p-md-4">
             <i class="bi bi-speedometer2 display-6 text-secondary mb-2 mb-md-3 d-block" aria-hidden="true"></i>
-            <h2 class="h6 card-title">Dashboard</h2>
+            <h2 class="h6 card-title">{{ _("Dashboard") }}</h2>
             <p class="card-text text-body-secondary small d-none d-md-block">
-              Review backup run history and statistics.
+              {{ _("Review backup run history and statistics.") }}
             </p>
           </div>
           <div class="card-footer bg-transparent border-0 pb-3 text-center">
             <a href="{{ url_for('dashboard.index') }}"
                class="btn btn-sm btn-secondary w-100 w-md-auto">
-              <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Dashboard
+              <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>{{ _("Dashboard") }}
             </a>
           </div>
         </div>
@@ -122,15 +122,15 @@
         <div class="card h-100 shadow-sm">
           <div class="card-body text-center p-3 p-md-4">
             <i class="bi bi-activity display-6 text-danger mb-2 mb-md-3 d-block" aria-hidden="true"></i>
-            <h2 class="h6 card-title">Progress</h2>
+            <h2 class="h6 card-title">{{ _("Progress") }}</h2>
             <p class="card-text text-body-secondary small d-none d-md-block">
-              Watch a backup run live as it happens.
+              {{ _("Watch a backup run live as it happens.") }}
             </p>
           </div>
           <div class="card-footer bg-transparent border-0 pb-3 text-center">
             <a href="{{ url_for('progress.index') }}"
                class="btn btn-sm btn-danger w-100 w-md-auto">
-              <i class="bi bi-activity me-1" aria-hidden="true"></i>Progress
+              <i class="bi bi-activity me-1" aria-hidden="true"></i>{{ _("Progress") }}
             </a>
           </div>
         </div>

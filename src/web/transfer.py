@@ -41,6 +41,7 @@ from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
 from config import key_hosts
 from web import config_history
+from web.i18n import _
 
 MAGIC = b"MNEMOSYNCE-EXPORT\n"
 FORMAT = 1
@@ -200,7 +201,8 @@ def encrypt(payload: Payload, password: str) -> bytes:
     """The export file: the header, then the payload encrypted with a key
     from the password."""
     if len(password) < MIN_PASSWORD:
-        raise ExportError(f"The password needs at least {MIN_PASSWORD} characters.")
+        raise ExportError(_("The password needs at least %(count)s characters.",
+                            count=MIN_PASSWORD))
     salt, nonce = secrets.token_bytes(16), secrets.token_bytes(12)
     header = MAGIC + json.dumps({
         "format": FORMAT,
@@ -219,7 +221,7 @@ def encrypt(payload: Payload, password: str) -> bytes:
 
 def read_header(blob: bytes) -> tuple[dict, bytes, bytes]:
     """The header of an export, the header's bytes, and what follows."""
-    damaged = ExportError("This is not a Mnemosynce export, or the file is damaged.")
+    damaged = ExportError(_("This is not a Mnemosynce export, or the file is damaged."))
     if not blob.startswith(MAGIC):
         raise damaged
     end = blob.find(b"\n", len(MAGIC), len(MAGIC) + _HEADER_MAX)
@@ -249,18 +251,19 @@ def decrypt(blob: bytes, password: str, running: str) -> bytes:
     """
     header, header_bytes, ciphertext = read_header(blob)
     if header.get("format") != FORMAT:
-        raise ExportError("This export is of a newer format than this version of Mnemosynce "
-                          f"reads ({running}): update Mnemosynce first.")
+        raise ExportError(_("This export is of a newer format than this version of Mnemosynce "
+                            "reads (%(running)s): update Mnemosynce first.", running=running))
     exported = str(header.get("version", ""))
     if newer(exported, running):
-        raise ExportError(f"This export comes from Mnemosynce {exported}, newer than this one "
-                          f"({running}): update Mnemosynce to {exported} or later first.")
+        raise ExportError(_("This export comes from Mnemosynce %(exported)s, newer than this one "
+                            "(%(running)s): update Mnemosynce to %(exported)s or later first.",
+                            exported=exported, running=running))
     key = _key(password, base64.b64decode(header["salt"]), header["kdf"])
     try:
         return AESGCM(key).decrypt(base64.b64decode(header["nonce"]), ciphertext, header_bytes)
     except InvalidTag:
-        raise ExportError("The password is not the one this export was made with, "
-                          "or the file is damaged.") from None
+        raise ExportError(_("The password is not the one this export was made with, "
+                            "or the file is damaged.")) from None
 
 
 def unpack(archive: bytes) -> Payload:
@@ -277,13 +280,15 @@ def unpack(archive: bytes) -> Payload:
                     files[member.name] = handle.read()
                     modes[member.name] = member.mode & 0o777
     except (tarfile.TarError, OSError, EOFError):
-        raise ExportError("The export is damaged: its contents cannot be read.") from None
+        raise ExportError(_("The export is damaged: its contents cannot be read.")) from None
     try:
         manifest = json.loads(files.pop("manifest.json"))
     except (KeyError, ValueError):
-        raise ExportError("The export is damaged: it says nothing of what it holds.") from None
+        raise ExportError(
+            _("The export is damaged: it says nothing of what it holds.")) from None
     if not isinstance(manifest, dict):
-        raise ExportError("The export is damaged: it says nothing of what it holds.")
+        raise ExportError(
+            _("The export is damaged: it says nothing of what it holds."))
     return Payload(manifest, files, modes)
 
 

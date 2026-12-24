@@ -16,6 +16,7 @@ from flask import (
     session,
     url_for,
 )
+from markupsafe import escape
 
 from backup_server.config_file import (
     REQUIRED_KEYS,
@@ -31,6 +32,8 @@ from backup_server.dumps import dump_command, dump_errors, is_dump_settings
 from web import config_history as history
 from web.auth import login_required
 from web.clock import show_unix
+from web.i18n import _
+from web.messages import stored
 from web.redirects import next_url
 from web.scheduler import refresh_jobs
 from web.setup_state import is_setup_complete
@@ -140,8 +143,8 @@ def _check_local_paths(parsed: dict) -> list[str]:
         if value and not _REMOTE_RE.match(str(value)):
             if not Path(str(value)).is_dir():
                 warnings.append(
-                    f"Path not found: \"{value}\" ({field}) — "
-                    "make sure the volume is mounted."
+                    _('Path not found: "%(path)s" (%(field)s) — make sure the volume is mounted.',
+                      path=value, field=field)
                 )
     for task in parsed.get("tasks") or []:
         if not isinstance(task, dict):
@@ -150,9 +153,8 @@ def _check_local_paths(parsed: dict) -> list[str]:
         if source and not _REMOTE_RE.match(source):
             if not Path(source).is_dir():
                 warnings.append(
-                    f"Path not found: \"{source}\" "
-                    f"(task \"{task.get('name', '?')}\") — "
-                    "make sure the volume is mounted."
+                    _('Path not found: "%(path)s" (task "%(task)s") — make sure the volume is '
+                      'mounted.', path=source, task=task.get("name", "?"))
                 )
     return warnings
 
@@ -175,38 +177,38 @@ def _validate(raw_yaml: str) -> list:
     except yaml.YAMLError as exc:
         return [_syntax_error(exc)]
     if not isinstance(parsed, dict):
-        return ["Config must be a YAML mapping."]
+        return [_("Config must be a YAML mapping.")]
     missing = [k for k in REQUIRED_KEYS if k not in parsed]
     if missing:
-        errors.append(f"Missing required keys: {', '.join(missing)}")
-    errors.extend(email_address_errors(parsed))
-    errors.extend(email_errors(parsed))
-    errors.extend(store_warning_errors(parsed))
-    errors.extend(bandwidth_limit_errors(parsed))
-    errors.extend(monthly_check_errors(parsed))
-    errors.extend(_schedule_errors(parsed.get("schedule"), "The global schedule"))
+        errors.append(_("Missing required keys: %(keys)s", keys=", ".join(missing)))
+    for check in (email_address_errors, email_errors, store_warning_errors,
+                  bandwidth_limit_errors, monthly_check_errors):
+        errors.extend(stored(error) for error in check(parsed))
+    errors.extend(_schedule_errors(parsed.get("schedule"), _("The global schedule")))
     tasks = parsed.get("tasks")
     if isinstance(tasks, list):
         names = [t.get("name") for t in tasks if isinstance(t, dict)]
         duplicates = sorted({str(n) for n in names if n is not None and names.count(n) > 1})
         if duplicates:
-            errors.append(f"Each task needs a name of its own; used more than once: "
-                          f"{', '.join(duplicates)}.")
+            errors.append(_("Each task needs a name of its own; used more than once: %(names)s.",
+                            names=", ".join(duplicates)))
         for i, task in enumerate(tasks):
             if not isinstance(task, dict):
-                errors.append(f"Task {i + 1} must be a mapping.")
+                errors.append(_("Task %(number)s must be a mapping.", number=i + 1))
                 continue
             for key in ("name", "dir_source"):
                 if key not in task:
                     name = task.get("name", f"#{i + 1}")
-                    errors.append(f"Task '{name}' is missing required key '{key}'.")
-            errors.extend(before_backup_errors(task))
-            errors.extend(stale_after_errors(task))
+                    errors.append(_("Task '%(task)s' is missing required key '%(key)s'.",
+                                    task=name, key=key))
+            errors.extend(stored(error) for error in
+                          before_backup_errors(task) + stale_after_errors(task))
             if "schedule" in task:
                 errors.extend(_schedule_errors(
-                    task["schedule"], f"Task '{task.get('name', f'#{i + 1}')}': its schedule"))
+                    task["schedule"], _("Task '%(task)s': its schedule",
+                                        task=task.get("name", f"#{i + 1}"))))
     elif tasks is not None:
-        errors.append("'tasks' must be a list.")
+        errors.append(_("'tasks' must be a list."))
     return errors
 
 
@@ -216,9 +218,10 @@ def _syntax_error(exc: yaml.YAMLError) -> str:
     logger.debug("YAML refused: %s", exc)
     mark = getattr(exc, "problem_mark", None)
     if mark is None:
-        return "YAML syntax error: the text is not valid YAML."
-    return (f"YAML syntax error on line {int(mark.line) + 1}, column {int(mark.column) + 1}: "
-            "check the indentation, a missing colon, or a quote that is not closed.")
+        return _("YAML syntax error: the text is not valid YAML.")
+    return _("YAML syntax error on line %(line)s, column %(column)s: check the indentation, "
+             "a missing colon, or a quote that is not closed.",
+             line=int(mark.line) + 1, column=int(mark.column) + 1)
 
 
 def _schedule_errors(schedule, what: str) -> list[str]:
@@ -231,21 +234,21 @@ def _schedule_errors(schedule, what: str) -> list[str]:
     if schedule is None:
         return []
     if not isinstance(schedule, dict) or "cron" not in schedule:
-        return [f"{what} needs a cron expression, such as cron: \"0 3 * * *\"."]
+        return [_('%(what)s needs a cron expression, such as cron: "0 3 * * *".', what=what)]
     cron = str(schedule["cron"])
     if len(cron.split()) != 5:
-        return [f"{what}: the cron expression '{cron}' needs exactly 5 fields: "
-                "minute hour day month weekday."]
+        return [_("%(what)s: the cron expression '%(cron)s' needs exactly 5 fields: "
+                  "minute hour day month weekday.", what=what, cron=cron)]
     try:
         cron_trigger(cron)
     except Exception as exc:
         logger.debug("Cron expression %r refused: %s", cron, exc)
-        return [f"{what}: the cron expression '{cron}' is not valid: each field takes a "
-                "number in its range, a list, a range or *: minute 0-59, hour 0-23, "
-                "day 1-31, month 1-12, weekday 0-6."]
+        return [_("%(what)s: the cron expression '%(cron)s' is not valid: each field takes a "
+                  "number in its range, a list, a range or *: minute 0-59, hour 0-23, "
+                  "day 1-31, month 1-12, weekday 0-6.", what=what, cron=cron)]
     if not isinstance(schedule.get("enabled"), bool):
-        return [f"{what} needs enabled: true to run, or enabled: false to keep it "
-                "without running."]
+        return [_("%(what)s needs enabled: true to run, or enabled: false to keep it "
+                  "without running.", what=what)]
     return []
 
 
@@ -302,7 +305,7 @@ def save():
     if errors := _validate(raw):
         session[_SESSION_KEY] = raw
         for error in errors:
-            flash(error, "danger")
+            flash(escape(error), "danger")
         return render_template(
             "web/config_editor.html",
             raw_yaml=raw,
@@ -315,12 +318,12 @@ def save():
     return _write(raw, source)
 
 
-def _write(raw: str, source: str, saved: str = "Configuration saved successfully.",
-           done: str | None = None):
+def _write(raw: str, source: str, saved: str | None = None, done: str | None = None):
     """Write a configuration that passed the checks, keep it in the history,
     register the backup jobs again, and go on: to the connection tests when
     the remote hosts changed, otherwise to the endpoint ``done``, or back to
-    the editor or the page ``next`` names."""
+    the editor or the page ``next`` names. ``saved`` is what it says then: a
+    flash message, which is shown unescaped."""
     # Snapshot remote hosts from the current config before overwriting it,
     # so we can detect whether the save changes which hosts need to be reached.
     old_hosts: set[str] = set()
@@ -344,22 +347,19 @@ def _write(raw: str, source: str, saved: str = "Configuration saved successfully
     path_warnings = _check_local_paths(new_parsed) if isinstance(new_parsed, dict) else []
     if path_warnings:
         for w in path_warnings:
-            flash(w, "warning")
+            flash(escape(w), "warning")
 
     if hosts_changed:
         # Remote hosts changed — the new hosts count as untested (see
         # setup_state), so go to the connection tests with a nudge: the
         # wizard's step during setup, the connections page once it is finished.
-        flash(
-            "Configuration saved — remote hosts have changed. "
-            "Please re-verify your connections below.",
-            "warning",
-        )
+        flash(_("Configuration saved — remote hosts have changed. "
+                "Please re-verify your connections below."), "warning")
         if is_setup_complete(current_app):
             return redirect(url_for("connections.index"))
         return redirect(url_for("setup.step_connections"))
 
-    flash(saved, "success")
+    flash(saved or _("Configuration saved successfully."), "success")
     return redirect(url_for(done) if done else next_url("config_editor.editor"))
 
 
@@ -372,7 +372,7 @@ def reset():
     flash message, and redirects back to the editor view.
     """
     session.pop(_SESSION_KEY, None)
-    flash("Edits discarded — reverted to saved version.", "info")
+    flash(_("Edits discarded — reverted to saved version."), "info")
     return redirect(url_for("config_editor.editor"))
 
 
@@ -426,9 +426,9 @@ def history_restore(version_id: str):
     text = _version_or_404(version_id)
     if errors := _validate(text):
         for error in errors:
-            flash(error, "danger")
+            flash(escape(error), "danger")
         return redirect(url_for("config_editor.history_version", version_id=version_id))
-    return _write(text, "restore", "The earlier version is put back.",
+    return _write(text, "restore", _("The earlier version is put back."),
                   done="config_editor.history_list")
 
 

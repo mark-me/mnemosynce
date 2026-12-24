@@ -23,18 +23,20 @@ import threading
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from web.i18n import N_, _
+
 HISTORY_DIR = "config_history"
 
 # Where a version came from, as the history page says it
 SOURCES = {
-    "editor": "Configuration editor",
-    "setup": "Setup wizard",
-    "task_form": "Task form",
-    "import": "Imported from another server",
-    "schedule": "Schedule page",
-    "restore": "Put back from an earlier version",
-    "outside": "Changed outside Mnemosynce",
-    "found": "As it was before the history began",
+    "editor": N_("Configuration editor"),
+    "setup": N_("Setup wizard"),
+    "task_form": N_("Task form"),
+    "import": N_("Imported from another server"),
+    "schedule": N_("Schedule page"),
+    "restore": N_("Put back from an earlier version"),
+    "outside": N_("Changed outside Mnemosynce"),
+    "found": N_("As it was before the history began"),
 }
 
 _NAME_RE = re.compile(r"^(\d{8}-\d{6}-\d{6})-([a-z_]+)\.yml$")
@@ -144,7 +146,7 @@ def versions(config: Path) -> list[dict]:
     for path in reversed(_versions(config)):
         moment, source = _parts(path)
         found.append({"id": path.stem, "time": moment.timestamp(), "source": source,
-                      "label": SOURCES.get(source, source)})
+                      "label": _(SOURCES[source]) if source in SOURCES else source})
     return found
 
 

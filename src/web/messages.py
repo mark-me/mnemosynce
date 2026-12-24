@@ -1,9 +1,10 @@
-"""What a run wrote down, in the language of the page.
+"""What the engine says, in the language of the page.
 
 The engine knows no languages: it writes English to the database and the log, such as why a
-step did not run and how a check ended. ``stored()`` recognizes such a message by the texts
-below and gives it in the language of the page. What it does not recognize stays as it is,
-such as what rsync or SSH said, and a message of an older version.
+step did not run and how a check ended, and it says in English what is wrong with a setting of
+the mail server, the notifications or the configuration. ``stored()`` recognizes such a message
+by the texts below and gives it in the language of the page. What it does not recognize stays as
+it is, such as what rsync or SSH said, and a message of an older version.
 
 A text here is the engine's, word for word, with ``%(name)s`` for what differs each time; what
 may stand there is in ``_VALUES``. ``tests/test_stored_messages.py`` has the engine make its
@@ -13,12 +14,7 @@ messages, and fails when one is no longer recognized.
 import re
 from functools import cache
 
-from web.i18n import _, language, ngettext, number
-
-
-def N_(text: str) -> str:  # noqa: N802 - the name gettext uses for a text translated later
-    return text
-
+from web.i18n import N_, _, language, ngettext, number
 
 _TEXTS = (
     # Why a step has no result (backup_server.stop, .database and .backup_task)
@@ -91,6 +87,81 @@ _TEXTS = (
     N_("Check of %(snapshot)s of %(task)s against the remote store"),
     N_("Check of %(snapshot)s of %(task)s against the source"),
     N_("Monthly check of %(tasks)s against the remote store"),
+    # The mail server (backup_server.mail_server)
+    N_("%(server)s (not encrypted)"),
+    N_("%(server)s (not encrypted, no login)"),
+    N_("%(server)s (%(security)s, no login)"),
+    N_("Cannot read %(setting)s (%(path)s): %(reason)s."),
+    N_("SMTP_LOGIN must be 'none' or not set, not '%(value)s'."),
+    N_("SMTP_LOGIN is 'none' without SMTP_HOST: Gmail needs a login."),
+    N_("No mail server is set: set SMTP_HOST and SMTP_PASSWORD, or GMAIL_PASSWORD to send "
+       "through Gmail."),
+    N_("SMTP_SECURITY must be 'ssl', 'starttls' or 'none', not '%(value)s'."),
+    N_("SMTP_SECURITY is 'none' without SMTP_LOGIN=none: a password is not sent over a "
+       "connection that is not encrypted."),
+    N_("SMTP_PORT must be a port number, not '%(value)s'."),
+    N_("SMTP_LOGIN is 'none', but %(settings)s is set: remove one or the other."),
+    N_("SMTP_LOGIN is 'none', but %(settings)s are set: remove one or the other."),
+    N_("SMTP_HOST is set without SMTP_PASSWORD or SMTP_PASSWORD_FILE. For a server that needs "
+       "no login, set SMTP_LOGIN=none."),
+    # The notifications (backup_server.notify)
+    N_("%(setting)s is set without NOTIFY_SERVICE: set it to ntfy, gotify or webhook."),
+    N_("NOTIFY_SERVICE must be 'ntfy', 'gotify' or 'webhook'."),
+    N_("NOTIFY_SERVICE is set without NOTIFY_URL or NOTIFY_URL_FILE."),
+    N_("NOTIFY_URL must be an address without ? or #."),
+    N_("NOTIFY_URL needs the topic of ntfy after the server, as in "
+       "https://ntfy.example.org/topic."),
+    N_("Gotify needs the token of an application: set NOTIFY_TOKEN or NOTIFY_TOKEN_FILE."),
+    N_("NOTIFY_TOKEN holds a space or a character a token cannot have."),
+    N_("%(setting)s holds a space or a character an address cannot have."),
+    N_("%(setting)s is not a valid address."),
+    N_("%(setting)s must be an address that starts with http:// or https://."),
+    N_("%(setting)s must not hold a login."),
+    N_("The server sends on to another address (%(code)s): set NOTIFY_URL to that address, such "
+       "as the one with https."),
+    N_("The server refused the login (%(code)s): check NOTIFY_TOKEN."),
+    N_("The server does not know the address (404): check NOTIFY_URL."),
+    N_("The server did not take the notification: it answered %(code)s."),
+    N_("The certificate of the server is not trusted."),
+    N_("No encrypted connection: check whether NOTIFY_URL starts with http or https."),
+    N_("The server did not answer within %(count)s seconds."),
+    N_("The name of the server was not found: check NOTIFY_URL."),
+    N_("The server refused the connection: check the port in NOTIFY_URL."),
+    N_("No connection to the server: check NOTIFY_URL, and that this server can reach it."),
+    # The configuration (backup_server.config_file)
+    N_("%(field)s is set without %(missing)s: fill in both, or leave out both to send no email."),
+    N_("email_when must be one of %(allowed)s, not '%(value)s'."),
+    N_("email_summary_day must be a day of the week, such as monday, not '%(value)s'."),
+    N_("email_summary_time must be a time such as \"08:00\", not '%(value)s'."),
+    N_("store_warning_days must be a whole number of days, 1 or more."),
+    N_("monthly_check must be true or false, not '%(value)s'."),
+    N_("Task '%(task)s': stale_after_days must be a whole number of days, 1 or more."),
+    N_("sync_bandwidth_limit must be a speed such as 500K or 5M (bytes per second, at least "
+       "512), or 0 for no limit, not '%(value)s'."),
+    N_("Task '%(task)s': sync_bandwidth_limit must be a speed such as 500K or 5M (bytes per "
+       "second, at least 512), or 0 for no limit, not '%(value)s'."),
+    N_("Task '%(task)s': before_backup must be a command (text), or a database with its "
+       "settings."),
+    N_("Task '%(task)s': before_backup_timeout must be a whole number of seconds above 0."),
+    N_("Task '%(task)s': before_backup_timeout is set without before_backup."),
+    # Its dump settings (backup_server.dumps)
+    N_("Task '%(task)s': before_backup must be a command, or one of %(allowed)s with its "
+       "settings."),
+    N_("Task '%(task)s': before_backup: %(kind)s takes settings such as %(example)s."),
+    N_("Task '%(task)s': before_backup: %(kind)s has no setting '%(name)s'; it takes "
+       "%(allowed)s."),
+    N_("Task '%(task)s': before_backup: %(kind)s needs '%(name)s'."),
+    N_("Task '%(task)s': before_backup: %(kind)s needs 'container' for a database in Docker, or "
+       "'database' for one on the host, not both."),
+    N_("Task '%(task)s': before_backup: %(kind)s %(name)s must be a name of letters, digits, "
+       "'_', '.' and '-', not '%(value)s'."),
+    N_("Task '%(task)s': before_backup: sqlite file must be the database file's full path, such "
+       "as /srv/app/app.db, without quotes."),
+    N_("Task '%(task)s': before_backup: %(kind)s to must be a name or folder within dir_source, "
+       "such as app.dump or dumps/, not '%(value)s'."),
+    N_("Task '%(task)s': before_backup: sqlite needs a dir_source without quotes."),
+    N_("Task '%(task)s': before_backup: sqlite to would write the copy over the database file "
+       "itself."),
 )
 
 # What a value in a message is, where it is not just anything
@@ -102,7 +173,13 @@ _VALUES = {
     "figure": r"[^:]+",
     "files": r"[\d,]+ files?",
     "found": r"[Nn]o difference found so far|\d+ differences?: [^;.]+",
+    "reason": r"there is no such file|it is a folder|Mnemosynce may not read it|"
+              r"it could not be read as text",
     "same": r"[^;]+ the same already",
+    "security": r"SSL|STARTTLS",
+    "server": r"\S+:\d+",
+    "setting": r"[A-Z_]+",
+    "settings": r"[A-Z_]+(?: and [A-Z_]+)*",
     "size": r"[\d,.]+ (?:bytes|kB|MB|GB|TB)",
     "snapshot": r"\d{4}-\d\d-\d\d",
     "tasks": r"\d+ tasks?",
@@ -185,13 +262,24 @@ def _where(text: str) -> str:
     return _("this machine") if text == "this machine" else text
 
 
+def _reason(text: str) -> str:
+    return {"there is no such file": _("there is no such file"),
+            "it is a folder": _("it is a folder"),
+            "Mnemosynce may not read it": _("Mnemosynce may not read it"),
+            "it could not be read as text": _("it could not be read as text")}[text]
+
+
+def _settings(text: str) -> str:
+    return f" {_('and')} ".join(text.split(" and "))
+
+
 def _error(text: str) -> str:
     return _("no reason given") if text == "no reason given" else text
 
 
 _SHOWN = {"count": lambda text: number(int(text)), "damaged": _damaged, "error": _error,
-          "figure": _figure, "files": _files, "found": _found, "same": _same, "size": _size,
-          "tasks": _tasks, "where": _where}
+          "figure": _figure, "files": _files, "found": _found, "reason": _reason, "same": _same,
+          "settings": _settings, "size": _size, "tasks": _tasks, "where": _where}
 
 
 @cache
@@ -218,7 +306,7 @@ def recognized(message: str) -> tuple[str, dict[str, str]] | None:
 
 
 def stored(message: str | None) -> str:
-    """A message from the database in the language of the page."""
+    """A message of the engine in the language of the page."""
     if not message or language() == "en" or not (known := recognized(message)):
         return message or ""
     text, values = known

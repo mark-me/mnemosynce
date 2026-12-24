@@ -5,45 +5,45 @@
 {% set back = "?next=" ~ next if next else "" %}
 <div class="card shadow-sm mb-4" id="remote-store-key">
   <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
-    <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>The remote store
-    {{ help.help_link("user/ssh-keys", "the-remote-stores-key", "The remote store's key in the documentation") }}
+    <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>{{ _("The remote store") }}
+    {{ help.help_link("user/ssh-keys", "the-remote-stores-key", _("The remote store's key in the documentation")) }}
   </div>
   <div class="card-body">
     {% if store.kind == "none" %}
-      <p class="small text-body-secondary mb-0">The configuration has no remote store yet
-        (<code>dir_backup_remote</code>): set it first, and its key comes here.</p>
+      <p class="small text-body-secondary mb-0">{% trans %}The configuration has no remote store yet
+        (<code>dir_backup_remote</code>): set it first, and its key comes here.{% endtrans %}</p>
     {% elif store.kind == "local" %}
-      <p class="small mb-0"><code>{{ store.address }}</code> is a folder on this server, such as a
-        mounted drive: the sync copies to it without SSH, so it needs no key.</p>
+      <p class="small mb-0">{% trans address=store.address %}<code>{{ address }}</code> is a folder on this server, such as a
+        mounted drive: the sync copies to it without SSH, so it needs no key.{% endtrans %}</p>
     {% else %}
-      <p class="small mb-2">The sync logs in to <code>{{ store.user }}@{{ store.host }}</code> and copies to
-        <code>{{ store.path }}</code>.</p>
+      <p class="small mb-2">{% trans user=store.user, host=store.host, path=store.path %}The sync logs in to <code>{{ user }}@{{ host }}</code> and copies to
+        <code>{{ path }}</code>.{% endtrans %}</p>
 
       {% if store.mounted %}
-        <div class="small mb-2"><span class="badge text-bg-secondary me-1">Mounted</span>
-          <code>{{ store.mounted[0] }}</code> is offered to the store first{% if store.mounted | length > 1 %},
-          then {% for m in store.mounted[1:] %}<code>{{ m }}</code>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}.
-          A mounted key is set up outside Mnemosynce, and is not replaced here.</div>
+        <div class="small mb-2"><span class="badge text-bg-secondary me-1">{{ _("Mounted") }}</span>
+          {% if store.mounted | length > 1 %}{% trans first=store.mounted[0], others=store.mounted[1:] | join(", ") %}<code>{{ first }}</code> is offered to the store first, then <code>{{ others }}</code>.{% endtrans %}
+          {% else %}{% trans first=store.mounted[0] %}<code>{{ first }}</code> is offered to the store first.{% endtrans %}{% endif %}
+          {{ _("A mounted key is set up outside Mnemosynce, and is not replaced here.") }}</div>
       {% endif %}
       {% if store.key %}
-        <div class="small mb-2"><span class="badge text-bg-success me-1">Key</span>
-          <code>{{ store.key.name }}</code>, in the data folder, offered to
-          {% if store.key.hosts %}{{ store.key.hosts | join(", ") }}{% else %}every host{% endif %}.</div>
+        <div class="small mb-2"><span class="badge text-bg-success me-1">{{ _("Key") }}</span>
+          {% if store.key.hosts %}{% trans name=store.key.name, hosts=store.key.hosts | join(", ") %}<code>{{ name }}</code>, in the data folder, offered to {{ hosts }}.{% endtrans %}
+          {%- else %}{% trans name=store.key.name %}<code>{{ name }}</code>, in the data folder, offered to every host.{% endtrans %}{% endif %}</div>
         {% if not store.tied %}
         <form method="post" action="{{ url_for('ssh_keys.remote_store_tie') }}{{ back }}" class="mb-2">
           {{ csrf_field() }}
           <div class="alert alert-warning py-2 small mb-0 d-flex flex-wrap align-items-center gap-2">
-            The key is not offered to {{ store.host }}, the store's host now.
-            <button type="submit" class="btn btn-sm btn-warning">Offer it to {{ store.host }}</button>
+            {% trans host=store.host %}The key is not offered to {{ host }}, the store's host now.{% endtrans %}
+            <button type="submit" class="btn btn-sm btn-warning">{% trans host=store.host %}Offer it to {{ host }}{% endtrans %}</button>
           </div>
         </form>
         {% endif %}
       {% elif not store.mounted %}
         <form method="post" action="{{ url_for('ssh_keys.remote_store_generate') }}{{ back }}" class="mb-2">
           {{ csrf_field() }}
-          <p class="small text-body-secondary mb-2">No key reaches the store yet. Make one here: it is
-            kept in the data folder and offered to {{ store.host }} only.</p>
-          <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-key me-1" aria-hidden="true"></i>Make a key for it</button>
+          <p class="small text-body-secondary mb-2">{% trans host=store.host %}No key reaches the store yet. Make one here: it is
+            kept in the data folder and offered to {{ host }} only.{% endtrans %}</p>
+          <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-key me-1" aria-hidden="true"></i>{{ _("Make a key for it") }}</button>
         </form>
       {% endif %}
 
@@ -54,19 +54,19 @@
            data-install-url="{{ url_for('connections.copy_key') }}"
            data-test-url="{{ url_for('connections.test_ssh') }}">
         <button type="button" class="btn btn-sm btn-outline-warning" data-action="trust">
-          <i class="bi bi-shield-check me-1" aria-hidden="true"></i>Trust host key</button>
+          <i class="bi bi-shield-check me-1" aria-hidden="true"></i>{{ _("Trust host key") }}</button>
         {% if store.key %}
         <div class="input-group input-group-sm" style="max-width: 22rem">
-          <input type="password" class="form-control" data-password placeholder="The store's password"
-                 aria-label="The password of {{ store.user }}@{{ store.host }}" autocomplete="off">
-          <button type="button" class="btn btn-warning" data-action="install">Install it</button>
+          <input type="password" class="form-control" data-password placeholder="{{ _("The store's password") }}"
+                 aria-label="{{ _('The password of %(login)s', login=store.user ~ '@' ~ store.host) }}" autocomplete="off">
+          <button type="button" class="btn btn-warning" data-action="install">{{ _("Install it") }}</button>
         </div>
         {% endif %}
         <button type="button" class="btn btn-sm btn-success" data-action="test">
-          <i class="bi bi-play me-1" aria-hidden="true"></i>Test</button>
+          <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Test") }}</button>
       </div>
-      {% if store.key %}<div class="form-text">The password is used once, to put the key in the store's
-        <code>authorized_keys</code>, and is not kept.</div>{% endif %}
+      {% if store.key %}<div class="form-text">{% trans %}The password is used once, to put the key in the store's
+        <code>authorized_keys</code>, and is not kept.{% endtrans %}</div>{% endif %}
       <ul class="list-unstyled small mt-2 mb-0" data-results></ul>
     {% endif %}
   </div>

@@ -20,6 +20,7 @@ from backup_server.config_file import DEFAULT_EMAIL_WHEN, WEEKDAYS, email_addres
 from web.auth import login_required
 from web.i18n import _
 from web.mail import email_sender, find_configured_server, read_config
+from web.messages import stored
 from web.redirects import next_url
 from web.scheduler import (
     TaskConfigError,
@@ -130,7 +131,7 @@ def save_email():
     except Exception as exc:
         errors = [_("Could not save the email settings: %(error)s", error=exc)]
     for error in errors:
-        flash(escape(error), "danger")
+        flash(escape(stored(error)), "danger")
     if not errors:
         flash(_email_saved(when), "success")
     return redirect(next_url("schedule.index"))
@@ -183,10 +184,10 @@ def _check_mail(app) -> str | None:
     except smtplib.SMTPAuthenticationError:
         return _("The mail server %(server)s refused the login of %(user)s — the password in "
                  "your environment is incorrect or has been revoked.",
-                 server=server.label, user=server.user)
+                 server=stored(server.label), user=server.user)
     except (OSError, smtplib.SMTPException) as exc:
         return _("Cannot reach the mail server %(server)s: %(error)s",
-                 server=server.label, error=exc)
+                 server=stored(server.label), error=exc)
     return None
 
 

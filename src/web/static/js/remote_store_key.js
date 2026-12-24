@@ -18,7 +18,7 @@
     icon.className = `bi ${ok ? "bi-check-circle-fill text-success" : "bi-x-circle-fill text-danger"} me-1`;
     const said = document.createElement("span");
     said.className = "visually-hidden";
-    said.textContent = ok ? "Passed: " : "Failed: ";
+    said.textContent = `${ok ? _("Passed:") : _("Failed:")} `;
     li.append(icon, said, label);
     if (detail) {
       const span = document.createElement("span");
@@ -40,20 +40,20 @@
   const actions = {
     async trust() {
       const data = await post(box.dataset.trustUrl, { host });
-      line(data.success, "Trust host key", data.detail);
+      line(data.success, _("Trust host key"), data.detail);
     },
     async install() {
       const field = box.querySelector("[data-password]");
       const password = field.value;
       field.value = "";
-      if (!password) { line(false, "Install it", "Enter the store's password first."); return; }
+      if (!password) { line(false, _("Install it"), _("Enter the store's password first.")); return; }
       const data = await post(box.dataset.installUrl, { user, host, key, password });
-      line(data.success, "Install it", data.detail);
+      line(data.success, _("Install it"), data.detail);
     },
     async test() {
       const data = await post(box.dataset.testUrl, { user, host, path });
       (data.steps || []).forEach((step) => line(step.ok, step.label, step.detail));
-      if (data.error) line(false, "Test", data.error);
+      if (data.error) line(false, _("Test"), data.error);
     },
   };
 
@@ -64,7 +64,7 @@
       try {
         await actions[button.dataset.action]();
       } catch (err) {
-        line(false, button.textContent.trim(), "The request failed.");
+        line(false, button.textContent.trim(), _("The request failed."));
       } finally {
         button.disabled = false;
         refocus(button);

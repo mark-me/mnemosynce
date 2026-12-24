@@ -11,7 +11,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### ✨ Added
 
 - The web UI works with a keyboard alone, with a screen reader and by touch, on every page, the setup wizard and the login included: a link past the menu, a ring around where you are, a name for every button and field, and a screen reader that hears the steps of a running backup and the result of a test, not every line of the log. What showed only on hover is on the page itself, or also shows with the keyboard and on a tap. See [with a keyboard, a screen reader or a phone](../user/index.md#for-everyone) ([#193](https://github.com/mark-me/mnemosynce/issues/193))
-- The web UI in Dutch, next to English: in the language of your browser, or the one you choose in the menu. So far everything but the setup and the settings: the menu, the login, the dashboard, the progress, the history, the schedule, and finding, comparing, checking and restoring snapshots. What was written down in English earlier, such as why a step failed, shows in Dutch too. See [in your language](../user/index.md#language) ([#194](https://github.com/mark-me/mnemosynce/issues/194))
+- The web UI in Dutch, next to English: in the language of your browser, or the one you choose in the menu. Every page is translated, the setup wizard and what is said when a setting is wrong included. What was written down in English earlier, such as why a step failed, shows in Dutch too. The documentation, the emails, the notifications and the log stay in English. See [in your language](../user/index.md#language) ([#194](https://github.com/mark-me/mnemosynce/issues/194))
 
 ### 🔄 Changed
 
@@ -23,6 +23,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 - The keyboard could not leave the configuration editor: Tab only indents there. Escape and then Tab goes on to the next button ([#193](https://github.com/mark-me/mnemosynce/issues/193))
 - Pages wider than the screen of a phone, such as the run history, fit on it ([#193](https://github.com/mark-me/mnemosynce/issues/193))
 - **Revert** in the configuration editor discards the unsaved edits; it saved them. **Remove** in the *Schedule* step of the setup wizard removes the schedule; it saved it again ([#205](https://github.com/mark-me/mnemosynce/issues/205))
+- A message above a page, such as an error in the configuration, shows what comes from the configuration as text; it was read as HTML ([#194](https://github.com/mark-me/mnemosynce/issues/194))
 
 ## 📦 v1.1.0 {#v110}
 

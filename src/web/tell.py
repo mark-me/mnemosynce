@@ -16,6 +16,7 @@ from backup_server.email_report import send_message
 from backup_server.mail_server import MailSettingsError
 from backup_server.notify import Notification, find_notifier, notify
 from web.mail import configured_server, notify_settings, read_config
+from web.messages import stored
 
 logger = logging.getLogger(__name__)
 
@@ -72,7 +73,7 @@ def nobody_told(app) -> str | None:
     is wrong with the settings of the notifications; None when neither."""
     notifier, problem = find_notifier(notify_settings(app))
     if problem:
-        return problem
+        return stored(problem)
     if notifier is None and (config := read_config(app)) and email_addresses(config) is None:
         return "nowhere"
     return None

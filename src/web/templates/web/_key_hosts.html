@@ -5,14 +5,14 @@
       class="mt-2 key-hosts">
   {{ csrf_field() }}
   <input type="hidden" name="name" value="{{ key.name }}">
-  <div class="mb-1"><label class="form-label small mb-0" for="hosts-{{ key.name }}">Offered to</label>
-    {{ help.help_link("user/ssh-keys", "which-hosts-a-key-is-offered-to", "Which hosts a key is offered to in the documentation") }}</div>
+  <div class="mb-1"><label class="form-label small mb-0" for="hosts-{{ key.name }}">{{ _("Offered to") }}</label>
+    {{ help.help_link("user/ssh-keys", "which-hosts-a-key-is-offered-to", _("Which hosts a key is offered to in the documentation")) }}</div>
   <div class="input-group input-group-sm" style="max-width: 32rem">
     <input type="text" class="form-control font-monospace" id="hosts-{{ key.name }}" name="hosts"
-           value="{{ key.hosts | join(' ') }}" placeholder="Every host" list="config-hosts" autocomplete="off">
-    <button type="submit" class="btn btn-outline-secondary">Save</button>
+           value="{{ key.hosts | join(' ') }}" placeholder="{{ _('Every host') }}" list="config-hosts" autocomplete="off">
+    <button type="submit" class="btn btn-outline-secondary">{{ _("Save") }}</button>
   </div>
-  <div class="form-text">The hosts this key is for, separated by spaces; empty: every host.</div>
+  <div class="form-text">{{ _("The hosts this key is for, separated by spaces; empty: every host.") }}</div>
 </form>
 {%- endmacro %}
 

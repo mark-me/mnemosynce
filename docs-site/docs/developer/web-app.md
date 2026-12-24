@@ -101,17 +101,17 @@ The language of a request is the one in the `language` cookie, which the menu's 
 | Where | How |
 |-------|-----|
 | Template | `{{ _("Restore") }}`, `{{ _("Restore %(name)s", name=e.name) }}`; `{% trans count=n %}{{ count }} file{% pluralize %}{{ count }} files{% endtrans %}` for a number or for text with markup |
-| Python | `from web.i18n import _, ngettext`; `ngettext("%(num)s minute", "%(num)s minutes", n)`. Not in a constant of a module: it is made before there is a language |
+| Python | `from web.i18n import _, ngettext`; `ngettext("%(num)s minute", "%(num)s minutes", n)`. A constant of a module is made before there is a language: mark its text with `N_("…")`, and give it to `_()` where it is shown |
 | Script | The same `_()` and `ngettext()`, with the values as an object, from `static/js/i18n.js`: `_("Restore %(name)s", { name })`. `base.html` puts the translations of the scripts in the page |
-| Message from the database | `{{ step.skip_reason \| stored }}`; see below |
+| Message of the engine | `{{ step.skip_reason \| stored }}`, or `stored(problem)` in Python; see below |
 | Name of a step | `{{ step.step \| step_name }}`; `RunStatus.stepName()` in a script |
 | Date, size, number | `clock.show()`, `format_bytes()`, `i18n.day()` and `i18n.number()`, the last two as filters too; `num()` in a script. English keeps `2027-03-14` |
 
 Translate a whole sentence, never one put together from parts: the order of the words differs per language. Do not translate the name of a task, file or field, or the output of rsync and SSH. A link to the documentation says that it is in English through `help.help_link()`, or `help.in_english()`.
 
-The engine writes English to the database and knows no languages: a run has no reader yet, and an earlier run must show in a language that comes later. `web/messages.py` holds the texts of its messages, with `%(name)s` for what differs each time. `stored()` finds the text a message was made from, and puts the values into the translation; a message it does not know stays as it is. A test in which the engine makes a message that is not in the list fails. The progress view's name for a run, such as *Check of … against the source*, goes the same way. So a new or changed message of the engine goes into `messages.py`, and the old text stays there as long as a database can hold it.
+The engine writes English to the database and knows no languages: a run has no reader yet, and an earlier run must show in a language that comes later. `web/messages.py` holds the texts of its messages, with `%(name)s` for what differs each time. `stored()` finds the text a message was made from, and puts the values into the translation; a message it does not know stays as it is. A test in which the engine makes a message that is not in the list fails. The progress view's name for a run, such as *Check of … against the source*, goes the same way, and so does what it says is wrong with a setting of the mail server, the notifications or the configuration. So a new or changed message of the engine goes into `messages.py`, and the old text stays there as long as a database can hold it.
 
-A page's script is a file in `static/js`, as only the texts in those files are found; a script in a template gets its texts from the page, such as `data-confirm="{{ _("…") }}"`.
+A page's script is a file in `static/js`, as only the texts in those files are found; a script in a template gets its texts from the page, such as `data-confirm="{{ _("…") }}"`, the question a form or its button asks first (`confirm.js`). A flash message is shown as HTML, as some hold a link: `escape()` what comes from the request or the configuration.
 
 After adding or changing a text:
 
@@ -119,7 +119,7 @@ After adding or changing a text:
 uv run python src/web/translations/update.py
 ```
 
-This adds the new texts to every `messages.po`, without a translation, and takes out those that are gone; write the translations in the file. `tests/test_translations.py` fails on a text that is missing in a language, on a translation that lost a value or markup, and on a text in a template, script or message that does not go through `_()`. The pages, scripts and routes that are still to be translated are in its `LATER_…` lists.
+This adds the new texts to every `messages.po`, without a translation, and takes out those that are gone; write the translations in the file. `tests/test_translations.py` fails on a text that is missing in a language, on a translation that lost a value or markup, and on a text in a template, script or message that does not go through `_()`.
 
 **To add a language**, such as German, run the same with `--add de` and translate the file. Nothing in the code changes: the menu offers it, and the tests check it. Someone who speaks the language well reads it before it is added.
 

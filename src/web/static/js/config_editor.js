@@ -49,7 +49,7 @@
   let savedValue = editor.getValue();
   editor.on("change", () => {
     const dirty = editor.getValue() !== savedValue;
-    status.textContent = dirty ? "Unsaved changes" : "";
+    status.textContent = dirty ? _("Unsaved changes") : "";
     status.className   = dirty ? "ms-auto text-warning small" : "ms-auto text-secondary small";
   });
   form.addEventListener("submit", () => {

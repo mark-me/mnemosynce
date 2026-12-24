@@ -30,6 +30,7 @@ from flask import Blueprint, current_app, flash, redirect, render_template, url_
 
 from backup_server.config_file import email_addresses
 from web.auth import login_required
+from web.i18n import N_, _
 from web.mail import read_config, server_label
 from web.routes.config_editor import _config_path, _read_raw
 from web.routes.connections import notifications
@@ -58,25 +59,25 @@ bp = Blueprint("setup", __name__, url_prefix="/setup")
 WIZARD_STEPS: list[dict] = [
     {
         "id": "config",
-        "label": "Configuration",
+        "label": N_("Configuration"),
         "icon": "bi-file-earmark-code",
         "route": "setup.step_config",
     },
     {
         "id": "ssh_key",
-        "label": "SSH Keys",
+        "label": N_("SSH Keys"),
         "icon": "bi-key",
         "route": "setup.step_ssh_keys",
     },
     {
         "id": "connection",
-        "label": "Connections",
+        "label": N_("Connections"),
         "icon": "bi-wifi",
         "route": "setup.step_connections",
     },
     {
         "id": "schedule",
-        "label": "Schedule",
+        "label": N_("Schedule"),
         "icon": "bi-clock-history",
         "route": "setup.step_schedule",
     },
@@ -214,11 +215,8 @@ def complete():
         mark_setup_complete()
     except OSError:
         logger.exception("Cannot store that setup is finished")
-        flash(
-            "Setup could not be saved as finished: the data folder is not writable. "
-            "The server log has the details.",
-            "danger",
-        )
+        flash(_("Setup could not be saved as finished: the data folder is not writable. "
+                "The server log has the details."), "danger")
         return redirect(url_for("setup.step_schedule"))
     return redirect(url_for("dashboard.index"))
 

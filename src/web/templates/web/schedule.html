@@ -271,11 +271,5 @@
   }
   setInterval(() => { if (polling) pollStatus(); }, 5000);
   if (polling) pollStatus();
-
-  document.querySelectorAll("[data-confirm]").forEach(button => {
-    button.addEventListener("click", event => {
-      if (!confirm(button.dataset.confirm)) event.preventDefault();
-    });
-  });
 </script>
 {% endblock %}

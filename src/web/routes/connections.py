@@ -12,7 +12,9 @@ from flask import Blueprint, current_app, jsonify, render_template, request
 from backup_server.mail_server import MailServer
 from backup_server.notify import Notification, Notifier, find_notifier
 from web.auth import login_required
+from web.i18n import _
 from web.mail import email_sender, find_configured_server, notify_settings, server_label
+from web.messages import stored
 from web.setup_state import connection_targets, mark_connection_tested, tested_hosts
 
 
@@ -74,10 +76,10 @@ def _add_ping_step(steps: list[dict], host: str) -> bool:
     ping_ok = result.returncode == 0
     steps.append(
         {
-            "label": f"Ping {host}",
+            "label": _("Ping %(host)s", host=host),
             "ok": ping_ok,
             "warning": not ping_ok,
-            "detail": "" if ping_ok else "No answer (SSH may still work)",
+            "detail": "" if ping_ok else _("No answer (SSH may still work)"),
         }
     )
     return ping_ok
@@ -100,12 +102,12 @@ def _add_ssh_login_step(steps: list[dict], user: str, host: str, ping_ok: bool =
         text=True,
     )
     ssh_ok = result.returncode == 0
-    detail = "" if ssh_ok else result.stderr.strip() or "SSH login failed"
+    detail = "" if ssh_ok else result.stderr.strip() or _("SSH login failed")
     if not ssh_ok and not ping_ok:
-        detail = f"No answer to ping and no SSH connection: {detail}"
+        detail = _("No answer to ping and no SSH connection: %(error)s", error=detail)
     steps.append(
         {
-            "label": f"SSH login as {user}@{host}",
+            "label": _("SSH login as %(user)s@%(host)s", user=user, host=host),
             "ok": ssh_ok,
             "detail": detail,
         }
@@ -138,9 +140,12 @@ def _add_remote_dir_step(steps: list[dict], user: str, host: str, path: str) -> 
     dir_ok = result.returncode == 0
     steps.append(
         {
-            "label": f"Directory {path}",
+            "label": _("Directory %(path)s", path=path),
             "ok": dir_ok,
-            "detail": "exists" if dir_ok else "Not found — create it on the remote host first",
+            "detail": _("exists") if dir_ok
+            else _("Not found — create it on the remote host first"),
+            # For the button that makes it
+            "missing_dir": None if dir_ok else path,
         }
     )
     return dir_ok
@@ -162,7 +167,7 @@ def _test_email(server: MailServer, sender: str, recipient: str) -> dict:
         dict: ``success``, and ``steps``: each step with ``label``, ``ok`` and ``detail``.
     """
     steps: list[dict] = []
-    label = f"Connect to {server.label}"
+    label = _("Connect to %(server)s", server=stored(server.label))
     try:
         smtp = server.connect(timeout=10)
     except (OSError, smtplib.SMTPException) as exc:
@@ -170,9 +175,10 @@ def _test_email(server: MailServer, sender: str, recipient: str) -> dict:
         steps.append({
             "label": label,
             "ok": False,
-            "detail": f"No {'' if server.security == 'none' else 'encrypted '}connection — "
-                      "check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, "
-                      "and that this server can reach the mail server.",
+            "detail": _("No connection — check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, and that "
+                        "this server can reach the mail server.") if server.security == "none"
+            else _("No encrypted connection — check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, and "
+                   "that this server can reach the mail server."),
         })
         return {"success": False, "steps": steps}
     except Exception:
@@ -181,7 +187,7 @@ def _test_email(server: MailServer, sender: str, recipient: str) -> dict:
 
     with smtp:
         if server.user:
-            label = f"Log in as {server.user}"
+            label = _("Log in as %(user)s", user=server.user)
             try:
                 server.log_in(smtp)
             except smtplib.SMTPAuthenticationError:
@@ -191,7 +197,7 @@ def _test_email(server: MailServer, sender: str, recipient: str) -> dict:
                 return _failed(steps, label)
             steps.append({"label": label, "ok": True, "detail": ""})
 
-        label = f"Send test email to {recipient}"
+        label = _("Send test email to %(address)s", address=recipient)
         try:
             msg = EmailMessage()
             msg["From"] = sender
@@ -209,8 +215,9 @@ def _test_email(server: MailServer, sender: str, recipient: str) -> dict:
             steps.append({
                 "label": label,
                 "ok": False,
-                "detail": "The mail server refused the message — it may need a login, or not "
-                          "take mail from this machine, from email_sender or for this recipient.",
+                "detail": _("The mail server refused the message — it may need a login, or not "
+                            "take mail from this machine, from email_sender or for this "
+                            "recipient."),
             })
             return {"success": False, "steps": steps}
         except Exception:
@@ -222,8 +229,8 @@ def _test_email(server: MailServer, sender: str, recipient: str) -> dict:
 def _login_hint(server: MailServer) -> str:
     """What to check when the mail server refuses the login."""
     if server.host == "smtp.gmail.com":
-        return "Authentication failed — check email_sender and the Gmail app password."
-    return "Authentication failed — check SMTP_USER and SMTP_PASSWORD."
+        return _("Authentication failed — check email_sender and the Gmail app password.")
+    return _("Authentication failed — check SMTP_USER and SMTP_PASSWORD.")
 
 
 def _failed(steps: list[dict], label: str) -> dict:
@@ -234,7 +241,7 @@ def _failed(steps: list[dict], label: str) -> dict:
     steps.append({
         "label": label,
         "ok": False,
-        "detail": "Sending the test email failed; the server log has the details.",
+        "detail": _("Sending the test email failed; the server log has the details."),
     })
     return {"success": False, "steps": steps}
 
@@ -262,7 +269,8 @@ def notifications(app) -> dict:
     reads it, and ``notifier_problem``, what is wrong with its settings; both
     None when notifications are off."""
     notifier, problem = find_notifier(notify_settings(app))
-    return {"notifier": notifier.label if notifier else None, "notifier_problem": problem}
+    return {"notifier": notifier.label if notifier else None,
+            "notifier_problem": stored(problem) or None}
 
 
 @bp.route("/ssh", methods=["POST"])
@@ -285,7 +293,8 @@ def test_ssh():
     if m := _PASTED_SPEC_RE.match(path):
         path = m.group(1)
     if not user or not host:
-        return jsonify({"success": False, "steps": [], "error": "user and host are required"}), 400
+        return jsonify({"success": False, "steps": [],
+                        "error": _("User and Host are required.")}), 400
     result = _test_ssh(user, host, path)
     if result.get("success"):
         try:
@@ -293,10 +302,10 @@ def test_ssh():
         except OSError:
             logger.exception("Cannot store the connection test result")
             result.setdefault("steps", []).append({
-                "label": "Save result",
+                "label": _("Save result"),
                 "ok": False,
-                "detail": "The test passed, but the result could not be saved; "
-                          "the server log has the details.",
+                "detail": _("The test passed, but the result could not be saved; "
+                            "the server log has the details."),
             })
     result["tested"] = f"{user}@{host}" in tested_hosts(current_app._get_current_object())
     return jsonify(result)
@@ -316,7 +325,7 @@ def trust_host_key():
     data = request.get_json(silent=True) or {}
     host = data.get("host", "").strip()
     if not host:
-        return jsonify({"success": False, "detail": "host is required"}), 400
+        return jsonify({"success": False, "detail": _("Host is required.")}), 400
 
     ssh_dir = Path(current_app.config["DATA_ROOT"]) / "ssh"
     ssh_dir.mkdir(parents=True, exist_ok=True)
@@ -333,7 +342,7 @@ def trust_host_key():
             return jsonify({
                 "success": True,
                 "host": host,
-                "detail": f"Host '{host}' is already in known_hosts.",
+                "detail": _("Host '%(host)s' is already in known_hosts.", host=host),
             })
 
     result = subprocess.run(
@@ -350,10 +359,8 @@ def trust_host_key():
         return jsonify({
             "success": False,
             "host": host,
-            "detail": (
-                f"No host key found for '{host}' — is the host reachable from the "
-                "container? The server log has the details."
-            ),
+            "detail": _("No host key found for '%(host)s' — is the host reachable from the "
+                        "container? The server log has the details.", host=host),
         })
 
     try:
@@ -364,14 +371,15 @@ def trust_host_key():
         return jsonify({
             "success": False,
             "host": host,
-            "detail": "Could not write the trusted host keys file; the server log has the details.",
+            "detail": _("Could not write the trusted host keys file; "
+                        "the server log has the details."),
         })
 
     logger.info("Trusted host key for '%s' written to %s", host, known_hosts)
     return jsonify({
         "success": True,
         "host": host,
-        "detail": f"Host key for '{host}' added to known_hosts.",
+        "detail": _("Host key for '%(host)s' added to known_hosts.", host=host),
     })
 
 
@@ -392,9 +400,10 @@ def copy_key():
     password = data.get("password", "").strip()
 
     if not user or not host or not key_text:
-        return jsonify({"success": False, "detail": "user, host, and key are required"}), 400
+        return jsonify({"success": False,
+                        "detail": _("User, host and key are required.")}), 400
     if not password:
-        detail = "Password is required to install the key for the first time."
+        detail = _("Password is required to install the key for the first time.")
         return jsonify({"success": False, "detail": detail}), 400
 
     ssh_dir = Path(current_app.config["DATA_ROOT"]) / "ssh"
@@ -403,7 +412,8 @@ def copy_key():
     if not known_hosts.exists():
         return jsonify({
             "success": False,
-            "detail": f"Host '{host}' is not yet trusted. Use 'Trust host key' first.",
+            "detail": _("Host '%(host)s' is not yet trusted. Use 'Trust host key' first.",
+                        host=host),
         })
     check = subprocess.run(
         ["ssh-keygen", "-F", host, "-f", str(known_hosts)],
@@ -412,7 +422,8 @@ def copy_key():
     if check.returncode != 0:
         return jsonify({
             "success": False,
-            "detail": f"Host '{host}' is not yet trusted. Use 'Trust host key' first.",
+            "detail": _("Host '%(host)s' is not yet trusted. Use 'Trust host key' first.",
+                        host=host),
         })
 
     ssh_opts = [
@@ -439,18 +450,21 @@ def copy_key():
             env=env,
         )
     except subprocess.TimeoutExpired:
-        return jsonify({"success": False, "detail": f"Timed out connecting to {host}"})
+        return jsonify({"success": False,
+                        "detail": _("Timed out connecting to %(host)s", host=host)})
     except FileNotFoundError:
-        return jsonify({"success": False, "detail": "sshpass is not installed in the container."})
+        return jsonify({"success": False,
+                        "detail": _("sshpass is not installed in the container.")})
     finally:
         password = ""  # don't keep it in memory longer than needed
 
     if result.returncode == 0:
         logger.info("Copied public key to %s@%s", user, host)
-        detail = f"Public key added to {user}@{host}:~/.ssh/authorized_keys."
+        detail = _("Public key added to %(user)s@%(host)s:~/.ssh/authorized_keys.",
+                   user=user, host=host)
         return jsonify({"success": True, "detail": detail})
     else:
-        detail = result.stderr.strip() or result.stdout.strip() or "Failed to copy key"
+        detail = result.stderr.strip() or result.stdout.strip() or _("Failed to copy key")
         logger.error("Key copy failed for %s@%s: %s", user, host, detail)
         return jsonify({"success": False, "detail": detail})
 
@@ -470,7 +484,8 @@ def create_dir():
     path = data.get("path", "").strip()
 
     if not user or not host or not path:
-        return jsonify({"success": False, "detail": "user, host, and path are required"}), 400
+        return jsonify({"success": False,
+                        "detail": _("User, host and path are required.")}), 400
 
     ssh_opts = [*_ssh_config_args(), "-o", "BatchMode=yes", "-o", "ConnectTimeout=5"]
 
@@ -482,13 +497,15 @@ def create_dir():
             timeout=15,
         )
     except subprocess.TimeoutExpired:
-        return jsonify({"success": False, "detail": f"Timed out connecting to {host}"})
+        return jsonify({"success": False,
+                        "detail": _("Timed out connecting to %(host)s", host=host)})
 
     if result.returncode == 0:
         logger.info("Created directory %s on %s@%s", path, user, host)
-        return jsonify({"success": True, "detail": f"Created {path} on {host}."})
+        return jsonify({"success": True,
+                        "detail": _("Created %(path)s on %(host)s.", path=path, host=host)})
     else:
-        detail = result.stderr.strip() or "mkdir failed"
+        detail = result.stderr.strip() or _("mkdir failed")
         logger.error("mkdir failed for %s@%s:%s: %s", user, host, path, detail)
         return jsonify({"success": False, "detail": detail})
 
@@ -508,7 +525,8 @@ def test_email():
     recipient = data.get("recipient", "").strip() or sender
     if not sender:
         return jsonify(
-            {"success": False, "steps": [], "error": "Set email_sender in the configuration first."}
+            {"success": False, "steps": [],
+             "error": _("Set email_sender in the configuration first.")}
         ), 400
     server, problem = find_configured_server(app, sender)
     if problem:
@@ -527,7 +545,7 @@ def test_notification():
     """
     notifier, problem = find_notifier(notify_settings(current_app._get_current_object()))
     if notifier is None:
-        return jsonify({"success": False, "steps": [], "error": problem or (
+        return jsonify({"success": False, "steps": [], "error": stored(problem) or _(
             "Notifications are off: set NOTIFY_SERVICE and NOTIFY_URL in the environment.")}), 400
     return jsonify(_test_notification(notifier))
 
@@ -544,7 +562,7 @@ def _test_notification(notifier: Notifier) -> dict:
     if problem:
         logger.warning("No test notification through %s: %s", notifier.label, problem)
     return {"success": problem is None, "steps": [{
-        "label": f"Send a test notification through {notifier.label}",
+        "label": _("Send a test notification through %(service)s", service=notifier.label),
         "ok": problem is None,
-        "detail": problem or "",
+        "detail": stored(problem),
     }]}
