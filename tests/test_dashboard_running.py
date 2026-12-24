@@ -25,6 +25,7 @@ from web import scheduler
 from web.run_state import RunState, state
 
 _SCRIPT = Path(__file__).parent.parent / "src" / "web" / "static" / "js" / "run_status.js"
+_ENGLISH = Path(__file__).parent / "js" / "english.js"
 
 
 def _status(complete: bool) -> dict:
@@ -210,7 +211,8 @@ console.log("ok");
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is not installed")
 def test_run_status_display_logic():
     result = subprocess.run(
-        ["node", "-e", _JS_CHECKS, str(_SCRIPT)], capture_output=True, text=True, timeout=30
+        ["node", "-r", str(_ENGLISH), "-e", _JS_CHECKS, str(_SCRIPT)],
+        capture_output=True, text=True, timeout=30
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "ok"

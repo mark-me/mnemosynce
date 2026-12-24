@@ -1,6 +1,7 @@
 """The task form (#108)."""
 
 import html
+import re
 
 import pytest
 import yaml
@@ -201,7 +202,8 @@ def test_the_form_is_checked_as_it_is_typed(client, config):
     notes = [n["text"] for n in result["notes"]]
     assert any(n.startswith("Renaming starts the task afresh as 'laptop'") for n in notes)
     assert any("no trusted host key for pc" in n for n in notes)
-    assert len(result["next_runs"]) == 3 and "01:30" in result["next_runs"][0]
+    assert len(result["next_runs"]) == 3
+    assert re.match(r"[A-Z][a-z]{2} \d{4}-\d\d-\d\d 01:30 ", result["next_runs"][0])
 
     result = client.post("/tasks/check", data=_form(source_path="/not/there",
                                                     stale_after_days="0")).get_json()

@@ -22,7 +22,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from backup_server.config_file import bandwidth_limit_bytes
-from web.clock import show
+from web.clock import show_time
 
 MAX_LINES = 2000
 
@@ -423,7 +423,7 @@ def _now() -> str:
     Returns:
         str: The current time formatted as ``HH:MM:SS CET``.
     """
-    return show(datetime.now(tz=UTC), "%H:%M:%S")
+    return show_time(datetime.now(tz=UTC))
 
 
 # Module-level singleton — imported by scheduler and routes

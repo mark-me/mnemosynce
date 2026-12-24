@@ -103,9 +103,15 @@ The language of a request is the one in the `language` cookie, which the menu's 
 | Template | `{{ _("Restore") }}`, `{{ _("Restore %(name)s", name=e.name) }}`; `{% trans count=n %}{{ count }} file{% pluralize %}{{ count }} files{% endtrans %}` for a number or for text with markup |
 | Python | `from web.i18n import _, ngettext`; `ngettext("%(num)s minute", "%(num)s minutes", n)`. Not in a constant of a module: it is made before there is a language |
 | Script | The same `_()` and `ngettext()`, with the values as an object, from `static/js/i18n.js`: `_("Restore %(name)s", { name })`. `base.html` puts the translations of the scripts in the page |
+| Message from the database | `{{ step.skip_reason \| stored }}`; see below |
+| Name of a step | `{{ step.step \| step_name }}`; `RunStatus.stepName()` in a script |
 | Date, size, number | `clock.show()`, `format_bytes()`, `i18n.day()` and `i18n.number()`, the last two as filters too; `num()` in a script. English keeps `2027-03-14` |
 
 Translate a whole sentence, never one put together from parts: the order of the words differs per language. Do not translate the name of a task, file or field, or the output of rsync and SSH. A link to the documentation says that it is in English through `help.help_link()`, or `help.in_english()`.
+
+The engine writes English to the database and knows no languages: a run has no reader yet, and an earlier run must show in a language that comes later. `web/messages.py` holds the texts of its messages, with `%(name)s` for what differs each time. `stored()` finds the text a message was made from, and puts the values into the translation; a message it does not know stays as it is. A test in which the engine makes a message that is not in the list fails. The progress view's name for a run, such as *Check of … against the source*, goes the same way. So a new or changed message of the engine goes into `messages.py`, and the old text stays there as long as a database can hold it.
+
+A page's script is a file in `static/js`, as only the texts in those files are found; a script in a template gets its texts from the page, such as `data-confirm="{{ _("…") }}"`.
 
 After adding or changing a text:
 
@@ -176,7 +182,7 @@ The SSE endpoint at `GET /progress/stream` generates an infinite stream that:
 4. Sends a final `state` + `done` event when the run finishes, then closes.
 5. Reconnects automatically after a 3-second back-off on network error.
 
-The browser client uses `EventSource` and handles `line`, `state`, and `done` event types.
+The browser client, `static/js/progress.js`, uses `EventSource` and handles `line`, `state`, and `done` event types.
 
 Besides the steps and the log, a snapshot carries what the progress bars need:
 
@@ -201,9 +207,9 @@ The page redraws the bars every second between events, so the backup bar moves w
 
 The dashboard's running card and the navbar's dot use the same snapshot, from `GET /progress/state`, through `run_status.js`. It polls instead of opening the stream: each open stream holds a server thread, and their number is limited, while a dashboard is often left open in a tab.
 
-- `base.html` loads the script in operations mode only, then a page's `extra_scripts` block subscribes with `RunStatus.subscribe(fn)`, and `base.html` starts the one poller with `RunStatus.start(url, initial)`. `initial` is the snapshot in a `<script type="application/json" id="run-state-initial">` element, which the dashboard renders, so the card is right on the first paint.
+- `base.html` loads the script in operations mode only, then a page's script, such as `dashboard.js`, subscribes with `RunStatus.subscribe(fn)`, and `base.html` starts the one poller with `RunStatus.start(url, initial)`. `initial` is the snapshot in a `<script type="application/json" id="run-state-initial">` element, which the dashboard renders, so the card is right on the first paint.
 - It polls every 2 s while a run is active and every 15 s otherwise, and not while the tab is hidden. An answer that is not JSON (the login page after the session ended) is ignored.
-- `stepProgress`, `taskLabel`, `taskStates`, `outcome`, `announcement` (what a screen reader is told) and `stopQuestion` (what the page asks before it stops a run) turn a snapshot into what is shown. They do not touch the page, and `tests/test_dashboard_running.py` and `tests/test_stop_backup.py` run them in Node.
+- `stepProgress`, `taskLabel`, `taskStates`, `outcome`, `announcement` (what a screen reader is told) and `stopQuestion` (what the page asks before it stops a run) turn a snapshot into what is shown. Their texts go through `i18n.js`. They do not touch the page, and `tests/test_dashboard_running.py` and `tests/test_stop_backup.py` run them in Node.
 - When a run it saw running ends, the dashboard fetches itself and swaps the contents of `#run-history` (summary, task table, recent runs) for the fresh ones.
 
 The context processor `inject_run_active` gives every template `run_active` (`scheduler.is_run_active()`), so the dot is right before the first poll.

@@ -364,3 +364,9 @@ footer {
 @media (min-width: 992px) and (max-width: 1099.98px) {
   .navbar .nav-link > .bi { display: none; }
 }
+/* The dot of a running backup takes the place of the icon, and the words of other languages
+   are longer */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  html:not([lang="en"]) .navbar .nav-link > .bi,
+  .navbar .nav-link:has(.run-dot:not([hidden])) > .bi { display: none; }
+}

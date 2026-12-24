@@ -29,6 +29,8 @@ from flask import (
 
 from web import scheduler
 from web.auth import login_required
+from web.i18n import _
+from web.messages import run_shown
 from web.run_state import state
 from web.setup_guard import setup_complete_required
 
@@ -58,7 +60,7 @@ def index():
     Returns:
         Rendered ``web/progress.html`` template.
     """
-    snap = state.snapshot()
+    snap = run_shown(state.snapshot())
     return render_template("web/progress.html", snap=snap)
 
 
@@ -74,7 +76,7 @@ def stop():
     to go back to: ``dashboard``, or the progress view.
     """
     if not scheduler.stop_run(request.form.get("run") or None):
-        flash("Nothing was stopped: that run has ended.", "info")
+        flash(_("Nothing was stopped: that run has ended."), "info")
     back = "dashboard.index" if request.form.get("from") == "dashboard" else "progress.index"
     return redirect(url_for(back))
 
@@ -91,7 +93,7 @@ def state_json():
         A JSON ``Response`` containing the output of ``state.snapshot()``.
     """
     return Response(
-        json.dumps(state.snapshot()),
+        json.dumps(run_shown(state.snapshot())),
         mimetype="application/json",
     )
 
@@ -114,7 +116,7 @@ def stream():
     """
     if not _stream_slots.acquire(blocking=False):
         return Response(
-            "Too many open progress streams; retry shortly.\n",
+            _("Too many open progress streams; retry shortly.") + "\n",
             status=503,
             mimetype="text/plain",
             headers={"Retry-After": "3"},
@@ -125,12 +127,12 @@ def stream():
         idle_since = time.monotonic()
 
         # Send the initial state immediately so the page renders before logs arrive
-        snap = state.snapshot()
+        snap = run_shown(state.snapshot())
         sent = _progress_key(snap)
         yield _sse("state", json.dumps(snap))
 
         while True:
-            snap = state.snapshot()
+            snap = run_shown(state.snapshot())
             new_lines, new_seq = state.lines_from(seq)
 
             if new_lines:

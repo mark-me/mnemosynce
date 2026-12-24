@@ -56,6 +56,10 @@ def create_app(config: BaseConfig = None) -> Flask:
 
     init_language(app)
 
+    from web.messages import step_name, stored
+
+    app.jinja_env.filters.update(stored=stored, step_name=step_name)
+
     from web.auth import bp as auth_bp
     from web.routes.config_editor import bp as config_editor_bp
     from web.routes.connections import bp as connections_bp

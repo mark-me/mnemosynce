@@ -252,7 +252,7 @@ def _status(task: str, start: datetime, ok: bool, snapshots: list[str], *,
         if failed:
             for rest in list(durations)[list(durations).index(step) + 1:]:
                 steps.append({"step": rest, "success": None, "dt_start": None, "dt_end": None,
-                              "skip_reason": "The backup failed"})
+                              "skip_reason": "Previous step failed"})
             break
     status = {"name": task, "success": ok, "dt_task_start": start.timestamp(),
               "dt_task_end": at, "steps": steps}

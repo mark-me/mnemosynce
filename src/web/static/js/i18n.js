@@ -2,8 +2,8 @@
  *
  * _(text, values) gives the translation of an English text, with the values in the place of
  * %(name)s; ngettext(one, more, n, values) the one that fits the number n, which is in the
- * text as %(num)s. A text without a translation stays English. num(n) writes a number as is
- * usual in the language. web/i18n.py puts the translations in the page; the names are the
+ * text as %(num)s. A text without a translation stays English. num(n, decimals) writes a
+ * number as is usual in the language. web/i18n.py puts the translations in the page; the names are the
  * ones translations/update.py looks for.
  */
 (function (root) {
@@ -16,7 +16,8 @@
     return text.replace(/%\((\w+)\)s/g, (all, name) => (name in values ? String(values[name]) : all));
   }
 
-  root.num = n => n.toLocaleString(lang);
+  root.num = (n, decimals = 0) => n.toLocaleString(lang,
+    { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 
   root._ = (text, values = {}) => fill(texts[text] || text, values);
 

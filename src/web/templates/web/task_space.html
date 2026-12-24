@@ -3,17 +3,17 @@
 {% import "web/_kept.html" as retention %}
 {% set help_page = "user/monitoring" %}
 {% set help_anchor = "where-the-space-goes" %}
-{% block title %}Space of {{ task_name }} - Mnemosynce{% endblock %}
+{% block title %}{% trans %}Space of {{ task_name }}{% endtrans %} - Mnemosynce{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
   <h1 class="h4 mb-0">
-    <i class="bi bi-hdd me-2" aria-hidden="true"></i>Space
+    <i class="bi bi-hdd me-2" aria-hidden="true"></i>{{ _("Space") }}
     <span class="badge bg-secondary fw-normal ms-1">{{ task_name }}</span>
     {{ help.page_help(help_page, help_anchor) }}
   </h1>
   <a href="{{ url_for('dashboard.index') }}" class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Dashboard
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Dashboard") }}
   </a>
 </div>
 
@@ -22,28 +22,28 @@
   <div class="col-6 col-lg-3">
     <div class="card shadow-sm h-100">
       <div class="card-body">
-        <div class="small text-body-secondary">On the disk</div>
+        <div class="small text-body-secondary">{{ _("On the disk") }}</div>
         <div class="fs-4 fw-semibold">{{ summary.used }}</div>
-        <div class="small text-body-secondary">{{ summary.snapshots }} snapshot{{ "s" if summary.snapshots != 1 }}</div>
+        <div class="small text-body-secondary">{{ ngettext("%(num)s snapshot", "%(num)s snapshots", summary.snapshots) }}</div>
       </div>
     </div>
   </div>
   <div class="col-6 col-lg-3">
     <div class="card shadow-sm h-100">
       <div class="card-body">
-        <div class="small text-body-secondary">As full copies</div>
+        <div class="small text-body-secondary">{{ _("As full copies") }}</div>
         <div class="fs-4 fw-semibold">{{ summary.full_copies }}</div>
-        <div class="small text-body-secondary">Each snapshot counted on its own</div>
+        <div class="small text-body-secondary">{{ _("Each snapshot counted on its own") }}</div>
       </div>
     </div>
   </div>
   <div class="col-6 col-lg-3">
     <div class="card shadow-sm h-100">
       <div class="card-body">
-        <div class="small text-body-secondary">Saved by hard links</div>
+        <div class="small text-body-secondary">{{ _("Saved by hard links") }}</div>
         {% if summary.has_saved %}
         <div class="fs-4 fw-semibold text-success">{{ summary.saved }}</div>
-        <div class="small text-body-secondary">{{ summary.saved_share }}% of the full copies</div>
+        <div class="small text-body-secondary">{% trans share=summary.saved_share %}{{ share }}% of the full copies{% endtrans %}</div>
         {% else %}
         <div class="fs-4 fw-semibold">—</div>
         {% endif %}
@@ -53,10 +53,10 @@
   <div class="col-6 col-lg-3">
     <div class="card shadow-sm h-100">
       <div class="card-body">
-        <div class="small text-body-secondary">{{ which | capitalize }} store</div>
+        <div class="small text-body-secondary">{{ _("Local store") if which == "local" else _("Remote store") }}</div>
         {% if summary.has_store %}
-        <div class="fs-4 fw-semibold">{{ summary.store_free }} free</div>
-        <div class="small text-body-secondary">of {{ summary.store_size }}</div>
+        <div class="fs-4 fw-semibold">{% trans size=summary.store_free %}{{ size }} free{% endtrans %}</div>
+        <div class="small text-body-secondary">{% trans size=summary.store_size %}of {{ size }}{% endtrans %}</div>
         {% else %}
         <div class="fs-4 fw-semibold">—</div>
         {% endif %}
@@ -67,18 +67,18 @@
 
 <div class="card shadow-sm mb-4">
   <div class="card-header d-flex align-items-center small fw-semibold">
-    <span><i class="bi bi-layers me-1" aria-hidden="true"></i>Snapshots</span>
-    <span class="ms-auto fw-normal text-body-secondary">Counted {{ summary.counted }}</span>
+    <span><i class="bi bi-layers me-1" aria-hidden="true"></i>{{ _("Snapshots") }}</span>
+    <span class="ms-auto fw-normal text-body-secondary">{% trans when=summary.counted %}Counted {{ when }}{% endtrans %}</span>
   </div>
   <div class="table-responsive">
     <table class="table table-sm table-hover align-middle mb-0" id="{{ id_prefix }}snapshots">
       <thead class="table-secondary">
         <tr>
-          <th>Snapshot</th>
-          <th class="text-end">{{ help.hint("Added", "New or changed since the snapshot before: the space this backup took") }}</th>
-          <th class="text-end">{{ help.hint("Freed when deleted", "The files no other snapshot holds") }}</th>
-          <th>Kept
-            {{ help.help_link("user/configuration", "retention-policy", "The retention policy in the documentation") }}</th>
+          <th>{{ _("Snapshot") }}</th>
+          <th class="text-end">{{ help.hint(_("Added"), _("New or changed since the snapshot before: the space this backup took")) }}</th>
+          <th class="text-end">{{ help.hint(_("Freed when deleted"), _("The files no other snapshot holds")) }}</th>
+          <th>{{ _("Kept") }}
+            {{ help.help_link("user/configuration", "retention-policy", _("The retention policy in the documentation")) }}</th>
         </tr>
       </thead>
       <tbody>
@@ -93,7 +93,7 @@
           <td>{{ retention.kept(s.kept) }}</td>
         </tr>
         {% else %}
-        <tr><td colspan="4" class="text-body-secondary">No snapshots yet.</td></tr>
+        <tr><td colspan="4" class="text-body-secondary">{{ _("No snapshots yet.") }}</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -104,25 +104,25 @@
 
 {% if not summary %}
 <div class="alert alert-secondary" id="not-counted">
-  The space of {{ task_name }} has not been counted yet. It is counted after each backup.
+  {% trans %}The space of {{ task_name }} has not been counted yet. It is counted after each backup.{% endtrans %}
 </div>
 {% else %}
 {{ store_space("local", summary, snapshots, "") }}
 {% endif %}
 
 <h2 class="h5 mt-4 mb-3" id="remote">
-  <i class="bi bi-hdd-network me-2" aria-hidden="true"></i>On the remote store
+  <i class="bi bi-hdd-network me-2" aria-hidden="true"></i>{{ _("On the remote store") }}
 </h2>
 {% if not remote.summary %}
 <div class="alert alert-secondary" id="remote-not-counted">
-  The space of {{ task_name }} on the remote store has not been counted yet. It is counted after each sync that succeeds.
+  {% trans %}The space of {{ task_name }} on the remote store has not been counted yet. It is counted after each sync that succeeds.{% endtrans %}
 </div>
 {% else %}
 {% if remote.errors %}
 <div class="alert alert-warning small" id="remote-errors">
-  <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>Not everything could be counted on the remote store; a dash marks what is missing.
+  <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ _("Not everything could be counted on the remote store; a dash marks what is missing.") }}
   <ul class="mb-0 mt-1">
-    {% for error in remote.errors %}<li>{{ error }}</li>{% endfor %}
+    {% for error in remote.errors %}<li>{{ error | stored }}</li>{% endfor %}
   </ul>
 </div>
 {% endif %}

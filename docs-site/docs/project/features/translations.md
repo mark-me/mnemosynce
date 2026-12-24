@@ -22,6 +22,7 @@ The web UI is in English only. Restoring a file is something others in the house
 
 - **Dutch first**, next to English. Another language can be added without changing the code.
 - **A text without a translation shows in English**, never as a code or an empty place.
+- **What is stored stays English**, in the database and the log, and is translated when it is shown. Earlier runs are in the language of the page too, and another language needs nothing from them.
 - **What Mnemosynce does not write itself stays as it is**: names of tasks and files, and the output of rsync and SSH.
 - **The configuration file stays the same in every language**: its fields, values and the names in the log do not change.
 - **A test finds what is missing**: a text in the web UI that cannot be translated, or that has no Dutch translation.
@@ -39,7 +40,7 @@ The web UI is in English only. Restoring a file is something others in the house
 
 1. The language and its choice, dates and sizes, the test, the menu, the login, and finding, comparing and restoring from snapshots.
 2. The dashboard, the progress, the history and the schedule, with the messages that are kept in the database in English, such as how a check ended.
-3. The setup wizard, the configuration, the tasks, the connections, the SSH keys and moving to another server.
+3. The setup wizard, the configuration, the tasks, the connections, the SSH keys and moving to another server, with what is said when a setting of the mail server, the notifications or the configuration is wrong.
 
 ## Done when
 

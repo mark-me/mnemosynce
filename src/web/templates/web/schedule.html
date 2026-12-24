@@ -1,14 +1,14 @@
 {% extends "web/base.html" %}
 {% import "web/_help.html" as help %}
 {% set help_page = "user/scheduling" %}
-{% block title %}Schedule — Mnemosynce{% endblock %}
+{% block title %}{{ _("Schedule") }} — Mnemosynce{% endblock %}
 
 {% block content %}
-<h1 class="h4 mb-1"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Schedule {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
+<h1 class="h4 mb-1"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>{{ _("Schedule") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
 <p class="text-body-secondary small mb-4">
-  Set a global default schedule that applies to all tasks, then override
+  {% trans %}Set a global default schedule that applies to all tasks, then override
   individual tasks as needed. All times are in the server's time zone,
-  <strong>{{ time_zone }}</strong>.
+  <strong>{{ time_zone }}</strong>.{% endtrans %}
 </p>
 
 <div class="row g-4">
@@ -17,16 +17,16 @@
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm">
       <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-globe" aria-hidden="true"></i>Global default schedule
+        <i class="bi bi-globe" aria-hidden="true"></i>{{ _("Global default schedule") }}
         {% if status.global_schedule and status.global_schedule.enabled %}
-          <span class="badge bg-success ms-auto">Active</span>
+          <span class="badge bg-success ms-auto">{{ _("Active") }}</span>
         {% elif status.global_schedule %}
-          <span class="badge bg-secondary ms-auto">Disabled</span>
+          <span class="badge bg-secondary ms-auto">{{ _("Disabled") }}</span>
         {% endif %}
       </div>
       <div class="card-body">
         <p class="small text-body-secondary mb-3">
-          Applied to all tasks that don't have their own schedule override.
+          {{ _("Applied to all tasks that don't have their own schedule override.") }}
         </p>
         <form method="post" action="{{ url_for('schedule.save') }}">
           {{ csrf_field() }}
@@ -34,13 +34,13 @@
           {% include "web/_schedule_form_fields.html" with context %}
           <div class="d-flex gap-2 mt-3">
             <button type="submit" class="btn btn-primary btn-sm">
-              <i class="bi bi-floppy me-1" aria-hidden="true"></i>Save
+              <i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ _("Save") }}
             </button>
             {% if status.global_schedule %}
             <button type="submit" form="remove-global-form"
                     class="btn btn-outline-danger btn-sm"
-                    onclick="return confirm('Remove the global schedule?')">
-              <i class="bi bi-trash me-1" aria-hidden="true"></i>Remove
+                    data-confirm="{{ _('Remove the global schedule?') }}">
+              <i class="bi bi-trash me-1" aria-hidden="true"></i>{{ _("Remove") }}
             </button>
             {% endif %}
           </div>
@@ -58,22 +58,22 @@
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm mb-3">
       <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-play-circle" aria-hidden="true"></i>Run backup now
+        <i class="bi bi-play-circle" aria-hidden="true"></i>{{ _("Run backup now") }}
       </div>
       <div class="card-body">
         <p class="small text-body-secondary mb-3">
-          Trigger all tasks immediately, outside the regular schedule.
+          {{ _("Trigger all tasks immediately, outside the regular schedule.") }}
         </p>
         <div id="run-status" class="mb-2" role="status" style="display:none">
           <div class="alert alert-info py-2 small mb-0">
             <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-            Backup is running…
+            {{ _("Backup is running…") }}
           </div>
         </div>
         <form method="post" action="{{ url_for('schedule.run_now') }}" id="run-now-form">
           {{ csrf_field() }}
           <button type="submit" class="btn btn-success btn-sm w-100" id="run-now-btn">
-            <i class="bi bi-play me-1" aria-hidden="true"></i>Run now
+            <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run now") }}
           </button>
         </form>
       </div>
@@ -81,11 +81,11 @@
 
     {% if status.tasks %}
     <div class="card shadow-sm">
-      <div class="card-header small"><i class="bi bi-list-check me-1" aria-hidden="true"></i>Upcoming runs</div>
+      <div class="card-header small"><i class="bi bi-list-check me-1" aria-hidden="true"></i>{{ _("Upcoming runs") }}</div>
       <div class="table-responsive">
         <table class="table table-sm mb-0 small align-middle">
           <thead class="table-secondary">
-            <tr><th>Task</th><th>Cron</th><th>Next run</th></tr>
+            <tr><th>{{ _("Task") }}</th><th>{{ _("Cron") }}</th><th>{{ _("Next run") }}</th></tr>
           </thead>
           <tbody>
             {% for t in status.tasks %}
@@ -93,7 +93,7 @@
               <td>
                 {{ t.name }}
                 {% if t.has_override %}
-                  <span class="badge bg-primary ms-1">override</span>
+                  <span class="badge bg-primary ms-1">{{ _("override") }}</span>
                 {% endif %}
               </td>
               <td><code>{{ t.cron }}</code></td>
@@ -111,7 +111,7 @@
 
 <!-- Per-task overrides -->
 {% if status.tasks %}
-<h2 class="h5 mt-4 mb-3"><i class="bi bi-sliders me-2" aria-hidden="true"></i>Per-task overrides {{ help.help_link("user/scheduling", "per-task-schedule-overrides", "Per-task schedules in the documentation") }}</h2>
+<h2 class="h5 mt-4 mb-3"><i class="bi bi-sliders me-2" aria-hidden="true"></i>{{ _("Per-task overrides") }} {{ help.help_link("user/scheduling", "per-task-schedule-overrides", _("Per-task schedules in the documentation")) }}</h2>
 <div class="row g-3">
   {% for t in status.tasks %}
   <div class="col-12 col-md-6 col-xl-4">
@@ -119,9 +119,9 @@
       <div class="card-header d-flex align-items-center gap-2 small">
         <i class="bi bi-hdd me-1" aria-hidden="true"></i><strong>{{ t.name }}</strong>
         {% if t.has_override %}
-          <span class="badge bg-primary ms-auto">override</span>
+          <span class="badge bg-primary ms-auto">{{ _("override") }}</span>
         {% else %}
-          <span class="badge bg-secondary ms-auto">inherits global</span>
+          <span class="badge bg-secondary ms-auto">{{ _("inherits global") }}</span>
         {% endif %}
       </div>
       <div class="card-body">
@@ -130,8 +130,8 @@
           <input type="hidden" name="task_name" value="{{ t.name }}">
           <div class="mb-2">
             <div class="mb-1">
-              <label class="form-label small mb-0" for="cron-{{ loop.index }}">Cron override</label>
-              {{ help.help_link("user/scheduling", "cron-expression-reference", "Cron expressions in the documentation") }}
+              <label class="form-label small mb-0" for="cron-{{ loop.index }}">{{ _("Cron override") }}</label>
+              {{ help.help_link("user/scheduling", "cron-expression-reference", _("Cron expressions in the documentation")) }}
               <a href="https://crontab.guru" target="_blank" rel="noopener"
                  class="ms-1 text-body-secondary small">
                 crontab.guru <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
@@ -149,18 +149,18 @@
                    {% elif not t.override and status.global_schedule and status.global_schedule.enabled %}checked
                    {% endif %}>
             <label class="form-check-label small" for="enabled-{{ loop.index }}">
-              Enable for this task
+              {{ _("Enable for this task") }}
             </label>
           </div>
           <div class="d-flex gap-2">
             <button type="submit" class="btn btn-primary btn-sm">
-              <i class="bi bi-floppy me-1" aria-hidden="true"></i>Save override
+              <i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ _("Save override") }}
             </button>
             {% if t.has_override %}
             <button type="submit" form="remove-task-{{ loop.index }}"
                     class="btn btn-outline-secondary btn-sm"
-                    onclick="return confirm('Remove override for {{ t.name }}? It will inherit the global schedule.')">
-              <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Reset
+                    data-confirm="{{ _('Remove override for %(task)s? It will inherit the global schedule.', task=t.name) }}">
+              <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>{{ _("Reset") }}
             </button>
             {% endif %}
           </div>
@@ -182,25 +182,25 @@
 <!-- When reports are emailed -->
 <div class="card shadow-sm mt-4" id="email-reports">
   <div class="card-header d-flex align-items-center gap-2">
-    <i class="bi bi-envelope" aria-hidden="true"></i>Email reports
-    <span class="ms-auto">{{ help.help_link("user/monitoring", "email-reports", "Email reports in the documentation") }}</span>
+    <i class="bi bi-envelope" aria-hidden="true"></i>{{ _("Email reports") }}
+    <span class="ms-auto">{{ help.help_link("user/monitoring", "email-reports", _("Email reports in the documentation")) }}</span>
   </div>
   <div class="card-body">
     {% if email_off %}
     <p class="small mb-3" id="email-off">
-      <i class="bi bi-info-circle me-1" aria-hidden="true"></i>No email is sent: <code>email_sender</code> and
-      <code>email_report</code> are not in the <a href="{{ url_for('config_editor.editor') }}">configuration</a>.
-      The choice below counts once they are.
+      <i class="bi bi-info-circle me-1" aria-hidden="true"></i>{% trans url=url_for('config_editor.editor') %}No email is sent: <code>email_sender</code> and
+      <code>email_report</code> are not in the <a href="{{ url }}">configuration</a>.
+      The choice below counts once they are.{% endtrans %}
     </p>
     {% endif %}
     <form method="post" action="{{ url_for('schedule.save_email') }}">
       {{ csrf_field() }}
       <fieldset class="mb-3">
-        <legend class="form-label small fw-semibold mb-2">When to email</legend>
+        <legend class="form-label small fw-semibold mb-2">{{ _("When to email") }}</legend>
         {% for value, label, hint in [
-          ("every_run", "After every run", "A report of each run, also when all went well."),
-          ("failures", "Only when something failed", "A task or step failed, or a run was interrupted or missed."),
-          ("weekly", "A weekly summary", "The runs of the week, plus a report right away when something failed."),
+          ("every_run", _("After every run"), _("A report of each run, also when all went well.")),
+          ("failures", _("Only when something failed"), _("A task or step failed, or a run was interrupted or missed.")),
+          ("weekly", _("A weekly summary"), _("The runs of the week, plus a report right away when something failed.")),
         ] %}
         <div class="form-check">
           <input class="form-check-input" type="radio" name="email_when" id="email-when-{{ value }}"
@@ -213,22 +213,22 @@
       </fieldset>
       <div class="row g-2 align-items-end mb-3">
         <div class="col-auto">
-          <label class="form-label small mb-1" for="email-summary-day">Weekly summary on</label>
+          <label class="form-label small mb-1" for="email-summary-day">{{ _("Weekly summary on") }}</label>
           <select class="form-select form-select-sm" name="email_summary_day" id="email-summary-day">
             {% for day in weekdays %}
-            <option value="{{ day }}" {% if email.day == day %}selected{% endif %}>{{ day | capitalize }}</option>
+            <option value="{{ day }}" {% if email.day == day %}selected{% endif %}>{{ weekday(loop.index0) }}</option>
             {% endfor %}
           </select>
         </div>
         <div class="col-auto">
-          <label class="form-label small mb-1" for="email-summary-time">at</label>
+          <label class="form-label small mb-1" for="email-summary-time">{{ _("at") }}</label>
           <input type="time" class="form-control form-control-sm" name="email_summary_time"
                  id="email-summary-time" value="{{ email.time }}" required>
         </div>
         <div class="col-auto small text-body-secondary">{{ time_zone }}</div>
       </div>
       <button type="submit" class="btn btn-primary btn-sm">
-        <i class="bi bi-floppy me-1" aria-hidden="true"></i>Save
+        <i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ _("Save") }}
       </button>
     </form>
   </div>
@@ -236,18 +236,18 @@
 
 <!-- Cron reference -->
 <div class="card shadow-sm mt-4">
-  <div class="card-header small"><i class="bi bi-table me-1" aria-hidden="true"></i>Cron reference</div>
+  <div class="card-header small"><i class="bi bi-table me-1" aria-hidden="true"></i>{{ _("Cron reference") }}</div>
   <div class="card-body p-0">
     <div class="table-responsive">
       <table class="table table-sm table-bordered mb-0 small">
         <thead class="table-secondary">
-          <tr><th>Field</th><th>Values</th><th>Special chars</th></tr>
+          <tr><th>{{ _("Field") }}</th><th>{{ _("Values") }}</th><th>{{ _("Special chars") }}</th></tr>
         </thead>
         <tbody>
-          {% for field, vals in [("Minute","0–59"),("Hour","0–23"),("Day of month","1–31"),("Month","1–12"),("Day of week","0–6 (Sun=0)")] %}
+          {% for field, vals in [(_("Minute"), "0–59"), (_("Hour"), "0–23"), (_("Day of month"), "1–31"), (_("Month"), "1–12"), (_("Day of week"), _("0–6 (Sun=0)"))] %}
           <tr>
             <td>{{ field }}</td><td>{{ vals }}</td>
-            <td>{% if loop.first %}<code>*</code> any &nbsp;<code>,</code> list &nbsp;<code>-</code> range &nbsp;<code>/</code> step{% endif %}</td>
+            <td>{% if loop.first %}<code>*</code> {{ _("any") }} &nbsp;<code>,</code> {{ _("list") }} &nbsp;<code>-</code> {{ _("range") }} &nbsp;<code>/</code> {{ _("step") }}{% endif %}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -271,5 +271,11 @@
   }
   setInterval(() => { if (polling) pollStatus(); }, 5000);
   if (polling) pollStatus();
+
+  document.querySelectorAll("[data-confirm]").forEach(button => {
+    button.addEventListener("click", event => {
+      if (!confirm(button.dataset.confirm)) event.preventDefault();
+    });
+  });
 </script>
 {% endblock %}

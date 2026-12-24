@@ -24,7 +24,7 @@ METHODS = [("**.py", "python"), ("**.js", "javascript"),
            ("templates/**.html", "jinja2")]
 OPTIONS = {"templates/**.html": {"trimmed": "true", "silent": "false"},
            "**.js": {"parse_template_string": True}}
-KEYWORDS = {"_": None, "gettext": None, "ngettext": (1, 2)}
+KEYWORDS = {"_": None, "gettext": None, "ngettext": (1, 2), "N_": None}
 HEADER = "# The web UI of Mnemosynce. See \"Languages\" in the developer guide.\n#"
 
 
