@@ -24,6 +24,7 @@ from flask import (
 )
 
 from web.csrf import csrf_token
+from web.i18n import _, ngettext
 from web.login_limit import limiter
 from web.redirects import pop_login_target, remember_login_target
 
@@ -73,8 +74,8 @@ def login():
         if wait:
             minutes = (wait + 59) // 60
             flash(
-                f"Too many failed logins. Try again in {minutes} minute"
-                f"{'' if minutes == 1 else 's'}.",
+                ngettext("Too many failed logins. Try again in %(num)s minute.",
+                         "Too many failed logins. Try again in %(num)s minutes.", minutes),
                 "danger",
             )
             return render_template("web/login.html"), 429
@@ -96,7 +97,7 @@ def login():
             return redirect(next_page)
         limiter.failed(client)
         logger.warning("Failed login from %s", client)
-        flash("Invalid username or password.", "danger")
+        flash(_("Invalid username or password."), "danger")
     return render_template("web/login.html")
 
 

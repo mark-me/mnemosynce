@@ -11,6 +11,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### ✨ Added
 
 - The web UI works with a keyboard alone, with a screen reader and by touch, on every page, the setup wizard and the login included: a link past the menu, a ring around where you are, a name for every button and field, and a screen reader that hears the steps of a running backup and the result of a test, not every line of the log. What showed only on hover is on the page itself, or also shows with the keyboard and on a tap. See [with a keyboard, a screen reader or a phone](../user/index.md#for-everyone) ([#193](https://github.com/mark-me/mnemosynce/issues/193))
+- The web UI in Dutch, next to English: in the language of your browser, or the one you choose in the menu. So far the menu, the login, and finding, comparing and restoring from snapshots. See [in your language](../user/index.md#language) ([#194](https://github.com/mark-me/mnemosynce/issues/194))
 
 ### 🔄 Changed
 

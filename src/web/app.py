@@ -51,6 +51,11 @@ def create_app(config: BaseConfig = None) -> Flask:
 
     init_csrf(app)
 
+    # Before the routes, so every page, also that of a refused form, has its language
+    from web.i18n import init_language
+
+    init_language(app)
+
     from web.auth import bp as auth_bp
     from web.routes.config_editor import bp as config_editor_bp
     from web.routes.connections import bp as connections_bp

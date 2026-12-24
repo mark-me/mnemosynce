@@ -590,7 +590,7 @@ def shoot(base: str, app, only: set[str] | None) -> dict[str, int]:
             page.goto(f"{base}/login")
             page.fill("input[name=username]", LOGIN[0])
             page.fill("input[name=password]", LOGIN[1])
-            page.click("button[type=submit]")
+            page.click("main button[type=submit]")
             page.wait_for_load_state("networkidle")
             for screen in todo:
                 undo = screen.setup() if screen.setup else None

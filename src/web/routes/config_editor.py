@@ -391,7 +391,7 @@ def history_list():
     texts = {v["id"]: history.read_version(config, v["id"]) or "" for v in found}
     for index, version in enumerate(found):
         before = found[index + 1]["id"] if index + 1 < len(found) else None
-        version["shown"] = show_unix(version["time"], "%Y-%m-%d %H:%M:%S")
+        version["shown"] = show_unix(version["time"], seconds=True)
         version["change"] = history.change(texts[before] if before else "", texts[version["id"]])
         version["first"] = before is None
     return render_template("web/config_history.html", versions=found,
@@ -414,7 +414,7 @@ def history_version(version_id: str):
     config = _config_path()
     now = config.read_text(encoding="utf-8") if config.exists() else ""
     version = next(v for v in history.versions(config) if v["id"] == version_id)
-    version["shown"] = show_unix(version["time"], "%Y-%m-%d %H:%M:%S")
+    version["shown"] = show_unix(version["time"], seconds=True)
     return render_template("web/config_version.html", version=version, raw_yaml=text,
                            change=history.change(now, text), errors=_validate(text))
 

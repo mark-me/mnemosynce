@@ -298,7 +298,7 @@ footer {
 
 .chart-row {
   display: grid;
-  grid-template-columns: 6.5rem 4.5rem minmax(0, 1fr);
+  grid-template-columns: 6.5rem 5.25rem minmax(0, 1fr);
   align-items: center;
   column-gap: 0.5rem;
   padding: 0.125rem 0.25rem;
@@ -350,7 +350,7 @@ footer {
   vertical-align: -0.0625rem;
 }
 @media (max-width: 575.98px) {
-  .chart-row { grid-template-columns: 5.25rem 3.5rem minmax(0, 1fr); font-size: 0.75rem; }
+  .chart-row { grid-template-columns: 5.25rem 4.5rem minmax(0, 1fr); font-size: 0.75rem; }
 }
 
 .hint-icon {
@@ -358,4 +358,9 @@ footer {
   min-height: 1.5rem;
   text-align: center;
   text-decoration: none;
+}
+
+/* ---- The whole menu on one line of a small desktop window ---- */
+@media (min-width: 992px) and (max-width: 1099.98px) {
+  .navbar .nav-link > .bi { display: none; }
 }

@@ -6,7 +6,7 @@ icon: lucide/languages
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.2.0](../roadmap.md#v120) | Planned | [#194](https://github.com/mark-me/mnemosynce/issues/194) | [A web UI everyone can use](accessibility.md), [The help of the running version](help-in-the-app.md) |
+| [v1.2.0](../roadmap.md#v120) | In progress | [#194](https://github.com/mark-me/mnemosynce/issues/194) | [A web UI everyone can use](accessibility.md), [The help of the running version](help-in-the-app.md) |
 
 ## Why
 
@@ -15,7 +15,7 @@ The web UI is in English only. Restoring a file is something others in the house
 ## What you see
 
 - **The web UI in Dutch or English**, the first time in the language of the browser.
-- **A choice of language** in the web UI, which is kept.
+- **A choice of language** in the menu, on the login page too, which each browser keeps: someone else in the house can have another one.
 - **Dates, times and sizes** as is usual in that language.
 
 ## Rules
@@ -26,17 +26,20 @@ The web UI is in English only. Restoring a file is something others in the house
 - **The configuration file stays the same in every language**: its fields, values and the names in the log do not change.
 - **A test finds what is missing**: a text in the web UI that cannot be translated, or that has no Dutch translation.
 - **It works without internet**: the translations are in the image.
+- **Dutch says *je***, and keeps *backup* and *snapshot*. To restore is *terugzetten*, a schedule is a *schema* and a task a *taak*.
+- **Someone who speaks a language well reads it before it is added.** The test tells whether a translation is missing, not whether it is right. The owner reads the Dutch.
 
 ## Not included
 
 - The documentation and the help: they stay in English, and the web UI says so where it links to them.
 - The log.
+- The emails and [push notifications](push-notifications.md): they are sent without a browser, so they need a language in the configuration. It is one of the [ideas](../ideas.md).
 
-## Open questions
+## In parts
 
-- Are the emails and [push notifications](push-notifications.md) translated too? They are sent without a browser, so they would need a language in the configuration.
-- Is the choice kept in the browser or on the server? There is one administrator ([D3](../decisions.md#d3)), who may use more than one browser.
-- Who checks a language the owner does not speak?
+1. The language and its choice, dates and sizes, the test, the menu, the login, and finding, comparing and restoring from snapshots.
+2. The dashboard, the progress, the history and the schedule, with the messages that are kept in the database in English, such as how a check ended.
+3. The setup wizard, the configuration, the tasks, the connections, the SSH keys and moving to another server.
 
 ## Done when
 

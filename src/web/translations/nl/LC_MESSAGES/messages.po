@@ -1,0 +1,981 @@
+# The web UI of Mnemosynce. See "Languages" in the developer guide.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Mnemosynce web UI\n"
+"Report-Msgid-Bugs-To: https://github.com/mark-me/mnemosynce/issues\n"
+"POT-Creation-Date: 2026-12-24 22:55+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: nl\n"
+"Language-Team: nl <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: src/web/auth.py
+#, python-format
+msgid "Too many failed logins. Try again in %(num)s minute."
+msgid_plural "Too many failed logins. Try again in %(num)s minutes."
+msgstr[0] "Te veel mislukte aanmeldingen. Probeer het over %(num)s minuut opnieuw."
+msgstr[1] "Te veel mislukte aanmeldingen. Probeer het over %(num)s minuten opnieuw."
+
+#: src/web/auth.py
+msgid "Invalid username or password."
+msgstr "De gebruikersnaam of het wachtwoord klopt niet."
+
+#: src/web/csrf.py
+msgid "The page was open too long or came from elsewhere. Reload it and try again."
+msgstr ""
+"De pagina stond te lang open of kwam ergens anders vandaan. Laad de pagina opnieuw en probeer het"
+" nog eens."
+
+#: src/web/routes/snapshots.py
+#, python-format
+msgid "%(count)s folders are being downloaded already; try again when one has finished."
+msgstr "Er worden al %(count)s mappen gedownload; probeer het opnieuw als er een klaar is."
+
+#: src/web/routes/snapshots.py
+#, python-format
+msgid "Give part of a file name, at most %(count)s characters, without a slash."
+msgstr "Geef een deel van een bestandsnaam, hoogstens %(count)s tekens, zonder schuine streep."
+
+#: src/web/routes/snapshots.py
+msgid "Another search is running; try again when it has finished."
+msgstr "Er loopt al een andere zoekopdracht; probeer het opnieuw als die klaar is."
+
+#: src/web/routes/snapshots.py
+msgid "Another search or comparison is running; try again when it has finished."
+msgstr "Er loopt al een andere zoekopdracht of vergelijking; probeer het opnieuw als die klaar is."
+
+#: src/web/routes/snapshots.py
+msgid "Choose what to check the snapshot against."
+msgstr "Kies waarmee je de snapshot wilt vergelijken."
+
+#: src/web/routes/snapshots.py
+msgid "A backup, a restore or a check is running; try again when it has finished."
+msgstr ""
+"Er wordt een backup gemaakt, iets teruggezet of gecontroleerd; probeer het opnieuw als dat klaar "
+"is."
+
+#: src/web/routes/snapshots.py
+msgid "Choose what happens to the current version."
+msgstr "Kies wat er met de huidige versie gebeurt."
+
+#: src/web/routes/snapshots.py
+msgid "A backup or a restore is running; try again when it has finished."
+msgstr "Er wordt een backup gemaakt of iets teruggezet; probeer het opnieuw als dat klaar is."
+
+#: src/web/snapshot_browser.py
+#, python-format
+msgid "a symbolic link, to %(place)s"
+msgstr "een symbolische link, naar %(place)s"
+
+#: src/web/snapshot_browser.py
+msgid "not a regular file"
+msgstr "geen gewoon bestand"
+
+#: src/web/snapshot_browser.py
+msgid "Left out of this archive:"
+msgstr "Niet opgenomen in dit archief:"
+
+#: src/web/snapshot_browser.py
+msgid "cannot be read"
+msgstr "kan niet worden gelezen"
+
+#: src/web/snapshot_chart.py
+#, python-format
+msgid "%(name)s: %(size)s added"
+msgstr "%(name)s: %(size)s toegevoegd"
+
+#: src/web/snapshot_chart.py
+#, python-format
+msgid "As a full copy: %(size)s"
+msgstr "Als volledige kopie: %(size)s"
+
+#: src/web/snapshot_chart.py
+#, python-format
+msgid "Freed when deleted: %(size)s"
+msgstr "Komt vrij bij verwijderen: %(size)s"
+
+#: src/web/snapshot_chart.py
+#, python-format
+msgid "Kept until %(day)s"
+msgstr "Bewaard tot en met %(day)s"
+
+#: src/web/snapshot_chart.py src/web/templates/web/_kept.html
+msgid "Daily"
+msgstr "Dagelijks"
+
+#: src/web/snapshot_chart.py src/web/templates/web/_kept.html
+msgid "Weekly"
+msgstr "Wekelijks"
+
+#: src/web/snapshot_chart.py src/web/templates/web/_kept.html
+msgid "Monthly"
+msgstr "Maandelijks"
+
+#: src/web/snapshot_chart.py src/web/templates/web/_kept.html
+msgid "Yearly"
+msgstr "Jaarlijks"
+
+#: src/web/snapshot_chart.py src/web/templates/web/_kept.html
+msgid "Goes at the next backup"
+msgstr "Gaat weg bij de volgende backup"
+
+#: src/web/static/js/snapshot_compare.js
+msgid "before"
+msgstr "ervoor"
+
+#: src/web/static/js/snapshot_compare.js
+msgid "Its folder in the older snapshot"
+msgstr "De map in de oudere snapshot"
+
+#: src/web/static/js/snapshot_compare.js
+msgid "after"
+msgstr "erna"
+
+#: src/web/static/js/snapshot_compare.js
+msgid "Its folder in the newer snapshot"
+msgstr "De map in de nieuwere snapshot"
+
+#: src/web/static/js/snapshot_compare.js
+msgid "history"
+msgstr "geschiedenis"
+
+#: src/web/static/js/snapshot_compare.js
+msgid "Find it in all snapshots"
+msgstr "Zoek het in alle snapshots"
+
+#: src/web/static/js/snapshot_compare.js
+#, python-format
+msgid "%(num)s file changed, in %(count)s entries compared."
+msgid_plural "%(num)s files changed, in %(count)s entries compared."
+msgstr[0] "%(num)s bestand gewijzigd, van %(count)s vergeleken onderdelen."
+msgstr[1] "%(num)s bestanden gewijzigd, van %(count)s vergeleken onderdelen."
+
+#: src/web/static/js/snapshot_compare.js
+#, python-format
+msgid "Nothing changed, in %(count)s entries compared."
+msgstr "Niets gewijzigd, van %(count)s vergeleken onderdelen."
+
+#: src/web/static/js/snapshot_compare.js
+msgid "rights or owner only"
+msgstr "alleen rechten of eigenaar"
+
+#: src/web/static/js/snapshot_compare.js
+#, python-format
+msgid "%(count)s more not listed: open a folder below to see its own."
+msgstr "Nog %(count)s niet getoond: open hieronder een map om die van die map te zien."
+
+#: src/web/static/js/snapshot_compare.js
+msgid "Files in this folder"
+msgstr "Bestanden in deze map"
+
+#: src/web/static/js/snapshot_compare.js
+msgid "The comparison did not start: log in again, and try once more."
+msgstr "De vergelijking is niet begonnen: log opnieuw in en probeer het nog eens."
+
+#: src/web/static/js/snapshot_compare.js
+#, python-format
+msgid "Comparing: %(count)s entries…"
+msgstr "Vergelijken: %(count)s onderdelen…"
+
+#: src/web/static/js/snapshot_compare.js
+msgid "Stopped."
+msgstr "Gestopt."
+
+#: src/web/static/js/snapshot_compare.js
+msgid "The comparison broke off; try again."
+msgstr "De vergelijking is afgebroken; probeer het opnieuw."
+
+#: src/web/static/js/snapshot_find.js
+#, python-format
+msgid "%(text)s, snapshot %(name)s"
+msgstr "%(text)s, snapshot %(name)s"
+
+#: src/web/static/js/snapshot_find.js
+#, python-format
+msgid "%(first)s to %(last)s"
+msgstr "%(first)s tot en met %(last)s"
+
+#: src/web/static/js/snapshot_find.js
+#, python-format
+msgid "changed %(when)s"
+msgstr "gewijzigd %(when)s"
+
+#: src/web/static/js/snapshot_find.js
+msgid "folder"
+msgstr "map"
+
+#: src/web/static/js/snapshot_find.js
+msgid "download"
+msgstr "downloaden"
+
+#: src/web/static/js/snapshot_find.js
+#, python-format
+msgid "Searching %(name)s, snapshot %(at)s of %(total)s…"
+msgstr "Zoeken in %(name)s, snapshot %(at)s van %(total)s…"
+
+#: src/web/static/js/snapshot_find.js
+#, python-format
+msgid "Searching %(name)s: %(count)s entries…"
+msgstr "Zoeken in %(name)s: %(count)s onderdelen…"
+
+#: src/web/static/js/snapshot_find.js
+#, python-format
+msgid "%(num)s snapshot"
+msgid_plural "%(num)s snapshots"
+msgstr[0] "%(num)s snapshot"
+msgstr[1] "%(num)s snapshots"
+
+#: src/web/static/js/snapshot_find.js
+#, python-format
+msgid "%(num)s file found in %(where)s."
+msgid_plural "%(num)s files found in %(where)s."
+msgstr[0] "%(num)s bestand gevonden in %(where)s."
+msgstr[1] "%(num)s bestanden gevonden in %(where)s."
+
+#: src/web/static/js/snapshot_find.js
+#, python-format
+msgid "%(num)s more matched and is not listed: give more of the name."
+msgid_plural "%(num)s more matched and are not listed: give more of the name."
+msgstr[0] "Er is nog %(num)s gevonden dat hier niet staat: geef een groter deel van de naam."
+msgstr[1] "Er zijn er nog %(num)s gevonden die hier niet staan: geef een groter deel van de naam."
+
+#: src/web/static/js/snapshot_find.js
+msgid "Searching…"
+msgstr "Zoeken…"
+
+#: src/web/static/js/snapshot_find.js
+msgid "The search did not start: log in again, and try once more."
+msgstr "Het zoeken is niet begonnen: log opnieuw in en probeer het nog eens."
+
+#: src/web/static/js/snapshot_find.js
+#, python-format
+msgid "Stopped. %(num)s file found until then."
+msgid_plural "Stopped. %(num)s files found until then."
+msgstr[0] "Gestopt. Tot dan toe %(num)s bestand gevonden."
+msgstr[1] "Gestopt. Tot dan toe %(num)s bestanden gevonden."
+
+#: src/web/static/js/snapshot_find.js
+msgid "The search broke off; try again."
+msgstr "Het zoeken is afgebroken; probeer het opnieuw."
+
+#: src/web/templates/web/_help.html
+#, python-format
+msgid "%(title)s (in English)"
+msgstr "%(title)s (in het Engels)"
+
+#: src/web/templates/web/_help.html src/web/templates/web/base.html
+msgid "Help"
+msgstr "Help"
+
+#: src/web/templates/web/_help.html src/web/templates/web/base.html
+msgid "Documentation about this page"
+msgstr "Documentatie over deze pagina"
+
+#: src/web/templates/web/_kept.html
+#, python-format
+msgid "until %(day)s"
+msgstr "tot en met %(day)s"
+
+#: src/web/templates/web/_kept.html
+msgid "a snapshot of the last 7 days"
+msgstr "een snapshot van de laatste 7 dagen"
+
+#: src/web/templates/web/_kept.html
+msgid "the first of each week, for 5 weeks"
+msgstr "de eerste van elke week, 5 weken lang"
+
+#: src/web/templates/web/_kept.html
+msgid "the first of each month, for 13 months"
+msgstr "de eerste van elke maand, 13 maanden lang"
+
+#: src/web/templates/web/_kept.html
+msgid "the first of each year, for 6 years"
+msgstr "de eerste van elk jaar, 6 jaar lang"
+
+#: src/web/templates/web/_kept.html
+msgid "A snapshot no rule keeps any more goes at the next backup."
+msgstr "Een snapshot die onder geen regel meer valt, gaat weg bij de volgende backup."
+
+#: src/web/templates/web/base.html
+msgid "Skip to the content"
+msgstr "Naar de inhoud"
+
+#: src/web/templates/web/base.html
+msgid "Main"
+msgstr "Hoofdmenu"
+
+#: src/web/templates/web/base.html
+msgid "Toggle navigation"
+msgstr "Menu openen of sluiten"
+
+#: src/web/templates/web/base.html
+msgid "Dashboard"
+msgstr "Dashboard"
+
+#: src/web/templates/web/base.html
+msgid "Progress"
+msgstr "Voortgang"
+
+#: src/web/templates/web/base.html
+msgid "A backup is running"
+msgstr "Er wordt een backup gemaakt"
+
+#: src/web/templates/web/base.html
+msgid "Schedule"
+msgstr "Schema"
+
+#: src/web/templates/web/base.html
+msgid "Settings"
+msgstr "Instellingen"
+
+#: src/web/templates/web/base.html
+msgid "Tasks"
+msgstr "Taken"
+
+#: src/web/templates/web/base.html
+msgid "Configuration"
+msgstr "Configuratie"
+
+#: src/web/templates/web/base.html
+msgid "SSH Keys"
+msgstr "SSH-sleutels"
+
+#: src/web/templates/web/base.html
+msgid "Connections"
+msgstr "Verbindingen"
+
+#: src/web/templates/web/base.html
+msgid "Move to another server"
+msgstr "Verhuizen naar een andere server"
+
+#: src/web/templates/web/base.html
+msgid "Language"
+msgstr "Taal"
+
+#: src/web/templates/web/base.html
+msgid "Dark theme"
+msgstr "Donker thema"
+
+#: src/web/templates/web/base.html
+msgid "Logout"
+msgstr "Uitloggen"
+
+#: src/web/templates/web/base.html
+msgid "Close"
+msgstr "Sluiten"
+
+#: src/web/templates/web/base.html
+msgid "Release notes"
+msgstr "Wat er nieuw is in deze versie"
+
+#: src/web/templates/web/base.html
+msgid "Version"
+msgstr "Versie"
+
+#: src/web/templates/web/base.html src/web/templates/web/snapshot_browse.html
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshots.html
+msgid "Snapshots"
+msgstr "Snapshots"
+
+#: src/web/templates/web/csrf_error.html
+msgid "Not saved"
+msgstr "Niet opgeslagen"
+
+#: src/web/templates/web/csrf_error.html
+msgid ""
+"A form only counts when it comes from a page Mnemosynce showed in this session. Nothing was "
+"changed."
+msgstr ""
+"Een formulier telt alleen als het komt van een pagina die Mnemosynce in deze sessie heeft "
+"getoond. Er is niets gewijzigd."
+
+#: src/web/templates/web/csrf_error.html
+msgid "Back to Mnemosynce"
+msgstr "Terug naar Mnemosynce"
+
+#: src/web/templates/web/login.html
+msgid "Log in"
+msgstr "Inloggen"
+
+#: src/web/templates/web/login.html
+msgid "Username"
+msgstr "Gebruikersnaam"
+
+#: src/web/templates/web/login.html
+msgid "Password"
+msgstr "Wachtwoord"
+
+#: src/web/templates/web/snapshot_browse.html
+msgid "This folder in another snapshot"
+msgstr "Deze map in een andere snapshot"
+
+#: src/web/templates/web/snapshot_browse.html
+#, python-format
+msgid "The first %(shown)s of %(total)s entries"
+msgstr "De eerste %(shown)s van %(total)s onderdelen"
+
+#: src/web/templates/web/snapshot_browse.html
+#, python-format
+msgid "%(total)s entry"
+msgid_plural "%(total)s entries"
+msgstr[0] "%(total)s onderdeel"
+msgstr[1] "%(total)s onderdelen"
+
+#: src/web/templates/web/snapshot_browse.html
+msgid "Download this folder"
+msgstr "Deze map downloaden"
+
+#: src/web/templates/web/snapshot_browse.html
+msgid "Restore this folder"
+msgstr "Deze map terugzetten"
+
+#: src/web/templates/web/snapshot_browse.html
+msgid "Name"
+msgstr "Naam"
+
+#: src/web/templates/web/snapshot_browse.html
+msgid "Modified"
+msgstr "Gewijzigd"
+
+#: src/web/templates/web/snapshot_browse.html
+msgid "(a link, not followed)"
+msgstr "(een link, niet gevolgd)"
+
+#: src/web/templates/web/snapshot_browse.html
+msgid "(not a regular file)"
+msgstr "(geen gewoon bestand)"
+
+#: src/web/templates/web/snapshot_browse.html
+msgid "Cannot be read by Mnemosynce"
+msgstr "Mnemosynce kan dit niet lezen"
+
+#: src/web/templates/web/snapshot_browse.html
+#, python-format
+msgid "Download %(name)s"
+msgstr "%(name)s downloaden"
+
+#: src/web/templates/web/snapshot_browse.html
+#, python-format
+msgid "Restore %(name)s where it came from"
+msgstr "%(name)s terugzetten waar het vandaan kwam"
+
+#: src/web/templates/web/snapshot_browse.html
+#, python-format
+msgid "Restore %(name)s"
+msgstr "%(name)s terugzetten"
+
+#: src/web/templates/web/snapshot_browse.html
+msgid "This folder is empty."
+msgstr "Deze map is leeg."
+
+#: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_check.html
+msgid "Path"
+msgstr "Pad"
+
+#: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_compare.html
+msgid "All snapshots"
+msgstr "Alle snapshots"
+
+#: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_compare.html
+msgid "Size"
+msgstr "Grootte"
+
+#: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_list.html
+msgid "Snapshot"
+msgstr "Snapshot"
+
+#: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_list.html
+msgid "Actions"
+msgstr "Acties"
+
+#: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_list.html
+#, python-format
+msgid "Download %(name)s as a zip"
+msgstr "%(name)s downloaden als zip"
+
+#: src/web/templates/web/snapshot_check.html
+#, python-format
+msgid "Check of %(name)s"
+msgstr "Controle van %(name)s"
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Missing"
+msgstr "Ontbreekt"
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Not on the remote store"
+msgstr "Niet in de externe opslag"
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Extra"
+msgstr "Extra"
+
+#: src/web/templates/web/snapshot_check.html
+msgid "On the remote store, not in the snapshot"
+msgstr "In de externe opslag, niet in de snapshot"
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Different"
+msgstr "Anders"
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Other content on the remote store"
+msgstr "Andere inhoud in de externe opslag"
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Damaged"
+msgstr "Beschadigd"
+
+#: src/web/templates/web/snapshot_check.html
+msgid "The size and time of the source, other content: one copy changed without a program writing it"
+msgstr ""
+"De grootte en tijd van de bron, maar andere inhoud: een van de kopieën is veranderd zonder dat "
+"een programma erin schreef"
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Changed in the source since the backup"
+msgstr "Gewijzigd in de bron sinds de backup"
+
+#: src/web/templates/web/snapshot_check.html
+msgid "In the source, not in the snapshot: new since the backup"
+msgstr "In de bron, niet in de snapshot: nieuw sinds de backup"
+
+#: src/web/templates/web/snapshot_check.html
+msgid "In the snapshot, no longer in the source"
+msgstr "In de snapshot, niet meer in de bron"
+
+#: src/web/templates/web/snapshot_check.html
+#, python-format
+msgid "Check of <span class=\"font-monospace\">%(name)s</span>"
+msgstr "Controle van <span class=\"font-monospace\">%(name)s</span>"
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Running"
+msgstr "Bezig"
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Faults found"
+msgstr "Fouten gevonden"
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Not completed"
+msgstr "Niet afgemaakt"
+
+#: src/web/templates/web/snapshot_check.html
+msgid "by the monthly check"
+msgstr "door de maandelijkse controle"
+
+#: src/web/templates/web/snapshot_check.html
+#, python-format
+msgid "%(files)s file, %(size)s read."
+msgid_plural "%(files)s files, %(size)s read."
+msgstr[0] "%(files)s bestand, %(size)s gelezen."
+msgstr[1] "%(files)s bestanden, %(size)s gelezen."
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Every difference with the remote store is a fault: the copy there is not the snapshot."
+msgstr "Elk verschil met de externe opslag is een fout: de kopie daar is niet gelijk aan de snapshot."
+
+#: src/web/templates/web/snapshot_check.html
+msgid ""
+"A file changed, added or removed since the backup differs, as it should; only a damaged file is a"
+" fault."
+msgstr ""
+"Een bestand dat sinds de backup is gewijzigd, toegevoegd of verwijderd, hoort te verschillen; "
+"alleen een beschadigd bestand is een fout."
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Browse the snapshot"
+msgstr "Bekijk de snapshot"
+
+#: src/web/templates/web/snapshot_check.html
+#, python-format
+msgid "Differences: the first %(shown)s, of %(total)s"
+msgstr "Verschillen: de eerste %(shown)s, van %(total)s"
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Differences"
+msgstr "Verschillen"
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_compare.html
+msgid "Changed"
+msgstr "Gewijzigd"
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_compare.html
+msgid "Removed"
+msgstr "Verwijderd"
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_list.html
+msgid "Added"
+msgstr "Toegevoegd"
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
+msgid "OK"
+msgstr "OK"
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
+msgid "Stopped"
+msgstr "Gestopt"
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
+msgid "Interrupted"
+msgstr "Onderbroken"
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
+msgid "Against the remote store"
+msgstr "Met de externe opslag"
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
+msgid "Against the source"
+msgstr "Met de bron"
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_restore.html
+msgid "What"
+msgstr "Wat"
+
+#: src/web/templates/web/snapshot_compare.html
+#, python-format
+msgid "Changes of %(task)s %(old)s to %(new)s"
+msgstr "Wijzigingen in %(task)s van %(old)s naar %(new)s"
+
+#: src/web/templates/web/snapshot_compare.html
+msgid "Changes"
+msgstr "Wijzigingen"
+
+#: src/web/templates/web/snapshot_compare.html
+msgid "Only the folder"
+msgstr "Alleen de map"
+
+#: src/web/templates/web/snapshot_compare.html
+msgid "such as photos/2026"
+msgstr "zoals vakantie/2026"
+
+#: src/web/templates/web/snapshot_compare.html
+msgid "Folder"
+msgstr "Map"
+
+#: src/web/templates/web/snapshot_compare.html
+msgid "Comparing…"
+msgstr "Vergelijken…"
+
+#: src/web/templates/web/snapshot_compare.html
+msgid "By folder, largest first"
+msgstr "Per map, grootste eerst"
+
+#: src/web/templates/web/snapshot_compare.html
+msgid "Where to find it"
+msgstr "Waar het te vinden is"
+
+#: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
+msgid "Compare"
+msgstr "Vergelijken"
+
+#: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
+msgid "Stop"
+msgstr "Stoppen"
+
+#: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
+msgid "File"
+msgstr "Bestand"
+
+#: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_restore.html
+msgid "From"
+msgstr "Van"
+
+#: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_restore.html
+msgid "To"
+msgstr "Naar"
+
+#: src/web/templates/web/snapshot_list.html
+#, python-format
+msgid "Snapshots of %(task)s"
+msgstr "Snapshots van %(task)s"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "All tasks"
+msgstr "Alle taken"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Find a file in all snapshots"
+msgstr "Zoek een bestand in alle snapshots"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Finding a file in the documentation"
+msgstr "Een bestand zoeken, in de documentatie"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Part of a file name, such as invoice or .xlsx"
+msgstr "Deel van een bestandsnaam, zoals factuur of .xlsx"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Part of a file name"
+msgstr "Deel van een bestandsnaam"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Find"
+msgstr "Zoeken"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Versions: the snapshots that hold it"
+msgstr "Versies: de snapshots waar het in zit"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "What changed between two snapshots"
+msgstr "Wat er tussen twee snapshots is gewijzigd"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "What changed between two snapshots in the documentation"
+msgstr "Wat er tussen twee snapshots is gewijzigd, in de documentatie"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "What each snapshot added"
+msgstr "Wat elke snapshot toevoegde"
+
+#: src/web/templates/web/snapshot_list.html
+msgid ""
+"New or changed since the snapshot before it. A weekly or monthly bar is often longer because it "
+"covers the changes of more days."
+msgstr ""
+"Nieuw of gewijzigd sinds de vorige snapshot. Een wekelijkse of maandelijkse balk is vaak langer, "
+"omdat die de wijzigingen van meer dagen bevat."
+
+#: src/web/templates/web/snapshot_list.html
+msgid "In the oldest snapshot everything is new; its bar is cut off."
+msgstr "In de oudste snapshot is alles nieuw; die balk is afgekapt."
+
+#: src/web/templates/web/snapshot_list.html
+msgid "The size of the snapshots in the documentation"
+msgstr "De grootte van de snapshots, in de documentatie"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Goes next"
+msgstr "Gaat weg"
+
+#: src/web/templates/web/snapshot_list.html
+msgid ", bar cut off"
+msgstr ", balk afgekapt"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Not counted yet"
+msgstr "Nog niet geteld"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "A backup, a restore or a check is running: a check can start when it has finished."
+msgstr ""
+"Er wordt een backup gemaakt, iets teruggezet of gecontroleerd: een controle kan beginnen als dat "
+"klaar is."
+
+#: src/web/templates/web/snapshot_list.html
+msgid "New or changed since the snapshot before, as last counted"
+msgstr "Nieuw of gewijzigd sinds de vorige snapshot, zoals het laatst geteld"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Kept"
+msgstr "Bewaard"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "The retention policy in the documentation"
+msgstr "Hoe lang snapshots worden bewaard, in de documentatie"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Checked"
+msgstr "Gecontroleerd"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Checking a snapshot in the documentation"
+msgstr "Een snapshot controleren, in de documentatie"
+
+#: src/web/templates/web/snapshot_list.html
+#, python-format
+msgid "%(n)s damaged"
+msgstr "%(n)s beschadigd"
+
+#: src/web/templates/web/snapshot_list.html
+#, python-format
+msgid "%(n)s difference"
+msgid_plural "%(n)s differences"
+msgstr[0] "%(n)s verschil"
+msgstr[1] "%(n)s verschillen"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Not checked"
+msgstr "Niet gecontroleerd"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "against the remote store"
+msgstr "met de externe opslag"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "against the source"
+msgstr "met de bron"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Read every file again and compare it with another copy"
+msgstr "Lees elk bestand opnieuw en vergelijk het met een andere kopie"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Check"
+msgstr "Controleren"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "(not sent yet)"
+msgstr "(nog niet verstuurd)"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "No snapshots yet: the first backup makes one."
+msgstr "Nog geen snapshots: de eerste backup maakt er een."
+
+#: src/web/templates/web/snapshot_restore.html
+#, python-format
+msgid "Restore %(path)s"
+msgstr "%(path)s terugzetten"
+
+#: src/web/templates/web/snapshot_restore.html
+msgid "Restore"
+msgstr "Terugzetten"
+
+#: src/web/templates/web/snapshot_restore.html
+msgid "Back to the snapshot"
+msgstr "Terug naar de snapshot"
+
+#: src/web/templates/web/snapshot_restore.html
+msgid ""
+"Put this folder of the snapshot back where it came from, the way the backup took it: with its "
+"content, rights and times."
+msgstr ""
+"Zet deze map uit de snapshot terug waar hij vandaan kwam, zoals de backup hem heeft bewaard: met "
+"inhoud, rechten en tijden."
+
+#: src/web/templates/web/snapshot_restore.html
+msgid ""
+"Put this file of the snapshot back where it came from, the way the backup took it: with its "
+"content, rights and times."
+msgstr ""
+"Zet dit bestand uit de snapshot terug waar het vandaan kwam, zoals de backup het heeft bewaard: "
+"met inhoud, rechten en tijden."
+
+#: src/web/templates/web/snapshot_restore.html
+#, python-format
+msgid ""
+"<span class=\"font-monospace\">%(target)s</span> on <span class=\"font-"
+"monospace\">%(where)s</span>, over SSH as <span class=\"font-monospace\">%(user)s</span>"
+msgstr ""
+"<span class=\"font-monospace\">%(target)s</span> op <span class=\"font-"
+"monospace\">%(where)s</span>, via SSH als <span class=\"font-monospace\">%(user)s</span>"
+
+#: src/web/templates/web/snapshot_restore.html
+#, python-format
+msgid "<span class=\"font-monospace\">%(target)s</span> on this machine"
+msgstr "<span class=\"font-monospace\">%(target)s</span> op deze machine"
+
+#: src/web/templates/web/snapshot_restore.html
+#, python-format
+msgid "%(files)s file, %(size)s"
+msgid_plural "%(files)s files, %(size)s"
+msgstr[0] "%(files)s bestand, %(size)s"
+msgstr[1] "%(files)s bestanden, %(size)s"
+
+#: src/web/templates/web/snapshot_restore.html
+#, python-format
+msgid "At least %(files)s file, %(size)s (still counting when the page was made)"
+msgid_plural "At least %(files)s files, %(size)s (still counting when the page was made)"
+msgstr[0] "Minstens %(files)s bestand, %(size)s (het tellen was nog bezig toen de pagina werd gemaakt)"
+msgstr[1] "Minstens %(files)s bestanden, %(size)s (het tellen was nog bezig toen de pagina werd gemaakt)"
+
+#: src/web/templates/web/snapshot_restore.html
+msgid "The current version"
+msgstr "De huidige versie"
+
+#: src/web/templates/web/snapshot_restore.html
+msgid "Replace it"
+msgstr "Vervangen"
+
+#: src/web/templates/web/snapshot_restore.html
+msgid "The snapshot's files are written over the ones there."
+msgstr "De bestanden uit de snapshot worden over de bestaande heen geschreven."
+
+#: src/web/templates/web/snapshot_restore.html
+msgid "Files in the folder that are not in the snapshot stay."
+msgstr "Bestanden in de map die niet in de snapshot zitten, blijven staan."
+
+#: src/web/templates/web/snapshot_restore.html
+msgid "Keep it beside the restored one"
+msgstr "Bewaren naast de teruggezette versie"
+
+#: src/web/templates/web/snapshot_restore.html
+#, python-format
+msgid ""
+"The current folder is renamed first, to <span class=\"font-monospace text-"
+"break\">%(aside)s</span> or the time the restore starts, and the snapshot's version takes its "
+"place, exactly as it was."
+msgstr ""
+"De huidige map krijgt eerst een andere naam, <span class=\"font-monospace text-"
+"break\">%(aside)s</span> of de tijd waarop het terugzetten begint, en de versie uit de snapshot "
+"komt ervoor in de plaats, precies zoals die was."
+
+#: src/web/templates/web/snapshot_restore.html
+#, python-format
+msgid ""
+"The current file is renamed first, to <span class=\"font-monospace text-break\">%(aside)s</span> "
+"or the time the restore starts, and the snapshot's version takes its place."
+msgstr ""
+"Het huidige bestand krijgt eerst een andere naam, <span class=\"font-monospace text-"
+"break\">%(aside)s</span> of de tijd waarop het terugzetten begint, en de versie uit de snapshot "
+"komt ervoor in de plaats."
+
+#: src/web/templates/web/snapshot_restore.html
+msgid ""
+"Mnemosynce first checks that it can write there; when it cannot, it changes nothing and says why."
+" The snapshot is not changed."
+msgstr ""
+"Mnemosynce controleert eerst of het daar kan schrijven; als dat niet kan, verandert er niets en "
+"zie je waarom. De snapshot blijft ongewijzigd."
+
+#: src/web/templates/web/snapshot_restore.html
+#, python-format
+msgid ""
+"A database dump put back is not the database put back: <a href=\"%(url)s\" target=\"_blank\" "
+"rel=\"noopener\" hreflang=\"en\">the recipes</a> say how to load one."
+msgstr ""
+"Met het terugzetten van een databasedump is de database zelf nog niet teruggezet: in <a "
+"href=\"%(url)s\" target=\"_blank\" rel=\"noopener\" hreflang=\"en\">de recepten (in het "
+"Engels)</a> staat hoe je een dump inlaadt."
+
+#: src/web/templates/web/snapshot_restore.html
+msgid "A backup or a restore is running: a restore can start when it has finished."
+msgstr "Er wordt een backup gemaakt of iets teruggezet: terugzetten kan als dat klaar is."
+
+#: src/web/templates/web/snapshots.html
+msgid "The configuration has no local store (<code>dir_backup_local</code>)."
+msgstr "De configuratie heeft geen lokale opslag (<code>dir_backup_local</code>)."
+
+#: src/web/templates/web/snapshots.html
+#, python-format
+msgid "Tasks in <span class=\"font-monospace\">%(store)s</span>"
+msgstr "Taken in <span class=\"font-monospace\">%(store)s</span>"
+
+#: src/web/templates/web/snapshots.html
+#, python-format
+msgid "%(count)s snapshot, newest %(newest)s"
+msgid_plural "%(count)s snapshots, newest %(newest)s"
+msgstr[0] "%(count)s snapshot, nieuwste %(newest)s"
+msgstr[1] "%(count)s snapshots, nieuwste %(newest)s"
+
+#: src/web/templates/web/snapshots.html
+msgid "No snapshots yet"
+msgstr "Nog geen snapshots"
+
+#: src/web/templates/web/snapshots.html
+msgid "The configuration has no tasks."
+msgstr "De configuratie heeft geen taken."
+

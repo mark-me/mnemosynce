@@ -2,43 +2,43 @@
 {% import "web/_help.html" as help %}
 {% set help_page = "user/restoring" %}
 {% set help_anchor = "what-changed-between-two-snapshots" %}
-{% block title %}Changes of {{ task }} {{ old }} to {{ new }} - Mnemosynce{% endblock %}
+{% block title %}{% trans task=task, old=old, new=new %}Changes of {{ task }} {{ old }} to {{ new }}{% endtrans %} - Mnemosynce{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
   <h1 class="h4 mb-0">
-    <i class="bi bi-arrow-left-right me-2" aria-hidden="true"></i>Changes
+    <i class="bi bi-arrow-left-right me-2" aria-hidden="true"></i>{{ _("Changes") }}
     <span class="badge bg-secondary fw-normal ms-1">{{ task }}</span>
     {{ help.page_help(help_page, help_anchor) }}
   </h1>
   <a href="{{ url_for('snapshots.task', task=task) }}" class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>All snapshots
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("All snapshots") }}
   </a>
 </div>
 
 <form method="get" action="{{ url_for('snapshots.compare', task=task) }}"
       class="card card-body shadow-sm mb-3 d-flex flex-row flex-wrap align-items-end gap-2" id="compare-form">
   <div>
-    <label class="form-label small mb-1" for="compare-old">From</label>
+    <label class="form-label small mb-1" for="compare-old">{{ _("From") }}</label>
     <select class="form-select form-select-sm font-monospace" id="compare-old" name="old">
       {% for s in snapshots %}<option {% if s == old %}selected{% endif %}>{{ s }}</option>{% endfor %}
     </select>
   </div>
   <div>
-    <label class="form-label small mb-1" for="compare-new">To</label>
+    <label class="form-label small mb-1" for="compare-new">{{ _("To") }}</label>
     <select class="form-select form-select-sm font-monospace" id="compare-new" name="new">
       {% for s in snapshots %}<option {% if s == new %}selected{% endif %}>{{ s }}</option>{% endfor %}
     </select>
   </div>
   <div class="flex-grow-1" style="max-width: 24rem">
-    <label class="form-label small mb-1" for="compare-path">Only the folder</label>
+    <label class="form-label small mb-1" for="compare-path">{{ _("Only the folder") }}</label>
     <input type="text" class="form-control form-control-sm font-monospace" id="compare-path" name="path"
-           value="{{ path }}" placeholder="such as photos/2026">
+           value="{{ path }}" placeholder="{{ _('such as photos/2026') }}">
   </div>
-  <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-arrow-left-right me-1" aria-hidden="true"></i>Compare</button>
+  <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-arrow-left-right me-1" aria-hidden="true"></i>{{ _("Compare") }}</button>
 </form>
 
-<nav aria-label="Folder" class="mb-2">
+<nav aria-label="{{ _('Folder') }}" class="mb-2">
   <ol class="breadcrumb mb-0 font-monospace small" id="compare-path-bar">
     <li class="breadcrumb-item"><a href="{{ url_for('snapshots.compare', task=task, old=old, new=new) }}">{{ old }} → {{ new }}</a></li>
     {% for c in crumbs %}
@@ -55,15 +55,15 @@
      data-browse-new="{{ url_for('snapshots.browse', task=task, snapshot=new) }}"
      data-find="{{ url_for('snapshots.task', task=task) }}">
   <div class="d-flex align-items-center gap-2 mb-3">
-    <div class="small text-body-secondary" id="compare-status">Comparing…</div>
+    <div class="small text-body-secondary" id="compare-status">{{ _("Comparing…") }}</div>
     <button type="button" class="btn btn-sm btn-outline-secondary" id="compare-stop">
-      <i class="bi bi-stop-fill me-1" aria-hidden="true"></i>Stop
+      <i class="bi bi-stop-fill me-1" aria-hidden="true"></i>{{ _("Stop") }}
     </button>
   </div>
 
   <div id="compare-result" hidden>
     <div class="row g-3 mb-4">
-      {% for group, label, color in [("added", "Added", "success"), ("changed", "Changed", "warning"), ("removed", "Removed", "danger")] %}
+      {% for group, label, color in [("added", _("Added"), "success"), ("changed", _("Changed"), "warning"), ("removed", _("Removed"), "danger")] %}
       <div class="col-md-4">
         <div class="card shadow-sm h-100 border-{{ color }}">
           <div class="card-body">
@@ -77,25 +77,25 @@
     </div>
 
     <div class="card shadow-sm mb-4">
-      <div class="card-header small fw-semibold"><i class="bi bi-folder me-1" aria-hidden="true"></i>By folder, largest first</div>
+      <div class="card-header small fw-semibold"><i class="bi bi-folder me-1" aria-hidden="true"></i>{{ _("By folder, largest first") }}</div>
       <div class="table-responsive">
         <table class="table table-sm table-hover align-middle mb-0" id="by-folder">
           <thead class="table-secondary">
-            <tr><th>Folder</th><th class="text-end">Added</th><th class="text-end">Changed</th>
-                <th class="text-end">Removed</th><th class="text-end">Size</th></tr>
+            <tr><th>{{ _("Folder") }}</th><th class="text-end">{{ _("Added") }}</th><th class="text-end">{{ _("Changed") }}</th>
+                <th class="text-end">{{ _("Removed") }}</th><th class="text-end">{{ _("Size") }}</th></tr>
           </thead>
           <tbody></tbody>
         </table>
       </div>
     </div>
 
-    {% for group, label in [("added", "Added"), ("changed", "Changed"), ("removed", "Removed")] %}
+    {% for group, label in [("added", _("Added")), ("changed", _("Changed")), ("removed", _("Removed"))] %}
     <div class="card shadow-sm mb-4">
       <div class="card-header small fw-semibold">{{ label }}</div>
       <div class="table-responsive">
         <table class="table table-sm align-middle mb-0" id="files-{{ group }}">
           <thead class="table-secondary">
-            <tr><th>File</th><th class="text-end">Size</th><th><span class="visually-hidden">Where to find it</span></th></tr>
+            <tr><th>{{ _("File") }}</th><th class="text-end">{{ _("Size") }}</th><th><span class="visually-hidden">{{ _("Where to find it") }}</span></th></tr>
           </thead>
           <tbody></tbody>
         </table>

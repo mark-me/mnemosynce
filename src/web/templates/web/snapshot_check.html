@@ -2,51 +2,49 @@
 {% import "web/_help.html" as help %}
 {% set help_page = "user/restoring" %}
 {% set help_anchor = "checking-a-snapshot" %}
-{% block title %}Check of {{ check.snapshot }} - {{ task }} - Mnemosynce{% endblock %}
-
-{% set other = "the remote store" if check.against == "remote" else "the source" %}
-{% set kinds = {
-  "missing": ("Missing", "Not on the remote store", "danger"),
-  "extra": ("Extra", "On the remote store, not in the snapshot", "danger"),
-  "different": ("Different", "Other content on the remote store", "danger"),
-  "damaged": ("Damaged", "The size and time of the source, other content: one copy changed without a program writing it", "danger"),
-  "changed": ("Changed", "Changed in the source since the backup", "secondary"),
-  "added": ("Added", "In the source, not in the snapshot: new since the backup", "secondary"),
-  "removed": ("Removed", "In the snapshot, no longer in the source", "secondary"),
-} %}
+{% block title %}{% trans name=check.snapshot %}Check of {{ name }}{% endtrans %} - {{ task }} - Mnemosynce{% endblock %}
 
 {% block content %}
+{% set kinds = {
+  "missing": (_("Missing"), _("Not on the remote store"), "danger"),
+  "extra": (_("Extra"), _("On the remote store, not in the snapshot"), "danger"),
+  "different": (_("Different"), _("Other content on the remote store"), "danger"),
+  "damaged": (_("Damaged"), _("The size and time of the source, other content: one copy changed without a program writing it"), "danger"),
+  "changed": (_("Changed"), _("Changed in the source since the backup"), "secondary"),
+  "added": (_("Added"), _("In the source, not in the snapshot: new since the backup"), "secondary"),
+  "removed": (_("Removed"), _("In the snapshot, no longer in the source"), "secondary"),
+} %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
   <h1 class="h4 mb-0">
-    <i class="bi bi-shield-check me-2" aria-hidden="true"></i>Check of <span class="font-monospace">{{ check.snapshot }}</span>
+    <i class="bi bi-shield-check me-2" aria-hidden="true"></i>{% trans name=check.snapshot %}Check of <span class="font-monospace">{{ name }}</span>{% endtrans %}
     <span class="badge bg-secondary fw-normal ms-1">{{ task }}</span>
     {{ help.page_help(help_page, help_anchor) }}
   </h1>
   <a href="{{ url_for('snapshots.task', task=task) }}" class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Snapshots
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Snapshots") }}
   </a>
 </div>
 
 <div class="card shadow-sm mb-4" id="check-summary">
   <div class="card-body">
     <p class="mb-2">
-      {% if check.success %}<span class="badge text-bg-success">OK</span>
-      {% elif check.dt_end is none %}<span class="badge text-bg-primary">Running</span>
-      {% elif check.faults %}<span class="badge text-bg-danger">Faults found</span>
-      {% elif check.stopped %}<span class="badge text-bg-secondary">Stopped</span>
-      {% elif check.interrupted %}<span class="badge text-bg-warning">Interrupted</span>
-      {% else %}<span class="badge text-bg-warning">Not completed</span>{% endif %}
-      Against {{ other }}{% if check.monthly %}, by the monthly check{% endif %}, {{ started }}
+      {% if check.success %}<span class="badge text-bg-success">{{ _("OK") }}</span>
+      {% elif check.dt_end is none %}<span class="badge text-bg-primary">{{ _("Running") }}</span>
+      {% elif check.faults %}<span class="badge text-bg-danger">{{ _("Faults found") }}</span>
+      {% elif check.stopped %}<span class="badge text-bg-secondary">{{ _("Stopped") }}</span>
+      {% elif check.interrupted %}<span class="badge text-bg-warning">{{ _("Interrupted") }}</span>
+      {% else %}<span class="badge text-bg-warning">{{ _("Not completed") }}</span>{% endif %}
+      {{ _("Against the remote store") if check.against == "remote" else _("Against the source") }}{% if check.monthly %}, {{ _("by the monthly check") }}{% endif %}, {{ started }}
     </p>
     <p class="mb-2">{{ check.message }}</p>
     <p class="small text-body-secondary mb-0">
-      {{ "{:,}".format(check.files) }} file{{ "" if check.files == 1 else "s" }}, {{ size }} read.
+      {% trans count=check.files, files=check.files | number, size=size %}{{ files }} file, {{ size }} read.{% pluralize %}{{ files }} files, {{ size }} read.{% endtrans %}
       {% if check.against == "remote" %}
-      Every difference with the remote store is a fault: the copy there is not the snapshot.
+      {{ _("Every difference with the remote store is a fault: the copy there is not the snapshot.") }}
       {% else %}
-      A file changed, added or removed since the backup differs, as it should; only a damaged file is a fault.
+      {{ _("A file changed, added or removed since the backup differs, as it should; only a damaged file is a fault.") }}
       {% endif %}
-      {% if exists %}<a href="{{ url_for('snapshots.browse', task=task, snapshot=check.snapshot) }}">Browse the snapshot</a>.{% endif %}
+      {% if exists %}<a href="{{ url_for('snapshots.browse', task=task, snapshot=check.snapshot) }}">{{ _("Browse the snapshot") }}</a>.{% endif %}
     </p>
   </div>
 </div>
@@ -54,11 +52,11 @@
 {% if check.differences %}
 <div class="card shadow-sm">
   <div class="card-header small fw-semibold">
-    Differences{% if check.more %}: the first {{ check.differences | length }}, of {{ check.differences | length + check.more }}{% endif %}
+    {% if check.more %}{% trans shown=check.differences | length | number, total=(check.differences | length + check.more) | number %}Differences: the first {{ shown }}, of {{ total }}{% endtrans %}{% else %}{{ _("Differences") }}{% endif %}
   </div>
   <div class="table-responsive">
     <table class="table table-sm align-middle mb-0" id="differences">
-      <thead class="table-secondary"><tr><th>What</th><th>Path</th></tr></thead>
+      <thead class="table-secondary"><tr><th>{{ _("What") }}</th><th>{{ _("Path") }}</th></tr></thead>
       <tbody>
         {% for d in check.differences %}
         {% set k = kinds.get(d.kind, (d.kind, "", "secondary")) %}

@@ -323,7 +323,7 @@ def test_the_page_says_what_will_happen(client, web):
     html = client.get(f"/snapshots/docs/{SNAP}/restore?path=work").get_data(as_text=True)
     assert f"{SNAP}/work/" in html
     assert f"{source / 'work'}/" in html and "this machine" in html
-    assert "2 files,\n        12 B" in html
+    assert "2 files, 12 B" in html
     assert 'name="mode" value="replace"' in html and 'name="mode" value="keep"' in html
     assert "work.before-restore-" in html
     assert "restore-busy" not in html

@@ -50,22 +50,23 @@
     span.className = "small text-nowrap";
     const folder = folderOf(path);
     const parts = [];
-    if (group !== "added") parts.push(link(withPath(root.dataset.browseOld, folder), "before", "Its folder in the older snapshot"));
-    if (group !== "removed") parts.push(link(withPath(root.dataset.browseNew, folder), "after", "Its folder in the newer snapshot"));
+    if (group !== "added") parts.push(link(withPath(root.dataset.browseOld, folder), _("before"), _("Its folder in the older snapshot")));
+    if (group !== "removed") parts.push(link(withPath(root.dataset.browseNew, folder), _("after"), _("Its folder in the newer snapshot")));
     // Finding a file finds files, not links
-    if (!isLink) parts.push(link(`${root.dataset.find}?q=${encodeURIComponent(nameOf(path))}#find`, "history", "Find it in all snapshots"));
+    if (!isLink) parts.push(link(`${root.dataset.find}?q=${encodeURIComponent(nameOf(path))}#find`, _("history"), _("Find it in all snapshots")));
     parts.forEach((a, i) => { if (i) span.append(" · "); span.append(a); });
     return span;
   }
 
   function show(done) {
     const total = done.groups.added.count + done.groups.changed.count + done.groups.removed.count;
+    const count = num(done.scanned);
     status.textContent = total
-      ? `${total.toLocaleString()} file${total === 1 ? "" : "s"} changed, in ${done.scanned.toLocaleString()} entries compared.`
-      : `Nothing changed, in ${done.scanned.toLocaleString()} entries compared.`;
+      ? ngettext("%(num)s file changed, in %(count)s entries compared.", "%(num)s files changed, in %(count)s entries compared.", total, { count })
+      : _("Nothing changed, in %(count)s entries compared.", { count });
     for (const group of ["added", "changed", "removed"]) {
       const found = done.groups[group];
-      document.getElementById(`count-${group}`).textContent = found.count.toLocaleString();
+      document.getElementById(`count-${group}`).textContent = num(found.count);
       document.getElementById(`size-${group}`).textContent = found.size_text;
       const rows = found.files.map(f => {
         const tr = document.createElement("tr");
@@ -74,7 +75,7 @@
         if (f.change === "rights") {
           const badge = document.createElement("span");
           badge.className = "badge text-bg-secondary ms-2";
-          badge.textContent = "rights or owner only";
+          badge.textContent = _("rights or owner only");
           name.append(badge);
         }
         const size = f.old_size_text && f.old_size_text !== f.size_text
@@ -87,15 +88,15 @@
       const more = document.getElementById(`more-${group}`);
       more.hidden = !found.more;
       more.textContent = found.more
-        ? `${found.more.toLocaleString()} more not listed: open a folder below to see its own.` : "";
+        ? _("%(count)s more not listed: open a folder below to see its own.", { count: num(found.more) }) : "";
     }
     const folders = done.folders.map(f => {
       const tr = document.createElement("tr");
       const name = f.path
         ? link(withPath(root.dataset.compare, f.path), f.path)
-        : Object.assign(document.createElement("span"), { className: "text-body-secondary", textContent: "Files in this folder" });
-      tr.append(cell(name, "font-monospace text-break"), cell(f.added.toLocaleString(), "text-end"),
-                cell(f.changed.toLocaleString(), "text-end"), cell(f.removed.toLocaleString(), "text-end"),
+        : Object.assign(document.createElement("span"), { className: "text-body-secondary", textContent: _("Files in this folder") });
+      tr.append(cell(name, "font-monospace text-break"), cell(num(f.added), "text-end"),
+                cell(num(f.changed), "text-end"), cell(num(f.removed), "text-end"),
                 cell(f.size_text, "text-end text-nowrap"));
       return tr;
     });
@@ -109,7 +110,7 @@
       const type = response.headers.get("Content-Type") || "";
       if (!response.ok || !type.startsWith("application/x-ndjson")) {
         status.textContent = response.ok
-          ? "The comparison did not start: log in again, and try once more."
+          ? _("The comparison did not start: log in again, and try once more.")
           : (await response.text()).trim();
         return;
       }
@@ -126,12 +127,12 @@
           buffer = buffer.slice(end + 1);
           if (!line) continue;
           const ev = JSON.parse(line);
-          if (ev.type === "progress") status.textContent = `Comparing: ${ev.scanned.toLocaleString()} entries…`;
+          if (ev.type === "progress") status.textContent = _("Comparing: %(count)s entries…", { count: num(ev.scanned) });
           else if (ev.type === "done") show(ev);
         }
       }
     } catch (err) {
-      status.textContent = err.name === "AbortError" ? "Stopped." : "The comparison broke off; try again.";
+      status.textContent = err.name === "AbortError" ? _("Stopped.") : _("The comparison broke off; try again.");
     } finally {
       stop.hidden = true;
       announce(status.textContent);
