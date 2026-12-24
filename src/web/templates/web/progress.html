@@ -59,14 +59,17 @@
   <h2 class="h4 mb-0"><i class="bi bi-activity me-2"></i>Progress {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
   <!-- Live status indicator; a run goes on after a task that failed, so
        the results of the tasks count too -->
-  {% set run_ok = snap.success and not ((snap.results or {}).values() | reject | list) %}
+  {% set task_failed = (snap.results or {}).values() | select("sameas", false) | list | length > 0 %}
+  {% set run_ok = snap.success and not task_failed %}
   <span id="status-badge" class="badge
     {% if snap.active %}bg-primary pulse
     {% elif snap.success is none %}bg-secondary
+    {% elif run_ok and snap.stopped %}bg-secondary
     {% elif run_ok %}bg-success
     {% else %}bg-danger{% endif %}">
     {% if snap.active %}Running
     {% elif snap.success is none %}No run yet
+    {% elif run_ok and snap.stopped %}Stopped
     {% elif run_ok %}Completed
     {% else %}Failed{% endif %}
   </span>
@@ -97,10 +100,11 @@
       "running": "bg-primary pulse",
       "success": "bg-success",
       "failed":  "bg-danger",
+      "stopped": "bg-secondary",
       "skipped": "bg-secondary bg-opacity-50",
     }[step.state] %}
   <span class="badge step-badge {{ cls }}" id="step-{{ step.name }}">
-    <i class="bi bi-{% if step.state == 'success' %}check{% elif step.state == 'failed' %}x{% elif step.state == 'running' %}arrow-repeat{% elif step.state == 'skipped' %}dash-circle{% else %}circle{% endif %} me-1"></i>
+    <i class="bi bi-{% if step.state == 'success' %}check{% elif step.state == 'failed' %}x{% elif step.state == 'running' %}arrow-repeat{% elif step.state == 'stopped' %}stop-fill{% elif step.state == 'skipped' %}dash-circle{% else %}circle{% endif %} me-1"></i>
     {{ step.name }}
   </span>
   {% endfor %}
@@ -119,7 +123,19 @@
      duration, the sync step in snapshots sent -->
 <div class="card shadow-sm mb-3 run-progress" id="progress-card" style="display:none">
   <div class="card-body py-2">
-    <div class="small fw-semibold mb-2" id="progress-task"></div>
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <span class="small fw-semibold" id="progress-task"></span>
+      <!-- A backup and a check can be stopped, a restore cannot -->
+      <form method="post" action="{{ url_for('progress.stop') }}" id="stop-form" class="m-0 ms-auto"
+            {% if not snap.stoppable %}hidden{% endif %}>
+        {{ csrf_field() }}
+        <input type="hidden" name="run" value="{{ snap.run or '' }}">
+        <button type="submit" class="btn btn-sm btn-outline-danger py-0" id="stop-button"
+                {% if snap.stopping %}disabled{% endif %}>
+          <i class="bi bi-stop-fill me-1"></i><span>{{ "Stopping…" if snap.stopping else "Stop the " ~ snap.kind }}</span>
+        </button>
+      </form>
+    </div>
     <div class="d-flex align-items-center gap-2" id="restore-row" style="display:none !important">
       <span class="small step-label" id="restore-label">Restore</span>
       <div class="progress flex-grow-1" role="progressbar" aria-label="Restore or check progress">
@@ -128,15 +144,6 @@
       <span class="small text-body-secondary text-end" id="restore-text" style="min-width:12rem"></span>
     </div>
     <div class="small text-body-secondary text-break mt-1" id="restore-detail"></div>
-    <!-- A check only reads, so it can be stopped at any moment -->
-    <form method="post" action="{{ url_for('progress.stop') }}" id="stop-form" class="mt-2"
-          {% if not snap.stoppable %}hidden{% endif %}>
-      {{ csrf_field() }}
-      <button type="submit" class="btn btn-sm btn-outline-danger" id="stop-button"
-              {% if snap.stopping %}disabled{% endif %}>
-        <i class="bi bi-stop-fill me-1"></i><span>{{ "Stopping…" if snap.stopping else "Stop the check" }}</span>
-      </button>
-    </form>
     <div id="backup-rows">
     <div class="d-flex align-items-center gap-2 mb-2">
       <span class="small step-label">Backup</span>
@@ -277,15 +284,17 @@
     const active  = snap.active;
     // A run goes on after a task that failed: the results of the tasks count too
     const success = snap.success === null ? null
-      : snap.success && !Object.values(snap.results || {}).some(ok => !ok);
+      : snap.success && !Object.values(snap.results || {}).some(ok => ok === false);
+    const stopped = success && snap.stopped;
     statusBadge.className = "badge " + (
       active          ? "bg-primary pulse" :
-      success === null ? "bg-secondary"    :
+      success === null || stopped ? "bg-secondary" :
       success          ? "bg-success"      : "bg-danger"
     );
     statusBadge.textContent = (
       active          ? "Running"    :
       success === null ? "No run yet" :
+      stopped          ? "Stopped"    :
       success          ? "Completed"  : "Failed"
     );
 
@@ -307,9 +316,9 @@
 
     // Step badges
     const stateMap = { pending:"secondary", running:"primary pulse", success:"success",
-                       failed:"danger", skipped:"secondary bg-opacity-50" };
+                       failed:"danger", stopped:"secondary", skipped:"secondary bg-opacity-50" };
     const iconMap  = { pending:"circle", running:"arrow-repeat", success:"check",
-                       failed:"x", skipped:"dash-circle" };
+                       failed:"x", stopped:"stop-fill", skipped:"dash-circle" };
     // A restore has other steps than a backup: the badges follow the run
     const box = document.getElementById("step-badges");
     const names = (snap.steps || []).map(step => step.name);
@@ -385,6 +394,9 @@
     } else if (step.state === "failed") {
       setBar(fill, 100, "danger");
       text.textContent = "Failed";
+    } else if (step.state === "stopped") {
+      setBar(fill, 100, "secondary");
+      text.textContent = "Stopped";
     } else if (step.state === "skipped") {
       setBar(fill, 0);
       text.textContent = "Skipped";
@@ -515,9 +527,10 @@
   function renderProgress() {
     const snap = lastSnap;
     stopForm.hidden = !(snap && snap.stoppable);
+    stopForm.elements.run.value = (snap && snap.run) || "";
     stopButton.disabled = !!(snap && snap.stopping);
     stopButton.querySelector("span").textContent =
-      snap && snap.stopping ? "Stopping…" : "Stop the check";
+      snap && snap.stopping ? "Stopping…" : `Stop the ${snap ? snap.kind : "backup"}`;
     if (snap && (snap.kind === "restore" || snap.kind === "check")) {
       renderRestore(snap);
       return;
@@ -542,6 +555,10 @@
 
   // The backup bar moves with the clock, between state updates too
   setInterval(() => { if (lastSnap && lastSnap.active) renderProgress(); }, 1000);
+
+  stopForm.addEventListener("submit", event => {
+    if (lastSnap && !confirm(RunStatus.stopQuestion(lastSnap))) event.preventDefault();
+  });
 
   function toggleAutoscroll() {
     autoscroll = !autoscroll;

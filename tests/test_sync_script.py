@@ -205,24 +205,45 @@ def test_failure_is_reported_and_removes_nothing(dirs, tmp_path):
     assert "2026-01-01" in snapshots(remote / TASK)
 
 
-def test_no_remote_removal_without_a_temporary_folder(dirs, tmp_path):
-    """If mktemp cannot make the empty folder the removal syncs from, nothing is
-    removed on the remote and the step fails, instead of syncing from "/"."""
+def test_a_removal_that_is_cut_short_leaves_nothing_that_looks_whole(dirs, tmp_path):
+    """The snapshot loses its date before its files go, and the next sync
+    removes the rest."""
     _, task, remote = dirs
     run_sync(tmp_path)
     shutil.rmtree(task / "2026-01-01")
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
-    (bin_dir / "mktemp").write_text(
-        "#!/bin/sh\necho 'mktemp: No space left on device' >&2\nexit 1\n"
+    real = shutil.which("rm")
+    (bin_dir / "rm").write_text(
+        f'#!/bin/sh\ncase "$*" in *in-progress-2026-01-01) exit 1 ;; esac\nexec "{real}" "$@"\n'
     )
-    (bin_dir / "mktemp").chmod(0o755)
+    (bin_dir / "rm").chmod(0o755)
 
     result = run_sync(tmp_path, str(bin_dir))
 
     assert result.returncode != 0
-    assert "temporary folder" in result.stderr
-    assert snapshots(remote / TASK) == ["2026-01-01", "2026-02-01", "2026-03-01"]
+    assert "Removing snapshot 2026-01-01 from the remote failed" in result.stderr
+    assert snapshots(remote / TASK) == [".in-progress-2026-01-01", "2026-02-01", "2026-03-01"]
+    assert run_sync(tmp_path).returncode == 0
+    assert snapshots(remote / TASK) == ["2026-02-01", "2026-03-01"]
+
+
+def test_removes_a_snapshot_with_a_folder_that_cannot_be_written(dirs, tmp_path):
+    """The files it shares with other snapshots keep their permissions."""
+    _, task, remote = dirs
+    for day in ("2026-01-01", "2026-02-01", "2026-03-01"):
+        (task / day / "sub").chmod(0o555)
+    (task / "2026-03-01" / "sub" / "b").chmod(0o444)
+    try:
+        assert run_sync(tmp_path).returncode == 0
+        (task / "2026-01-01" / "sub").chmod(0o755)
+        shutil.rmtree(task / "2026-01-01")
+        assert run_sync(tmp_path).returncode == 0
+        assert snapshots(remote / TASK) == ["2026-02-01", "2026-03-01"]
+        assert (remote / TASK / "2026-02-01" / "sub" / "b").stat().st_mode & 0o777 == 0o444
+    finally:
+        for folder in tmp_path.glob("*/Task/*/sub"):
+            folder.chmod(0o755)
 
 
 def test_failed_snapshot_is_not_the_base_for_the_next(dirs, tmp_path):

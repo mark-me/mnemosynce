@@ -17,6 +17,7 @@ mnemosynce/
 │   │   ├── database.py         # SQLite writer (LogDB)
 │   │   ├── email_report.py     # Composes and sends the HTML status email
 │   │   ├── notify.py           # Push notifications: ntfy, Gotify or a webhook
+│   │   ├── stop.py             # Stops a run that is going, from the web UI
 │   │   ├── logging_config.py   # JSON structured logging setup
 │   │   ├── main.py             # CLI entry point
 │   │   ├── backup.sh           # rsync snapshot script

@@ -128,6 +128,15 @@ listUniqueBackups() {
     } | LC_ALL=C sort -u
 }
 
+# Removes a folder. A folder in it without write permission gets it first, as rm
+# cannot empty it when Mnemosynce does not run as root. Only folders: a file can
+# be shared with other snapshots, its permissions too.
+discard() {  # <folder>
+    rm -rf -- "$1" 2>/dev/null && return
+    find "$1" -type d ! -perm -700 -exec chmod u+rwx {} \;
+    rm -rf -- "$1"
+}
+
 KEEP_FILE=$(mktemp)
 trap 'rm -f "$KEEP_FILE"' EXIT
 
@@ -151,7 +160,12 @@ else
         echo "Removing $file_to_delete" >> "$FILE_LOG"
         FULL_PATH="$DIR_SNAPSHOT/$file_to_delete"
         if [[ -n "$file_to_delete" && -d "$FULL_PATH" && "$FULL_PATH" == "$DIR_SNAPSHOT/"* ]]; then
-            rm -rf -- "$FULL_PATH"
+            # It loses its date first: when the removal is cut short, by a restart
+            # or a power cut, what is left does not look like a whole snapshot,
+            # and the next backup removes it (see backup.sh)
+            removing="$DIR_SNAPSHOT/.in-progress-$file_to_delete"
+            mv -- "$FULL_PATH" "$removing"
+            discard "$removing"
         fi
     done
 fi

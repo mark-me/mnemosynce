@@ -192,7 +192,7 @@ def test_a_backup_that_is_stopped_leaves_no_dated_folder(setup):
     assert _backup(setup).returncode == 0
     assert _entries(task) == [_today()]
     assert (task / _today() / "a").read_text() == "a"
-    assert "left by a backup that was stopped" in (task / "backup.log").read_text()
+    assert "left by a backup or retention that was stopped" in (task / "backup.log").read_text()
 
 
 def test_a_snapshot_stopped_between_the_renames_gets_its_name_back(setup):

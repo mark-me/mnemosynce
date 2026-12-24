@@ -87,7 +87,8 @@ def _walk(path: str, on_entry: Callable[[os.stat_result], None]) -> None:
                     stack.append(entry.path)
 
 
-def count_task(task_dir: Path, on_snapshot: Callable[[int, int], None] | None = None) -> TaskSpace:
+def count_task(task_dir: Path, on_snapshot: Callable[[int, int], None] | None = None,
+               check: Callable[[], None] | None = None) -> TaskSpace:
     """Count the space of a task folder.
 
     Args:
@@ -95,6 +96,8 @@ def count_task(task_dir: Path, on_snapshot: Callable[[int, int], None] | None = 
             snapshots.
         on_snapshot: Called with (snapshots counted, snapshots in all) as each
             snapshot is done, for the progress view.
+        check: Called for every file; ends the count by raising, as
+            ``stop.StopSignal.check`` does.
 
     Returns:
         The task's space, with its snapshots oldest first.
@@ -110,6 +113,8 @@ def count_task(task_dir: Path, on_snapshot: Callable[[int, int], None] | None = 
 
     def add_used(st: os.stat_result) -> bool:
         """Count *st* once for the folder; whether it was new."""
+        if check:
+            check()
         if st.st_nlink > 1 and not stat.S_ISDIR(st.st_mode):
             key = (st.st_dev, st.st_ino)
             if key in seen:

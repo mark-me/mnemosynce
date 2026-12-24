@@ -190,6 +190,7 @@ mnemosynce/
 │   │   ├── check.py           # Checks a snapshot against the remote store or the source
 │   │   ├── check_report.py    # Composes the email of a check that found a fault
 │   │   ├── dumps.py           # Writes the dump command from a database and its names
+│   │   ├── stop.py            # Stops a run that is going, from the web UI
 │   │   ├── main.py            # CLI entry point
 │   │   ├── backup.sh          # rsync snapshot script
 │   │   ├── delete_old_backups.sh    # Retention policy script

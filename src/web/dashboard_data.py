@@ -7,7 +7,8 @@ Schema (from database.py):
     task_run (
         id_task, dt_task_start, dt_task_end, success_task,
         id_step, dt_step_start, dt_step_end, success_step,
-        dir_from, dir_to, time_elapsed, skip_reason, interrupted
+        dir_from, dir_to, time_elapsed, skip_reason, interrupted,
+        stopped
     )
 
 A "run" is the set of rows that share the same (id_task, dt_task_start).
@@ -15,7 +16,8 @@ A run is considered successful when success_task = 1 (set by BackupTask
 itself). This correctly captures failures where steps were skipped entirely
 (e.g. remote host unreachable — sync never ran, so no failed step was recorded).
 A run with ``interrupted = 1`` did not end: it was stopped by a restart, and
-stored as failed when the server started again.
+stored as failed when the server started again. One with ``stopped = 1`` was
+stopped by a person: neither a success nor a failure.
 """
 
 import sqlite3
@@ -23,6 +25,7 @@ import statistics
 from pathlib import Path
 
 from backup_server.database import INTERRUPTED_CHECK, INTERRUPTED_RESTORE, INTERRUPTED_STEP
+from backup_server.stop import NOT_RUN_STEP, STOPPED_SPACE, STOPPED_STEP
 from web.clock import show_unix
 
 # The steps the task table shows how long they usually take
@@ -44,6 +47,14 @@ def _connect(db_path: Path) -> sqlite3.Connection:
     conn = sqlite3.connect(str(db_path))
     conn.row_factory = sqlite3.Row
     return conn
+
+
+def _flag(conn: sqlite3.Connection, column: str) -> str:
+    """The SQL for a run's 0 or 1 in *column* of task_run. A log.db from before
+    the column gets it at the next backup (``LogDB`` migrates it); until then it
+    reads as 0."""
+    columns = {row["name"] for row in conn.execute("PRAGMA table_info(task_run)")}
+    return f"MAX(COALESCE({column}, 0))" if column in columns else "0"
 
 
 def _ts(unix: float | None) -> str:
@@ -75,38 +86,40 @@ def get_summary(db_path: Path) -> dict:
 
     Returns:
         dict: A summary dictionary with keys ``total_runs``, ``successful_runs``,
-        ``failed_runs``, ``tasks``, and ``last_run_ts``.
+        ``failed_runs``, ``stopped_runs``, ``tasks``, and ``last_run_ts``.
     """
     if not db_path.exists():
         return {
             "total_runs": 0,
             "successful_runs": 0,
             "failed_runs": 0,
+            "stopped_runs": 0,
             "tasks": [],
             "last_run_ts": "—",
         }
 
     with _connect(db_path) as conn:
-        rows = conn.execute("""
+        rows = conn.execute(f"""
             SELECT
                 id_task,
                 dt_task_start,
-                COUNT(*)            AS step_count,
-                SUM(success_step)   AS ok_steps,
-                MIN(success_task)   AS success_task
+                MIN(success_task)   AS success_task,
+                {_flag(conn, "stopped")} AS stopped
             FROM task_run
             GROUP BY id_task, dt_task_start
         """).fetchall()
 
     total = len(rows)
     successful = sum(bool(r["success_task"]) for r in rows)
+    stopped = sum(bool(r["stopped"]) for r in rows)
     tasks = sorted({r["id_task"] for r in rows})
     last_ts = max((r["dt_task_start"] for r in rows), default=None)
 
     return {
         "total_runs": total,
         "successful_runs": successful,
-        "failed_runs": total - successful,
+        "failed_runs": total - successful - stopped,
+        "stopped_runs": stopped,
         "tasks": tasks,
         "last_run_ts": _ts(last_ts),
     }
@@ -158,6 +171,7 @@ def get_task_history(db_path: Path, task_name: str | None = None, limit: int = 5
                 "elapsed": elapsed,
                 "success": success,
                 "interrupted": bool(r["interrupted"]),
+                "stopped": bool(r["stopped"]),
                 "steps": steps_by_run.get(key, []),
                 "kind": "backup",
                 "dt": r["dt_task_start"],
@@ -300,12 +314,8 @@ def _fetch_run_and_step_rows(
     params: tuple[object, ...] = (task_name,) if task_name else ()
 
     with _connect(db_path) as conn:
-        # A log.db from before skip_reason or interrupted gets the column at the
-        # next backup (LogDB migrates it); until then read it as empty.
+        # As in _flag: an older log.db may not have the column yet
         columns = {row["name"] for row in conn.execute("PRAGMA table_info(task_run)")}
-        interrupted = (
-            "MAX(COALESCE(interrupted, 0))" if "interrupted" in columns else "0"
-        )
         run_rows = conn.execute(
             f"""
             SELECT
@@ -315,7 +325,8 @@ def _fetch_run_and_step_rows(
                 COUNT(*)            AS step_count,
                 SUM(success_step)   AS ok_steps,
                 MIN(success_task)   AS success_task,
-                {interrupted}       AS interrupted
+                {_flag(conn, "interrupted")} AS interrupted,
+                {_flag(conn, "stopped")} AS stopped
             FROM task_run
             {where}
             GROUP BY id_task, dt_task_start
@@ -374,6 +385,8 @@ def _index_steps_by_run(step_rows: list[sqlite3.Row]) -> dict[tuple[object, obje
                 "dir_to": row["dir_to"] or "—",
                 "skip_reason": row["skip_reason"] or None,
                 "interrupted": row["skip_reason"] == INTERRUPTED_STEP,
+                "stopped": row["skip_reason"] in (STOPPED_STEP, STOPPED_SPACE),
+                "not_run": row["skip_reason"] == NOT_RUN_STEP,
             }
         )
     return steps_by_run
@@ -383,7 +396,9 @@ def get_task_stats(db_path: Path) -> list[dict]:
     """Return per-task aggregate statistics derived from the run history.
 
     This reports how many times each task has run, how many runs succeeded
-    or failed, the success rate, and when the task last executed.
+    or failed, the success rate, and when the task last executed. Runs that a
+    person stopped count as neither, and are left out of the success rate,
+    which is None when no other run is left.
 
     Args:
         db_path (Path): Filesystem path to the SQLite dashboard database.
@@ -395,19 +410,19 @@ def get_task_stats(db_path: Path) -> list[dict]:
         return []
 
     with _connect(db_path) as conn:
-        rows = conn.execute("""
+        rows = conn.execute(f"""
             SELECT
                 id_task,
                 COUNT(DISTINCT dt_task_start)   AS total_runs,
                 MAX(dt_task_start)              AS last_run,
-                SUM(CASE WHEN success_task = 1 THEN 1 ELSE 0 END) AS successes
+                SUM(CASE WHEN success_task = 1 THEN 1 ELSE 0 END) AS successes,
+                SUM(stopped)                    AS stopped
             FROM (
                 SELECT
                     id_task,
                     dt_task_start,
-                    COUNT(*)          AS step_count,
-                    SUM(success_step) AS ok_steps,
-                    MIN(success_task) AS success_task
+                    MIN(success_task) AS success_task,
+                    {_flag(conn, "stopped")} AS stopped
                 FROM task_run
                 GROUP BY id_task, dt_task_start
             )
@@ -419,13 +434,15 @@ def get_task_stats(db_path: Path) -> list[dict]:
     for r in rows:
         total = r["total_runs"]
         succ = r["successes"]
+        ended = total - r["stopped"]
         stats.append(
             {
                 "task": r["id_task"],
                 "total_runs": total,
                 "successful": succ,
-                "failed": total - succ,
-                "success_rate": round(100 * succ / total) if total else 0,
+                "failed": ended - succ,
+                "stopped": r["stopped"],
+                "success_rate": round(100 * succ / ended) if ended else None,
                 "last_run_ts": _ts(r["last_run"]),
             }
         )

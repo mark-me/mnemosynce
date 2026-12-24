@@ -18,7 +18,7 @@ Snapshot checks:
 {% endif %}
 Per task:
 {% for task in tasks %}
-    - {{ task.name }}: {{ task.succeeded }} of {{ task.runs }} run{{ "" if task.runs == 1 else "s" }} succeeded; last successful backup: {{ task.last_success }}
+    - {{ task.name }}: {{ task.succeeded }} of {{ task.runs }} run{{ "" if task.runs == 1 else "s" }} succeeded{% if task.stopped %} ({{ task.stopped }} stopped){% endif %}; last successful backup: {{ task.last_success }}
 {% endfor %}
 
 Kind regards,

@@ -13,6 +13,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 - A chart on the Snapshots page of a task, which opens with a click: what each snapshot added, in the colour of the retention rule that keeps it. The total for the daily, weekly, monthly and yearly ones shows without opening it. See [the size of the snapshots](../user/restoring.md#the-size-of-the-snapshots) ([#192](https://github.com/mark-me/mnemosynce/issues/192))
 - Email through a mail server without a login, such as a relay in the home network: `SMTP_LOGIN=none`, and `SMTP_SECURITY=none` for one without encryption. See [a mail server without a login](../user/configuration.md#a-mail-server-without-a-login) ([#198](https://github.com/mark-me/mnemosynce/issues/198))
 - Push notifications through ntfy, Gotify or a webhook when a run failed, backups stopped, a store fills up, a check found a fault or an email could not be sent, next to the emails or instead of them. Off until you set it in the environment, with a test on the Connections page. See [push notifications](../user/configuration.md#push-notifications) ([#191](https://github.com/mark-me/mnemosynce/issues/191))
+- Stop a running backup, from the progress view or the card on the dashboard, in any step. Every snapshot in both stores stays whole, the next run goes on as planned, and the history shows the run as *Stopped*, not as failed. See [stopping a backup](../user/monitoring.md#stopping-a-backup) ([#190](https://github.com/mark-me/mnemosynce/issues/190))
 
 ### 🔄 Changed
 
@@ -24,6 +25,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### 🩹 Fixed
 
 - A task that backs up once a week on another day than Monday, such as with the preset *Weekly Sun 03:00*, now keeps weekly snapshots. The weekly rule kept only the snapshot of a Monday, so each of its snapshots went after a week, except the first of a month. The rule now keeps the first snapshot of each of the last 5 weeks, whatever its day; a daily backup keeps what it did, and in a week without a snapshot on Monday the next one. Such a task will take more space, as it keeps more snapshots. See the [retention policy](../user/configuration.md#retention-policy) ([#197](https://github.com/mark-me/mnemosynce/issues/197))
+- A second backup on a day whose sync did not run, such as when the remote store was off, is now sent by the next sync. The remote store kept the first backup of that day under the same date
+- A sync to a remote store where the login is not root no longer gets stuck on a snapshot with a folder that has no write permission: a second backup on a day, or a sync that was cut short, left a folder there that every later sync failed to remove
+- The same on the local store when Mnemosynce runs without Docker by a user who is not root: a second backup on a day, or the retention, failed on such a folder
+- A restart while the retention removes an old snapshot no longer leaves half of it under its date, where it looked like a complete one: it loses its date first, and the next backup removes the rest
 
 ## 📦 v1.0.0 {#v100}
 

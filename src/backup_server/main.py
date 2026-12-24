@@ -14,6 +14,7 @@ from .email_report import EmailReport, run_failed
 from .logging_config import setup_logging
 from .mail_server import MailSettingsError, mail_server
 from .notify import email_failed, failed_run, find_notifier, notify
+from .stop import StopSignal
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +65,7 @@ def main(
     mail_settings: Mapping[str, str] | None = None,
     task_name: str | list[str] | None = None,
     progress_file: str | None = None,
+    stop: StopSignal | None = None,
 ) -> None:
     """Run backup tasks, and tell how they went: a report by email, and a
     notification when something failed.
@@ -85,6 +87,10 @@ def main(
             this name, or the tasks with these names.
         progress_file (str | None): File for the sync script's progress, which
             the web app shows; see ``BackupTask``.
+        stop (StopSignal | None): Ends the run when it is asked to stop: the
+            task it is on (see ``BackupTask``) and those after it. Nothing is
+            reported then, unless a task that ended before it failed: the
+            person who stopped it knows.
 
     Raises:
         ValueError: If *task_name* is set and names a task that does not exist.
@@ -120,6 +126,9 @@ def main(
         total = len(tasks_to_run)
         for index, task_config in enumerate(tasks_to_run, start=1):
             name = task_config["name"]
+            if stop and stop.asked:
+                logger.info("Task '%s' not started: the run was stopped", name)
+                continue
             logger.info(
                 "Task '%s' starting (%d of %d)", name, index, total,
                 extra={"progress": {"event": "task_start", "task": name,
@@ -136,6 +145,7 @@ def main(
                 progress_file=Path(progress_file) if progress_file else None,
                 on_change=log_db.open_run,
                 bandwidth_limit=sync_bandwidth_limit(backup, task_config),
+                stop=stop,
             )
             try:
                 status = task.start()
@@ -144,16 +154,22 @@ def main(
                 # rather than when the server starts again.
                 log_db.close_interrupted_runs(task_lock_held)
                 raise
+            stopped = bool(status.get("stopped"))
             logger.info(
-                "Task '%s' %s", name, "succeeded" if status["success"] else "failed",
+                "Task '%s' %s", name,
+                "succeeded" if status["success"] else "was stopped" if stopped else "failed",
                 extra={"progress": {"event": "task_end", "task": name,
-                                    "success": bool(status["success"])}},
+                                    "success": bool(status["success"]), "stopped": stopped}},
             )
             log_db.add_task_run(status)
             lst_task_status.append(status)
 
         run_log_path = _capture_run_log(app_log_path, log_start_pos)
-        _report(backup, mail_settings, log_db, lst_task_status, run_log_path)
+        ended = [status for status in lst_task_status if not status.get("stopped")]
+        if stop and stop.asked and all(status["success"] for status in ended):
+            logger.info("Nothing reported: the run was stopped")
+        else:
+            _report(backup, mail_settings, log_db, ended, run_log_path)
 
     delete_logs(lst_task_status=lst_task_status)
     if run_log_path and run_log_path.exists():

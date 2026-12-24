@@ -214,7 +214,8 @@ def test_scheduler_applies_progress_events():
 def test_run_hands_the_engine_a_progress_file_and_removes_it(app, monkeypatch):
     seen = {}
 
-    def fake(app, config_path, gmail_password, task_name=None, progress_file=None):
+    def fake(app, config_path, gmail_password, task_name=None, progress_file=None,
+             stop=None):
         Path(progress_file).write_text("task=t0\n")
         seen["file"] = Path(progress_file)
 
@@ -231,7 +232,8 @@ def test_run_goes_on_without_a_progress_folder(app, monkeypatch):
     def no_folder(*a, **k):
         raise OSError("No space left on device")
 
-    def fake(app, config_path, gmail_password, task_name=None, progress_file=None):
+    def fake(app, config_path, gmail_password, task_name=None, progress_file=None,
+             stop=None):
         seen["progress_file"] = progress_file
 
     monkeypatch.setattr(scheduler.tempfile, "mkdtemp", no_folder)

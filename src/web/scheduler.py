@@ -19,6 +19,7 @@ from apscheduler.triggers.base import BaseTrigger
 from apscheduler.triggers.combining import OrTrigger
 from apscheduler.triggers.cron import CronTrigger
 
+from backup_server.stop import StopSignal
 from web.clock import server_zone, show
 from web.config_history import write_config
 from web.dashboard_data import get_step_estimates
@@ -533,6 +534,7 @@ def _run_backup(app, task_name: str | list[str] | None = None, *, reserved: bool
 
 def _run_backup_locked(app, task_name: str | list[str] | None) -> None:
     """Body of ``_run_backup``; the caller holds the run slot."""
+    global _current_backup
     with app.app_context():
         config_path = app.config["CONFIG_PATH"]
         settings = {**mail_settings(app), **notify_settings(app)}
@@ -560,24 +562,37 @@ def _run_backup_locked(app, task_name: str | list[str] | None) -> None:
         except OSError:
             logger.warning("Cannot create a folder for the sync progress", exc_info=True)
             progress_dir = progress_file = None
-        state.start(
-            task_name=", ".join(task_names) or label,
-            estimates=_load_estimates(app),
-            progress_file=progress_file,
-            tasks=task_names,
-        )
+        estimates = _load_estimates(app)
+        stop = StopSignal()
+        # A run can be stopped from the moment it shows
+        with _stop_lock:
+            state.start(
+                task_name=", ".join(task_names) or label,
+                estimates=estimates,
+                progress_file=progress_file,
+                tasks=task_names,
+            )
+            _current_backup = stop
 
         try:
             _run_with_live_output(
-                app, config_path, settings, task_name=task_name, progress_file=progress_file
+                app, config_path, settings, task_name=task_name, progress_file=progress_file,
+                stop=stop,
             )
-            state.finish(success=True)
-            logger.info("Scheduled backup completed successfully — %s", label)
+            with _stop_lock:
+                _current_backup = None
+            state.finish(success=True, stopped=stop.asked)
+            if stop.asked:
+                logger.info("The backup was stopped — %s", label)
+            else:
+                logger.info("Scheduled backup completed successfully — %s", label)
         except Exception as exc:
             state.add_line(f"[ERROR] {exc}")
             state.finish(success=False)
             logger.error("Scheduled backup failed: %s", exc, exc_info=True)
         finally:
+            with _stop_lock:
+                _current_backup = None
             if progress_dir:
                 shutil.rmtree(progress_dir, ignore_errors=True)
 
@@ -659,9 +674,11 @@ def close_open_restores(app) -> None:
         logger.warning("Cannot store the restores that were interrupted", exc_info=True)
 
 
-# The check that is running, so a person can stop it, and whether they asked
-# to stop the whole run (the monthly check runs one check per task)
-_check_lock = threading.Lock()
+# What is running, so a person can stop it: the signal of a backup, or a check
+# and whether they asked to stop the whole run (the monthly check runs one check
+# per task)
+_stop_lock = threading.Lock()
+_current_backup: StopSignal | None = None
 _current_check = None
 _stop_checks = threading.Event()
 
@@ -693,13 +710,27 @@ def run_checks(app, checks: list, *, reserved: bool = True, label: str | None = 
         _run_lock.release()
 
 
-def stop_check() -> bool:
-    """Stop the check that is running, and the checks after it.
+def stop_run(run: str | None = None) -> bool:
+    """Stop the backup or the check that is running, with the tasks after it.
+
+    Returns at once: the run ends when the step it is on has ended (see
+    ``backup_server.stop``).
+
+    Args:
+        run: The run to stop, as ``state.snapshot()["run"]`` names it. When
+            another one is running by now, nothing is stopped. None for
+            whichever is running.
 
     Returns:
-        True when a check was running.
+        True when it is stopping.
     """
-    with _check_lock:
+    with _stop_lock:
+        if run is not None and run != state.run:
+            return False
+        if _current_backup is not None:
+            state.stop_requested()
+            _current_backup.stop()
+            return True
         check = _current_check
         if check is None:
             return False
@@ -741,7 +772,7 @@ def _run_checks_locked(app, checks: list, label: str | None) -> None:
                     check.on_progress = state.check_progress
                     id_check = log_db.start_check(check.task, check.now(), check.snapshot,
                                                   check.against, check.monthly)
-                    with _check_lock:
+                    with _stop_lock:
                         _current_check = check
                     try:
                         with hold_task_lock(check.task_dir) as locked:
@@ -754,7 +785,7 @@ def _run_checks_locked(app, checks: list, label: str | None) -> None:
                                     "line: nothing was checked. Try again when it has finished."
                                 )
                     finally:
-                        with _check_lock:
+                        with _stop_lock:
                             _current_check = None
                     log_db.end_check(id_check, status)
                     if len(checks) > 1:
@@ -806,6 +837,7 @@ def _run_with_live_output(
     mail_settings,
     task_name: str | list[str] | None = None,
     progress_file: str | None = None,
+    stop: StopSignal | None = None,
 ) -> None:
     """Run the backup and mirror log lines into run_state in real time.
 
@@ -816,6 +848,7 @@ def _run_with_live_output(
             the app's configuration.
         task_name: If set, only this task, or these tasks, are executed.
         progress_file: File the sync script writes its progress to.
+        stop: Ends the run when a person asks for it.
     """
     handler = _create_state_handler()
     pkg_logger = _configure_backup_logger(handler)
@@ -828,6 +861,7 @@ def _run_with_live_output(
             mail_settings=mail_settings,
             task_name=task_name,
             progress_file=progress_file,
+            stop=stop,
         )
     finally:
         pkg_logger.removeHandler(handler)
@@ -872,13 +906,15 @@ def _apply_progress_event(event) -> None:
     if kind == "task_start":
         state.task_started(event.get("task"), event.get("index", 0), event.get("total", 0))
     elif kind == "task_end":
-        state.task_ended(event.get("task"), success=bool(event.get("success")))
+        state.task_ended(event.get("task"), success=bool(event.get("success")),
+                         stopped=bool(event.get("stopped")))
     elif step not in STEP_NAMES + RESTORE_STEPS + CHECK_STEPS:
         return
     elif kind == "step_start":
         state.step_running(step)
     elif kind == "step_end":
-        state.step_done(step, success=bool(event.get("success")))
+        state.step_done(step, success=bool(event.get("success")),
+                        stopped=bool(event.get("stopped")))
     elif kind == "step_skipped":
         state.step_skipped(step)
 

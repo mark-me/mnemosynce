@@ -6,7 +6,7 @@ icon: lucide/circle-stop
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.1.0](../roadmap.md#v110) | Planned | [#190](https://github.com/mark-me/mnemosynce/issues/190) | [A running backup](running-backup.md), [Snapshots you can trust](reliable-snapshots.md), [Interrupted and missed runs](interrupted-and-missed-runs.md) |
+| [v1.1.0](../roadmap.md#v110) | Done | [#190](https://github.com/mark-me/mnemosynce/issues/190) | [A running backup](running-backup.md), [Snapshots you can trust](reliable-snapshots.md), [Interrupted and missed runs](interrupted-and-missed-runs.md) |
 
 ## Why
 
@@ -22,7 +22,7 @@ A backup that was started by mistake, or that fills the line while it is needed 
 
 - **Stop ends the whole run**: the task that is running, and the tasks waiting after it in the same run. A task that finished before it stays as it was.
 - **During the backup step** the unfinished snapshot is removed. The snapshots that were there stay as they are.
-- **During the retention step** the step finishes first: a snapshot that is half deleted would look like a whole one. The run stops after it.
+- **During the retention step** the step finishes first, so no snapshot is left half removed. The run stops after it.
 - **During the sync** the transfer ends. The snapshot stays in the local store, and an unfinished one on the remote store is never taken for a complete one; the next sync sends it.
 - **While the space is counted** the counting ends. The backup was done, so the run is stored as the run it was.
 - **A stopped run is not a success**: it does not count for the [warning when backups stopped](stale-backup-warning.md), so that warning still comes when no other run follows.
@@ -37,16 +37,14 @@ A backup that was started by mistake, or that fills the line while it is needed 
 
 ## Decisions
 
-- **No report is emailed for a stopped run**: whoever stopped it knows. It is in the history.
-
-## Open questions
-
-- What happens to a command before the backup that runs on a remote source? Ending the SSH connection does not always end the command there.
+- **No report is emailed for a stopped run**: whoever stopped it knows. It is in the history. A task that failed before the stop, in the same run, is still reported.
+- **A command before the backup that runs on a remote source may finish there**: only the SSH connection to it is ended, as when it takes longer than its limit. Ending it for certain would take a process of Mnemosynce's on that machine ([D2](../decisions.md#d2)). A command on the server itself is ended.
+- **Stopped runs are left out of the success rate**, and have a number of their own.
 
 ## Done when
 
-- [ ] A running backup can be stopped from the progress view and the dashboard, in every step
-- [ ] After a stop in any step, every snapshot in both stores is whole, and the next run succeeds
-- [ ] The run shows as stopped in the history, and not as failed or interrupted
-- [ ] The stopped run does not count as a successful backup
-- [ ] The monitoring guide describes it
+- [x] A running backup can be stopped from the progress view and the dashboard, in every step
+- [x] After a stop in any step, every snapshot in both stores is whole, and the next run succeeds
+- [x] The run shows as stopped in the history, and not as failed or interrupted
+- [x] The stopped run does not count as a successful backup
+- [x] The monitoring guide describes it

@@ -81,7 +81,7 @@
                     <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background-color:{{ '#198754' if task.ok else '#dc3545' }};margin-right:6px;vertical-align:middle;"></span>
                     {{ task.name }}
                   </td>
-                  <td style="padding:12px;text-align:center;font-size:13px;color:#6c757d;">{{ task.runs }}</td>
+                  <td style="padding:12px;text-align:center;font-size:13px;color:#6c757d;">{{ task.runs }}{% if task.stopped %} ({{ task.stopped }} stopped){% endif %}</td>
                   <td style="padding:12px;text-align:center;font-size:13px;color:#6c757d;">{{ task.succeeded }}</td>
                   <td style="padding:12px;text-align:center;font-size:13px;color:#6c757d;">{{ task.last_success }}</td>
                 </tr>

@@ -89,6 +89,16 @@
       <a href="{{ url_for('progress.index') }}" class="btn btn-sm btn-outline-secondary py-0">
         Details <i class="bi bi-arrow-right"></i>
       </a>
+      <form method="post" action="{{ url_for('progress.stop') }}" class="m-0" id="run-stop"
+            {% if not run.stoppable %}hidden{% endif %}>
+        {{ csrf_field() }}
+        <input type="hidden" name="run" value="{{ run.run or '' }}">
+        <input type="hidden" name="from" value="dashboard">
+        <button type="submit" class="btn btn-sm btn-outline-danger py-0"
+                {% if run.stopping %}disabled{% endif %}>
+          <i class="bi bi-stop-fill me-1"></i><span>{{ "Stopping…" if run.stopping else "Stop" }}</span>
+        </button>
+      </form>
       <button type="button" class="btn-close" id="run-dismiss" aria-label="Close" hidden></button>
     </div>
     <div class="d-flex flex-wrap gap-2 mb-2" id="run-steps"></div>
@@ -187,7 +197,7 @@
     <div class="card shadow-sm text-center h-100">
       <div class="card-body py-3">
         <div class="display-6 fw-bold">{{ summary.total_runs }}</div>
-        <div class="small text-body-secondary mt-1">Total runs</div>
+        <div class="small text-body-secondary mt-1">Total runs{% if summary.stopped_runs %}, {{ summary.stopped_runs }} stopped{% endif %}</div>
       </div>
     </div>
   </div>
@@ -309,7 +319,7 @@
             <div class="small fw-normal text-body-secondary d-sm-none">Not run yet</div>
             {% endif %}
           </td>
-          <td class="text-end">{{ t.total_runs }}</td>
+          <td class="text-end" {% if t.stopped %}title="{{ t.stopped }} stopped: not counted as failed, nor in the success rate"{% endif %}>{{ t.total_runs }}</td>
           <td class="text-end text-success d-none d-md-table-cell">{{ t.successful }}</td>
           <td class="text-end {% if t.failed > 0 %}text-danger{% endif %} d-none d-md-table-cell">
             {{ t.failed }}
@@ -317,6 +327,8 @@
           <td class="d-none d-sm-table-cell" style="min-width:120px">
             {% if t.total_runs == 0 %}
             <span class="small text-body-secondary">Not run yet</span>
+            {% elif t.success_rate is none %}
+            <span class="small text-body-secondary">Stopped each time</span>
             {% else %}
             <div class="d-flex align-items-center gap-2">
               <div class="progress flex-grow-1" style="height:6px">
@@ -391,6 +403,8 @@
       {% set icon = "bi-check-circle-fill text-success" %}
     {% elif run.going %}
       {% set icon = "bi-arrow-repeat text-primary" %}
+    {% elif run.stopped %}
+      {% set icon = "bi-stop-circle-fill text-secondary" %}
     {% elif run.interrupted %}
       {% set icon = "bi-exclamation-circle-fill text-warning" %}
     {% else %}
@@ -403,14 +417,14 @@
           <div class="fw-semibold small text-truncate">{{ run.task }}{% if run.kind == "restore" %} <span class="badge text-bg-info fw-normal">Restore</span>{% elif run.kind == "check" %} <span class="badge text-bg-info fw-normal">Check</span>{% endif %}</div>
           <div class="text-body-secondary" style="font-size:0.75rem">
             {{ run.started }} &nbsp;·&nbsp;
-            {% if run.interrupted %}Interrupted{% else %}{{ run.elapsed }}{% endif %}
+            {% if run.interrupted %}Interrupted{% elif run.stopped %}Stopped after {{ run.elapsed }}{% else %}{{ run.elapsed }}{% endif %}
           </div>
         </div>
         <!-- Step pills -->
         <div class="d-flex gap-1 flex-shrink-0">
           {% for step in run.steps %}
-          <span class="badge {% if step.success %}bg-success{% elif step.going %}bg-primary{% elif step.interrupted %}bg-warning text-dark{% else %}bg-danger{% endif %}"
-                title="{{ step.step }}: {{ 'ok' if step.success else ('running' if step.going else ('interrupted' if step.interrupted else 'failed')) }}">
+          <span class="badge {% if step.success %}bg-success{% elif step.going %}bg-primary{% elif step.interrupted %}bg-warning text-dark{% elif step.stopped or step.not_run %}bg-secondary{% else %}bg-danger{% endif %}"
+                title="{{ step.step }}: {{ 'ok' if step.success else ('running' if step.going else ('interrupted' if step.interrupted else ('stopped' if step.stopped else ('not run' if step.not_run else 'failed')))) }}">
             {{ {"space": "spc"}.get(step.step, step.step[:3]) }}
           </span>
           {% endfor %}
@@ -450,6 +464,7 @@
       running: ["bg-primary", "arrow-repeat"],
       success: ["bg-success", "check"],
       failed:  ["bg-danger", "x"],
+      stopped: ["bg-secondary", "stop-fill"],
       skipped: ["bg-secondary bg-opacity-50", "dash-circle"],
     };
 
@@ -509,6 +524,11 @@
       show("run-progress", true);
       $("run-outcome").hidden = true;
       $("run-dismiss").hidden = true;
+      const stop = $("run-stop");
+      stop.hidden = !snap.stoppable;
+      stop.elements.run.value = snap.run || "";
+      stop.querySelector("button").disabled = !!snap.stopping;
+      stop.querySelector("span").textContent = snap.stopping ? "Stopping…" : "Stop";
       renderSteps(snap);
       renderProgress();
     }
@@ -516,10 +536,12 @@
     function renderEnded(snap) {
       const result = RunStatus.outcome(snap);
       card.hidden = false;
-      card.className = `card shadow-sm mb-4 border-${result.ok ? "success" : "danger"}`;
+      const tone = result.ok ? "success" : result.stopped ? "secondary" : "danger";
+      card.className = `card shadow-sm mb-4 border-${tone}`;
+      $("run-stop").hidden = true;
       const what = KIND_LABELS[snap.kind] || "Backup";
-      setTitle(result.ok ? "check-circle" : "x-circle",
-               result.ok ? `${what} finished` : `${what} failed`);
+      setTitle(result.ok ? "check-circle" : result.stopped ? "stop-circle" : "x-circle",
+               `${what} ${result.ok ? "finished" : result.stopped ? "stopped" : "failed"}`);
       $("run-task").textContent = "";
       $("run-time").textContent = snap.ended ? `ended ${snap.ended}` : "";
       show("run-progress", false);
@@ -528,7 +550,7 @@
       show("run-steps", (snap.tasks || []).length <= 1);
       const out = $("run-outcome");
       out.hidden = false;
-      out.className = `small ${result.ok ? "text-success" : "text-danger"}`;
+      out.className = `small ${result.stopped ? "text-body-secondary" : `text-${tone}`}`;
       out.textContent = result.text;
       $("run-dismiss").hidden = false;
       renderSteps(snap);
@@ -571,6 +593,10 @@
         if (lastSnap) renderRows(lastSnap);
       } catch (_) { /* the next visit shows it */ }
     }
+
+    $("run-stop").addEventListener("submit", event => {
+      if (lastSnap && !confirm(RunStatus.stopQuestion(lastSnap))) event.preventDefault();
+    });
 
     $("run-dismiss").addEventListener("click", () => { card.hidden = true; });
 
