@@ -148,7 +148,8 @@ def _add_remote_dir_step(steps: list[dict], user: str, host: str, path: str) -> 
 def _test_email(server: MailServer, sender: str, recipient: str) -> dict:
     """Send a test message through the mail server that is set, step by step.
 
-    It connects to the server with its encryption, logs in, and sends a short
+    It connects to the server with its encryption, logs in where the server
+    is used with a login, and sends a short
     message to *recipient* that names the server, recording each step.
 
     Args:
@@ -168,7 +169,8 @@ def _test_email(server: MailServer, sender: str, recipient: str) -> dict:
         steps.append({
             "label": label,
             "ok": False,
-            "detail": "No encrypted connection — check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, "
+            "detail": f"No {'' if server.security == 'none' else 'encrypted '}connection — "
+                      "check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, "
                       "and that this server can reach the mail server.",
         })
         return {"success": False, "steps": steps}
@@ -177,15 +179,16 @@ def _test_email(server: MailServer, sender: str, recipient: str) -> dict:
     steps.append({"label": label, "ok": True, "detail": ""})
 
     with smtp:
-        label = f"Log in as {server.user}"
-        try:
-            smtp.login(server.user, server.password)
-        except smtplib.SMTPAuthenticationError:
-            steps.append({"label": label, "ok": False, "detail": _login_hint(server)})
-            return {"success": False, "steps": steps}
-        except Exception:
-            return _failed(steps, label)
-        steps.append({"label": label, "ok": True, "detail": ""})
+        if server.user:
+            label = f"Log in as {server.user}"
+            try:
+                server.log_in(smtp)
+            except smtplib.SMTPAuthenticationError:
+                steps.append({"label": label, "ok": False, "detail": _login_hint(server)})
+                return {"success": False, "steps": steps}
+            except Exception:
+                return _failed(steps, label)
+            steps.append({"label": label, "ok": True, "detail": ""})
 
         label = f"Send test email to {recipient}"
         try:
@@ -198,6 +201,17 @@ def _test_email(server: MailServer, sender: str, recipient: str) -> dict:
                 f"It was sent through {server.label}, the mail server the reports go through.\n"
             )
             smtp.sendmail(sender, [recipient], msg.as_string())
+        except (smtplib.SMTPResponseException, smtplib.SMTPRecipientsRefused) as exc:
+            if server.user:
+                return _failed(steps, label)
+            logger.warning("The mail server %s refused the test email: %s", server.label, exc)
+            steps.append({
+                "label": label,
+                "ok": False,
+                "detail": "The mail server refused the message — it may need a login, or not "
+                          "take mail from this machine, from email_sender or for this recipient.",
+            })
+            return {"success": False, "steps": steps}
         except Exception:
             return _failed(steps, label)
         steps.append({"label": label, "ok": True, "detail": ""})

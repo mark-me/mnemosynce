@@ -11,6 +11,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### ✨ Added
 
 - A chart on the Snapshots page of a task, which opens with a click: what each snapshot added, in the colour of the retention rule that keeps it. The total for the daily, weekly, monthly and yearly ones shows without opening it. See [the size of the snapshots](../user/restoring.md#the-size-of-the-snapshots) ([#192](https://github.com/mark-me/mnemosynce/issues/192))
+- Email through a mail server without a login, such as a relay in the home network: `SMTP_LOGIN=none`, and `SMTP_SECURITY=none` for one without encryption. See [a mail server without a login](../user/configuration.md#a-mail-server-without-a-login) ([#198](https://github.com/mark-me/mnemosynce/issues/198))
 
 ### 🔄 Changed
 

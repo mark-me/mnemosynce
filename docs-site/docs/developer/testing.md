@@ -92,6 +92,7 @@ A secret that was pushed has to be revoked and replaced: removing it in a later 
 | `test_database.py` | `LogDB` — table creation, inserting runs, last-success query |
 | `test_email_report.py` | `enrich_task_status`, `EmailReport._compose_mail`, SMTP send, attachments |
 | `test_email_reports.py` | The mail server's settings, SSL and STARTTLS, `email_when` in the engine and on the Schedule page, the email test and the card that names the server, and the weekly summary and when it goes out |
+| `test_mail_without_password.py` | A mail server without a login: the settings and those that clash, sending through a small SMTP server without encryption, the test email, the Connections page and **Run now** |
 | `test_stale_backup_warning.py` | The last whole success, the limit from the schedule and `stale_after_days`, which tasks are late, the warning emails and when they go out, the dashboard's warning |
 | `test_health_check.py` | `/health` and `/health/backups`: without a login, the scheduler's heartbeat, the setup, late tasks by the dashboard's rule, a broken config, answers that name no task |
 | `test_storage_insight.py` | Counting the space against `du`, what a snapshot added and would free, the retention rules against `delete_old_backups.sh`, the space step, storing a count, a count that was interrupted, the *Space* column and the task's page |
