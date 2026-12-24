@@ -107,17 +107,17 @@ class MailServer:
             smtp.sendmail(from_addr=sender, to_addrs=recipients, msg=message)
 
 
-def read_secret(env: Mapping[str, str], name: str) -> tuple[str, str | None]:
-    """The value of *name*, or else the content of the file *name*_FILE names,
-    with what is wrong when that file cannot be read.
+def unreadable_file(env: Mapping[str, str], name: str) -> str | None:
+    """What is wrong with the file *name*_FILE names, when it is needed (*name*
+    itself is not set) and cannot be read; None otherwise.
 
-    What is wrong is worked out before the file is read, not taken from an
-    exception, so the message holds only what the settings say.
+    Apart from ``read_secret``, so what is logged and shown never comes from
+    where the secret is read. It says why in words of its own, not those of an
+    exception, so it holds only what the settings say.
     """
-    if value := env.get(name) or "":
-        return value, None
-    if not (path_text := (env.get(f"{name}_FILE") or "").strip()):
-        return "", None
+    path_text = (env.get(f"{name}_FILE") or "").strip()
+    if env.get(name) or not path_text:
+        return None
     path = Path(path_text)
     if not path.exists():
         reason = "there is no such file"
@@ -127,10 +127,24 @@ def read_secret(env: Mapping[str, str], name: str) -> tuple[str, str | None]:
         reason = "Mnemosynce may not read it"
     else:
         try:
-            return path.read_text(encoding="utf-8").strip(), None
+            path.read_text(encoding="utf-8")
+            return None
         except (OSError, UnicodeError):
             reason = "it could not be read as text"
-    return "", f"Cannot read {name}_FILE ({path_text}): {reason}."
+    return f"Cannot read {name}_FILE ({path_text}): {reason}."
+
+
+def read_secret(env: Mapping[str, str], name: str) -> str:
+    """The value of *name*, or else the content of the file *name*_FILE names;
+    empty when neither is set, or the file cannot be read (``unreadable_file``
+    says why)."""
+    if value := env.get(name):
+        return value
+    path_text = (env.get(f"{name}_FILE") or "").strip()
+    try:
+        return Path(path_text).read_text(encoding="utf-8").strip() if path_text else ""
+    except (OSError, UnicodeError):
+        return ""
 
 
 def find_mail_server(env: Mapping[str, str], sender: str) -> tuple[MailServer | None, str | None]:
@@ -153,9 +167,9 @@ def find_mail_server(env: Mapping[str, str], sender: str) -> tuple[MailServer | 
     if not host:
         if login:
             return None, "SMTP_LOGIN is 'none' without SMTP_HOST: Gmail needs a login."
-        password, problem = read_secret(env, "GMAIL_PASSWORD")
-        if problem:
+        if problem := unreadable_file(env, "GMAIL_PASSWORD"):
             return None, problem
+        password = read_secret(env, "GMAIL_PASSWORD")
         if not password:
             return None, ("No mail server is set: set SMTP_HOST and SMTP_PASSWORD, "
                           "or GMAIL_PASSWORD to send through Gmail.")
@@ -186,9 +200,9 @@ def find_mail_server(env: Mapping[str, str], sender: str) -> tuple[MailServer | 
         return MailServer(host, port, security, "", ""), None
 
     user = (env.get("SMTP_USER") or "").strip() or sender
-    password, problem = read_secret(env, "SMTP_PASSWORD")
-    if problem:
+    if problem := unreadable_file(env, "SMTP_PASSWORD"):
         return None, problem
+    password = read_secret(env, "SMTP_PASSWORD")
     if not password:
         return None, ("SMTP_HOST is set without SMTP_PASSWORD or SMTP_PASSWORD_FILE. For a "
                       "server that needs no login, set SMTP_LOGIN=none.")

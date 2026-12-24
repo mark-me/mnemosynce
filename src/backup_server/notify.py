@@ -32,7 +32,7 @@ from dataclasses import dataclass, field
 from urllib.parse import unquote, urlsplit
 
 from .email_report import describe_notices, step_failed
-from .mail_server import read_secret
+from .mail_server import read_secret, unreadable_file
 
 logger = logging.getLogger(__name__)
 
@@ -220,9 +220,9 @@ def find_notifier(env: Mapping[str, str]) -> tuple[Notifier | None, str | None]:
     if service not in SERVICES:
         return None, "NOTIFY_SERVICE must be 'ntfy', 'gotify' or 'webhook'."
 
-    url, problem = read_secret(env, "NOTIFY_URL")
-    if problem:
+    if problem := unreadable_file(env, "NOTIFY_URL"):
         return None, problem
+    url = read_secret(env, "NOTIFY_URL")
     url = url.strip()
     if not url:
         return None, "NOTIFY_SERVICE is set without NOTIFY_URL or NOTIFY_URL_FILE."
@@ -236,9 +236,9 @@ def find_notifier(env: Mapping[str, str]) -> tuple[Notifier | None, str | None]:
         return None, ("NOTIFY_URL needs the topic of ntfy after the server, "
                       "as in https://ntfy.example.org/topic.")
 
-    token, problem = read_secret(env, "NOTIFY_TOKEN")
-    if problem:
+    if problem := unreadable_file(env, "NOTIFY_TOKEN"):
         return None, problem
+    token = read_secret(env, "NOTIFY_TOKEN")
     token = token.strip()
     if service == "gotify" and not token:
         return None, ("Gotify needs the token of an application: set NOTIFY_TOKEN "
