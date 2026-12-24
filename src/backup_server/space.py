@@ -171,11 +171,16 @@ def _month(today: date, back: int) -> str:
     return f"{year:04d}-{month:02d}"
 
 
+def _monday(day: date) -> date:
+    """The Monday of the week *day* is in."""
+    return day - timedelta(days=day.weekday())
+
+
 def kept_by(names: list[str], today: date | None = None) -> dict[str, list[str]]:
     """The retention rules that keep each snapshot, as ``delete_old_backups.sh``
-    applies them: the first snapshot of each of the last 6 years (``yearly``)
-    and 13 months (``monthly``), the snapshots of the Mondays of the last 5
-    weeks (``weekly``), and those of the last 7 days (``daily``).
+    applies them: the first snapshot of each of the last 6 years (``yearly``),
+    13 months (``monthly``) and 5 weeks, which start on Monday (``weekly``),
+    and those of the last 7 days (``daily``).
 
     Args:
         names: The snapshot names, dates such as ``2026-12-16``.
@@ -192,11 +197,15 @@ def kept_by(names: list[str], today: date | None = None) -> dict[str, list[str]]
     def first_with(prefix: str) -> str | None:
         return next((d for d in dates if d.startswith(prefix + "-")), None)
 
+    def first_of_week(back: int) -> str | None:
+        monday = _monday(today) - timedelta(days=7 * back)
+        start, end = monday.isoformat(), (monday + timedelta(days=7)).isoformat()
+        return next((d for d in dates if start <= d < end), None)
+
     keep = {
         "yearly": {first_with(str(today.year - i)) for i in range(6)},
         "monthly": {first_with(_month(today, i)) for i in range(13)},
-        "weekly": {(today - timedelta(days=today.weekday() + 7 * i)).isoformat()
-                   for i in range(5)},
+        "weekly": {first_of_week(i) for i in range(5)},
         "daily": {(today - timedelta(days=i)).isoformat() for i in range(7)},
     }
     for rule, kept in keep.items():
@@ -219,8 +228,8 @@ def _kept_until(name: str, rule: str) -> date:
     day = date.fromisoformat(name)
     if rule == "daily":
         return day + timedelta(days=6)
-    if rule == "weekly":       # a Monday, kept through the Sunday of the fifth week
-        return day + timedelta(days=34)
+    if rule == "weekly":       # through the Sunday of the fifth week, whatever its day
+        return _monday(day) + timedelta(days=34)
     if rule == "monthly":
         return _last_of_month(day.year, day.month + 12)
     return date(day.year + 5, 12, 31)
@@ -239,7 +248,7 @@ def _rule_in_words(name: str, rule: str) -> str:
     if rule == "monthly":
         return f"The first snapshot of {_MONTHS[day.month - 1]} {day.year}: kept for 13 months"
     if rule == "weekly":
-        return "A Monday's snapshot: kept for 5 weeks"
+        return "The first snapshot of its week: kept for 5 weeks"
     return "A snapshot of the last 7 days: kept for 7 days"
 
 

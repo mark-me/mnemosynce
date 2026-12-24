@@ -13,6 +13,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 - A merge to the main branch no longer makes an image, so the tag `main` is no longer updated; it was never a release. Each release also gets the tag of its minor version, such as `1.0`, which follows the fixes of that version only. See [which tag to use](../user/updating.md#which-tag)
 - The foot of each page of the help in the web UI says which version it belongs to, after the copyright
 
+### 🩹 Fixed
+
+- A task that backs up once a week on another day than Monday, such as with the preset *Weekly Sun 03:00*, now keeps weekly snapshots. The weekly rule kept only the snapshot of a Monday, so each of its snapshots went after a week, except the first of a month. The rule now keeps the first snapshot of each of the last 5 weeks, whatever its day; a daily backup keeps what it did, and in a week without a snapshot on Monday the next one. Such a task will take more space, as it keeps more snapshots. See the [retention policy](../user/configuration.md#retention-policy) ([#197](https://github.com/mark-me/mnemosynce/issues/197))
+
 ## 📦 v1.0.0 {#v100}
 
 <span class="md-tag">Release</span>

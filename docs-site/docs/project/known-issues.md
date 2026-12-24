@@ -15,9 +15,7 @@ Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, 
 
 ## 💾 Backups and snapshots {#backups}
 
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| The weekly retention rule keeps only a snapshot made on a Monday. It will keep the first snapshot of the week instead, as the monthly and yearly rules do; [planned for v1.1.0](roadmap.md#v110). | Medium | Who backs up a task once a week on another day keeps the snapshot of the last 7 days and the first of each month, and none of the weeks between. A daily backup that misses its Monday run has no weekly snapshot of that week. | [Retention policy](../user/configuration.md#retention-policy) · [#197](https://github.com/mark-me/mnemosynce/issues/197) |
+None at the moment.
 
 ## ⏰ Scheduling {#scheduling}
 

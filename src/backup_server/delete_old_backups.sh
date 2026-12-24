@@ -99,10 +99,15 @@ listMonthlyBackups() {
 }
 
 listWeeklyBackups() {
+    # The first snapshot of each week, from its Monday up to the next one:
+    # a backup may run on any day
     for i in 0 1 2 3 4; do
-        local d
-        d=$(last_monday_offset "$i")
-        echo "$ALL_DIRS" | { grep -Fx "$d" || true; }
+        local monday next_monday
+        monday=$(last_monday_offset "$i")
+        next_monday=$(last_monday_offset "$((i - 1))")
+        echo "$ALL_DIRS" \
+            | awk -v from="$monday" -v to="$next_monday" '$0 >= from && $0 < to' \
+            | LC_ALL=C sort | head -n 1
     done
 }
 

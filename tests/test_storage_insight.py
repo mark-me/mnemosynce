@@ -127,18 +127,53 @@ def test_kept_by_names_the_rules():
     assert rules["2026-12-14"] == ["weekly", "daily"]   # this week's Monday
     assert rules["2026-12-07"] == ["weekly"]
     assert rules["2026-12-08"] == []                    # removed next time
-    assert rules["2026-12-01"] == ["monthly"]
+    assert rules["2026-12-01"] == ["monthly", "weekly"]  # a Tuesday, the first of its week
     assert rules["2026-11-03"] == ["yearly", "monthly"]  # also the first of 2026
     assert rules["2025-03-02"] == ["yearly"]             # the first of 2025
-    assert kept_by(["2026-12-10"], today)["2026-12-10"] == ["yearly", "monthly", "daily"]
+    assert kept_by(["2026-12-10"], today)["2026-12-10"] == [
+        "yearly", "monthly", "weekly", "daily"]
 
 
-def test_kept_by_agrees_with_the_retention_script(tmp_path):
+@pytest.mark.parametrize("weekday", range(7))
+def test_a_weekly_backup_keeps_five_weeks_whatever_its_day(weekday):
+    """Back up once a week and apply the retention each time, as a task does
+    (#197: only the snapshots of a Monday were kept)."""
+    day = date(2026, 6, 1) + timedelta(days=weekday)  # 2026-06-01 is a Monday
+    left: list[str] = []
+    for _ in range(26):
+        left.append(day.isoformat())
+        rules = kept_by(left, day)
+        left = [n for n in left if rules[n]]
+        day += timedelta(days=7)
+    last = day - timedelta(days=7)
+    assert left[-5:] == [(last - timedelta(days=7 * i)).isoformat() for i in range(4, -1, -1)]
+    assert all("weekly" in rules[n] for n in left[-5:])
+
+
+def test_a_missed_monday_leaves_the_next_snapshot_of_that_week():
+    today = date(2026, 12, 16)  # a Wednesday
+    rules = kept_by(["2025-01-01", "2026-01-01", "2026-12-01", "2026-12-06", "2026-12-08",
+                     "2026-12-09", "2026-12-14"], today)
+    assert rules["2026-12-08"] == ["weekly"]  # a Tuesday: no snapshot on Monday the 7th
+    assert rules["2026-12-09"] == []
+    assert rules["2026-12-06"] == []          # a Sunday belongs to the week before, of the 1st
+    assert rules["2026-12-01"] == ["monthly", "weekly"]
+
+
+# Per case which days, counted back from today, have a snapshot
+_DAYS_BACK = {
+    "a mix": [*range(0, 20), 26, 33, 40, 61, 75, 100, 200, 370, 400, 800, 2500],
+    **{f"weekly, {i} days ago": list(range(i, 60, 7)) for i in range(7)},
+    "every other day": list(range(0, 60, 2)),
+}
+
+
+@pytest.mark.parametrize("days_back", _DAYS_BACK.values(), ids=_DAYS_BACK.keys())
+def test_kept_by_agrees_with_the_retention_script(tmp_path, days_back):
     if not shutil.which("bash") or not shutil.which("python3"):
         pytest.skip("the retention script needs bash and python3")
     today = date.today()
-    names = sorted({(today - timedelta(days=d)).isoformat()
-                    for d in [*range(0, 20), 26, 33, 40, 61, 75, 100, 200, 370, 400, 800, 2500]})
+    names = sorted((today - timedelta(days=d)).isoformat() for d in days_back)
     for name in names:
         (tmp_path / "t" / name).mkdir(parents=True)
     subprocess.run(["bash", str(RETENTION_SCRIPT), "t", str(tmp_path), str(tmp_path / "log")],
@@ -165,6 +200,15 @@ def test_retention_says_until_when_and_why():
     titles = [r["title"] for r in kept["2026-11-03"]["rules"]]
     assert titles == ["The first snapshot of 2026: kept for 6 years",
                       "The first snapshot of November 2026: kept for 13 months"]
+
+
+def test_a_week_ends_on_the_same_day_whatever_day_its_snapshot_is_from():
+    # Sunday the 13th, in the week of Monday the 7th; 2026-12-01 has the month
+    kept = retention(["2026-01-01", "2026-12-01", "2026-12-13"], date(2026, 12, 21))
+    assert kept["2026-12-13"] == {
+        "rules": [{"rule": "weekly", "label": "Weekly",
+                   "title": "The first snapshot of its week: kept for 5 weeks"}],
+        "until": "2027-01-10"}
 
 
 def test_the_month_after_december_is_counted_right():
