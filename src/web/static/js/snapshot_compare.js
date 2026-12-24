@@ -134,6 +134,7 @@
       status.textContent = err.name === "AbortError" ? "Stopped." : "The comparison broke off; try again.";
     } finally {
       stop.hidden = true;
+      announce(status.textContent);
     }
   }
 

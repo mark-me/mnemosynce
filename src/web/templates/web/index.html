@@ -14,7 +14,7 @@
   <div class="col-12 col-lg-7 ms-lg-auto">
 
     <div class="mb-4">
-      <h2 class="h3"><i class="bi bi-hdd-stack me-2"></i>Mnemosynce {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
+      <h1 class="h3"><i class="bi bi-hdd-stack me-2" aria-hidden="true"></i>Mnemosynce {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
       <p class="text-body-secondary">
         Manage your backup configuration, test connections, and schedule runs.
       </p>
@@ -26,8 +26,8 @@
       <div class="col-6 col-md-6">
         <div class="card h-100 shadow-sm">
           <div class="card-body text-center p-3 p-md-4">
-            <i class="bi bi-file-earmark-code display-6 text-primary mb-2 mb-md-3 d-block"></i>
-            <h6 class="card-title">Configuration</h6>
+            <i class="bi bi-file-earmark-code display-6 text-primary mb-2 mb-md-3 d-block" aria-hidden="true"></i>
+            <h2 class="h6 card-title">Configuration</h2>
             <p class="card-text text-body-secondary small d-none d-md-block">
               Edit your backup YAML configuration.
             </p>
@@ -35,7 +35,7 @@
           <div class="card-footer bg-transparent border-0 pb-3 text-center">
             <a href="{{ url_for('config_editor.editor') }}"
                class="btn btn-sm btn-primary w-100 w-md-auto">
-              <i class="bi bi-pencil me-1"></i>Edit
+              <i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit
             </a>
           </div>
         </div>
@@ -45,8 +45,8 @@
       <div class="col-6 col-md-6">
         <div class="card h-100 shadow-sm">
           <div class="card-body text-center p-3 p-md-4">
-            <i class="bi bi-wifi display-6 text-success mb-2 mb-md-3 d-block"></i>
-            <h6 class="card-title">Connections</h6>
+            <i class="bi bi-wifi display-6 text-success mb-2 mb-md-3 d-block" aria-hidden="true"></i>
+            <h2 class="h6 card-title">Connections</h2>
             <p class="card-text text-body-secondary small d-none d-md-block">
               Verify SSH and email connectivity.
             </p>
@@ -54,7 +54,7 @@
           <div class="card-footer bg-transparent border-0 pb-3 text-center">
             <a href="{{ url_for('connections.index') }}"
                class="btn btn-sm btn-success w-100 w-md-auto">
-              <i class="bi bi-wifi me-1"></i>Test
+              <i class="bi bi-wifi me-1" aria-hidden="true"></i>Test
             </a>
           </div>
         </div>
@@ -64,8 +64,8 @@
       <div class="col-6 col-md-6">
         <div class="card h-100 shadow-sm">
           <div class="card-body text-center p-3 p-md-4">
-            <i class="bi bi-key display-6 text-warning mb-2 mb-md-3 d-block"></i>
-            <h6 class="card-title">SSH Keys</h6>
+            <i class="bi bi-key display-6 text-warning mb-2 mb-md-3 d-block" aria-hidden="true"></i>
+            <h2 class="h6 card-title">SSH Keys</h2>
             <p class="card-text text-body-secondary small d-none d-md-block">
               Generate and manage SSH keys.
             </p>
@@ -73,7 +73,7 @@
           <div class="card-footer bg-transparent border-0 pb-3 text-center">
             <a href="{{ url_for('ssh_keys.index') }}"
                class="btn btn-sm btn-warning w-100 w-md-auto">
-              <i class="bi bi-key me-1"></i>Manage
+              <i class="bi bi-key me-1" aria-hidden="true"></i>Manage
             </a>
           </div>
         </div>
@@ -83,8 +83,8 @@
       <div class="col-6 col-md-6">
         <div class="card h-100 shadow-sm">
           <div class="card-body text-center p-3 p-md-4">
-            <i class="bi bi-clock-history display-6 text-info mb-2 mb-md-3 d-block"></i>
-            <h6 class="card-title">Schedule</h6>
+            <i class="bi bi-clock-history display-6 text-info mb-2 mb-md-3 d-block" aria-hidden="true"></i>
+            <h2 class="h6 card-title">Schedule</h2>
             <p class="card-text text-body-secondary small d-none d-md-block">
               Configure when backups run automatically.
             </p>
@@ -92,7 +92,7 @@
           <div class="card-footer bg-transparent border-0 pb-3 text-center">
             <a href="{{ url_for('schedule.index') }}"
                class="btn btn-sm btn-info w-100 w-md-auto">
-              <i class="bi bi-clock-history me-1"></i>Schedule
+              <i class="bi bi-clock-history me-1" aria-hidden="true"></i>Schedule
             </a>
           </div>
         </div>
@@ -102,8 +102,8 @@
       <div class="col-6 col-md-6">
         <div class="card h-100 shadow-sm">
           <div class="card-body text-center p-3 p-md-4">
-            <i class="bi bi-speedometer2 display-6 text-secondary mb-2 mb-md-3 d-block"></i>
-            <h6 class="card-title">Dashboard</h6>
+            <i class="bi bi-speedometer2 display-6 text-secondary mb-2 mb-md-3 d-block" aria-hidden="true"></i>
+            <h2 class="h6 card-title">Dashboard</h2>
             <p class="card-text text-body-secondary small d-none d-md-block">
               Review backup run history and statistics.
             </p>
@@ -111,7 +111,7 @@
           <div class="card-footer bg-transparent border-0 pb-3 text-center">
             <a href="{{ url_for('dashboard.index') }}"
                class="btn btn-sm btn-secondary w-100 w-md-auto">
-              <i class="bi bi-speedometer2 me-1"></i>Dashboard
+              <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Dashboard
             </a>
           </div>
         </div>
@@ -121,8 +121,8 @@
       <div class="col-6 col-md-6">
         <div class="card h-100 shadow-sm">
           <div class="card-body text-center p-3 p-md-4">
-            <i class="bi bi-activity display-6 text-danger mb-2 mb-md-3 d-block"></i>
-            <h6 class="card-title">Progress</h6>
+            <i class="bi bi-activity display-6 text-danger mb-2 mb-md-3 d-block" aria-hidden="true"></i>
+            <h2 class="h6 card-title">Progress</h2>
             <p class="card-text text-body-secondary small d-none d-md-block">
               Watch a backup run live as it happens.
             </p>
@@ -130,7 +130,7 @@
           <div class="card-footer bg-transparent border-0 pb-3 text-center">
             <a href="{{ url_for('progress.index') }}"
                class="btn btn-sm btn-danger w-100 w-md-auto">
-              <i class="bi bi-activity me-1"></i>Progress
+              <i class="bi bi-activity me-1" aria-hidden="true"></i>Progress
             </a>
           </div>
         </div>

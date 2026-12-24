@@ -155,6 +155,17 @@
     return lines.join("\n");
   }
 
+  // What a screen reader says of the run: the task and the step while it runs,
+  // without the figures that change all the time, and how it ended
+  const KINDS = { backup: "Backup", restore: "Restore", check: "Check" };
+  function announcement(snap) {
+    const kind = KINDS[snap.kind] || "Backup";
+    if (!snap.active) return `${kind} ended. ${outcome(snap).text}`;
+    const step = currentStep(snap);
+    const task = taskLabel(snap).replace(" · ", ", ");
+    return `${kind} running: ${task}${step && step.name !== snap.kind ? `, ${step.name}` : ""}`;
+  }
+
   // ---- Polling -------------------------------------------------------------
   // One poller per page; every part of the page that shows the run subscribes.
   const subscribers = [];
@@ -219,7 +230,7 @@
   }
 
   const api = { fmtDuration, currentStep, stepProgress, taskLabel, taskStates, outcome,
-                stopQuestion,
+                stopQuestion, announcement,
                 subscribe, start };
   root.RunStatus = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

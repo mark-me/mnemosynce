@@ -1,9 +1,8 @@
 name: Tests
 
-# Runs the linter, the tests and the functional tests on every pull request; not also on each
-# push to its branch, which would run them twice on the same commit. A pull request that changes
-# only documentation skips the tests and the functional tests (see changes below); the linter
-# always runs. The Docker workflow calls this one on main and test too, which always runs
+# Runs the linter, the tests, the functional tests and the accessibility tests on every pull
+# request; not also on each push to its branch, which would run them twice on the same commit. A
+# pull request that changes only documentation skips all but the linter (see changes below). The Docker workflow calls this one on main and test too, which always runs
 # everything, and builds no image when one fails.
 on:
   pull_request:
@@ -77,6 +76,36 @@ jobs:
         env:
           MNEMOSYNCE_FUNCTIONAL_REQUIRED: "1"
         run: uv run --locked --extra dev pytest -v -m functional
+
+  # Every page of the web UI in a browser, in both themes, against WCAG 2.2 AA, and the main
+  # tasks with the keyboard alone (see tests/test_accessibility.py). Required, so a browser that
+  # does not start fails the job instead of skipping the tests.
+  accessibility:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install Chromium
+        run: uv run --locked --extra dev --extra screenshots playwright install --with-deps chromium
+
+      # The demo app runs in a user namespace with a /srv of its own, which Ubuntu does not
+      # let every program make
+      - name: Allow user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Run accessibility tests
+        env:
+          MNEMOSYNCE_ACCESSIBILITY_REQUIRED: "1"
+        run: uv run --locked --extra dev --extra screenshots pytest -v -m accessibility
 
   lint:
     runs-on: ubuntu-latest

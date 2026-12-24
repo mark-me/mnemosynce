@@ -20,10 +20,12 @@
   let controller = null;
   let rows = new Map();
 
-  function link(href, text) {
+  // of: the snapshot it is about, for who hears the link without its line
+  function link(href, text, of) {
     const a = document.createElement("a");
     if (typeof href === "string" && href.startsWith("/snapshots/")) a.href = href;
     a.textContent = text;
+    a.setAttribute("aria-label", `${text}, snapshot ${of}`);
     return a;
   }
 
@@ -33,7 +35,7 @@
     dates.className = "font-monospace";
     dates.textContent = v.first === v.last ? v.first : `${v.first} to ${v.last}`;
     li.append(dates, ` · ${v.size_text} · changed ${v.mtime_text} · `,
-              link(v.browse, "folder"), " · ", link(v.download, "download"));
+              link(v.browse, "folder", v.first), " · ", link(v.download, "download", v.first));
     return li;
   }
 
@@ -67,12 +69,17 @@
       let text = `${ev.files} file${ev.files === 1 ? "" : "s"} found in ${ev.total} snapshot${ev.total === 1 ? "" : "s"}.`;
       if (ev.more) text += ` ${ev.more} more matched and are not listed: give more of the name.`;
       status.textContent = text;
+      announce(text);
     }
   }
 
   function running(on) {
+    // The button with the focus goes away: the other one gets it
+    const at = document.activeElement;
     findButton.disabled = on;
     stopButton.hidden = !on;
+    if (on && at === findButton) stopButton.focus();
+    if (!on && at === stopButton) findButton.focus();
   }
 
   async function find(query) {
@@ -81,6 +88,7 @@
     tbody.replaceChildren();
     table.hidden = true;
     status.textContent = "Searching…";
+    announce("Searching…");
     running(true);
     try {
       const url = `${form.dataset.url}?q=${encodeURIComponent(query)}`;
@@ -90,6 +98,7 @@
         status.textContent = response.ok
           ? "The search did not start: log in again, and try once more."
           : (await response.text()).trim();
+        announce(status.textContent);
         return;
       }
       const reader = response.body.getReader();
@@ -110,6 +119,7 @@
       status.textContent = err.name === "AbortError"
         ? `Stopped. ${rows.size} file${rows.size === 1 ? "" : "s"} found until then.`
         : "The search broke off; try again.";
+      announce(status.textContent);
     } finally {
       running(false);
       controller = null;

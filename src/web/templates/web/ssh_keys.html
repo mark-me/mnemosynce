@@ -6,7 +6,7 @@
 {% block title %}SSH Keys - Mnemosynce{% endblock %}
 
 {% block content %}
-<h2 class="h4 mb-1"><i class="bi bi-key me-2"></i>SSH Keys {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
+<h1 class="h4 mb-1"><i class="bi bi-key me-2" aria-hidden="true"></i>SSH Keys {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
 <p class="text-body-secondary small mb-4">
   Generate ed25519 keypairs for passwordless SSH access to source and
   destination machines. Private keys never leave this server.
@@ -19,7 +19,7 @@
 <!-- Generate new key -->
 <div class="card shadow-sm mb-4">
   <div class="card-header d-flex align-items-center gap-2">
-    <i class="bi bi-plus-circle"></i>Generate new key
+    <i class="bi bi-plus-circle" aria-hidden="true"></i>Generate new key
   </div>
   <div class="card-body">
     <form method="post" action="{{ url_for('ssh_keys.generate') }}">
@@ -53,7 +53,7 @@
         </div>
         <div class="col-12 col-sm-3">
           <button type="submit" class="btn btn-primary btn-sm w-100">
-            <i class="bi bi-key me-1"></i>Generate
+            <i class="bi bi-key me-1" aria-hidden="true"></i>Generate
           </button>
         </div>
       </div>
@@ -71,14 +71,14 @@
   <div class="card shadow-sm mb-3">
     <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
       <span class="fw-semibold">
-        <i class="bi bi-key-fill text-warning me-2"></i>{{ key.name }}
+        <i class="bi bi-key-fill text-warning me-2" aria-hidden="true"></i>{{ key.name }}
       </span>
       <form method="post" action="{{ url_for('ssh_keys.delete') }}"
             onsubmit="return confirm('Delete key \'{{ key.name }}\'? This cannot be undone.')">
         {{ csrf_field() }}
         <input type="hidden" name="name" value="{{ key.name }}">
         <button type="submit" class="btn btn-outline-danger btn-sm">
-          <i class="bi bi-trash me-1"></i>Delete
+          <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete
         </button>
       </form>
     </div>
@@ -91,16 +91,17 @@
       <div class="input-group input-group-sm">
         <input type="text" class="form-control font-monospace small"
                id="pubkey-{{ loop.index }}"
-               value="{{ key.public_key }}" readonly>
+               value="{{ key.public_key }}" readonly
+               aria-label="The public key {{ key.name }}">
         <button class="btn btn-outline-secondary" type="button"
                 onclick="copyKey('pubkey-{{ loop.index }}', this)"
-                title="Copy to clipboard">
-          <i class="bi bi-clipboard"></i>
+                title="Copy to clipboard" aria-label="Copy the public key {{ key.name }}">
+          <i class="bi bi-clipboard" aria-hidden="true"></i>
         </button>
       </div>
       {% if not key.has_private %}
       <div class="alert alert-warning py-1 px-2 mt-2 small mb-0">
-        <i class="bi bi-exclamation-triangle me-1"></i>
+        <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
         Private key file not found — this key may not work.
       </div>
       {% endif %}
@@ -111,7 +112,7 @@
 {% else %}
   <div class="card shadow-sm">
     <div class="card-body text-center text-body-secondary py-5">
-      <i class="bi bi-key display-4 mb-3 d-block opacity-25"></i>
+      <i class="bi bi-key display-4 mb-3 d-block opacity-25" aria-hidden="true"></i>
       No SSH keys yet. Generate one above.
     </div>
   </div>
@@ -124,8 +125,9 @@
   function copyKey(inputId, btn) {
     const input = document.getElementById(inputId);
     navigator.clipboard.writeText(input.value).then(() => {
+      announce("Copied to the clipboard.");
       const original = btn.innerHTML;
-      btn.innerHTML = '<i class="bi bi-check"></i>';
+      btn.innerHTML = '<i class="bi bi-check" aria-hidden="true"></i>';
       btn.classList.replace("btn-outline-secondary", "btn-success");
       setTimeout(() => {
         btn.innerHTML = original;

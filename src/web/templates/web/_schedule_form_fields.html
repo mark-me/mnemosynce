@@ -1,13 +1,13 @@
 {% import "web/_help.html" as help %}
 <div class="mb-3">
-  <label class="form-label small mb-1" for="cron-global">
-    Cron expression
+  <div class="mb-1">
+    <label class="form-label small mb-0" for="cron-global">Cron expression</label>
     {{ help.help_link("user/scheduling", "cron-expression-reference", "Cron expressions in the documentation") }}
     <a href="https://crontab.guru" target="_blank" rel="noopener"
        class="ms-1 text-body-secondary small">
-      crontab.guru <i class="bi bi-box-arrow-up-right"></i>
+      crontab.guru <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
     </a>
-  </label>
+  </div>
   <input type="text" class="form-control form-control-sm font-monospace"
          id="cron-global" name="cron"
          value="{{ global_cfg.cron if global_cfg else '0 4 * * *' }}"

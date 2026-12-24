@@ -240,4 +240,4 @@ def test_the_dashboard_marks_a_late_task_and_counts_it(app, client, monkeypatch)
     monkeypatch.setattr("web.stale.time.time", lambda: NOW)
     html = client.get("/dashboard/").get_data(as_text=True)
     assert "1 task without a successful backup for longer than its limit" in html
-    assert 'title="The limit is 2 days">No backup for 3 days</span>' in html
+    assert 'title="The limit is 2 days">No backup for 3 days</button>' in html

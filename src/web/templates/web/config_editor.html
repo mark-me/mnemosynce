@@ -13,7 +13,6 @@
     border: 1px solid var(--bs-border-color);
     border-radius: 0 0 var(--bs-border-radius) var(--bs-border-radius);
   }
-  .CodeMirror-focused { outline: none; }
   .editor-toolbar {
     background: #1e1e2e;
     border: 1px solid var(--bs-border-color);
@@ -31,14 +30,14 @@
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h2 class="h4 mb-0"><i class="bi bi-file-earmark-code me-2"></i>Configuration {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
+  <h1 class="h4 mb-0"><i class="bi bi-file-earmark-code me-2" aria-hidden="true"></i>Configuration {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
   {% if file_exists %}
     <span class="badge bg-success">Saved</span>
   {% else %}
     <span class="badge bg-warning text-dark">Not saved yet</span>
   {% endif %}
   <a href="{{ url_for('config_editor.history_list') }}" class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-clock-history me-1"></i>History
+    <i class="bi bi-clock-history me-1" aria-hidden="true"></i>History
   </a>
 </div>
 
@@ -49,7 +48,7 @@
 
 {% if errors %}
 <div class="alert alert-danger py-2">
-  <strong><i class="bi bi-exclamation-triangle me-1"></i>Validation errors:</strong>
+  <strong><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>Validation errors:</strong>
   <ul class="mb-0 mt-1 ps-3">
     {% for error in errors %}<li class="small">{{ error }}</li>{% endfor %}
   </ul>
@@ -62,31 +61,35 @@
     <div class="card-body p-0">
       <div class="editor-toolbar">
         <span class="text-secondary small">
-          <i class="bi bi-filetype-yml me-1"></i>backup_config.yml
+          <i class="bi bi-filetype-yml me-1" aria-hidden="true"></i>backup_config.yml
         </span>
         <span class="ms-auto text-secondary small" id="lint-status"></span>
       </div>
       <textarea name="raw_yaml" id="raw-yaml-input" rows="24" spellcheck="false"
+                aria-label="The configuration, as YAML"
                 class="form-control font-monospace border-0 rounded-0">{{ raw_yaml }}</textarea>
       <div id="codemirror-host"></div>
+      <div class="small text-body-secondary px-3 py-2" id="editor-keys" hidden>
+        Tab indents. To leave the editor with the keyboard: <kbd>Esc</kbd>, then <kbd>Tab</kbd>.
+      </div>
     </div>
   </div>
 
   <div class="d-flex flex-wrap gap-2 mt-3">
     <button type="submit" class="btn btn-primary">
-      <i class="bi bi-floppy me-1"></i>Save
+      <i class="bi bi-floppy me-1" aria-hidden="true"></i>Save
     </button>
     {% if file_exists %}
     <form method="post" action="{{ url_for('config_editor.reset') }}" class="d-inline">
       {{ csrf_field() }}
       <button type="submit" class="btn btn-outline-secondary"
               onclick="return confirm('Discard all unsaved edits?')">
-        <i class="bi bi-arrow-counterclockwise me-1"></i>Revert
+        <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Revert
       </button>
     </form>
     {% endif %}
     <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary ms-auto">
-      <i class="bi bi-x-lg me-1"></i>Cancel
+      <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancel
     </a>
   </div>
 </form>
@@ -94,7 +97,7 @@
 {% if dump_commands %}
 <div class="card shadow-sm mt-4" id="dump-commands">
   <div class="card-body">
-    <h3 class="h6"><i class="bi bi-database me-1"></i>Commands before the backup</h3>
+    <h2 class="h6"><i class="bi bi-database me-1" aria-hidden="true"></i>Commands before the backup</h2>
     <p class="small text-body-secondary mb-2">
       Written from the dump settings of these tasks: each runs on the machine of the task's
       source, right before its backup.

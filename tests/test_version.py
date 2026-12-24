@@ -47,5 +47,5 @@ def test_footer_links_a_release_to_its_notes(app, client):
 def test_footer_shows_a_branch_build_without_a_link(app, client):
     app.config["APP_VERSION"] = "0.4.1+dev.3.abcd1234"
     html = client.get("/dashboard/").get_data(as_text=True)
-    assert '<span title="Version">0.4.1+dev.3.abcd1234</span>' in html
+    assert '<span class="visually-hidden">Version</span> 0.4.1+dev.3.abcd1234' in html
     assert "releases/tag" not in html

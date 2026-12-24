@@ -40,9 +40,12 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %} d-flex flex-column min-vh-100">
+  <a class="skip-link" href="#content">Skip to the content</a>
+  {# What a page tells a screen reader while it changes: announce() in a11y.js #}
+  <div id="announcer" class="visually-hidden" role="status"></div>
 
   <!-- Navbar -->
-  <nav class="navbar navbar-expand-lg navbar-dark">
+  <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Main">
     <div class="container-fluid">
 
       <a class="navbar-brand d-flex align-items-center gap-2"
@@ -66,77 +69,77 @@
         {# ── Operations mode ─────────────────────────────────────────────── #}
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
           <li class="nav-item">
-            <a class="nav-link {% if request.endpoint and request.endpoint.startswith('dashboard') %}active{% endif %}"
+            <a class="nav-link {% if request.endpoint and request.endpoint.startswith('dashboard') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('dashboard') %}aria-current="page"{% endif %}
                href="{{ url_for('dashboard.index') }}">
-              <i class="bi bi-speedometer2 me-1"></i>Dashboard
+              <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Dashboard
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link {% if request.endpoint and request.endpoint.startswith('progress') %}active{% endif %}"
+            <a class="nav-link {% if request.endpoint and request.endpoint.startswith('progress') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('progress') %}aria-current="page"{% endif %}
                href="{{ url_for('progress.index') }}">
-              <i class="bi bi-activity me-1"></i>Progress
+              <i class="bi bi-activity me-1" aria-hidden="true"></i>Progress
               {# Lit while a backup runs; run_status.js keeps it up to date #}
-              <span class="run-dot ms-1" id="nav-run-dot" title="A backup is running"
+              <span class="run-dot ms-1" id="nav-run-dot"
                     {% if not run_active %}hidden{% endif %}>
                 <span class="visually-hidden">A backup is running</span>
               </span>
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link {% if request.endpoint and request.endpoint.startswith('snapshots') %}active{% endif %}"
+            <a class="nav-link {% if request.endpoint and request.endpoint.startswith('snapshots') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('snapshots') %}aria-current="page"{% endif %}
                href="{{ url_for('snapshots.index') }}">
-              <i class="bi bi-folder2-open me-1"></i>Snapshots
+              <i class="bi bi-folder2-open me-1" aria-hidden="true"></i>Snapshots
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link {% if request.endpoint and request.endpoint.startswith('schedule') %}active{% endif %}"
+            <a class="nav-link {% if request.endpoint and request.endpoint.startswith('schedule') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('schedule') %}aria-current="page"{% endif %}
                href="{{ url_for('schedule.index') }}">
-              <i class="bi bi-clock-history me-1"></i>Schedule
+              <i class="bi bi-clock-history me-1" aria-hidden="true"></i>Schedule
             </a>
           </li>
 
           <!-- Settings dropdown -->
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle
-               {% if request.endpoint and request.endpoint.startswith(('config_editor','connections','ssh_keys','tasks','transfer')) %}active{% endif %}"
+               {% if request.endpoint and request.endpoint.startswith(('config_editor','connections','ssh_keys','tasks','transfer')) %}active{% endif %}" 
                href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <i class="bi bi-gear me-1"></i>Settings
+              <i class="bi bi-gear me-1" aria-hidden="true"></i>Settings
             </a>
             <ul class="dropdown-menu">
               <li>
                 <a class="dropdown-item
-                   {% if request.endpoint and request.endpoint.startswith('tasks') %}active{% endif %}"
+                   {% if request.endpoint and request.endpoint.startswith('tasks') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('tasks') %}aria-current="page"{% endif %}
                    href="{{ url_for('tasks.index') }}">
-                  <i class="bi bi-list-check me-2"></i>Tasks
+                  <i class="bi bi-list-check me-2" aria-hidden="true"></i>Tasks
                 </a>
               </li>
               <li>
                 <a class="dropdown-item
-                   {% if request.endpoint and request.endpoint.startswith('config_editor') %}active{% endif %}"
+                   {% if request.endpoint and request.endpoint.startswith('config_editor') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('config_editor') %}aria-current="page"{% endif %}
                    href="{{ url_for('config_editor.editor') }}">
-                  <i class="bi bi-file-earmark-code me-2"></i>Configuration
+                  <i class="bi bi-file-earmark-code me-2" aria-hidden="true"></i>Configuration
                 </a>
               </li>
               <li>
                 <a class="dropdown-item
-                   {% if request.endpoint and request.endpoint.startswith('ssh_keys') %}active{% endif %}"
+                   {% if request.endpoint and request.endpoint.startswith('ssh_keys') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('ssh_keys') %}aria-current="page"{% endif %}
                    href="{{ url_for('ssh_keys.index') }}">
-                  <i class="bi bi-key me-2"></i>SSH Keys
+                  <i class="bi bi-key me-2" aria-hidden="true"></i>SSH Keys
                 </a>
               </li>
               <li>
                 <a class="dropdown-item
-                   {% if request.endpoint and request.endpoint.startswith('connections') %}active{% endif %}"
+                   {% if request.endpoint and request.endpoint.startswith('connections') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('connections') %}aria-current="page"{% endif %}
                    href="{{ url_for('connections.index') }}">
-                  <i class="bi bi-wifi me-2"></i>Connections
+                  <i class="bi bi-wifi me-2" aria-hidden="true"></i>Connections
                 </a>
               </li>
               <li><hr class="dropdown-divider"></li>
               <li>
                 <a class="dropdown-item
-                   {% if request.endpoint and request.endpoint.startswith('transfer') %}active{% endif %}"
+                   {% if request.endpoint and request.endpoint.startswith('transfer') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('transfer') %}aria-current="page"{% endif %}
                    href="{{ url_for('transfer.index') }}">
-                  <i class="bi bi-truck me-2"></i>Move to another server
+                  <i class="bi bi-truck me-2" aria-hidden="true"></i>Move to another server
                 </a>
               </li>
             </ul>
@@ -148,35 +151,35 @@
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
           <li class="nav-item">
             <a class="nav-link
-               {% if request.endpoint and request.endpoint.startswith('setup') and 'config' in request.endpoint %}active{% endif %}"
+               {% if request.endpoint and request.endpoint.startswith('setup') and 'config' in request.endpoint %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('setup') and 'config' in request.endpoint %}aria-current="page"{% endif %}
                href="{{ url_for('setup.step_config') }}">
-              <i class="bi bi-file-earmark-code me-1"></i>
+              <i class="bi bi-file-earmark-code me-1" aria-hidden="true"></i>
               <span class="{% if not setup_status.config %}text-warning{% endif %}">Configuration</span>
             </a>
           </li>
           {% if setup_status.has_remote_sources %}
           <li class="nav-item">
             <a class="nav-link
-               {% if request.endpoint == 'setup.step_ssh_keys' %}active{% endif %}"
+               {% if request.endpoint == 'setup.step_ssh_keys' %}active{% endif %}" {% if request.endpoint == 'setup.step_ssh_keys' %}aria-current="page"{% endif %}
                href="{{ url_for('setup.step_ssh_keys') }}">
-              <i class="bi bi-key me-1"></i>
+              <i class="bi bi-key me-1" aria-hidden="true"></i>
               <span class="{% if not setup_status.ssh_key %}text-warning{% endif %}">SSH Keys</span>
             </a>
           </li>
           <li class="nav-item">
             <a class="nav-link
-               {% if request.endpoint == 'setup.step_connections' %}active{% endif %}"
+               {% if request.endpoint == 'setup.step_connections' %}active{% endif %}" {% if request.endpoint == 'setup.step_connections' %}aria-current="page"{% endif %}
                href="{{ url_for('setup.step_connections') }}">
-              <i class="bi bi-wifi me-1"></i>
+              <i class="bi bi-wifi me-1" aria-hidden="true"></i>
               <span class="{% if not setup_status.connection %}text-warning{% endif %}">Connections</span>
             </a>
           </li>
           {% endif %}
           <li class="nav-item">
             <a class="nav-link
-               {% if request.endpoint == 'setup.step_schedule' %}active{% endif %}"
+               {% if request.endpoint == 'setup.step_schedule' %}active{% endif %}" {% if request.endpoint == 'setup.step_schedule' %}aria-current="page"{% endif %}
                href="{{ url_for('setup.step_schedule') }}">
-              <i class="bi bi-clock-history me-1"></i>
+              <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
               <span class="{% if not setup_status.schedule %}text-warning{% endif %}">Schedule</span>
             </a>
           </li>
@@ -190,13 +193,13 @@
             {# A page sets help_page and help_anchor to the documentation about it #}
             <a class="nav-link" href="{{ docs_url(help_page | default('user/index'), help_anchor | default(none)) }}"
                target="_blank" rel="noopener" title="Documentation about this page">
-              <i class="bi bi-question-circle me-1"></i>Help
+              <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help
             </a>
           </li>
           <li class="nav-item">
-            <button id="theme-toggle" title="Toggle dark/light mode"
-                    aria-label="Toggle dark/light mode">
-              <i class="bi bi-moon-stars" id="theme-icon"></i>
+            <button type="button" id="theme-toggle" title="Dark theme" aria-label="Dark theme"
+                    aria-pressed="false">
+              <i class="bi bi-moon-stars" id="theme-icon" aria-hidden="true"></i>
             </button>
           </li>
           {% if session.get('logged_in') or config['APP_ENV'] == 'development' %}
@@ -205,7 +208,7 @@
             <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
               {{ csrf_field() }}
               <button type="submit" class="nav-link btn btn-link">
-                <i class="bi bi-box-arrow-right me-1"></i>Logout
+                <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Logout
               </button>
             </form>
           </li>
@@ -232,7 +235,7 @@
   </div>
 
   <!-- Page content -->
-  <main class="container-fluid px-3 px-lg-4 my-4 flex-grow-1">
+  <main class="container-fluid px-3 px-lg-4 my-4 flex-grow-1" id="content" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
 
@@ -242,7 +245,7 @@
       <a href="{{ app_release_url }}" class="link-secondary" target="_blank"
          rel="noopener" title="Release notes">v{{ app_version }}</a>
     {% else %}
-      <span title="Version">{{ app_version }}</span>
+      <span class="visually-hidden">Version</span> {{ app_version }}
     {% endif %}
     {% if config.get('APP_ENV') != 'production' %}
       <span class="badge bg-warning text-dark ms-2">
@@ -252,6 +255,7 @@
   </footer>
 
   <script src="{{ vendor('bootstrap', 'dist/js/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/a11y.js') }}"></script>
 
   <script>
     (function () {
@@ -263,6 +267,7 @@
       function applyTheme(theme) {
         html.setAttribute("data-bs-theme", theme);
         icon.className = theme === "dark" ? "bi bi-sun" : "bi bi-moon-stars";
+        btn.setAttribute("aria-pressed", String(theme === "dark"));
         localStorage.setItem(STORAGE_KEY, theme);
       }
 

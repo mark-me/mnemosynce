@@ -6,9 +6,9 @@
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-  <h2 class="h4 mb-0"><i class="bi bi-speedometer2 me-2"></i>Dashboard {{ help.page_help(help_page, help_anchor | default(none)) }}</h2>
+  <h1 class="h4 mb-0"><i class="bi bi-speedometer2 me-2" aria-hidden="true"></i>Dashboard {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
   <a href="{{ url_for('dashboard.history') }}" class="btn btn-sm btn-outline-secondary">
-    <i class="bi bi-clock-history me-1"></i>Full history
+    <i class="bi bi-clock-history me-1" aria-hidden="true"></i>Full history
   </a>
 </div>
 {# ── Readiness strip — shown when any check is still incomplete ─────────── #}
@@ -18,27 +18,27 @@
   <div class="card-body py-2 px-3">
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
       <span class="small fw-semibold text-warning">
-        <i class="bi bi-exclamation-triangle me-1"></i>Setup checklist
+        <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>Setup checklist
       </span>
       {{ help.help_link("user/monitoring", "readiness-strip", "The setup checklist in the documentation") }}
     </div>
     <div class="d-flex flex-wrap gap-2">
       <span class="badge {% if setup_status.config %}bg-success{% else %}bg-warning text-dark{% endif %}">
-        {% if setup_status.config %}<i class="bi bi-check-lg me-1"></i>{% else %}<i class="bi bi-x-lg me-1"></i>{% endif %}
+        {% if setup_status.config %}<i class="bi bi-check-lg me-1" aria-hidden="true"></i>{% else %}<i class="bi bi-x-lg me-1" aria-hidden="true"></i>{% endif %}
         Config
       </span>
       {% if setup_status.has_remote_sources %}
       <span class="badge {% if setup_status.ssh_key %}bg-success{% else %}bg-warning text-dark{% endif %}">
-        {% if setup_status.ssh_key %}<i class="bi bi-check-lg me-1"></i>{% else %}<i class="bi bi-x-lg me-1"></i>{% endif %}
+        {% if setup_status.ssh_key %}<i class="bi bi-check-lg me-1" aria-hidden="true"></i>{% else %}<i class="bi bi-x-lg me-1" aria-hidden="true"></i>{% endif %}
         SSH Key
       </span>
       <span class="badge {% if setup_status.connection %}bg-success{% else %}bg-warning text-dark{% endif %}">
-        {% if setup_status.connection %}<i class="bi bi-check-lg me-1"></i>{% else %}<i class="bi bi-x-lg me-1"></i>{% endif %}
+        {% if setup_status.connection %}<i class="bi bi-check-lg me-1" aria-hidden="true"></i>{% else %}<i class="bi bi-x-lg me-1" aria-hidden="true"></i>{% endif %}
         Connection tested
       </span>
       {% endif %}
       <span class="badge {% if setup_status.schedule %}bg-success{% else %}bg-warning text-dark{% endif %}">
-        {% if setup_status.schedule %}<i class="bi bi-check-lg me-1"></i>{% else %}<i class="bi bi-x-lg me-1"></i>{% endif %}
+        {% if setup_status.schedule %}<i class="bi bi-check-lg me-1" aria-hidden="true"></i>{% else %}<i class="bi bi-x-lg me-1" aria-hidden="true"></i>{% endif %}
         Schedule set
       </span>
     </div>
@@ -51,22 +51,22 @@
     <div class="mt-2 d-flex flex-wrap gap-2">
       {% if not setup_status.config %}
       <a href="{{ url_for('config_editor.editor') }}" class="btn btn-sm btn-warning">
-        <i class="bi bi-file-earmark-code me-1"></i>Edit configuration
+        <i class="bi bi-file-earmark-code me-1" aria-hidden="true"></i>Edit configuration
       </a>
       {% endif %}
       {% if setup_status.has_remote_sources and not setup_status.ssh_key %}
       <a href="{{ url_for('ssh_keys.index') }}" class="btn btn-sm btn-outline-warning">
-        <i class="bi bi-key me-1"></i>Manage SSH keys
+        <i class="bi bi-key me-1" aria-hidden="true"></i>Manage SSH keys
       </a>
       {% endif %}
       {% if setup_status.has_remote_sources and not setup_status.connection %}
       <a href="{{ url_for('connections.index') }}" class="btn btn-sm btn-outline-warning">
-        <i class="bi bi-wifi me-1"></i>Test connections
+        <i class="bi bi-wifi me-1" aria-hidden="true"></i>Test connections
       </a>
       {% endif %}
       {% if not setup_status.schedule %}
       <a href="{{ url_for('schedule.index') }}" class="btn btn-sm btn-outline-warning">
-        <i class="bi bi-clock-history me-1"></i>Set schedule
+        <i class="bi bi-clock-history me-1" aria-hidden="true"></i>Set schedule
       </a>
       {% endif %}
     </div>
@@ -77,17 +77,16 @@
 {# ── A backup that is running ─────────────────────────────────────────────
    Drawn and kept up to date by the script below, from the run state; hidden
    while no backup runs. When the run ends it shows how it went. #}
-<div class="card shadow-sm mb-4 border-primary" id="run-card" {% if not run.active %}hidden{% endif %}
-     aria-live="polite">
+<div class="card shadow-sm mb-4 border-primary" id="run-card" {% if not run.active %}hidden{% endif %}>
   <div class="card-body py-2 px-3">
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
       <span class="fw-semibold" id="run-title">
-        <i class="bi bi-arrow-repeat me-1"></i>Backup running
+        <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Backup running
       </span>
       <span class="small text-body-secondary" id="run-task"></span>
       <span class="small text-body-secondary ms-auto" id="run-time"></span>
       <a href="{{ url_for('progress.index') }}" class="btn btn-sm btn-outline-secondary py-0">
-        Details <i class="bi bi-arrow-right"></i>
+        Details <i class="bi bi-arrow-right" aria-hidden="true"></i>
       </a>
       <form method="post" action="{{ url_for('progress.stop') }}" class="m-0" id="run-stop"
             {% if not run.stoppable %}hidden{% endif %}>
@@ -96,7 +95,7 @@
         <input type="hidden" name="from" value="dashboard">
         <button type="submit" class="btn btn-sm btn-outline-danger py-0"
                 {% if run.stopping %}disabled{% endif %}>
-          <i class="bi bi-stop-fill me-1"></i><span>{{ "Stopping…" if run.stopping else "Stop" }}</span>
+          <i class="bi bi-stop-fill me-1" aria-hidden="true"></i><span>{{ "Stopping…" if run.stopping else "Stop" }}</span>
         </button>
       </form>
       <button type="button" class="btn-close" id="run-dismiss" aria-label="Close" hidden></button>
@@ -124,7 +123,7 @@
 {% for m in missed %}
 <div class="alert alert-warning small d-flex flex-wrap align-items-center gap-2" role="alert"
      data-missed-run>
-  <i class="bi bi-alarm"></i>
+  <i class="bi bi-alarm" aria-hidden="true"></i>
   <div class="flex-grow-1">
     The backup of {{ m.when }} did not run: {{ m.reason }}.
     <span class="text-body-secondary">
@@ -139,7 +138,7 @@
             {% if running %}disabled title="A backup is already running"
             {% else %}title="Run the backup of {{ m.when }} now"{% endif %}
             aria-label="Run the backup of {{ m.when }} now">
-      <i class="bi bi-play-fill me-1"></i>Run now
+      <i class="bi bi-play-fill me-1" aria-hidden="true"></i>Run now
     </button>
   </form>
   {% endif %}
@@ -153,7 +152,7 @@
 
 {% if nobody_told %}
 <div class="alert alert-warning d-flex align-items-start gap-2" role="alert" id="nobody-told">
-  <i class="bi bi-bell-slash mt-1"></i>
+  <i class="bi bi-bell-slash mt-1" aria-hidden="true"></i>
   <div>
     {% if nobody_told == "nowhere" %}
     <strong>You will not hear when a backup fails:</strong>
@@ -169,7 +168,7 @@
 
 {% if late %}
 <div class="alert alert-danger d-flex align-items-start gap-2" role="alert" id="late-tasks">
-  <i class="bi bi-hourglass-bottom mt-1"></i>
+  <i class="bi bi-hourglass-bottom mt-1" aria-hidden="true"></i>
   <div>
     <strong>{{ late | length }} task{{ "" if late | length == 1 else "s" }} without a successful backup for longer than {{ "its" if late | length == 1 else "their" }} limit:</strong>
     {% for task, info in late.items() %}{{ task }} ({{ info.text | lower }}){{ ", " if not loop.last }}{% endfor %}.
@@ -180,7 +179,7 @@
 
 {% for store in stores if store.warning %}
 <div class="alert alert-danger d-flex align-items-start gap-2" role="alert" id="{{ store.which }}-store-warning">
-  <i class="bi bi-hdd mt-1"></i>
+  <i class="bi bi-hdd mt-1" aria-hidden="true"></i>
   <div>
     <strong>The {{ store.which }} store is full in about {{ store.days_left }} day{{ "" if store.days_left == 1 else "s" }}</strong>
     at the pace it filled up over the last {{ store.window_days }} days: {{ store.free_text }} free, and about {{ store.pace_text }} more a day.
@@ -240,34 +239,34 @@
 <div class="col-lg-6">
 <div class="card shadow-sm h-100" id="{{ store.which }}-store">
   <div class="card-header d-flex align-items-center small fw-semibold">
-    <span><i class="bi {{ 'bi-hdd' if store.which == 'local' else 'bi-hdd-network' }} me-1"></i>{{ store.which | capitalize }} store</span>
+    <span><i class="bi {{ 'bi-hdd' if store.which == 'local' else 'bi-hdd-network' }} me-1" aria-hidden="true"></i>{{ store.which | capitalize }} store</span>
     <span class="ms-auto fw-normal text-body-secondary">Counted {{ store.counted }}</span>
   </div>
   <div class="card-body">
     <div class="d-flex flex-wrap align-items-baseline gap-2 mb-2">
       <span class="fs-5 fw-semibold">{{ store.free_text }} free</span>
-      <span class="text-body-secondary">of {{ store.size_text }}</span>
+      <span class="text-body-secondary">of {{ store.size_text }}, {{ store.used_share }}% used</span>
       <span class="ms-auto small {% if store.warning %}text-danger fw-semibold{% else %}text-body-secondary{% endif %}">
         {% if store.pace is none %}Not enough history yet to tell how fast it fills
         {% elif store.days_left is none %}Not filling up over the last {{ store.window_days }} days
         {% else %}About {{ store.pace_text }} a day: full in about {{ store.days_left }} day{{ "" if store.days_left == 1 else "s" }}{% endif %}
       </span>
     </div>
-    <div class="progress-stacked" style="height:10px" title="{{ store.used_share }}% used">
-      <div class="progress" role="progressbar" aria-label="Backups" style="width:{{ store.backups_share }}%">
+    <div class="progress-stacked" style="height:10px">
+      <div class="progress" role="progressbar" aria-label="Backups" aria-valuenow="{{ store.backups_share }}" style="width:{{ store.backups_share }}%">
         <div class="progress-bar bg-primary"></div>
       </div>
-      <div class="progress" role="progressbar" aria-label="Other data" style="width:{{ store.other_share }}%">
+      <div class="progress" role="progressbar" aria-label="Other data" aria-valuenow="{{ store.other_share }}" style="width:{{ store.other_share }}%">
         <div class="progress-bar bg-secondary"></div>
       </div>
     </div>
     <div class="d-flex flex-wrap gap-3 small text-body-secondary mt-2">
-      <span><i class="bi bi-square-fill text-primary me-1"></i>Backups {{ store.backups_text }}</span>
-      <span><i class="bi bi-square-fill text-secondary me-1"></i>Other data {{ store.other_text }}</span>
+      <span><i class="bi bi-square-fill me-1" style="color: var(--bs-primary)" aria-hidden="true"></i>Backups {{ store.backups_text }}</span>
+      <span><i class="bi bi-square-fill me-1" style="color: var(--bs-secondary)" aria-hidden="true"></i>Other data {{ store.other_text }}</span>
     </div>
     {% if store.uncounted %}
     <div class="small text-warning-emphasis mt-2">
-      <i class="bi bi-exclamation-triangle me-1"></i>Not all could be counted for
+      <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>Not all could be counted for
       {% for task in store.uncounted %}<a href="{{ url_for('dashboard.space', task_name=task) }}">{{ task }}</a>{{ ", " if not loop.last }}{% endfor %}
     </div>
     {% endif %}
@@ -281,7 +280,7 @@
 <!-- Per-task stats -->
 {% if config_error %}
 <div class="alert alert-danger small" role="alert">
-  <i class="bi bi-exclamation-octagon me-1"></i>
+  <i class="bi bi-exclamation-octagon me-1" aria-hidden="true"></i>
   The task list in the configuration cannot be read, so tasks cannot be started here:
   {{ config_error }}
 </div>
@@ -289,7 +288,7 @@
 {% if task_stats %}
 <div class="card shadow-sm mb-4">
   <div class="card-header small fw-semibold">
-    <i class="bi bi-list-check me-1"></i>Tasks
+    <i class="bi bi-list-check me-1" aria-hidden="true"></i>Tasks
   </div>
   <div class="table-responsive">
     <table class="table table-sm table-hover mb-0 align-middle">
@@ -301,9 +300,9 @@
           <th class="text-end d-none d-md-table-cell">Failed</th>
           <th class="d-none d-sm-table-cell">Success rate</th>
           <th class="d-none d-lg-table-cell">Last run</th>
-          <th class="text-end d-none d-md-table-cell" title="Median of the last five successful runs">Usually takes</th>
-          <th class="text-end d-none d-lg-table-cell" title="What its snapshots take on the disk, each file counted once">Space</th>
-          <th></th>
+          <th class="text-end d-none d-md-table-cell">{{ help.hint("Usually takes", "Median of the last five successful runs") }}</th>
+          <th class="text-end d-none d-lg-table-cell">{{ help.hint("Space", "What its snapshots take on the disk, each file counted once") }}</th>
+          <th><span class="visually-hidden">Actions</span></th>
         </tr>
       </thead>
       <tbody>
@@ -313,13 +312,13 @@
             {{ t.task }}
             <span class="badge ms-1 fw-normal" data-run-badge hidden></span>
             {% if t.task in late %}
-            <span class="badge text-bg-danger ms-1 fw-normal" title="The limit is {{ late[t.task].limit }} days">{{ late[t.task].text }}</span>
+            {{ help.hint(late[t.task].text, "The limit is " ~ late[t.task].limit ~ " days", "badge text-bg-danger ms-1 fw-normal") }}
             {% endif %}
             {% if t.total_runs == 0 %}
             <div class="small fw-normal text-body-secondary d-sm-none">Not run yet</div>
             {% endif %}
           </td>
-          <td class="text-end" {% if t.stopped %}title="{{ t.stopped }} stopped: not counted as failed, nor in the success rate"{% endif %}>{{ t.total_runs }}</td>
+          <td class="text-end">{% if t.stopped %}{{ help.hint(t.total_runs, t.stopped ~ " stopped: not counted as failed, nor in the success rate") }}{% else %}{{ t.total_runs }}{% endif %}</td>
           <td class="text-end text-success d-none d-md-table-cell">{{ t.successful }}</td>
           <td class="text-end {% if t.failed > 0 %}text-danger{% endif %} d-none d-md-table-cell">
             {{ t.failed }}
@@ -331,7 +330,7 @@
             <span class="small text-body-secondary">Stopped each time</span>
             {% else %}
             <div class="d-flex align-items-center gap-2">
-              <div class="progress flex-grow-1" style="height:6px">
+              <div class="progress flex-grow-1" style="height:6px" aria-hidden="true">
                 <div class="progress-bar {% if t.success_rate == 100 %}bg-success{% elif t.success_rate >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
                      style="width:{{ t.success_rate }}%"></div>
               </div>
@@ -342,9 +341,8 @@
             {% endif %}
           </td>
           <td class="small text-body-secondary d-none d-lg-table-cell">{{ t.last_run_ts }}</td>
-          <td class="small text-body-secondary text-end text-nowrap d-none d-md-table-cell"
-              {% if t.usual_steps %}title="{{ t.usual_steps }}"{% endif %}>
-            {{ t.usual or "—" }}
+          <td class="small text-body-secondary text-end text-nowrap d-none d-md-table-cell">
+            {% if t.usual_steps %}{{ help.hint(t.usual, t.usual_steps) }}{% else %}{{ t.usual or "—" }}{% endif %}
           </td>
           <td class="small text-end text-nowrap d-none d-lg-table-cell">
             {% if t.space %}
@@ -362,7 +360,7 @@
                         {% if running %}disabled title="A backup is already running"
                         {% else %}title="Start {{ t.task }} now"{% endif %}
                         aria-label="Start {{ t.task }} now">
-                  <i class="bi bi-play-fill"></i>
+                  <i class="bi bi-play-fill" aria-hidden="true"></i>
                 </button>
               </form>
               {% endif %}
@@ -370,13 +368,13 @@
               <a href="{{ url_for('snapshots.task', task=t.task) }}"
                  class="btn btn-outline-secondary btn-sm" title="Snapshots of {{ t.task }}"
                  aria-label="Snapshots of {{ t.task }}">
-                <i class="bi bi-folder2-open"></i>
+                <i class="bi bi-folder2-open" aria-hidden="true"></i>
               </a>
               {% endif %}
               <a href="{{ url_for('dashboard.history', task_name=t.task) }}"
                  class="btn btn-outline-secondary btn-sm" title="History of {{ t.task }}"
                  aria-label="History of {{ t.task }}">
-                <i class="bi bi-clock-history"></i>
+                <i class="bi bi-clock-history" aria-hidden="true"></i>
               </a>
             </div>
           </td>
@@ -392,9 +390,9 @@
 {% if recent %}
 <div class="card shadow-sm">
   <div class="card-header d-flex align-items-center justify-content-between small fw-semibold">
-    <span><i class="bi bi-activity me-1"></i>Recent runs</span>
+    <span><i class="bi bi-activity me-1" aria-hidden="true"></i>Recent runs</span>
     <a href="{{ url_for('dashboard.history') }}" class="text-body-secondary small">
-      See all <i class="bi bi-arrow-right"></i>
+      See all <i class="bi bi-arrow-right" aria-hidden="true"></i>
     </a>
   </div>
   <div class="list-group list-group-flush">
@@ -411,8 +409,8 @@
       {% set icon = "bi-x-circle-fill text-danger" %}
     {% endif %}
     <div class="list-group-item px-3 py-2">
-      <div class="d-flex align-items-center gap-3">
-        <i class="bi {{ icon }} flex-shrink-0"></i>
+      <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-1">
+        <i class="bi {{ icon }} flex-shrink-0" aria-hidden="true"></i>
         <div class="flex-grow-1 min-width-0">
           <div class="fw-semibold small text-truncate">{{ run.task }}{% if run.kind == "restore" %} <span class="badge text-bg-info fw-normal">Restore</span>{% elif run.kind == "check" %} <span class="badge text-bg-info fw-normal">Check</span>{% endif %}</div>
           <div class="text-body-secondary" style="font-size:0.75rem">
@@ -421,11 +419,12 @@
           </div>
         </div>
         <!-- Step pills -->
-        <div class="d-flex gap-1 flex-shrink-0">
+        <div class="d-flex flex-wrap gap-1">
           {% for step in run.steps %}
-          <span class="badge {% if step.success %}bg-success{% elif step.going %}bg-primary{% elif step.interrupted %}bg-warning text-dark{% elif step.stopped or step.not_run %}bg-secondary{% else %}bg-danger{% endif %}"
-                title="{{ step.step }}: {{ 'ok' if step.success else ('running' if step.going else ('interrupted' if step.interrupted else ('stopped' if step.stopped else ('not run' if step.not_run else 'failed')))) }}">
-            {{ {"space": "spc"}.get(step.step, step.step[:3]) }}
+          {% set result = "ok" if step.success else ("running" if step.going else ("interrupted" if step.interrupted else ("stopped" if step.stopped else ("not run" if step.not_run else "failed")))) %}
+          <span class="badge {% if step.success %}bg-success{% elif step.going %}bg-primary{% elif step.interrupted %}bg-warning text-dark{% elif step.stopped or step.not_run %}bg-secondary{% else %}bg-danger{% endif %}">
+            <i class="bi bi-{{ {"ok": "check-lg", "running": "arrow-repeat", "interrupted": "exclamation-lg", "stopped": "stop-fill", "not run": "dash-lg", "failed": "x-lg"}[result] }}" aria-hidden="true"></i>
+            {{ step.step }}<span class="visually-hidden">: {{ result }}</span>
           </span>
           {% endfor %}
         </div>
@@ -437,7 +436,7 @@
 {% else %}
 <div class="card shadow-sm">
   <div class="card-body text-center text-body-secondary py-5">
-    <i class="bi bi-database display-4 mb-3 d-block opacity-25"></i>
+    <i class="bi bi-database display-4 mb-3 d-block opacity-25" aria-hidden="true"></i>
     No backup runs recorded yet.
   </div>
 </div>
@@ -465,7 +464,7 @@
       success: ["bg-success", "check"],
       failed:  ["bg-danger", "x"],
       stopped: ["bg-secondary", "stop-fill"],
-      skipped: ["bg-secondary bg-opacity-50", "dash-circle"],
+      skipped: ["text-bg-light border", "dash-circle"],
     };
 
     let lastSnap = null;
@@ -475,6 +474,7 @@
     function icon(name) {
       const i = document.createElement("i");
       i.className = `bi bi-${name} me-1`;
+      i.setAttribute("aria-hidden", "true");
       return i;
     }
 
@@ -484,8 +484,10 @@
         const [cls, ic] = STEP_STYLE[step.state] || STEP_STYLE.pending;
         const badge = document.createElement("span");
         badge.className = `badge ${cls}`;
-        badge.append(icon(ic), STEP_LABELS[step.name] || step.name);
-        badge.title = `${STEP_LABELS[step.name] || step.name}: ${step.state}`;
+        const state = document.createElement("span");
+        state.className = "visually-hidden";
+        state.textContent = `: ${step.state}`;
+        badge.append(icon(ic), STEP_LABELS[step.name] || step.name, state);
         return badge;
       }));
     }
@@ -499,7 +501,10 @@
       fill.className = "progress-bar" + (p.tone ? ` bg-${p.tone}` : "") +
         (busy ? " progress-bar-striped progress-bar-animated" : "");
       fill.style.width = `${busy ? 100 : Math.max(0, Math.min(100, p.pct))}%`;
-      fill.parentElement.setAttribute("aria-valuenow", busy ? "" : String(Math.round(p.pct)));
+      const bar = fill.parentElement;
+      if (busy) bar.removeAttribute("aria-valuenow");
+      else bar.setAttribute("aria-valuenow", String(Math.round(p.pct)));
+      bar.setAttribute("aria-valuetext", p.text);
       $("run-text").textContent = busy || !["backup", "restore", "check"].includes(p.step.name) || p.tone
         ? p.text : `${Math.round(p.pct)}% · ${p.text}`;
     }
@@ -589,7 +594,12 @@
         if (!resp.ok) return;
         const doc = new DOMParser().parseFromString(await resp.text(), "text/html");
         const fresh = doc.getElementById("run-history");
+        // The keyboard stays on the button it was on
+        const at = $("run-history").contains(document.activeElement)
+          ? document.activeElement.getAttribute("aria-label") : null;
         if (fresh) $("run-history").replaceChildren(...fresh.childNodes);
+        const same = at && $("run-history").querySelector(`[aria-label="${CSS.escape(at)}"]`);
+        if (same) same.focus();
         if (lastSnap) renderRows(lastSnap);
       } catch (_) { /* the next visit shows it */ }
     }
@@ -603,6 +613,7 @@
     RunStatus.subscribe((snap, clockSkew) => {
       lastSnap = snap;
       skew = clockSkew;
+      if (snap.active || watching) announce(RunStatus.announcement(snap));
       if (snap.active) {
         watching = true;
         renderRunning(snap);

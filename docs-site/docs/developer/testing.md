@@ -19,7 +19,7 @@ uv run pytest -v -m "not functional" --cov=src --cov-report=term-missing
 uv run pytest -v -m functional
 ```
 
-The CI pipeline (`.github/workflows/tests.yml`) runs `pytest -m "not functional"`, the functional tests, and `ruff check src tests`, each in a job of its own.
+The CI pipeline (`.github/workflows/tests.yml`) runs `pytest -m "not functional"`, the functional tests, the [accessibility tests](#checking-accessibility), and `ruff check src tests`, each in a job of its own.
 
 ### Functional tests
 
@@ -28,6 +28,29 @@ The CI pipeline (`.github/workflows/tests.yml`) runs `pytest -m "not functional"
 `test_dump_settings_databases.py` runs the commands written from [dump settings](backup-engine.md#dump-settings) against containers of the official images of PostgreSQL, MariaDB, MySQL, MongoDB and Redis: it makes a table or key, runs the command, and restores the dump into a new container, where the data must be back. The commands for a database on the host run inside the database's container, which stands for the host, with `~/.pgpass` or `~/.my.cnf`. A failing dump must leave the last good one. These need Docker alone, as `docker exec` needs no network, and pull the five images.
 
 They need Docker, `ping`, `ssh`, `ssh-keygen`, `ssh-keyscan` and `rsync`. Without them the tests over SSH are skipped, with the reason; with `MNEMOSYNCE_FUNCTIONAL_REQUIRED=1`, as the CI job sets, they fail instead. The container is removed when the tests end.
+
+### Checking accessibility {#checking-accessibility}
+
+The measure is [WCAG 2.2](https://www.w3.org/TR/WCAG22/), level AA. `test_accessibility.py` opens every page of the web UI in a headless Chromium, on the demo data of the [screenshots](web-app.md#screenshots-in-the-user-guide-docs-sitescreenshotspy), in the light and the dark theme:
+
+```bash
+uv run --extra screenshots playwright install chromium   # once
+uv run --extra dev --extra screenshots pytest -v -m accessibility
+```
+
+Without Playwright, its Chromium or `unshare` these tests are skipped; with `MNEMOSYNCE_ACCESSIBILITY_REQUIRED=1`, as the CI job sets, they fail instead. `-k light` and `-k dark` run one theme, so the two can run at the same time. For each page they check:
+
+- what [axe-core](https://github.com/dequelabs/axe-core) finds (`tests/axe`), on a desktop and at a width of 320 pixels, where the page may not scroll sideways;
+- that Tab gets to everything that can be used and out again, and that the focus shows;
+- that whatever has a `title` can have the focus, so its hint is not there for a mouse only.
+
+Then they start a backup, find a file and restore it, and go through the setup wizard with the keyboard alone, check what a screen reader is told while a backup runs, and check each colour of badge, text, message and button, also those the demo data does not show. A new page goes on the list `PAGES`; `test_every_page_is_on_the_list` runs with the ordinary tests and fails until it does.
+
+A program finds only part of the problems. **After a change to how a page works**, try it by hand:
+
+- With the keyboard: Tab, Shift+Tab, Enter, Space, the arrow keys and Escape. Is the order the one you read in, and do you always see where you are?
+- With a screen reader, such as Orca on Linux (Super+Alt+S), NVDA on Windows or VoiceOver on a Mac (Cmd+F5): does each button and field say what it is, and do you hear what happened after you used it?
+- At 200% zoom and on a phone.
 
 ### The upgrade test
 
@@ -51,6 +74,7 @@ Every pull request runs these checks, and the repository's ruleset for `main` re
 | ----- | -------- | ------------ |
 | `tests` | `tests.yml` | `pytest -m "not functional"` |
 | `functional` | `tests.yml` | `pytest -m functional`, against an SSH server in a container (see [Functional tests](#functional-tests)) |
+| `accessibility` | `tests.yml` | `pytest -m accessibility`: every page in a browser, in both themes (see [Checking accessibility](#checking-accessibility)) |
 | `lint` | `tests.yml` | `ruff check src tests` |
 | `packages` | `security.yml` | Trivy on the Python packages the image installs |
 | `cdn-libraries` | `security.yml` | The web UI's libraries in `static/vendor`: their files against their checksums, and `npm audit` on their versions. The name is from when they came from CDNs |
@@ -60,7 +84,7 @@ Every pull request runs these checks, and the repository's ruleset for `main` re
 | `image-scan` | `image-scan.yml` | Builds the Docker image, without pushing it, and scans it with Trivy as the Docker workflow does before it publishes one |
 | `analyze (python)`, `analyze (javascript-typescript)`, `analyze (actions)` | `codeql.yml` | CodeQL on the Python code, the JavaScript of the web UI and the workflows; the ruleset also requires its results to show no error or high security alert |
 
-They run on every pull request, not also on each push to its branch, which would run them twice on the same commit. A pull request that changes only documentation skips `tests`, `functional` and `image-scan`: documentation is `docs-site/docs`, `docs-site/zensical.toml`, `docs-site/build_help.py` and the Markdown files in the repository's root, and anything else, `.github/` included, runs everything. A small job in each workflow, with the check `changes-tests` or `changes-image`, asks the action `changed-paths`, shared with the other projects in [mark-me/.github](https://github.com/mark-me/.github/tree/main/actions), which reads what the pull request changes from the merge commit it checks out, and the three jobs run only when it answers `true`. A job skipped that way reports success, so the required check is not left waiting, as it would be with a paths filter on the workflow's trigger. The checks `changes-tests` and `changes-image` are required too: when one fails, the jobs after it are skipped, and would count as passed. What a change to the guide can break in the app, the `docs` check covers on every pull request. CodeQL runs on every pull request, documentation only too: its matrix jobs, skipped by a condition, would not report the names of their checks.
+They run on every pull request, not also on each push to its branch, which would run them twice on the same commit. A pull request that changes only documentation skips `tests`, `functional`, `accessibility` and `image-scan`: documentation is `docs-site/docs`, `docs-site/zensical.toml`, `docs-site/build_help.py` and the Markdown files in the repository's root, and anything else, `.github/` included, runs everything. A small job in each workflow, with the check `changes-tests` or `changes-image`, asks the action `changed-paths`, shared with the other projects in [mark-me/.github](https://github.com/mark-me/.github/tree/main/actions), which reads what the pull request changes from the merge commit it checks out, and the four jobs run only when it answers `true`. A job skipped that way reports success, so the required check is not left waiting, as it would be with a paths filter on the workflow's trigger. The checks `changes-tests` and `changes-image` are required too: when one fails, the jobs after it are skipped, and would count as passed. What a change to the guide can break in the app, the `docs` check covers on every pull request. CodeQL runs on every pull request, documentation only too: its matrix jobs, skipped by a condition, would not report the names of their checks.
 
 The Docker workflow (`docker-image.yml`) runs `tests.yml` and `security.yml` again on the `test` branch, on a release tag and in the weekly rebuild of the newest release, always in full, and builds and publishes the image only when they pass. A merge to `main` makes no image ([D6](../project/decisions.md#d6)). So a pull request that skipped the tests is tested in full on `test` or at the release. One build runs per branch or tag at a time: on a branch a newer build waits for the one running, and only on a release tag does it cancel it.
 
@@ -117,6 +141,7 @@ A secret that was pushed has to be revoked and replaced: removing it in a later 
 | `test_schedule_enabled.py` | When a schedule runs: a cron expression and `enabled: true`; the task's own schedule or else the global one; the scheduler and the monthly check agreeing; the editor refusing a schedule without `enabled` |
 | `test_move_server.py` | Exporting and importing to move to another server: the format, encryption and its parameters, a wrong password, a damaged file and a newer version refused, only known members read, what an import writes and keeps, and the pages |
 | `test_task_form.py` | The task form: the values from a task and into one, the checks as you type, writing a task while keeping the file's comments and layout, deleting, and the pages |
+| `test_accessibility.py` | Every page on the list of the accessibility test; and with a browser (marked `accessibility`): each page in both themes with axe-core, with Tab, and at the width of a phone, the colours of every state, the hints with the keyboard and by touch, what a screen reader is told of a run, and starting a backup, finding and restoring a file, and the setup with the keyboard alone |
 | `test_functional.py` | Whole tasks with the real scripts, rsync and ssh, over SSH against a server in a container; restores to a remote source: replacing, keeping the current version beside it, and a folder the login may not write to; and checking a snapshot against a remote store and a remote source (marked `functional`) |
 
 ---

@@ -31,7 +31,9 @@ None at the moment.
 
 ## 🌐 Web UI {#web-ui}
 
-None at the moment.
+| Issue | Risk | Impact | More |
+| ----- | ---- | ------ | ---- |
+| **Revert** in the configuration editor, and **Remove** in the *Schedule* step of the setup wizard, submit the form around them. | Medium | Revert asks to discard the unsaved edits and then saves them; the version before them is in the history of the configuration. Remove saves the schedule again instead of removing it; the button on the Schedule page works. | [The history of the configuration](../user/configuration.md#the-history-of-the-configuration), [#205](https://github.com/mark-me/mnemosynce/issues/205) |
 
 ## 🐳 Docker image {#docker}
 

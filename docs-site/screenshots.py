@@ -11,6 +11,8 @@ It starts the web app on demo data, opens each screen in a headless Chromium
 ``<name>-dark.webp``. A screen that does not open, or a page that logs a
 script error, fails the run, as does a set of screenshots larger than
 ``MAX_TOTAL`` together. ``--only NAME`` makes the screenshots of one screen.
+``--serve`` makes none and keeps the demo app running, for
+``tests/test_accessibility.py``.
 
 The demo data is made up: tasks such as ``photos`` from ``laptop.example`` to a
 remote store on ``nas.example``, with a run history and snapshots. The clock
@@ -95,7 +97,7 @@ tasks:
     dir_source: /srv/home-assistant/
     before_backup:
       sqlite:
-        file: home-assistant_v2.db
+        file: /srv/home-assistant/home-assistant_v2.db
     schedule:
       cron: "0 4 * * 0"
       enabled: true
@@ -642,18 +644,53 @@ def inside(only: set[str] | None) -> None:
         raise SystemExit("The screenshots are larger than MAX_TOTAL together.")
 
 
+def serve() -> None:
+    """Keep the demo app running for another program, such as the accessibility
+    test. The first line on stdout is JSON: its address, the login, the time and
+    the pages by name. A line with a page's name on stdin then puts the app in
+    the state that page shows, and an empty line undoes it; each is answered
+    with ``ok``. It ends when stdin does."""
+    import time_machine
+
+    os.environ["TZ"] = ZONE
+    sys.path.insert(0, str(REPO / "src"))
+    logging.disable(logging.WARNING)
+    from web import transfer
+
+    # The clock stands still in 2027, a file gets the real time: it is not too old
+    transfer._PENDING_MAX_AGE = float("inf")
+    with time_machine.travel(NOW, tick=False):
+        base, app = start_app()
+        setups = {s.name: s.setup for s in screens(app)}
+        print(json.dumps({"base": base, "login": LOGIN, "now": NOW.isoformat(), "zone": ZONE,
+                          "pages": {s.name: s.url for s in screens(app)}}), flush=True)
+        undo = None
+        for line in sys.stdin:
+            if undo:
+                undo()
+            setup = setups[line.strip()] if line.strip() else None
+            undo = setup() if setup else None
+            print("ok", flush=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--only", action="append", help="only this screen (repeatable)")
+    parser.add_argument("--serve", action="store_true",
+                        help="keep the demo app running instead, for the accessibility test")
     args = parser.parse_args()
     if os.environ.get(INSIDE):
-        inside(set(args.only) if args.only else None)
+        if args.serve:
+            serve()
+        else:
+            inside(set(args.only) if args.only else None)
         return
     if not shutil.which("unshare"):
         raise SystemExit("This script needs unshare (util-linux), for a /srv of its own.")
     # A mount namespace of its own, as root in a user namespace, with an empty /srv
     command = ["unshare", "--user", "--map-root-user", "--mount", "sh", "-c",
                'mount -t tmpfs none /srv && exec "$0" "$@"', sys.executable, __file__,
+               *(["--serve"] if args.serve else []),
                *sum((["--only", o] for o in args.only or []), [])]
     sys.exit(subprocess.run(command, env={**os.environ, INSIDE: "1"}).returncode)
 

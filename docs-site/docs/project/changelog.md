@@ -6,6 +6,22 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- The web UI works with a keyboard alone, with a screen reader and by touch, on every page, the setup wizard and the login included: a link past the menu, a ring around where you are, a name for every button and field, and a screen reader that hears the steps of a running backup and the result of a test, not every line of the log. What showed only on hover is on the page itself, or also shows with the keyboard and on a tap. See [with a keyboard, a screen reader or a phone](../user/index.md#for-everyone) ([#193](https://github.com/mark-me/mnemosynce/issues/193))
+
+### 🔄 Changed
+
+- Texts, links and outlined buttons have more contrast, in the light and the dark theme ([#193](https://github.com/mark-me/mnemosynce/issues/193))
+- The steps of the recent runs on the dashboard have their whole name and a sign for how they went, instead of three letters and a colour; the tables of snapshots say below them what the *Kept* badges mean; and *Back to this version*, in the history of the configuration, is below the change ([#193](https://github.com/mark-me/mnemosynce/issues/193))
+
+### 🩹 Fixed
+
+- The keyboard could not leave the configuration editor: Tab only indents there. Escape and then Tab goes on to the next button ([#193](https://github.com/mark-me/mnemosynce/issues/193))
+- Pages wider than the screen of a phone, such as the run history, fit on it ([#193](https://github.com/mark-me/mnemosynce/issues/193))
+
 ## 📦 v1.1.0 {#v110}
 
 <span class="md-tag">Release</span>

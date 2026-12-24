@@ -6,15 +6,15 @@
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h2 class="h4 mb-0">
-    <i class="bi bi-arrow-counterclockwise me-2"></i>Restore
+  <h1 class="h4 mb-0">
+    <i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>Restore
     <span class="badge bg-secondary fw-normal ms-1">{{ task }}</span>
     {{ help.page_help(help_page, help_anchor) }}
-  </h2>
+  </h1>
   {% set folder = path.rpartition("/")[0] %}
   <a href="{{ url_for('snapshots.browse', task=task, snapshot=snapshot, path=folder or none) }}"
      class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-arrow-left me-1"></i>Back to the snapshot
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to the snapshot
   </a>
 </div>
 
@@ -81,7 +81,7 @@
       </div>
       {% endif %}
       <button type="submit" class="btn btn-primary" id="restore-start" {% if running %}disabled{% endif %}>
-        <i class="bi bi-arrow-counterclockwise me-1"></i>Restore
+        <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Restore
       </button>
     </form>
   </div>

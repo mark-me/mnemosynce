@@ -5,7 +5,7 @@
 {% set back = "?next=" ~ next if next else "" %}
 <div class="card shadow-sm mb-4" id="remote-store-key">
   <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
-    <i class="bi bi-cloud-arrow-up"></i>The remote store
+    <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>The remote store
     {{ help.help_link("user/ssh-keys", "the-remote-stores-key", "The remote store's key in the documentation") }}
   </div>
   <div class="card-body">
@@ -43,7 +43,7 @@
           {{ csrf_field() }}
           <p class="small text-body-secondary mb-2">No key reaches the store yet. Make one here: it is
             kept in the data folder and offered to {{ store.host }} only.</p>
-          <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-key me-1"></i>Make a key for it</button>
+          <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-key me-1" aria-hidden="true"></i>Make a key for it</button>
         </form>
       {% endif %}
 
@@ -54,7 +54,7 @@
            data-install-url="{{ url_for('connections.copy_key') }}"
            data-test-url="{{ url_for('connections.test_ssh') }}">
         <button type="button" class="btn btn-sm btn-outline-warning" data-action="trust">
-          <i class="bi bi-shield-check me-1"></i>Trust host key</button>
+          <i class="bi bi-shield-check me-1" aria-hidden="true"></i>Trust host key</button>
         {% if store.key %}
         <div class="input-group input-group-sm" style="max-width: 22rem">
           <input type="password" class="form-control" data-password placeholder="The store's password"
@@ -63,11 +63,11 @@
         </div>
         {% endif %}
         <button type="button" class="btn btn-sm btn-success" data-action="test">
-          <i class="bi bi-play me-1"></i>Test</button>
+          <i class="bi bi-play me-1" aria-hidden="true"></i>Test</button>
       </div>
       {% if store.key %}<div class="form-text">The password is used once, to put the key in the store's
         <code>authorized_keys</code>, and is not kept.</div>{% endif %}
-      <ul class="list-unstyled small mt-2 mb-0" data-results aria-live="polite"></ul>
+      <ul class="list-unstyled small mt-2 mb-0" data-results></ul>
     {% endif %}
   </div>
 </div>

@@ -6,7 +6,7 @@ icon: lucide/accessibility
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.2.0](../roadmap.md#v120) | Planned | [#193](https://github.com/mark-me/mnemosynce/issues/193) | [The web UI in your language](translations.md) |
+| [v1.2.0](../roadmap.md#v120) | In progress | [#193](https://github.com/mark-me/mnemosynce/issues/193) | [The web UI in your language](translations.md) |
 
 ## Why
 
@@ -23,7 +23,7 @@ Some of the web UI is only there for who can see it and use a mouse: explanation
 
 - **The measure is WCAG 2.2, level AA.**
 - **Every page is checked**, the setup wizard and the login included.
-- **A test guards it**: an automatic check of every page in both themes, so a new page cannot fall back.
+- **A test guards it**: an automatic check of every page in both themes, so a new page cannot fall back. It runs on every pull request that changes more than documentation, in a job of its own beside the other tests.
 - **Checked by hand as well**, with a keyboard and a screen reader: an automatic check finds only part of the problems.
 - **It comes before the translations**, so the new labels are translated along with the rest.
 
@@ -33,13 +33,9 @@ Some of the web UI is only there for who can see it and use a mouse: explanation
 - The documentation site; its theme is Zensical's.
 - The configuration editor's own code: what CodeMirror does not support is named, and the [task form](task-form.md) is the other way to edit a task.
 
-## Open questions
-
-- Does the automatic check run on every pull request? It needs a browser, which makes the checks slower.
-
 ## Done when
 
-- [ ] Every page passes the automatic check in the light and the dark theme
-- [ ] Setting up, starting a backup, finding a file and restoring it work with a keyboard alone
+- [x] Every page passes the automatic check in the light and the dark theme
+- [x] Setting up, starting a backup, finding a file and restoring it work with a keyboard alone
 - [ ] The same works with a screen reader
-- [ ] What shows on hover can be reached with a keyboard and by touch
+- [x] What shows on hover can be reached with a keyboard and by touch
