@@ -25,6 +25,7 @@ classDiagram
         +SMTP_USER: str
         +SMTP_PASSWORD: str
         +SMTP_PASSWORD_FILE: str
+        +SMTP_LOGIN: str
         +GMAIL_ADDRESS: str
         +GMAIL_PASSWORD: str
         +GMAIL_PASSWORD_FILE: str
@@ -79,7 +80,7 @@ All configuration values are read from environment variables (or from `.env` in 
 |----------|---------|-------------|
 | `APP_ENV` | `development` | Selects the config class. |
 | `ADMIN_USER` | `admin` | Web UI username. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_PASSWORD_FILE` | `""` | The [mail server](../user/configuration.md#the-mail-server); `web/mail.py` passes them to `backup_server.mail_server`. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_PASSWORD_FILE`, `SMTP_LOGIN` | `""` | The [mail server](../user/configuration.md#the-mail-server); `web/mail.py` passes them to `backup_server.mail_server`. |
 | `GMAIL_PASSWORD`, `GMAIL_PASSWORD_FILE` | `""` | The Gmail app password, used when `SMTP_HOST` is not set. |
 | `GMAIL_ADDRESS` | `""` | The From address of the email test while there is no configuration yet. |
 | `DATA_ROOT` | `/data` (production), `dev-data/` (development) | Root directory for all persistent data. |

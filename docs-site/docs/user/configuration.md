@@ -268,12 +268,13 @@ Reports go through an SMTP server that is set in the environment, never in `back
 | Variable | Description |
 |----------|-------------|
 | `SMTP_HOST` | The mail server, such as `smtp.fastmail.com`. Without it, Gmail is used (see below) |
-| `SMTP_SECURITY` | `starttls`: a connection that is encrypted after it opens, usually on port 587; `ssl`: encrypted from the start, usually on port 465. Without it, port 465 means `ssl` and any other port `starttls` |
-| `SMTP_PORT` | The port. Default `587` with `starttls`, `465` with `ssl` |
+| `SMTP_SECURITY` | `starttls`: a connection that is encrypted after it opens, usually on port 587; `ssl`: encrypted from the start, usually on port 465; `none`: not encrypted, only [without a login](#a-mail-server-without-a-login). Without it, port 465 means `ssl` and any other port `starttls` |
+| `SMTP_PORT` | The port. Default `587` with `starttls`, `465` with `ssl`, `25` with `none` |
 | `SMTP_USER` | The login. Default: `email_sender` |
 | `SMTP_PASSWORD` | The password, or `SMTP_PASSWORD_FILE` with the path of a file that holds it |
+| `SMTP_LOGIN` | `none` for [a server without a login](#a-mail-server-without-a-login), instead of `SMTP_USER` and `SMTP_PASSWORD` |
 
-Mnemosynce always encrypts the connection; a server that offers neither SSL nor STARTTLS is refused.
+Mnemosynce encrypts the connection, and checks the certificate of the server; a server that offers neither SSL nor STARTTLS is refused, unless `SMTP_SECURITY` is `none`.
 
 === "Docker"
 
@@ -298,3 +299,19 @@ Mnemosynce always encrypts the connection; a server that offers neither SSL nor 
 **Gmail** is used when `SMTP_HOST` is not set: `smtp.gmail.com` on port 465 with SSL, `email_sender` as the login, and `GMAIL_PASSWORD` (or `GMAIL_PASSWORD_FILE`) as its password. That password is an app password, not the password of the Google account; [Gmail app password](gmail-app-password.md) says how to make one.
 
 Test the settings on **:lucide-settings: Settings → :lucide-wifi: Connections**: the **Email** card names the server that is set, or says that its settings are not complete, and **Run test** sends a test email through it, saying which step failed if one does. When the mail server cannot be used, a backup still runs and is stored; the report is not sent, and the application log says why.
+
+### A mail server without a login
+
+A mail relay in your network takes mail from the machines around it without a login, and passes it on. Set `SMTP_LOGIN` to `none` to send through it:
+
+```ini title=".env"
+SMTP_HOST=relay.lan
+SMTP_LOGIN=none
+SMTP_SECURITY=none
+```
+
+- **`SMTP_LOGIN=none` is set on purpose**: without it, a password that is missing is reported as missing. Leave `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_PASSWORD_FILE` out; together with one of them it is refused.
+- **`SMTP_SECURITY=none`** sends without encryption, on port 25 unless `SMTP_PORT` says otherwise. It works only with `SMTP_LOGIN=none`, so a password never goes over the network in the clear. Leave it out when the relay offers STARTTLS with a certificate that can be checked; one with a certificate of its own needs `none`.
+- **The reports can then be read on the network** between Mnemosynce and the relay: they name your tasks, paths and errors. Use it only for a relay in a network you trust.
+
+The **Email** card on the Connections page then shows *no login*, and *not encrypted* where that is set. When the test says that the server refused the message, the relay may need a login after all, or not take mail from this machine: allow its address in the settings of the relay.

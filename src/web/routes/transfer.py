@@ -44,8 +44,8 @@ _MAX_UPLOAD = 512 * 1024 * 1024
 # What an export cannot hold, named after an import
 _NOT_IN_THE_FILE = [
     "ADMIN_USER and ADMIN_PASSWORD, the login of the web UI",
-    "The mail server: SMTP_HOST, SMTP_USER, SMTP_PASSWORD or SMTP_PASSWORD_FILE, "
-    "or GMAIL_PASSWORD",
+    "The mail server: SMTP_HOST with SMTP_USER and SMTP_PASSWORD or "
+    "SMTP_PASSWORD_FILE, or with SMTP_LOGIN; or GMAIL_PASSWORD",
     "SECRET_KEY, which signs the logins",
     "TZ, the time zone the schedules run in",
     "The mounts of the stores and of the local sources, at the paths the configuration names",

@@ -166,7 +166,7 @@ def _check_mail(app) -> str | None:
         return problem
     try:
         with server.connect(timeout=10) as smtp:
-            smtp.login(server.user, server.password)
+            server.log_in(smtp)
     except smtplib.SMTPAuthenticationError:
         return (
             f"The mail server {server.label} refused the login of {server.user} — "

@@ -20,11 +20,11 @@ main(file_config="config.yml", mail_settings=None)
 
 ## The mail server — `mail_server.py`
 
-`mail_server(env, sender)` reads the settings in [the mail server](../user/configuration.md#the-mail-server) from a mapping and returns a `MailServer`: `host`, `port`, `security` (`ssl` or `starttls`), `user` and `password` (left out of its `repr`). Without `SMTP_HOST` it is Gmail, with `sender` as the login. A setting that is missing or not valid raises `MailSettingsError`, which names it. `*_PASSWORD_FILE` is read when the password itself is not set.
+`mail_server(env, sender)` reads the settings in [the mail server](../user/configuration.md#the-mail-server) from a mapping and returns a `MailServer`: `host`, `port`, `security` (`ssl`, `starttls` or `none`), `user` and `password` (left out of its `repr`). With `SMTP_LOGIN=none` both are empty; `none` as security is refused without it. Without `SMTP_HOST` it is Gmail, with `sender` as the login. A setting that is missing or not valid raises `MailSettingsError`, which names it. `*_PASSWORD_FILE` is read when the password itself is not set.
 
 `find_mail_server(env, sender)` does the work, and gives `(server, None)`, or `(None, problem)` with the same message, without an exception: a page that shows the problem to the administrator uses it, so no exception flows into a response. The message names settings and their values, never a password; for a password file that cannot be read it gives the reason from checks made before reading it (no such file, a folder, not readable, not text), not the `OSError`.
 
-`MailServer.connect()` opens the connection with the default SSL context: `SMTP_SSL` for `ssl`, and `SMTP` plus `starttls()` for `starttls`, closed again when the server does not offer it. `MailServer.send(sender, recipients, message)` logs in and hands the message to the server for each of `recipients`: an SMTP server delivers to these, not to the addresses in the headers, so a copy for `email_admin` is one of them.
+`MailServer.connect()` opens the connection with the default SSL context: `SMTP_SSL` for `ssl`, and `SMTP` plus `starttls()` for `starttls`, closed again when the server does not offer it; for `none` it is `SMTP` alone. `MailServer.log_in(smtp)` logs in, or does nothing for a server without a login; whatever opens a connection uses it. `MailServer.send(sender, recipients, message)` logs in and hands the message to the server for each of `recipients`: an SMTP server delivers to these, not to the addresses in the headers, so a copy for `email_admin` is one of them.
 
 `MAIL_SETTINGS` names the environment variables; the web app copies them from its configuration (`web/mail.py`).
 

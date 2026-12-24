@@ -19,7 +19,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 - Stop a running backup, from the progress view or the dashboard, with every snapshot left whole · [Design](features/stop-backup.md) · [#190](https://github.com/mark-me/mnemosynce/issues/190)
 - Push notifications through ntfy, Gotify or a webhook, next to email or instead of it · [Design](features/push-notifications.md) · [#191](https://github.com/mark-me/mnemosynce/issues/191)
 - ✅ A chart on the Snapshots page: what each snapshot added, and how much goes to the daily, weekly, monthly and yearly ones · [Design](features/snapshot-chart.md) · [#192](https://github.com/mark-me/mnemosynce/issues/192)
-- Email through a mail server without a password, such as a relay in the home network · [Design](features/mail-without-password.md) · [#198](https://github.com/mark-me/mnemosynce/issues/198)
+- ✅ Email through a mail server without a password, such as a relay in the home network · [Design](features/mail-without-password.md) · [#198](https://github.com/mark-me/mnemosynce/issues/198)
 - ✅ The weekly retention keeps the first snapshot of each week, so a weekly backup on another day than Monday has weekly snapshots too · [#197](https://github.com/mark-me/mnemosynce/issues/197)
 
 ### ♿ v1.2.0 · For everyone {#v120}

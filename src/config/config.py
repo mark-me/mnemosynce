@@ -80,6 +80,7 @@ class BaseConfig:
     SMTP_USER: str = os.getenv("SMTP_USER", "")
     SMTP_PASSWORD: str = os.getenv("SMTP_PASSWORD", "")
     SMTP_PASSWORD_FILE: str = os.getenv("SMTP_PASSWORD_FILE", "")
+    SMTP_LOGIN: str = os.getenv("SMTP_LOGIN", "")
     GMAIL_ADDRESS: str = os.getenv("GMAIL_ADDRESS", "")
     GMAIL_PASSWORD: str = os.getenv("GMAIL_PASSWORD", "")
     GMAIL_PASSWORD_FILE: str = os.getenv("GMAIL_PASSWORD_FILE", "")
@@ -143,6 +144,7 @@ class TestConfig(BaseConfig):
     SMTP_USER: str = ""
     SMTP_PASSWORD: str = ""
     SMTP_PASSWORD_FILE: str = ""
+    SMTP_LOGIN: str = ""
 
 
 class ProductionConfig(BaseConfig):

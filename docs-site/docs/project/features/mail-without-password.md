@@ -6,7 +6,7 @@ icon: lucide/mail-open
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.1.0](../roadmap.md#v110) | Planned | [#198](https://github.com/mark-me/mnemosynce/issues/198) | [Email reports](email-reports.md), [The mail server](../../user/configuration.md#the-mail-server) |
+| [v1.1.0](../roadmap.md#v110) | Done | [#198](https://github.com/mark-me/mnemosynce/issues/198) | [Email reports](email-reports.md), [The mail server](../../user/configuration.md#the-mail-server) |
 
 ## Why
 
@@ -28,14 +28,14 @@ Some home networks have a mail relay: a server that takes mail from the machines
 
 - A mail server in the image: Mnemosynce sends to one that is there.
 
-## Open questions
+## Decisions
 
-- How is it set: a setting of its own, or an empty `SMTP_USER`?
-- The connection is always encrypted now, with a certificate that is checked. Many relays in a home network have no encryption, or a certificate of their own. Is an unencrypted connection allowed when it is set on purpose and there is no password to protect? The reports name tasks and paths, which are then readable on the network.
+- **`SMTP_LOGIN=none`, a setting of its own**: an empty `SMTP_USER` or password can also be a mistake, and would then go unnoticed.
+- **Not encrypted only when it is set on purpose and there is no login**: `SMTP_SECURITY=none` is refused without `SMTP_LOGIN=none`, so a password never goes over the network in the clear. What the reports say can then be read on the network; the guide says so.
 
 ## Done when
 
-- [ ] A report, a warning and the test email go through a server without a login
-- [ ] A missing password is still reported as missing
-- [ ] The Connections page says that the server is used without a login
-- [ ] The configuration guide describes it
+- [x] A report, a warning and the test email go through a server without a login
+- [x] A missing password is still reported as missing
+- [x] The Connections page says that the server is used without a login
+- [x] The configuration guide describes it
