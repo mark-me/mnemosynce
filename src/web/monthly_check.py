@@ -8,7 +8,7 @@ while another run holds the run slot. ``monthly_check: false`` at the top of
 the configuration switches it off.
 
 A check that finds a fault, or a monthly check that could not be done, is
-emailed at once to ``email_report`` and ``email_admin``; every check that
+told at once, by email and with a notification (``web.tell``); every check that
 ended is in the next report of a run, or in the weekly summary.
 """
 
@@ -17,14 +17,14 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from backup_server.check import REMOTE, Check, synced
-from backup_server.check_report import compose, needs_email
+from backup_server.check_report import compose, describe_checks, needs_email, subject
 from backup_server.config_file import task_cron
 from backup_server.database import LogDB
-from backup_server.email_report import send_message
-from backup_server.mail_server import MailSettingsError
+from backup_server.notify import Notification
 from web import snapshot_browser as browser
 from web.clock import server_zone
-from web.mail import configured_server, read_config
+from web.mail import read_config
+from web.tell import tell
 
 logger = logging.getLogger(__name__)
 
@@ -172,29 +172,17 @@ def run_monthly_check(app) -> None:
                                f"{'' if len(checks) == 1 else 's'} against the remote store")
 
 
-def email_checks(app, statuses: list[dict]) -> bool:
-    """Email the checks of *statuses* that need it (``needs_email``) at once.
+def tell_checks(app, statuses: list[dict]) -> bool:
+    """Tell about the checks of *statuses* that need it (``needs_email``) at once.
 
     Returns:
-        True when an email was sent.
+        True when an email or notification was sent.
     """
     urgent = [s for s in statuses if needs_email(s)]
     if not urgent:
         return False
-    config = read_config(app)
-    sender, report = config.get("email_sender"), config.get("email_report")
-    if not sender or not report:
-        logger.error("Cannot email the check: email_sender or email_report is not set")
-        return False
-    try:
-        server = configured_server(app, str(sender))
-    except MailSettingsError as exc:
-        logger.error("Could not email the check: %s", exc)
-        return False
-    recipients = [str(report)]
-    admin = config.get("email_admin")
-    if admin and admin != report:
-        recipients.append(str(admin))
-    message = compose(urgent, str(sender), recipients)
-    return send_message(server.send, str(sender), recipients, message.as_string(),
-                        "snapshot check")
+    lines = tuple(f"{check['task']} {check['snapshot']}: {check['text']}"
+                  for check in describe_checks(urgent))
+    return tell(app, read_config(app), "snapshot check",
+                lambda sender, recipients: compose(urgent, sender, recipients),
+                Notification("check", subject(urgent), lines))

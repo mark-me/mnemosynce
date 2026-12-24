@@ -62,6 +62,8 @@ volumes:
 | `SMTP_HOST`, `SMTP_SECURITY`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_PASSWORD_FILE`, `SMTP_LOGIN` | For a mail server other than Gmail | The [mail server](configuration.md#the-mail-server) of the reports |
 | `GMAIL_PASSWORD`, `GMAIL_PASSWORD_FILE` | For Gmail | Gmail [app password](gmail-app-password.md), or the file that holds it, used when `SMTP_HOST` is not set |
 | `GMAIL_ADDRESS` | No | The From address of the email test while there is no configuration yet |
+| `NOTIFY_SERVICE`, `NOTIFY_URL`, `NOTIFY_URL_FILE`, `NOTIFY_TOKEN`, `NOTIFY_TOKEN_FILE` | No | [Push notifications](configuration.md#push-notifications) through ntfy, Gotify or a webhook |
+| `WEB_URL` | No | The address of this web UI, for the link in a notification |
 | `DATA_ROOT` | No | Override the data directory (default: `/data`) |
 | `APP_ENV` | No | `production` (default in Docker) or `development` |
 | `TRUSTED_PROXIES` | No | The number of reverse proxies in front of Mnemosynce that set `X-Forwarded-For` (default: `0`). Set it to `1` behind the [nginx example](#reverse-proxy-nginx), so failed logins are counted per client instead of for everyone at once |

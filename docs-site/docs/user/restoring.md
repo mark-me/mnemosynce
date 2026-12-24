@@ -253,7 +253,7 @@ To switch it off, set `monthly_check: false` in the [configuration](configuratio
 
 ### Emails
 
-A check that finds a fault is emailed at once, to `email_report`, with `email_admin` in copy, listing the first 50 differences. So is a monthly check that could not be done, such as when the remote store could not be reached. Every check, emailed or not, is also listed in the next [report after a run](monitoring.md#email-reports), and with `email_when: weekly` in the [weekly summary](monitoring.md#the-weekly-summary). A check you stopped is not emailed.
+A check that finds a fault is emailed at once, to `email_report`, with `email_admin` in copy, listing the first 50 differences, and gives a [notification](monitoring.md#how-you-hear-that-something-is-wrong) when that is set. So is a monthly check that could not be done, such as when the remote store could not be reached. Every check, emailed or not, is also listed in the next [report after a run](monitoring.md#email-reports), and with `email_when: weekly` in the [weekly summary](monitoring.md#the-weekly-summary). A check you stopped is not emailed.
 
 ---
 

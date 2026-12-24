@@ -141,6 +141,22 @@
 </div>
 {% endfor %}
 
+{% if nobody_told %}
+<div class="alert alert-warning d-flex align-items-start gap-2" role="alert" id="nobody-told">
+  <i class="bi bi-bell-slash mt-1"></i>
+  <div>
+    {% if nobody_told == "nowhere" %}
+    <strong>You will not hear when a backup fails:</strong>
+    neither email nor notifications are set, so only this page shows it.
+    {{ help.help_link("user/monitoring", "how-you-hear-that-something-is-wrong", "How you hear that something is wrong in the documentation") }}
+    {% else %}
+    <strong>Notifications are not sent:</strong> {{ nobody_told }}
+    {{ help.help_link("user/configuration", "push-notifications", "Push notifications in the documentation") }}
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
 {% if late %}
 <div class="alert alert-danger d-flex align-items-start gap-2" role="alert" id="late-tasks">
   <i class="bi bi-hourglass-bottom mt-1"></i>

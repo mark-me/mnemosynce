@@ -32,7 +32,8 @@ dir_backup_local: /mnt/backup/local
 # Can be user@host:/path (SSH) or a local path
 dir_backup_remote: user@backup-host:/mnt/backup/remote
 
-# The address reports are from; for Gmail also the login
+# The address reports are from; for Gmail also the login.
+# Leave this and email_report out to send no email.
 email_sender: your.account@gmail.com
 
 # Who receives the status report
@@ -100,8 +101,8 @@ tasks:
 |-------|----------|-------------|
 | `dir_backup_local` | Yes | Local directory where task snapshots are stored |
 | `dir_backup_remote` | Yes | Remote destination for the final sync step. Use `user@host:/path` for SSH or an absolute path for a locally-mounted drive |
-| `email_sender` | Yes | The address reports are from. It is also the login of the [mail server](#the-mail-server), unless `SMTP_USER` is set |
-| `email_report` | Yes | Address that receives the reports |
+| `email_sender` | No | The address reports are from. Leave it out together with `email_report` to [send no email](#without-email). It is also the login of the [mail server](#the-mail-server), unless `SMTP_USER` is set |
+| `email_report` | No | Address that receives the reports. One of the two without the other is refused |
 | `email_admin` | No | Gets a copy (CC) of a report when something failed. Omit or leave equal to `email_report` to disable |
 | `email_when` | No | When reports are emailed: `every_run` (the default), `failures` or `weekly`. See [email reports](monitoring.md#email-reports) |
 | `email_summary_day` | No | The day of the weekly summary, such as `friday`. Default `monday` |
@@ -315,3 +316,69 @@ SMTP_SECURITY=none
 - **The reports can then be read on the network** between Mnemosynce and the relay: they name your tasks, paths and errors. Use it only for a relay in a network you trust.
 
 The **Email** card on the Connections page then shows *no login*, and *not encrypted* where that is set. When the test says that the server refused the message, the relay may need a login after all, or not take mail from this machine: allow its address in the settings of the relay.
+
+### Without email
+
+Leave `email_sender` and `email_report` both out of the configuration, and Mnemosynce sends no email: no reports, no weekly summary and no warnings. Set [push notifications](#push-notifications) instead, or the dashboard is the only place that shows a failure; it says so with a warning as long as neither is set.
+
+## Push notifications
+
+Mnemosynce can send a short message to your phone or another service when something needs a look, next to the emails or instead of them. [How you hear that something is wrong](monitoring.md#how-you-hear-that-something-is-wrong) says when. It is off until you set it, in the environment, as the [mail server](#the-mail-server) is: never in `backup_config.yml`, as the address can be as good as a password.
+
+| Variable | Description |
+|----------|-------------|
+| `NOTIFY_SERVICE` | `ntfy`, `gotify` or `webhook`. Without it there are no notifications |
+| `NOTIFY_URL` | The address the message goes to, see below, or `NOTIFY_URL_FILE` with the path of a file that holds it |
+| `NOTIFY_TOKEN` | The token the service asks for, or `NOTIFY_TOKEN_FILE` with the path of a file that holds it |
+| `WEB_URL` | The address of this web UI, such as `http://homeserver:5003`, for a link in the message. Without it the message has no link |
+
+=== "ntfy"
+
+    `NOTIFY_URL` is the server followed by the topic. `NOTIFY_TOKEN` is an access token, for a topic that needs one.
+
+    ```ini title=".env"
+    NOTIFY_SERVICE=ntfy
+    NOTIFY_URL=https://ntfy.example.org/backups
+    NOTIFY_TOKEN=tk_your-access-token
+    WEB_URL=http://homeserver:5003
+    ```
+
+=== "Gotify"
+
+    `NOTIFY_URL` is the server, and `NOTIFY_TOKEN` the token of an application you make in Gotify under **Apps**.
+
+    ```ini title=".env"
+    NOTIFY_SERVICE=gotify
+    NOTIFY_URL=https://gotify.example.org
+    NOTIFY_TOKEN=your-application-token
+    WEB_URL=http://homeserver:5003
+    ```
+
+=== "Webhook"
+
+    For anything else that takes a message, such as Home Assistant. `NOTIFY_URL` gets a `POST` with JSON; a `NOTIFY_TOKEN` is sent as `Authorization: Bearer`.
+
+    ```ini title=".env"
+    NOTIFY_SERVICE=webhook
+    NOTIFY_URL=http://homeassistant.lan:8123/api/webhook/your-webhook-id
+    WEB_URL=http://homeserver:5003
+    ```
+
+    ```json title="What the address gets"
+    {
+      "app": "mnemosynce",
+      "event": "run_failed",
+      "problem": true,
+      "title": "Backup failed: ServerData",
+      "message": "ServerData: the sync step failed",
+      "url": "http://homeserver:5003"
+    }
+    ```
+
+    `event` is `run_failed`, `backups_stopped`, `store`, `check`, `email_failed` or `test`. `problem` is `false` when a warning is over, and for a test.
+
+!!! warning "A public server reads along"
+
+    A notification names your tasks and what is wrong with them. With a server of someone else, such as `ntfy.sh`, that goes to them, and on `ntfy.sh` anyone who knows the topic can read it. Run [ntfy](https://docs.ntfy.sh/install/) or [Gotify](https://gotify.net/docs/install) yourself, for example in a container next to Mnemosynce, or at least choose a topic that nobody can guess. An address that starts with `http://` is not encrypted: use it only in a network you trust.
+
+Test the settings on **:lucide-settings: Settings → :lucide-wifi: Connections**: the **Notifications** card names the service and its server, or says what is wrong with the settings, and **Run test** sends a notification, saying why when it does not arrive at the service. A redirect is not followed: set the address the server sends on to.

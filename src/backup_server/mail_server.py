@@ -107,7 +107,7 @@ class MailServer:
             smtp.sendmail(from_addr=sender, to_addrs=recipients, msg=message)
 
 
-def _secret(env: Mapping[str, str], name: str) -> tuple[str, str | None]:
+def read_secret(env: Mapping[str, str], name: str) -> tuple[str, str | None]:
     """The value of *name*, or else the content of the file *name*_FILE names,
     with what is wrong when that file cannot be read.
 
@@ -153,7 +153,7 @@ def find_mail_server(env: Mapping[str, str], sender: str) -> tuple[MailServer | 
     if not host:
         if login:
             return None, "SMTP_LOGIN is 'none' without SMTP_HOST: Gmail needs a login."
-        password, problem = _secret(env, "GMAIL_PASSWORD")
+        password, problem = read_secret(env, "GMAIL_PASSWORD")
         if problem:
             return None, problem
         if not password:
@@ -186,7 +186,7 @@ def find_mail_server(env: Mapping[str, str], sender: str) -> tuple[MailServer | 
         return MailServer(host, port, security, "", ""), None
 
     user = (env.get("SMTP_USER") or "").strip() or sender
-    password, problem = _secret(env, "SMTP_PASSWORD")
+    password, problem = read_secret(env, "SMTP_PASSWORD")
     if problem:
         return None, problem
     if not password:

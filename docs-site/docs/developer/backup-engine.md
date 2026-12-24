@@ -15,7 +15,7 @@ main(file_config="config.yml", mail_settings=None)
 `main()` ties everything together:
 
 1. Opens a `LogDB` connection and runs each configured task in sequence.
-2. `_report()` emails the report as `email_when` says: with `every_run` always; with `failures` and `weekly` only when `run_failed()` finds a task or step that failed, or an earlier run that was interrupted or missed. It builds the mail server from `mail_settings`, the environment by default (the web app passes its own copy), and passes `MailServer.send` to `EmailReport`. Settings that are missing or not valid are logged, and the run goes on: the report is not sent, and its notices wait for the next one.
+2. `_report()` tells how the run went. `_email_report()` emails the report, when the configuration has addresses, as `email_when` says: with `every_run` always; with `failures` and `weekly` only when `run_failed()` finds a task or step that failed, or an earlier run that was interrupted or missed. It builds the mail server from `mail_settings`, the environment by default (the web app passes its own copy), and passes `MailServer.send` to `EmailReport`. Settings that are missing or not valid are logged, and the run goes on: the report is not sent. A failed run, and an email that could not be sent, also give a [push notification](#push-notifications-notifypy); the notices wait for the next run when neither got through.
 3. Calls `delete_logs()` to remove per-step log files.
 
 ## The mail server — `mail_server.py`
@@ -33,7 +33,7 @@ main(file_config="config.yml", mail_settings=None)
 `ConfigFile(file_config).read()` loads and validates `backup_config.yml`. Validation checks:
 
 - File exists.
-- All required top-level keys are present (`dir_backup_local`, `dir_backup_remote`, `email_sender`, `email_report`, `tasks`).
+- All required top-level keys are present (`REQUIRED_KEYS`: `dir_backup_local`, `dir_backup_remote`, `tasks`), and `email_sender` and `email_report` (`EMAIL_KEYS`) both or neither. A key that is there but empty is taken, as before v1.1.0, and the report then fails; the config editor refuses it (`email_address_errors()`). `email_addresses(config)` gives the two, or None when email is off.
 - Each task has `name` and `dir_source`.
 - `email_admin` is normalised to `""` when absent or equal to `email_report`.
 - `email_errors()` checks `email_when`, `email_summary_day` and `email_summary_time`; `summary_time()` reads the time, also as the number YAML makes of an unquoted `8:30` (minutes in base 60).
@@ -229,6 +229,14 @@ The table `check_run` holds the [checks of snapshots](#checking-a-snapshot-check
 - Adds `time_task_elapsed`, formatted `dt_task_start`/`dt_task_end`.
 - Looks up the last successful run per task from `LogDB` and sets `days_since_last_success`.
 - Fills in any steps that were never reached (so templates always see all three steps).
+
+## Push notifications — `notify.py`
+
+`find_notifier(env)` reads the [settings](../user/configuration.md#push-notifications) from a mapping and gives `(Notifier, None)`, `(None, None)` when they are off, or `(None, problem)`. The problem names the setting and never its value: an address can hold a topic or webhook id that is as good as a password. `Notifier.label` has only the service and the host. `*_FILE` is read with `mail_server.read_secret()`.
+
+`Notifier.send(note)` posts a `Notification` (`event`, `title`, `lines`, `problem`) and returns None, or what went wrong in words of its own, without an exception, so nothing of the settings reaches a page or the log. It uses `urllib`, waits ten seconds, and refuses redirects: following one turns the `POST` into a `GET` that succeeds without delivering anything. ntfy gets JSON at the root of the server with the topic in it, as a header cannot hold every character of a task's name; Gotify gets it at `/message`. `Notification.message` cuts the text to ten lines, below the 4096 bytes over which ntfy makes an attachment of it. `notify(env, note)` does both, logs the outcome and returns whether it was sent.
+
+`main._report()` makes `failed_run()` from the statuses when `run_failed()` says so, before the email report adds the steps that did not run to them. When the email could not be sent, the notification says so (`without_email()`), or is about that alone when nothing failed (`email_failed()`). The notices are marked as reported when either got through, or when neither is set; the checks only when the email went out or email is off, as the notification does not name them.
 
 ## The weekly summary — `weekly_summary.py`
 

@@ -50,7 +50,7 @@ flowchart LR
 | **Sync** | `rsync` the local backup directory to a remote machine over SSH |
 | **Space** | Counts what the task's snapshots really take on the disk, each file once, and what each snapshot added and would free; see [Where the space goes](user/monitoring.md#where-the-space-goes) |
 
-After all tasks finish, an HTML email report summarises what succeeded and what failed, with log files attached for any failed steps.
+After all tasks finish, an HTML email report summarises what succeeded and what failed, with log files attached for any failed steps. A push notification through ntfy, Gotify or a webhook can tell you too, or instead.
 
 ## Serving the docs locally
 

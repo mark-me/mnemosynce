@@ -595,7 +595,7 @@ def test_the_monthly_check_takes_the_newest_snapshot_that_was_sent(app, web):
 
 def test_the_monthly_check_runs_every_task_as_one_run(app, web, monkeypatch):
     sent = []
-    monkeypatch.setattr(monthly_check, "email_checks",
+    monkeypatch.setattr(monthly_check, "tell_checks",
                         lambda app, statuses: sent.append(statuses))
     monthly_check.run_monthly_check(app)
     assert not scheduler.is_run_active()
@@ -661,7 +661,7 @@ def test_a_fault_is_emailed_when_the_check_ends(app, client, web, monkeypatch):
         def send(self, sender, recipients, message):
             sent.append((recipients, message))
 
-    monkeypatch.setattr(monthly_check, "configured_server", lambda app, sender: Server())
+    monkeypatch.setattr("web.tell.configured_server", lambda app, sender: Server())
     client.post(f"/snapshots/docs/{SNAP}/check", data={"against": "remote"})
     _wait_for_the_run()
     ((recipients, message),) = sent

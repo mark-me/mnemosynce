@@ -6,7 +6,7 @@ icon: lucide/bell
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.1.0](../roadmap.md#v110) | Planned | [#191](https://github.com/mark-me/mnemosynce/issues/191) | [Email reports](email-reports.md), [A warning when backups stopped](stale-backup-warning.md), [A health check](health-check.md) |
+| [v1.1.0](../roadmap.md#v110) | Done | [#191](https://github.com/mark-me/mnemosynce/issues/191) | [Email reports](email-reports.md), [A warning when backups stopped](stale-backup-warning.md), [A health check](health-check.md) |
 
 ## Why
 
@@ -14,7 +14,7 @@ Email is the only way Mnemosynce tells you something by itself. When the mail se
 
 ## What you see
 
-- **A notification** when a run failed, when backups stopped and when a store is filling up; and when an email could not be sent.
+- **A notification** when a run failed, when backups stopped, when a store is filling up and when a check of a snapshot found a fault; and when an email could not be sent.
 - **Short text**: the task and what is wrong, with a link to the web UI when its address is set. The email keeps the details.
 - **A test button** next to the one for email, which sends a notification and shows the error when it fails.
 
@@ -37,15 +37,14 @@ Email is the only way Mnemosynce tells you something by itself. When the mail se
 
 - **Failures and warnings only**, not every run: a notification then always means that something needs a look.
 - **The address is set in the environment**, as the token is: an ntfy topic on a public server is as good as a password.
-
-## Open questions
-
-- `email_sender` and `email_report` are required now. Instead of email means they become optional; what does a configuration need at least?
+- **`email_sender` and `email_report` are optional, but only together**: one without the other is a mistake. With neither email nor notifications the backups run, and the dashboard warns that you hear from nowhere.
+- **A warning is told when either got through**: when the email cannot be sent the notification says so, and the next one is due after three days. Trying the email again every hour would bring the notification every hour too.
+- **One service at a time**: ntfy and Gotify reach every device already, and a webhook can pass a message on.
 
 ## Done when
 
-- [ ] A failed run and each warning arrive through ntfy, Gotify and a webhook
-- [ ] An email that could not be sent gives a notification
-- [ ] The test button shows whether it works, and why not
-- [ ] A configuration without notifications behaves as before
-- [ ] The monitoring and configuration guides describe it
+- [x] A failed run and each warning arrive through ntfy, Gotify and a webhook
+- [x] An email that could not be sent gives a notification
+- [x] The test button shows whether it works, and why not
+- [x] A configuration without notifications behaves as before
+- [x] The monitoring and configuration guides describe it

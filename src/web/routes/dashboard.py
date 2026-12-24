@@ -33,6 +33,7 @@ from web.scheduler import TaskConfigError, is_run_active, load_task_names
 from web.setup_guard import setup_complete_required
 from web.stale import late_tasks
 from web.store import local_store, remote_store
+from web.tell import nobody_told
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("dashboard", __name__, url_prefix="/dashboard")
@@ -78,6 +79,7 @@ def index():
         missed=_missed_runs(db, configured),
         late=_late_tasks(),
         stores=_stores(),
+        nobody_told=nobody_told(current_app._get_current_object()),
     )
 
 

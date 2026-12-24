@@ -14,7 +14,7 @@ a store moved to another disk starts a new pace.
 
 When a store would be full within ``store_warning_days`` (two weeks by
 default), the dashboard warns, and a job that checks every hour
-(``check_store``) emails ``email_report`` and ``email_admin``: when the warning
+(``check_store``) tells the owner (``web.tell``): when the warning
 begins, every three days while it lasts, and once when it is over, as the
 warning when backups stopped does; for each store on its own.
 """
@@ -26,12 +26,12 @@ from pathlib import Path
 
 from backup_server.config_file import DEFAULT_STORE_WARNING_DAYS
 from backup_server.database import LOCAL, REMOTE, LogDB
-from backup_server.email_report import send_message
-from backup_server.mail_server import MailSettingsError
-from backup_server.store_warning import compose
+from backup_server.notify import Notification
+from backup_server.store_warning import compose, subject
 from web.clock import show_unix
 from web.dashboard_data import format_bytes
-from web.mail import configured_server, read_config
+from web.mail import read_config
+from web.tell import tell
 
 logger = logging.getLogger(__name__)
 
@@ -140,7 +140,7 @@ def check_store(app, now: float | None = None) -> bool:
     """Check the local store, then the remote store (see ``check_one``).
 
     Returns:
-        bool: True when an email was sent.
+        bool: True when an email or notification was sent.
     """
     now = time.time() if now is None else now
     sent = False
@@ -150,12 +150,13 @@ def check_store(app, now: float | None = None) -> bool:
 
 
 def check_one(app, which: str, now: float | None = None) -> bool:
-    """Email when the store *which* goes within its limit of full, every three
-    days while it stays so, and once when it has room again. When the email
-    cannot be sent nothing is marked, so the next check tries again.
+    """Tell when the store *which* goes within its limit of full, every three
+    days while it stays so, and once when it has room again. When neither an
+    email nor a notification can be sent nothing is marked, so the next check
+    tries again.
 
     Returns:
-        bool: True when an email was sent.
+        bool: True when an email or notification was sent.
     """
     now = time.time() if now is None else now
     found = store(app, which, now)
@@ -168,36 +169,24 @@ def check_one(app, which: str, now: float | None = None) -> bool:
             if dt_warned is not None and dt_emailed is not None \
                     and now - dt_emailed < REPEAT_SECONDS:
                 return False
-            if not _email(app, which, found):
+            if not _tell(app, which, found):
                 return False
             db.set_store_warning(dt_warned or now, now, which)
             return True
         if dt_warned is None:
             return False
-        if not _email(app, which, None):
+        if not _tell(app, which, None):
             return False
         db.set_store_warning(None, None, which)
         return True
 
 
-def _email(app, which: str, found: dict | None) -> bool:
-    """Send the email that the store *which* fills up (*found*) or has room
-    again (None); True when it was sent."""
-    config = read_config(app)
-    sender, report = config.get("email_sender"), config.get("email_report")
-    if not sender or not report:
-        logger.error("Cannot email about the %s store: email_sender or email_report is not set",
-                     which)
-        return False
-    try:
-        server = configured_server(app, str(sender))
-    except MailSettingsError as exc:
-        logger.error("Could not email about the %s store: %s", which, exc)
-        return False
-    recipients = [str(report)]
-    admin = config.get("email_admin")
-    if admin and admin != report:
-        recipients.append(str(admin))
-    message = compose(which, found, str(sender), recipients)
-    return send_message(server.send, str(sender), recipients, message.as_string(),
-                        f"the {which} store")
+def _tell(app, which: str, found: dict | None) -> bool:
+    """Tell that the store *which* fills up (*found*) or has room again
+    (None); True when an email or notification was sent."""
+    lines = () if found is None else (
+        f"{found['free_text']} free of {found['size_text']}, "
+        f"and about {found['pace_text']} more a day.",)
+    note = Notification("store", subject(which, found), lines, problem=found is not None)
+    return tell(app, read_config(app), f"the {which} store",
+                lambda sender, recipients: compose(which, found, sender, recipients), note)

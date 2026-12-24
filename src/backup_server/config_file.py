@@ -13,6 +13,11 @@ logger = logging.getLogger(__name__)
 DEFAULT_BEFORE_BACKUP_TIMEOUT = 3600
 
 
+# What a configuration needs at least, and the two addresses that are there
+# together or not at all
+REQUIRED_KEYS = ["dir_backup_local", "dir_backup_remote", "tasks"]
+EMAIL_KEYS = ["email_sender", "email_report"]
+
 # When reports are emailed (email_when): after every run, only when something
 # failed, or in a weekly summary plus an email when something failed
 EMAIL_WHEN = ("every_run", "failures", "weekly")
@@ -55,6 +60,34 @@ def summary_time(value) -> tuple[int, int] | None:
     else:
         return None
     return (hour, minute) if 0 <= hour < 24 and 0 <= minute < 60 else None
+
+
+def email_addresses(config: dict) -> tuple[str, str] | None:
+    """The address reports are from and the one they go to, ``email_sender``
+    and ``email_report``; None when email is off: neither is filled in.
+
+    One of them can be empty in a configuration that an earlier version took:
+    reports then cannot be sent.
+    """
+    sender, report = (str(config.get(key) or "").strip()
+                      for key in ("email_sender", "email_report"))
+    return (sender, report) if sender or report else None
+
+
+def email_address_errors(config: dict) -> list[str]:
+    """Check that ``email_sender`` and ``email_report`` are both filled in, or
+    neither: without them no email is sent.
+
+    Returns:
+        Human-readable errors; empty when they are both there or both absent.
+    """
+    addresses = email_addresses(config)
+    if addresses is None or all(addresses):
+        return []
+    there, missing = ("email_sender", "email_report") if addresses[0] \
+        else ("email_report", "email_sender")
+    return [f"{there} is set without {missing}: fill in both, or leave out both "
+            "to send no email."]
 
 
 def email_errors(config: dict) -> list[str]:
@@ -295,21 +328,22 @@ class ConfigFile:
     def _check_minimal_requirements(self) -> None:
         """Validate that the top-level backup configuration has all required fields.
 
-        This checks for mandatory keys such as backup directories, email addresses,
-        and the task list, and normalises the optional admin email setting.
+        This checks for mandatory keys such as backup directories and the task
+        list, and normalises the optional admin email setting. The addresses of
+        the reports are optional, but one asks for the other.
 
         Raises:
             KeyError: If any of the required top-level configuration keys are missing.
         """
         self._assert_keys(
             self.backup_config,
-            ["dir_backup_local", "dir_backup_remote", "email_sender", "email_report", "tasks"],
+            REQUIRED_KEYS + (EMAIL_KEYS if email_addresses(self.backup_config) else []),
             context=f"file '{self._file_config}'",
         )
         # Admin email defaults to empty when absent or same as report address
         if "email_admin" not in self.backup_config:
             self.backup_config["email_admin"] = ""
-        elif self.backup_config["email_admin"] == self.backup_config["email_report"]:
+        elif self.backup_config["email_admin"] == self.backup_config.get("email_report"):
             self.backup_config["email_admin"] = ""
         if errors := (
             email_errors(self.backup_config)

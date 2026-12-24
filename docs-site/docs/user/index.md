@@ -11,7 +11,7 @@ This guide covers everything you need to get Mnemosynce running and keeping your
 - :lucide-server: A Linux server that will run Mnemosynce (the *backup server*)
 - :lucide-monitor-smartphone: One or more machines whose data you want to back up (can include the backup server itself)
 - :lucide-hard-drive-upload: A destination for the remote copy — another machine reachable over SSH, or a locally-mounted drive
-- :lucide-mail: A mail server for the email reports: any SMTP server with SSL or STARTTLS, or a Gmail account with an [app password](gmail-app-password.md)
+- :lucide-mail: A mail server for the email reports: any SMTP server with SSL or STARTTLS, or a Gmail account with an [app password](gmail-app-password.md); or [ntfy, Gotify or a webhook](configuration.md#push-notifications) for notifications instead
 
 ## The guide
 
