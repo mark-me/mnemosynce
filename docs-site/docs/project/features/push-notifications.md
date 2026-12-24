@@ -6,7 +6,7 @@ icon: lucide/bell
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.1.0](../roadmap.md#v110) | Done | [#191](https://github.com/mark-me/mnemosynce/issues/191) | [Email reports](email-reports.md), [A warning when backups stopped](stale-backup-warning.md), [A health check](health-check.md) |
+| [v1.1.0](../changelog.md#v110) | Released in v1.1.0: [#202](https://github.com/mark-me/mnemosynce/pull/202) | [#191](https://github.com/mark-me/mnemosynce/issues/191) | [Email reports](email-reports.md), [A warning when backups stopped](stale-backup-warning.md), [A health check](health-check.md) |
 
 ## Why
 

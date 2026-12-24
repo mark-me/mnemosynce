@@ -6,7 +6,13 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
-## 🚧 Unreleased
+## 📦 v1.1.0 {#v110}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-24
+
+Step in while a backup runs, and hear about it when something is wrong: stop a running backup with every snapshot left whole, and get push notifications next to the emails or instead of them. An update asks nothing of you, unless you use the image tag `main`, which is no longer updated: use `1` instead. A task that backs up once a week will take more space, as its weekly snapshots are now kept; see *Fixed*.
 
 ### ✨ Added
 
@@ -18,7 +24,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### 🔄 Changed
 
 - `email_sender` and `email_report` are optional: leave out both, and Mnemosynce sends no email. The dashboard warns when neither email nor notifications are set ([#191](https://github.com/mark-me/mnemosynce/issues/191))
-- A merge to the main branch no longer makes an image, so the tag `main` is no longer updated; it was never a release. Each release also gets the tag of its minor version, such as `1.0`, which follows the fixes of that version only. See [which tag to use](../user/updating.md#which-tag)
+- A merge to the main branch no longer makes an image, so the tag `main` is no longer updated; it was never a release. Each release also gets the tag of its minor version, such as `1.1`, which follows the fixes of that version only. See [which tag to use](../user/updating.md#which-tag)
 - The foot of each page of the help in the web UI says which version it belongs to, after the copyright
 - The badges of the retention rules, in the *Kept* column, are in one series of blues: the longer a rule keeps a snapshot, the stronger the colour. The chart of the snapshots uses the same
 

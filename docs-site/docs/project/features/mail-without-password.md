@@ -6,7 +6,7 @@ icon: lucide/mail-open
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.1.0](../roadmap.md#v110) | Done | [#198](https://github.com/mark-me/mnemosynce/issues/198) | [Email reports](email-reports.md), [The mail server](../../user/configuration.md#the-mail-server) |
+| [v1.1.0](../changelog.md#v110) | Released in v1.1.0: [#201](https://github.com/mark-me/mnemosynce/pull/201) | [#198](https://github.com/mark-me/mnemosynce/issues/198) | [Email reports](email-reports.md), [The mail server](../../user/configuration.md#the-mail-server) |
 
 ## Why
 
