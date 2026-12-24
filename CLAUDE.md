@@ -2,7 +2,7 @@
 
 Mnemosynce orchestrates rsync backups for one home server, with a web UI. Mark owns it and decides; you work in it as an assistant.
 
-Follows the playbook, version 2.5: https://github.com/mark-me/.github/blob/main/PLAYBOOK.md. Read it before you change anything: it holds the docs, the roadmap and functional design, the known issues and decisions, the issues and project board, and how to work here (branches, commits, pull requests, language).
+Follows the playbook, version 2.6: https://github.com/mark-me/.github/blob/main/PLAYBOOK.md. Read it before you change anything: it holds the docs, the roadmap and functional design, the known issues and decisions, the issues and project board, and how to work here (branches, commits, pull requests, language).
 
 What is particular to this repository:
 
