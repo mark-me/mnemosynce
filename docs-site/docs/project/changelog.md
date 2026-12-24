@@ -21,6 +21,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 - The keyboard could not leave the configuration editor: Tab only indents there. Escape and then Tab goes on to the next button ([#193](https://github.com/mark-me/mnemosynce/issues/193))
 - Pages wider than the screen of a phone, such as the run history, fit on it ([#193](https://github.com/mark-me/mnemosynce/issues/193))
+- **Revert** in the configuration editor discards the unsaved edits; it saved them. **Remove** in the *Schedule* step of the setup wizard removes the schedule; it saved it again ([#205](https://github.com/mark-me/mnemosynce/issues/205))
 
 ## 📦 v1.1.0 {#v110}
 

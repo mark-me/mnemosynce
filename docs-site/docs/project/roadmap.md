@@ -18,7 +18,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 - A web UI that works with a keyboard and a screen reader, with enough contrast in both themes · [Design](features/accessibility.md) · [#193](https://github.com/mark-me/mnemosynce/issues/193)
 - The web UI in your language, starting with Dutch · [Design](features/translations.md) · [#194](https://github.com/mark-me/mnemosynce/issues/194)
-- **Revert** in the configuration editor discards the edits instead of saving them, and **Remove** in the setup wizard removes the schedule · [#205](https://github.com/mark-me/mnemosynce/issues/205)
+- ✅ **Revert** in the configuration editor discards the edits instead of saving them, and **Remove** in the setup wizard removes the schedule · [#205](https://github.com/mark-me/mnemosynce/issues/205)
 
 ### 🗄️ v1.3.0 · A second copy {#v130}
 
