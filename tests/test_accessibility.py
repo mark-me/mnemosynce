@@ -325,12 +325,13 @@ def test_every_page_in_dutch(chromium, demo):
         wide = page.evaluate("() => document.documentElement.scrollWidth - innerWidth")
         if wide > 0:
             wrong.append(f"{name}: {wide} pixels wider than a phone")
-    # The menu stays on one line of a small window, also with the dot of a running backup
+    # The menu stays on one line of a small window, also with the dot of a running backup and
+    # with a wide font, as each system has its own
     demo.state("progress")
     page.goto(demo.base + PAGES["progress"][0])
-    page.wait_for_selector("#nav-run-dot", state="attached")
+    page.add_style_tag(content="body { font-family: 'DejaVu Sans', Verdana !important; }")
     heights = {}
-    for width in (1400, 1100, 992):
+    for width in (1400, 1199, 1100, 992):
         page.set_viewport_size({"width": width, "height": 700})
         page.wait_for_selector("#nav-run-dot:visible")
         heights[width] = page.evaluate("() => document.querySelector('nav').offsetHeight")
