@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from backup_server.space import SNAPSHOT_RE
+from web.i18n import _
 
 # A folder shows at most this many entries; the page says how many there are
 MAX_ENTRIES = 5000
@@ -229,14 +230,15 @@ def zip_stream(folder: Path, root_name: str) -> Iterator[bytes]:
                 if kind == "dir":
                     subfolders.append((Path(child.path), arc_name))
                 elif kind == "link":
-                    left_out.append(f"{arc_name}: a symbolic link, to {_link(child.path)}")
+                    left_out.append(f"{arc_name}: "
+                                    + _("a symbolic link, to %(place)s", place=_link(child.path)))
                 elif kind == "other":
-                    left_out.append(f"{arc_name}: not a regular file")
+                    left_out.append(f"{arc_name}: " + _("not a regular file"))
                 else:
                     yield from _add_file(zf, pipe, Path(child.path), arc_name, left_out)
             stack.extend(reversed(subfolders))
         if left_out:
-            text = ("Left out of this archive:\n\n" + "\n".join(left_out) + "\n")
+            text = _("Left out of this archive:") + "\n\n" + "\n".join(left_out) + "\n"
             zf.writestr(f"{root_name}/{NOT_INCLUDED}", text)
     yield pipe.take()
 
@@ -259,7 +261,7 @@ def _add_file(zf: zipfile.ZipFile, pipe: _Pipe, path: Path, arc_name: str,
     try:
         src = open_file(path)
     except (OSError, NotInSnapshot) as exc:
-        left_out.append(f"{arc_name}: {getattr(exc, 'strerror', None) or 'cannot be read'}")
+        left_out.append(f"{arc_name}: {getattr(exc, 'strerror', None) or _('cannot be read')}")
         return
     with src:
         st = os.fstat(src.fileno())

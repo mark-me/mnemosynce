@@ -2,22 +2,22 @@
 {% import "web/_help.html" as help %}
 {% set help_page = "user/restoring" %}
 {% set help_anchor = "browsing-a-snapshot-in-the-web-ui" %}
-{% block title %}Snapshots - Mnemosynce{% endblock %}
+{% block title %}{{ _("Snapshots") }} - Mnemosynce{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
   <h1 class="h4 mb-0">
-    <i class="bi bi-folder2-open me-2" aria-hidden="true"></i>Snapshots
+    <i class="bi bi-folder2-open me-2" aria-hidden="true"></i>{{ _("Snapshots") }}
     {{ help.page_help(help_page, help_anchor) }}
   </h1>
 </div>
 
 {% if not store %}
-<div class="alert alert-secondary" id="no-store">The configuration has no local store (<code>dir_backup_local</code>).</div>
+<div class="alert alert-secondary" id="no-store">{% trans %}The configuration has no local store (<code>dir_backup_local</code>).{% endtrans %}</div>
 {% else %}
 <div class="card shadow-sm">
   <div class="card-header small fw-semibold">
-    <i class="bi bi-hdd me-1" aria-hidden="true"></i>Tasks in <span class="font-monospace">{{ store }}</span>
+    <i class="bi bi-hdd me-1" aria-hidden="true"></i>{% trans store=store %}Tasks in <span class="font-monospace">{{ store }}</span>{% endtrans %}
   </div>
   <div class="list-group list-group-flush" id="snapshot-tasks">
     {% for t in tasks %}
@@ -26,12 +26,12 @@
       <i class="bi bi-folder text-body-secondary" aria-hidden="true"></i>
       <span class="fw-semibold">{{ t.name }}</span>
       <span class="ms-auto small text-body-secondary">
-        {% if t.count %}{{ t.count }} snapshot{{ "s" if t.count != 1 }}, newest {{ t.newest }}
-        {% else %}No snapshots yet{% endif %}
+        {% if t.count %}{% trans count=t.count, newest=t.newest %}{{ count }} snapshot, newest {{ newest }}{% pluralize %}{{ count }} snapshots, newest {{ newest }}{% endtrans %}
+        {% else %}{{ _("No snapshots yet") }}{% endif %}
       </span>
     </a>
     {% else %}
-    <div class="list-group-item text-body-secondary">The configuration has no tasks.</div>
+    <div class="list-group-item text-body-secondary">{{ _("The configuration has no tasks.") }}</div>
     {% endfor %}
   </div>
 </div>

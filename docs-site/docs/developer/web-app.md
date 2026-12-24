@@ -92,6 +92,31 @@ The task form (`routes/tasks.py`, `/tasks`) edits one task at a time. `web/task_
 - **A page's title** is its `<h1>`, and a column of buttons has a header, also when only a screen reader reads it.
 - **The configuration editor** keeps Tab for indenting: Escape lets the next Tab leave it, as the line below it says.
 
+### Languages — `i18n.py` and `translations` {#languages}
+
+The texts in the code are the English ones; `translations/<language>/LC_MESSAGES/messages.po` holds their translation, and [Flask-Babel](https://python-babel.github.io/flask-babel/) looks them up. The `.po` files are read as they are, once per process, so there is nothing to compile and `languages()` is what there is in the folder. A text without a translation shows in English, and outside a request, as in the emails and the log, everything is English.
+
+The language of a request is the one in the `language` cookie, which the menu's form sets through `POST /language`, or else the first one the browser asks for that there is.
+
+| Where | How |
+|-------|-----|
+| Template | `{{ _("Restore") }}`, `{{ _("Restore %(name)s", name=e.name) }}`; `{% trans count=n %}{{ count }} file{% pluralize %}{{ count }} files{% endtrans %}` for a number or for text with markup |
+| Python | `from web.i18n import _, ngettext`; `ngettext("%(num)s minute", "%(num)s minutes", n)`. Not in a constant of a module: it is made before there is a language |
+| Script | The same `_()` and `ngettext()`, with the values as an object, from `static/js/i18n.js`: `_("Restore %(name)s", { name })`. `base.html` puts the translations of the scripts in the page |
+| Date, size, number | `clock.show()`, `format_bytes()`, `i18n.day()` and `i18n.number()`, the last two as filters too; `num()` in a script. English keeps `2027-03-14` |
+
+Translate a whole sentence, never one put together from parts: the order of the words differs per language. Do not translate the name of a task, file or field, or the output of rsync and SSH. A link to the documentation says that it is in English through `help.help_link()`, or `help.in_english()`.
+
+After adding or changing a text:
+
+```bash
+uv run python src/web/translations/update.py
+```
+
+This adds the new texts to every `messages.po`, without a translation, and takes out those that are gone; write the translations in the file. `tests/test_translations.py` fails on a text that is missing in a language, on a translation that lost a value or markup, and on a text in a template, script or message that does not go through `_()`. The pages, scripts and routes that are still to be translated are in its `LATER_…` lists.
+
+**To add a language**, such as German, run the same with `--add de` and translate the file. Nothing in the code changes: the menu offers it, and the tests check it. Someone who speaks the language well reads it before it is added.
+
 ## Authentication — `auth.py`
 
 `login_required` is a decorator that:

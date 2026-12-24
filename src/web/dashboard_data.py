@@ -27,6 +27,7 @@ from pathlib import Path
 from backup_server.database import INTERRUPTED_CHECK, INTERRUPTED_RESTORE, INTERRUPTED_STEP
 from backup_server.stop import NOT_RUN_STEP, STOPPED_SPACE, STOPPED_STEP
 from web.clock import show_unix
+from web.i18n import number
 
 # The steps the task table shows how long they usually take
 STEP_ESTIMATES = ("backup", "retention", "sync", "space")
@@ -585,5 +586,5 @@ def format_bytes(size: int | None) -> str:
         value /= 1000
     if unit == "B":
         return f"{int(value)} B"
-    return f"{value:.1f} {unit}" if value < 10 else f"{value:.0f} {unit}"
+    return f"{number(value, 1 if value < 10 else 0)} {unit}"
 

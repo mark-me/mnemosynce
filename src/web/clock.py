@@ -13,6 +13,8 @@ from functools import cache
 
 import tzlocal
 
+from web import i18n
+
 logger = logging.getLogger(__name__)
 
 _UTC_NAMES = ("Etc/UTC", "Etc/UCT", "Etc/Universal", "Etc/Zulu", "UCT", "Zulu")
@@ -45,16 +47,17 @@ def local_time(unix: float) -> datetime:
     return datetime.fromtimestamp(unix, tz=server_zone())
 
 
-def show(moment: datetime, fmt: str = "%Y-%m-%d %H:%M") -> str:
-    """A time in the server's time zone, followed by the zone's abbreviation.
+def show(moment: datetime, seconds: bool = False) -> str:
+    """A time in the server's time zone, as is usual in the language of the page,
+    followed by the zone's abbreviation.
 
     The abbreviation says whether summer time applies, such as ``CET`` or
     ``CEST``, so a time is never ambiguous.
     """
     local = moment.astimezone(server_zone())
-    return f"{local.strftime(fmt)} {local.strftime('%Z')}"
+    return f"{i18n.moment(local, seconds)} {local.strftime('%Z')}"
 
 
-def show_unix(unix: float, fmt: str = "%Y-%m-%d %H:%M") -> str:
+def show_unix(unix: float, seconds: bool = False) -> str:
     """A Unix timestamp shown as ``show`` shows a time."""
-    return show(local_time(unix), fmt)
+    return show(local_time(unix), seconds)

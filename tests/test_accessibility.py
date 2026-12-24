@@ -159,7 +159,7 @@ def page(request, demo, chromium):
     page.goto(demo.base + "/login")
     page.fill("input[name=username]", demo.login[0])
     page.fill("input[name=password]", demo.login[1])
-    page.click("button[type=submit]")
+    page.click("main button[type=submit]")
     yield page
     context.close()
 
@@ -298,6 +298,36 @@ def test_page(page, demo, name):
         assert not wrong, "\n" + "\n".join(dict.fromkeys(wrong))
     finally:
         demo.state("")
+
+
+@pytest.mark.accessibility
+def test_every_page_in_dutch(chromium, demo):
+    """In another language too a page fits a phone, where its longer words may not, and the
+    choice of the language works."""
+    context = chromium.new_context(viewport=PHONE, timezone_id=demo.zone, locale="en-GB")
+    page = context.new_page()
+    page.goto(demo.base + "/login")
+    page.click(".navbar-toggler")
+    page.click("#language > button")
+    page.click("#language button[lang=nl]")
+    page.wait_for_selector("html[lang=nl]")
+    page.fill("input[name=username]", demo.login[0])
+    page.fill("input[name=password]", demo.login[1])
+    page.click("main button[type=submit]")
+    page.wait_for_url(re.compile("/(dashboard/)?$"))
+    wrong = []
+    for name, (url, _) in PAGES.items():
+        if url is None or name == "login":
+            continue
+        demo.state(name)
+        page.goto(demo.base + url)
+        assert page.evaluate("() => document.documentElement.lang") == "nl", name
+        wide = page.evaluate("() => document.documentElement.scrollWidth - innerWidth")
+        if wide > 0:
+            wrong.append(f"{name}: {wide} pixels wider than a phone")
+    demo.state("")
+    context.close()
+    assert wrong == []
 
 
 @pytest.mark.accessibility

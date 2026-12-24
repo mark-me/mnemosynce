@@ -49,6 +49,7 @@ from web import snapshot_browser as browser
 from web.auth import login_required
 from web.clock import show_unix
 from web.dashboard_data import format_bytes
+from web.i18n import _
 from web.mail import read_config
 from web.setup_guard import setup_complete_required
 
@@ -180,8 +181,8 @@ def download(task: str, snapshot: str):
         abort(404)
     if not browser.try_archive():
         return Response(
-            f"{browser.MAX_ARCHIVES} folders are being downloaded already; "
-            "try again when one has finished.\n",
+            _("%(count)s folders are being downloaded already; try again when one has finished.",
+              count=browser.MAX_ARCHIVES) + "\n",
             status=429, mimetype="text/plain", headers={"Retry-After": "60"},
         )
     root = place.name if path else f"{task}-{snapshot}"
@@ -205,10 +206,11 @@ def find(task: str):
     task_dir = _task_dir(task)
     query = request.args.get("q", "").strip()
     if not query or len(query) > browser.MAX_QUERY or "/" in query:
-        return Response(f"Give part of a file name, at most {browser.MAX_QUERY} characters, "
-                        "without a slash.\n", status=400, mimetype="text/plain")
+        return Response(_("Give part of a file name, at most %(count)s characters, "
+                          "without a slash.", count=browser.MAX_QUERY) + "\n",
+                        status=400, mimetype="text/plain")
     if not browser.try_search():
-        return Response("Another search is running; try again when it has finished.\n",
+        return Response(_("Another search is running; try again when it has finished.") + "\n",
                         status=429, mimetype="text/plain", headers={"Retry-After": "30"})
 
     def lines():
@@ -281,8 +283,8 @@ def compare_changes(task: str):
     if old_dir is None and new_dir is None:
         abort(404)
     if not browser.try_search():
-        return Response("Another search or comparison is running; try again when it has "
-                        "finished.\n", status=429, mimetype="text/plain",
+        return Response(_("Another search or comparison is running; try again when it has "
+                          "finished.") + "\n", status=429, mimetype="text/plain",
                         headers={"Retry-After": "30"})
 
     def lines():
@@ -326,7 +328,7 @@ def check_start(task: str, snapshot: str):
     against = request.form.get("against", "")
     back = url_for("snapshots.task", task=task_dir.name)
     if against not in checking.AGAINST:
-        flash("Choose what to check the snapshot against.", "warning")
+        flash(_("Choose what to check the snapshot against."), "warning")
         return redirect(back)
     remote = read_config(current_app).get("dir_backup_remote")
     if not isinstance(remote, str) or not remote:
@@ -338,7 +340,7 @@ def check_start(task: str, snapshot: str):
         ssh_config_file=ssh_config if ssh_config.is_file() else None,
     )
     if not scheduler.try_reserve_run():
-        flash("A backup, a restore or a check is running; try again when it has finished.",
+        flash(_("A backup, a restore or a check is running; try again when it has finished."),
               "warning")
         return redirect(back)
     app = current_app._get_current_object()
@@ -414,7 +416,7 @@ def restore(task: str, snapshot: str):
     to where, how many files and how large, and the choice what to do with
     the current version."""
     path = request.args.get("path", "").strip("/")
-    plan, _ = _restore_of(task, snapshot, path)
+    plan = _restore_of(task, snapshot, path)[0]
     counted = restoring.count(plan.place, COUNT_BUDGET)
     names = path.split("/")
     crumbs = [{"name": n, "path": "/".join(names[:i + 1])} for i, n in enumerate(names)]
@@ -437,11 +439,11 @@ def restore_start(task: str, snapshot: str):
     plan, task_dir = _restore_of(task, snapshot, path)
     back = url_for("snapshots.restore", task=plan.task, snapshot=plan.snapshot, path=path)
     if mode not in restoring.MODES:
-        flash("Choose what happens to the current version.", "warning")
+        flash(_("Choose what happens to the current version."), "warning")
         return redirect(back)
     plan.keep = mode == restoring.KEEP
     if not scheduler.try_reserve_run():
-        flash("A backup or a restore is running; try again when it has finished.", "warning")
+        flash(_("A backup or a restore is running; try again when it has finished."), "warning")
         return redirect(back)
     app = current_app._get_current_object()
     try:

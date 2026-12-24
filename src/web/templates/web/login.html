@@ -1,5 +1,5 @@
 {% extends "web/base.html" %}
-{% block title %}Login - Mnemosynce{% endblock %}
+{% block title %}{{ _("Log in") }} - Mnemosynce{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
@@ -15,18 +15,18 @@
         <form method="post">
           {{ csrf_field() }}
           <div class="mb-3">
-            <label for="username" class="form-label">Username</label>
+            <label for="username" class="form-label">{{ _("Username") }}</label>
             <input type="text" class="form-control" id="username"
                    name="username" autocomplete="username" required autofocus>
           </div>
           <div class="mb-3">
-            <label for="password" class="form-label">Password</label>
+            <label for="password" class="form-label">{{ _("Password") }}</label>
             <input type="password" class="form-control" id="password"
                    name="password" autocomplete="current-password" required>
           </div>
           <div class="d-grid">
             <button type="submit" class="btn btn-primary">
-              <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Log in
+              <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>{{ _("Log in") }}
             </button>
           </div>
         </form>

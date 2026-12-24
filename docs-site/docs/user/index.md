@@ -60,6 +60,12 @@ Everything in the web UI works without a mouse:
 - **In the configuration editor** Tab indents. Press **Escape** and then **Tab** to leave it. The [task form](configuration.md#the-task-form) is the other way to edit a task, and the easier one with a screen reader.
 - **A screen reader** hears each step of a running backup and how it ended, not every line of the log.
 
+## In your language {#language}
+
+The web UI is in English and Dutch. It starts in the language of your browser. Choose another one in the menu, next to **Help**; the login page has the choice too. Each browser keeps its own, so someone else in the house can restore a file in Dutch while you work in English.
+
+Some pages are in English only: the dashboard, the progress, the schedule, the setup and the settings. This guide, the emails, the notifications and the log are in English as well.
+
 ## Steps at a glance
 
 1. [Install](installation.md) Mnemosynce on your backup server

@@ -1,23 +1,27 @@
 {#- How long the retention keeps a snapshot: ``space.retention()`` per snapshot. -#}
 
+{% macro label(rule) -%}
+{{ {"daily": _("Daily"), "weekly": _("Weekly"), "monthly": _("Monthly"), "yearly": _("Yearly")}[rule] }}
+{%- endmacro %}
+
 {% macro kept(r) -%}
 {% if r and r.until %}
 <span class="kept">
-  {% for rule in r.rules %}<span class="badge rule-{{ rule.rule }} me-1">{{ rule.label }}</span>{% endfor %}
-  <span class="small text-body-secondary text-nowrap">until {{ r.until }}</span>
+  {% for rule in r.rules %}<span class="badge rule-{{ rule.rule }} me-1">{{ label(rule.rule) }}</span>{% endfor %}
+  <span class="small text-body-secondary text-nowrap">{% trans day=r.until | day %}until {{ day }}{% endtrans %}</span>
 </span>
 {% else %}
-<span class="small text-body-secondary kept">Goes at the next backup</span>
+<span class="small text-body-secondary kept">{{ _("Goes at the next backup") }}</span>
 {% endif %}
 {%- endmacro %}
 
 {#- What the badges mean, once per table of snapshots. -#}
 {% macro legend() -%}
 <div class="card-footer small text-body-secondary" data-kept-legend>
-  <span class="badge rule-daily">Daily</span> a snapshot of the last 7 days ·
-  <span class="badge rule-weekly">Weekly</span> the first of each week, for 5 weeks ·
-  <span class="badge rule-monthly">Monthly</span> the first of each month, for 13 months ·
-  <span class="badge rule-yearly">Yearly</span> the first of each year, for 6 years.
-  A snapshot no rule keeps any more goes at the next backup.
+  <span class="badge rule-daily">{{ label("daily") }}</span> {{ _("a snapshot of the last 7 days") }} ·
+  <span class="badge rule-weekly">{{ label("weekly") }}</span> {{ _("the first of each week, for 5 weeks") }} ·
+  <span class="badge rule-monthly">{{ label("monthly") }}</span> {{ _("the first of each month, for 13 months") }} ·
+  <span class="badge rule-yearly">{{ label("yearly") }}</span> {{ _("the first of each year, for 6 years") }}.
+  {{ _("A snapshot no rule keeps any more goes at the next backup.") }}
 </div>
 {%- endmacro %}

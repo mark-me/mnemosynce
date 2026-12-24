@@ -1,8 +1,14 @@
+{# The documentation is in English only: a link to it says so in another language #}
+{% macro in_english(title) -%}
+{{ title if language() == "en" else _("%(title)s (in English)", title=title) }}
+{%- endmacro %}
+
 {# Context help: a link to the documentation section about what is next to it.
    page and anchor as web.docs.docs_url takes them. #}
-{% macro help_link(page, anchor=None, title="Help") -%}
+{% macro help_link(page, anchor=None, title=None) -%}
+{% set title = in_english(title or _("Help")) -%}
 <a href="{{ docs_url(page, anchor) }}" class="help-link link-secondary"
-   target="_blank" rel="noopener" title="{{ title }}" aria-label="{{ title }}"><i class="bi bi-question-circle" aria-hidden="true"></i></a>
+   target="_blank" rel="noopener" hreflang="en" title="{{ title }}" aria-label="{{ title }}"><i class="bi bi-question-circle" aria-hidden="true"></i></a>
 {%- endmacro %}
 
 {# A word with an explanation: a button, so the keyboard and touch reach what hover shows
@@ -13,5 +19,5 @@
 
 {# The link next to a page's title: to the section help_page and help_anchor name #}
 {% macro page_help(page, anchor=None) -%}
-{{ help_link(page, anchor, "Documentation about this page") }}
+{{ help_link(page, anchor, _("Documentation about this page")) }}
 {%- endmacro %}

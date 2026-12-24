@@ -17,6 +17,7 @@ Things being considered, and not planned in a release yet. Some will happen, som
 ## 📬 Being told
 
 - **Metrics** for Prometheus: run times, sizes and results per task
+- **Emails and push notifications in your language**, with a setting for it in the configuration, after [the web UI in your language](features/translations.md)
 
 ## 🗑️ Considered and dropped
 

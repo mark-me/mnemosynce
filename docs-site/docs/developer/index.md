@@ -58,6 +58,8 @@ mnemosynce/
 │       ├── snapshot_compare.py        # What changed between two snapshots
 │       ├── snapshot_chart.py          # The chart of a task's snapshots
 │       ├── task_form.py               # A task as form fields, written with ruamel.yaml
+│       ├── i18n.py                    # The language of a page, dates and numbers
+│       ├── translations/              # A messages.po per language, and update.py
 │       ├── config_history.py          # Every version of backup_config.yml, kept on each write
 │       ├── transfer.py                # The encrypted export of the data folder, and its import
 │       ├── setup_guard.py             # setup_complete_required decorator

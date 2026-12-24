@@ -22,6 +22,7 @@ dependencies = [
     "tzdata==2026.6",
     "tzlocal>=5.4.5",
     "flask>=3.1.0",
+    "flask-babel>=4.0.0",
     "gunicorn>=27.0.1",
     "APScheduler>=3.10.4",
     "ruamel-yaml>=0.18.10",
@@ -41,7 +42,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 backup_server = ["templates/*", "*.sh"]
-web = ["templates/web/*"]
+web = ["templates/web/*", "translations/*/LC_MESSAGES/*.po"]
 
 [project.optional-dependencies]
 dev = [

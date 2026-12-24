@@ -7,17 +7,23 @@ reads no snapshot.
 """
 
 from web.dashboard_data import format_bytes
+from web.i18n import _, day
 
 # From the shortest to the longest kept, as the legend has them
 RULES = ("daily", "weekly", "monthly", "yearly")
 NO_RULE = "none"
-LABELS = {**{rule: rule.capitalize() for rule in RULES}, NO_RULE: "Goes at the next backup"}
 
 # In the oldest snapshot everything is new. Its bar is cut off when it is more
 # than CUT_FROM times as long as the next one, which then gets CUT_WIDTH
 # percent of the width.
 CUT_FROM = 3
 CUT_WIDTH = 75
+
+
+def labels() -> dict[str, str]:
+    """What each rule is called."""
+    return {"daily": _("Daily"), "weekly": _("Weekly"), "monthly": _("Monthly"),
+            "yearly": _("Yearly"), NO_RULE: _("Goes at the next backup")}
 
 
 def _rule(kept: dict | None) -> str:
@@ -30,10 +36,10 @@ def _details(name: str, space: dict, kept: dict | None) -> str:
     """A bar's figures in words, one per line, for its tooltip."""
     until = kept["until"] if kept else None
     return "\n".join([
-        f"{name}: {format_bytes(space['added'])} added",
-        f"As a full copy: {format_bytes(space['full_copy'])}",
-        f"Freed when deleted: {format_bytes(space['freed'])}",
-        f"Kept until {until}" if until else LABELS[NO_RULE],
+        _("%(name)s: %(size)s added", name=name, size=format_bytes(space["added"])),
+        _("As a full copy: %(size)s", size=format_bytes(space["full_copy"])),
+        _("Freed when deleted: %(size)s", size=format_bytes(space["freed"])),
+        _("Kept until %(day)s", day=day(until)) if until else labels()[NO_RULE],
     ])
 
 
@@ -67,12 +73,13 @@ def chart(names: list[str], spaces: dict[str, dict], kept: dict[str, dict]) -> d
             return 100 if name == oldest else round(CUT_WIDTH * added[name] / others, 2)
         return round(100 * added[name] / longest, 2) if longest else 0
 
+    called = labels()
     bars, sums = [], {}
     for name in names:
         rule = _rule(kept.get(name))
         counted = name in added
         bars.append({
-            "name": name, "rule": rule, "label": LABELS[rule],
+            "name": name, "rule": rule, "label": called[rule],
             "added": format_bytes(added[name]) if counted else "",
             "width": width(name) if counted else 0,
             "cut": cut and name == oldest,
@@ -80,6 +87,6 @@ def chart(names: list[str], spaces: dict[str, dict], kept: dict[str, dict]) -> d
         })
         if counted:
             sums[rule] = sums.get(rule, 0) + added[name]
-    totals = [{"rule": rule, "label": LABELS[rule], "added": format_bytes(sums[rule])}
+    totals = [{"rule": rule, "label": called[rule], "added": format_bytes(sums[rule])}
               for rule in (*RULES, NO_RULE) if rule in sums]
     return {"bars": bars, "totals": totals, "cut": cut}

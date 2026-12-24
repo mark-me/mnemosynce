@@ -2,43 +2,49 @@
 {% import "web/_help.html" as help %}
 {% set help_page = "user/restoring" %}
 {% set help_anchor = "putting-a-file-back-where-it-came-from" %}
-{% block title %}Restore {{ path }} - Mnemosynce{% endblock %}
+{% block title %}{% trans path=path %}Restore {{ path }}{% endtrans %} - Mnemosynce{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
   <h1 class="h4 mb-0">
-    <i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>Restore
+    <i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>{{ _("Restore") }}
     <span class="badge bg-secondary fw-normal ms-1">{{ task }}</span>
     {{ help.page_help(help_page, help_anchor) }}
   </h1>
   {% set folder = path.rpartition("/")[0] %}
   <a href="{{ url_for('snapshots.browse', task=task, snapshot=snapshot, path=folder or none) }}"
      class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to the snapshot
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Back to the snapshot") }}
   </a>
 </div>
 
 <div class="card shadow-sm" style="max-width: 48rem">
   <div class="card-body">
     <p class="mb-3">
-      Put this {{ "folder" if is_dir else "file" }} of the snapshot back where it came from,
-      the way the backup took it: with its content, rights and times.
+      {% if is_dir %}{% trans %}Put this folder of the snapshot back where it came from,
+      the way the backup took it: with its content, rights and times.{% endtrans %}
+      {% else %}{% trans %}Put this file of the snapshot back where it came from,
+      the way the backup took it: with its content, rights and times.{% endtrans %}{% endif %}
     </p>
     <dl class="row small mb-3" id="restore-plan">
-      <dt class="col-sm-3">From</dt>
+      <dt class="col-sm-3">{{ _("From") }}</dt>
       <dd class="col-sm-9 font-monospace text-break" id="restore-from">
         {{ snapshot }}/{{ path }}{% if is_dir %}/{% endif %}
       </dd>
-      <dt class="col-sm-3">To</dt>
+      <dt class="col-sm-3">{{ _("To") }}</dt>
       <dd class="col-sm-9 text-break" id="restore-to">
-        <span class="font-monospace">{{ target }}{% if is_dir %}/{% endif %}</span>
-        on {% if login %}<span class="font-monospace">{{ where }}</span>, over SSH as
-        <span class="font-monospace">{{ login.split("@")[0] }}</span>{% else %}this machine{% endif %}
+        {% set to = target ~ ("/" if is_dir else "") %}
+        {% if login %}{% trans target=to, where=where, user=login.split("@")[0] %}<span class="font-monospace">{{ target }}</span>
+        on <span class="font-monospace">{{ where }}</span>, over SSH as
+        <span class="font-monospace">{{ user }}</span>{% endtrans %}
+        {% else %}{% trans target=to %}<span class="font-monospace">{{ target }}</span> on this machine{% endtrans %}{% endif %}
       </dd>
-      <dt class="col-sm-3">What</dt>
+      <dt class="col-sm-3">{{ _("What") }}</dt>
       <dd class="col-sm-9" id="restore-size">
-        {% if not complete %}At least {% endif %}{{ files }} file{{ "" if files == 1 else "s" }},
-        {{ size }}{% if not complete %} (still counting when the page was made){% endif %}
+        {% set shown = files | number %}
+        {% if complete %}{% trans count=files, files=shown, size=size %}{{ files }} file, {{ size }}{% pluralize %}{{ files }} files, {{ size }}{% endtrans %}
+        {% else %}{% trans count=files, files=shown, size=size %}At least {{ files }} file, {{ size }} (still counting when the page was made)
+        {% pluralize %}At least {{ files }} files, {{ size }} (still counting when the page was made){% endtrans %}{% endif %}
       </dd>
     </dl>
 
@@ -46,42 +52,46 @@
       {{ csrf_field() }}
       <input type="hidden" name="path" value="{{ path }}">
       <fieldset class="mb-3">
-        <legend class="fs-6 fw-semibold">The current version</legend>
+        <legend class="fs-6 fw-semibold">{{ _("The current version") }}</legend>
         <div class="form-check mb-2">
           <input class="form-check-input" type="radio" name="mode" value="replace" id="mode-replace" required>
           <label class="form-check-label" for="mode-replace">
-            <strong>Replace it</strong>
+            <strong>{{ _("Replace it") }}</strong>
             <div class="small text-body-secondary">
-              The snapshot's files are written over the ones there.
-              {% if is_dir %}Files in the folder that are not in the snapshot stay.{% endif %}
+              {{ _("The snapshot's files are written over the ones there.") }}
+              {% if is_dir %}{{ _("Files in the folder that are not in the snapshot stay.") }}{% endif %}
             </div>
           </label>
         </div>
         <div class="form-check">
           <input class="form-check-input" type="radio" name="mode" value="keep" id="mode-keep" required>
           <label class="form-check-label" for="mode-keep">
-            <strong>Keep it beside the restored one</strong>
+            <strong>{{ _("Keep it beside the restored one") }}</strong>
             <div class="small text-body-secondary">
-              The current {{ "folder" if is_dir else "file" }} is renamed first, to
+              {% if is_dir %}{% trans aside=aside %}The current folder is renamed first, to
               <span class="font-monospace text-break">{{ aside }}</span> or the time the restore
-              starts, and the snapshot's version takes its place{% if is_dir %}, exactly as it was{% endif %}.
+              starts, and the snapshot's version takes its place, exactly as it was.{% endtrans %}
+              {% else %}{% trans aside=aside %}The current file is renamed first, to
+              <span class="font-monospace text-break">{{ aside }}</span> or the time the restore
+              starts, and the snapshot's version takes its place.{% endtrans %}{% endif %}
             </div>
           </label>
         </div>
       </fieldset>
       <p class="small text-body-secondary">
-        Mnemosynce first checks that it can write there; when it cannot, it changes nothing and
-        says why. The snapshot is not changed. A database dump put back is not the database put back:
-        <a href="{{ docs_url('user/databases/index') }}" target="_blank" rel="noopener">the recipes</a>
-        say how to load one.
+        {% trans %}Mnemosynce first checks that it can write there; when it cannot, it changes nothing and
+        says why. The snapshot is not changed.{% endtrans %}
+        {% trans url=docs_url('user/databases/index') %}A database dump put back is not the database put back:
+        <a href="{{ url }}" target="_blank" rel="noopener" hreflang="en">the recipes</a>
+        say how to load one.{% endtrans %}
       </p>
       {% if running %}
       <div class="alert alert-warning py-2 small" id="restore-busy">
-        A backup or a restore is running: a restore can start when it has finished.
+        {{ _("A backup or a restore is running: a restore can start when it has finished.") }}
       </div>
       {% endif %}
       <button type="submit" class="btn btn-primary" id="restore-start" {% if running %}disabled{% endif %}>
-        <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Restore
+        <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>{{ _("Restore") }}
       </button>
     </form>
   </div>

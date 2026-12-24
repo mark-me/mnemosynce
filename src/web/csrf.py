@@ -19,6 +19,8 @@ import secrets
 from flask import current_app, jsonify, render_template, request, session
 from markupsafe import Markup, escape
 
+from web.i18n import _
+
 FIELD = "csrf_token"
 HEADER = "X-CSRF-Token"
 _SESSION_KEY = "_csrf_token"
@@ -42,7 +44,7 @@ def csrf_field() -> Markup:
 def _refuse():
     """The answer to a request without the right token: JSON for a script,
     a page for a form."""
-    message = "The page was open too long or came from elsewhere. Reload it and try again."
+    message = _("The page was open too long or came from elsewhere. Reload it and try again.")
     if request.is_json or request.headers.get(HEADER) is not None:
         return jsonify({"success": False, "error": message}), 400
     return render_template("web/csrf_error.html", message=message), 400

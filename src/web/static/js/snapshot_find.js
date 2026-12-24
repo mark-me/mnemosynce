@@ -25,7 +25,7 @@
     const a = document.createElement("a");
     if (typeof href === "string" && href.startsWith("/snapshots/")) a.href = href;
     a.textContent = text;
-    a.setAttribute("aria-label", `${text}, snapshot ${of}`);
+    a.setAttribute("aria-label", _("%(text)s, snapshot %(name)s", { text, name: of }));
     return a;
   }
 
@@ -33,9 +33,9 @@
     const li = document.createElement("li");
     const dates = document.createElement("span");
     dates.className = "font-monospace";
-    dates.textContent = v.first === v.last ? v.first : `${v.first} to ${v.last}`;
-    li.append(dates, ` · ${v.size_text} · changed ${v.mtime_text} · `,
-              link(v.browse, "folder", v.first), " · ", link(v.download, "download", v.first));
+    dates.textContent = v.first === v.last ? v.first : _("%(first)s to %(last)s", v);
+    li.append(dates, ` · ${v.size_text} · ${_("changed %(when)s", { when: v.mtime_text })} · `,
+              link(v.browse, _("folder"), v.first), " · ", link(v.download, _("download"), v.first));
     return li;
   }
 
@@ -60,14 +60,17 @@
 
   function show(ev) {
     if (ev.type === "snapshot") {
-      status.textContent = `Searching ${ev.snapshot}, snapshot ${ev.done + 1} of ${ev.total}…`;
+      status.textContent = _("Searching %(name)s, snapshot %(at)s of %(total)s…",
+        { name: ev.snapshot, at: ev.done + 1, total: ev.total });
     } else if (ev.type === "progress") {
-      status.textContent = `Searching ${ev.snapshot}: ${ev.scanned.toLocaleString()} entries…`;
+      status.textContent = _("Searching %(name)s: %(count)s entries…",
+        { name: ev.snapshot, count: num(ev.scanned) });
     } else if (ev.type === "file") {
       showFile(ev);
     } else if (ev.type === "done") {
-      let text = `${ev.files} file${ev.files === 1 ? "" : "s"} found in ${ev.total} snapshot${ev.total === 1 ? "" : "s"}.`;
-      if (ev.more) text += ` ${ev.more} more matched and are not listed: give more of the name.`;
+      const where = ngettext("%(num)s snapshot", "%(num)s snapshots", ev.total);
+      let text = ngettext("%(num)s file found in %(where)s.", "%(num)s files found in %(where)s.", ev.files, { where });
+      if (ev.more) text += " " + ngettext("%(num)s more matched and is not listed: give more of the name.", "%(num)s more matched and are not listed: give more of the name.", ev.more);
       status.textContent = text;
       announce(text);
     }
@@ -87,8 +90,8 @@
     rows = new Map();
     tbody.replaceChildren();
     table.hidden = true;
-    status.textContent = "Searching…";
-    announce("Searching…");
+    status.textContent = _("Searching…");
+    announce(status.textContent);
     running(true);
     try {
       const url = `${form.dataset.url}?q=${encodeURIComponent(query)}`;
@@ -96,7 +99,7 @@
       const type = response.headers.get("Content-Type") || "";
       if (!response.ok || !type.startsWith("application/x-ndjson")) {
         status.textContent = response.ok
-          ? "The search did not start: log in again, and try once more."
+          ? _("The search did not start: log in again, and try once more.")
           : (await response.text()).trim();
         announce(status.textContent);
         return;
@@ -117,8 +120,8 @@
       }
     } catch (err) {
       status.textContent = err.name === "AbortError"
-        ? `Stopped. ${rows.size} file${rows.size === 1 ? "" : "s"} found until then.`
-        : "The search broke off; try again.";
+        ? ngettext("Stopped. %(num)s file found until then.", "Stopped. %(num)s files found until then.", rows.size)
+        : _("The search broke off; try again.");
       announce(status.textContent);
     } finally {
       running(false);
