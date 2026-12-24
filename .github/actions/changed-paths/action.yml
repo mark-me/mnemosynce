@@ -41,7 +41,8 @@ runs:
           exit 0
         }
         [ "$EVENT_NAME" = "pull_request" ] || answer true "a $EVENT_NAME, not a pull request"
-        files=$(git diff --name-only HEAD^1...HEAD^2) || answer true "the diff could not be made"
+        # Without renames, a file moved into docs-site/docs/ also counts where it came from
+        files=$(git diff --name-only --no-renames HEAD^1...HEAD^2) || answer true "the diff could not be made"
         [ -n "$files" ] || answer true "the pull request changes no files"
         echo "::group::Changed files"
         echo "$files"
