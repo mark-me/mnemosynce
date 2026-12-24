@@ -1,10 +1,12 @@
 """The documentation's own checks, as the playbook asks: the navigation, the pictures, the
-environment variables, and the version at the foot of the help."""
+environment variables, the data model, and the version at the foot of the help."""
 
 import importlib.util
 import re
 import tomllib
 from pathlib import Path
+
+from backup_server.database import LogDB
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "docs-site"
@@ -63,6 +65,24 @@ def test_every_environment_variable_the_app_reads_is_described():
     undescribed = sorted(name for name in read - _NOT_A_SETTING if f"`{name}`" not in guide)
     assert read, "no environment variables found: the pattern no longer matches the code"
     assert not undescribed, f"read by the app, but not in the user guide: {undescribed}"
+
+
+def _first_column(section: str) -> set[str]:
+    """The names in backticks that open the rows of the tables in *section*."""
+    return set(re.findall(r"^\| `(\w+)` \|", section, re.MULTILINE))
+
+
+def test_the_data_model_names_every_table_and_only_tables_that_exist(db: LogDB):
+    tables = {name for (name,) in db.db.execute(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")}
+    columns = {row[1] for row in db.db.execute("PRAGMA table_info(task_run)")}
+    page = (DOCS / "developer" / "data-model.md").read_text(encoding="utf-8")
+    diagram = page.split("```mermaid", 1)[1].split("```", 1)[0]
+    overview, task_run = page.split("## The tables", 1)[1].split("### `task_run`", 1)
+    drawn = set(re.findall(r"^    ([a-z_]+) \{", diagram, re.MULTILINE))
+    assert _first_column(overview) == tables, "the table of tables differs from the database"
+    assert drawn == tables, "the diagram differs from the database"
+    assert _first_column(task_run.split("\n## ", 1)[0]) == columns, "task_run has other columns"
 
 
 def test_the_help_says_its_version_at_the_foot_of_each_page(tmp_path):

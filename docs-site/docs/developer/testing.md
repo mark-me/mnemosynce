@@ -56,7 +56,7 @@ Every pull request runs these checks, and the repository's ruleset for `main` re
 | `cdn-libraries` | `security.yml` | The web UI's libraries in `static/vendor`: their files against their checksums, and `npm audit` on their versions. The name is from when they came from CDNs |
 | `workflows` | `security.yml` | zizmor on `.github/workflows` |
 | `secrets` | `security.yml` | gitleaks on the whole git history (see [Secrets](#secrets)) |
-| `docs` | `docs.yml` | `zensical build --strict` of the documentation, `build_help.py --strict` of the help, the tests of the help links and the help's build (`test_help_links.py`, `test_help_in_the_app.py`), and the documentation's own checks (`test_docs.py`: the navigation names every page, every picture is there, every environment variable is described, the help says its version) |
+| `docs` | `docs.yml` | `zensical build --strict` of the documentation, `build_help.py --strict` of the help, the tests of the help links and the help's build (`test_help_links.py`, `test_help_in_the_app.py`), and the documentation's own checks (`test_docs.py`: the navigation names every page, every picture is there, every environment variable is described, the data model names every table, the help says its version) |
 | `image-scan` | `image-scan.yml` | Builds the Docker image, without pushing it, and scans it with Trivy as the Docker workflow does before it publishes one |
 | `analyze (python)`, `analyze (javascript-typescript)`, `analyze (actions)` | `codeql.yml` | CodeQL on the Python code, the JavaScript of the web UI and the workflows; the ruleset also requires its results to show no error or high security alert |
 

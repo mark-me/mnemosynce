@@ -60,7 +60,7 @@ mnemosynce/
 
 **Backup engine is Flask-free.** `src/backup_server/` has no Flask imports. It can be run directly from the CLI (`python -m backup_server.main config.yml`) or called from the web scheduler. This keeps the engine independently testable and deployable.
 
-**Single SQLite database, two access paths.** `LogDB` (in `backup_server/database.py`) writes run results; `dashboard_data.py` (in `web/`) reads them with separate read-only queries. Both access the same `log.db` file but are never imported together.
+**Single SQLite database, two access paths.** `LogDB` (in `backup_server/database.py`) writes run results; `dashboard_data.py` (in `web/`) reads them with separate read-only queries. Both access the same `log.db` file but are never imported together. The [data model](data-model.md) describes its tables.
 
 **Live progress via SSE.** `RunState` in `run_state.py` is a module-level singleton shared between the scheduler thread (writer) and the Flask SSE endpoint (reader). A `threading.Lock` guards all mutations. The SSE stream in `progress.py` polls `RunState` at 300 ms intervals and pushes `line` and `state` events to the browser.
 

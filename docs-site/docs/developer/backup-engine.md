@@ -202,25 +202,7 @@ When the sync step of the run succeeded, `BackupTask._count_remote()` counts the
 
 ## `LogDB` — `database.py`
 
-A thin SQLite wrapper. The `task_run` table holds the history; each row represents one step of one task run:
-
-| Column | Type | Description |
-|--------|------|-------------|
-| `id_task` | TEXT | Task name |
-| `dt_task_start` | REAL | Unix timestamp of task start |
-| `dt_task_end` | REAL | Unix timestamp of task end |
-| `success_task` | INTEGER | 1 if all steps succeeded |
-| `id_step` | TEXT | `backup`, `retention`, or `sync` |
-| `dt_step_start` | REAL | Step start timestamp |
-| `dt_step_end` | REAL | Step end timestamp |
-| `success_step` | INTEGER | 1 if this step succeeded |
-| `dir_from` | TEXT | Source path |
-| `dir_to` | TEXT | Destination path |
-| `time_elapsed` | TEXT | `HH:MM:SS` string |
-| `skip_reason` | TEXT | Why a step did not run, or did not finish |
-| `interrupted` | INTEGER | 1 for every row of a run that was interrupted |
-
-`_migrate()` adds the columns that came after the first release to an older database.
+A thin SQLite wrapper around `log.db`. Its tables, their keys and the columns of `task_run`, which holds the history of the runs, are on the page [Data model](data-model.md); here is what the methods do with them.
 
 `get_tasks_last_success()` gives per task the start of its last whole success: a run in which every step succeeded and that was not interrupted. `last_success_ends()` gives per task the end of that run and the end of its last successful backup step, `first_run_starts()` the start of its first run; the [stale check](web-app.md#backups-that-stopped-stalepy) uses them. The table `stale` keeps per task when it was first watched, when it went late and when it was last emailed about, through `stale_states()` and `set_stale_state()`.
 
