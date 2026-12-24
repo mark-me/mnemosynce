@@ -2,6 +2,7 @@
 (``app``, ``client`` and ``slow_backup``)."""
 import functools
 import inspect
+import os
 import subprocess
 import sys
 import threading
@@ -20,6 +21,10 @@ from config.config import TestConfig
 from web import scheduler
 from web.app import create_app
 from web.messages import recognized
+
+# Before the test files are loaded: a day worked out there is the day the tests run on
+os.environ["TZ"] = "UTC"
+time.tzset()
 
 
 def set_time_zone(monkeypatch, name: str) -> None:

@@ -13,6 +13,7 @@
 import hashlib
 import os
 import shutil
+import subprocess
 import threading
 import time
 from datetime import date, datetime, timedelta
@@ -224,6 +225,30 @@ def test_a_source_that_cannot_be_read_does_not_complete(store):
     status = check.run()
     assert not status["completed"] and not status["success"]
     assert status["message"].startswith("rsync stopped with exit code ")
+
+
+def test_what_rsync_says_last_is_in_the_message(store):
+    class ReadLate:
+        """rsync's error output, not read yet when rsync has ended."""
+
+        def __init__(self, output):
+            self.output = output
+
+        def __iter__(self):
+            time.sleep(0.3)
+            yield from self.output
+
+        def close(self):
+            self.output.close()
+
+    def popen(cmd, **kwargs):
+        proc = subprocess.Popen(["sh", "-c", "echo 'rsync: disk on fire' >&2; exit 12"], **kwargs)
+        proc.stderr = ReadLate(proc.stderr)
+        return proc
+
+    status = _check(store, SOURCE, popen=popen).run()
+    assert not status["completed"]
+    assert "disk on fire" in status["message"]
 
 
 @pytest.mark.parametrize("against", [REMOTE, SOURCE])

@@ -24,6 +24,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 - Pages wider than the screen of a phone, such as the run history, fit on it ([#193](https://github.com/mark-me/mnemosynce/issues/193))
 - **Revert** in the configuration editor discards the unsaved edits; it saved them. **Remove** in the *Schedule* step of the setup wizard removes the schedule; it saved it again ([#205](https://github.com/mark-me/mnemosynce/issues/205))
 - A message above a page, such as an error in the configuration, shows what comes from the configuration as text; it was read as HTML ([#194](https://github.com/mark-me/mnemosynce/issues/194))
+- A check of a snapshot that rsync could not complete always says why; rarely, it said *no reason given* ([#209](https://github.com/mark-me/mnemosynce/issues/209))
 
 ## 📦 v1.1.0 {#v110}
 

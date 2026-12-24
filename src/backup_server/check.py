@@ -249,7 +249,7 @@ class Check:
                 if self.on_progress:
                     self.on_progress(s["files"], s["bytes"], name)
             code = proc.wait()
-        reader.join(timeout=5)
+            reader.join(timeout=5)  # before the with closes what it reads
         with self._proc_lock:
             self._proc = None
         self._sort(found)
