@@ -103,6 +103,19 @@ nav = [
         { "What stays stable"            = "project/features/stability-promise.md" },
         { "Screenshots of the web UI"    = "project/features/ui-screenshots.md" },
       ]},
+      { "v1.1.0 · Stepping in and being told" = [
+        { "Stop a running backup"        = "project/features/stop-backup.md" },
+        { "Push notifications"           = "project/features/push-notifications.md" },
+        { "The snapshots in a chart"     = "project/features/snapshot-chart.md" },
+        { "Email without a password"     = "project/features/mail-without-password.md" },
+      ]},
+      { "v1.2.0 · For everyone" = [
+        { "A web UI everyone can use"    = "project/features/accessibility.md" },
+        { "The web UI in your language"  = "project/features/translations.md" },
+      ]},
+      { "v1.3.0 · A second copy" = [
+        { "More than one remote store"   = "project/features/more-remote-stores.md" },
+      ]},
     ]},
     { "Known issues"      = "project/known-issues.md" },
     { "Ideas"             = "project/ideas.md" },

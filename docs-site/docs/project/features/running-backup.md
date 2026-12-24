@@ -32,7 +32,7 @@ When the run ends, the card says *Backup finished* or *Backup failed* with the t
 ## Not included
 
 - The log; that stays on the progress view.
-- Stopping a running backup; see the [ideas](../ideas.md).
+- Stopping a running backup; see [stop a running backup](stop-backup.md).
 
 ## Open questions
 
