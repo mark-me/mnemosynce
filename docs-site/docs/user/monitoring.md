@@ -43,14 +43,7 @@ On every page, a green dot next to **:lucide-activity: Progress** in the navbar 
 
 **:lucide-square: Stop**, on the card of the running backup, or **Stop the backup** on the [Progress view](#progress-view), ends a run that was started by mistake or that is in the way. It asks first, and says what happens to the task that is running and which tasks do not run. It then shows *Stopping…* until the step it is on has ended.
 
-Stop ends the whole run: the task that is running and the tasks after it. Tasks that finished before it stay as they were. The snapshots you have stay whole, whenever you stop:
-
-| Step | What happens |
-|------|--------------|
-| **backup** | The unfinished snapshot is removed |
-| **retention** | The step finishes first, so no snapshot is left half removed; then the run stops |
-| **sync** | The transfer ends. The new snapshot stays in the local store, and the next run sends it. What was sent of it is never taken for a snapshot |
-| **space** | The counting ends. The backup was complete, so the run is stored as successful |
+Stop ends the whole run: the task that is running and the tasks after it. Tasks that finished before it stay as they were. The snapshots you have stay whole, whenever you stop: [when a backup is cut short](#when-a-backup-is-cut-short) says what happens in each step.
 
 In the history and the recent runs, the run is marked *Stopped*, with the step it was on. It counts neither as successful nor as failed, and is left out of the success rate. Nothing is reported, by email or notification, as you know; only when a task before it in the same run failed, that is reported as usual. The warning when [a backup stopped](#a-backup-that-stopped) does not see it as a success, so it still comes when no other run follows.
 
@@ -60,6 +53,25 @@ The schedule does not change. A task with a schedule of its own that was waiting
     A [command before the backup](configuration.md#databases-and-other-data-that-changes-while-it-is-copied) on this server is ended. One on a remote source may go on there until it is done, as only the SSH connection to it is ended.
 
 A backup started from the command line is stopped there, and a restore cannot be stopped: it could leave a folder half replaced.
+
+### When a backup is cut short
+
+Your snapshots survive a backup that does not finish, whether you [stopped it](#stopping-a-backup) or the server or the container restarted halfway. A backup is written to a folder of its own, and gets its date only once it is complete. So **a folder with a date is a complete snapshot**, on the local and on the remote store, and there is nothing to repair: the next run removes what was left, and goes on from there.
+
+| | You click Stop | The server or container restarts |
+|---|---|---|
+| **During the backup** | The unfinished snapshot is removed at once | What is left of it has no date; the next backup removes it |
+| **During the retention** | The step finishes first | The old snapshot it was removing has lost its date; the next backup removes the rest |
+| **During the sync** | The transfer ends. The new snapshot stays in the local store | The same |
+| **During the space count** | Only the counting ends; the backup was complete, and its run is stored as such | The same |
+| **Tasks after it in the run** | Do not run | Do not run |
+| **In the history** | *Stopped* | *Interrupted*, once Mnemosynce runs again |
+| **What you hear** | Nothing, unless a task before it in the run failed | It is in the next [report or notification](#how-you-hear-that-something-is-wrong) |
+
+After both, the next run starts on schedule; nothing is caught up by itself. Its sync sends only the snapshots that are not complete on the remote store yet. The one that was on its way starts again.
+
+!!! note "A power cut"
+    When the power fails, the disk may lose what was written in the last moments, also of a snapshot that had just been completed. [Check the newest snapshot](restoring.md#checking-a-snapshot) when that happened right after a backup.
 
 ### Starting one task
 
@@ -71,7 +83,7 @@ If the task list in `backup_config.yml` cannot be read (a YAML error, `tasks` no
 
 A backup can fail to happen in two ways without failing itself:
 
-- **An interrupted run.** When the server or the container restarts during a backup, the run stops halfway. When Mnemosynce starts again, the run is in the history and the recent runs as *Interrupted*, with the step it was on marked *Interrupted* and the steps after it *Not run*. A snapshot it was making never got its date, and one the retention was removing has lost it: neither is taken for a snapshot, and the next backup removes what is left.
+- **An interrupted run.** When the server or the container restarts during a backup, the run stops halfway. When Mnemosynce starts again, the run is in the history and the recent runs as *Interrupted*, with the step it was on marked *Interrupted* and the steps after it *Not run*. Your snapshots stay whole; see [when a backup is cut short](#when-a-backup-is-cut-short).
 - **A missed run.** When the server was down at the time a schedule should have started a backup, the backup would have started more than five minutes late, or the task's previous run was still going or still waiting for another task's run to finish, the dashboard shows a warning: *The backup of 2026-12-19 04:00 CET did not run: the server was not running.*, with the tasks of that schedule. **:lucide-play: Run now** starts those tasks, as the start button of a task does; **Dismiss** removes the warning. It also goes when those tasks ran again.
 
 Nothing starts on its own after a restart: a backup at an unexpected moment, during the day, can be worse than a warning. The next [email report](#email-reports) mentions each interrupted and missed run once.

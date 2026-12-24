@@ -19,6 +19,7 @@ A beautiful, reliable backup orchestrator for Linux home servers. Mnemosynce (Mn
 - **Simple restores** - Every snapshot is a plain directory; restore a single file or everything with `cp` or `rsync` - no special tool needed
 - **Getting files back** - Browse a snapshot in the web UI and download a file or a folder, find a file in all snapshots with its versions, see what changed between two snapshots, and restore a file or folder to where it came from
 - **Checking a snapshot** - Reads every file of a snapshot again and compares its checksum with the remote store's copy or the source, by hand and every month by itself, with an email when a file is damaged
+- **Safe to interrupt** - Stop a backup in any step, or restart the server halfway: a folder with a date is always a complete snapshot, on both stores, and the next run cleans up and goes on
 - **Smart retention** - Automatically prunes old backups according to your policy, and shows for each snapshot which rules keep it and until when
 - **Remote sync** - Securely mirrors everything to a secondary location over SSH, with a bandwidth limit when you want one
 - **Web dashboard** - Real-time status, history, configuration editor, and progress monitoring

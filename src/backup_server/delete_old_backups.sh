@@ -160,8 +160,8 @@ else
         echo "Removing $file_to_delete" >> "$FILE_LOG"
         FULL_PATH="$DIR_SNAPSHOT/$file_to_delete"
         if [[ -n "$file_to_delete" && -d "$FULL_PATH" && "$FULL_PATH" == "$DIR_SNAPSHOT/"* ]]; then
-            # It loses its date first: when the removal is cut short, by a restart
-            # or a power cut, what is left does not look like a whole snapshot,
+            # It loses its date first: when the removal is cut short, by a restart,
+            # what is left does not look like a whole snapshot,
             # and the next backup removes it (see backup.sh)
             removing="$DIR_SNAPSHOT/.in-progress-$file_to_delete"
             mv -- "$FULL_PATH" "$removing"
