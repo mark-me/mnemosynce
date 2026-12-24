@@ -68,7 +68,14 @@ def test_a_stop_ends_the_command_and_what_it_started(tmp_path):
     done = stop.run(["sh", "-c", f"sleep 30 & echo $! > {pid}.n; mv {pid}.n {pid}; wait"])
     assert done.returncode != 0 and time.monotonic() - started < 5
     child = Path(f"/proc/{pid.read_text().strip()}/stat")
-    _wait_for(lambda: not child.exists() or child.read_text().split()[2] == "Z")
+
+    def ended() -> bool:
+        try:
+            return child.read_text().split()[2] == "Z"
+        except (FileNotFoundError, ProcessLookupError):  # gone, also while it is read
+            return True
+
+    _wait_for(ended)
 
 
 def test_a_command_that_ignores_the_stop_is_ended_by_force_only_when_told_to(tmp_path):
