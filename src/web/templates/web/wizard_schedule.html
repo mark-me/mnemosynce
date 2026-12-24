@@ -78,17 +78,20 @@
               <i class="bi bi-floppy me-1" aria-hidden="true"></i>Save schedule
             </button>
             {% if cfg %}
-            <form method="post"
-                  action="{{ url_for('schedule.remove') }}?next=setup.step_schedule"
-                  onsubmit="return confirm('Remove the schedule?')">
-              {{ csrf_field() }}
-              <button type="submit" class="btn btn-outline-danger btn-sm">
-                <i class="bi bi-trash me-1" aria-hidden="true"></i>Remove
-              </button>
-            </form>
+            <button type="submit" form="remove-schedule-form"
+                    class="btn btn-outline-danger btn-sm"
+                    onclick="return confirm('Remove the schedule?')">
+              <i class="bi bi-trash me-1" aria-hidden="true"></i>Remove
+            </button>
             {% endif %}
           </div>
         </form>
+        {% if cfg %}
+        <form method="post" id="remove-schedule-form" class="d-none"
+              action="{{ url_for('schedule.remove') }}?next=setup.step_schedule">
+          {{ csrf_field() }}
+        </form>
+        {% endif %}
       </div>
     </div>
   </div>

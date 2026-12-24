@@ -111,6 +111,8 @@ The address is `request.remote_addr`. Behind a reverse proxy that is the proxy's
 
 Every request but GET, HEAD and OPTIONS must carry the session's CSRF token, or it gets a 400: JSON `{"success": false, "error": …}` for a script, the page `csrf_error.html` for a form. A form carries the token in a hidden field, `{{ csrf_field() }}`, which every form with `method="post"` needs (`tests/test_csrf.py` checks this). A script needs nothing: `base.html` puts the token in a `<meta name="csrf-token">` tag and wraps `window.fetch`, so every fetch to the app itself that is not a GET sends it in the `X-CSRF-Token` header.
 
+A form never goes inside another form: the browser leaves the inner one out, and its button submits the outer one. For a second button beside *Save*, put its form after the first one and name it on the button, `form="…"`, as the Schedule page does (`tests/test_forms.py` checks this).
+
 `CSRF_ENABLED` is off in `TestConfig`, so tests can post without a token; `tests/test_csrf.py` turns it on.
 
 ## Blueprints

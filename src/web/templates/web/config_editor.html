@@ -80,19 +80,21 @@
       <i class="bi bi-floppy me-1" aria-hidden="true"></i>Save
     </button>
     {% if file_exists %}
-    <form method="post" action="{{ url_for('config_editor.reset') }}" class="d-inline">
-      {{ csrf_field() }}
-      <button type="submit" class="btn btn-outline-secondary"
-              onclick="return confirm('Discard all unsaved edits?')">
-        <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Revert
-      </button>
-    </form>
+    <button type="submit" form="revert-form" class="btn btn-outline-secondary"
+            onclick="return confirm('Discard all unsaved edits?')">
+      <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Revert
+    </button>
     {% endif %}
     <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary ms-auto">
       <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancel
     </a>
   </div>
 </form>
+{% if file_exists %}
+<form method="post" action="{{ url_for('config_editor.reset') }}" id="revert-form" class="d-none">
+  {{ csrf_field() }}
+</form>
+{% endif %}
 
 {% if dump_commands %}
 <div class="card shadow-sm mt-4" id="dump-commands">
