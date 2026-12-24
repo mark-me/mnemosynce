@@ -36,7 +36,7 @@
       {% else %}<span class="badge text-bg-warning">{{ _("Not completed") }}</span>{% endif %}
       {{ _("Against the remote store") if check.against == "remote" else _("Against the source") }}{% if check.monthly %}, {{ _("by the monthly check") }}{% endif %}, {{ started }}
     </p>
-    <p class="mb-2">{{ check.message }}</p>
+    <p class="mb-2">{{ check.message | stored }}</p>
     <p class="small text-body-secondary mb-0">
       {% trans count=check.files, files=check.files | number, size=size %}{{ files }} file, {{ size }} read.{% pluralize %}{{ files }} files, {{ size }} read.{% endtrans %}
       {% if check.against == "remote" %}

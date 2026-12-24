@@ -47,15 +47,21 @@ def local_time(unix: float) -> datetime:
     return datetime.fromtimestamp(unix, tz=server_zone())
 
 
-def show(moment: datetime, seconds: bool = False) -> str:
+def show(moment: datetime, seconds: bool = False, weekday: bool = False) -> str:
     """A time in the server's time zone, as is usual in the language of the page,
-    followed by the zone's abbreviation.
+    followed by the zone's abbreviation, and after the day of the week with *weekday*.
 
     The abbreviation says whether summer time applies, such as ``CET`` or
     ``CEST``, so a time is never ambiguous.
     """
     local = moment.astimezone(server_zone())
-    return f"{i18n.moment(local, seconds)} {local.strftime('%Z')}"
+    day = f"{i18n.weekday(local.weekday(), short=True)} " if weekday else ""
+    return f"{day}{i18n.moment(local, seconds)} {local.strftime('%Z')}"
+
+
+def show_time(moment: datetime) -> str:
+    """The time of day in the server's time zone, with the zone: ``21:40:05 CET``."""
+    return moment.astimezone(server_zone()).strftime("%H:%M:%S %Z")
 
 
 def show_unix(unix: float, seconds: bool = False) -> str:

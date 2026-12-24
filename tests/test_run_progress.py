@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -62,6 +63,16 @@ def test_read_sync_progress_tolerates_bad_numbers(tmp_path):
     result = read_sync_progress(str(f), "T")
     assert result["bytes"] == 0
     assert result["snapshot"] is None
+
+
+def test_a_run_and_its_steps_show_the_time_of_day():
+    run = RunState()
+    run.start("home")
+    run.step_running("backup")
+    run.finish(success=True)
+    snap = run.snapshot()
+    for shown in (snap["started"], snap["steps"][0]["started"], snap["ended"]):
+        assert re.fullmatch(r"\d\d:\d\d:\d\d \S+", shown)
 
 
 def test_task_started_resets_steps_and_reports_position():

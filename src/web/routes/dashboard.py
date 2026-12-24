@@ -27,6 +27,7 @@ from web.dashboard_data import (
     get_task_history,
     get_task_stats,
 )
+from web.messages import run_shown, step_name
 from web.missed_runs import missed_run_warnings
 from web.run_state import state as run_state
 from web.scheduler import TaskConfigError, is_run_active, load_task_names
@@ -74,7 +75,7 @@ def index():
         task_stats=task_stats,
         recent=recent,
         running=is_run_active(),
-        run=run_state.snapshot(),
+        run=run_shown(run_state.snapshot()),
         config_error=config_error,
         missed=_missed_runs(db, configured),
         late=_late_tasks(),
@@ -176,7 +177,7 @@ def _with_durations(task_stats: list[dict], durations: dict[str, dict]) -> list[
             **t,
             "usual": format_duration(d["total"]) if d else "",
             "usual_steps": " · ".join(
-                f"{step} {format_duration(secs)}" for step, secs in steps.items()
+                f"{step_name(step)} {format_duration(secs)}" for step, secs in steps.items()
             ),
         })
     return result

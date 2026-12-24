@@ -22,7 +22,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 
 import flask_babel
 from babel import Locale
-from babel.dates import format_date, format_time
+from babel.dates import format_date, format_time, get_day_names
 from babel.messages.mofile import write_mo
 from babel.messages.pofile import read_po
 from babel.numbers import format_decimal
@@ -160,6 +160,11 @@ def day(value: date | str) -> str:
     return value.isoformat() if code == ENGLISH else format_date(value, "medium", locale=code)
 
 
+def weekday(day: int, short: bool = False) -> str:
+    """The name of a day of the week, counted from Monday as 0."""
+    return get_day_names("abbreviated" if short else "wide", locale=language())[day]
+
+
 def number(value: float, decimals: int = 0) -> str:
     """A number, with the marks for thousands and decimals of the language."""
     pattern = "#,##0" + ("." + "0" * decimals if decimals else "")
@@ -203,5 +208,5 @@ def init_language(app) -> None:
     app.jinja_env.policies["ext.i18n.trimmed"] = True
     app.jinja_env.filters.update(number=number, day=day)
     app.jinja_env.globals.update(languages=languages, language=language, language_tag=tag,
-                                 script_texts=script_texts)
+                                 script_texts=script_texts, weekday=weekday)
     app.register_blueprint(bp)

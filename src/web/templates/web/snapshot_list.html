@@ -129,7 +129,7 @@
             {% set c = s.check %}
             {% if c %}
             <a href="{{ url_for('snapshots.check_result', task=task, id_check=c.id) }}"
-               class="text-decoration-none" title="{{ c.message }}">
+               class="text-decoration-none" title="{{ c.message | stored }}">
               {% if c.success %}<span class="badge text-bg-success">{{ _("OK") }}</span>
               {% elif c.faults %}<span class="badge text-bg-danger">{% if c.against == "source" %}{% trans n=c.faults %}{{ n }} damaged{% endtrans %}{% else %}{% trans n=c.faults %}{{ n }} difference{% pluralize %}{{ n }} differences{% endtrans %}{% endif %}</span>
               {% elif c.stopped %}<span class="badge text-bg-secondary">{{ _("Stopped") }}</span>

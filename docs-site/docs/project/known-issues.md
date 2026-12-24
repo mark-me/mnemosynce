@@ -15,7 +15,9 @@ Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, 
 
 ## 💾 Backups and snapshots {#backups}
 
-None at the moment.
+| Issue | Risk | Impact | More |
+| ----- | ---- | ------ | ---- |
+| A check of a snapshot can lose what rsync said on its error output, when rsync ends before all of it was read. | Low | A check that did not complete can, rarely, say *no reason given* instead of rsync's error. Whether a check passed is not affected. | [Checking a snapshot](../user/restoring.md#checking-a-snapshot), [#209](https://github.com/mark-me/mnemosynce/issues/209) |
 
 ## ⏰ Scheduling {#scheduling}
 

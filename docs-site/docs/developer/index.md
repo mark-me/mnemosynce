@@ -59,6 +59,7 @@ mnemosynce/
 │       ├── snapshot_chart.py          # The chart of a task's snapshots
 │       ├── task_form.py               # A task as form fields, written with ruamel.yaml
 │       ├── i18n.py                    # The language of a page, dates and numbers
+│       ├── messages.py                # The engine's stored messages, in the language of the page
 │       ├── translations/              # A messages.po per language, and update.py
 │       ├── config_history.py          # Every version of backup_config.yml, kept on each write
 │       ├── transfer.py                # The encrypted export of the data folder, and its import

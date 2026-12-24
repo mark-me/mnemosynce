@@ -32,6 +32,602 @@ msgstr ""
 "De pagina stond te lang open of kwam ergens anders vandaan. Laad de pagina opnieuw en probeer het"
 " nog eens."
 
+#: src/web/dashboard_data.py
+msgid "remote store"
+msgstr "externe opslag"
+
+#: src/web/dashboard_data.py
+msgid "source"
+msgstr "bron"
+
+#: src/web/dashboard_data.py src/web/static/js/run_status.js
+#, python-format
+msgid "%(secs)s s"
+msgstr "%(secs)s s"
+
+#: src/web/dashboard_data.py src/web/static/js/run_status.js
+#, python-format
+msgid "%(mins)s min"
+msgstr "%(mins)s min"
+
+#: src/web/dashboard_data.py src/web/static/js/run_status.js
+#, python-format
+msgid "%(hours)s h %(mins)s min"
+msgstr "%(hours)s u %(mins)s min"
+
+#: src/web/messages.py
+msgid "Stopped during this step"
+msgstr "Gestopt tijdens deze stap"
+
+#: src/web/messages.py
+msgid "Not run: the run was stopped"
+msgstr "Niet uitgevoerd: de backup is gestopt"
+
+#: src/web/messages.py
+msgid "Not counted: the run was stopped"
+msgstr "Niet geteld: de backup is gestopt"
+
+#: src/web/messages.py
+msgid "Interrupted: Mnemosynce stopped during this step"
+msgstr "Onderbroken: Mnemosynce stopte tijdens deze stap"
+
+#: src/web/messages.py
+msgid "Not run: the run was interrupted"
+msgstr "Niet uitgevoerd: de backup is onderbroken"
+
+#: src/web/messages.py
+msgid "Interrupted: Mnemosynce stopped during the restore"
+msgstr "Onderbroken: Mnemosynce stopte tijdens het terugzetten"
+
+#: src/web/messages.py
+msgid "Interrupted: Mnemosynce stopped during the check"
+msgstr "Onderbroken: Mnemosynce stopte tijdens de controle"
+
+#: src/web/messages.py
+msgid "Previous step failed"
+msgstr "De vorige stap is mislukt"
+
+#: src/web/messages.py
+msgid "No new snapshot to count"
+msgstr "Geen nieuwe snapshot om te tellen"
+
+#: src/web/messages.py
+#, python-format
+msgid "Another run of task '%(task)s' is in progress"
+msgstr "Er loopt al een backup van taak '%(task)s'"
+
+#: src/web/messages.py
+#, python-format
+msgid "Source or local destination not reachable (source: %(source)s, dest: %(dest)s)"
+msgstr "De bron of de lokale opslag is niet bereikbaar (bron: %(source)s, opslag: %(dest)s)"
+
+#: src/web/messages.py
+#, python-format
+msgid "Remote destination not reachable: %(dest)s"
+msgstr "De externe opslag is niet bereikbaar: %(dest)s"
+
+#: src/web/messages.py
+#, python-format
+msgid "Cannot reach host '%(host)s': no answer to ping and no SSH connection as '%(user)s'"
+msgstr "Kan '%(host)s' niet bereiken: geen antwoord op een ping en geen SSH-verbinding als '%(user)s'"
+
+#: src/web/messages.py
+#, python-format
+msgid "Cannot reach host '%(host)s': no answer to ping and no SSH connection as '%(user)s': %(error)s"
+msgstr ""
+"Kan '%(host)s' niet bereiken: geen antwoord op een ping en geen SSH-verbinding als '%(user)s': "
+"%(error)s"
+
+#: src/web/messages.py
+#, python-format
+msgid "Host '%(host)s' answers ping, but SSH as '%(user)s' failed"
+msgstr "'%(host)s' antwoordt op een ping, maar SSH als '%(user)s' lukt niet"
+
+#: src/web/messages.py
+#, python-format
+msgid "Host '%(host)s' answers ping, but SSH as '%(user)s' failed: %(error)s"
+msgstr "'%(host)s' antwoordt op een ping, maar SSH als '%(user)s' lukt niet: %(error)s"
+
+#: src/web/messages.py
+#, python-format
+msgid "Could not count the space on %(host)s: %(error)s"
+msgstr "Kon de ruimte op %(host)s niet tellen: %(error)s"
+
+#: src/web/messages.py
+#, python-format
+msgid "Could not count %(figure)s: %(error)s"
+msgstr "Kon niet tellen: %(figure)s. Reden: %(error)s"
+
+#: src/web/messages.py
+#, python-format
+msgid "Could not read the count: %(error)s"
+msgstr "Kon de telling niet lezen: %(error)s"
+
+#: src/web/messages.py
+#, python-format
+msgid "Snapshot %(snapshot)s of %(task)s is not in the local store."
+msgstr "Snapshot %(snapshot)s van %(task)s staat niet in de lokale opslag."
+
+#: src/web/messages.py
+#, python-format
+msgid ""
+"Snapshot %(snapshot)s was not sent to the remote store completely yet, so it was not checked: a "
+"sync that succeeds sends it."
+msgstr ""
+"Snapshot %(snapshot)s is nog niet helemaal naar de externe opslag verstuurd en is daarom niet "
+"gecontroleerd: dat gebeurt zodra het versturen lukt."
+
+#: src/web/messages.py
+msgid "The check was stopped before it started."
+msgstr "De controle is gestopt voordat die begon."
+
+#: src/web/messages.py
+#, python-format
+msgid "The check was stopped after %(files)s; %(found)s."
+msgstr "De controle is gestopt na %(files)s; %(found)s."
+
+#: src/web/messages.py
+#, python-format
+msgid "rsync stopped with exit code %(code)s after %(files)s: %(error)s. %(found)s."
+msgstr "rsync stopte met code %(code)s na %(files)s: %(error)s. %(found)s."
+
+#: src/web/messages.py
+#, python-format
+msgid "The check stopped on an error: %(error)s"
+msgstr "De controle stopte door een fout: %(error)s"
+
+#: src/web/messages.py
+#, python-format
+msgid "The same as on the remote store: %(files)s, %(size)s read on both sides"
+msgstr "Gelijk aan de externe opslag: %(files)s, %(size)s aan beide kanten gelezen"
+
+#: src/web/messages.py
+#, python-format
+msgid "%(found)s with the remote store; %(files)s, %(size)s read"
+msgstr "Vergeleken met de externe opslag: %(found)s; %(files)s, %(size)s gelezen"
+
+#: src/web/messages.py
+#, python-format
+msgid "The same as the source: %(files)s, %(size)s read on both sides"
+msgstr "Gelijk aan de bron: %(files)s, %(size)s aan beide kanten gelezen"
+
+#: src/web/messages.py
+#, python-format
+msgid "Against the source: %(damaged)s; %(files)s, %(size)s read"
+msgstr "Vergeleken met de bron: %(damaged)s; %(files)s, %(size)s gelezen"
+
+#: src/web/messages.py
+#, python-format
+msgid ""
+"Against the source: %(damaged)s; %(count)s changed, added or removed since the backup; %(files)s,"
+" %(size)s read"
+msgstr ""
+"Vergeleken met de bron: %(damaged)s; %(count)s gewijzigd, toegevoegd of verwijderd sinds de "
+"backup; %(files)s, %(size)s gelezen"
+
+#: src/web/messages.py
+#, python-format
+msgid ""
+"A run of task '%(task)s' is going, from the command line: nothing was checked. Try again when it "
+"has finished."
+msgstr ""
+"Er loopt een backup van taak '%(task)s', gestart vanaf de opdrachtregel: er is niets "
+"gecontroleerd. Probeer het opnieuw als die klaar is."
+
+#: src/web/messages.py
+#, python-format
+msgid "Restored %(files)s to %(target)s on %(where)s"
+msgstr "%(files)s teruggezet naar %(target)s op %(where)s"
+
+#: src/web/messages.py
+#, python-format
+msgid "Restored %(files)s to %(target)s on %(where)s; %(same)s"
+msgstr "%(files)s teruggezet naar %(target)s op %(where)s; %(same)s"
+
+#: src/web/messages.py
+#, python-format
+msgid "Restored %(files)s to %(target)s on %(where)s; the current version is now %(aside)s"
+msgstr "%(files)s teruggezet naar %(target)s op %(where)s; de vorige versie heet nu %(aside)s"
+
+#: src/web/messages.py
+#, python-format
+msgid "Restored %(files)s to %(target)s on %(where)s; %(same)s; the current version is now %(aside)s"
+msgstr "%(files)s teruggezet naar %(target)s op %(where)s; %(same)s; de vorige versie heet nu %(aside)s"
+
+#: src/web/messages.py
+#, python-format
+msgid "Could not make the folder %(folder)s on %(where)s: %(error)s. Nothing was restored."
+msgstr "Kon de map %(folder)s op %(where)s niet maken: %(error)s. Er is niets teruggezet."
+
+#: src/web/messages.py
+#, python-format
+msgid ""
+"Could not move the current version aside or make the folder %(folder)s on %(where)s: %(error)s. "
+"Nothing was restored."
+msgstr ""
+"Kon de huidige versie geen andere naam geven of de map %(folder)s op %(where)s niet maken: "
+"%(error)s. Er is niets teruggezet."
+
+#: src/web/messages.py
+#, python-format
+msgid "Could not reach %(where)s to check %(target)s: %(error)s. Nothing was changed."
+msgstr "Kon %(where)s niet bereiken om %(target)s te controleren: %(error)s. Er is niets veranderd."
+
+#: src/web/messages.py
+#, python-format
+msgid "%(folder)s on %(where)s is a file, where the restore needs a folder. Nothing was changed."
+msgstr ""
+"%(folder)s op %(where)s is een bestand, terwijl daar voor het terugzetten een map nodig is. Er is"
+" niets veranderd."
+
+#: src/web/messages.py
+#, python-format
+msgid ""
+"%(target)s on %(where)s is a folder, and the snapshot has a file there: keep the current version "
+"beside it to restore it. Nothing was changed."
+msgstr ""
+"%(target)s op %(where)s is een map, en in de snapshot is het een bestand: bewaar de huidige "
+"versie ernaast om het terug te zetten. Er is niets veranderd."
+
+#: src/web/messages.py
+#, python-format
+msgid ""
+"%(target)s on %(where)s is not a folder, and the snapshot has a folder there: keep the current "
+"version beside it to restore it. Nothing was changed."
+msgstr ""
+"%(target)s op %(where)s is geen map, en in de snapshot wel: bewaar de huidige versie ernaast om "
+"de map terug te zetten. Er is niets veranderd."
+
+#: src/web/messages.py
+#, python-format
+msgid ""
+"%(folder)s is on a file system mounted read-only, so Mnemosynce cannot write there (in Docker, a "
+"volume ending in :ro). Nothing was changed."
+msgstr ""
+"%(folder)s staat op een bestandssysteem dat alleen-lezen is, dus Mnemosynce kan daar niet "
+"schrijven (in Docker: een volume dat eindigt op :ro). Er is niets veranderd."
+
+#: src/web/messages.py
+#, python-format
+msgid ""
+"Cannot write to %(folder)s on %(where)s: the file system is read-only, or %(user)s may not write "
+"there. Nothing was changed."
+msgstr ""
+"Kan niet schrijven in %(folder)s op %(where)s: het bestandssysteem is alleen-lezen, of %(user)s "
+"mag daar niet schrijven. Er is niets veranderd."
+
+#: src/web/messages.py
+#, python-format
+msgid ""
+"rsync stopped with exit code %(code)s after %(files)s, at %(target)s: %(error)s. What it wrote "
+"stays."
+msgstr ""
+"rsync stopte met code %(code)s na %(files)s, bij %(target)s: %(error)s. Wat al is geschreven, "
+"blijft staan."
+
+#: src/web/messages.py
+#, python-format
+msgid "rsync stopped with exit code %(code)s after %(files)s: %(error)s. What it wrote stays."
+msgstr "rsync stopte met code %(code)s na %(files)s: %(error)s. Wat al is geschreven, blijft staan."
+
+#: src/web/messages.py
+#, python-format
+msgid "The restore stopped on an error: %(error)s"
+msgstr "Het terugzetten stopte door een fout: %(error)s"
+
+#: src/web/messages.py
+#, python-format
+msgid ""
+"A run of task '%(task)s' is going, from the command line: nothing was restored. Try again when it"
+" has finished."
+msgstr ""
+"Er loopt een backup van taak '%(task)s', gestart vanaf de opdrachtregel: er is niets teruggezet. "
+"Probeer het opnieuw als die klaar is."
+
+#: src/web/messages.py
+msgid "all tasks"
+msgstr "alle taken"
+
+#: src/web/messages.py
+#, python-format
+msgid "Restore of %(target)s (%(snapshot)s) to %(task)s"
+msgstr "%(target)s (%(snapshot)s) terugzetten in %(task)s"
+
+#: src/web/messages.py
+#, python-format
+msgid "Check of %(snapshot)s of %(task)s against the remote store"
+msgstr "Controle van %(snapshot)s van %(task)s met de externe opslag"
+
+#: src/web/messages.py
+#, python-format
+msgid "Check of %(snapshot)s of %(task)s against the source"
+msgstr "Controle van %(snapshot)s van %(task)s met de bron"
+
+#: src/web/messages.py
+#, python-format
+msgid "Monthly check of %(tasks)s against the remote store"
+msgstr "Maandelijkse controle van %(tasks)s met de externe opslag"
+
+#: src/web/messages.py
+#, python-format
+msgid "%(count)s file"
+msgid_plural "%(count)s files"
+msgstr[0] "%(count)s bestand"
+msgstr[1] "%(count)s bestanden"
+
+#: src/web/messages.py
+#, python-format
+msgid "%(count)s byte"
+msgid_plural "%(count)s bytes"
+msgstr[0] "%(count)s byte"
+msgstr[1] "%(count)s bytes"
+
+#: src/web/messages.py
+msgid "no damaged file"
+msgstr "geen beschadigd bestand"
+
+#: src/web/messages.py
+#, python-format
+msgid "%(count)s damaged file"
+msgid_plural "%(count)s damaged files"
+msgstr[0] "%(count)s beschadigd bestand"
+msgstr[1] "%(count)s beschadigde bestanden"
+
+#: src/web/messages.py
+msgid "no difference found so far"
+msgstr "tot dan toe geen verschil gevonden"
+
+#: src/web/messages.py
+msgid "No difference found so far"
+msgstr "Tot dan toe geen verschil gevonden"
+
+#: src/web/messages.py
+#, python-format
+msgid "%(count)s missing"
+msgstr "%(count)s ontbrekend"
+
+#: src/web/messages.py
+#, python-format
+msgid "%(count)s extra"
+msgstr "%(count)s extra"
+
+#: src/web/messages.py
+#, python-format
+msgid "%(count)s different"
+msgstr "%(count)s anders"
+
+#: src/web/messages.py
+#, python-format
+msgid "%(count)s damaged"
+msgstr "%(count)s beschadigd"
+
+#: src/web/messages.py
+#, python-format
+msgid "%(count)s changed"
+msgstr "%(count)s gewijzigd"
+
+#: src/web/messages.py
+#, python-format
+msgid "%(count)s added"
+msgstr "%(count)s toegevoegd"
+
+#: src/web/messages.py
+#, python-format
+msgid "%(count)s removed"
+msgstr "%(count)s verwijderd"
+
+#: src/web/messages.py
+#, python-format
+msgid "%(count)s difference: %(kinds)s"
+msgid_plural "%(count)s differences: %(kinds)s"
+msgstr[0] "%(count)s verschil: %(kinds)s"
+msgstr[1] "%(count)s verschillen: %(kinds)s"
+
+#: src/web/messages.py
+#, python-format
+msgid "(the first %(count)s listed)"
+msgstr "(de eerste %(count)s staan in de lijst)"
+
+#: src/web/messages.py
+msgid "it was the same already"
+msgstr "het was al gelijk"
+
+#: src/web/messages.py
+msgid "all were the same already"
+msgstr "ze waren allemaal al gelijk"
+
+#: src/web/messages.py
+#, python-format
+msgid "%(count)s of them was the same already"
+msgid_plural "%(count)s of them were the same already"
+msgstr[0] "%(count)s daarvan was al gelijk"
+msgstr[1] "%(count)s daarvan waren al gelijk"
+
+#: src/web/messages.py
+msgid "the task folder"
+msgstr "de map van de taak"
+
+#: src/web/messages.py
+msgid "the size and free space of the file system"
+msgstr "de grootte en vrije ruimte van het bestandssysteem"
+
+#: src/web/messages.py
+msgid "the space the task takes"
+msgstr "de ruimte die de taak inneemt"
+
+#: src/web/messages.py
+msgid "what each snapshot added"
+msgstr "wat elke snapshot toevoegde"
+
+#: src/web/messages.py
+msgid "the size as full copies"
+msgstr "de grootte als volledige kopieën"
+
+#: src/web/messages.py
+msgid "what deleting a snapshot would free"
+msgstr "wat er vrijkomt als een snapshot weggaat"
+
+#: src/web/messages.py
+#, python-format
+msgid "%(count)s task"
+msgid_plural "%(count)s tasks"
+msgstr[0] "%(count)s taak"
+msgstr[1] "%(count)s taken"
+
+#: src/web/messages.py
+msgid "this machine"
+msgstr "deze machine"
+
+#: src/web/messages.py
+msgid "no reason given"
+msgstr "geen reden gegeven"
+
+#: src/web/messages.py src/web/static/js/run_status.js
+msgid "backup"
+msgstr "backup"
+
+#: src/web/messages.py src/web/static/js/run_status.js
+msgid "retention"
+msgstr "opruimen"
+
+#: src/web/messages.py src/web/static/js/run_status.js
+msgid "sync"
+msgstr "versturen"
+
+#: src/web/messages.py src/web/static/js/run_status.js
+msgid "space"
+msgstr "ruimte"
+
+#: src/web/messages.py src/web/static/js/run_status.js
+msgid "restore"
+msgstr "terugzetten"
+
+#: src/web/messages.py src/web/static/js/run_status.js
+msgid "check"
+msgstr "controle"
+
+#: src/web/missed_runs.py
+msgid "the server was not running"
+msgstr "de server stond uit"
+
+#: src/web/missed_runs.py
+msgid "the server would have started it more than five minutes late"
+msgstr "de server zou er meer dan vijf minuten te laat mee zijn begonnen"
+
+#: src/web/missed_runs.py
+msgid "the previous run of the task was still going"
+msgstr "de vorige backup van de taak liep nog"
+
+#: src/web/missed_runs.py
+msgid "the previous run of the task was still waiting for another task's run to finish"
+msgstr "de vorige backup van de taak wachtte nog tot die van een andere taak klaar was"
+
+#: src/web/routes/progress.py
+msgid "Nothing was stopped: that run has ended."
+msgstr "Er is niets gestopt: die was al klaar."
+
+#: src/web/routes/progress.py
+msgid "Too many open progress streams; retry shortly."
+msgstr "De voortgang staat op te veel plekken open; probeer het zo opnieuw."
+
+#: src/web/routes/schedule.py
+msgid "Cron expression must have exactly 5 fields: minute hour day month weekday"
+msgstr "Een cron-expressie heeft precies 5 velden: minuut, uur, dag, maand en weekdag"
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid "Invalid cron expression: %(error)s"
+msgstr "Deze cron-expressie klopt niet: %(error)s"
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid "Could not save schedule: %(error)s"
+msgstr "Kon het schema niet opslaan: %(error)s"
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid "Schedule saved and active for task '%(task)s': %(cron)s"
+msgstr "Schema opgeslagen en actief voor taak '%(task)s': %(cron)s"
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid "Schedule saved but disabled for task '%(task)s'."
+msgstr "Schema opgeslagen voor taak '%(task)s', maar uitgeschakeld."
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid "Schedule saved and active for global schedule: %(cron)s"
+msgstr "Algemeen schema opgeslagen en actief: %(cron)s"
+
+#: src/web/routes/schedule.py
+msgid "Schedule saved but disabled for global schedule."
+msgstr "Algemeen schema opgeslagen, maar uitgeschakeld."
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid "Could not save the email settings: %(error)s"
+msgstr "Kon de e-mailinstellingen niet opslaan: %(error)s"
+
+#: src/web/routes/schedule.py
+msgid "Saved: a report is emailed after every run."
+msgstr "Opgeslagen: je krijgt na elke backup een rapport per e-mail."
+
+#: src/web/routes/schedule.py
+msgid "Saved: a report is emailed only when something failed."
+msgstr "Opgeslagen: je krijgt alleen een rapport per e-mail als er iets is mislukt."
+
+#: src/web/routes/schedule.py
+msgid "Saved: a weekly summary is emailed, and a report when something failed."
+msgstr ""
+"Opgeslagen: je krijgt elke week een samenvatting per e-mail, en een rapport als er iets is "
+"mislukt."
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid "Schedule removed for task '%(task)s'."
+msgstr "Schema van taak '%(task)s' verwijderd."
+
+#: src/web/routes/schedule.py
+msgid "Schedule removed for global schedule."
+msgstr "Algemeen schema verwijderd."
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid ""
+"The mail server %(server)s refused the login of %(user)s — the password in your environment is "
+"incorrect or has been revoked."
+msgstr ""
+"De mailserver %(server)s weigerde de aanmelding van %(user)s: het wachtwoord in je omgeving klopt"
+" niet of is ingetrokken."
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid "Cannot reach the mail server %(server)s: %(error)s"
+msgstr "Kan de mailserver %(server)s niet bereiken: %(error)s"
+
+#: src/web/routes/schedule.py
+msgid "A backup run is already in progress."
+msgstr "Er wordt al een backup gemaakt."
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid "Cannot start a task: %(error)s"
+msgstr "Kan geen taak starten: %(error)s"
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid "There is no task named '%(task)s' in the configuration."
+msgstr "Er is geen taak '%(task)s' in de configuratie."
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid ""
+"Fix the mail settings, and test them in <a href=\"%(url)s\" class=\"alert-link\">Settings → "
+"Connections</a> before running a backup."
+msgstr ""
+"Herstel de mailinstellingen en test ze in <a href=\"%(url)s\" class=\"alert-link\">Instellingen →"
+" Verbindingen</a> voordat je een backup start."
+
 #: src/web/routes/snapshots.py
 #, python-format
 msgid "%(count)s folders are being downloaded already; try again when one has finished."
@@ -124,6 +720,443 @@ msgstr "Jaarlijks"
 #: src/web/snapshot_chart.py src/web/templates/web/_kept.html
 msgid "Goes at the next backup"
 msgstr "Gaat weg bij de volgende backup"
+
+#: src/web/stale.py
+#, python-format
+msgid "No copy on the remote store for %(num)s day"
+msgid_plural "No copy on the remote store for %(num)s days"
+msgstr[0] "Al %(num)s dag geen kopie in de externe opslag"
+msgstr[1] "Al %(num)s dagen geen kopie in de externe opslag"
+
+#: src/web/stale.py
+#, python-format
+msgid "No backup for %(num)s day"
+msgid_plural "No backup for %(num)s days"
+msgstr[0] "Al %(num)s dag geen backup"
+msgstr[1] "Al %(num)s dagen geen backup"
+
+#: src/web/static/js/dashboard.js
+#, python-format
+msgid "started %(time)s"
+msgstr "begonnen om %(time)s"
+
+#: src/web/static/js/dashboard.js
+#, python-format
+msgid "ended %(time)s"
+msgstr "klaar om %(time)s"
+
+#: src/web/static/js/dashboard.js src/web/static/js/progress.js
+msgid "Waiting"
+msgstr "Wacht"
+
+#: src/web/static/js/dashboard.js src/web/static/js/progress.js src/web/templates/web/dashboard.html
+#: src/web/templates/web/progress.html
+msgid "Stopping…"
+msgstr "Stoppen…"
+
+#: src/web/static/js/dashboard.js src/web/static/js/progress.js src/web/templates/web/history.html
+#: src/web/templates/web/progress.html src/web/templates/web/snapshot_check.html
+msgid "Running"
+msgstr "Bezig"
+
+#: src/web/static/js/dashboard.js src/web/templates/web/dashboard.html
+#: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
+msgid "Stop"
+msgstr "Stoppen"
+
+#: src/web/static/js/progress.js
+msgid "The mail server refused the login — fix the mail settings and try again."
+msgstr "De mailserver weigerde de aanmelding: herstel de mailinstellingen en probeer het opnieuw."
+
+#: src/web/static/js/progress.js
+msgid "A backup path was not found — check your configuration."
+msgstr "Een map van de backup is niet gevonden: controleer de configuratie."
+
+#: src/web/static/js/progress.js
+msgid "The remote destination was not reachable — check SSH connectivity."
+msgstr "De externe opslag was niet bereikbaar: controleer de SSH-verbinding."
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "Ended %(time)s"
+msgstr "Klaar om %(time)s"
+
+#: src/web/static/js/progress.js
+msgid "Done"
+msgstr "Klaar"
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "Done in %(time)s"
+msgstr "Klaar in %(time)s"
+
+#: src/web/static/js/progress.js
+msgid "Did not run"
+msgstr "Niet uitgevoerd"
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "taking longer than usual (%(time)s, usually %(usual)s)"
+msgstr "duurt langer dan normaal (%(time)s, normaal %(usual)s)"
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "snapshot %(current)s of %(total)s (%(name)s)"
+msgstr "snapshot %(current)s van %(total)s (%(name)s)"
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "%(num)s file · %(size)s sent"
+msgid_plural "%(num)s files · %(size)s sent"
+msgstr[0] "%(num)s bestand · %(size)s verstuurd"
+msgstr[1] "%(num)s bestanden · %(size)s verstuurd"
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "(limit %(speed)s/s)"
+msgstr "(limiet %(speed)s/s)"
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "%(done)s of %(num)s snapshot sent"
+msgid_plural "%(done)s of %(num)s snapshots sent"
+msgstr[0] "%(done)s van %(num)s snapshot verstuurd"
+msgstr[1] "%(done)s van %(num)s snapshots verstuurd"
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "%(num)s snapshot failed"
+msgid_plural "%(num)s snapshots failed"
+msgstr[0] "%(num)s snapshot mislukt"
+msgstr[1] "%(num)s snapshots mislukt"
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "%(run)s · task %(index)s of %(total)s: %(task)s"
+msgstr "%(run)s · taak %(index)s van %(total)s: %(task)s"
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "at %(path)s"
+msgstr "bij %(path)s"
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "%(done)s of %(total)s"
+msgstr "%(done)s van %(total)s"
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "Task %(index)s of %(total)s: %(task)s"
+msgstr "Taak %(index)s van %(total)s: %(task)s"
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "Task: %(task)s"
+msgstr "Taak: %(task)s"
+
+#: src/web/static/js/progress.js src/web/static/js/run_status.js
+#, python-format
+msgid "%(time)s · no estimate yet"
+msgstr "%(time)s · nog geen schatting"
+
+#: src/web/static/js/progress.js src/web/static/js/run_status.js
+#, python-format
+msgid "about %(time)s left"
+msgstr "nog ongeveer %(time)s"
+
+#: src/web/static/js/progress.js src/web/static/js/run_status.js
+msgid "Checking the remote store"
+msgstr "De externe opslag bekijken"
+
+#: src/web/static/js/progress.js src/web/static/js/run_status.js
+msgid "No snapshots to send"
+msgstr "Geen snapshots te versturen"
+
+#: src/web/static/js/progress.js src/web/static/js/run_status.js
+msgid "Counting the snapshot"
+msgstr "De snapshot tellen"
+
+#: src/web/static/js/progress.js src/web/static/js/run_status.js
+msgid "Checking the source"
+msgstr "De bron bekijken"
+
+#: src/web/static/js/progress.js src/web/templates/web/dashboard.html
+#: src/web/templates/web/history.html src/web/templates/web/progress.html
+msgid "Failed"
+msgstr "Mislukt"
+
+#: src/web/static/js/progress.js src/web/templates/web/history.html
+msgid "Skipped"
+msgstr "Overgeslagen"
+
+#: src/web/static/js/progress.js src/web/templates/web/history.html src/web/templates/web/progress.html
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
+msgid "Stopped"
+msgstr "Gestopt"
+
+#: src/web/static/js/progress.js src/web/templates/web/progress.html
+#, python-format
+msgid "%(num)s line"
+msgid_plural "%(num)s lines"
+msgstr[0] "%(num)s regel"
+msgstr[1] "%(num)s regels"
+
+#: src/web/static/js/progress.js src/web/templates/web/progress.html
+msgid "No run yet"
+msgstr "Nog geen backup"
+
+#: src/web/static/js/progress.js src/web/templates/web/progress.html
+msgid "Completed"
+msgstr "Klaar"
+
+#: src/web/static/js/progress.js src/web/templates/web/progress.html
+#, python-format
+msgid "Started %(time)s"
+msgstr "Begonnen om %(time)s"
+
+#: src/web/static/js/progress.js src/web/templates/web/progress.html
+msgid "Stop the check"
+msgstr "Stop de controle"
+
+#: src/web/static/js/progress.js src/web/templates/web/progress.html
+msgid "Stop the backup"
+msgstr "Stop de backup"
+
+#: src/web/static/js/run_status.js
+msgid "Backup finished"
+msgstr "Backup klaar"
+
+#: src/web/static/js/run_status.js
+msgid "Backup stopped"
+msgstr "Backup gestopt"
+
+#: src/web/static/js/run_status.js
+msgid "Backup failed"
+msgstr "Backup mislukt"
+
+#: src/web/static/js/run_status.js
+msgid "Backup ended"
+msgstr "Backup afgelopen"
+
+#: src/web/static/js/run_status.js
+msgid "Restore running"
+msgstr "Er wordt iets teruggezet"
+
+#: src/web/static/js/run_status.js
+msgid "Restore finished"
+msgstr "Terugzetten klaar"
+
+#: src/web/static/js/run_status.js
+msgid "Restore stopped"
+msgstr "Terugzetten gestopt"
+
+#: src/web/static/js/run_status.js
+msgid "Restore failed"
+msgstr "Terugzetten mislukt"
+
+#: src/web/static/js/run_status.js
+msgid "Restore ended"
+msgstr "Terugzetten afgelopen"
+
+#: src/web/static/js/run_status.js
+msgid "Check running"
+msgstr "Er loopt een controle"
+
+#: src/web/static/js/run_status.js
+msgid "Check finished"
+msgstr "Controle klaar"
+
+#: src/web/static/js/run_status.js
+msgid "Check stopped"
+msgstr "Controle gestopt"
+
+#: src/web/static/js/run_status.js
+msgid "Check failed"
+msgstr "Controle mislukt"
+
+#: src/web/static/js/run_status.js
+msgid "Check ended"
+msgstr "Controle afgelopen"
+
+#: src/web/static/js/run_status.js
+msgid "A restore is running"
+msgstr "Er wordt iets teruggezet"
+
+#: src/web/static/js/run_status.js
+msgid "A check is running"
+msgstr "Er loopt een controle"
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "%(done)s of %(num)s file"
+msgid_plural "%(done)s of %(num)s files"
+msgstr[0] "%(done)s van %(num)s bestand"
+msgstr[1] "%(done)s van %(num)s bestanden"
+
+#: src/web/static/js/run_status.js
+msgid "Starting"
+msgstr "Begint"
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "taking longer than usual (usually %(time)s)"
+msgstr "duurt langer dan normaal (normaal %(time)s)"
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "snapshot %(current)s of %(total)s"
+msgstr "snapshot %(current)s van %(total)s"
+
+#: src/web/static/js/run_status.js
+msgid "Removing old snapshots"
+msgstr "Oude snapshots opruimen"
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "%(task)s · task %(index)s of %(total)s"
+msgstr "%(task)s · taak %(index)s van %(total)s"
+
+#: src/web/static/js/run_status.js
+msgid "Restored"
+msgstr "Teruggezet"
+
+#: src/web/static/js/run_status.js
+msgid "The restore failed: see Details"
+msgstr "Het terugzetten is mislukt: zie Details"
+
+#: src/web/static/js/run_status.js
+msgid "No faults found"
+msgstr "Geen fouten gevonden"
+
+#: src/web/static/js/run_status.js
+msgid "Faults found, or the check did not complete: see the history"
+msgstr "Er zijn fouten gevonden, of de controle is niet afgemaakt: zie de geschiedenis"
+
+#: src/web/static/js/run_status.js
+msgid "The backup run stopped with an error"
+msgstr "De backup stopte door een fout"
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "%(count)s of %(total)s tasks failed: %(tasks)s"
+msgstr "%(count)s van %(total)s taken mislukt: %(tasks)s"
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "%(task)s failed"
+msgstr "%(task)s is mislukt"
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "Stopped: %(done)s of %(total)s tasks finished"
+msgstr "Gestopt: %(done)s van %(total)s taken klaar"
+
+#: src/web/static/js/run_status.js
+msgid "Stopped while counting the space: the backup is complete"
+msgstr "Gestopt tijdens het tellen van de ruimte: de backup is compleet"
+
+#: src/web/static/js/run_status.js
+msgid "Stopped: earlier snapshots are as they were"
+msgstr "Gestopt: eerdere snapshots zijn niet veranderd"
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "All %(total)s tasks succeeded"
+msgstr "Alle %(total)s taken gelukt"
+
+#: src/web/static/js/run_status.js
+msgid "Stop the check? It only reads: nothing changes."
+msgstr "De controle stoppen? Die leest alleen: er verandert niets."
+
+#: src/web/static/js/run_status.js
+msgid "Stop this backup?"
+msgstr "Deze backup stoppen?"
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "The snapshot of %(task)s that is being made is removed. Earlier snapshots stay as they are."
+msgstr ""
+"De snapshot van %(task)s die nu wordt gemaakt, wordt verwijderd. Eerdere snapshots blijven zoals "
+"ze zijn."
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid ""
+"Removing old snapshots of %(task)s finishes first. The new snapshot stays, and the next run sends"
+" it to the remote store."
+msgstr ""
+"Het opruimen van oude snapshots van %(task)s wordt eerst afgemaakt. De nieuwe snapshot blijft, en"
+" de volgende backup verstuurt die naar de externe opslag."
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid ""
+"The new snapshot of %(task)s stays on the local store. The next run sends what is not on the "
+"remote store yet."
+msgstr ""
+"De nieuwe snapshot van %(task)s blijft in de lokale opslag. De volgende backup verstuurt wat nog "
+"niet in de externe opslag staat."
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "The backup of %(task)s is complete; only counting its space stops."
+msgstr "De backup van %(task)s is compleet; alleen het tellen van de ruimte stopt."
+
+#: src/web/static/js/run_status.js
+msgid "Snapshots that are complete stay as they are."
+msgstr "Snapshots die compleet zijn, blijven zoals ze zijn."
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "This task does not run: %(tasks)s."
+msgid_plural "These tasks do not run: %(tasks)s."
+msgstr[0] "Deze taak wordt niet uitgevoerd: %(tasks)s."
+msgstr[1] "Deze taken worden niet uitgevoerd: %(tasks)s."
+
+#: src/web/static/js/run_status.js
+msgid "The schedule does not change."
+msgstr "Het schema verandert niet."
+
+#: src/web/static/js/run_status.js src/web/templates/web/base.html
+msgid "A backup is running"
+msgstr "Er wordt een backup gemaakt"
+
+#: src/web/static/js/run_status.js src/web/templates/web/dashboard.html
+msgid "Backup running"
+msgstr "Er wordt een backup gemaakt"
+
+#: src/web/static/js/run_status.js src/web/templates/web/dashboard.html
+#: src/web/templates/web/progress.html
+msgid "running"
+msgstr "bezig"
+
+#: src/web/static/js/run_status.js src/web/templates/web/dashboard.html
+#: src/web/templates/web/progress.html
+msgid "succeeded"
+msgstr "gelukt"
+
+#: src/web/static/js/run_status.js src/web/templates/web/dashboard.html
+#: src/web/templates/web/progress.html
+msgid "failed"
+msgstr "mislukt"
+
+#: src/web/static/js/run_status.js src/web/templates/web/dashboard.html
+#: src/web/templates/web/progress.html
+msgid "stopped"
+msgstr "gestopt"
+
+#: src/web/static/js/run_status.js src/web/templates/web/history.html
+msgid "Succeeded"
+msgstr "Gelukt"
+
+#: src/web/static/js/run_status.js src/web/templates/web/progress.html
+msgid "pending"
+msgstr "wacht"
+
+#: src/web/static/js/run_status.js src/web/templates/web/progress.html
+msgid "skipped"
+msgstr "overgeslagen"
 
 #: src/web/static/js/snapshot_compare.js
 msgid "before"
@@ -226,13 +1259,6 @@ msgstr "Zoeken in %(name)s: %(count)s onderdelen…"
 
 #: src/web/static/js/snapshot_find.js
 #, python-format
-msgid "%(num)s snapshot"
-msgid_plural "%(num)s snapshots"
-msgstr[0] "%(num)s snapshot"
-msgstr[1] "%(num)s snapshots"
-
-#: src/web/static/js/snapshot_find.js
-#, python-format
 msgid "%(num)s file found in %(where)s."
 msgid_plural "%(num)s files found in %(where)s."
 msgstr[0] "%(num)s bestand gevonden in %(where)s."
@@ -263,6 +1289,13 @@ msgstr[1] "Gestopt. Tot dan toe %(num)s bestanden gevonden."
 #: src/web/static/js/snapshot_find.js
 msgid "The search broke off; try again."
 msgstr "Het zoeken is afgebroken; probeer het opnieuw."
+
+#: src/web/static/js/snapshot_find.js src/web/templates/web/task_space.html
+#, python-format
+msgid "%(num)s snapshot"
+msgid_plural "%(num)s snapshots"
+msgstr[0] "%(num)s snapshot"
+msgstr[1] "%(num)s snapshots"
 
 #: src/web/templates/web/_help.html
 #, python-format
@@ -302,6 +1335,38 @@ msgstr "de eerste van elk jaar, 6 jaar lang"
 msgid "A snapshot no rule keeps any more goes at the next backup."
 msgstr "Een snapshot die onder geen regel meer valt, gaat weg bij de volgende backup."
 
+#: src/web/templates/web/_schedule_form_fields.html
+msgid "Cron expression"
+msgstr "Cron-expressie"
+
+#: src/web/templates/web/_schedule_form_fields.html
+msgid "Quick presets"
+msgstr "Snel kiezen"
+
+#: src/web/templates/web/_schedule_form_fields.html
+msgid "Daily 04:00"
+msgstr "Dagelijks 04:00"
+
+#: src/web/templates/web/_schedule_form_fields.html
+msgid "Daily 22:00"
+msgstr "Dagelijks 22:00"
+
+#: src/web/templates/web/_schedule_form_fields.html
+msgid "Weekly Sun 03:00"
+msgstr "Wekelijks zo 03:00"
+
+#: src/web/templates/web/_schedule_form_fields.html
+msgid "Monthly 1st"
+msgstr "Maandelijks de 1e"
+
+#: src/web/templates/web/_schedule_form_fields.html
+msgid "Enable automatic scheduling"
+msgstr "Automatisch backups maken"
+
+#: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/schedule.html
+msgid "Cron expressions in the documentation"
+msgstr "Cron-expressies, in de documentatie"
+
 #: src/web/templates/web/base.html
 msgid "Skip to the content"
 msgstr "Naar de inhoud"
@@ -315,28 +1380,8 @@ msgid "Toggle navigation"
 msgstr "Menu openen of sluiten"
 
 #: src/web/templates/web/base.html
-msgid "Dashboard"
-msgstr "Dashboard"
-
-#: src/web/templates/web/base.html
-msgid "Progress"
-msgstr "Voortgang"
-
-#: src/web/templates/web/base.html
-msgid "A backup is running"
-msgstr "Er wordt een backup gemaakt"
-
-#: src/web/templates/web/base.html
-msgid "Schedule"
-msgstr "Schema"
-
-#: src/web/templates/web/base.html
 msgid "Settings"
 msgstr "Instellingen"
-
-#: src/web/templates/web/base.html
-msgid "Tasks"
-msgstr "Taken"
 
 #: src/web/templates/web/base.html
 msgid "Configuration"
@@ -367,10 +1412,6 @@ msgid "Logout"
 msgstr "Uitloggen"
 
 #: src/web/templates/web/base.html
-msgid "Close"
-msgstr "Sluiten"
-
-#: src/web/templates/web/base.html
 msgid "Release notes"
 msgstr "Wat er nieuw is in deze versie"
 
@@ -378,9 +1419,30 @@ msgstr "Wat er nieuw is in deze versie"
 msgid "Version"
 msgstr "Versie"
 
+#: src/web/templates/web/base.html src/web/templates/web/dashboard.html
+msgid "Tasks"
+msgstr "Taken"
+
+#: src/web/templates/web/base.html src/web/templates/web/dashboard.html
+msgid "Close"
+msgstr "Sluiten"
+
+#: src/web/templates/web/base.html src/web/templates/web/dashboard.html
+#: src/web/templates/web/history.html src/web/templates/web/task_space.html
+msgid "Dashboard"
+msgstr "Dashboard"
+
+#: src/web/templates/web/base.html src/web/templates/web/progress.html
+msgid "Progress"
+msgstr "Voortgang"
+
+#: src/web/templates/web/base.html src/web/templates/web/schedule.html
+msgid "Schedule"
+msgstr "Schema"
+
 #: src/web/templates/web/base.html src/web/templates/web/snapshot_browse.html
 #: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
-#: src/web/templates/web/snapshots.html
+#: src/web/templates/web/snapshots.html src/web/templates/web/task_space.html
 msgid "Snapshots"
 msgstr "Snapshots"
 
@@ -400,6 +1462,411 @@ msgstr ""
 msgid "Back to Mnemosynce"
 msgstr "Terug naar Mnemosynce"
 
+#: src/web/templates/web/dashboard.html
+msgid "Full history"
+msgstr "Hele geschiedenis"
+
+#: src/web/templates/web/dashboard.html
+msgid "Setup checklist"
+msgstr "Nog in te stellen"
+
+#: src/web/templates/web/dashboard.html
+msgid "The setup checklist in the documentation"
+msgstr "Wat er nog is in te stellen, in de documentatie"
+
+#: src/web/templates/web/dashboard.html
+msgid "Config"
+msgstr "Configuratie"
+
+#: src/web/templates/web/dashboard.html
+msgid "SSH Key"
+msgstr "SSH-sleutel"
+
+#: src/web/templates/web/dashboard.html
+msgid "Connection tested"
+msgstr "Verbinding getest"
+
+#: src/web/templates/web/dashboard.html
+msgid "Schedule set"
+msgstr "Schema ingesteld"
+
+#: src/web/templates/web/dashboard.html
+msgid "Not yet tested:"
+msgstr "Nog niet getest:"
+
+#: src/web/templates/web/dashboard.html
+msgid "Manage SSH keys"
+msgstr "SSH-sleutels beheren"
+
+#: src/web/templates/web/dashboard.html
+msgid "Set schedule"
+msgstr "Schema instellen"
+
+#: src/web/templates/web/dashboard.html
+msgid "Details"
+msgstr "Details"
+
+#: src/web/templates/web/dashboard.html
+msgid "Progress of the current step"
+msgstr "Voortgang van de huidige stap"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "The backup of %(when)s did not run: %(reason)s."
+msgstr "De backup van %(when)s is niet gemaakt: %(reason)s."
+
+#: src/web/templates/web/dashboard.html
+msgid "A backup is already running"
+msgstr "Er wordt al een backup gemaakt"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "Run the backup of %(when)s now"
+msgstr "Maak de backup van %(when)s nu"
+
+#: src/web/templates/web/dashboard.html
+msgid "Dismiss"
+msgstr "Sluiten"
+
+#: src/web/templates/web/dashboard.html
+msgid ""
+"<strong>You will not hear when a backup fails:</strong> neither email nor notifications are set, "
+"so only this page shows it."
+msgstr ""
+"<strong>Je krijgt geen bericht als een backup mislukt:</strong> er zijn geen e-mail en geen "
+"meldingen ingesteld, dus alleen deze pagina laat het zien."
+
+#: src/web/templates/web/dashboard.html
+msgid "How you hear that something is wrong in the documentation"
+msgstr "Hoe je hoort dat er iets mis is, in de documentatie"
+
+#: src/web/templates/web/dashboard.html
+msgid "Notifications are not sent:"
+msgstr "Er worden geen meldingen verstuurd:"
+
+#: src/web/templates/web/dashboard.html
+msgid "Push notifications in the documentation"
+msgstr "Pushmeldingen, in de documentatie"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "%(count)s task without a successful backup for longer than its limit:"
+msgid_plural "%(count)s tasks without a successful backup for longer than their limit:"
+msgstr[0] "%(count)s taak heeft langer dan de limiet geen geslaagde backup:"
+msgstr[1] "%(count)s taken hebben langer dan hun limiet geen geslaagde backup:"
+
+#: src/web/templates/web/dashboard.html
+msgid "A backup that stopped in the documentation"
+msgstr "Een backup die niet meer loopt, in de documentatie"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "The local store is full in about %(days)s day"
+msgid_plural "The local store is full in about %(days)s days"
+msgstr[0] "De lokale opslag is over ongeveer %(days)s dag vol"
+msgstr[1] "De lokale opslag is over ongeveer %(days)s dagen vol"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "The remote store is full in about %(days)s day"
+msgid_plural "The remote store is full in about %(days)s days"
+msgstr[0] "De externe opslag is over ongeveer %(days)s dag vol"
+msgstr[1] "De externe opslag is over ongeveer %(days)s dagen vol"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid ""
+"at the pace it filled up over the last %(days)s days: %(free)s free, and about %(pace)s more a "
+"day."
+msgstr ""
+"als het zo doorgaat als de laatste %(days)s dagen: %(free)s vrij, en er komt per dag ongeveer "
+"%(pace)s bij."
+
+#: src/web/templates/web/dashboard.html
+msgid "The local store in the documentation"
+msgstr "De lokale opslag, in de documentatie"
+
+#: src/web/templates/web/dashboard.html
+msgid "The remote store in the documentation"
+msgstr "De externe opslag, in de documentatie"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "Total runs, %(count)s stopped"
+msgstr "Backups in totaal, %(count)s gestopt"
+
+#: src/web/templates/web/dashboard.html
+msgid "Total runs"
+msgstr "Backups in totaal"
+
+#: src/web/templates/web/dashboard.html
+msgid "Successful"
+msgstr "Gelukt"
+
+#: src/web/templates/web/dashboard.html
+msgid "Last run"
+msgstr "Laatste backup"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "of %(size)s, %(share)s%% used"
+msgstr "van %(size)s, %(share)s%% in gebruik"
+
+#: src/web/templates/web/dashboard.html
+msgid "Not enough history yet to tell how fast it fills"
+msgstr "Nog te weinig gegevens om te zien hoe snel de opslag vol raakt"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "Not filling up over the last %(days)s days"
+msgstr "Raakte de laatste %(days)s dagen niet voller"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "About %(pace)s a day: full in about %(days)s day"
+msgid_plural "About %(pace)s a day: full in about %(days)s days"
+msgstr[0] "Ongeveer %(pace)s per dag: over ongeveer %(days)s dag vol"
+msgstr[1] "Ongeveer %(pace)s per dag: over ongeveer %(days)s dagen vol"
+
+#: src/web/templates/web/dashboard.html
+msgid "Backups"
+msgstr "Backups"
+
+#: src/web/templates/web/dashboard.html
+msgid "Other data"
+msgstr "Andere gegevens"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "Backups %(size)s"
+msgstr "Backups %(size)s"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "Other data %(size)s"
+msgstr "Andere gegevens %(size)s"
+
+#: src/web/templates/web/dashboard.html
+msgid "Not all could be counted for"
+msgstr "Niet alles kon worden geteld voor"
+
+#: src/web/templates/web/dashboard.html
+msgid "The task list in the configuration cannot be read, so tasks cannot be started here:"
+msgstr ""
+"De lijst met taken in de configuratie kan niet worden gelezen, dus je kunt hier geen taken "
+"starten:"
+
+#: src/web/templates/web/dashboard.html
+msgid "Runs"
+msgstr "Aantal"
+
+#: src/web/templates/web/dashboard.html
+msgid "Success rate"
+msgstr "Percentage gelukt"
+
+#: src/web/templates/web/dashboard.html
+msgid "Usually takes"
+msgstr "Duurt normaal"
+
+#: src/web/templates/web/dashboard.html
+msgid "Median of the last five successful runs"
+msgstr "Mediaan van de laatste vijf geslaagde backups"
+
+#: src/web/templates/web/dashboard.html
+msgid "What its snapshots take on the disk, each file counted once"
+msgstr "Wat de snapshots op de schijf innemen, elk bestand één keer geteld"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "The limit is %(num)s day"
+msgid_plural "The limit is %(num)s days"
+msgstr[0] "De limiet is %(num)s dag"
+msgstr[1] "De limiet is %(num)s dagen"
+
+#: src/web/templates/web/dashboard.html
+msgid "Not run yet"
+msgstr "Nog geen backup"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "%(count)s stopped: not counted as failed, nor in the success rate"
+msgstr "%(count)s gestopt: telt niet als mislukt, en ook niet mee in het percentage"
+
+#: src/web/templates/web/dashboard.html
+msgid "Stopped each time"
+msgstr "Elke keer gestopt"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "As full copies: %(size)s"
+msgstr "Als volledige kopieën: %(size)s"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "Start %(task)s now"
+msgstr "Start %(task)s nu"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "History of %(task)s"
+msgstr "Geschiedenis van %(task)s"
+
+#: src/web/templates/web/dashboard.html
+msgid "Recent runs"
+msgstr "Laatste activiteit"
+
+#: src/web/templates/web/dashboard.html
+msgid "See all"
+msgstr "Alles bekijken"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "Stopped after %(time)s"
+msgstr "Gestopt na %(time)s"
+
+#: src/web/templates/web/dashboard.html
+msgid "interrupted"
+msgstr "onderbroken"
+
+#: src/web/templates/web/dashboard.html
+msgid "not run"
+msgstr "niet uitgevoerd"
+
+#: src/web/templates/web/dashboard.html
+msgid "No backup runs recorded yet."
+msgstr "Er zijn nog geen backups gemaakt."
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/history.html
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
+msgid "Interrupted"
+msgstr "Onderbroken"
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/progress.html
+msgid "Edit configuration"
+msgstr "Configuratie bewerken"
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/progress.html
+msgid "Test connections"
+msgstr "Verbindingen testen"
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/progress.html
+#: src/web/templates/web/schedule.html
+msgid "Run now"
+msgstr "Nu starten"
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/schedule.html
+msgid "Task"
+msgstr "Taak"
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/snapshot_browse.html
+#: src/web/templates/web/snapshot_list.html
+msgid "Actions"
+msgstr "Acties"
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/snapshot_list.html
+#, python-format
+msgid "Snapshots of %(task)s"
+msgstr "Snapshots van %(task)s"
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
+msgid "Local store"
+msgstr "Lokale opslag"
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
+msgid "Remote store"
+msgstr "Externe opslag"
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
+#, python-format
+msgid "Counted %(when)s"
+msgstr "Geteld %(when)s"
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
+#, python-format
+msgid "%(size)s free"
+msgstr "%(size)s vrij"
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
+msgid "Space"
+msgstr "Ruimte"
+
+#: src/web/templates/web/history.html
+msgid "Run History"
+msgstr "Geschiedenis"
+
+#: src/web/templates/web/history.html
+msgid "Monthly check"
+msgstr "Maandelijkse controle"
+
+#: src/web/templates/web/history.html
+msgid "A file or folder put back in the source."
+msgstr "Een bestand of map die is teruggezet in de bron."
+
+#: src/web/templates/web/history.html
+msgid "A snapshot read again and compared with another copy."
+msgstr "Een snapshot die opnieuw is gelezen en vergeleken met een andere kopie."
+
+#: src/web/templates/web/history.html
+msgid "Step"
+msgstr "Stap"
+
+#: src/web/templates/web/history.html
+msgid "Result"
+msgstr "Resultaat"
+
+#: src/web/templates/web/history.html
+msgid "Started"
+msgstr "Begonnen"
+
+#: src/web/templates/web/history.html
+msgid "Elapsed"
+msgstr "Duur"
+
+#: src/web/templates/web/history.html
+msgid "What the check found, file by file"
+msgstr "Wat de controle vond, per bestand"
+
+#: src/web/templates/web/history.html
+msgid "Newer"
+msgstr "Nieuwer"
+
+#: src/web/templates/web/history.html
+#, python-format
+msgid "Page %(page)s"
+msgstr "Pagina %(page)s"
+
+#: src/web/templates/web/history.html
+msgid "Older"
+msgstr "Ouder"
+
+#: src/web/templates/web/history.html
+#, python-format
+msgid "No runs recorded for task <strong>%(task_name)s</strong> yet."
+msgstr "Er is nog niets gedaan voor taak <strong>%(task_name)s</strong>."
+
+#: src/web/templates/web/history.html
+msgid "No runs recorded yet."
+msgstr "Er is nog niets gedaan."
+
+#: src/web/templates/web/history.html src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_list.html
+msgid "OK"
+msgstr "OK"
+
+#: src/web/templates/web/history.html src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_list.html src/web/templates/web/snapshot_restore.html
+msgid "From"
+msgstr "Van"
+
+#: src/web/templates/web/history.html src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_list.html src/web/templates/web/snapshot_restore.html
+msgid "To"
+msgstr "Naar"
+
+#: src/web/templates/web/history.html src/web/templates/web/snapshot_list.html
+msgid "All tasks"
+msgstr "Alle taken"
+
 #: src/web/templates/web/login.html
 msgid "Log in"
 msgstr "Inloggen"
@@ -411,6 +1878,261 @@ msgstr "Gebruikersnaam"
 #: src/web/templates/web/login.html
 msgid "Password"
 msgstr "Wachtwoord"
+
+#: src/web/templates/web/progress.html
+msgid "Restore or check progress"
+msgstr "Voortgang van het terugzetten of de controle"
+
+#: src/web/templates/web/progress.html
+msgid "Backup"
+msgstr "Backup"
+
+#: src/web/templates/web/progress.html
+msgid "Backup progress"
+msgstr "Voortgang van de backup"
+
+#: src/web/templates/web/progress.html
+msgid "Sync"
+msgstr "Versturen"
+
+#: src/web/templates/web/progress.html
+msgid "Sync progress"
+msgstr "Voortgang van het versturen"
+
+#: src/web/templates/web/progress.html
+msgid "The last run encountered errors."
+msgstr "Bij de laatste backup ging er iets mis."
+
+#: src/web/templates/web/progress.html
+msgid "log output"
+msgstr "log"
+
+#: src/web/templates/web/progress.html
+msgid "Follow the newest line"
+msgstr "Volg de nieuwste regel"
+
+#: src/web/templates/web/progress.html
+msgid "Clear the log shown here"
+msgstr "Maak het log hier leeg"
+
+#: src/web/templates/web/progress.html
+msgid "Log output"
+msgstr "Log"
+
+#: src/web/templates/web/progress.html
+msgid "View run history"
+msgstr "Bekijk de geschiedenis"
+
+#: src/web/templates/web/progress.html src/web/templates/web/snapshot_restore.html
+msgid "Restore"
+msgstr "Terugzetten"
+
+#: src/web/templates/web/schedule.html
+#, python-format
+msgid ""
+"Set a global default schedule that applies to all tasks, then override individual tasks as "
+"needed. All times are in the server's time zone, <strong>%(time_zone)s</strong>."
+msgstr ""
+"Stel een algemeen schema in voor alle taken, en geef een taak een eigen schema waar dat nodig is."
+" Alle tijden zijn in de tijdzone van de server, <strong>%(time_zone)s</strong>."
+
+#: src/web/templates/web/schedule.html
+msgid "Global default schedule"
+msgstr "Algemeen schema"
+
+#: src/web/templates/web/schedule.html
+msgid "Active"
+msgstr "Actief"
+
+#: src/web/templates/web/schedule.html
+msgid "Disabled"
+msgstr "Uitgeschakeld"
+
+#: src/web/templates/web/schedule.html
+msgid "Applied to all tasks that don't have their own schedule override."
+msgstr "Geldt voor alle taken zonder eigen schema."
+
+#: src/web/templates/web/schedule.html
+msgid "Save"
+msgstr "Opslaan"
+
+#: src/web/templates/web/schedule.html
+msgid "Remove the global schedule?"
+msgstr "Het algemene schema verwijderen?"
+
+#: src/web/templates/web/schedule.html
+msgid "Remove"
+msgstr "Verwijderen"
+
+#: src/web/templates/web/schedule.html
+msgid "Run backup now"
+msgstr "Nu een backup maken"
+
+#: src/web/templates/web/schedule.html
+msgid "Trigger all tasks immediately, outside the regular schedule."
+msgstr "Start alle taken meteen, los van het schema."
+
+#: src/web/templates/web/schedule.html
+msgid "Backup is running…"
+msgstr "Er wordt een backup gemaakt…"
+
+#: src/web/templates/web/schedule.html
+msgid "Upcoming runs"
+msgstr "Volgende backups"
+
+#: src/web/templates/web/schedule.html
+msgid "Cron"
+msgstr "Cron"
+
+#: src/web/templates/web/schedule.html
+msgid "Next run"
+msgstr "Volgende backup"
+
+#: src/web/templates/web/schedule.html
+msgid "override"
+msgstr "eigen schema"
+
+#: src/web/templates/web/schedule.html
+msgid "Per-task overrides"
+msgstr "Eigen schema per taak"
+
+#: src/web/templates/web/schedule.html
+msgid "Per-task schedules in the documentation"
+msgstr "Een eigen schema per taak, in de documentatie"
+
+#: src/web/templates/web/schedule.html
+msgid "inherits global"
+msgstr "algemeen schema"
+
+#: src/web/templates/web/schedule.html
+msgid "Cron override"
+msgstr "Eigen cron-expressie"
+
+#: src/web/templates/web/schedule.html
+msgid "Enable for this task"
+msgstr "Inschakelen voor deze taak"
+
+#: src/web/templates/web/schedule.html
+msgid "Save override"
+msgstr "Eigen schema opslaan"
+
+#: src/web/templates/web/schedule.html
+#, python-format
+msgid "Remove override for %(task)s? It will inherit the global schedule."
+msgstr "Het eigen schema van %(task)s verwijderen? Dan geldt het algemene schema."
+
+#: src/web/templates/web/schedule.html
+msgid "Reset"
+msgstr "Terug naar algemeen"
+
+#: src/web/templates/web/schedule.html
+msgid "Email reports"
+msgstr "Rapporten per e-mail"
+
+#: src/web/templates/web/schedule.html
+msgid "Email reports in the documentation"
+msgstr "Rapporten per e-mail, in de documentatie"
+
+#: src/web/templates/web/schedule.html
+#, python-format
+msgid ""
+"No email is sent: <code>email_sender</code> and <code>email_report</code> are not in the <a "
+"href=\"%(url)s\">configuration</a>. The choice below counts once they are."
+msgstr ""
+"Er wordt geen e-mail verstuurd: <code>email_sender</code> en <code>email_report</code> staan niet"
+" in de <a href=\"%(url)s\">configuratie</a>. De keuze hieronder geldt zodra ze er staan."
+
+#: src/web/templates/web/schedule.html
+msgid "When to email"
+msgstr "Wanneer een e-mail"
+
+#: src/web/templates/web/schedule.html
+msgid "After every run"
+msgstr "Na elke backup"
+
+#: src/web/templates/web/schedule.html
+msgid "A report of each run, also when all went well."
+msgstr "Een rapport van elke backup, ook als alles goed ging."
+
+#: src/web/templates/web/schedule.html
+msgid "Only when something failed"
+msgstr "Alleen als er iets is mislukt"
+
+#: src/web/templates/web/schedule.html
+msgid "A task or step failed, or a run was interrupted or missed."
+msgstr "Een taak of stap is mislukt, of een backup is onderbroken of overgeslagen."
+
+#: src/web/templates/web/schedule.html
+msgid "A weekly summary"
+msgstr "Een wekelijkse samenvatting"
+
+#: src/web/templates/web/schedule.html
+msgid "The runs of the week, plus a report right away when something failed."
+msgstr "De backups van de week, en meteen een rapport als er iets is mislukt."
+
+#: src/web/templates/web/schedule.html
+msgid "Weekly summary on"
+msgstr "Wekelijkse samenvatting op"
+
+#: src/web/templates/web/schedule.html
+msgid "at"
+msgstr "om"
+
+#: src/web/templates/web/schedule.html
+msgid "Cron reference"
+msgstr "Cron in het kort"
+
+#: src/web/templates/web/schedule.html
+msgid "Field"
+msgstr "Veld"
+
+#: src/web/templates/web/schedule.html
+msgid "Values"
+msgstr "Waarden"
+
+#: src/web/templates/web/schedule.html
+msgid "Special chars"
+msgstr "Speciale tekens"
+
+#: src/web/templates/web/schedule.html
+msgid "Minute"
+msgstr "Minuut"
+
+#: src/web/templates/web/schedule.html
+msgid "Hour"
+msgstr "Uur"
+
+#: src/web/templates/web/schedule.html
+msgid "Day of month"
+msgstr "Dag van de maand"
+
+#: src/web/templates/web/schedule.html
+msgid "Month"
+msgstr "Maand"
+
+#: src/web/templates/web/schedule.html
+msgid "Day of week"
+msgstr "Dag van de week"
+
+#: src/web/templates/web/schedule.html
+msgid "0–6 (Sun=0)"
+msgstr "0–6 (zo=0)"
+
+#: src/web/templates/web/schedule.html
+msgid "any"
+msgstr "elke"
+
+#: src/web/templates/web/schedule.html
+msgid "list"
+msgstr "lijst"
+
+#: src/web/templates/web/schedule.html
+msgid "range"
+msgstr "reeks"
+
+#: src/web/templates/web/schedule.html
+msgid "step"
+msgstr "stap"
 
 #: src/web/templates/web/snapshot_browse.html
 msgid "This folder in another snapshot"
@@ -488,17 +2210,14 @@ msgid "Size"
 msgstr "Grootte"
 
 #: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_list.html
-msgid "Snapshot"
-msgstr "Snapshot"
-
-#: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_list.html
-msgid "Actions"
-msgstr "Acties"
-
-#: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_list.html
 #, python-format
 msgid "Download %(name)s as a zip"
 msgstr "%(name)s downloaden als zip"
+
+#: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/task_space.html
+msgid "Snapshot"
+msgstr "Snapshot"
 
 #: src/web/templates/web/snapshot_check.html
 #, python-format
@@ -557,10 +2276,6 @@ msgid "Check of <span class=\"font-monospace\">%(name)s</span>"
 msgstr "Controle van <span class=\"font-monospace\">%(name)s</span>"
 
 #: src/web/templates/web/snapshot_check.html
-msgid "Running"
-msgstr "Bezig"
-
-#: src/web/templates/web/snapshot_check.html
 msgid "Faults found"
 msgstr "Fouten gevonden"
 
@@ -613,21 +2328,9 @@ msgid "Removed"
 msgstr "Verwijderd"
 
 #: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_compare.html
-#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_list.html src/web/templates/web/task_space.html
 msgid "Added"
 msgstr "Toegevoegd"
-
-#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
-msgid "OK"
-msgstr "OK"
-
-#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
-msgid "Stopped"
-msgstr "Gestopt"
-
-#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
-msgid "Interrupted"
-msgstr "Onderbroken"
 
 #: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
 msgid "Against the remote store"
@@ -679,31 +2382,8 @@ msgid "Compare"
 msgstr "Vergelijken"
 
 #: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
-msgid "Stop"
-msgstr "Stoppen"
-
-#: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
 msgid "File"
 msgstr "Bestand"
-
-#: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
-#: src/web/templates/web/snapshot_restore.html
-msgid "From"
-msgstr "Van"
-
-#: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
-#: src/web/templates/web/snapshot_restore.html
-msgid "To"
-msgstr "Naar"
-
-#: src/web/templates/web/snapshot_list.html
-#, python-format
-msgid "Snapshots of %(task)s"
-msgstr "Snapshots van %(task)s"
-
-#: src/web/templates/web/snapshot_list.html
-msgid "All tasks"
-msgstr "Alle taken"
 
 #: src/web/templates/web/snapshot_list.html
 msgid "Find a file in all snapshots"
@@ -780,14 +2460,6 @@ msgid "New or changed since the snapshot before, as last counted"
 msgstr "Nieuw of gewijzigd sinds de vorige snapshot, zoals het laatst geteld"
 
 #: src/web/templates/web/snapshot_list.html
-msgid "Kept"
-msgstr "Bewaard"
-
-#: src/web/templates/web/snapshot_list.html
-msgid "The retention policy in the documentation"
-msgstr "Hoe lang snapshots worden bewaard, in de documentatie"
-
-#: src/web/templates/web/snapshot_list.html
 msgid "Checked"
 msgstr "Gecontroleerd"
 
@@ -835,14 +2507,18 @@ msgstr "(nog niet verstuurd)"
 msgid "No snapshots yet: the first backup makes one."
 msgstr "Nog geen snapshots: de eerste backup maakt er een."
 
+#: src/web/templates/web/snapshot_list.html src/web/templates/web/task_space.html
+msgid "Kept"
+msgstr "Bewaard"
+
+#: src/web/templates/web/snapshot_list.html src/web/templates/web/task_space.html
+msgid "The retention policy in the documentation"
+msgstr "Hoe lang snapshots worden bewaard, in de documentatie"
+
 #: src/web/templates/web/snapshot_restore.html
 #, python-format
 msgid "Restore %(path)s"
 msgstr "%(path)s terugzetten"
-
-#: src/web/templates/web/snapshot_restore.html
-msgid "Restore"
-msgstr "Terugzetten"
 
 #: src/web/templates/web/snapshot_restore.html
 msgid "Back to the snapshot"
@@ -978,4 +2654,73 @@ msgstr "Nog geen snapshots"
 #: src/web/templates/web/snapshots.html
 msgid "The configuration has no tasks."
 msgstr "De configuratie heeft geen taken."
+
+#: src/web/templates/web/task_space.html
+#, python-format
+msgid "Space of %(task_name)s"
+msgstr "Ruimte van %(task_name)s"
+
+#: src/web/templates/web/task_space.html
+msgid "On the disk"
+msgstr "Op de schijf"
+
+#: src/web/templates/web/task_space.html
+msgid "As full copies"
+msgstr "Als volledige kopieën"
+
+#: src/web/templates/web/task_space.html
+msgid "Each snapshot counted on its own"
+msgstr "Elke snapshot apart geteld"
+
+#: src/web/templates/web/task_space.html
+msgid "Saved by hard links"
+msgstr "Bespaard met hardlinks"
+
+#: src/web/templates/web/task_space.html
+#, python-format
+msgid "%(share)s%% of the full copies"
+msgstr "%(share)s%% van de volledige kopieën"
+
+#: src/web/templates/web/task_space.html
+#, python-format
+msgid "of %(size)s"
+msgstr "van %(size)s"
+
+#: src/web/templates/web/task_space.html
+msgid "New or changed since the snapshot before: the space this backup took"
+msgstr "Nieuw of gewijzigd sinds de vorige snapshot: de ruimte die deze backup kostte"
+
+#: src/web/templates/web/task_space.html
+msgid "Freed when deleted"
+msgstr "Komt vrij bij verwijderen"
+
+#: src/web/templates/web/task_space.html
+msgid "The files no other snapshot holds"
+msgstr "De bestanden die in geen andere snapshot zitten"
+
+#: src/web/templates/web/task_space.html
+msgid "No snapshots yet."
+msgstr "Nog geen snapshots."
+
+#: src/web/templates/web/task_space.html
+#, python-format
+msgid "The space of %(task_name)s has not been counted yet. It is counted after each backup."
+msgstr "De ruimte van %(task_name)s is nog niet geteld. Dat gebeurt na elke backup."
+
+#: src/web/templates/web/task_space.html
+msgid "On the remote store"
+msgstr "In de externe opslag"
+
+#: src/web/templates/web/task_space.html
+#, python-format
+msgid ""
+"The space of %(task_name)s on the remote store has not been counted yet. It is counted after each"
+" sync that succeeds."
+msgstr ""
+"De ruimte van %(task_name)s in de externe opslag is nog niet geteld. Dat gebeurt telkens als het "
+"versturen is gelukt."
+
+#: src/web/templates/web/task_space.html
+msgid "Not everything could be counted on the remote store; a dash marks what is missing."
+msgstr "In de externe opslag kon niet alles worden geteld; een streepje geeft aan wat ontbreekt."
 

@@ -32,6 +32,7 @@ from apscheduler.events import EVENT_JOB_MAX_INSTANCES, EVENT_JOB_MISSED
 from backup_server.backup_task import task_lock_held
 from backup_server.database import LogDB
 from web.clock import show_unix
+from web.i18n import _
 
 logger = logging.getLogger(__name__)
 
@@ -43,14 +44,18 @@ _TASK_JOB_PREFIX = "backup_task_"
 # fire times; stop counting well beyond that.
 _MAX_FIRE_TIMES = 1_000_000
 
-REASONS = {
-    "down": "the server was not running",
-    "late": "the server would have started it more than five minutes late",
-    "busy": "the previous run of the task was still going",
-    "queued": "the previous run of the task was still waiting for another task's run to finish",
-}
-
 _listener = None
+
+
+def _reason(code: str) -> str:
+    """Why a scheduled run did not happen, after "The backup of … did not run:"."""
+    return {
+        "down": _("the server was not running"),
+        "late": _("the server would have started it more than five minutes late"),
+        "busy": _("the previous run of the task was still going"),
+        "queued": _("the previous run of the task was still waiting for another task's run to "
+                    "finish"),
+    }.get(code, code)
 
 
 def start_watching(app, sched) -> None:
@@ -131,7 +136,7 @@ def last_fire_time(cron: str, after: float, until: float) -> float | None:
     end = datetime.fromtimestamp(until, tz=UTC)
     last = None
     fire = trigger.get_next_fire_time(None, start)
-    for _ in range(_MAX_FIRE_TIMES):
+    for _count in range(_MAX_FIRE_TIMES):
         if fire is None or fire > end:
             break
         last = fire
@@ -230,7 +235,7 @@ def missed_run_warnings(db_path: Path) -> list[dict]:
         key = (run["dt"], run["reason"])
         warning = warnings.setdefault(key, {
             "when": show_unix(run["dt"]),
-            "reason": REASONS.get(run["reason"], run["reason"]),
+            "reason": _reason(run["reason"]),
             "tasks": [],
             "ids": [],
         })

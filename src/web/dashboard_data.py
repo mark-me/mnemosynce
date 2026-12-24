@@ -27,7 +27,7 @@ from pathlib import Path
 from backup_server.database import INTERRUPTED_CHECK, INTERRUPTED_RESTORE, INTERRUPTED_STEP
 from backup_server.stop import NOT_RUN_STEP, STOPPED_SPACE, STOPPED_STEP
 from web.clock import show_unix
-from web.i18n import number
+from web.i18n import _, number
 
 # The steps the task table shows how long they usually take
 STEP_ESTIMATES = ("backup", "retention", "sync", "space")
@@ -255,7 +255,7 @@ def _check_runs(db_path: Path, task_name: str | None, limit: int) -> list[dict]:
         going = c["dt_end"] is None and c["success"] is None
         interrupted = c["message"] == INTERRUPTED_CHECK
         elapsed = format_duration_hms(c["dt_end"] - c["dt_start"]) if c["dt_end"] else "—"
-        other = "remote store" if c["against"] == "remote" else "source"
+        other = _("remote store") if c["against"] == "remote" else _("source")
         step = {
             "step": "check",
             "success": bool(c["success"]),
@@ -567,11 +567,11 @@ def format_duration(seconds: float | None) -> str:
         return "—"
     secs = max(0, round(seconds))
     if secs < 60:
-        return f"{secs} s"
+        return _("%(secs)s s", secs=secs)
     mins = round(secs / 60)
     if mins < 60:
-        return f"{mins} min"
-    return f"{mins // 60} h {mins % 60} min"
+        return _("%(mins)s min", mins=mins)
+    return _("%(hours)s h %(mins)s min", hours=mins // 60, mins=mins % 60)
 
 
 def format_bytes(size: int | None) -> str:

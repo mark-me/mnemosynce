@@ -64,7 +64,7 @@ Everything in the web UI works without a mouse:
 
 The web UI is in English and Dutch. It starts in the language of your browser. Choose another one in the menu, next to **Help**; the login page has the choice too. Each browser keeps its own, so someone else in the house can restore a file in Dutch while you work in English.
 
-Some pages are in English only: the dashboard, the progress, the schedule, the setup and the settings. This guide, the emails, the notifications and the log are in English as well.
+The setup and the settings are in English only for now, and so is what Mnemosynce says when a setting of the mail server, the notifications or the configuration is wrong. This guide, the emails, the notifications and the log are in English as well.
 
 ## Steps at a glance
 

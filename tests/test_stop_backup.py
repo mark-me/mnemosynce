@@ -490,11 +490,12 @@ def test_the_history_and_dashboard_show_a_stopped_run(app, client):
 # --- run_status.js -----------------------------------------------------------
 
 _SCRIPT = Path(__file__).parent.parent / "src" / "web" / "static" / "js" / "run_status.js"
+_ENGLISH = Path(__file__).parent / "js" / "english.js"
 
 
 def _js(expression: str, snap: dict):
     done = subprocess.run(
-        ["node", "-e", f"const R = require({json.dumps(str(_SCRIPT))});"
+        ["node", "-r", str(_ENGLISH), "-e", f"const R = require({json.dumps(str(_SCRIPT))});"
                        f"const snap = {json.dumps(snap)};"
                        f"console.log(JSON.stringify({expression}))"],
         capture_output=True, text=True, check=True)

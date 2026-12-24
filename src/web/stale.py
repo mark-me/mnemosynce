@@ -24,6 +24,7 @@ from backup_server.database import LogDB
 from backup_server.notify import Notification
 from backup_server.stale_warning import compose, subject
 from web.clock import server_zone
+from web.i18n import ngettext
 from web.mail import read_config
 from web.tell import tell
 
@@ -138,11 +139,11 @@ def _late(db: LogDB, task_limits: dict[str, int], now: float) -> tuple[dict, dic
         if now - since <= limit * _DAY:
             continue
         days = int((now - since) // _DAY)
-        unit = "day" if days == 1 else "days"
         if backup is not None and backup > since:
-            text = f"No copy on the remote store for {days} {unit}"
+            text = ngettext("No copy on the remote store for %(num)s day",
+                            "No copy on the remote store for %(num)s days", days)
         else:
-            text = f"No backup for {days} {unit}"
+            text = ngettext("No backup for %(num)s day", "No backup for %(num)s days", days)
         late[task] = {"days": days, "limit": limit, "text": text}
     return late, states
 

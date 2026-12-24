@@ -18,6 +18,7 @@ from markupsafe import escape
 
 from backup_server.config_file import DEFAULT_EMAIL_WHEN, WEEKDAYS, email_addresses
 from web.auth import login_required
+from web.i18n import _
 from web.mail import email_sender, find_configured_server, read_config
 from web.redirects import next_url
 from web.scheduler import (
@@ -50,11 +51,11 @@ def _validate_cron(expr: str) -> str | None:
 
     parts = expr.strip().split()
     if len(parts) != 5:
-        return "Cron expression must have exactly 5 fields: minute hour day month weekday"
+        return _("Cron expression must have exactly 5 fields: minute hour day month weekday")
     try:
         cron_trigger(expr)
     except Exception as exc:
-        return f"Invalid cron expression: {exc}"
+        return _("Invalid cron expression: %(error)s", error=exc)
     return None
 
 
@@ -97,14 +98,22 @@ def save():
     cfg = {"cron": cron, "enabled": enabled}
     try:
         save_schedule(app, cfg, task_name=task_name)
-        scope = f"task '{task_name}'" if task_name else "global schedule"
-        if enabled:
-            flash(f"Schedule saved and active for {scope}: {cron}", "success")
-        else:
-            flash(f"Schedule saved but disabled for {scope}.", "info")
+        flash(_saved(task_name, cron, enabled), "success" if enabled else "info")
     except Exception as exc:
-        flash(f"Could not save schedule: {exc}", "danger")
+        flash(escape(_("Could not save schedule: %(error)s", error=exc)), "danger")
     return redirect(next_url("schedule.index"))
+
+
+def _saved(task_name: str | None, cron: str, enabled: bool) -> str:
+    """What a saved schedule does, as a flash message, which is shown unescaped."""
+    task = escape(task_name or "")
+    if task_name and enabled:
+        return _("Schedule saved and active for task '%(task)s': %(cron)s", task=task, cron=cron)
+    if task_name:
+        return _("Schedule saved but disabled for task '%(task)s'.", task=task)
+    if enabled:
+        return _("Schedule saved and active for global schedule: %(cron)s", cron=cron)
+    return _("Schedule saved but disabled for global schedule.")
 
 
 @bp.route("/email", methods=["POST"])
@@ -119,19 +128,20 @@ def save_email():
     try:
         errors = save_email_settings(app, when, day, at)
     except Exception as exc:
-        errors = [f"Could not save the email settings: {exc}"]
+        errors = [_("Could not save the email settings: %(error)s", error=exc)]
     for error in errors:
         flash(escape(error), "danger")
     if not errors:
-        flash(_EMAIL_SAVED[when], "success")
+        flash(_email_saved(when), "success")
     return redirect(next_url("schedule.index"))
 
 
-_EMAIL_SAVED = {
-    "every_run": "Saved: a report is emailed after every run.",
-    "failures": "Saved: a report is emailed only when something failed.",
-    "weekly": "Saved: a weekly summary is emailed, and a report when something failed.",
-}
+def _email_saved(when: str) -> str:
+    return {
+        "every_run": _("Saved: a report is emailed after every run."),
+        "failures": _("Saved: a report is emailed only when something failed."),
+        "weekly": _("Saved: a weekly summary is emailed, and a report when something failed."),
+    }[when]
 
 
 @bp.route("/remove", methods=["POST"])
@@ -139,8 +149,8 @@ _EMAIL_SAVED = {
 def remove():
     task_name = request.form.get("task_name") or None
     remove_schedule(current_app._get_current_object(), task_name=task_name)
-    scope = f"task '{task_name}'" if task_name else "global schedule"
-    flash(f"Schedule removed for {scope}.", "info")
+    flash(_("Schedule removed for task '%(task)s'.", task=escape(task_name)) if task_name
+          else _("Schedule removed for global schedule."), "info")
     return redirect(next_url("schedule.index"))
 
 
@@ -171,12 +181,12 @@ def _check_mail(app) -> str | None:
         with server.connect(timeout=10) as smtp:
             server.log_in(smtp)
     except smtplib.SMTPAuthenticationError:
-        return (
-            f"The mail server {server.label} refused the login of {server.user} — "
-            "the password in your environment is incorrect or has been revoked."
-        )
+        return _("The mail server %(server)s refused the login of %(user)s — the password in "
+                 "your environment is incorrect or has been revoked.",
+                 server=server.label, user=server.user)
     except (OSError, smtplib.SMTPException) as exc:
-        return f"Cannot reach the mail server {server.label}: {exc}"
+        return _("Cannot reach the mail server %(server)s: %(error)s",
+                 server=server.label, error=exc)
     return None
 
 
@@ -206,7 +216,7 @@ def run_now():
         dashboard (when a task was given) or the schedule page.
     """
     if is_run_active():
-        flash("A backup run is already in progress.", "warning")
+        flash(_("A backup run is already in progress."), "warning")
         return redirect(url_for("progress.index"))
     app = current_app._get_current_object()
     task_names = [name for name in request.form.getlist("task") if name]
@@ -218,26 +228,27 @@ def run_now():
         try:
             known = load_task_names(app)
         except TaskConfigError as exc:
-            flash(f"Cannot start a task: {escape(str(exc))}", "danger")
+            flash(_("Cannot start a task: %(error)s", error=escape(str(exc))), "danger")
             return redirect(back)
         unknown = next((name for name in task_names if name not in known), None)
         if unknown is not None:
-            flash(f"There is no task named '{escape(unknown)}' in the configuration.", "danger")
+            flash(_("There is no task named '%(task)s' in the configuration.",
+                    task=escape(unknown)), "danger")
             return redirect(back)
     task_name = task_names[0] if len(task_names) == 1 else (task_names or None)
     mail_error = _check_mail(app)
     if mail_error:
         flash(escape(mail_error), "danger")
         flash(
-            "Fix the mail settings, and test them in "
-            '<a href="/connections/" class="alert-link">Settings → Connections</a> '
-            "before running a backup.",
+            _("Fix the mail settings, and test them in "
+              '<a href="%(url)s" class="alert-link">Settings → Connections</a> '
+              "before running a backup.", url=url_for("connections.index")),
             "warning",
         )
         return redirect(back)
 
     if not try_reserve_run():
-        flash("A backup run is already in progress.", "warning")
+        flash(_("A backup run is already in progress."), "warning")
         return redirect(url_for("progress.index"))
     try:
         threading.Thread(

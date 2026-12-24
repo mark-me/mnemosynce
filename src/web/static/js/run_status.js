@@ -8,7 +8,7 @@
  * server thread and their number is limited.
  *
  * The other functions turn a snapshot into what the page shows. They touch no
- * page, so tests run them in Node.
+ * page, so tests run them in Node. Their texts go through i18n.js, which is loaded first.
  */
 (function (root) {
   "use strict";
@@ -18,10 +18,62 @@
 
   function fmtDuration(secs) {
     secs = Math.max(0, Math.round(secs));
-    if (secs < 60) return `${secs} s`;
+    if (secs < 60) return _("%(secs)s s", { secs });
     const mins = Math.round(secs / 60);
-    if (mins < 60) return `${mins} min`;
-    return `${Math.floor(mins / 60)} h ${mins % 60} min`;
+    if (mins < 60) return _("%(mins)s min", { mins });
+    return _("%(hours)s h %(mins)s min", { hours: Math.floor(mins / 60), mins: mins % 60 });
+  }
+
+  function fmtBytes(n) {
+    const units = ["B", "kB", "MB", "GB", "TB"];
+    let i = 0;
+    while (n >= 1000 && i < units.length - 1) { n /= 1000; i++; }
+    return `${num(n, i ? 1 : 0)} ${units[i]}`;
+  }
+
+  // A step by its name, as the history shows it, and at the start of a line
+  function stepName(name) {
+    return {
+      backup: _("backup"), retention: _("retention"), sync: _("sync"),
+      space: _("space"), restore: _("restore"), check: _("check"),
+    }[name] || name;
+  }
+
+  function stepLabel(name) {
+    const text = stepName(name);
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  function stateName(state) {
+    return {
+      pending: _("pending"), running: _("running"), success: _("succeeded"),
+      failed: _("failed"), stopped: _("stopped"), skipped: _("skipped"),
+    }[state] || state;
+  }
+
+  // What the run does, or how it ended: "running", "finished", "stopped", "failed" or "ended"
+  function title(snap, state) {
+    const titles = {
+      backup: { running: _("Backup running"), finished: _("Backup finished"),
+                stopped: _("Backup stopped"), failed: _("Backup failed"), ended: _("Backup ended") },
+      restore: { running: _("Restore running"), finished: _("Restore finished"),
+                 stopped: _("Restore stopped"), failed: _("Restore failed"), ended: _("Restore ended") },
+      check: { running: _("Check running"), finished: _("Check finished"),
+               stopped: _("Check stopped"), failed: _("Check failed"), ended: _("Check ended") },
+    };
+    return (titles[snap.kind] || titles.backup)[state];
+  }
+
+  // Why nothing else can start now
+  function busyText(snap) {
+    return { restore: _("A restore is running"), check: _("A check is running") }[snap.kind]
+      || _("A backup is running");
+  }
+
+  // How many of the files are dealt with, in a restore or a check
+  function filesText(r) {
+    return ngettext("%(done)s of %(num)s file", "%(done)s of %(num)s files", r.files_total,
+                    { done: num(r.files) });
   }
 
   // The step that is running, or null between steps
@@ -33,49 +85,51 @@
   // null for "busy, no idea how far". now is the server's clock, in seconds.
   function stepProgress(snap, now) {
     const step = currentStep(snap);
-    if (!step) return { step: null, pct: null, tone: "", text: "Starting" };
+    if (!step) return { step: null, pct: null, tone: "", text: _("Starting") };
     if (step.name === "restore" || step.name === "check") {
       const r = step.name === "check" ? snap.check : snap.restore;
       if (!r) {
         return { step, pct: null, tone: "",
-                 text: step.name === "check" ? "Counting the snapshot" : "Checking the source" };
+                 text: step.name === "check" ? _("Counting the snapshot") : _("Checking the source") };
       }
       const pct = r.bytes_total ? 100 * r.bytes / r.bytes_total
         : r.files_total ? 100 * r.files / r.files_total : null;
       return { step, pct: pct === null ? null : Math.min(100, pct), tone: "",
-               text: `${r.files} of ${r.files_total} file${r.files_total === 1 ? "" : "s"}` };
+               text: filesText(r) };
     }
     if (step.name === "backup") {
       const elapsed = step.started_at ? now - step.started_at : 0;
       const expected = (snap.estimate || {}).backup;
       if (!expected) {
-        return { step, pct: null, tone: "", text: `${fmtDuration(elapsed)} · no estimate yet` };
+        return { step, pct: null, tone: "", text: _("%(time)s · no estimate yet", { time: fmtDuration(elapsed) }) };
       }
       if (elapsed < expected) {
         return { step, pct: Math.min(99, 100 * elapsed / expected), tone: "",
-                 text: `about ${fmtDuration(expected - elapsed)} left` };
+                 text: _("about %(time)s left", { time: fmtDuration(expected - elapsed) }) };
       }
       return { step, pct: 99, tone: "warning",
-               text: `taking longer than usual (usually ${fmtDuration(expected)})` };
+               text: _("taking longer than usual (usually %(time)s)", { time: fmtDuration(expected) }) };
     }
     if (step.name === "sync") {
       const sync = snap.sync;
-      if (!sync) return { step, pct: null, tone: "", text: "Checking the remote store" };
-      if (!sync.snapshots_total) return { step, pct: null, tone: "", text: "No snapshots to send" };
+      if (!sync) return { step, pct: null, tone: "", text: _("Checking the remote store") };
+      if (!sync.snapshots_total) return { step, pct: null, tone: "", text: _("No snapshots to send") };
       const handled = sync.snapshots_done + (sync.snapshots_failed || 0);
       const current = Math.min(handled + 1, sync.snapshots_total);
       return { step, pct: 100 * handled / sync.snapshots_total,
                tone: sync.snapshots_failed ? "warning" : "",
-               text: `snapshot ${current} of ${sync.snapshots_total}` };
+               text: _("snapshot %(current)s of %(total)s", { current, total: sync.snapshots_total }) };
     }
-    return { step, pct: null, tone: "", text: "Removing old snapshots" };
+    return { step, pct: null, tone: "", text: _("Removing old snapshots") };
   }
 
   // The task being worked on, as "home (task 2 of 4)" in a run of several
   function taskLabel(snap) {
     const task = snap.task || {};
     if (!task.name) return snap.task_name || "";
-    return task.total > 1 ? `${task.name} · task ${task.index} of ${task.total}` : task.name;
+    return task.total > 1
+      ? _("%(task)s · task %(index)s of %(total)s", { task: task.name, index: task.index, total: task.total })
+      : task.name;
   }
 
   // What each task of the run is doing: { task: "running" | "waiting" }.
@@ -97,73 +151,71 @@
   // stopped: a person stopped it, and nothing failed before that.
   function outcome(snap) {
     if (snap.kind === "restore") {
-      return snap.success ? { ok: true, text: "Restored" }
-                          : { ok: false, text: "The restore failed: see Details" };
+      return snap.success ? { ok: true, text: _("Restored") }
+                          : { ok: false, text: _("The restore failed: see Details") };
     }
     if (snap.kind === "check") {
-      return snap.success ? { ok: true, text: "No faults found" }
-                          : { ok: false, text: "Faults found, or the check did not complete: see the history" };
+      return snap.success ? { ok: true, text: _("No faults found") }
+                          : { ok: false, text: _("Faults found, or the check did not complete: see the history") };
     }
     const results = snap.results || {};
     // null: the task was stopped, by a person
     const failed = Object.keys(results).filter(t => results[t] === false);
     const total = Object.keys(results).length;
-    if (snap.success === false) return { ok: false, text: "The backup run stopped with an error" };
+    if (snap.success === false) return { ok: false, text: _("The backup run stopped with an error") };
     if (failed.length) {
       return { ok: false,
-               text: total > 1 ? `${failed.length} of ${total} tasks failed: ${failed.join(", ")}`
-                               : `${failed[0]} failed` };
+               text: total > 1
+                 ? _("%(count)s of %(total)s tasks failed: %(tasks)s",
+                     { count: failed.length, total, tasks: failed.join(", ") })
+                 : _("%(task)s failed", { task: failed[0] }) };
     }
     if (snap.stopped) {
       const all = (snap.tasks || []).length;
       const done = Object.keys(results).filter(t => results[t]).length;
       return { ok: false, stopped: true,
-               text: all > 1 ? `Stopped: ${done} of ${all} tasks finished`
-                 : done ? "Stopped while counting the space: the backup is complete"
-                 : "Stopped: earlier snapshots are as they were" };
+               text: all > 1 ? _("Stopped: %(done)s of %(total)s tasks finished", { done, total: all })
+                 : done ? _("Stopped while counting the space: the backup is complete")
+                 : _("Stopped: earlier snapshots are as they were") };
     }
-    return { ok: true, text: total > 1 ? `All ${total} tasks succeeded` : "Succeeded" };
+    return { ok: true, text: total > 1 ? _("All %(total)s tasks succeeded", { total }) : _("Succeeded") };
   }
 
   // What stopping the run does now, to ask before it is done
   function stopQuestion(snap) {
-    if (snap.kind === "check") return "Stop the check? It only reads: nothing changes.";
-    const task = snap.task || {};
+    if (snap.kind === "check") return _("Stop the check? It only reads: nothing changes.");
+    const task = (snap.task || {}).name;
     const step = (currentStep(snap) || {}).name;
-    const lines = ["Stop this backup?", ""];
+    const lines = [_("Stop this backup?"), ""];
     if (step === "backup") {
-      lines.push(`The snapshot of ${task.name} that is being made is removed. ` +
-                 "Earlier snapshots stay as they are.");
+      lines.push(_("The snapshot of %(task)s that is being made is removed. Earlier snapshots stay as they are.", { task }));
     } else if (step === "retention") {
-      lines.push(`Removing old snapshots of ${task.name} finishes first. The new snapshot ` +
-                 "stays, and the next run sends it to the remote store.");
+      lines.push(_("Removing old snapshots of %(task)s finishes first. The new snapshot stays, and the next run sends it to the remote store.", { task }));
     } else if (step === "sync") {
-      lines.push(`The new snapshot of ${task.name} stays on the local store. The next run ` +
-                 "sends what is not on the remote store yet.");
+      lines.push(_("The new snapshot of %(task)s stays on the local store. The next run sends what is not on the remote store yet.", { task }));
     } else if (step === "space") {
-      lines.push(`The backup of ${task.name} is complete; only counting its space stops.`);
+      lines.push(_("The backup of %(task)s is complete; only counting its space stops.", { task }));
     } else {
-      lines.push("Snapshots that are complete stay as they are.");
+      lines.push(_("Snapshots that are complete stay as they are."));
     }
     const waiting = Object.entries(taskStates(snap)).filter(([, st]) => st === "waiting")
       .map(([name]) => name);
     if (waiting.length) {
-      lines.push(`${waiting.length === 1 ? "This task does" : "These tasks do"} not run: ` +
-                 `${waiting.join(", ")}.`);
+      lines.push(ngettext("This task does not run: %(tasks)s.", "These tasks do not run: %(tasks)s.",
+                          waiting.length, { tasks: waiting.join(", ") }));
     }
-    lines.push("The schedule does not change.");
+    lines.push(_("The schedule does not change."));
     return lines.join("\n");
   }
 
   // What a screen reader says of the run: the task and the step while it runs,
   // without the figures that change all the time, and how it ended
-  const KINDS = { backup: "Backup", restore: "Restore", check: "Check" };
   function announcement(snap) {
-    const kind = KINDS[snap.kind] || "Backup";
-    if (!snap.active) return `${kind} ended. ${outcome(snap).text}`;
+    if (!snap.active) return `${title(snap, "ended")}. ${outcome(snap).text}`;
     const step = currentStep(snap);
     const task = taskLabel(snap).replace(" · ", ", ");
-    return `${kind} running: ${task}${step && step.name !== snap.kind ? `, ${step.name}` : ""}`;
+    const at = step && step.name !== snap.kind ? `, ${stepName(step.name)}` : "";
+    return `${title(snap, "running")}: ${task}${at}`;
   }
 
   // ---- Polling -------------------------------------------------------------
@@ -199,7 +251,7 @@
           active = !!snap.active;
           publish(snap);
         }
-      } catch (_) {
+      } catch {
         // Offline, or the server restarts: try again at the idle pace
         active = false;
       }
@@ -229,7 +281,8 @@
     }
   }
 
-  const api = { fmtDuration, currentStep, stepProgress, taskLabel, taskStates, outcome,
+  const api = { fmtDuration, fmtBytes, filesText, stepName, stepLabel, stateName, title, busyText,
+                currentStep, stepProgress, taskLabel, taskStates, outcome,
                 stopQuestion, announcement,
                 subscribe, start };
   root.RunStatus = api;

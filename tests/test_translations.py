@@ -15,7 +15,7 @@ from flask import render_template_string
 from jinja2 import Environment, nodes
 
 from web import i18n
-from web.clock import show
+from web.clock import show, show_time
 from web.dashboard_data import format_bytes
 
 REPO = Path(__file__).resolve().parents[1]
@@ -32,18 +32,17 @@ TRANSLATED = sorted(set(i18n.languages()) - {"en"})
 # off, and nothing goes on
 LATER_PAGES = {
     "_config_change.html", "_key_hosts.html", "_remote_store_key.html",
-    "_schedule_form_fields.html", "config_editor.html", "config_history.html",
-    "config_version.html", "connections.html", "dashboard.html", "history.html", "index.html",
-    "progress.html", "schedule.html", "ssh_keys.html", "task_delete.html", "task_form.html",
-    "task_space.html", "tasks.html", "transfer.html", "transfer_done.html",
-    "transfer_review.html", "wizard_base.html", "wizard_config.html", "wizard_connections.html",
-    "wizard_schedule.html", "wizard_ssh_keys.html",
+    "config_editor.html", "config_history.html", "config_version.html", "connections.html",
+    "index.html", "ssh_keys.html", "task_delete.html", "task_form.html", "tasks.html",
+    "transfer.html", "transfer_done.html", "transfer_review.html", "wizard_base.html",
+    "wizard_config.html", "wizard_connections.html", "wizard_schedule.html",
+    "wizard_ssh_keys.html",
 }
-LATER_SCRIPTS = {"config_editor.js", "remote_store_key.js", "run_status.js", "task_form.js"}
-LATER_ROUTES = {"config_editor.py", "connections.py", "dashboard.py", "main.py", "progress.py",
-                "schedule.py", "setup_wizard.py", "ssh_keys.py", "tasks.py", "transfer.py"}
+LATER_SCRIPTS = {"config_editor.js", "remote_store_key.js", "task_form.js"}
+LATER_ROUTES = {"config_editor.py", "connections.py", "main.py",
+                "setup_wizard.py", "ssh_keys.py", "tasks.py", "transfer.py"}
 # The same in every language
-NAMES = {"Mnemosynce"}
+NAMES = {"Mnemosynce", "crontab.guru"}
 
 
 @pytest.fixture
@@ -136,9 +135,10 @@ def _plain_texts(source: str) -> list[str]:
     # What is given to a macro that shows it, such as a hint
     for call in tree.find_all(nodes.Call):
         if isinstance(call.node, nodes.Getattr) and call.node.attr in ("hint", "help_link"):
-            shows = call.args if call.node.attr == "hint" else call.args[2:]
+            # The word and its hint; the title of a link
+            shows = call.args[:2] if call.node.attr == "hint" else call.args[2:]
             found += [a.value for a in shows if isinstance(a, nodes.Const)]
-    return [t for t in found if t.strip(" -·/") not in NAMES]
+    return [t for t in found if t.strip(" -—·/") not in NAMES]
 
 
 @pytest.mark.parametrize("page", sorted(p.name for p in TEMPLATES.glob("*.html")))
@@ -276,11 +276,15 @@ def test_dates_sizes_and_numbers(app):
     with app.test_request_context():
         assert show(moment) == "2027-03-14 21:40 UTC"
         assert show(moment, seconds=True) == "2027-03-14 21:40:05 UTC"
+        assert show(moment, weekday=True) == "Sun 2027-03-14 21:40 UTC"
+        assert show_time(moment) == "21:40:05 UTC"
         assert (i18n.day("2027-03-14"), i18n.number(1234567)) == ("2027-03-14", "1,234,567")
         assert (format_bytes(1234), format_bytes(None)) == ("1.2 kB", "—")
     with app.test_request_context(headers={"Accept-Language": "nl"}):
         assert show(moment) == "14 mrt 2027 21:40 UTC"
         assert show(moment, seconds=True) == "14 mrt 2027 21:40:05 UTC"
+        assert show(moment, weekday=True) == "zo 14 mrt 2027 21:40 UTC"
+        assert i18n.weekday(0) == "maandag"
         assert (i18n.day("2027-03-14"), i18n.number(1234567)) == ("14 mrt 2027", "1.234.567")
         assert (format_bytes(1234), format_bytes(52_000_000)) == ("1,2 kB", "52 MB")
 

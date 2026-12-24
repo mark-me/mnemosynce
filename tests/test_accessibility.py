@@ -325,6 +325,17 @@ def test_every_page_in_dutch(chromium, demo):
         wide = page.evaluate("() => document.documentElement.scrollWidth - innerWidth")
         if wide > 0:
             wrong.append(f"{name}: {wide} pixels wider than a phone")
+    # The menu stays on one line of a small window, also with the dot of a running backup
+    demo.state("progress")
+    page.goto(demo.base + PAGES["progress"][0])
+    page.wait_for_selector("#nav-run-dot", state="attached")
+    heights = {}
+    for width in (1400, 1100, 992):
+        page.set_viewport_size({"width": width, "height": 700})
+        page.wait_for_selector("#nav-run-dot:visible")
+        heights[width] = page.evaluate("() => document.querySelector('nav').offsetHeight")
+    if len(set(heights.values())) > 1:
+        wrong.append(f"the menu is on more lines: {heights}")
     demo.state("")
     context.close()
     assert wrong == []

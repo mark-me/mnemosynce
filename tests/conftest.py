@@ -8,10 +8,14 @@ from pathlib import Path
 import pytest
 import yaml
 
+from backup_server.backup_task import BackupTask
+from backup_server.check import Check
 from backup_server.database import LogDB
+from backup_server.restore import Restore
 from config.config import TestConfig
 from web import scheduler
 from web.app import create_app
+from web.messages import recognized
 
 
 def set_time_zone(monkeypatch, name: str) -> None:
@@ -21,6 +25,32 @@ def set_time_zone(monkeypatch, name: str) -> None:
     monkeypatch.setenv("TZ", name)
     time.tzset()
     server_zone.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def _messages_can_be_translated(monkeypatch):
+    """Every message the engine writes down in any test is one that ``web.messages`` knows, so
+    the web UI can show it in the language of the page."""
+    unknown = []
+
+    def watch(owner, name, message_of):
+        original = getattr(owner, name)
+
+        def watched(self, *args, **kwargs):
+            result = original(self, *args, **kwargs)
+            message = message_of(result)
+            if message and not recognized(message):
+                unknown.append(message)
+            return result
+
+        monkeypatch.setattr(owner, name, watched)
+
+    for owner in (Check, Restore):
+        watch(owner, "run", lambda status: status["message"])
+        watch(owner, "refuse", lambda status: status["message"])
+    watch(BackupTask, "_make_skipped_step", lambda step: step["skip_reason"])
+    yield
+    assert unknown == [], "add the text to web/messages.py"
 
 
 @pytest.fixture(autouse=True)

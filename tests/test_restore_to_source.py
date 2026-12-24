@@ -407,7 +407,7 @@ def test_no_backup_starts_while_a_restore_runs(app, client, web, monkeypatch):
     def slow_run(self, total=None, on_count=None):
         started.set()
         assert release.wait(5)
-        return self.refuse("stopped by the test")
+        return self.refuse("The restore stopped on an error: by the test")
 
     monkeypatch.setattr(Restore, "run", slow_run)
     backups = []

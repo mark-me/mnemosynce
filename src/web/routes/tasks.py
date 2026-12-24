@@ -200,7 +200,7 @@ def _next_runs(cron: str, count: int = 3) -> list[str]:
         moment = trigger.get_next_fire_time(previous, now)
         if moment is None:
             break
-        runs.append(show(moment, "%a %Y-%m-%d %H:%M"))
+        runs.append(show(moment, weekday=True))
         previous, now = moment, moment
     return runs
 
