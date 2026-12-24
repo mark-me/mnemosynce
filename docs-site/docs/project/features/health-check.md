@@ -32,7 +32,7 @@ Each answers `200` with `ok` when all is well and `503` when not, with a short J
 ## Not included
 
 - Metrics for Prometheus; see the [ideas](../ideas.md).
-- Push notifications; see the [ideas](../ideas.md).
+- [Push notifications](push-notifications.md); a feature of their own.
 - Restarting anything: what a tool does with *unhealthy* is up to the tool.
 
 ## Decisions

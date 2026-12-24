@@ -33,7 +33,7 @@ icon: lucide/mail
 
 ## Not included
 
-- Other ways to be told, such as ntfy or a webhook; see the [ideas](../ideas.md).
+- Other ways to be told, such as ntfy or a webhook; see [push notifications](push-notifications.md).
 - Mail without a password (a relay on the local network); possible later with an empty password.
 
 ## Decisions

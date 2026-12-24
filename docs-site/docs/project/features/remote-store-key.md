@@ -29,7 +29,7 @@ The keys for the sources are made, installed and tested in the web UI. The key f
 ## Not included
 
 - Moving a mounted key into the data folder.
-- More than one remote store; see the [ideas](../ideas.md).
+- [More than one remote store](more-remote-stores.md); a feature of its own.
 
 ## Done when
 

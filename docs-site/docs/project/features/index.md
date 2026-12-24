@@ -60,3 +60,9 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v0.11.0 | [How long a snapshot is kept](retention-in-snapshots.md) | Released | [#150](https://github.com/mark-me/mnemosynce/issues/150) |
 | v1.0.0 | [What stays stable](stability-promise.md) | Released | [#59](https://github.com/mark-me/mnemosynce/issues/59) |
 | v1.0.0 | [Screenshots of the web UI](ui-screenshots.md) | Released | [#147](https://github.com/mark-me/mnemosynce/issues/147) |
+| v1.1.0 | [Stop a running backup](stop-backup.md) | Planned | [#190](https://github.com/mark-me/mnemosynce/issues/190) |
+| v1.1.0 | [Push notifications](push-notifications.md) | Planned | [#191](https://github.com/mark-me/mnemosynce/issues/191) |
+| v1.1.0 | [The size of the snapshots in a chart](snapshot-chart.md) | Planned | [#192](https://github.com/mark-me/mnemosynce/issues/192) |
+| v1.2.0 | [A web UI everyone can use](accessibility.md) | Planned | [#193](https://github.com/mark-me/mnemosynce/issues/193) |
+| v1.2.0 | [The web UI in your language](translations.md) | Planned | [#194](https://github.com/mark-me/mnemosynce/issues/194) |
+| v1.3.0 | [More than one remote store](more-remote-stores.md) | Planned | [#195](https://github.com/mark-me/mnemosynce/issues/195) |
