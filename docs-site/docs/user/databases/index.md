@@ -32,7 +32,7 @@ For the databases the recipes cover, `before_backup` takes the database and its 
 - **The command is the recipe's**: the same dump with the same options, written to a temporary name and renamed when it completed. The recipe of each database shows it.
 - **The dump goes to the folder of `dir_source`**, under the name in the table. `to` sets another name, or a folder within the source when it ends in `/`, such as `to: dumps/`; the folder is made when it is missing.
 - **With `container`** the dump runs in that Docker container, with the credentials of the container's own environment. Without it, it runs on the host, with the database's own credentials file: `~/.pgpass` or `~/.my.cnf` of the SSH user. The recipes say what each needs.
-- **For `sqlite`** the database file is left out of the backup by itself, with its `-wal` and `-shm` files, when it lies within `dir_source`: only the copy in `dumps/` is backed up. Where `sqlite3` is missing, Python's `sqlite3` makes the copy.
+- **For `sqlite`** the database file is left out of the backup by itself, with its `-wal` and `-shm` files, when it lies within `dir_source`: only the copy in `dumps/` is backed up. Where `sqlite3` is missing, Python's `sqlite3` makes the copy. When there is no database at `file`, or an empty one, the backup fails and says so.
 - **The names** are checked, in the config editor and when a backup starts: a container, database or user is a name of letters, digits, `_`, `.` and `-`.
 - **The configuration editor shows the command** each task will run, below the editor, and the command is in the step's log, as it holds no password.
 - **`before_backup_timeout`** applies as it does to a command.

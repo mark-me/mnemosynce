@@ -295,6 +295,31 @@ def test_an_sqlite_copy_is_made(tmp_path, tool):
     assert not (source / "dumps" / "app.db.tmp").exists()
 
 
+@pytest.mark.parametrize("tool", ["sqlite3", "python3"])
+@pytest.mark.parametrize("empty_file", [False, True])
+def test_a_database_that_is_not_there_fails_the_backup(tmp_path, monkeypatch, tool, empty_file):
+    """SQLite would make an empty database, on the machine of the source, and copy that."""
+    if tool == "sqlite3" and shutil.which("sqlite3") is None:
+        pytest.skip("sqlite3 is not installed")
+    if tool == "python3":
+        monkeypatch.setenv("PATH", _without_sqlite3(tmp_path))
+    source = tmp_path / "the app"
+    (source / "dumps").mkdir(parents=True)
+    (source / "dumps" / "app.db").write_text("the last good copy")
+    file = source / "app.db"
+    if empty_file:
+        file.touch()
+    task = _backup_task(tmp_path, _task({"sqlite": {"file": str(file)}}, dir_source=str(source)),
+                        subprocess.run)
+    assert task._backup() is False
+    assert task._status["steps"][0]["skip_reason"] == (
+        "The before_backup command on this machine failed: "
+        f"There is no SQLite database at {file}, or it is empty")
+    assert file.exists() is empty_file
+    assert [p.name for p in (source / "dumps").iterdir()] == ["app.db"]
+    assert (source / "dumps" / "app.db").read_text() == "the last good copy"
+
+
 @needs_rsync
 def test_the_snapshot_holds_the_copy_and_not_the_database(tmp_path):
     source = tmp_path / "app"

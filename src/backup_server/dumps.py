@@ -126,7 +126,8 @@ def dump_path(task: dict) -> str:
 def dump_command(task: dict) -> str:
     """The command that makes the dump of a task with valid dump settings,
     for a POSIX shell on the machine of its source: the dump to a temporary
-    name, renamed when it completed, with the folder made first."""
+    name, renamed when it completed, with the folder made first. An SQLite
+    file that is not there, or is empty, stops it before anything is made."""
     kind, names = _settings(task)
     target = dump_path(task)
     tmp = target + ".tmp"
@@ -135,6 +136,7 @@ def dump_command(task: dict) -> str:
     in_source = folder == source_dir(task["dir_source"])
     mkdir = "" if in_source else f"mkdir -p {shlex.quote(folder)} && "
     if kind == "sqlite":
+        mkdir = _sqlite_is_there(names["file"]) + mkdir
         dump = _sqlite(names["file"], tmp)
     else:
         dump = f"{_DUMPS[kind](names)} > {q_tmp}"
@@ -199,6 +201,13 @@ _DUMPS = {
     "mongodb": _mongodb,
     "redis": _redis,
 }
+
+
+def _sqlite_is_there(file: str) -> str:
+    """Fails when the database is not there: SQLite would make an empty one, and
+    copy that. An empty file has no data either, and can be one made that way."""
+    message = f"There is no SQLite database at {file}, or it is empty"
+    return f"test -s {shlex.quote(file)} || {{ echo {shlex.quote(message)} >&2; exit 1; }} && "
 
 
 def _sqlite(file: str, tmp: str) -> str:

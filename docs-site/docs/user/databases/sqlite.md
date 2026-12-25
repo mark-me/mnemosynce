@@ -26,7 +26,8 @@ The task backs up the app's whole folder, with the database's own files left out
     - /app.db-wal
     - /app.db-shm
   before_backup: >-
-    sqlite3 /srv/app/app.db ".backup '/srv/app/dumps/app.db.tmp'"
+    test -s /srv/app/app.db
+    && sqlite3 /srv/app/app.db ".backup '/srv/app/dumps/app.db.tmp'"
     && mv /srv/app/dumps/app.db.tmp /srv/app/dumps/app.db
 ```
 
@@ -34,7 +35,8 @@ The task backs up the app's whole folder, with the database's own files left out
 
 ```yaml
   before_backup: >-
-    python3 -c "import sqlite3;
+    test -s /srv/app/app.db
+    && python3 -c "import sqlite3;
     sqlite3.connect('/srv/app/app.db').backup(sqlite3.connect('/srv/app/dumps/app.db.tmp'))"
     && mv /srv/app/dumps/app.db.tmp /srv/app/dumps/app.db
 ```
@@ -49,6 +51,7 @@ When the folder is only reachable inside the app's container, run either command
 
 - `.backup` makes a consistent copy while the database is in use, also while it is being written to.
 - **The excludes start with `/`**. Without it, `app.db` also matches `dumps/app.db`, and the copy would be left out of the backup too.
+- **`test -s` makes the backup fail when the database is not there**, such as after a mistake in the path or when the app moved it. Without it, SQLite makes a new, empty database at that path and copies that, and the backup succeeds without your data. The settings do this by themselves, and the run history then says that there is no database.
 - A plain copy of the file with `cp` is not a backup you can rely on, for the same reason as rsync: it can catch the database halfway through a write, and it misses what is still in the `-wal` file.
 
 **Tested**: SQLite 3.46.1, 2026-12-20: backup while the database was being written to, and the copy passed `integrity_check`; the Python variant as well. The ready-made settings, 2026-12-21: with `sqlite3` and with Python, and a backup whose snapshot held the copy and not the database.
