@@ -8,6 +8,18 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+## 📦 v1.3.0 {#v130}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-25
+
+Backups that say what went wrong, and go on where they can. A mistake or an error in one task no longer stops the others, a failed step gives its reason in the history and the report, and a configuration that cannot be used is told at once.
+
+### ⚠️ Update notes
+
+- A task whose source is a store itself, or the folder of its own snapshots, is refused from now on, and fails with that as its reason. Each of its backups held the ones before it. Set `dir_source` to the folder with your own files. Every other configuration keeps working as it is
+
 ### 🩹 Fixed
 
 - A mistake in `backup_config.yml` itself, such as one that made it no valid YAML, stopped every backup, and nobody was told until the backups were late. You now get a notification at once, and an email when the addresses can still be read, once a day at most. It is also checked when Mnemosynce starts. Two tasks of the same name, or a task without a name, no longer stop the other tasks ([#244](https://github.com/mark-me/mnemosynce/issues/244))
