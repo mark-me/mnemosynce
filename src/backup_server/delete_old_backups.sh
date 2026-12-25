@@ -78,7 +78,7 @@ print(last_monday.isoformat())
 # backup in progress (.in-progress-<date>), is left alone.
 list_all_dirs() {
     find "$DIR_SNAPSHOT" -mindepth 1 -maxdepth 1 -type d \
-        | xargs -I{} basename {} \
+        | sed 's|.*/||' \
         | { grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || true; }
 }
 

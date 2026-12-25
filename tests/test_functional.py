@@ -12,6 +12,7 @@ CI, they fail instead.
 """
 
 import os
+import shlex
 import shutil
 import subprocess
 import time
@@ -257,6 +258,19 @@ def test_a_remote_source_is_backed_up_and_synced_to_the_remote_store(ssh_server,
     assert _today() in remote
     assert not [e for e in remote if e.startswith((".in-progress-", ".replaced-"))]
     assert ssh_server.sh(f"cat /store/{name}/{_today()}/docs/a.txt") == "first\n"
+
+
+def test_names_with_quotes_over_ssh(ssh_server, tmp_path):
+    """In the task, the source and the store: each goes through a shell on the other machine."""
+    odd = f"mark's \"docs\" $HOME {tmp_path.name}"
+    quoted = shlex.quote(odd)
+    ssh_server.sh(f"mkdir -p /data/{quoted} && echo mine > /data/{quoted}/{quoted}")
+    task = {"name": odd, "dir_source": ssh_server.location(f"/data/{odd}")}
+    for _ in range(2):
+        status = _run_task(ssh_server, tmp_path, task,
+                           dir_remote=ssh_server.location(f"/store/{odd}"))
+        assert _steps(status) == dict.fromkeys(("backup", "retention", "sync", "space"), True)
+    assert ssh_server.sh(f"cat /store/{quoted}/{quoted}/{_today()}/{quoted}") == "mine\n"
 
 
 def test_a_remote_store_whose_drive_is_not_mounted_gets_no_sync(ssh_server, tmp_path):
