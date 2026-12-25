@@ -57,6 +57,9 @@ def _messages_can_be_translated(monkeypatch):
     for owner in (Check, Restore):
         watch(owner, "run", lambda status: status["message"])
         watch(owner, "refuse", lambda status: status["message"])
+    watch(BackupTask, "start", lambda status: next(
+        (s["skip_reason"] for s in status["steps"]
+         if s.get("skip_reason") and not recognized(s["skip_reason"])), None))
     watch(BackupTask, "_make_skipped_step", lambda step: step["skip_reason"])
     yield
     unknown += [p for p in _SETTING_PROBLEMS if not recognized(p)]

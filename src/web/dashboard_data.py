@@ -385,6 +385,8 @@ def _index_steps_by_run(step_rows: list[sqlite3.Row]) -> dict[tuple[object, obje
                 "dir_from": row["dir_from"] or "—",
                 "dir_to": row["dir_to"] or "—",
                 "skip_reason": row["skip_reason"] or None,
+                # A step that did not run has no duration
+                "skipped": row["dt_step_end"] in (None, row["dt_step_start"]),
                 "interrupted": row["skip_reason"] == INTERRUPTED_STEP,
                 "stopped": row["skip_reason"] in (STOPPED_STEP, STOPPED_SPACE),
                 "not_run": row["skip_reason"] == NOT_RUN_STEP,

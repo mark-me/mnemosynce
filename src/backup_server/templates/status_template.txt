@@ -12,6 +12,12 @@ Task: {{ task.name }}
         - Run duration: {{ step.time_elapsed }}
 {% endfor %}
 {% endfor %}
+{% if failures %}
+What went wrong:
+{% for line in failures %}
+    - {{ line.task }}, {{ line.step }}: {{ line.text }}
+{% endfor %}
+{% endif %}
 {% if not_completed %}
 Earlier runs that did not complete:
 {% for line in not_completed %}

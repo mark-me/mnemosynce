@@ -16,7 +16,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 ### 🛡️ v1.3.0 · Reliable backups {#v130}
 
-- A failed backup says why, in the history and in the report · [#230](https://github.com/mark-me/mnemosynce/issues/230)
+- ✅ A failed backup says why, in the history and in the report · [#230](https://github.com/mark-me/mnemosynce/issues/230)
 - A file that disappears during the backup no longer makes it fail · [#231](https://github.com/mark-me/mnemosynce/issues/231)
 - The SQLite dump fails when the database file is not there · [#232](https://github.com/mark-me/mnemosynce/issues/232)
 - An unexpected error in one task is reported, and the other tasks still run · [#233](https://github.com/mark-me/mnemosynce/issues/233)

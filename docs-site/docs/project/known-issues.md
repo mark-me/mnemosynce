@@ -17,7 +17,6 @@ Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, 
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| A backup that fails does not say why, in the history or in the email report. | Medium | You see a failed step without a reason. It is in `backup.log` in the task's folder on the local store. | [#230](https://github.com/mark-me/mnemosynce/issues/230) |
 | A file that disappears from the source while the backup runs makes the whole backup fail. | Medium | No new snapshot that day, for a source that is in use. The older snapshots stay. | [#231](https://github.com/mark-me/mnemosynce/issues/231) |
 | The SQLite dump of a file that is not there succeeds, with an empty database. | Medium | After a mistake in the path, or when the app moved its database, the backup says it succeeded and holds no data of it. | [#232](https://github.com/mark-me/mnemosynce/issues/232) |
 | An unexpected error in one task ends the whole run, and nobody is told: such as `excludes` with a number, or output of `before_backup` that is not UTF-8. | Medium | The tasks after it in the same run are not backed up, and there is no email or notification of that run. | [#233](https://github.com/mark-me/mnemosynce/issues/233) |

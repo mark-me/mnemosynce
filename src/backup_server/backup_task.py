@@ -16,7 +16,7 @@ from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT
 from .database import REMOTE, LogDB
 from .dumps import dump_command, dump_excludes, dump_path, is_dump_settings, source_dir
 from .space import REMOTE_SCRIPT, SPACE_STEP, count_task, doubtful_dates, parse_remote
-from .stop import NOT_RUN_STEP, STOPPED_SPACE, STOPPED_STEP, Stopped, StopSignal
+from .stop import NOT_RUN_STEP, PREVIOUS_FAILED, STOPPED_SPACE, STOPPED_STEP, Stopped, StopSignal
 from .store_marker import open_store
 
 logger = logging.getLogger(__name__)
@@ -24,12 +24,6 @@ logger = logging.getLogger(__name__)
 # Directory containing the shell scripts — always the same package directory
 # as this module, regardless of where the process was launched from.
 _SCRIPTS_DIR = Path(__file__).parent
-
-# Rsync stderr lines that are warnings, not fatal errors
-_RSYNC_IGNORED_ERRORS = (
-    "Permission denied (13)",
-    "rsync error: some files/attrs were not transferred",
-)
 
 # Type alias for the subprocess.run-compatible callable
 Runner = Callable[..., subprocess.CompletedProcess]
@@ -52,6 +46,10 @@ _BEFORE_OUTPUT_LIMIT = 20_000
 # How long a before_backup command may take to end when the run is stopped,
 # before it is ended by force
 _BEFORE_STOP_SECONDS = 10
+
+# How much of what a command said goes into the reason that a step failed: one
+# line, but a path in it can be long
+_REASON_LIMIT = 500
 
 # The exit code of backup.sh when the source has no files while the newest
 # snapshot has them
@@ -325,14 +323,14 @@ class BackupTask:
         if self._log_db is not None:
             known = self._log_db.empty_source(self._name, self._dir_source)
             self._accept_empty = known["accepted"]
-        cmd = [str(script), self._name, dir_local, self._dir_source]
+        log_file = self._step_log_path("_backup.log")
+        cmd = [str(script), self._name, dir_local, self._dir_source, str(log_file)]
         success = self._run_step(
             step_name="backup",
             cmd=cmd,
             log_suffix="_backup.log",
             dir_from=self._dir_source,
             dir_to=self._dir_local,
-            check_stderr=True,
             before=self._run_before_backup if self._before_backup else None,
             why_failed=self._why_no_backup,
         )
@@ -351,7 +349,7 @@ class BackupTask:
                 "are. Mount the drive and run the backup again. If you emptied the source "
                 "yourself, accept it on the dashboard.")
 
-    def _run_before_backup(self) -> tuple[bool, Path]:
+    def _run_before_backup(self) -> tuple[str | None, Path]:
         """Run the task's ``before_backup`` command on the source's machine.
 
         The command's exit status, and the end of its output, go into
@@ -361,7 +359,8 @@ class BackupTask:
         A command written from dump settings holds none, and is.
 
         Returns:
-            A pair: whether the command succeeded, and the path of its log.
+            A pair: why the command failed, or None when it succeeded, and the
+            path of its log.
         """
         log_path = self._prepare_step_log("_before_backup.log")
         if match := _REMOTE_RE.match(self._dir_source):
@@ -414,7 +413,10 @@ class BackupTask:
             )
             if tail := stderr.strip()[-2000:]:
                 logger.error(tail)
-        return success, log_path
+            error = _last_line(stderr) if outcome.startswith("exit code") else ""
+            return (f"The before_backup command on {where} failed: {error or outcome}",
+                    log_path)
+        return (None if success else STOPPED_STEP), log_path
 
     def _write_before_log(
         self, log_path: Path, where: str, outcome: str, stdout: str, stderr: str
@@ -450,7 +452,8 @@ class BackupTask:
             self._status["steps"].append(self._make_skipped_step("retention", reason=reason))
             return False
         script = self._scripts_dir / "delete_old_backups.sh"
-        cmd = [str(script), self._name, self._dir_local]
+        log_file = self._step_log_path("_remove_old.log")
+        cmd = [str(script), self._name, self._dir_local, str(log_file)]
         logger.info(f"Running command: {' '.join(cmd)}")
         return self._run_step(
             step_name="retention",
@@ -520,7 +523,7 @@ class BackupTask:
         start_time = time.time()
         self._status["step"] = {"step": step_name, "dt_start": start_time}
         self._changed()
-        stopped = False
+        stopped, reason = False, None
         try:
             space = count_task(task_dir, check=self._stop.check if self._stop else None)
             self._status["space"] = space.as_dict()
@@ -535,13 +538,13 @@ class BackupTask:
                 for error in remote["errors"]:
                     logger.warning("Task '%s' on the remote store: %s", self._name, error)
         except Stopped:
-            success, stopped = False, True
+            success, stopped, reason = False, True, STOPPED_SPACE
         except OSError as exc:
             success = False
-            message = f"Could not count the space of {task_dir}: {exc}"
-            logger.error(message)
+            reason = f"Could not count the space of {task_dir}: {exc}"
+            logger.error(reason)
             try:
-                file_log.write_text(message + "\n", encoding="utf-8")
+                file_log.write_text(reason + "\n", encoding="utf-8")
             except OSError:
                 logger.warning("Cannot write %s", file_log, exc_info=True)
         self._log_step_result(step_name, success, None, stopped)
@@ -555,7 +558,7 @@ class BackupTask:
                 "dt_end": time.time(),
                 "time_elapsed": time.strftime("%H:%M:%S", time.gmtime(time.time() - start_time)),
                 "file_log": file_log,
-                **({"skip_reason": STOPPED_SPACE} if stopped else {}),
+                **({"skip_reason": reason} if reason else {}),
             }
         )
         self._status["step"] = None
@@ -617,16 +620,15 @@ class BackupTask:
         log_suffix: str,
         dir_from: str,
         dir_to: str = None,
-        check_stderr: bool = False,
-        before: Callable[[], tuple[bool, Path]] | None = None,
+        before: Callable[[], tuple[str | None, Path]] | None = None,
         stoppable: bool = True,
         why_failed: Callable[[subprocess.CompletedProcess], str | None] | None = None,
     ) -> bool:
         """Execute a single backup step command and record its result.
 
-        This runs the given shell command, interprets its success or failure
-        (optionally inspecting stderr), logs any errors, and appends a
-        structured step record to the task status.
+        This runs the given shell command, logs any errors, and appends a
+        structured step record to the task status, with the reason when it
+        failed.
 
         Args:
             step_name (str): Logical name of the step, such as ``"backup"`` or ``"sync"``.
@@ -634,14 +636,14 @@ class BackupTask:
             log_suffix (str): Suffix used to name the step-specific log file.
             dir_from (str): Source directory associated with this step.
             dir_to (str | None): Optional destination directory associated with this step.
-            check_stderr (bool): Whether to treat certain rsync stderr lines as ignorable warnings.
             before (Callable | None): Runs first, as part of the step: when it
-                fails, *cmd* does not run, and the step fails with the log it
-                returns.
+                gives a reason that it failed, *cmd* does not run, and the step
+                fails with that reason and the log it returns.
             stoppable (bool): Whether *cmd* is ended when the run is asked to
                 stop; otherwise it finishes first.
             why_failed (Callable | None): Gives the reason that *cmd* failed,
-                for the history and the log, or None when it knows none.
+                or None when it knows none: then it is what the command said
+                (``_what_went_wrong``).
 
         Returns:
             bool: True if the step completed successfully, otherwise False.
@@ -652,21 +654,21 @@ class BackupTask:
         start_time = time.time()
         self._status["step"] = {"step": step_name, "dt_start": start_time}
         self._changed()
-        before_ok, before_log = before() if before else (True, None)
-        if before_ok:
-            success, result = self._execute_step_command(cmd, check_stderr, stoppable)
+        reason, before_log = before() if before else (None, None)
+        if reason is None:
+            success, result = self._execute_step_command(cmd, stoppable)
         else:
             success, result, file_log = False, None, before_log
         stopped = stoppable and not success and self._asked_to_stop()
         if stopped:
             self._status["stopped"] = True
-        reason = STOPPED_STEP if stopped else None
-        if why_failed and result and not success and not stopped:
-            reason = why_failed(result)
-
+            reason = STOPPED_STEP
         self._log_step_result(step_name, success, result, stopped)
-        if reason and not stopped:
-            logger.error(reason)
+        if result and not success and not stopped:
+            if reason := why_failed(result) if why_failed else None:
+                logger.error(reason)
+            else:
+                reason = f"The step failed: {_what_went_wrong(result)}"
 
         self._status["steps"].append(
             {
@@ -701,28 +703,22 @@ class BackupTask:
         return self._work_dir / (self._name + log_suffix)
 
     def _execute_step_command(
-        self, cmd: list, check_stderr: bool, stoppable: bool = True
-    ) -> tuple[bool, subprocess.CompletedProcess | None]:
+        self, cmd: list, stoppable: bool = True
+    ) -> tuple[bool, subprocess.CompletedProcess]:
         """Run the step command using the configured runner and determine success.
 
-        This executes the command, checks the return code, optionally
-        inspects stderr for ignorable rsync warnings, and returns the
-        final success flag along with the CompletedProcess (if any). A
-        command that was asked to stop and failed is never a success.
+        This executes the command and returns whether its return code is 0,
+        along with the CompletedProcess. One that could not be started has the
+        reason as its stderr.
         """
         run = self._run_command if stoppable else self._runner
         try:
             result = run(cmd, capture_output=True, text=True, env=self._script_env())
-            success = result.returncode == 0
-            if (not success and check_stderr and result.stderr.strip()
-                    and not self._asked_to_stop()):
-                success = self._stderr_has_no_fatal_errors(result.stderr)
         except (subprocess.SubprocessError, OSError) as exc:
             # OSError: the script or bash cannot be started. The step fails
             # like any other, so it is recorded and reported as failed.
-            logger.error(f"Step command for task '{self._name}' raised: {exc}")
-            return False, None
-        return success, result
+            return False, subprocess.CompletedProcess(cmd, 127, "", str(exc))
+        return result.returncode == 0, result
 
     def _log_step_result(
         self,
@@ -911,7 +907,7 @@ class BackupTask:
             )
         return f"Host '{host}' answers ping, but SSH as '{user}' failed{detail}"
 
-    def _make_skipped_step(self, step_name: str, reason: str = "Previous step failed") -> dict:
+    def _make_skipped_step(self, step_name: str, reason: str = PREVIOUS_FAILED) -> dict:
         """Build a synthetic step record for a step that was skipped due to a prior failure.
 
         Args:
@@ -995,19 +991,6 @@ class BackupTask:
         cmd += [*_SSH_OPTIONS, *args]
         return cmd
 
-    def _stderr_has_no_fatal_errors(self, stderr: str) -> bool:
-        """Return True if every non-empty stderr line is a known ignorable warning."""
-        success = True
-        for line in stderr.split("\n"):
-            if not line:
-                continue
-            if any(line.endswith(pat) or line.startswith(pat) for pat in _RSYNC_IGNORED_ERRORS):
-                logger.warning(line)
-            else:
-                logger.error(line)
-                success = False
-        return success
-
     def _ensure_dir_path(self, path: str) -> str:
         """Ensure rsync treats path as a directory."""
         if not path:
@@ -1022,6 +1005,24 @@ def _text(output: str | bytes | None) -> str:
     if isinstance(output, bytes):
         return output.decode("utf-8", errors="replace")
     return output
+
+
+def _last_line(output: str) -> str:
+    """The last line of *output* that is not empty, or ""."""
+    return (output.strip().splitlines() or [""])[-1].strip()
+
+
+def _what_went_wrong(result: subprocess.CompletedProcess) -> str:
+    """The line of a failed step's stderr that says most: the first error of
+    rsync or ssh itself, as those after it often follow from it. Not rsync's
+    summary, and not that the connection closed: what was said before that
+    tells why, such as a login that was refused."""
+    lines = [line.strip() for line in _text(result.stderr).splitlines() if line.strip()]
+    for line in lines:
+        if line.startswith(("rsync: ", "ssh: ")) and "connection unexpectedly closed" not in line:
+            return line[:_REASON_LIMIT]
+    said = [line for line in lines if not line.startswith("rsync")]
+    return (said or lines or [f"exit code {result.returncode}"])[-1][:_REASON_LIMIT]
 
 
 def task_lock_path(work_dir: Path) -> Path:

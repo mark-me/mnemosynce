@@ -208,6 +208,21 @@ msgstr ""
 
 #: src/web/messages.py
 #, python-format
+msgid "The step failed: %(error)s"
+msgstr "De stap is mislukt: %(error)s"
+
+#: src/web/messages.py
+#, python-format
+msgid "The before_backup command on %(where)s failed: %(error)s"
+msgstr "Het commando van before_backup op %(where)s is mislukt: %(error)s"
+
+#: src/web/messages.py
+#, python-format
+msgid "Could not count the space of %(folder)s: %(error)s"
+msgstr "Kon de ruimte van %(folder)s niet tellen: %(error)s"
+
+#: src/web/messages.py
+#, python-format
 msgid ""
 "No old snapshots were removed: there is more than a year between those of %(earlier)s and "
 "%(later)s, so the server's clock may be wrong, or have been wrong. Check the clock, and remove "

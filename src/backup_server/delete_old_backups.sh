@@ -16,6 +16,15 @@ DIR_SNAPSHOT="${DIR_BACKUP%/}/${NAME_SNAPSHOT}"
 FILE_LOG="${3:-${DIR_SNAPSHOT}/remove_old.log}"
 
 mkdir -p "$DIR_SNAPSHOT"
+# The task's folder keeps the log of the last retention, also when the caller
+# removes its own
+KEEP_FILE=""
+on_exit() {
+    [[ -z "$KEEP_FILE" ]] || rm -f -- "$KEEP_FILE"
+    [[ "$FILE_LOG" == "${DIR_SNAPSHOT}/remove_old.log" ]] \
+        || cp -- "$FILE_LOG" "${DIR_SNAPSHOT}/remove_old.log" || true
+}
+trap on_exit EXIT
 echo "===== Retention $NAME_SNAPSHOT $(date) =====" > "$FILE_LOG"
 
 # ---------------------------------------------------------------------------
@@ -141,12 +150,11 @@ discard() {  # <folder>
 }
 
 KEEP_FILE=$(mktemp)
-trap 'rm -f "$KEEP_FILE"' EXIT
 
 listUniqueBackups > "$KEEP_FILE"
 
 if [[ ! -s "$KEEP_FILE" ]]; then
-    echo "WARNING: keep list is empty, skipping deletion" >> "$FILE_LOG"
+    echo "WARNING: keep list is empty, skipping deletion" | tee -a "$FILE_LOG" >&2
     exit 1
 fi
 

@@ -39,36 +39,6 @@ def test_write_excludes_empty_list(work_dir, src_dir, dst_dir, fake_runner):
 
 
 # ---------------------------------------------------------------------------
-# _stderr_has_no_fatal_errors
-# ---------------------------------------------------------------------------
-
-def test_stderr_permission_denied_is_not_fatal(work_dir, src_dir, dst_dir, fake_runner):
-    task = make_task(work_dir, src_dir, dst_dir, fake_runner())
-    result = task._stderr_has_no_fatal_errors(
-        "some context: Permission denied (13)"
-    )
-    assert result is True
-
-
-def test_stderr_rsync_attrs_warning_is_not_fatal(work_dir, src_dir, dst_dir, fake_runner):
-    task = make_task(work_dir, src_dir, dst_dir, fake_runner())
-    result = task._stderr_has_no_fatal_errors(
-        "rsync error: some files/attrs were not transferred (code 23)"
-    )
-    assert result is True
-
-
-def test_stderr_unknown_error_is_fatal(work_dir, src_dir, dst_dir, fake_runner):
-    task = make_task(work_dir, src_dir, dst_dir, fake_runner())
-    assert task._stderr_has_no_fatal_errors("rsync: connection unexpectedly closed") is False
-
-
-def test_stderr_empty_string_is_success(work_dir, src_dir, dst_dir, fake_runner):
-    task = make_task(work_dir, src_dir, dst_dir, fake_runner())
-    assert task._stderr_has_no_fatal_errors("") is True
-
-
-# ---------------------------------------------------------------------------
 # _test_location
 # ---------------------------------------------------------------------------
 
@@ -186,16 +156,6 @@ def test_run_step_failure_appends_to_status(work_dir, src_dir, dst_dir, fake_run
     result = task._run_step("backup", ["false"], "_backup.log", str(src_dir), str(dst_dir))
     assert result is False
     assert task._status["steps"][0]["success"] is False
-
-
-def test_run_step_check_stderr_ignores_known_warnings(work_dir, src_dir, dst_dir, fake_runner):
-    runner = fake_runner(returncode=1, stderr="some context: Permission denied (13)")
-    task = make_task(work_dir, src_dir, dst_dir, runner)
-    result = task._run_step(
-        "backup", ["false"], "_backup.log", str(src_dir), str(dst_dir), check_stderr=True
-    )
-    # returncode was 1, but stderr only contains ignorable warnings → success
-    assert result is True
 
 
 def test_run_step_creates_log_file_entry(work_dir, src_dir, dst_dir, fake_runner):

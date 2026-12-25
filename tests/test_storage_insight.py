@@ -180,7 +180,7 @@ def test_kept_by_agrees_with_the_retention_script(tmp_path, days_back):
         (tmp_path / "t" / name).mkdir(parents=True)
     subprocess.run(["bash", str(RETENTION_SCRIPT), "t", str(tmp_path), str(tmp_path / "log")],
                    check=True, capture_output=True)
-    left = sorted(p.name for p in (tmp_path / "t").iterdir())
+    left = sorted(p.name for p in (tmp_path / "t").iterdir() if p.is_dir())
     assert left == sorted(n for n, rules in kept_by(names, today).items() if rules)
 
 
@@ -204,7 +204,7 @@ exec(sys.argv[2])
     subprocess.run(["bash", str(RETENTION_SCRIPT), "t", str(tmp_path), str(tmp_path / "log")],
                    env={**os.environ, "PATH": f"{fakes}{os.pathsep}{os.environ['PATH']}"},
                    check=True, capture_output=True)
-    return sorted(p.name for p in (tmp_path / "t").iterdir())
+    return sorted(p.name for p in (tmp_path / "t").iterdir() if p.is_dir())
 
 
 @pytest.mark.parametrize("clock", ["2026-12-23", "2026-12-10", "2024-03-01", "1970-01-01"])

@@ -17,6 +17,9 @@ import time
 # How often a running command looks whether it must stop, and is asked again
 _TICK_SECONDS = 0.5
 
+# Why a step did not run after one that failed
+PREVIOUS_FAILED = "Previous step failed"
+
 # Why a step of a stopped run has no result
 STOPPED_STEP = "Stopped during this step"
 NOT_RUN_STEP = "Not run: the run was stopped"
