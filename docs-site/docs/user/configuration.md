@@ -4,7 +4,7 @@ icon: lucide/file-code
 
 # Configuration
 
-What Mnemosynce backs up, and where to, is in one file, `backup_config.yml`. Edit its tasks with [the task form](#the-task-form) and most settings for all tasks on [the General page](#the-general-page), or the whole file in the configuration editor of the web UI or with any text editor. The file is in YAML: a name, a colon and a value on each line, where the spaces at the start of a line matter. The [mail server and the push notifications](notifications.md) are not in it: you set those where you start Mnemosynce, such as in `.env`.
+What Mnemosynce backs up, and where to, is in one file, `backup_config.yml`. Edit its tasks with [the task form](#the-task-form) and the settings for all tasks on [the General page](#the-general-page), or the whole file in the configuration editor of the web UI or with any text editor. The file is in YAML: a name, a colon and a value on each line, where the spaces at the start of a line matter. The [mail server and the push notifications](notifications.md) are not in it: you set those where you start Mnemosynce, such as in `.env`.
 
 ![The configuration editor, with backup_config.yml](../images/screens/editor-light.webp#only-light){ .screenshot loading=lazy }
 ![The configuration editor, with backup_config.yml](../images/screens/editor-dark.webp#only-dark){ .screenshot loading=lazy }
@@ -130,18 +130,34 @@ With `enabled: false` the schedule is kept but does not run. In a task, that swi
 
 ## :lucide-sliders-horizontal: The General page
 
-**Settings → :lucide-sliders-horizontal: General** has a form for the settings that concern every task: the email addresses, the days before the local store is full at which you are warned, the bandwidth limit of the sync and the monthly check. Each has a line on what it does and what counts when you leave it empty.
+**Settings → :lucide-sliders-horizontal: General** has a form for the settings that concern every task: the local and the remote store, the email addresses, the days before the local store is full at which you are warned, the bandwidth limit of the sync and the monthly check. Each has a line on what it does and what counts when you leave it empty.
 
 ![The General page, with the form for the settings of every task](../images/screens/general-light.webp#only-light){ .screenshot loading=lazy }
 ![The General page, with the form for the settings of every task](../images/screens/general-dark.webp#only-dark){ .screenshot loading=lazy }
 
 - **Email** can be switched off: no email is sent then, and a save takes the addresses out of the configuration.
 - **A field left empty** is taken out of the configuration, so its default counts.
-- **The stores** are shown, and changed in the YAML editor.
+- **The remote store** is a folder on this server, or a login and a folder on another machine; the machines already in the configuration are offered. Another machine leads to the connection test after the save.
+- **A changed store** is written only after you confirm it, as [the snapshots do not move along](#another-store).
 - **When the tasks run and when reports are emailed** is set on the [Schedule page](scheduling.md).
 - **The mail server and the notifications** that are set are shown, each with a link to its test on the Connections page. You change them [where you start Mnemosynce](notifications.md#the-mail-server).
 
 The form is checked as you type, with the same checks and messages as a save in the YAML editor. It writes the same `backup_config.yml`, and only the lines of a setting you changed: the comments and everything else stay as they were. Every save is kept in [the history of the configuration](#the-history-of-the-configuration). A file that is not valid YAML cannot be changed here: the page then says so, and links to the line in the editor.
+
+### Another store {#another-store}
+
+Mnemosynce does not move snapshots. After you change a store, on the General page or in the YAML editor:
+
+- **Another local store**: the snapshots stay in the old one, where Mnemosynce no longer shows them or cleans them up. The next backup starts from nothing in the new store, so it copies every file again. The copies of the old snapshots stay on the remote store, and are not cleaned up any more either.
+- **Another remote store**: the copies stay in the old one, and are not cleaned up any more. The next backup sends every snapshot of the local store to the new one, which can take long.
+
+To take the snapshots along to a new local store, copy the whole store there yourself before you change it, while no backup is running:
+
+```bash
+sudo rsync -aH --numeric-ids /old/store/ /new/store/
+```
+
+`-H` keeps the files that the snapshots share as one file; without it, the copy takes many times the space. The next backup then goes on where the last one was. In Docker, these are the folders on the server, and the new one has to be [mounted in the container](docker.md) too.
 
 ## :lucide-square-pen: The task form
 
@@ -241,7 +257,7 @@ monthly_check: false
 
 ## :lucide-rotate-ccw: The history of the configuration
 
-Every save of the configuration is kept: from the editor, the task form, the setup wizard, the Schedule page and an [import](docker.md#moving-to-another-server). **:lucide-history: History**, at the top of the configuration editor, lists every version, newest first, with its time, where it came from, and what changed against the version before: lines removed in red, lines added in green.
+Every save of the configuration is kept: from the editor, the General page, the task form, the setup wizard, the Schedule page and an [import](docker.md#moving-to-another-server). **:lucide-history: History**, at the top of the configuration editor, lists every version, newest first, with its time, where it came from, and what changed against the version before: lines removed in red, lines added in green.
 
 ![The history of the configuration: each version with what it changed](../images/screens/config-history-light.webp#only-light){ .screenshot loading=lazy }
 ![The history of the configuration: each version with what it changed](../images/screens/config-history-dark.webp#only-dark){ .screenshot loading=lazy }

@@ -1,0 +1,27 @@
+{# A folder on this server or on another machine, as the task form asks for the source and
+   the General page for the remote store. The fields are <prefix>_kind, <prefix>_login and
+   <prefix>_path; checked_form.js shows the login only for another machine. #}
+{% macro location_fields(prefix, values, logins, group_label, placeholder) -%}
+{% set kind = values[prefix ~ "_kind"] %}
+<div class="btn-group btn-group-sm mb-2" role="group" aria-label="{{ group_label }}">
+  <input type="radio" class="btn-check" name="{{ prefix }}_kind" id="{{ prefix }}-local" value="local"
+         {% if kind != "remote" %}checked{% endif %}>
+  <label class="btn btn-outline-secondary" for="{{ prefix }}-local"><i class="bi bi-hdd me-1" aria-hidden="true"></i>{{ _("A folder on this server") }}</label>
+  <input type="radio" class="btn-check" name="{{ prefix }}_kind" id="{{ prefix }}-remote" value="remote"
+         {% if kind == "remote" %}checked{% endif %}>
+  <label class="btn btn-outline-secondary" for="{{ prefix }}-remote"><i class="bi bi-pc-display me-1" aria-hidden="true"></i>{{ _("A folder on another machine") }}</label>
+</div>
+<div class="row g-2">
+  <div class="col-sm-5" data-show-when="{{ prefix }}_kind=remote">
+    <label class="form-label small mb-1" for="{{ prefix }}-login">{{ _("Login and machine") }}</label>
+    <input type="text" class="form-control font-monospace" id="{{ prefix }}-login" name="{{ prefix }}_login"
+           value="{{ values[prefix ~ '_login'] }}" placeholder="user@host" list="known-logins" autocomplete="off">
+    <datalist id="known-logins">{% for login in logins %}<option value="{{ login }}">{% endfor %}</datalist>
+  </div>
+  <div class="col">
+    <label class="form-label small mb-1" for="{{ prefix }}-path">{{ _("Folder") }}</label>
+    <input type="text" class="form-control font-monospace" id="{{ prefix }}-path" name="{{ prefix }}_path"
+           value="{{ values[prefix ~ '_path'] }}" placeholder="{{ placeholder }}" autocomplete="off">
+  </div>
+</div>
+{%- endmacro %}

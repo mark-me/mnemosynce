@@ -39,6 +39,7 @@ from backup_server.dumps import DATABASES
 from web import task_form
 from web.auth import login_required
 from web.clock import server_zone, show
+from web.config_text import split_location
 from web.i18n import _
 from web.routes.config_editor import _check_local_paths, _config_path, _validate, _write
 from web.scheduler import cron_trigger
@@ -195,6 +196,18 @@ def _trusted(host: str) -> bool:
     return check.returncode == 0
 
 
+def untrusted_host_notes(location) -> list[dict]:
+    """The note for a folder on another machine, ``user@host:/path``, whose
+    host key is not trusted yet; none for a folder on this server."""
+    kind, login, _path = split_location(location)
+    host = login.split("@", 1)[1] if kind == "remote" else ""
+    if not host or _trusted(host):
+        return []
+    return [{"text": _("Mnemosynce has no trusted host key for %(host)s yet: "
+                       "trust it and test the connection.", host=host),
+             "link": url_for("connections.index"), "link_text": _("Connections")}]
+
+
 def _next_runs(cron: str, count: int = 3) -> list[str]:
     try:
         trigger = cron_trigger(cron)
@@ -222,13 +235,7 @@ def _notes(form) -> list[dict]:
             "history. The snapshots of '%(old)s' stay where they are, under the old name, "
             "until you remove them.", new=name, old=old_name)})
     if form.get("source_kind") == "remote":
-        login = (form.get("source_login") or "").strip()
-        host = login.split("@", 1)[1] if "@" in login else ""
-        if host and not _trusted(host):
-            notes.append({"text": _("Mnemosynce has no trusted host key for %(host)s yet: "
-                                    "trust it and test the connection.", host=host),
-                          "link": url_for("connections.index"),
-                          "link_text": _("Connections")})
+        notes += untrusted_host_notes(f"{(form.get('source_login') or '').strip()}:")
     return notes
 
 
