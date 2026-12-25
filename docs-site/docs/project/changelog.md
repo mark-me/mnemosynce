@@ -6,6 +6,18 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
+## 📦 v1.2.1 {#v121}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-25
+
+A hotfix: a server whose clock is wrong no longer loses snapshots. Update when your server may start with the wrong time, such as one without a clock battery. An update asks nothing of you.
+
+### 🩹 Fixed
+
+- A backup that ran while the server's clock was wrong could remove snapshots that should stay, on the local and the remote store: with a clock that was years off, all of them but the newest. A snapshot dated after today now always stays. When there is more than a year between two of the newest snapshots, the retention removes nothing and the sync does not run, and the run fails and says why. See [when the clock is wrong](../user/configuration.md#wrong-clock) ([#217](https://github.com/mark-me/mnemosynce/issues/217))
+
 ## 📦 v1.2.0 {#v120}
 
 <span class="md-tag">Release</span>

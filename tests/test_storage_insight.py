@@ -3,6 +3,7 @@
 import os
 import shutil
 import subprocess
+import sys
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -11,7 +12,7 @@ import pytest
 from backup_server.backup_task import BackupTask
 from backup_server.database import INTERRUPTED_STEP, LogDB
 from backup_server.email_report import run_failed
-from backup_server.space import count_task, kept_by, retention
+from backup_server.space import count_task, doubtful_dates, kept_by, retention
 from tests.helpers import make_step, make_task_status
 from web.dashboard_data import format_bytes
 
@@ -165,6 +166,7 @@ _DAYS_BACK = {
     "a mix": [*range(0, 20), 26, 33, 40, 61, 75, 100, 200, 370, 400, 800, 2500],
     **{f"weekly, {i} days ago": list(range(i, 60, 7)) for i in range(7)},
     "every other day": list(range(0, 60, 2)),
+    "some after today": [-9000, -400, -1, *range(0, 20), 40, 41],
 }
 
 
@@ -180,6 +182,62 @@ def test_kept_by_agrees_with_the_retention_script(tmp_path, days_back):
                    check=True, capture_output=True)
     left = sorted(p.name for p in (tmp_path / "t").iterdir())
     assert left == sorted(n for n, rules in kept_by(names, today).items() if rules)
+
+
+# --- a clock that is wrong (#217) ---------------------------------------------------
+
+
+def _retention_on(day: str, tmp_path, names: list[str]) -> list[str]:
+    """What the retention script leaves of the snapshots *names* when the clock says *day*."""
+    fakes = tmp_path / "bin"
+    fakes.mkdir()
+    (fakes / "python3").write_text(f"""#!{sys.executable}
+import datetime, sys
+class Day(datetime.date):
+    today = classmethod(lambda cls: cls.fromisoformat("{day}"))
+datetime.date = Day
+exec(sys.argv[2])
+""")
+    (fakes / "python3").chmod(0o755)
+    for name in names:
+        (tmp_path / "t" / name).mkdir(parents=True)
+    subprocess.run(["bash", str(RETENTION_SCRIPT), "t", str(tmp_path), str(tmp_path / "log")],
+                   env={**os.environ, "PATH": f"{fakes}{os.pathsep}{os.environ['PATH']}"},
+                   check=True, capture_output=True)
+    return sorted(p.name for p in (tmp_path / "t").iterdir())
+
+
+@pytest.mark.parametrize("clock", ["2026-12-23", "2026-12-10", "2024-03-01", "1970-01-01"])
+def test_a_clock_that_is_behind_costs_no_snapshot(tmp_path, clock):
+    if not shutil.which("bash"):
+        pytest.skip("the retention script needs bash")
+    today = date(2026, 12, 24)
+    names = [(today - timedelta(days=d)).isoformat() for d in range(800)]
+    kept = sorted(n for n, rules in kept_by(names, today).items() if rules)
+    left = _retention_on(clock, tmp_path, sorted({*kept, clock}))
+    assert set(kept) <= set(left)
+    # The pages say the same
+    rules = kept_by(sorted({*kept, clock}), date.fromisoformat(clock))
+    assert left == sorted(n for n, r in rules.items() if r)
+
+
+def test_a_date_far_from_the_others_is_doubted():
+    days = [f"2026-12-{d}" for d in range(18, 25)]
+    message = doubtful_dates([*days, "2035-01-01"])
+    assert "2026-12-24 and 2035-01-01" in message and "clock" in message
+    # Not when the clock was right: every schedule runs once a year or more
+    assert doubtful_dates(days) is None
+    assert doubtful_dates(["2024-01-01", "2025-01-01", "2026-01-01"]) is None
+    assert doubtful_dates(["2024-02-29", "2025-03-02"]) is not None
+    assert doubtful_dates([]) is None
+    # A folder that only looks like a date, and one that does not
+    assert doubtful_dates(["2020-99-99", "2026-12-24", ".in-progress-2010-01-01"]) is None
+
+
+def test_after_a_real_pause_the_retention_goes_on_by_itself():
+    names = ["2020-05-01", *(f"2026-12-{d}" for d in range(10, 16))]
+    assert doubtful_dates(names)
+    assert doubtful_dates([*names, "2026-12-16"]) is None
 
 
 # --- until when ---------------------------------------------------------------------

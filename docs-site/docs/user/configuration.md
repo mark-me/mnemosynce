@@ -262,6 +262,15 @@ The **Kept** column on the [Snapshots page](restoring.md#browsing-a-snapshot-in-
 
 A snapshot with more than one rule, such as the first snapshot of a year, which is also the first of its month, is kept until the latest of them. *Goes at the next backup* means no rule keeps it any more: the next backup's retention removes it.
 
+### When the server's clock is wrong {#wrong-clock}
+
+The rules count from the day the backup runs, so they need a clock that is right. A server without a clock battery can start with an old date, until it fetches the time from the network. Mnemosynce guards your snapshots against that:
+
+- **The clock is behind**: a snapshot dated after today always stays.
+- **The clock is far ahead**: when there is more than a year between two of the 7 newest snapshots, no old snapshots are removed and nothing is sent to the remote store. The run fails, and the [history](monitoring.md#full-history) says between which dates the gap is. Check the clock, and remove the folder of the snapshot with the wrong date from the local store. When both dates are right, as after a pause of more than a year, wait: it ends by itself once there are 7 snapshots after the gap.
+
+A clock that is less than a year ahead is not noticed. The first snapshots of the months and years then stay, but daily and weekly ones can go too early. `timedatectl` shows whether the clock of your server is synchronized.
+
 ## The mail server
 
 Reports go through an SMTP server that is set in the environment, never in `backup_config.yml`, so its password is not in the configuration file. Without `SMTP_HOST` they go through Gmail.

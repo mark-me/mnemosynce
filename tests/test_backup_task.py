@@ -347,3 +347,24 @@ def test_sync_script_gets_the_log_path_that_is_recorded(work_dir, src_dir, dst_d
     recorded = task._status["steps"][-1]["file_log"]
     assert cmds[0][-1] == str(recorded)
     assert Path(recorded).parent == work_dir
+
+
+def test_a_clock_that_was_far_ahead_removes_nothing_in_either_store(work_dir, src_dir, dst_dir):
+    """The retention and the sync, which removes what the retention did, do not run (#217)."""
+    names = ["2026-12-23", "2026-12-24", "2035-01-01"]
+    for name in names:
+        (dst_dir / "test-task" / name).mkdir(parents=True)
+    ran = []
+
+    def runner(cmd, **kwargs):
+        ran.append(Path(cmd[0]).name)
+        return subprocess.CompletedProcess(args=cmd, returncode=0, stdout="", stderr="")
+
+    status = make_task(work_dir, src_dir, dst_dir, runner).start()
+
+    assert "backup.sh" in ran
+    assert not {"delete_old_backups.sh", "sync_backup_to_remote.sh"} & set(ran)
+    assert not status["success"]
+    retention, sync = status["steps"][1:3]
+    assert "2026-12-24 and 2035-01-01" in retention["skip_reason"]
+    assert sync["skip_reason"] == "Previous step failed"

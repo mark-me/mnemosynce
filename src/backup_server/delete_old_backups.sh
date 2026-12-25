@@ -117,6 +117,9 @@ listDailyBackups() {
         d=$(date_offset "-${i}")
         echo "$ALL_DIRS" | { grep -Fx "$d" || true; }
     done
+    # And those dated after today: the clock is behind, or was ahead. Never
+    # removed, as every snapshot is one of those when the clock is far behind
+    echo "$ALL_DIRS" | awk -v today="$(date_offset 0)" '$0 > today'
 }
 
 listUniqueBackups() {

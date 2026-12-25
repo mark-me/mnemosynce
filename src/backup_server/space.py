@@ -30,6 +30,7 @@ from collections import Counter
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import date, timedelta
+from itertools import pairwise
 from pathlib import Path
 
 # The step after sync that counts the space; it does not change whether the
@@ -185,7 +186,8 @@ def kept_by(names: list[str], today: date | None = None) -> dict[str, list[str]]
     """The retention rules that keep each snapshot, as ``delete_old_backups.sh``
     applies them: the first snapshot of each of the last 6 years (``yearly``),
     13 months (``monthly``) and 5 weeks, which start on Monday (``weekly``),
-    and those of the last 7 days (``daily``).
+    and those of the last 7 days (``daily``). A snapshot dated after today, as
+    there are when the clock is behind, counts as one of the last 7 days.
 
     Args:
         names: The snapshot names, dates such as ``2026-12-16``.
@@ -211,13 +213,44 @@ def kept_by(names: list[str], today: date | None = None) -> dict[str, list[str]]
         "yearly": {first_with(str(today.year - i)) for i in range(6)},
         "monthly": {first_with(_month(today, i)) for i in range(13)},
         "weekly": {first_of_week(i) for i in range(5)},
-        "daily": {(today - timedelta(days=i)).isoformat() for i in range(7)},
+        "daily": {(today - timedelta(days=i)).isoformat() for i in range(7)}
+                 | {d for d in dates if d > today.isoformat()},
     }
     for rule, kept in keep.items():
         for name in dates:
             if name in kept:
                 rules[name].append(rule)
     return rules
+
+
+# With more than this between two snapshots, one of the dates may be of a wrong clock: no
+# schedule leaves more than a year out
+_LONGEST_GAP = timedelta(days=366)
+_NEWEST = 7
+
+
+def doubtful_dates(names: list[str]) -> str | None:
+    """Why the retention must not trust the dates of the snapshots, or None.
+
+    When the server's clock was far ahead during a backup, every older snapshot
+    is outside the rules at once. Only the newest snapshots are looked at, so
+    after a real pause of more than a year the retention goes on by itself.
+
+    Args:
+        names: The snapshot names, dates such as ``2026-12-16``.
+    """
+    dates = sorted(n for n in names if SNAPSHOT_RE.match(n))[-_NEWEST:]
+    for earlier, later in pairwise(dates):
+        try:
+            gap = date.fromisoformat(later) - date.fromisoformat(earlier)
+        except ValueError:  # a folder that is named like a date
+            continue
+        if gap > _LONGEST_GAP:
+            return (f"No old snapshots were removed: there is more than a year between those of "
+                    f"{earlier} and {later}, so the server's clock may be wrong, or have been "
+                    f"wrong. Check the clock, and remove the snapshot with the wrong date. When "
+                    f"both dates are right, this ends by itself after a few more backups.")
+    return None
 
 
 def _last_of_month(year: int, month: int) -> date:

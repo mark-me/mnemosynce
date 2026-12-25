@@ -200,3 +200,8 @@ def test_the_editor_says_what_is_wrong(client):
         assert page.count(said) == 2, said      # above the page, and in it
     # What comes from the configuration is no markup, also in a message above the page
     assert "niet &#39;&lt;b&gt;&#39;" in page and "'<b>'" not in page
+
+
+def test_why_the_retention_removed_nothing(dutch):
+    shown = stored(space.doubtful_dates(["2026-12-24", "2035-01-01"]))
+    assert "tussen die van 2026-12-24 en 2035-01-01 zit meer dan een jaar" in shown
