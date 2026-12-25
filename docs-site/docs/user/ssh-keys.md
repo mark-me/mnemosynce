@@ -6,7 +6,7 @@ icon: lucide/key
 
 Mnemosynce uses SSH keys for two distinct purposes. Understanding which key does what will save you time when setting things up.
 
-## Two key roles
+## :lucide-key: Two key roles
 
 | Key | Used for | Where it lives |
 |-----|----------|---------------|
@@ -17,7 +17,7 @@ Both are made, installed and tested in the web UI, without a shell.
 
 ---
 
-## Source keys — managed in the web UI
+## :lucide-monitor-smartphone: Source keys — managed in the web UI
 
 Go to **:lucide-settings: Settings → :lucide-key: SSH Keys** (or the **SSH Keys** step of the setup wizard).
 
@@ -53,7 +53,7 @@ After copying the public key, go to **Settings → Connections** and run an SSH 
 
 ---
 
-## The remote store's key
+## :lucide-server: The remote store's key
 
 **Settings → :lucide-key: SSH Keys**, and the **SSH Keys** step of the setup wizard, show the remote store in a section of its own: the address the sync logs in to, the key that reaches it, and buttons to set it up.
 
@@ -70,7 +70,7 @@ When the store moves to another machine, the section says the key is not offered
 
 A key mounted into the container at `/root/.ssh/id_ed25519_backup`, `/root/.ssh/id_ed25519` or `/root/.ssh/id_rsa`, such as one that sops-nix writes at boot, is shown in the section as **Mounted**. It is offered to the store first, and to every other host as before. It is set up outside Mnemosynce, so the section neither replaces nor deletes it, and offers no key of its own while one is there.
 
-## Which hosts a key is offered to
+## :lucide-network: Which hosts a key is offered to
 
 The backups, the sync and the connection tests log in with the SSH settings in `/data/ssh/ssh_config`, which Mnemosynce writes at startup and whenever a key is made, deleted or tied to hosts. Each key is offered to the hosts it is for:
 
@@ -85,7 +85,7 @@ The backups, the sync and the connection tests log in with the SSH settings in `
 
 The setup wizard's **Copy key** installs the key tied to that host, or else the first key for every host, and names it.
 
-## Trusting remote host keys
+## :lucide-shield-check: Trusting remote host keys
 
 Before an SSH connection can succeed non-interactively (during a backup run or a connection test), the remote host's public key must be present in `known_hosts`. Use the **Trust host key** panel on **Settings → Connections**:
 
@@ -102,7 +102,7 @@ The application runs `ssh-keyscan` against that host and appends the result to `
 
 ---
 
-## Deleting a key
+## :lucide-trash-2: Deleting a key
 
 On the **SSH Keys** page, click **Delete** next to any key. Both the private and public key files are removed. If a backup task references that key's host, the backup step will fail until a new key is generated and installed.
 

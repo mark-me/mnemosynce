@@ -6,7 +6,7 @@ icon: lucide/history
 
 Backups can run on a fixed schedule using standard cron expressions, or be triggered manually from the web UI at any time. Each task can run on the global default schedule or on its own independent schedule.
 
-## Global default schedule
+## :lucide-history: Global default schedule
 
 Go to **:lucide-history: Schedule** in the navigation bar (or the Schedule step of the setup wizard) and set a cron expression under **Global default schedule**. This applies to every task that does not have its own override.
 
@@ -27,7 +27,7 @@ Check **Enable automatic scheduling** and click **:lucide-save: Save**. The upco
 !!! note "Times are in the server's time zone"
     A schedule runs at the time it says on the server's clock, in summer and in winter. The Schedule page names the time zone. See [the time zone](#the-time-zone).
 
-## Per-task schedule overrides
+## :lucide-list-checks: Per-task schedule overrides
 
 Below the global schedule, the **Per-task overrides** section shows a card for each task. Tasks that inherit the global schedule are labelled **inherits global**. To give a task its own schedule:
 
@@ -61,7 +61,7 @@ To revert a task back to the global schedule, click **Reset** on its card. The [
 
     You can set this directly in `backup_config.yml` or through the Schedule page — both have the same effect.
 
-## Cron expression reference
+## :lucide-asterisk: Cron expression reference
 
 ```
 ┌───────── minute  (0–59)
@@ -79,7 +79,7 @@ When both the day and the weekday are set, a day matches when either matches, as
 
 Use [crontab.guru](https://crontab.guru) to check an expression before saving.
 
-## The time zone
+## :lucide-clock: The time zone
 
 Schedules run in the server's time zone, and every time in the web UI and the report email is shown in it, with the zone's abbreviation, such as *02:00 CET*. The Schedule page names the zone.
 
@@ -98,7 +98,7 @@ A schedule outside that hour is not affected.
 !!! note "Updating from 0.5 or earlier"
     Before 0.6.0, schedules ran in UTC. A schedule keeps its cron expression, which now means the server's time: with `TZ=Europe/Amsterdam`, `0 2 * * *` runs at 02:00 instead of 03:00 in winter and 04:00 in summer. To keep a backup at the moment it ran, change the hour on the Schedule page. Without `TZ` nothing changes.
 
-## Triggering a manual run
+## :lucide-play: Triggering a manual run
 
 Click **:lucide-play: Run now** on the Schedule page or the Progress page. All tasks run immediately in a background thread and you are redirected to the Progress view to watch them live.
 
@@ -109,17 +109,17 @@ When every run is emailed (`email_when: every_run`, the default, with the addres
 !!! info
     Only one backup runs at a time. **Run now** while a backup is running, scheduled or manual, tells you a backup is already in progress and starts nothing. A schedule that fires while a backup of other tasks is running waits for it to finish and then runs. A schedule that fires while the task's own previous run is still going, or still waiting, is skipped: a task has one run at a time. The skipped run is a [missed run](monitoring.md#runs-that-did-not-happen), on the dashboard and in the next report, so a schedule whose runs take longer than the time between them shows.
 
-## Disabling a schedule
+## :lucide-circle-pause: Disabling a schedule
 
 Uncheck **Enable automatic scheduling** (or **Enable for this task** for an override) and click **Save**. The cron expression is preserved so you can re-enable it without retyping it.
 
 Click **Remove** to delete the global schedule entirely, or **Reset** on a task card to remove its override and revert to the global schedule.
 
-## Email reports
+## :lucide-mail: Email reports
 
 The **Email reports** card on the Schedule page sets when reports are emailed: after every run, only when something failed, or in a weekly summary on a day and time of your choice. The choices are described under [email reports](monitoring.md#email-reports).
 
-## Schedule persistence
+## :lucide-save: Schedule persistence
 
 Schedules are stored directly in `backup_config.yml` under the top-level `schedule` key (global) and under each task's `schedule` key (override). They are reloaded automatically when the server starts, and after every save of the configuration, from the Schedule page, the task form or the YAML editor. Restarting Docker does not lose the schedule.
 

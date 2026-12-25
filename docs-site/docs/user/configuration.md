@@ -9,7 +9,7 @@ Mnemosynce is configured through a single YAML file (`backup_config.yml`): its t
 ![The configuration editor, with backup_config.yml](../images/screens/editor-light.webp#only-light){ .screenshot loading=lazy }
 ![The configuration editor, with backup_config.yml](../images/screens/editor-dark.webp#only-dark){ .screenshot loading=lazy }
 
-## Minimal example
+## :lucide-file: Minimal example
 
 ```yaml
 dir_backup_local:  /mnt/backup/local
@@ -22,7 +22,7 @@ tasks:
     dir_source: /mnt/data
 ```
 
-## Full example
+## :lucide-file-text: Full example
 
 ```yaml
 # Where backups are staged locally
@@ -95,7 +95,7 @@ tasks:
         database: app
 ```
 
-## Top-level fields
+## :lucide-list: Top-level fields
 
 | Field | Required | Description |
 |-------|----------|-------------|
@@ -113,7 +113,7 @@ tasks:
 | `schedule` | No | Global default schedule applied to all tasks (see below) |
 | `tasks` | Yes | List of one or more task definitions (see below) |
 
-## Schedule
+## :lucide-history: Schedule
 
 The `schedule` section is optional and is managed by the web UI Schedule page, but you can also edit it directly in the YAML file. There are two levels:
 
@@ -130,7 +130,7 @@ Setting `enabled: false` preserves the cron expression while suspending automati
 
 See [Scheduling](scheduling.md) for the full guide including the web UI walkthrough.
 
-## The task form
+## :lucide-square-pen: The task form
 
 **Settings → :lucide-list-checks: Tasks** lists the tasks, each with **Edit**, and **Add a task**. The form shows every field of a task with a line on what it does: the name, the source, the excludes, what runs before the backup, the schedule, the bandwidth limit of its sync and when it counts as late. It writes the same `backup_config.yml` as the YAML editor, so a task saved in the form is in the editor, and the other way round.
 
@@ -150,7 +150,7 @@ See [Scheduling](scheduling.md) for the full guide including the web UI walkthro
 
 A save that changes a remote machine leads to the connection test, as a save in the editor does. Every save is kept in [the history of the configuration](#the-history-of-the-configuration).
 
-## Task fields
+## :lucide-list-checks: Task fields
 
 | Field | Required | Description |
 |-------|----------|-------------|
@@ -162,7 +162,7 @@ A save that changes a remote machine leads to the connection test, as a save in 
 | `stale_after_days` | No | Warn when the task has had no successful run for longer than this many days, a whole number of 1 or more. Default: the longest time between two runs of its schedule, plus a day; see [A backup that stopped](monitoring.md#a-backup-that-stopped) |
 | `sync_bandwidth_limit` | No | The most the sync of this task sends per second; goes before the one at the top, and `0` means no limit for this task. See [the bandwidth of the sync](#the-bandwidth-of-the-sync) |
 
-## Source path formats
+## :lucide-folder-tree: Source path formats
 
 === "Local"
 
@@ -180,13 +180,13 @@ A save that changes a remote machine leads to the connection test, as a save in 
 
     Backs up from a remote machine over SSH. The backup server's SSH key must be in `~/.ssh/authorized_keys` on the remote host. See [SSH keys](ssh-keys.md).
 
-## Databases and other data that changes while it is copied
+## :lucide-database: Databases and other data that changes while it is copied
 
 Copying the files of a running database does not give a backup you can rely on: rsync copies them while the database is writing to them, and a restore of such a copy can be damaged. Back up a **dump** instead, a consistent export the database makes of itself: `before_backup` runs the command that makes it, right before the backup copies.
 
 [Databases and apps](databases/index.md) explains how `before_backup` runs and what a good dump command looks like, and has tested recipes, with how to restore, for PostgreSQL, MySQL and MariaDB, SQLite, MongoDB and Redis, and for Nextcloud, Home Assistant, Immich, Vaultwarden, Paperless-ngx and Forgejo.
 
-## The bandwidth of the sync
+## :lucide-gauge: The bandwidth of the sync
 
 The sync sends everything new to the remote store at full speed. To a remote store at another address that goes over the upload of the internet line, which a large change, such as a folder of photos, can fill for hours. `sync_bandwidth_limit` leaves room for the rest of the house:
 
@@ -210,7 +210,7 @@ tasks:
 
 The [progress view](monitoring.md#progress-bars) shows the speed of the sync next to the limit, so you can see it working. To check what one upload of a size takes: 10 GB at `5M` takes about half an hour.
 
-## Monthly check
+## :lucide-shield-check: Monthly check
 
 On the first night of each month, Mnemosynce reads the newest snapshot of each task that was sent to the remote store, and compares it with the copy there by checksum, at an hour from 01:00 to 05:00 at which no backup is scheduled. A fault is emailed at once. [Checking a snapshot](restoring.md#checking-a-snapshot) says what it finds, and how to check a snapshot by hand.
 
@@ -226,7 +226,7 @@ To switch it off:
 monthly_check: false
 ```
 
-## The history of the configuration
+## :lucide-rotate-ccw: The history of the configuration
 
 Every save of the configuration is kept: from the editor, the task form, the setup wizard, the Schedule page and an [import](docker.md#moving-to-another-server). **:lucide-history: History**, at the top of the configuration editor, lists every version, newest first, with its time, where it came from, and what changed against the version before: lines removed in red, lines added in green.
 
@@ -240,7 +240,7 @@ An edit of `backup_config.yml` outside Mnemosynce, such as with a text editor on
 !!! tip "A version is a plain file"
     The versions are in `config_history/` in the data folder, next to `backup_config.yml`, one file per version, named after its time in UTC and where it came from, such as `20261221-113005-123456-editor.yml`. All are kept: a configuration is a few kilobytes. A backup of the data folder keeps them, and without the web UI a version is put back by copying it over `backup_config.yml`.
 
-## Retention policy
+## :lucide-calendar-days: Retention policy
 
 Mnemosynce applies a fixed retention window — you cannot currently change it per-task. After each backup, a snapshot is kept when one of these rules keeps it, and deleted otherwise:
 
@@ -271,7 +271,7 @@ The rules count from the day the backup runs, so they need a clock that is right
 
 A clock that is less than a year ahead is not noticed. The first snapshots of the months and years then stay, but daily and weekly ones can go too early. `timedatectl` shows whether the clock of your server is synchronized.
 
-## The mail server
+## :lucide-mail: The mail server
 
 Reports go through an SMTP server that is set in the environment, never in `backup_config.yml`, so its password is not in the configuration file. Without `SMTP_HOST` they go through Gmail.
 
@@ -330,7 +330,7 @@ The **Email** card on the Connections page then shows *no login*, and *not encry
 
 Leave `email_sender` and `email_report` both out of the configuration, and Mnemosynce sends no email: no reports, no weekly summary and no warnings. Set [push notifications](#push-notifications) instead, or the dashboard is the only place that shows a failure; it says so with a warning as long as neither is set.
 
-## Push notifications
+## :lucide-bell: Push notifications
 
 Mnemosynce can send a short message to your phone or another service when something needs a look, next to the emails or instead of them. [How you hear that something is wrong](monitoring.md#how-you-hear-that-something-is-wrong) says when. It is off until you set it, in the environment, as the [mail server](#the-mail-server) is: never in `backup_config.yml`, as the address can be as good as a password.
 

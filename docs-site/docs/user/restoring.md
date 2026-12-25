@@ -6,7 +6,7 @@ icon: lucide/archive-restore
 
 Mnemosynce stores backups as **plain directories**. Each snapshot is a complete, browsable copy of your source at the time it was taken — no proprietary format, no special tool needed to read it. You restore with `rsync` or `cp`, the same tools that created the backup, or [browse a snapshot in the web UI](#browsing-a-snapshot-in-the-web-ui) and download what you need.
 
-## Understanding the snapshot layout
+## :lucide-folder-tree: Understanding the snapshot layout
 
 Each task gets its own subdirectory under `dir_backup_local`, with one dated folder per snapshot:
 
@@ -36,7 +36,7 @@ While a backup runs, it writes to a folder named `.in-progress-<date>` in the ta
 
 ---
 
-## Browsing a snapshot in the web UI
+## :lucide-folder-open: Browsing a snapshot in the web UI
 
 **Navigation → :lucide-folder-open: Snapshots**, or the folder button of a task on the dashboard, shows the snapshots of the local store, without a shell on the server:
 
@@ -130,7 +130,7 @@ A file whose folders are gone gets them back. The restore then shows in the dash
 
 ---
 
-## Choosing which snapshot to restore from
+## :lucide-calendar-days: Choosing which snapshot to restore from
 
 The [retention policy](configuration.md#retention-policy) keeps snapshots at daily, weekly, monthly, and yearly granularity. To find the right point in time, list the available snapshots:
 
@@ -148,7 +148,7 @@ Pick the date that represents the state you want to restore to. The most recent 
 
 ---
 
-## Restoring files
+## :lucide-rotate-ccw: Restoring files
 
 ### Restore a single file or directory
 
@@ -194,7 +194,7 @@ rsync -az /mnt/backup/local/DesktopHome/2026-04-19/ \
 
 ---
 
-## Restoring from the remote store
+## :lucide-server: Restoring from the remote store
 
 If the local backup drive is lost or damaged, restore from the remote store (`dir_backup_remote`) instead. The remote location has the same directory structure, and there too a dated folder is always a complete snapshot: the sync sends a snapshot to `.in-progress-<date>` and gives it the date only when it arrived completely.
 
@@ -209,7 +209,7 @@ It runs in the container, with the SSH settings Mnemosynce writes for its sync (
 
 ---
 
-## Checking a snapshot
+## :lucide-shield-check: Checking a snapshot
 
 A run that succeeded says a backup was written, not that it can be read back. A disk can lose a bit years later, and a file can be damaged on the way to the remote store. A check reads every file of a snapshot again and compares it with another copy, so you find a damaged file before you need it.
 
@@ -257,7 +257,7 @@ A check that finds a fault is emailed at once, to `email_report`, with `email_ad
 
 ---
 
-## Browsing a snapshot inside Docker
+## :lucide-container: Browsing a snapshot inside Docker
 
 If Mnemosynce runs in Docker and your backup volume is mounted at `/mnt/backup`, you can browse a snapshot from outside the container without stopping it:
 
@@ -269,6 +269,6 @@ The volume is a normal filesystem directory — no need to exec into the contain
 
 ---
 
-## What is not in the backup
+## :lucide-circle-slash: What is not in the backup
 
 Files matched by the `excludes` patterns in your `backup_config.yml` were never copied and cannot be restored. Check your configuration if an expected file is missing from a snapshot.
