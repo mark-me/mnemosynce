@@ -14,9 +14,7 @@ Mnemosynce orchestrates rsync for one home server, and stays that small: snapsho
 
 Each release has a theme. The order can change, and a feature may move to another release when that makes sense. ✅ marks what is on `main` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mnemosynce project](https://github.com/users/mark-me/projects/2) shows where each one stands. A known issue without a release is under [Not planned yet](#not-planned).
 
-### 🚑 v1.2.3 · Hotfix {#v123}
-
-- ✅ A drive that is not mounted is noticed, instead of the backup going to the system drive · [#223](https://github.com/mark-me/mnemosynce/issues/223)
+No release is planned at the moment.
 
 ### 📌 Not planned yet {#not-planned}
 
