@@ -15,7 +15,6 @@ days, is kept as text, so the editor's checks refuse it with their message.
 """
 
 import io
-import re
 
 from ruamel.yaml import YAML
 from ruamel.yaml.comments import CommentedMap, CommentedSeq
@@ -23,6 +22,7 @@ from ruamel.yaml.util import load_yaml_guess_indent
 
 from backup_server.config_file import exclude_list
 from backup_server.dumps import DATABASES
+from web.config_text import join_location, number, split_location
 
 # The task fields the form shows, in the order a new task gets them
 FIELDS = ("name", "dir_source", "excludes", "before_backup", "before_backup_timeout",
@@ -32,9 +32,6 @@ FIELDS = ("name", "dir_source", "excludes", "before_backup", "before_backup_time
 DUMP_FIELDS = ("container", "database", "user", "file", "to")
 
 DEFAULT_CRON = "0 3 * * *"
-
-_REMOTE_RE = re.compile(r"^(?P<login>[^@/\s]+@[^:/\s]+):(?P<path>.*)$")
-_WHOLE_RE = re.compile(r"^\d{1,9}$")
 
 
 class TaskNotFound(LookupError):
@@ -144,15 +141,6 @@ def delete(text: str, name: str) -> str:
 # The form's values
 # ----------------------------------------------------------------------------
 
-def _number(text: str):
-    """A whole number when the text is one, else the text, for the checks to
-    refuse; None when empty."""
-    text = (text or "").strip()
-    if not text:
-        return None
-    return int(text) if _WHOLE_RE.match(text) else text
-
-
 def task_values(form, current: dict | None = None, global_cron: str | None = None) -> dict:
     """The task's fields from the form's values.
 
@@ -170,11 +158,8 @@ def task_values(form, current: dict | None = None, global_cron: str | None = Non
     get = lambda key: (form.get(key) or "").strip()  # noqa: E731
     values: dict = {"name": get("name")}
 
-    if get("source_kind") == "remote":
-        login, path = get("source_login"), get("source_path")
-        values["dir_source"] = f"{login}:{path}" if login or path else ""
-    else:
-        values["dir_source"] = get("source_path")
+    values["dir_source"] = join_location(get("source_kind"), get("source_login"),
+                                         get("source_path"))
 
     excludes = [line.strip() for line in (form.get("excludes") or "").splitlines()]
     values["excludes"] = [e for e in excludes if e] or None
@@ -188,7 +173,7 @@ def task_values(form, current: dict | None = None, global_cron: str | None = Non
         names = {f: get(f"dump_{f}") for f in DUMP_FIELDS
                  if f in sum(DATABASES.get(kind, ((), ())), ()) and get(f"dump_{f}")}
         values["before_backup"] = {kind: names}
-    values["before_backup_timeout"] = _number(get("before_timeout")) if before != "none" \
+    values["before_backup_timeout"] = number(get("before_timeout")) if before != "none" \
         and before else None
 
     schedule = get("schedule_kind")
@@ -202,7 +187,7 @@ def task_values(form, current: dict | None = None, global_cron: str | None = Non
 
     limit = get("sync_bandwidth_limit")
     values["sync_bandwidth_limit"] = 0 if limit == "0" else (limit or None)
-    values["stale_after_days"] = _number(get("stale_after_days"))
+    values["stale_after_days"] = number(get("stale_after_days"))
     return values
 
 
@@ -210,15 +195,14 @@ def form_values(task: dict | None) -> dict:
     """The form's values for a task as it is in the configuration; for a new
     task, those of an empty one."""
     task = task or {}
-    source = str(task.get("dir_source") or "")
-    remote = _REMOTE_RE.match(source)
+    kind, login, path = split_location(task.get("dir_source"))
     before = task.get("before_backup")
     schedule = task.get("schedule") if isinstance(task.get("schedule"), dict) else None
     values = {
         "name": str(task.get("name") or ""),
-        "source_kind": "remote" if remote else "local",
-        "source_login": remote.group("login") if remote else "",
-        "source_path": remote.group("path") if remote else source,
+        "source_kind": kind,
+        "source_login": login,
+        "source_path": path,
         "excludes": "\n".join(str(e) for e in exclude_list(task.get("excludes"))),
         "before_kind": "none",
         "before_command": "",
