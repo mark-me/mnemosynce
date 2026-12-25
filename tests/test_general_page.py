@@ -165,7 +165,9 @@ def test_a_file_that_is_not_yaml_is_told_with_a_link_to_the_line(client, config)
 
 
 def test_a_file_the_form_cannot_write_into_is_told(client, config):
-    config.write_text(text := str(yaml.safe_load(CONFIG)))     # between braces
+    # Between braces, and a setting twice
+    config.write_text(text := "{email_admin: a@b, " + str(yaml.safe_load(CONFIG))[1:-1]
+                      + ", email_admin: c@d}")
     response = client.post("/general/save", data={**FORM, "store_warning_days": "3"})
     assert response.status_code == 422
     assert "Change them in the configuration editor." in _page(response)

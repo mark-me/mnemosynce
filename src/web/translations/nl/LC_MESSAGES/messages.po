@@ -1384,9 +1384,18 @@ msgid "Invalid cron expression: %(error)s"
 msgstr "Deze cron-expressie klopt niet: %(error)s"
 
 #: src/web/routes/schedule.py
-#, python-format
-msgid "Could not save schedule: %(error)s"
-msgstr "Kon het schema niet opslaan: %(error)s"
+msgid "Not saved: the configuration could not be read or written. The server log has the details."
+msgstr ""
+"Niet opgeslagen: de configuratie kon niet worden gelezen of geschreven. In het logboek van de "
+"server staan de details."
+
+#: src/web/routes/schedule.py
+msgid "Not saved: the configuration cannot be changed as it is."
+msgstr "Niet opgeslagen: de configuratie kan niet worden gewijzigd zoals die nu is."
+
+#: src/web/routes/schedule.py
+msgid "Not saved, as the configuration has a mistake."
+msgstr "Niet opgeslagen, omdat er een fout in de configuratie staat."
 
 #: src/web/routes/schedule.py
 #, python-format
@@ -1406,11 +1415,6 @@ msgstr "Algemeen schema opgeslagen en actief: %(cron)s"
 #: src/web/routes/schedule.py
 msgid "Global schedule saved, but disabled."
 msgstr "Algemeen schema opgeslagen, maar uitgeschakeld."
-
-#: src/web/routes/schedule.py
-#, python-format
-msgid "Could not save the email settings: %(error)s"
-msgstr "Kon de e-mailinstellingen niet opslaan: %(error)s"
 
 #: src/web/routes/schedule.py
 msgid "Saved: a report is emailed after every run."
@@ -1471,6 +1475,15 @@ msgid ""
 msgstr ""
 "Herstel de mailinstellingen en test ze in <a href=\"%(url)s\" class=\"alert-link\">Instellingen →"
 " Verbindingen</a> voordat je een backup start."
+
+#: src/web/routes/schedule.py src/web/routes/tasks.py
+#, python-format
+msgid "There is no task '%(task)s' in the configuration any more."
+msgstr "Taak '%(task)s' staat niet meer in de configuratie."
+
+#: src/web/routes/schedule.py src/web/templates/web/general.html
+msgid "Open the configuration editor"
+msgstr "Open de configuratie-editor"
 
 #: src/web/routes/setup_wizard.py
 msgid ""
@@ -1627,11 +1640,6 @@ msgstr "Eigen: %(cron)s"
 #, python-format
 msgid "Global: %(cron)s"
 msgstr "Algemeen: %(cron)s"
-
-#: src/web/routes/tasks.py
-#, python-format
-msgid "There is no task '%(task)s' in the configuration any more."
-msgstr "Taak '%(task)s' staat niet meer in de configuratie."
 
 #: src/web/routes/tasks.py
 msgid ""
@@ -3530,10 +3538,6 @@ msgid "The settings cannot be shown or changed here, as the configuration has a 
 msgstr ""
 "De instellingen kunnen hier niet worden getoond of gewijzigd, omdat er een fout in de "
 "configuratie staat."
-
-#: src/web/templates/web/general.html
-msgid "Open the configuration editor"
-msgstr "Open de configuratie-editor"
 
 #: src/web/templates/web/general.html
 msgid "Stores"

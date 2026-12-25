@@ -14,15 +14,18 @@ to leave out. A value that is not of the right type, such as ``abc`` for the
 days, is kept as text, so the editor's checks refuse it with their message.
 """
 
-import io
-
-from ruamel.yaml import YAML
 from ruamel.yaml.comments import CommentedMap, CommentedSeq
-from ruamel.yaml.util import load_yaml_guess_indent
 
 from backup_server.config_file import exclude_list
 from backup_server.dumps import DATABASES
-from web.config_text import join_location, number, split_location
+from web.config_text import (
+    TaskNotFound,
+    dump,
+    join_location,
+    number,
+    round_trip,
+    split_location,
+)
 
 # The task fields the form shows, in the order a new task gets them
 FIELDS = ("name", "dir_source", "excludes", "before_backup", "before_backup_timeout",
@@ -34,37 +37,9 @@ DUMP_FIELDS = ("container", "database", "user", "file", "to")
 DEFAULT_CRON = "0 3 * * *"
 
 
-class TaskNotFound(LookupError):
-    """There is no task of that name in the configuration."""
-
-
 # ----------------------------------------------------------------------------
 # The configuration's text, round trip
 # ----------------------------------------------------------------------------
-
-def _round_trip(text: str):
-    """The YAML object and the data of ``text``, with its indentation, so
-    that a dump writes the file as it was, but for what changed."""
-    yaml = YAML()
-    yaml.preserve_quotes = True
-    yaml.width = 4096          # never fold a long line that was one line
-    # ``items``: how far a list item's fields are in from the list's key;
-    # ``dash``: how far its dash is in
-    items, dash = 2, 0
-    if text.strip():
-        _, guessed, guessed_dash = load_yaml_guess_indent(text)
-        items, dash = guessed or 2, guessed_dash or 0
-    yaml.indent(mapping=items - dash if dash and items > dash else items,
-                sequence=items, offset=dash)
-    data = yaml.load(text) if text.strip() else None
-    return yaml, CommentedMap() if data is None else data
-
-
-def _dump(yaml: YAML, data) -> str:
-    out = io.StringIO()
-    yaml.dump(data, out)
-    return out.getvalue()
-
 
 def _tasks(data) -> CommentedSeq:
     if not isinstance(data, dict):
@@ -113,7 +88,7 @@ def apply(text: str, old_name: str | None, values: dict) -> str:
         ValueError: When the configuration is not one a task can be written
             into, such as text that is not YAML.
     """
-    yaml, data = _round_trip(text)
+    yaml, data = round_trip(text)
     tasks = _tasks(data)
     if old_name is None:
         task = CommentedMap()
@@ -126,15 +101,15 @@ def apply(text: str, old_name: str | None, values: dict) -> str:
             task.pop(field, None)
         elif field not in task or _plain(task[field]) != _plain(value):
             task[field] = value
-    return _dump(yaml, data)
+    return dump(yaml, data)
 
 
 def delete(text: str, name: str) -> str:
     """The configuration without the task ``name``."""
-    yaml, data = _round_trip(text)
+    yaml, data = round_trip(text)
     tasks = _tasks(data)
     del tasks[_find(tasks, name)]
-    return _dump(yaml, data)
+    return dump(yaml, data)
 
 
 # ----------------------------------------------------------------------------

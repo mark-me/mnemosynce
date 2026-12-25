@@ -4,6 +4,7 @@ import logging
 import smtplib
 import threading
 
+import yaml
 from flask import (
     Blueprint,
     current_app,
@@ -14,14 +15,16 @@ from flask import (
     request,
     url_for,
 )
-from markupsafe import escape
+from markupsafe import Markup, escape
 
 from backup_server.config_file import DEFAULT_EMAIL_WHEN, WEEKDAYS, email_addresses
 from web.auth import login_required
+from web.config_text import TaskNotFound
 from web.i18n import _
 from web.mail import email_sender, find_configured_server, read_config
 from web.messages import stored
 from web.redirects import next_url
+from web.routes.config_editor import _syntax_error
 from web.scheduler import (
     TaskConfigError,
     _run_backup,
@@ -100,9 +103,28 @@ def save():
     try:
         save_schedule(app, cfg, task_name=task_name)
         flash(_saved(task_name, cron, enabled), "success" if enabled else "info")
-    except Exception as exc:
-        flash(escape(_("Could not save schedule: %(error)s", error=exc)), "danger")
+    except (yaml.YAMLError, LookupError, ValueError, OSError) as exc:
+        flash(_not_saved(exc), "danger")
     return redirect(next_url("schedule.index"))
+
+
+def _not_saved(exc: Exception) -> str:
+    """Why the configuration could not be written, as a flash message, with a
+    link to the editor where that is the place to put it right."""
+    logger.warning("Nothing was written into the configuration: %s", exc)
+    if isinstance(exc, TaskNotFound):
+        return escape(_("There is no task '%(task)s' in the configuration any more.", task=exc))
+    if isinstance(exc, OSError):
+        return escape(_("Not saved: the configuration could not be read or written. The server "
+                        "log has the details."))
+    line = None
+    text = _("Not saved: the configuration cannot be changed as it is.")
+    if isinstance(exc, yaml.YAMLError):
+        text = _("Not saved, as the configuration has a mistake.") + " " + _syntax_error(exc)
+        mark = getattr(exc, "problem_mark", None)
+        line = mark.line + 1 if mark else None
+    return Markup('{} <a href="{}" class="alert-link">{}</a>').format(
+        text, url_for("config_editor.editor", line=line), _("Open the configuration editor"))
 
 
 def _saved(task_name: str | None, cron: str, enabled: bool) -> str:
@@ -128,8 +150,9 @@ def save_email():
     at = request.form.get("email_summary_time", "").strip()
     try:
         errors = save_email_settings(app, when, day, at)
-    except Exception as exc:
-        errors = [_("Could not save the email settings: %(error)s", error=exc)]
+    except (yaml.YAMLError, LookupError, ValueError, OSError) as exc:
+        flash(_not_saved(exc), "danger")
+        return redirect(next_url("schedule.index"))
     for error in errors:
         flash(escape(stored(error)), "danger")
     if not errors:
@@ -149,7 +172,11 @@ def _email_saved(when: str) -> str:
 @login_required
 def remove():
     task_name = request.form.get("task_name") or None
-    remove_schedule(current_app._get_current_object(), task_name=task_name)
+    try:
+        remove_schedule(current_app._get_current_object(), task_name=task_name)
+    except (yaml.YAMLError, LookupError, ValueError, OSError) as exc:
+        flash(_not_saved(exc), "danger")
+        return redirect(next_url("schedule.index"))
     flash(_("Schedule of task '%(task)s' removed.", task=escape(task_name)) if task_name
           else _("Global schedule removed."), "info")
     return redirect(next_url("schedule.index"))
