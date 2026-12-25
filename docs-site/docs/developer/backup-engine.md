@@ -97,11 +97,12 @@ The file is in the store's own folder, not in a task's, so the sync neither send
 
 `backup.sh` makes a dated folder only from a backup that completed, so a dated folder is always a complete snapshot:
 
-1. It removes what a stopped backup left in the task folder: a `.in-progress-<date>` folder, and a `.replaced-<date>` folder whose date exists. A `.replaced-<date>` whose date is missing gets its name back, as it is the complete snapshot of that day (see step 5).
+1. It removes what a stopped backup left in the task folder: a `.in-progress-<date>` folder, and a `.replaced-<date>` folder whose date exists. A `.replaced-<date>` whose date is missing gets its name back, as it is the complete snapshot of that day (see step 6).
 2. rsync writes the backup to `.in-progress-<today>`, with `--link-dest` to the newest dated snapshot, today's included: an unchanged file becomes a hard link to it, and a file whose content, permissions or owner changed is a new file, so the earlier snapshots keep theirs.
-3. When rsync fails, or the backup is [stopped](#stopping-a-run-stoppy), `.in-progress-<today>` is removed, and the snapshots are as they were.
-4. When it completed without a file, while the newest snapshot has files, `backup.sh` ends with exit code 3 (`EMPTY_SOURCE`), and `.in-progress-<today>` is removed: see [below](#a-source-without-files).
-5. Otherwise `.in-progress-<today>` is renamed to `<today>`. A snapshot made earlier that day is first renamed to `.replaced-<today>`, and removed once the new one has the name. A directory cannot be renamed over a non-empty one, hence the two steps. The day then goes out of `synced_remote.lst`, as the remote has the earlier version: when this backup is not sent the same day, the next sync still sends it.
+3. When rsync ends with exit code 24, files were deleted after rsync listed them, as happens in a source that is in use. The backup goes on: the log names them, and their number goes to the application log. A source that cannot be read any more, such as a drive that fails, gives code 23, which is a failure.
+4. When rsync fails, or the backup is [stopped](#stopping-a-run-stoppy), `.in-progress-<today>` is removed, and the snapshots are as they were.
+5. When it completed without a file, while the newest snapshot has files, `backup.sh` ends with exit code 3 (`EMPTY_SOURCE`), and `.in-progress-<today>` is removed: see [below](#a-source-without-files).
+6. Otherwise `.in-progress-<today>` is renamed to `<today>`. A snapshot made earlier that day is first renamed to `.replaced-<today>`, and removed once the new one has the name. A directory cannot be renamed over a non-empty one, hence the two steps. The day then goes out of `synced_remote.lst`, as the remote has the earlier version: when this backup is not sent the same day, the next sync still sends it.
 
 `delete_old_backups.sh` renames a snapshot to `.in-progress-<date>` before it removes it, so a removal that a restart cut short leaves nothing that looks like a snapshot, and step 1 of the next backup removes the rest. `discard()`, in both scripts, removes a folder also when a folder in it has no write permission, for a Mnemosynce that does not run as root.
 
