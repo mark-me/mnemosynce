@@ -58,6 +58,8 @@ mnemosynce/
 │       ├── snapshot_compare.py        # What changed between two snapshots
 │       ├── snapshot_chart.py          # The chart of a task's snapshots
 │       ├── task_form.py               # A task as form fields, written with ruamel.yaml
+│       ├── settings_form.py           # The general settings as form fields
+│       ├── config_text.py             # What both forms share, and writing settings into the file
 │       ├── i18n.py                    # The language of a page, dates and numbers
 │       ├── messages.py                # The engine's stored messages, in the language of the page
 │       ├── translations/              # A messages.po per language, and update.py

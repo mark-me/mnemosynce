@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.4.0](../roadmap.md#v140) | Planned | [#250](https://github.com/mark-me/mnemosynce/issues/250) | [A form to edit tasks](task-form.md), [Configuration](../../user/configuration.md#top-level-fields) |
+| [v1.4.0](../roadmap.md#v140) | In progress | [#250](https://github.com/mark-me/mnemosynce/issues/250) | [A form to edit tasks](task-form.md), [Configuration](../../user/configuration.md#top-level-fields) |
 
 ## Why
 
@@ -23,6 +23,7 @@ The tasks have [a form](task-form.md), and the schedule and the emails have the 
     - the monthly check, on or off.
 - **Checked as you type**, with a message that says what to do.
 - **A link to the Schedule page** for when the tasks run and when emails are sent. These settings stay there, in one place.
+- **Which mail server and notification service are set**, with a link to their test on the Connections page. They cannot be changed here: they are set in the environment.
 - **The YAML editor stays**, for whoever prefers it.
 
 ## Rules
@@ -41,14 +42,11 @@ The tasks have [a form](task-form.md), and the schedule and the emails have the 
 - What is set in the environment, such as the mail server and the notifications: it holds passwords, and stays outside the configuration.
 - Another place for the schedule.
 
-## Open questions
-
-- Does the page say which email server and notification service are set, with a link to their test on the Connections page? The proposal is to show it, without a way to change it there.
-
 ## Done when
 
 - [ ] Every field for all tasks in the configuration guide can be set without YAML, on this page or the Schedule page
 - [ ] The form checks as you type, with the same rules and messages as the editor
 - [ ] A save keeps the comments, order and unknown fields of the file
+- [ ] The page shows which mail server and notification service are set, with a link to their test
 - [ ] A changed store says what happens to the snapshots before it is saved
 - [ ] The configuration guide describes the form next to the YAML
