@@ -6,6 +6,7 @@ Retention and the sync leave anything that is not a dated folder alone.
 """
 
 import fcntl
+import hashlib
 import os
 import shutil
 import signal
@@ -32,10 +33,7 @@ def _today() -> str:
 
 @pytest.fixture
 def setup(tmp_path):
-    """A source folder with two files, and a task folder for its snapshots.
-
-    The task name is unique to the test: backup.sh locks /tmp/<name>.lock.
-    """
+    """A source folder with two files, and a task folder for its snapshots."""
     source = tmp_path / "source"
     (source / "sub").mkdir(parents=True)
     (source / "a").write_text("a")
@@ -144,6 +142,32 @@ def test_a_second_run_that_completes_replaces_the_days_snapshot(setup):
     assert "Replaced the snapshot of" in (task / "backup.log").read_text()
 
 
+def _lock(task: Path) -> Path:
+    """The lock file of backup.sh for a task's folder."""
+    key = hashlib.sha256(f"{task.resolve()}\n".encode()).hexdigest()[:16]
+    return Path(f"/tmp/mnemosynce-backup-{key}.lock")
+
+
+def test_a_second_backup_of_the_same_folder_is_refused(setup, tmp_path):
+    """Also when it reaches the store by another path; a task of the same name in a store of its
+    own, as another installation has it, is backed up."""
+    _tmp, source, backups, name = setup
+    _task(setup).mkdir(parents=True)
+    (tmp_path / "link").symlink_to(backups)
+    with open(_lock(_task(setup)), "w") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        for store in (backups, tmp_path / "link"):
+            refused = _backup((tmp_path, source, store, name))
+            assert refused.returncode == 1
+            assert f"Another backup is already running for {name}" in str(refused.stderr)
+        assert _entries(_task(setup)) == []
+        other = tmp_path / "other"
+        assert _backup((tmp_path, source, other, name)).returncode == 0
+        assert _entries(other / name) == [_today()]
+    assert _backup(setup).returncode == 0
+    assert not _lock(_task(setup)).exists()
+
+
 def _wait_until_unlocked(lock: Path, seconds: float = 10) -> None:
     """Wait until no process holds backup.sh's lock on *lock*.
 
@@ -184,7 +208,7 @@ def test_a_backup_that_is_stopped_leaves_no_dated_folder(setup):
     finally:
         os.killpg(proc.pid, signal.SIGKILL)  # as a restart of the container would
         proc.wait()
-    _wait_until_unlocked(Path(f"/tmp/{setup[3]}.lock"))
+    _wait_until_unlocked(_lock(task))
 
     assert _entries(task) == [f".in-progress-{_today()}"]
 

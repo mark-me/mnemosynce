@@ -10,6 +10,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ### 🩹 Fixed
 
+- Two installations of Mnemosynce on one machine, without Docker, blocked each other's backup of a task with the same name when they ran at the same time. Each now has a lock per folder of a task in its store ([#226](https://github.com/mark-me/mnemosynce/issues/226))
 - With an apostrophe in the name of a task or in the path of the local store, such as `mark's docs`, the retention failed, so old snapshots stayed and nothing went to the remote store ([#235](https://github.com/mark-me/mnemosynce/issues/235))
 - Task settings that cannot work were taken. `excludes: tmp`, as one text, left out everything named `t`, `m` or `p`: it now leaves out `tmp`. A store that lies in the source, such as `/srv/backups` in `/srv`, was copied into each new snapshot and grew ever faster: a backup now leaves it out by itself. Refused, with what to do, are a name that is a number or has a slash, an item of `excludes` that is empty or a number, and a source that is the folder where the snapshots go ([#234](https://github.com/mark-me/mnemosynce/issues/234))
 - A wrong setting of one task, such as in its `before_backup`, kept every task from running, and nobody was told. Now only that task fails, with what is wrong as its reason ([#234](https://github.com/mark-me/mnemosynce/issues/234))

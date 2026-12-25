@@ -12,6 +12,7 @@ Covers:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -219,7 +220,9 @@ def test_a_stop_during_the_backup_removes_the_unfinished_snapshot(server):
     assert len(get_task_history(server.root / "log.db", second)) == 1
     assert server.snapshots("local", first) == {YESTERDAY: "one"}
     assert server.leftovers("local", first) == []
-    assert not Path(f"/tmp/{first}.lock").exists()
+    folder = (server.root / "local" / first).resolve()
+    key = hashlib.sha256(f"{folder}\n".encode()).hexdigest()[:16]
+    assert not Path(f"/tmp/mnemosynce-backup-{key}.lock").exists()
     assert server.reports == []
     server.assert_next_run_is_whole()
 

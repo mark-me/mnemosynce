@@ -156,16 +156,19 @@ create_backup() {
     FILE_LOG="${FILE_LOG_RUN:-${DIR_SNAPSHOT}/backup.log}"
     FILE_EXCLUDES="${DIR_SNAPSHOT}/excludes.lst"
 
-    # Locking
-    LOCK_FILE="/tmp/${NAME_SNAPSHOT}.lock"
+    mkdir -p "$DIR_SNAPSHOT"
+
+    # One backup at a time in this folder. The lock is named after the folder, not
+    # after the task: another installation can have a task of the same name, with a
+    # store of its own. Not in the folder itself, as a network drive may not lock.
+    # BackupTask has a lock too, of another name, which it holds while this runs.
+    LOCK_FILE="/tmp/mnemosynce-backup-$(readlink -f -- "$DIR_SNAPSHOT" | sha256sum | cut -c1-16).lock"
     exec 200>"$LOCK_FILE"
     flock -n 200 || {
         echo "Another backup is already running for $NAME_SNAPSHOT" >&2
         exit 1
     }
     trap on_exit EXIT
-
-    mkdir -p "$DIR_SNAPSHOT"
 
     # Init log
     echo "===== Backup $NAME_SNAPSHOT $(date) =====" >> "$FILE_LOG"
