@@ -150,7 +150,7 @@ When the configuration, the SSH key, the connection test or the schedule is not 
 
 ### Full history
 
-Click **:lucide-history: Full history** (top right of the dashboard) or the clock icon next to any task to see every run, which you can filter. Click a run to see its steps: how long each took, and from where to where it copied. A run that was [interrupted](#runs-that-did-not-happen) is marked *Interrupted*, and one that was [stopped](#stopping-a-backup) *Stopped*.
+Click **:lucide-history: Full history** (top right of the dashboard) or the clock icon next to any task to see every run, which you can filter. Click a run to see its steps: how long each took, and from where to where it copied. Below a step that failed is why: the error as rsync or SSH gave it. A run that was [interrupted](#runs-that-did-not-happen) is marked *Interrupted*, and one that was [stopped](#stopping-a-backup) *Stopped*.
 
 ![The run history of all tasks, a restore among the backups](../images/screens/history-light.webp#only-light){ .screenshot loading=lazy }
 ![The run history of all tasks, a restore among the backups](../images/screens/history-dark.webp#only-dark){ .screenshot loading=lazy }

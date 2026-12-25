@@ -40,6 +40,7 @@ A report after a run summarises:
 - Which tasks ran and whether they succeeded
 - Elapsed time per task and per step
 - Days since last successful run per task
+- What went wrong, for each step that failed: the error as rsync or SSH gave it
 - Attached log files for any failed steps
 - Earlier runs that did not complete: runs that were [interrupted, and scheduled runs that were missed](monitoring.md#runs-that-did-not-happen) since the last report. The subject then says how many, such as *Back-up succeeded · 1 earlier run did not complete*
 - The [checks of snapshots](checking.md) that ended since the last report or summary, each with what it found. A check that found a fault was emailed at once as well.

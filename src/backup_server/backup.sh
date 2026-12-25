@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# -ne 3 ]]; then
-    echo "Usage: $0 <name> <backup_dir> <source_dir>"
+if [[ $# -lt 3 || $# -gt 4 ]]; then
+    echo "Usage: $0 <name> <backup_dir> <source_dir> [log_file]"
     exit 1
 fi
 
 NAME_SNAPSHOT=$1
 DIR_BACKUP=$2
 DIR_SOURCE=$3
+# The log of this run alone, where the report email looks for it (backup_task.py
+# passes it). It goes into backup.log in the task's folder as well, which keeps
+# the log of every run; without it, only there.
+FILE_LOG_RUN=${4:-}
 
 # Every ssh fails instead of asking for a password nobody types, and gives up
 # connecting after 10 seconds: a host that is off must not hold the backup until
@@ -91,8 +95,13 @@ holds_files() {  # <snapshot>
 
 DIR_WORK=""
 LOCK_FILE=""
+FILE_ERRORS=""
 on_exit() {
     trap '' TERM
+    [[ -z "$FILE_ERRORS" ]] || rm -f -- "$FILE_ERRORS"
+    if [[ -n "$FILE_LOG_RUN" && -f "$FILE_LOG_RUN" ]]; then
+        cat -- "$FILE_LOG_RUN" >> "${DIR_SNAPSHOT}/backup.log" || true
+    fi
     # Not there any more once the backup is complete and has its date
     if [[ -n "$DIR_WORK" && -d "$DIR_WORK" ]]; then
         discard "$DIR_WORK"
@@ -144,14 +153,14 @@ create_backup() {
     DIR_TODAY="${DIR_SNAPSHOT}/${TODAY}"
     DIR_WORK="${DIR_SNAPSHOT}/${IN_PROGRESS}${TODAY}"
     DIR_OLD="${DIR_SNAPSHOT}/${REPLACED}${TODAY}"
-    FILE_LOG="${DIR_SNAPSHOT}/backup.log"
+    FILE_LOG="${FILE_LOG_RUN:-${DIR_SNAPSHOT}/backup.log}"
     FILE_EXCLUDES="${DIR_SNAPSHOT}/excludes.lst"
 
     # Locking
     LOCK_FILE="/tmp/${NAME_SNAPSHOT}.lock"
     exec 200>"$LOCK_FILE"
     flock -n 200 || {
-        echo "Another backup is already running for $NAME_SNAPSHOT"
+        echo "Another backup is already running for $NAME_SNAPSHOT" >&2
         exit 1
     }
     trap on_exit EXIT
@@ -206,19 +215,26 @@ create_backup() {
     log "Starting backup for $TODAY in $(basename "$DIR_WORK")"
     echo "Running rsync from '$DIR_SOURCE' to '$DIR_WORK'" >> "$FILE_LOG"
 
-    if ! rsync \
+    FILE_ERRORS=$(mktemp)
+    local rc=0
+    rsync \
         -az --delete --delete-excluded \
         --numeric-ids \
         --exclude-from="$FILE_EXCLUDES" \
         "${LINK_DEST[@]}" \
         "${RSYNC_SSH[@]}" \
-        "$DIR_SOURCE"/ "$DIR_WORK"/ >> "$FILE_LOG" 2>&1
-    then
+        "$DIR_SOURCE"/ "$DIR_WORK"/ >> "$FILE_LOG" 2> "$FILE_ERRORS" || rc=$?
+    cat -- "$FILE_ERRORS" >> "$FILE_LOG" || true
+    if [[ $rc -ne 0 ]]; then
         # on_exit removes the incomplete backup
         if [[ -n "$stopped" ]]; then
             log "Stopped, removing the incomplete backup; the snapshots stay as they were"
         else
-            log "ERROR during rsync, removing the incomplete backup; the snapshots stay as they were"
+            # For the caller: the first errors, and the last line, rsync's summary.
+            # There can be one for each file.
+            awk 'NR <= 20 { print; next } { last = $0 } END { if (NR > 20) print last }' \
+                "$FILE_ERRORS" >&2
+            log "ERROR during rsync (exit code $rc), removing the incomplete backup; the snapshots stay as they were"
         fi
         exit 1
     fi

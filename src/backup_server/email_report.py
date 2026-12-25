@@ -14,6 +14,7 @@ from jinja2 import Environment, FileSystemLoader
 from .check_report import describe_checks
 from .database import LogDB
 from .space import SPACE_STEP
+from .stop import PREVIOUS_FAILED
 
 logger = logging.getLogger(__name__)
 
@@ -82,6 +83,14 @@ def describe_notices(notices: list) -> list[dict]:
             text = f"The scheduled run of {when} did not run: {reason}"
         lines.append({"task": notice["task"], "when": when, "text": text})
     return lines
+
+
+def describe_failures(lst_task_status: list) -> list[dict]:
+    """Why steps failed, as lines for the report: ``task``, ``step`` and
+    ``text``. Without the steps after one that failed, which did not run."""
+    return [{"task": task["name"], "step": step["step"], "text": step["skip_reason"]}
+            for task in lst_task_status for step in task["steps"]
+            if step_failed(step) and step.get("skip_reason") not in (None, PREVIOUS_FAILED)]
 
 
 # Gmail's maximum message size is 25 MB. The limit below is applied to the
@@ -199,6 +208,7 @@ class EmailReport:
         lines_checks = describe_checks(checks or [])
         not_completed = describe_notices(notices or [])
         lst_task_status = enrich_task_status(lst_task_status, self._db_log)
+        failures = describe_failures(lst_task_status)
         backup_success = all(item["success"] for item in lst_task_status)
 
         message = MIMEMultipart("alternative")
@@ -213,8 +223,8 @@ class EmailReport:
         message["Subject"] = subject
 
         for mime_subtype, template in self._templates.items():
-            content = template.render(tasks=lst_task_status, not_completed=not_completed,
-                                      checks=lines_checks)
+            content = template.render(tasks=lst_task_status, failures=failures,
+                                      not_completed=not_completed, checks=lines_checks)
             message.attach(MIMEText(content, mime_subtype))
 
         self._add_attachment(message, self._app_log)

@@ -261,7 +261,7 @@ The table `check_run` holds the [checks of snapshots](#checking-a-snapshot-check
 
 ## `EmailReport` — `email_report.py`
 
-`EmailReport.send_mail(lst_task_status, notices, checks)` enriches the raw status dicts, renders HTML and plain-text bodies via Jinja2, attaches any failed-step log files as zips, and sends through the `send` it was given (`MailServer.send`, or a fake in tests) to `email_report`, and to `email_admin` when it is in CC. `send_message()` logs a message that could not be sent, with the exception's type, instead of raising, and `send_mail` returns whether the email was sent. `notices`, interrupted and missed runs from `LogDB.unreported_notices()`, get a section *Earlier runs that did not complete*, and their number goes into the subject. `checks`, from `LogDB.unreported_checks()`, get a section *Snapshot checks since the last report*.
+`EmailReport.send_mail(lst_task_status, notices, checks)` enriches the raw status dicts, renders HTML and plain-text bodies via Jinja2, says why steps failed (`describe_failures()`), attaches the log files of failed steps as zips, and sends through the `send` it was given (`MailServer.send`, or a fake in tests) to `email_report`, and to `email_admin` when it is in CC. `send_message()` logs a message that could not be sent, with the exception's type, instead of raising, and `send_mail` returns whether the email was sent. `notices`, interrupted and missed runs from `LogDB.unreported_notices()`, get a section *Earlier runs that did not complete*, and their number goes into the subject. `checks`, from `LogDB.unreported_checks()`, get a section *Snapshot checks since the last report*.
 
 `enrich_task_status()` is a pure function (separated from the class) that:
 
@@ -295,9 +295,13 @@ The three bash scripts live in `src/backup_server/` alongside the Python modules
 
 | Script | Arguments | Purpose |
 |--------|-----------|---------|
-| `backup.sh` | `NAME DIR_BACKUP DIR_SOURCE` | rsync snapshot with hard-link deduplication |
-| `delete_old_backups.sh` | `NAME DIR_BACKUP` | Prune snapshots outside the retention window |
+| `backup.sh` | `NAME DIR_BACKUP DIR_SOURCE [LOG_FILE]` | rsync snapshot with hard-link deduplication |
+| `delete_old_backups.sh` | `NAME DIR_BACKUP [LOG_FILE]` | Prune snapshots outside the retention window |
 | `sync_backup_to_remote.sh` | `NAME DIR_LOCAL DIR_REMOTE [LOG_FILE]` | rsync each snapshot to remote storage, over SSH using the config in `MNEMOSYNCE_SSH_CONFIG` (see [Remote sync](#remote-sync)) |
 
 !!! note
-    The scripts write per-step log files (`<name>_backup.log`, etc.) to the current working directory. `main.py` deletes these after the email is sent.
+    `BackupTask` passes each script the path of its log as `LOG_FILE`: `<name>_backup.log`, `<name>_remove_old.log` or `<name>_sync_remote.log` in the working directory, which is the task's folder on the local store. The report email attaches it when the step failed, and `main.py` deletes it after that. `backup.log` in that folder keeps the log of every backup, and `remove_old.log` that of the last retention.
+
+### Why a step failed
+
+A step that failed has the reason as its `skip_reason`, for the history and the report. `_run_step` takes it from `why_failed` when the script's exit code says enough, such as for [a source without files](#a-source-without-files), and otherwise from what the script said on stderr: `_what_went_wrong()` picks the first error of rsync or ssh, as those after it often follow from it. `backup.sh` puts rsync's errors in the log, and the first 20 with the last line on stderr too, as there can be one for each file. The history marks a step as *Skipped* when it did not run, which shows in its end being its start, and as *Failed* otherwise.

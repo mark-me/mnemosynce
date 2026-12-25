@@ -100,7 +100,7 @@
                   <span class="badge bg-warning text-dark">{{ _("Interrupted") }}</span>
                 {% elif step.stopped %}
                   <span class="badge bg-secondary">{{ _("Stopped") }}</span>
-                {% elif step.skip_reason %}
+                {% elif step.skipped and step.skip_reason %}
                   <span class="badge bg-secondary">{{ _("Skipped") }}</span>
                 {% else %}
                   <span class="badge bg-danger">{{ _("Failed") }}</span>

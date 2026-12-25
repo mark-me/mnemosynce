@@ -6,6 +6,13 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
+## 🚧 Unreleased
+
+### 🩹 Fixed
+
+- When a backup or the retention failed, neither the history nor the report by email said why, and the log of the step was not attached. Both now give the reason, such as the file that could not be read, and the report has the log. The same goes for a sync, a `before_backup` command and the counting of the space ([#230](https://github.com/mark-me/mnemosynce/issues/230))
+- The history marked a step that ran and failed as *Skipped* when it had a reason, such as a source without files. It is now *Failed*, and so is a restore or a check that failed ([#230](https://github.com/mark-me/mnemosynce/issues/230))
+
 ## 📦 v1.2.4 {#v124}
 
 <span class="md-tag">Release</span>
