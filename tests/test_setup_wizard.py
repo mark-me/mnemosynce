@@ -522,7 +522,7 @@ class TestWizardRoutes:
         _write_schedule(app)
         response = client.get("/setup/schedule")
         assert response.status_code == 200
-        assert b"All checks passed" in response.data
+        assert b"setup is complete" in response.data
 
     def test_finish_anyway_shown_when_checks_incomplete(self, app, client):
         """'Finish setup anyway' text is shown when not all checks pass yet."""

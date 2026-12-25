@@ -6,14 +6,14 @@ icon: lucide/user
 
 This guide covers everything you need to get Mnemosynce running and keeping your data safe — from installation through day-to-day monitoring.
 
-## What you will need
+## :lucide-clipboard-check: What you will need
 
 - :lucide-server: A Linux server that will run Mnemosynce (the *backup server*)
 - :lucide-monitor-smartphone: One or more machines whose data you want to back up (can include the backup server itself)
-- :lucide-hard-drive-upload: A destination for the remote copy — another machine reachable over SSH, or a locally-mounted drive
-- :lucide-mail: A mail server for the email reports: any SMTP server with SSL or STARTTLS, or a Gmail account with an [app password](gmail-app-password.md); or [ntfy, Gotify or a webhook](configuration.md#push-notifications) for notifications instead
+- :lucide-hard-drive-upload: A destination for the remote copy — another machine that Mnemosynce can log in to over SSH, or a second drive in the server
+- :lucide-mail: A mail server for the email reports: that of your email provider, or a Gmail account with an [app password](gmail-app-password.md); or [ntfy, Gotify or another service](notifications.md#push-notifications) for messages on your phone instead
 
-## The guide
+## :lucide-book-open: The guide
 
 <div class="grid cards" markdown>
 
@@ -32,26 +32,30 @@ This guide covers everything you need to get Mnemosynce running and keeping your
 
     ---
 
-    What to back up and where to, a database or app with its dump, the keys to reach other machines, and when it runs.
+    What to back up and where to, a database or app with its dump, the keys to reach other machines, when it runs, how long snapshots are kept, and how you hear about it.
 
     - [:lucide-file-code: Configuration](configuration.md)
     - [:lucide-chef-hat: Databases and apps](databases/index.md)
     - [:lucide-key: SSH keys](ssh-keys.md)
     - [:lucide-history: Scheduling](scheduling.md)
+    - [:lucide-calendar-days: Retention policy](retention.md)
+    - [:lucide-bell: Emails and notifications](notifications.md)
 
 -   :lucide-calendar-check: **Day to day**
 
     ---
 
-    Follow the runs, the space and the reports, get files back from a snapshot, or check that it can be read, and update Mnemosynce.
+    Follow the runs and the space, get files back from a snapshot, or check that it can be read, and update Mnemosynce.
 
     - [:lucide-activity: Monitoring](monitoring.md)
-    - [:lucide-archive-restore: Restoring files](restoring.md)
+    - [:lucide-hard-drive: Where the space goes](space.md)
+    - [:lucide-archive-restore: Snapshots and restoring](restoring.md)
+    - [:lucide-shield-check: Checking a snapshot](checking.md)
     - [:lucide-badge-check: Updates and what stays stable](updating.md)
 
 </div>
 
-## With a keyboard, a screen reader or a phone {#for-everyone}
+## :lucide-accessibility: With a keyboard, a screen reader or a phone {#for-everyone}
 
 Everything in the web UI works without a mouse:
 
@@ -60,19 +64,19 @@ Everything in the web UI works without a mouse:
 - **In the configuration editor** Tab indents. Press **Escape** and then **Tab** to leave it. The [task form](configuration.md#the-task-form) is the other way to edit a task, and the easier one with a screen reader.
 - **A screen reader** hears each step of a running backup and how it ended, not every line of the log.
 
-## In your language {#language}
+## :lucide-languages: In your language {#language}
 
 The web UI is in English and Dutch. It starts in the language of your browser. Choose another one in the menu, next to **Help**; the login page has the choice too. Each browser keeps its own, so someone else in the house can restore a file in Dutch while you work in English.
 
 This guide, the emails, the notifications and the log are in English only. The fields of the configuration file, and what rsync and SSH say, are the same in every language.
 
-## Steps at a glance
+## :lucide-footprints: Steps at a glance
 
 1. [Install](installation.md) Mnemosynce on your backup server
 2. Complete the [first-time setup wizard](setup-wizard.md) in the web UI
 3. Write your [backup configuration](configuration.md), with a [recipe](databases/index.md) for each database or app
-4. Generate [SSH keys](ssh-keys.md) for passwordless access to remote hosts
-5. Test connectivity and [set a schedule](scheduling.md)
+4. Make [SSH keys](ssh-keys.md), so Mnemosynce can log in to your other machines without a password
+5. Test the connections and [set a schedule](scheduling.md)
 6. Watch your first run in the [dashboard and progress view](monitoring.md)
 7. Know how to [restore files](restoring.md) when you need them
 8. [Update](updating.md) without losing what you have

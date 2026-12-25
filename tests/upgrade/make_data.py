@@ -33,6 +33,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -90,7 +91,9 @@ def inside(root: Path, src: Path) -> None:
     release's own Python, from ``main`` below."""
     data = root / "data"
     data.mkdir(parents=True)
-    os.environ.update({"DATA_ROOT": str(data), "APP_ENV": "development"})
+    # In UTC, the time zone of the tests: a snapshot of today is never of tomorrow there
+    os.environ.update({"DATA_ROOT": str(data), "APP_ENV": "development", "TZ": "UTC"})
+    time.tzset()
     sys.path.insert(0, str(src))
     os.chdir(root)  # the engine writes its log.json in the current folder
 

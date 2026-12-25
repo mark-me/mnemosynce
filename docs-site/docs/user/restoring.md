@@ -2,13 +2,13 @@
 icon: lucide/archive-restore
 ---
 
-# Restoring from a backup
+# Snapshots and restoring
 
-Mnemosynce stores backups as **plain directories**. Each snapshot is a complete, browsable copy of your source at the time it was taken — no proprietary format, no special tool needed to read it. You restore with `rsync` or `cp`, the same tools that created the backup, or [browse a snapshot in the web UI](#browsing-a-snapshot-in-the-web-ui) and download what you need.
+A snapshot is an **ordinary folder** with a complete copy of your files as they were at the time of the backup. You need no special program to read it. The easiest way to get files back is to [browse a snapshot in the web UI](#browsing-a-snapshot-in-the-web-ui) and download or restore what you need; you can also copy them yourself.
 
-## Understanding the snapshot layout
+## :lucide-folder-tree: Understanding the snapshot layout
 
-Each task gets its own subdirectory under `dir_backup_local`, with one dated folder per snapshot:
+Each task has its own folder in the local store (`dir_backup_local`), with a folder per snapshot, named after its date:
 
 ```
 /mnt/backup/local/
@@ -22,10 +22,10 @@ Each task gets its own subdirectory under `dir_backup_local`, with one dated fol
     └── 2026-04-20/           ← most recent
 ```
 
-Snapshots appear complete because unchanged files are stored as **hard links** to the previous snapshot rather than copies. This means:
+A file that did not change is on the disk once, and shows in every snapshot that holds it, through a **hard link**: a second name for the same file. So a snapshot is complete and still takes little space. This means:
 
-- You can browse any snapshot as a normal directory and see all files.
-- Copying from a snapshot gives you real, independent files — the hard links are transparent.
+- You can open any snapshot as a normal folder and see all files.
+- What you copy out of a snapshot is a file of its own; changing it does not change the snapshot.
 - Deleting one snapshot does not affect files in any other snapshot.
 - A change to only the permissions or the owner of a file shows in the snapshots made after it; the earlier ones keep the permissions and owner the file had then.
 
@@ -34,17 +34,15 @@ While a backup runs, it writes to a folder named `.in-progress-<date>` in the ta
 !!! note "Snapshots made before 0.6.0"
     Before 0.6.0 a backup updated the dated folder itself, so a backup that was stopped halfway left a mix of old and new files under its date. A snapshot whose date has a failed or missing run in the [run history](monitoring.md#full-history) may be one; restore from the snapshot before it if in doubt.
 
----
+## :lucide-folder-open: Browsing a snapshot in the web UI
 
-## Browsing a snapshot in the web UI
-
-**Navigation → :lucide-folder-open: Snapshots**, or the folder button of a task on the dashboard, shows the snapshots of the local store, without a shell on the server:
+**Navigation → :lucide-folder-open: Snapshots**, or the folder button of a task on the dashboard, shows the snapshots of the local store:
 
 ![The snapshots of a task, with finding a file, comparing two snapshots and what each snapshot added above them](../images/screens/snapshots-light.webp#only-light){ .screenshot loading=lazy }
 ![The snapshots of a task, with finding a file, comparing two snapshots and what each snapshot added above them](../images/screens/snapshots-dark.webp#only-dark){ .screenshot loading=lazy }
 
 1. **Pick a task**: the tasks in your configuration, each with its number of snapshots and the newest.
-2. **Pick a snapshot**: the task's snapshots, newest first, with what each backup added where it was counted (see [where the space goes](monitoring.md#where-the-space-goes)), and how long the [retention policy](configuration.md#retention-policy) keeps it: the rules that keep it and until when, or *Goes at the next backup*. A date on the [space page](monitoring.md#where-the-space-goes) of a task leads here too.
+2. **Pick a snapshot**: the task's snapshots, newest first, with what each backup added where it was counted (see [where the space goes](space.md)), and how long the [retention policy](retention.md) keeps it: the rules that keep it and until when, or *Goes at the next backup*. A date on the [space page](space.md) of a task leads here too.
 3. **Walk its folders**, as in a file manager: folders first, then files, with their size and when they were last changed. The path bar goes back up, and the snapshot button at the top opens the same folder in another snapshot.
 
 **:lucide-file-archive: Download** a file as it is, or a folder, a whole snapshot included, as a zip archive. The archive is sent while it is written, so it starts at once and needs no room on the server, also for a folder of many gigabytes. Its files are stored as they are, not compressed. A zip archive keeps neither the owner nor the permissions of the files; to put files back with those, [restore them where they came from](#putting-a-file-back-where-it-came-from).
@@ -65,10 +63,10 @@ Only the snapshots are shown: never the `.in-progress-` or `.replaced-` folder o
 ![What each snapshot added, a bar per snapshot in the colour of the rule that keeps it, with the total per rule](../images/screens/snapshot-chart-dark.webp#only-dark){ .screenshot loading=lazy }
 
 - **The length** of a bar is what the snapshot added: the files that were new or changed since the snapshot before it, as in the *Added* column. A weekly or monthly bar is often longer than a daily one, as it covers the changes of more days.
-- **The colour** is the [rule](configuration.md#retention-policy) that keeps the snapshot. When more than one does, it is the one that keeps it longest.
+- **The colour** is the [rule](retention.md) that keeps the snapshot. When more than one does, it is the one that keeps it longest.
 - **Point at a bar**, tap it or go to it with Tab for its other figures: its size as a full copy, what deleting it would free, and until when it is kept.
 - **The oldest snapshot** holds everything for the first time. When its bar is more than three times as long as the next one, it is cut off, with a gap across it, so the others can still be told apart; the size next to it is the whole size.
-- **The totals**, next to the title, are what the snapshots of each rule added together. It is not what you would win without that rule: later snapshots share the files. What deleting one snapshot frees is with its bar, and on the [space page](monitoring.md#where-the-space-goes).
+- **The totals**, next to the title, are what the snapshots of each rule added together. It is not what you would win without that rule: later snapshots share the files. What deleting one snapshot frees is with its bar, and on the [space page](space.md).
 
 The figures are those of the last count. A snapshot made since then says *Not counted yet*.
 
@@ -128,11 +126,9 @@ A file whose folders are gone gets them back. The restore then shows in the dash
 
     A dump put back is a file, not the database: the task's `before_backup` command does not run. Load the dump into the database yourself; the [recipes](databases/index.md) say how for each database.
 
----
+## :lucide-calendar-days: Choosing which snapshot to restore from
 
-## Choosing which snapshot to restore from
-
-The [retention policy](configuration.md#retention-policy) keeps snapshots at daily, weekly, monthly, and yearly granularity. To find the right point in time, list the available snapshots:
+The [retention policy](retention.md) keeps daily, weekly, monthly and yearly snapshots. The Snapshots page lists the ones there are, or on the server:
 
 ```bash
 ls /mnt/backup/local/ServerData/
@@ -144,11 +140,9 @@ ls /mnt/backup/local/ServerData/
 2026-04-20
 ```
 
-Pick the date that represents the state you want to restore to. The most recent is always the rightmost when sorted alphabetically.
+Pick the date that represents the state you want to restore to. The last one is the newest.
 
----
-
-## Restoring files
+## :lucide-rotate-ccw: Restoring files
 
 ### Restore a single file or directory
 
@@ -166,13 +160,13 @@ cp -a /mnt/backup/local/ServerData/2026-04-19/projects/ \
       /mnt/data/projects-restored/
 ```
 
-The paths here are those Mnemosynce sees; in Docker, on the host, use the host's folders of the same mounts.
+These are the paths as Mnemosynce sees them. With Docker, use the folders on the server that you gave the container under `volumes:`.
 
-The `-a` flag preserves permissions, timestamps, and ownership.
+`-a` also copies the permissions, the times and the owner of the files.
 
 ### Restore an entire task to its original location
 
-Use `rsync` to push the snapshot back to the source — this is the mirror image of the original backup command:
+Copy the snapshot back to the source with `rsync`:
 
 ```bash
 rsync -az --delete \
@@ -181,7 +175,7 @@ rsync -az --delete \
 ```
 
 !!! warning "--delete will remove files added after the snapshot date"
-    The `--delete` flag makes the destination exactly match the snapshot, including removing anything that did not exist on that date. Omit it if you only want to add or update files without removing anything.
+    With `--delete` the folder becomes exactly as it was in the snapshot, including removing anything that did not exist on that date. Omit it if you only want to add or update files without removing anything.
 
 ### Restore to a remote source machine
 
@@ -192,9 +186,7 @@ rsync -az /mnt/backup/local/DesktopHome/2026-04-19/ \
       user@desktop:/home/user/
 ```
 
----
-
-## Restoring from the remote store
+## :lucide-server: Restoring from the remote store
 
 If the local backup drive is lost or damaged, restore from the remote store (`dir_backup_remote`) instead. The remote location has the same directory structure, and there too a dated folder is always a complete snapshot: the sync sends a snapshot to `.in-progress-<date>` and gives it the date only when it arrived completely.
 
@@ -210,57 +202,7 @@ docker exec mnemosynce rsync -az \
 
 It runs in the container, with the SSH settings Mnemosynce writes for its sync (`-F /data/ssh/ssh_config`): the key of the remote store, made in the web UI or mounted, and its trusted host key. It copies to a writable folder of a mount, here `/mnt/backup/restore/`, from where you put the files back as above. Without Docker, give the same `-F` with the `ssh/ssh_config` of the data folder.
 
----
-
-## Checking a snapshot
-
-A run that succeeded says a backup was written, not that it can be read back. A disk can lose a bit years later, and a file can be damaged on the way to the remote store. A check reads every file of a snapshot again and compares it with another copy, so you find a damaged file before you need it.
-
-![The result of a monthly check that found a file that differs on the remote store](../images/screens/check-light.webp#only-light){ .screenshot loading=lazy }
-![The result of a monthly check that found a file that differs on the remote store](../images/screens/check-dark.webp#only-dark){ .screenshot loading=lazy }
-
-On the **Snapshots** page of a task, **:lucide-shield-check: Check** next to a snapshot offers two choices:
-
-- **Against the remote store**: the snapshot here against the same snapshot on the remote store, file by file. Only a snapshot that was sent to the remote store completely can be checked this way; for one that was not, the choice is greyed out.
-- **Against the source**: the snapshot against the source as it is now, leaving out the task's current `excludes`.
-
-The check compares checksums with rsync (`--checksum --dry-run`): each side reads its own files, and only checksums travel over the network. It finds content that differs also when the size and time are the same, and it writes nothing: not to the snapshot, the remote store or the source. Rights, owners and times are not compared, only names, content, and where a link points.
-
-!!! tip "A file the check found"
-
-    Nothing is repaired: the check names each file. Put a good copy back by [restoring](#putting-a-file-back-where-it-came-from) it, from a snapshot that checked well or from the source, and check the disk the damaged copy was on.
-
-What it finds, by kind:
-
-| Kind | Against | Means | A fault |
-| ---- | ------- | ----- | ------- |
-| **Missing** | remote store | in the snapshot, not on the remote store | yes |
-| **Extra** | remote store | on the remote store, not in the snapshot | yes |
-| **Different** | remote store | on both, with another content | yes |
-| **Damaged** | source | the same size and time as in the source, another content: one of the two copies is damaged | yes |
-| **Changed** | source | changed in the source since the backup | no |
-| **Added** | source | made in the source since the backup | no |
-| **Removed** | source | removed from the source since the backup | no |
-
-Against the source, a file that changed after the backup differs, as it should; only a file whose content differs while its size and time do not is a fault. A file the check cannot read counts as different: it does not pass.
-
-- **It runs as a run.** The check shows in the dashboard's card and in the [progress view](monitoring.md#progress-view), with the files read of how many. It does not start while a backup, a restore or another check runs, and a scheduled backup waits until it has finished. A backup of the task started from the command line holds it off too.
-- **It reads everything**, so a check of a large task takes as long as reading it from disk. **:lucide-square: Stop the check** in the progress view ends it; nothing has to be undone.
-- **The result** goes into the [run history](monitoring.md#full-history), marked *Check*, with the files and bytes read. The *Checked* column of the Snapshots page shows the last check of each snapshot; click it for the result, with each difference by path. At most 1,000 differences are listed, faults first, all of them counted.
-
-### The monthly check
-
-On the first night of each month, Mnemosynce checks the newest snapshot of each task that was sent to the remote store, against the remote store. It starts at the first whole hour from 01:00 to 05:00 at which no backup is scheduled, and when a backup runs all the same, it waits for it. A task with no snapshot on the remote store yet gets its newest snapshot checked, which then says it was not sent.
-
-To switch it off, set `monthly_check: false` in the [configuration](configuration.md#monthly-check).
-
-### Emails
-
-A check that finds a fault is emailed at once, to `email_report`, with `email_admin` in copy, listing the first 50 differences, and gives a [notification](monitoring.md#how-you-hear-that-something-is-wrong) when that is set. So is a monthly check that could not be done, such as when the remote store could not be reached. Every check, emailed or not, is also listed in the next [report after a run](monitoring.md#email-reports), and with `email_when: weekly` in the [weekly summary](monitoring.md#the-weekly-summary). A check you stopped is not emailed.
-
----
-
-## Browsing a snapshot inside Docker
+## :lucide-container: Browsing a snapshot inside Docker
 
 If Mnemosynce runs in Docker and your backup volume is mounted at `/mnt/backup`, you can browse a snapshot from outside the container without stopping it:
 
@@ -268,10 +210,12 @@ If Mnemosynce runs in Docker and your backup volume is mounted at `/mnt/backup`,
 ls /mnt/backup/local/ServerData/2026-04-19/
 ```
 
-The volume is a normal filesystem directory — no need to exec into the container.
+It is an ordinary folder on the server, so you need not be in the container.
 
----
+## :lucide-circle-slash: What is not in the backup
 
-## What is not in the backup
+What you left out with `excludes` in the [configuration](configuration.md#task-fields) was never copied, and cannot be restored. Check your configuration if an expected file is missing from a snapshot.
 
-Files matched by the `excludes` patterns in your `backup_config.yml` were never copied and cannot be restored. Check your configuration if an expected file is missing from a snapshot.
+## :lucide-corner-down-right: On a page of its own {#moved}
+
+- [Checking a snapshot](checking.md){ #checking-a-snapshot }, with [the monthly check](checking.md#the-monthly-check){ #the-monthly-check } and [its emails](checking.md#emails){ #emails }

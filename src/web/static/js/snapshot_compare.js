@@ -62,8 +62,8 @@
     const total = done.groups.added.count + done.groups.changed.count + done.groups.removed.count;
     const count = num(done.scanned);
     status.textContent = total
-      ? ngettext("%(num)s file changed, in %(count)s entries compared.", "%(num)s files changed, in %(count)s entries compared.", total, { count })
-      : _("Nothing changed, in %(count)s entries compared.", { count });
+      ? ngettext("%(num)s file changed, in %(count)s files and folders compared.", "%(num)s files changed, in %(count)s files and folders compared.", total, { count })
+      : _("Nothing changed, in %(count)s files and folders compared.", { count });
     for (const group of ["added", "changed", "removed"]) {
       const found = done.groups[group];
       document.getElementById(`count-${group}`).textContent = num(found.count);
@@ -127,7 +127,7 @@
           buffer = buffer.slice(end + 1);
           if (!line) continue;
           const ev = JSON.parse(line);
-          if (ev.type === "progress") status.textContent = _("Comparing: %(count)s entries…", { count: num(ev.scanned) });
+          if (ev.type === "progress") status.textContent = _("Comparing: %(count)s files and folders…", { count: num(ev.scanned) });
           else if (ev.type === "done") show(ev);
         }
       }

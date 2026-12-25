@@ -140,10 +140,10 @@ def _add_remote_dir_step(steps: list[dict], user: str, host: str, path: str) -> 
     dir_ok = result.returncode == 0
     steps.append(
         {
-            "label": _("Directory %(path)s", path=path),
+            "label": _("Folder %(path)s", path=path),
             "ok": dir_ok,
             "detail": _("exists") if dir_ok
-            else _("Not found — create it on the remote host first"),
+            else _("Not found: make the folder on that machine first"),
             # For the button that makes it
             "missing_dir": None if dir_ok else path,
         }
@@ -175,9 +175,9 @@ def _test_email(server: MailServer, sender: str, recipient: str) -> dict:
         steps.append({
             "label": label,
             "ok": False,
-            "detail": _("No connection — check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, and that "
+            "detail": _("No connection: check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, and that "
                         "this server can reach the mail server.") if server.security == "none"
-            else _("No encrypted connection — check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, and "
+            else _("No encrypted connection: check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, and "
                    "that this server can reach the mail server."),
         })
         return {"success": False, "steps": steps}
@@ -215,7 +215,7 @@ def _test_email(server: MailServer, sender: str, recipient: str) -> dict:
             steps.append({
                 "label": label,
                 "ok": False,
-                "detail": _("The mail server refused the message — it may need a login, or not "
+                "detail": _("The mail server refused the message: it may need a login, or not "
                             "take mail from this machine, from email_sender or for this "
                             "recipient."),
             })
@@ -229,8 +229,8 @@ def _test_email(server: MailServer, sender: str, recipient: str) -> dict:
 def _login_hint(server: MailServer) -> str:
     """What to check when the mail server refuses the login."""
     if server.host == "smtp.gmail.com":
-        return _("Authentication failed — check email_sender and the Gmail app password.")
-    return _("Authentication failed — check SMTP_USER and SMTP_PASSWORD.")
+        return _("Logging in failed: check email_sender and the Gmail app password.")
+    return _("Logging in failed: check SMTP_USER and SMTP_PASSWORD.")
 
 
 def _failed(steps: list[dict], label: str) -> dict:
@@ -342,7 +342,7 @@ def trust_host_key():
             return jsonify({
                 "success": True,
                 "host": host,
-                "detail": _("Host '%(host)s' is already in known_hosts.", host=host),
+                "detail": _("The host key of '%(host)s' is trusted already.", host=host),
             })
 
     result = subprocess.run(
@@ -359,8 +359,9 @@ def trust_host_key():
         return jsonify({
             "success": False,
             "host": host,
-            "detail": _("No host key found for '%(host)s' — is the host reachable from the "
-                        "container? The server log has the details.", host=host),
+            "detail": _("No host key found for '%(host)s': check the name, and that the "
+                        "machine is on and SSH runs there. The server log has the details.",
+                        host=host),
         })
 
     try:
@@ -379,7 +380,7 @@ def trust_host_key():
     return jsonify({
         "success": True,
         "host": host,
-        "detail": _("Host key for '%(host)s' added to known_hosts.", host=host),
+        "detail": _("The host key of '%(host)s' is trusted from now on.", host=host),
     })
 
 
@@ -451,7 +452,7 @@ def copy_key():
         )
     except subprocess.TimeoutExpired:
         return jsonify({"success": False,
-                        "detail": _("Timed out connecting to %(host)s", host=host)})
+                        "detail": _("Connecting to %(host)s took too long", host=host)})
     except FileNotFoundError:
         return jsonify({"success": False,
                         "detail": _("sshpass is not installed in the container.")})
@@ -485,7 +486,7 @@ def create_dir():
 
     if not user or not host or not path:
         return jsonify({"success": False,
-                        "detail": _("User, host and path are required.")}), 400
+                        "detail": _("User, host and folder are required.")}), 400
 
     ssh_opts = [*_ssh_config_args(), "-o", "BatchMode=yes", "-o", "ConnectTimeout=5"]
 
@@ -498,14 +499,14 @@ def create_dir():
         )
     except subprocess.TimeoutExpired:
         return jsonify({"success": False,
-                        "detail": _("Timed out connecting to %(host)s", host=host)})
+                        "detail": _("Connecting to %(host)s took too long", host=host)})
 
     if result.returncode == 0:
         logger.info("Created directory %s on %s@%s", path, user, host)
         return jsonify({"success": True,
                         "detail": _("Created %(path)s on %(host)s.", path=path, host=host)})
     else:
-        detail = result.stderr.strip() or _("mkdir failed")
+        detail = result.stderr.strip() or _("The folder could not be made")
         logger.error("mkdir failed for %s@%s:%s: %s", user, host, path, detail)
         return jsonify({"success": False, "detail": detail})
 
@@ -546,7 +547,8 @@ def test_notification():
     notifier, problem = find_notifier(notify_settings(current_app._get_current_object()))
     if notifier is None:
         return jsonify({"success": False, "steps": [], "error": stored(problem) or _(
-            "Notifications are off: set NOTIFY_SERVICE and NOTIFY_URL in the environment.")}), 400
+            "Notifications are off: set the environment variables NOTIFY_SERVICE and "
+            "NOTIFY_URL.")}), 400
     return jsonify(_test_notification(notifier))
 
 

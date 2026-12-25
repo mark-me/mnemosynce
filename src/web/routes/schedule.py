@@ -109,12 +109,12 @@ def _saved(task_name: str | None, cron: str, enabled: bool) -> str:
     """What a saved schedule does, as a flash message, which is shown unescaped."""
     task = escape(task_name or "")
     if task_name and enabled:
-        return _("Schedule saved and active for task '%(task)s': %(cron)s", task=task, cron=cron)
+        return _("Schedule of task '%(task)s' saved and active: %(cron)s", task=task, cron=cron)
     if task_name:
-        return _("Schedule saved but disabled for task '%(task)s'.", task=task)
+        return _("Schedule of task '%(task)s' saved, but disabled.", task=task)
     if enabled:
-        return _("Schedule saved and active for global schedule: %(cron)s", cron=cron)
-    return _("Schedule saved but disabled for global schedule.")
+        return _("Global schedule saved and active: %(cron)s", cron=cron)
+    return _("Global schedule saved, but disabled.")
 
 
 @bp.route("/email", methods=["POST"])
@@ -150,8 +150,8 @@ def _email_saved(when: str) -> str:
 def remove():
     task_name = request.form.get("task_name") or None
     remove_schedule(current_app._get_current_object(), task_name=task_name)
-    flash(_("Schedule removed for task '%(task)s'.", task=escape(task_name)) if task_name
-          else _("Schedule removed for global schedule."), "info")
+    flash(_("Schedule of task '%(task)s' removed.", task=escape(task_name)) if task_name
+          else _("Global schedule removed."), "info")
     return redirect(next_url("schedule.index"))
 
 
@@ -182,8 +182,8 @@ def _check_mail(app) -> str | None:
         with server.connect(timeout=10) as smtp:
             server.log_in(smtp)
     except smtplib.SMTPAuthenticationError:
-        return _("The mail server %(server)s refused the login of %(user)s — the password in "
-                 "your environment is incorrect or has been revoked.",
+        return _("The mail server %(server)s refused the login of %(user)s: the password in "
+                 "the environment variables is wrong, or no longer valid.",
                  server=stored(server.label), user=server.user)
     except (OSError, smtplib.SMTPException) as exc:
         return _("Cannot reach the mail server %(server)s: %(error)s",

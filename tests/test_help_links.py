@@ -23,7 +23,9 @@ _ANCHOR_RE = re.compile(r'{%\s*set help_anchor = "([^"]+)"\s*%}')
 
 
 def _slug(heading: str) -> str:
-    """The id the documentation site gives a heading (Python-Markdown's slugify)."""
+    """The id the documentation site gives a heading (Python-Markdown's slugify).
+    An icon in it, such as ``:lucide-tag:``, is no part of the id."""
+    heading = re.sub(r":[a-z]+(?:-[a-z0-9]+)+:", "", heading)
     text = unicodedata.normalize("NFKD", heading).encode("ascii", "ignore").decode()
     text = re.sub(r"[^\w\s-]", "", text).strip().lower()
     return re.sub(r"[-\s]+", "-", text)
@@ -42,7 +44,8 @@ def _anchors(page: str) -> set[str]:
                 fence = None
             continue
         if fence is None and (m := re.match(r"^#{1,6}\s+(.+?)\s*#*\s*$", line)):
-            anchors.add(_slug(m.group(1)))
+            own = re.search(r"\{\s*#([\w-]+)\s*\}$", m.group(1))  # an id given by hand
+            anchors.add(own.group(1) if own else _slug(m.group(1)))
     return anchors
 
 

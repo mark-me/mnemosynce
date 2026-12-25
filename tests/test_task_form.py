@@ -209,7 +209,7 @@ def test_the_form_is_checked_as_it_is_typed(client, config):
                                                     stale_after_days="0")).get_json()
     assert result["errors"] == ["Task 'music': stale_after_days must be a whole number "
                                 "of days, 1 or more."]
-    assert result["notes"][0]["text"].startswith('Path not found: "/not/there"')
+    assert result["notes"][0]["text"].startswith('Folder not found: "/not/there"')
     assert "04:00" in result["next_runs"][0]             # the global schedule
 
 

@@ -41,7 +41,7 @@
 <div class="card shadow-sm">
   <div class="card-header d-flex align-items-center small">
     <span class="text-body-secondary">
-      {% if shown < total %}{% trans shown=shown | number, total=total | number %}The first {{ shown }} of {{ total }} entries{% endtrans %}{% else %}{% trans count=total, total=total | number %}{{ total }} entry{% pluralize %}{{ total }} entries{% endtrans %}{% endif %}
+      {% if shown < total %}{% trans shown=shown | number, total=total | number %}The first {{ shown }} of {{ total }} files and folders{% endtrans %}{% else %}{% trans count=total, total=total | number %}{{ total }} file or folder{% pluralize %}{{ total }} files and folders{% endtrans %}{% endif %}
     </span>
     <a href="{{ url_for('snapshots.download', task=task, snapshot=snapshot, path=path or none) }}"
        class="btn btn-outline-secondary btn-sm ms-auto" id="download-folder">

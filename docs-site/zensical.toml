@@ -37,10 +37,14 @@ nav = [
       ]},
       { "SSH keys"          = "user/ssh-keys.md" },
       { "Scheduling"        = "user/scheduling.md" },
+      { "Retention policy"  = "user/retention.md" },
+      { "Emails and notifications" = "user/notifications.md" },
     ]},
     { "Day to day" = [
       { "Monitoring"        = "user/monitoring.md" },
-      { "Restoring files"   = "user/restoring.md" },
+      { "Where the space goes" = "user/space.md" },
+      { "Snapshots and restoring" = "user/restoring.md" },
+      { "Checking a snapshot" = "user/checking.md" },
       { "Updates and what stays stable" = "user/updating.md" },
     ]},
   ]},
@@ -113,7 +117,7 @@ nav = [
         { "A web UI everyone can use"    = "project/features/accessibility.md" },
         { "The web UI in your language"  = "project/features/translations.md" },
       ]},
-      { "v1.3.0 · A second copy" = [
+      { "Not planned" = [
         { "More than one remote store"   = "project/features/more-remote-stores.md" },
       ]},
     ]},

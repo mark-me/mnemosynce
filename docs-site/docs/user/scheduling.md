@@ -4,16 +4,16 @@ icon: lucide/history
 
 # Scheduling
 
-Backups can run on a fixed schedule using standard cron expressions, or be triggered manually from the web UI at any time. Each task can run on the global default schedule or on its own independent schedule.
+Backups run by themselves on a schedule, and you can start one yourself at any time. All tasks follow one schedule, unless you give a task its own.
 
-## Global default schedule
+## :lucide-history: Global schedule {#global-default-schedule}
 
-Go to **:lucide-history: Schedule** in the navigation bar (or the Schedule step of the setup wizard) and set a cron expression under **Global default schedule**. This applies to every task that does not have its own override.
+Go to **:lucide-history: Schedule** in the menu (or the Schedule step of the setup wizard) and fill in **Global schedule**. It is for every task without a schedule of its own.
 
 ![The Schedule page: the global schedule, the upcoming runs, and the tasks' own schedules](../images/screens/schedule-light.webp#only-light){ .screenshot loading=lazy }
 ![The Schedule page: the global schedule, the upcoming runs, and the tasks' own schedules](../images/screens/schedule-dark.webp#only-dark){ .screenshot loading=lazy }
 
-Enter a five-field cron expression or pick a preset:
+Pick one of the ready-made schedules, or type your own as a [cron expression](#cron-expression-reference), five fields that say when:
 
 | Preset | Expression | Description |
 |--------|-----------|-------------|
@@ -22,22 +22,22 @@ Enter a five-field cron expression or pick a preset:
 | Weekly Sun 03:00 | `0 3 * * 0` | Sunday nights |
 | Monthly 1st | `0 4 1 * *` | First day of each month, at 04:00 |
 
-Check **Enable automatic scheduling** and click **:lucide-save: Save**. The upcoming runs table updates immediately to show the next scheduled time for each task.
+Tick **Make backups by this schedule** and click **:lucide-save: Save**. The upcoming runs table updates immediately to show the next scheduled time for each task.
 
 !!! note "Times are in the server's time zone"
     A schedule runs at the time it says on the server's clock, in summer and in winter. The Schedule page names the time zone. See [the time zone](#the-time-zone).
 
-## Per-task schedule overrides
+## :lucide-list-checks: A schedule for one task {#per-task-schedule-overrides}
 
-Below the global schedule, the **Per-task overrides** section shows a card for each task. Tasks that inherit the global schedule are labelled **inherits global**. To give a task its own schedule:
+Below the global schedule, the section **A schedule for one task** shows a card for each task. A task that follows the global schedule is labelled **global schedule**. To give a task its own schedule:
 
 1. Enter a cron expression in that task's card.
-2. Check **Enable for this task**.
-3. Click **:lucide-save: Save override**.
+2. Tick **Make backups by this schedule**.
+3. Click **:lucide-save: Save schedule**.
 
-The task card is then labelled **override** and its row in the upcoming runs table shows the task-specific cron.
+The task card is then labelled **own schedule** and its row in the upcoming runs table shows its own schedule.
 
-To revert a task back to the global schedule, click **Reset** on its card. The [task form](configuration.md#the-task-form) sets the same: the global schedule, one of its own, or none.
+To let a task follow the global schedule again, click **Use the global schedule** on its card. The [task form](configuration.md#the-task-form) sets the same: the global schedule, one of its own, or none.
 
 !!! example "Example — different times for different tasks"
     A server backup runs at 04:00 while a desktop backup runs at 22:00 (when the desktop is most likely to be on):
@@ -50,7 +50,7 @@ To revert a task back to the global schedule, click **Reset** on its card. The [
     tasks:
       - name: Container_Data
         dir_source: /mnt/data
-        # no override — inherits 04:00
+        # no schedule of its own: runs at 04:00
 
       - name: Desktop_Home
         dir_source: me@laptop:/home/me
@@ -61,7 +61,7 @@ To revert a task back to the global schedule, click **Reset** on its card. The [
 
     You can set this directly in `backup_config.yml` or through the Schedule page — both have the same effect.
 
-## Cron expression reference
+## :lucide-asterisk: Cron expression reference
 
 ```
 ┌───────── minute  (0–59)
@@ -79,11 +79,11 @@ When both the day and the weekday are set, a day matches when either matches, as
 
 Use [crontab.guru](https://crontab.guru) to check an expression before saving.
 
-## The time zone
+## :lucide-clock: The time zone
 
 Schedules run in the server's time zone, and every time in the web UI and the report email is shown in it, with the zone's abbreviation, such as *02:00 CET*. The Schedule page names the zone.
 
-- **In Docker**, the time zone is `TZ` in the container's environment, such as `TZ=Europe/Amsterdam`; see the [Docker guide](docker.md#environment-variables). Without `TZ` it is UTC.
+- **In Docker**, the time zone is the variable `TZ` in `docker-compose.yml`, such as `TZ=Europe/Amsterdam`; see the [Docker guide](docker.md#environment-variables). Without `TZ` it is UTC.
 - **Installed on the host**, it is `TZ` when that is set, and otherwise the system's time zone.
 
 The date of a snapshot folder is the date in the same time zone.
@@ -98,29 +98,29 @@ A schedule outside that hour is not affected.
 !!! note "Updating from 0.5 or earlier"
     Before 0.6.0, schedules ran in UTC. A schedule keeps its cron expression, which now means the server's time: with `TZ=Europe/Amsterdam`, `0 2 * * *` runs at 02:00 instead of 03:00 in winter and 04:00 in summer. To keep a backup at the moment it ran, change the hour on the Schedule page. Without `TZ` nothing changes.
 
-## Triggering a manual run
+## :lucide-play: Triggering a manual run
 
-Click **:lucide-play: Run now** on the Schedule page or the Progress page. All tasks run immediately in a background thread and you are redirected to the Progress view to watch them live.
+Click **:lucide-play: Run now** on the Schedule page or the Progress page. All tasks start right away, and you go to the Progress view to watch them. You can close the page; the backup goes on.
 
 To run a single task, click the play button next to it in the task table on the [Dashboard](monitoring.md#starting-one-task).
 
-When every run is emailed (`email_when: every_run`, the default, with the addresses filled in), **Run now** first logs in to the [mail server](configuration.md#the-mail-server), and starts nothing when that fails, with the reason. With the other choices it starts the run anyway: most such runs send nothing, and a report that cannot be sent is noted in the application log.
+When every run is emailed (`email_when: every_run`, the default, with the addresses filled in), **Run now** first logs in to the [mail server](notifications.md#the-mail-server), and starts nothing when that fails, with the reason. With the other choices it starts the run anyway: most such runs send nothing, and a report that cannot be sent is noted in the application log.
 
 !!! info
-    Only one backup runs at a time. **Run now** while a backup is running, scheduled or manual, tells you a backup is already in progress and starts nothing. A schedule that fires while a backup of other tasks is running waits for it to finish and then runs. A schedule that fires while the task's own previous run is still going, or still waiting, is skipped: a task has one run at a time. The skipped run is a [missed run](monitoring.md#runs-that-did-not-happen), on the dashboard and in the next report, so a schedule whose runs take longer than the time between them shows.
+    Only one backup runs at a time. **Run now** while a backup is running, scheduled or manual, tells you a backup is already in progress and starts nothing. When a schedule is due while other tasks are being backed up, it waits for them and then runs. When it is due while the task's own previous run is still going, or still waiting, it is skipped: a task has one run at a time. The skipped run is a [missed run](monitoring.md#runs-that-did-not-happen), on the dashboard and in the next report, so a schedule whose runs take longer than the time between them shows.
 
-## Disabling a schedule
+## :lucide-circle-pause: Disabling a schedule
 
-Uncheck **Enable automatic scheduling** (or **Enable for this task** for an override) and click **Save**. The cron expression is preserved so you can re-enable it without retyping it.
+Untick **Make backups by this schedule**, for the global schedule or on the card of a task, and save. The schedule itself is kept, so you can switch it on again later.
 
-Click **Remove** to delete the global schedule entirely, or **Reset** on a task card to remove its override and revert to the global schedule.
+Click **Remove** to delete the global schedule entirely, or **Use the global schedule** on a task card to let it follow the global schedule again.
 
-## Email reports
+## :lucide-mail: Email reports
 
-The **Email reports** card on the Schedule page sets when reports are emailed: after every run, only when something failed, or in a weekly summary on a day and time of your choice. The choices are described under [email reports](monitoring.md#email-reports).
+The **Email reports** card on the Schedule page sets when reports are emailed: after every run, only when something failed, or in a weekly summary on a day and time of your choice. The choices are described under [email reports](notifications.md#email-reports).
 
-## Schedule persistence
+## :lucide-save: After a restart {#schedule-persistence}
 
-Schedules are stored directly in `backup_config.yml` under the top-level `schedule` key (global) and under each task's `schedule` key (override). They are reloaded automatically when the server starts, and after every save of the configuration, from the Schedule page, the task form or the YAML editor. Restarting Docker does not lose the schedule.
+Schedules are part of the configuration, in `backup_config.yml`, so a restart of the server or of Docker does not lose them. A change counts as soon as you save it, on the Schedule page, in the task form or in the configuration editor.
 
 A scheduled run that fell in the time the server was down is not run when the server is back: the dashboard warns of it, with a button to run it right away. See [Runs that did not happen](monitoring.md#runs-that-did-not-happen).

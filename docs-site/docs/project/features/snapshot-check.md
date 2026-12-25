@@ -6,7 +6,7 @@ icon: lucide/shield-check
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.10.0](../changelog.md#v0100) | Released in v0.10.0: [#141](https://github.com/mark-me/mnemosynce/pull/141) | [#105](https://github.com/mark-me/mnemosynce/issues/105) | [Snapshots you can trust](reliable-snapshots.md), [Checking a snapshot](../../user/restoring.md#checking-a-snapshot) |
+| [v0.10.0](../changelog.md#v0100) | Released in v0.10.0: [#141](https://github.com/mark-me/mnemosynce/pull/141) | [#105](https://github.com/mark-me/mnemosynce/issues/105) | [Snapshots you can trust](reliable-snapshots.md), [Checking a snapshot](../../user/checking.md) |
 
 ## Why
 

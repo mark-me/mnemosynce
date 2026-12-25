@@ -143,7 +143,8 @@ def _check_local_paths(parsed: dict) -> list[str]:
         if value and not _REMOTE_RE.match(str(value)):
             if not Path(str(value)).is_dir():
                 warnings.append(
-                    _('Path not found: "%(path)s" (%(field)s) — make sure the volume is mounted.',
+                    _('Folder not found: "%(path)s" (%(field)s). Check the path, and in Docker '
+                      'that the folder is mounted in the container.',
                       path=value, field=field)
                 )
     for task in parsed.get("tasks") or []:
@@ -153,8 +154,9 @@ def _check_local_paths(parsed: dict) -> list[str]:
         if source and not _REMOTE_RE.match(source):
             if not Path(source).is_dir():
                 warnings.append(
-                    _('Path not found: "%(path)s" (task "%(task)s") — make sure the volume is '
-                      'mounted.', path=source, task=task.get("name", "?"))
+                    _('Folder not found: "%(path)s" (task "%(task)s"). Check the path, and in '
+                      'Docker that the folder is mounted in the container.',
+                      path=source, task=task.get("name", "?"))
                 )
     return warnings
 
@@ -177,10 +179,10 @@ def _validate(raw_yaml: str) -> list:
     except yaml.YAMLError as exc:
         return [_syntax_error(exc)]
     if not isinstance(parsed, dict):
-        return [_("Config must be a YAML mapping.")]
+        return [_("The configuration must be made of settings, each written as name: value.")]
     missing = [k for k in REQUIRED_KEYS if k not in parsed]
     if missing:
-        errors.append(_("Missing required keys: %(keys)s", keys=", ".join(missing)))
+        errors.append(_("These settings are missing: %(keys)s", keys=", ".join(missing)))
     for check in (email_address_errors, email_errors, store_warning_errors,
                   bandwidth_limit_errors, monthly_check_errors):
         errors.extend(stored(error) for error in check(parsed))
@@ -194,12 +196,13 @@ def _validate(raw_yaml: str) -> list:
                             names=", ".join(duplicates)))
         for i, task in enumerate(tasks):
             if not isinstance(task, dict):
-                errors.append(_("Task %(number)s must be a mapping.", number=i + 1))
+                errors.append(_("Task %(number)s must be made of settings, each written as "
+                                "name: value.", number=i + 1))
                 continue
             for key in ("name", "dir_source"):
                 if key not in task:
                     name = task.get("name", f"#{i + 1}")
-                    errors.append(_("Task '%(task)s' is missing required key '%(key)s'.",
+                    errors.append(_("Task '%(task)s' lacks the setting '%(key)s'.",
                                     task=name, key=key))
             errors.extend(stored(error) for error in
                           before_backup_errors(task) + stale_after_errors(task))
@@ -208,7 +211,7 @@ def _validate(raw_yaml: str) -> list:
                     task["schedule"], _("Task '%(task)s': its schedule",
                                         task=task.get("name", f"#{i + 1}"))))
     elif tasks is not None:
-        errors.append(_("'tasks' must be a list."))
+        errors.append(_("'tasks' must be a list, in which each task starts with a dash (-)."))
     return errors
 
 
@@ -353,8 +356,8 @@ def _write(raw: str, source: str, saved: str | None = None, done: str | None = N
         # Remote hosts changed — the new hosts count as untested (see
         # setup_state), so go to the connection tests with a nudge: the
         # wizard's step during setup, the connections page once it is finished.
-        flash(_("Configuration saved — remote hosts have changed. "
-                "Please re-verify your connections below."), "warning")
+        flash(_("Configuration saved. It names other machines than before: test the "
+                "connections below again."), "warning")
         if is_setup_complete(current_app):
             return redirect(url_for("connections.index"))
         return redirect(url_for("setup.step_connections"))
@@ -372,7 +375,7 @@ def reset():
     flash message, and redirects back to the editor view.
     """
     session.pop(_SESSION_KEY, None)
-    flash(_("Edits discarded — reverted to saved version."), "info")
+    flash(_("Your changes are discarded: this is the saved version again."), "info")
     return redirect(url_for("config_editor.editor"))
 
 

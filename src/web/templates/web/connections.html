@@ -7,23 +7,22 @@
 {% block content %}
 <h1 class="h4 mb-1"><i class="bi bi-wifi me-2" aria-hidden="true"></i>{{ _("Test Connections") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
 <p class="text-body-secondary small mb-4">
-  {% trans %}Verify that your backup server can reach its sources, destinations,
-  mail server and notification service before running a backup.{% endtrans %}
+  {% trans %}Check that this server can reach the sources, the stores, the mail server and
+  the notification service, before you make a backup.{% endtrans %}
 </p>
 
 {% if targets %}
 {# The hosts in the config: each must pass a test before setup counts as ready #}
 <div class="card shadow-sm mb-4">
   <div class="card-header d-flex align-items-center gap-2">
-    <i class="bi bi-hdd-network" aria-hidden="true"></i>{{ _("Hosts in your configuration") }}
+    <i class="bi bi-hdd-network" aria-hidden="true"></i>{{ _("Machines in your configuration") }}
     <span class="ms-auto">{{ help.help_link("user/ssh-keys", "testing-the-key", _("Testing a connection in the documentation")) }}</span>
   </div>
   <div class="card-body">
     <p class="text-body-secondary small mb-3">
-      {% trans %}Every remote host in the configuration must pass a connection test before
-      the dashboard's setup checklist counts the connection as tested.
-      A host that fails on its key can be trusted first with
-      <em>Trust host key</em>.{% endtrans %}
+      {% trans %}The dashboard shows the connection as tested once the test has passed for
+      every other machine in the configuration. When a test fails on the host key, use
+      <em>Trust host key</em> first.{% endtrans %}
     </p>
     <ul class="list-group list-group-flush">
       {% for t in targets %}
@@ -70,11 +69,11 @@
       </div>
       <div class="card-body">
         <p class="text-body-secondary small">
-          {% trans %}Tests reachability in three steps: ping, SSH login, and (optionally)
-          whether a directory exists on the remote host. SSH decides: a host
-          that does not answer ping passes when SSH works.{% endtrans %}
-          {% if targets %}{% trans %}A test here counts for the checklist only when user
-          and host are exactly those of a host in the configuration.{% endtrans %}{% endif %}
+          {% trans %}Tests in three steps whether this server can reach a machine: a ping,
+          logging in over SSH and (if you like) whether a folder exists there. SSH decides:
+          a machine that does not answer the ping passes when SSH works.{% endtrans %}
+          {% if targets %}{% trans %}A test here counts for the dashboard only when user and
+          host are exactly those of a machine in the configuration.{% endtrans %}{% endif %}
         </p>
         <div class="row g-2 mb-3">
           <div class="col-5">
@@ -89,7 +88,7 @@
           </div>
           <div class="col-12">
             <label class="form-label small mb-1" for="ssh-path">
-              {{ _("Directory") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
+              {{ _("Folder") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
             </label>
             <input type="text" class="form-control form-control-sm"
                    id="ssh-path" placeholder="/home/me">
@@ -115,9 +114,9 @@
       </div>
       <div class="card-body">
         <p class="text-body-secondary small">
-          {% trans %}Scans a remote host's public key and adds it to <code>known_hosts</code>
-          so SSH connections from the backup server are trusted automatically.
-          Run this once per host before testing the SSH connection.{% endtrans %}
+          {% trans %}Fetches the host key, by which this server recognizes the other
+          machine, and trusts it from then on. Do this once for each machine, before you
+          test the SSH connection.{% endtrans %}
         </p>
         <div class="mb-3">
           <label class="form-label small mb-1" for="trust-host">{{ _("Host") }}</label>
@@ -140,15 +139,15 @@
     <div class="card shadow-sm h-100">
       <div class="card-header d-flex align-items-center gap-2">
         <i class="bi bi-envelope" aria-hidden="true"></i>{{ _("Email") }}
-        <span class="ms-auto">{{ help.help_link("user/configuration", "the-mail-server", _("The mail server in the documentation")) }}</span>
+        <span class="ms-auto">{{ help.help_link("user/notifications", "the-mail-server", _("The mail server in the documentation")) }}</span>
       </div>
       <div class="card-body">
         <p class="text-body-secondary small">
-          {% if mail_server %}{% trans server=mail_server %}Sends a test email through {{ server }}, the mail server
-          set in the environment.{% endtrans %}{% else %}{% trans %}Sends a test
-          email through the mail server set in the environment. Its settings are not
-          complete yet: the test says which one is missing.{% endtrans %}{% endif %} {% trans %}The login and
-          password are read from there: no credentials needed here.{% endtrans %}
+          {% if mail_server %}{% trans server=mail_server %}Sends a test email through
+          {{ server }}, the mail server set in the environment variables.{% endtrans %}{% else %}{% trans %}Sends a test
+          email through the mail server set in the environment variables. Its settings are
+          not complete yet: the test says which one is missing.{% endtrans %}{% endif %} {% trans %}The login
+          and password come from there: you fill in nothing here.{% endtrans %}
         </p>
         <div class="mb-3">
           <label class="form-label small mb-1" for="email-recipient">
@@ -174,16 +173,17 @@
     <div class="card shadow-sm h-100">
       <div class="card-header d-flex align-items-center gap-2">
         <i class="bi bi-bell" aria-hidden="true"></i>{{ _("Notifications") }}
-        <span class="ms-auto">{{ help.help_link("user/configuration", "push-notifications", _("Push notifications in the documentation")) }}</span>
+        <span class="ms-auto">{{ help.help_link("user/notifications", "push-notifications", _("Push notifications in the documentation")) }}</span>
       </div>
       <div class="card-body">
         <p class="text-body-secondary small">
-          {% if notifier %}{% trans service=notifier %}Sends a test notification through {{ service }}, the service set
-          in the environment. You get one when a backup failed or something else needs
-          a look.{% endtrans %}{% elif notifier_problem %}{% trans problem=notifier_problem %}No notifications are sent, as their settings in the
-          environment are not right: {{ problem }}{% endtrans %}{% else %}{% trans %}Notifications are off. With
-          ntfy, Gotify or a webhook set in the environment you get a message when a backup
-          failed or something else needs a look.{% endtrans %}{% endif %}
+          {% if notifier %}{% trans service=notifier %}Sends a test notification through
+          {{ service }}, the service set in the environment variables. You get one when a
+          backup failed or something else needs a look.{% endtrans %}{% elif notifier_problem %}{% trans problem=notifier_problem %}No
+          notifications are sent, as their environment variables are not right:
+          {{ problem }}{% endtrans %}{% else %}{% trans %}Notifications are off. With ntfy,
+          Gotify or a webhook set in the environment variables you get a message when a
+          backup failed or something else needs a look.{% endtrans %}{% endif %}
         </p>
         <button class="btn btn-primary btn-sm w-100" id="notify-btn"
                 onclick="runTest('notify')" {% if not notifier %}disabled{% endif %}>

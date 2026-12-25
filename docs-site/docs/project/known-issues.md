@@ -15,7 +15,10 @@ Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, 
 
 ## 💾 Backups and snapshots {#backups}
 
-None at the moment.
+| Issue | Risk | Impact | More |
+| ----- | ---- | ------ | ---- |
+| A backup to a new or empty local store, such as when its drive is not mounted or was replaced, removes the older snapshots from the remote store. | High | The remote store keeps only the newest snapshot, and the run says it succeeded. With the old local drive back, the next sync sends the snapshots again; when that drive is lost, they are gone. Until it is fixed, copy the task folders back from the remote store before the first backup on a new local drive. | [Restoring files](../user/restoring.md), [#222](https://github.com/mark-me/mnemosynce/issues/222) |
+| A drive that is not mounted goes unnoticed, when a store is a folder on it. | Medium | The backup goes to the system drive and the run says it succeeded, so the second copy can be on the same drive as the system, which can fill up. **Decision:** how Mnemosynce knows that the drive is there. | [The configuration](../user/configuration.md), [#223](https://github.com/mark-me/mnemosynce/issues/223) |
 
 ## ⏰ Scheduling {#scheduling}
 
