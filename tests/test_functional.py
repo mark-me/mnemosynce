@@ -260,6 +260,33 @@ def test_a_remote_source_is_backed_up_and_synced_to_the_remote_store(ssh_server,
     assert ssh_server.sh(f"cat /store/{name}/{_today()}/docs/a.txt") == "first\n"
 
 
+def test_a_store_in_the_source_that_docker_mounts_under_another_path(tmp_path):
+    """/srv as /source, with the store in it as /backups; one on a disk of its own, mounted in the
+    source too; and one whose place in the source has another folder mounted over it."""
+    if shutil.which("docker") is None or subprocess.run(
+            ["docker", "info"], capture_output=True).returncode != 0:
+        _unavailable("Docker is not running, or not reachable for this user")
+    srv, disk = tmp_path / "srv", tmp_path / "disk"
+    for folder in (srv / "my backups" / "docs", srv / "disk", srv / "a", disk):
+        folder.mkdir(parents=True)
+    mounts = [(ROOT / "src", "/app/src"), (srv, "/source"), (srv / "my backups", "/backups"),
+              (srv / "my backups" / "docs", "/docs"), (disk, "/source/disk"), (disk, "/disk"),
+              (srv / "disk", "/hidden")]
+    script = """
+from backup_server.locations import own_snapshots, store_excludes
+assert store_excludes("/source", ["/backups", "/disk"]) == ["/my backups/", "/disk/"]
+assert store_excludes("/source", ["/hidden"]) == []
+assert store_excludes("/source/a", ["/backups"]) == []
+assert own_snapshots("/docs", "docs", ["/backups"])
+assert not own_snapshots("/source", "docs", ["/backups"])
+"""
+    result = subprocess.run(
+        ["docker", "run", "--rm", "--network", "none", "-e", "PYTHONPATH=/app/src",
+         *(part for here, there in mounts for part in ("-v", f"{here}:{there}:ro")),
+         _base_image(), "python3", "-c", script], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+
+
 def test_names_with_quotes_over_ssh(ssh_server, tmp_path):
     """In the task, the source and the store: each goes through a shell on the other machine."""
     odd = f"mark's \"docs\" $HOME {tmp_path.name}"

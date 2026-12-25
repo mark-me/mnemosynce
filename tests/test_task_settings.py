@@ -1,14 +1,16 @@
 """Task settings that cannot work: one text for the excludes, a name that is no folder, and a
 source with the store in it. A wrong one fails its own task; the others run."""
+import os
 import shutil
 import sqlite3
 
 import pytest
 import yaml
 
+from backup_server import locations
 from backup_server import main as engine
 from backup_server.config_file import task_errors
-from backup_server.locations import own_snapshots, store_excludes, within
+from backup_server.locations import own_snapshots, places, store_excludes
 from backup_server.stop import StopSignal
 from config.config import TestConfig
 from web.routes.config_editor import _validate
@@ -144,15 +146,53 @@ def test_the_form_shows_excludes_of_one_text():
     assert form_values({"name": "docs", "excludes": "*.log"})["excludes"] == "*.log"
 
 
-def test_within(tmp_path):
+def test_places(tmp_path):
     (tmp_path / "data" / "store").mkdir(parents=True)
     (tmp_path / "link").symlink_to(tmp_path / "data" / "store")
-    assert within(str(tmp_path / "link"), str(tmp_path / "data")) == "store"
-    assert within("/srv/a/b/", "/srv") == "a/b"
-    assert within("/srv", "/srv/a") is None
-    assert within("/srvs", "/srv") is None
-    assert within("me@h:/a/b", "you@H:/a/") == "b"
-    assert within("me@h:/a", "/a") is None
+    assert places(str(tmp_path / "link"), str(tmp_path / "data")) == ["store"]
+    assert places("/srv/a/b/", "/srv") == ["a/b"]
+    assert places("/srv", "/srv/") == [""]
+    assert places("/srv", "/srv/a") == []
+    assert places("/srvs", "/srv") == []
+    assert places("me@h:/a/b", "you@H:/a/") == ["b"]
+    assert places("me@h:/a", "/a") == []
+
+
+def _mounted(monkeypatch, tmp_path, *mounts):
+    file = tmp_path / "mountinfo"
+    file.write_text("".join(f"1 0 {disk} {root} {point} rw - ext4 /dev/x rw\n"
+                            for disk, root, point in mounts))
+    monkeypatch.setattr(locations, "MOUNTS", file)
+
+
+def test_a_store_under_another_path(monkeypatch, tmp_path):
+    """What is mounted where, as Linux tells it; the functional tests do it in Docker."""
+    _mounted(monkeypatch, tmp_path, ("0:1", "/", "/"), ("8:1", "/srv", "/source"),
+             ("8:1", r"/srv/my\040backups", "/backups"), ("8:2", "/", "/source/disk"),
+             ("8:2", "/", "/disk"))
+    monkeypatch.setattr(os.path, "samefile", lambda _a, _b: True)
+    assert store_excludes("/source", ["/backups", "/disk/store"]) == [
+        "/my backups/", "/disk/store/"]
+    assert store_excludes("/source/a", ["/backups"]) == []
+    assert own_snapshots("/backups", "docs", ["/backups"])
+
+
+def test_a_folder_that_is_not_the_store_is_never_left_out(monkeypatch, tmp_path):
+    """Such as one that another mount lies over, or that is not there."""
+    source, store = tmp_path / "source", tmp_path / "store"
+    (source / "backups").mkdir(parents=True)
+    store.mkdir()
+    for point in (source, tmp_path / "gone"):
+        _mounted(monkeypatch, tmp_path, ("8:1", "/srv", point), ("8:1", "/srv/backups", store))
+        assert places(str(store), str(point)) == []
+
+
+@pytest.mark.parametrize("text", [None, "", "not a list of mounts\n"])
+def test_a_system_that_does_not_list_its_mounts(monkeypatch, tmp_path, text):
+    monkeypatch.setattr(locations, "MOUNTS", tmp_path / "mountinfo")
+    if text is not None:
+        (tmp_path / "mountinfo").write_text(text)
+    assert store_excludes("/srv", ["/srv/x", "/y"]) == ["/x/"]
 
 
 def test_store_excludes():
