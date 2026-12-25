@@ -15,6 +15,8 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### 🩹 Fixed
 
 - Saving on the Schedule page wrote the whole configuration file again: the comments in it were gone, and saving a schedule put the settings in alphabetical order. A file that was not valid YAML at that moment was left with only the schedule. Only the lines of the schedule or the email settings change now, and a file with a mistake stays as it is, with a message that says on which line it is ([#261](https://github.com/mark-me/mnemosynce/issues/261))
+- The task form could lose a comment in the configuration file: the one above the next task, when a task was deleted or its last field was emptied ([#262](https://github.com/mark-me/mnemosynce/issues/262))
+- The task form refused a task named `no`, `on` or `1:30`, and asked for quotes that a form has no place for ([#263](https://github.com/mark-me/mnemosynce/issues/263))
 
 ## 📦 v1.3.1 {#v131}
 

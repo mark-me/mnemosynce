@@ -39,7 +39,7 @@ from backup_server.dumps import DATABASES
 from web import task_form
 from web.auth import login_required
 from web.clock import server_zone, show
-from web.config_text import split_location
+from web.config_text import TaskNotFound, split_location
 from web.i18n import _
 from web.routes.config_editor import _check_local_paths, _config_path, _validate, _write
 from web.scheduler import cron_trigger
@@ -153,10 +153,10 @@ def _written(form) -> tuple[str | None, list[str]]:
     values = task_form.task_values(form, current, glob.get("cron") if glob else None)
     try:
         written = task_form.apply(text, old_name, values)
-    except task_form.TaskNotFound:
+    except TaskNotFound:
         return None, [_("There is no task '%(task)s' in the configuration any more.",
                         task=old_name)]
-    except Exception as exc:  # no list of tasks, or ruamel's errors for a file that is not YAML
+    except Exception as exc:  # no list of tasks, or a file that is not YAML
         logger.warning("Cannot write a task into the configuration: %s", exc)
         return None, [_("The task cannot be written into the configuration as it is. "
                         "Open the configuration editor to fix the file.")]
