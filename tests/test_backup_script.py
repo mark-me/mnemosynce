@@ -15,8 +15,7 @@ needs_rsync = pytest.mark.skipif(shutil.which("rsync") is None, reason="rsync is
 
 
 def _snapshot_name(tmp_path: Path) -> str:
-    """A snapshot name unique to this test: backup.sh locks /tmp/<name>.lock,
-    so tests run in parallel must not share one."""
+    """The name of this test's snapshots."""
     return f"Task-{tmp_path.name}"
 
 

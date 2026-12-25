@@ -327,7 +327,7 @@ def test_the_snapshot_holds_the_copy_and_not_the_database(tmp_path):
     source.mkdir()
     _database(source / "app.db")
     (source / "settings.json").write_text("{}")
-    name = f"app-{tmp_path.name}"  # backup.sh locks /tmp/<name>.lock
+    name = f"app-{tmp_path.name}"
     env_path = None if shutil.which("sqlite3") else _without_sqlite3(tmp_path)
     # As main does: the task's folder in the local store, where backup.sh reads the excludes
     work_dir = tmp_path / "local" / name

@@ -201,7 +201,7 @@ def test_progress_events_cover_the_command(tmp_path, caplog):
 def test_the_dump_is_in_the_snapshot(tmp_path):
     source = tmp_path / "dumps"
     source.mkdir()
-    name = f"db-{tmp_path.name}"  # backup.sh locks /tmp/<name>.lock
+    name = f"db-{tmp_path.name}"
     task = BackupTask(
         task={"name": name, "dir_source": f"{source}/", "excludes": [],
               "before_backup": f"echo 'the dump' > '{source}/app.dump'"},

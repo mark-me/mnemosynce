@@ -168,6 +168,8 @@ The engine logs a `progress` dict with the records the web app's progress view f
 
 `BackupTask.start()` holds an exclusive file lock for the whole run (backup, retention and sync), in the temporary directory and named after the task folder (`task_lock_path(work_dir)`, taken with `hold_task_lock(work_dir)`). A second run of the same task, for example from the command line while the web app runs it, stops at once with every step skipped and "Another run of task '<name>' is in progress" as the reason. Within the web app runs are already one at a time; the lock covers other processes. A [restore](#restoring-restorepy) of the task holds the same lock.
 
+`backup.sh` has a lock of its own, for when it is run by hand: `/tmp/mnemosynce-backup-<key>.lock`, where the key comes from the real path of the task's folder in the local store. Two installations with a task of the same name, each with its own store, so do not wait for each other. The locks are not in the store itself, as a network drive may not support them.
+
 ## Restoring — `restore.py`
 
 `Restore` puts a file or folder of a snapshot back in the task's source. `target_of(dir_source, path)` gives where: the SSH login (`user@host`, or None for a local source) and the same path below the source's folder, as the backup copies `dir_source/` into the snapshot. `Restore.run()` never raises; it logs `step_start` and `step_end` with step `restore` (see [Progress events](#progress-events)) and returns a status with `success`, `message` (why it failed, or what it did), `files`, `bytes`, `written`, `aside`, `dt_start` and `dt_end`.
