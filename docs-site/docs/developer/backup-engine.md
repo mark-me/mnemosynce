@@ -186,11 +186,7 @@ Every line rsync itemizes is a difference; `_item()` reads it, and `_kind()` nam
 
 ### Error handling
 
-`_stderr_has_error()` filters rsync stderr to distinguish real failures from known non-fatal warnings:
-
-- `Permission denied (13)` — treated as a warning (rsync exit 23)
-- `some files/attrs were not transferred` — treated as a warning
-- Anything else in stderr with a non-zero exit code — fatal
+A step succeeds when its script ends with exit code 0, and fails otherwise; what the script said on stderr gives the reason, see [why a step failed](#why-a-step-failed).
 
 ### Counting the space — `space.py`
 
