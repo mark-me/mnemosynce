@@ -20,8 +20,10 @@ from apscheduler.triggers.combining import OrTrigger
 from apscheduler.triggers.cron import CronTrigger
 
 from backup_server.stop import StopSignal
+from web import settings_form, task_form
 from web.clock import server_zone, show
 from web.config_history import write_config
+from web.config_text import set_settings
 from web.dashboard_data import get_step_estimates
 from web.i18n import _
 from web.mail import mail_settings, notify_settings
@@ -275,38 +277,42 @@ def load_task_schedule(app, task_name: str) -> dict | None:
         return None
 
 
-def save_schedule(app, cfg: dict, task_name: str | None = None) -> None:
-    """Write a schedule into backup_config.yml and re-register jobs.
+# The settings before the global schedule in the file, for a schedule that is new there
+_ORDER = (*settings_form.FIELDS, "email_when", "email_summary_day", "email_summary_time",
+          "schedule")
 
-    When *task_name* is given the schedule is written under that task.
-    Otherwise it updates the top-level global schedule.
+
+def _change_config(app, values: dict, task_name: str | None = None) -> None:
+    """Write settings into backup_config.yml, at the top or in a task, and
+    leave the rest of it as it was; for what it raises, see
+    ``web.config_text.set_settings()``: nothing is written then."""
+    with _config_lock:
+        config = _config_path(app)
+        text = config.read_text(encoding="utf-8") if config.exists() else ""
+        order = _ORDER if task_name is None else task_form.FIELDS
+        written = set_settings(text, values, order, task_name)
+        if written != text:
+            write_config(config, written, "schedule")
+
+
+def save_schedule(app, cfg: dict, task_name: str | None = None) -> None:
+    """Write a schedule to backup_config.yml and (re)register the APScheduler job.
+
+    When *task_name* is given the schedule is written into that task's entry.
+    Otherwise the global top-level schedule is updated.
 
     Args:
         app: The Flask application instance.
         cfg: Dict with ``cron`` (str) and ``enabled`` (bool) keys.
         task_name: If set, save as a per-task schedule override.
+
+    Raises:
+        yaml.YAMLError, TaskNotFound, ValueError, OSError: It could not be
+            written (``_change_config``).
     """
-    import yaml as _yaml
-
+    entry = {"cron": cfg["cron"], "enabled": bool(cfg.get("enabled", False))}
     with _config_lock:
-        config = _config_path(app)
-        try:
-            raw = _yaml.safe_load(config.read_text(encoding="utf-8")) or {}
-        except Exception:
-            raw = {}
-
-        entry = {"cron": cfg["cron"], "enabled": bool(cfg.get("enabled", False))}
-
-        if task_name:
-            for task in raw.get("tasks", []):
-                if task.get("name") == task_name:
-                    task["schedule"] = entry
-                    break
-        else:
-            raw["schedule"] = entry
-
-        write_config(config, _yaml.dump(raw, default_flow_style=False, allow_unicode=True),
-                     "schedule")
+        _change_config(app, {"schedule": entry}, task_name)
         refresh_jobs(app)
 
 
@@ -360,22 +366,12 @@ def save_email_settings(app, when: str, day: str, at: str) -> list[str]:
         The errors, as the config editor gives them; nothing is written when
         there are any.
     """
-    import yaml as _yaml
-
     from backup_server.config_file import email_errors
 
     settings = {"email_when": when, "email_summary_day": day, "email_summary_time": at}
     if errors := email_errors(settings):
         return errors
-    with _config_lock:
-        config = _config_path(app)
-        raw = _yaml.safe_load(config.read_text(encoding="utf-8")) or {}
-        raw.update(settings)
-        write_config(
-            config,
-            _yaml.dump(raw, default_flow_style=False, allow_unicode=True, sort_keys=False),
-            "schedule",
-        )
+    _change_config(app, settings)
     return []
 
 
@@ -390,27 +386,13 @@ def remove_schedule(app, task_name: str | None = None) -> None:
     Args:
         app: The Flask application instance.
         task_name: If set, remove only this task's schedule override.
-    """
-    import yaml as _yaml
 
+    Raises:
+        yaml.YAMLError, TaskNotFound, ValueError, OSError: It could not be
+            written (``_change_config``).
+    """
     with _config_lock:
-        config = _config_path(app)
-        if config.exists():
-            try:
-                raw = _yaml.safe_load(config.read_text(encoding="utf-8")) or {}
-                if task_name:
-                    for task in raw.get("tasks", []):
-                        if task.get("name") == task_name:
-                            task.pop("schedule", None)
-                            break
-                else:
-                    raw.pop("schedule", None)
-                write_config(config,
-                             _yaml.dump(raw, default_flow_style=False, allow_unicode=True),
-                             "schedule")
-            except Exception as exc:
-                logger.warning("Could not update config when removing schedule: %s", exc)
-        # A task whose own schedule is removed follows the global one again
+        _change_config(app, {"schedule": None}, task_name)
         refresh_jobs(app)
 
 

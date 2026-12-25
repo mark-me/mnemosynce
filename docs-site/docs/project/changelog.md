@@ -12,6 +12,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 - **A form for the general settings.** The new **General** page under Settings has the local and the remote store, the email addresses, the warning for a store that fills up, the bandwidth limit for every task and the monthly check, so these no longer take YAML. It checks as you type, says what a changed store means for the snapshots before it is saved, keeps the comments in the file, and shows which mail server and notification service are set, with a link to their test. See [the General page](../user/configuration.md#the-general-page) ([#250](https://github.com/mark-me/mnemosynce/issues/250))
 
+### 🩹 Fixed
+
+- Saving on the Schedule page wrote the whole configuration file again: the comments in it were gone, and saving a schedule put the settings in alphabetical order. A file that was not valid YAML at that moment was left with only the schedule. Only the lines of the schedule or the email settings change now, and a file with a mistake stays as it is, with a message that says on which line it is ([#261](https://github.com/mark-me/mnemosynce/issues/261))
+
 ## 📦 v1.3.1 {#v131}
 
 <span class="md-tag">Release</span>

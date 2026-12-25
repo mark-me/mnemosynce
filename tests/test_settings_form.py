@@ -107,14 +107,24 @@ def test_a_file_that_is_not_valid_yaml_is_refused_with_the_line(app):
         assert "line 4" in _syntax_error(refused.value)
 
 
-@pytest.mark.parametrize("text", [
-    "- a\n",                                       # no settings
-    "{dir_backup_local: /b, tasks: []}\n",         # between braces
-    "dir_backup_local: &x /b\nother: *x\n",        # another setting refers to the value
-])
-def test_a_file_the_settings_cannot_be_written_into_is_refused(text):
+def test_a_file_without_settings_is_refused():
     with pytest.raises(ValueError):
-        apply(text, {"dir_backup_local": "/new"})
+        apply("- a\n", {"dir_backup_local": "/new"})
+
+
+@pytest.mark.parametrize("text", [
+    "{dir_backup_local: /b, tasks: []}   # short\n",      # between braces
+    "dir_backup_local: &x /b\nother: *x   # the same\n",  # another setting refers to the value
+])
+def test_a_file_that_cannot_be_changed_line_by_line_is_still_written(text):
+    written = apply(text, {"dir_backup_local": "/new"})
+    assert yaml.safe_load(written) == {**yaml.safe_load(text), "dir_backup_local": "/new"}
+    assert text[text.index("#"):] in written
+
+
+def test_what_cannot_be_written_is_refused():
+    with pytest.raises(ValueError):
+        apply("{email_admin: a@b, email_admin: c@d}\n", {"email_admin": "e@f"})
 
 
 @pytest.mark.parametrize("text, values, expected", [

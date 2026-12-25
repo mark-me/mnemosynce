@@ -20,9 +20,7 @@ Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, 
 
 ## ⏰ Scheduling {#scheduling}
 
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| Saving on the Schedule page writes the whole configuration file again: the comments in it are gone, and saving a schedule puts the settings in alphabetical order. A file that is not valid YAML at that moment is left with only the schedule. | Medium | Who keeps notes in the file loses them. Losing the rest takes a page that was already open while the file was changed outside Mnemosynce. The [history of the configuration](../user/configuration.md#the-history-of-the-configuration) keeps the file as it was. | [#261](https://github.com/mark-me/mnemosynce/issues/261) |
+None at the moment.
 
 ## 🔌 Connections and setup {#connections}
 
