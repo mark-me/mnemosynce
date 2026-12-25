@@ -5,11 +5,12 @@ for the task form (``web.task_form``), the form for the general settings
 The fields of a form are text: ``number()`` and ``join_location()`` turn them
 into values of the configuration, ``split_location()`` turns one back.
 
-``set_settings()`` writes settings at the top level of the file or in a task.
-It changes only the lines of a setting that changed, so everything else stays
-as it was, to the letter. ``round_trip()`` and ``dump()`` do it with
-ruamel.yaml, which also takes a file whose lines cannot be changed one by one,
-but can lose a comment next to what it takes out.
+``set_settings()`` writes settings at the top level of the file or in a task,
+``add_task()`` adds a task and ``delete_task()`` takes one out. They change only
+the lines of what changed, so everything else stays as it was, to the letter. A
+file whose lines cannot be changed one by one, such as one with its settings
+between braces, is written with ruamel.yaml's round trip, which can lose a
+comment next to what it takes out.
 """
 
 import io
@@ -19,8 +20,9 @@ from collections.abc import Callable
 
 import yaml
 from ruamel.yaml import YAML
-from ruamel.yaml.comments import CommentedMap
+from ruamel.yaml.comments import CommentedMap, CommentedSeq
 from ruamel.yaml.error import YAMLError as RoundTripError
+from ruamel.yaml.scalarstring import DoubleQuotedScalarString
 from ruamel.yaml.util import load_yaml_guess_indent
 
 
@@ -29,6 +31,10 @@ class TaskNotFound(LookupError):
 
 
 _REMOTE_RE = re.compile(r"^(?P<login>[^@/\s]+@[^:/\s]+):(?P<path>.*)$")
+# Whether the dash of the first task is further in than ``tasks``
+_INDENTED_RE = re.compile(r"^tasks:[^\n]*\n(?:[ \t]*(?:#[^\n]*)?\n)*[ ]+-", re.MULTILINE)
+# A value with settings of its own that can also hold fields Mnemosynce does not know
+_WITH_OTHERS = ("schedule",)
 _WHOLE_RE = re.compile(r"^\d{1,9}$")
 
 
@@ -101,9 +107,8 @@ def set_settings(text: str, values: dict, order: tuple[str, ...], task: str | No
     Args:
         text: The configuration as it is.
         values: Per setting its new value; None takes the setting out. A
-            setting that is not named here stays as it is. A value with
-            settings of its own, such as a schedule, changes only those: the
-            others in it stay.
+            setting that is not named here stays as it is, and so does a
+            field of a schedule that its new value does not have.
         order: The settings in the order a file has them: a new one goes
             after the nearest one before it here that the file has.
         task: The name of the task to change them in.
@@ -129,20 +134,77 @@ def set_settings(text: str, values: dict, order: tuple[str, ...], task: str | No
                 del target[key]
                 changes[key] = None
             continue
-        if isinstance(value, dict) and isinstance(target.get(key), dict):
+        if key in _WITH_OTHERS and isinstance(target.get(key), dict):
             value = {**target[key], **value}
         if key not in target or not _same(target[key], value):
             changes[key] = target[key] = value
     if not changes:
         return text
-    for write in (_line_by_line, _round_trip_changes):
+    return _first_right(wanted, lambda: _line_by_line(text, changes, order, path),
+                        lambda: _round_trip_changes(text, changes, path))
+
+
+def add_task(text: str, task: dict) -> str:
+    """The configuration with a new task after the others, in the style of the
+    file; for what it raises, see ``set_settings()``."""
+    wanted = _data(text)
+    if not isinstance(wanted.setdefault("tasks", []) or [], list):
+        raise ValueError("'tasks' in the configuration is not a list.")
+    wanted["tasks"] = [*(wanted["tasks"] or []), task]
+
+    def line_by_line() -> str:
+        tasks = _task_nodes(text)
+        first = tasks[0].value[0][0].start_mark        # the first setting of the first task
+        dash = text[_line_start(text, first.index):first.index].index("-")
+        lines = textwrap.indent(_written(task, indented=_indented(text)), " " * first.column)
+        return _insert(text, " " * dash + "-" + lines[dash + 1:], _end(text, tasks[-1]))
+
+    def round_tripped() -> str:
+        writer, data = round_trip(text)
+        if data.get("tasks") is None:
+            data["tasks"] = CommentedSeq()
+        data["tasks"].append(_quoted(task))
+        return dump(writer, data)
+
+    return _first_right(wanted, line_by_line, round_tripped)
+
+
+def delete_task(text: str, name: str) -> str:
+    """The configuration without a task. A comment on a line of its own stays,
+    also the one above the task; for what it raises, see ``set_settings()``."""
+    wanted = _data(text)
+    index = _task_index(wanted, name)
+    del wanted["tasks"][index]
+
+    def line_by_line() -> str:
+        node = _task_nodes(text)[index]
+        written = text[:_line_start(text, node.start_mark.index)] + text[_end(text, node):]
+        if wanted["tasks"]:
+            return written
+        # The last one: an empty list, as a list without anything is no list
+        empty = _entry(_entries(yaml.compose(written, Loader=yaml.SafeLoader)), "tasks")[1]
+        at = empty.start_mark.index
+        return written[:at] + " []" + written[at:]
+
+    def round_tripped() -> str:
+        writer, data = round_trip(text)
+        del data["tasks"][index]
+        return dump(writer, data)
+
+    return _first_right(wanted, line_by_line, round_tripped)
+
+
+def _first_right(wanted: dict, *writers: Callable[[], str]) -> str:
+    """What the first of the writers gives that Mnemosynce reads as *wanted*."""
+    for write in writers:
         try:
-            written = write(text, changes, order, path)
+            written = write()
             if _data(written) == wanted:
                 return written
-        except (yaml.YAMLError, RoundTripError, ValueError, LookupError, TypeError):
+        except (yaml.YAMLError, RoundTripError, ValueError, LookupError, TypeError,
+                AttributeError):
             continue
-    raise ValueError("The settings cannot be written into the configuration.")
+    raise ValueError("This cannot be written into the configuration.")
 
 
 def _data(text: str) -> dict:
@@ -173,7 +235,19 @@ def _same(one, other) -> bool:
     return type(one) is type(other) and one == other
 
 
-def _round_trip_changes(text: str, changes: dict, order: tuple[str, ...], path: tuple) -> str:
+def _quoted(value):
+    """A value for ruamel.yaml, with quotes around a text that PyYAML, which
+    reads the file, would take for something else, such as "no"."""
+    if isinstance(value, dict):
+        return {key: _quoted(part) for key, part in value.items()}
+    if isinstance(value, list):
+        return [_quoted(part) for part in value]
+    if isinstance(value, str) and yaml.safe_dump(value)[0] in "'\"":
+        return DoubleQuotedScalarString(value)
+    return value
+
+
+def _round_trip_changes(text: str, changes: dict, path: tuple) -> str:
     """The changes written with ruamel.yaml, for a file that cannot be changed line by line."""
     writer, data = round_trip(text)
     target = _at(data, path)
@@ -181,7 +255,7 @@ def _round_trip_changes(text: str, changes: dict, order: tuple[str, ...], path: 
         if value is None:
             target.pop(key, None)
         else:
-            target[key] = value
+            target[key] = _quoted(value)
     return dump(writer, data)
 
 
@@ -215,6 +289,18 @@ def _entry(entries: list[tuple], key: str) -> tuple | None:
     if found and found[1].start_mark.index < found[0].start_mark.index:
         raise ValueError("The value refers to that of another setting.")
     return found
+
+
+def _task_nodes(text: str) -> list:
+    tasks = _entry(_entries(yaml.compose(text, Loader=yaml.SafeLoader)), "tasks")[1]
+    if not isinstance(tasks, yaml.SequenceNode) or tasks.flow_style:
+        raise ValueError("The tasks are between brackets.")
+    return tasks.value
+
+
+def _indented(text: str) -> bool:
+    """Whether the dashes of a list are further in than its name, as those of the tasks are."""
+    return bool(_INDENTED_RE.search(text))
 
 
 def _line_start(text: str, index: int) -> int:
@@ -252,18 +338,26 @@ def _take_out(text: str, entries: list[tuple], key: str) -> str:
     return text
 
 
-def _written(value, flow: bool = False) -> str:
+class _IndentedDumper(yaml.SafeDumper):
+    """Writes the dashes of a list further in than its name."""
+
+    def increase_indent(self, flow=False, indentless=False):
+        return super().increase_indent(flow, False)
+
+
+def _written(value, flow: bool = False, indented: bool = False) -> str:
     """A value as PyYAML writes it, as PyYAML reads it: with quotes where a
     text would otherwise be read as something else, such as "no"."""
-    return yaml.safe_dump(value, allow_unicode=True, width=float("inf"), sort_keys=False,
-                          default_flow_style=flow)
+    return yaml.dump(value, Dumper=_IndentedDumper if indented else yaml.SafeDumper,
+                     allow_unicode=True, width=float("inf"), sort_keys=False,
+                     default_flow_style=flow)
 
 
 def _put(text: str, find: Callable[[str], list[tuple]], key: str, value,
          order: tuple[str, ...]) -> str:
     entries = find(text)
     column = entries[0][0].start_mark.column if entries else 0
-    lines = textwrap.indent(_written({key: value}), " " * column)
+    lines = textwrap.indent(_written({key: value}, indented=_indented(text)), " " * column)
     if not (entry := _entry(entries, key)):
         return _insert(text, lines, _place(text, entries, key, order))
 
@@ -277,6 +371,8 @@ def _put(text: str, find: Callable[[str], list[tuple]], key: str, value,
             if part not in old or not _same(old[part], new):
                 text = _put(text, lambda t: _entries(_entry(find(t), key)[1]), part, new,
                             tuple(value))
+        for part in old.keys() - value.keys():
+            text = _take_out(text, _entries(_entry(find(text), key)[1]), part)
         return text
     plain = isinstance(node, yaml.ScalarNode) and node.style not in ("|", ">")
     if plain and not isinstance(value, (dict, list)):

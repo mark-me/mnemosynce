@@ -57,7 +57,7 @@ mnemosynce/
 │       ├── snapshot_browser.py        # Browse, download and find in the snapshots
 │       ├── snapshot_compare.py        # What changed between two snapshots
 │       ├── snapshot_chart.py          # The chart of a task's snapshots
-│       ├── task_form.py               # A task as form fields, written with ruamel.yaml
+│       ├── task_form.py               # A task as form fields
 │       ├── settings_form.py           # The general settings as form fields
 │       ├── config_text.py             # Writing settings into the file, and what the forms share
 │       ├── i18n.py                    # The language of a page, dates and numbers

@@ -172,7 +172,7 @@ sudo rsync -aH --numeric-ids /old/store/ /new/store/
 
 **Checked as you type**, with the same checks and messages as a save in the YAML editor: a name another task has, a value that is not valid. The form also says when a local folder is not there, and when Mnemosynce has no trusted host key for the machine yet, with a link to the Connections page. A save is refused for the same reasons as in the editor.
 
-**The rest of the file stays as it was**: its comments, the order of the tasks and fields, and fields the form does not show, also within the task. Only a field you changed is written again; a field that changes loses the comments within it.
+**The rest of the file stays as it was**: its comments, the order of the tasks and fields, and fields the form does not show, also within the task. Only a field you changed is written again; a list that changes, such as the excludes, loses the comments within it. A comment on a line of its own stays when you delete the task below it.
 
 !!! warning "Renaming or deleting a task keeps its snapshots"
     The snapshots and the history of a task are kept under its name. A renamed task starts afresh, with a new folder and history; the snapshots of the old name stay where they are. **Delete** takes a task out of the configuration and says where its snapshots are: they stay until you remove them by hand.

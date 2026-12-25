@@ -8,7 +8,8 @@ import yaml
 
 from web import config_history as history
 from web import scheduler
-from web.task_form import TaskNotFound, apply, delete, form_values, task_values
+from web.config_text import TaskNotFound
+from web.task_form import apply, delete, form_values, task_values
 
 CONFIG = """\
 # My backups
@@ -50,7 +51,7 @@ def test_a_changed_task_leaves_the_rest_of_the_file_as_it_was():
                          current={"name": "photos"})
     text = apply(CONFIG, "photos", values)
     assert text == CONFIG.replace("    custom_field: keep me\n",
-                                  "    custom_field: keep me\n    stale_after_days: 3\n")
+                                  "    stale_after_days: 3\n    custom_field: keep me\n")
 
 
 def test_a_field_that_changes_is_written_again():
@@ -87,6 +88,78 @@ def test_a_task_is_deleted_and_the_others_stay():
     text = delete(CONFIG, "docs")
     assert "name: docs" not in text and "# photos first" in text
     assert yaml.safe_load(text)["tasks"][0]["custom_field"] == "keep me"
+
+
+NOTES = """\
+tasks:
+  # photos first
+  - name: photos
+    dir_source: /data/photos
+    stale_after_days: 3   # emptied in the form
+
+  # the laptop, when it is on
+  - name: docs
+    dir_source: /docs
+    # at night
+    before_backup:
+      postgres:
+        container: db   # the old one
+        database: app
+        user: me
+
+# the end
+email_admin: a@b
+"""
+
+
+def test_the_comment_above_the_next_task_stays():
+    """#262"""
+    photos = {"name": "photos", "dir_source": "/data/photos"}
+    assert apply(NOTES, "photos", photos) == NOTES.replace(
+        "    stale_after_days: 3   # emptied in the form\n", "")
+    assert delete(NOTES, "photos") == NOTES.replace("""\
+  - name: photos
+    dir_source: /data/photos
+    stale_after_days: 3   # emptied in the form
+""", "")
+    assert delete(NOTES, "docs") == NOTES[:NOTES.index("  - name: docs")] \
+        + NOTES[NOTES.index("\n# the end"):]
+
+
+def test_deleting_the_only_task_keeps_the_comments_around_it():
+    text = "tasks:   # mine\n  # first\n  - name: a\n    dir_source: /a\n    # b\n\n# end\nx: 1\n"
+    assert delete(text, "a") == "tasks: []   # mine\n  # first\n    # b\n\n# end\nx: 1\n"
+
+
+def test_a_dump_that_changes_keeps_only_what_the_form_gives():
+    docs = {"name": "docs", "dir_source": "/docs"}
+    changed = {**docs, "before_backup": {"postgres": {"container": "db", "database": "new"}}}
+    assert apply(NOTES, "docs", changed) == NOTES.replace("database: app", "database: new") \
+        .replace("        user: me\n", "")
+    other = {**docs, "before_backup": {"sqlite": {"file": "/a.db"}}}
+    text = apply(NOTES, "docs", other)
+    assert yaml.safe_load(text)["tasks"][1] == other
+    assert "    # at night\n" in text and "# the end" in text
+    command = {**docs, "before_backup": "echo hi"}
+    assert yaml.safe_load(apply(NOTES, "docs", command))["tasks"][1] == command
+
+
+@pytest.mark.parametrize("name", ["no", "on", "1:30", "12", "null", "2026-01-01", "a: b", "~",
+                                  "# x", "é's \"q\""])
+@pytest.mark.parametrize("text", [
+    NOTES, "tasks: []\n", "tasks:\n", "a: 1", "tasks: [{name: photos, dir_source: /x}]\n",
+    "tasks:\n- {name: photos, dir_source: /x}\n", "tasks:\n-   dir_source: /x\n    name: photos",
+])
+def test_any_name_is_written_so_that_it_is_read_as_that_name(text, name):
+    """#263"""
+    before = yaml.safe_load(text).get("tasks") or []
+    task = {"name": name, "dir_source": "/m", "excludes": ["no", "*.tmp"]}
+    added = apply(text, None, task)
+    assert yaml.safe_load(added)["tasks"] == [*before, task]
+    assert yaml.safe_load(delete(added, name))["tasks"] == before
+    if before:
+        renamed = yaml.safe_load(apply(text, "photos", task))["tasks"]
+        assert renamed == [task, *before[1:]]
 
 
 def test_an_unknown_task_or_a_broken_file_is_refused():
@@ -172,6 +245,13 @@ def test_the_edit_form_shows_the_task(client, config):
     assert 'value="jan@pc"' in html and 'value="/home/jan/docs"' in html
     assert '<option value="backup@nas">' in html          # a machine it knows
     assert client.get("/tasks/nothing/edit").status_code == 404
+
+
+def test_a_task_named_no_is_saved(client, config):
+    response = client.post("/tasks/save", data=_form(name="no"))
+    assert response.headers["Location"] == "/tasks/"
+    assert yaml.safe_load(config.read_text())["tasks"][-1]["name"] == "no"
+    assert client.get("/tasks/no/edit").status_code == 200
 
 
 def test_a_name_in_use_is_refused_as_the_editor_refuses_it(client, config):

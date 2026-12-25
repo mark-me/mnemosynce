@@ -1,11 +1,11 @@
 """The task form: one task of ``backup_config.yml`` as form fields, and back.
 
 ``apply()`` writes a task into the text of the configuration and ``delete()``
-takes one out. Both go through ruamel.yaml's round trip, so the rest of the
-file stays as it was: its comments, the order of the tasks and of their
-fields, its quoting and indentation, and the fields the form does not know,
-in the task as well. A field the form shows is changed only when its value
-changed; an unchanged field keeps its comments.
+takes one out. Both change only their own lines (``web.config_text``), so the
+rest of the file stays as it was: its comments, the order of the tasks and of
+their fields, its quoting and indentation, and the fields the form does not
+know, in the task as well. A field the form shows is changed only when its
+value changed; an unchanged field keeps its comments.
 
 The form's values are what the browser posts, all text: ``task_values()``
 turns them into the task's fields, with the type the configuration takes
@@ -14,16 +14,14 @@ to leave out. A value that is not of the right type, such as ``abc`` for the
 days, is kept as text, so the editor's checks refuse it with their message.
 """
 
-from ruamel.yaml.comments import CommentedMap, CommentedSeq
-
 from backup_server.config_file import exclude_list
 from backup_server.dumps import DATABASES
 from web.config_text import (
-    TaskNotFound,
-    dump,
+    add_task,
+    delete_task,
     join_location,
     number,
-    round_trip,
+    set_settings,
     split_location,
 )
 
@@ -35,39 +33,6 @@ FIELDS = ("name", "dir_source", "excludes", "before_backup", "before_backup_time
 DUMP_FIELDS = ("container", "database", "user", "file", "to")
 
 DEFAULT_CRON = "0 3 * * *"
-
-
-# ----------------------------------------------------------------------------
-# The configuration's text, round trip
-# ----------------------------------------------------------------------------
-
-def _tasks(data) -> CommentedSeq:
-    if not isinstance(data, dict):
-        raise ValueError("The configuration is not a YAML mapping.")
-    tasks = data.get("tasks")
-    if tasks is None:
-        tasks = data["tasks"] = CommentedSeq()
-    if not isinstance(tasks, list):
-        raise ValueError("'tasks' in the configuration is not a list.")
-    return tasks
-
-
-def _find(tasks, name: str) -> int:
-    for index, task in enumerate(tasks):
-        if isinstance(task, dict) and task.get("name") == name:
-            return index
-    raise TaskNotFound(name)
-
-
-def _plain(value):
-    """A value without ruamel's types, to compare it."""
-    if isinstance(value, dict):
-        return {str(k): _plain(v) for k, v in value.items()}
-    if isinstance(value, list):
-        return [_plain(v) for v in value]
-    if isinstance(value, str):
-        return str(value)
-    return value
 
 
 def apply(text: str, old_name: str | None, values: dict) -> str:
@@ -84,32 +49,21 @@ def apply(text: str, old_name: str | None, values: dict) -> str:
         The configuration as it is to be written.
 
     Raises:
-        TaskNotFound: When there is no task named ``old_name``.
+        web.config_text.TaskNotFound: When there is no task named ``old_name``.
+        yaml.YAMLError: When the text is not valid YAML.
         ValueError: When the configuration is not one a task can be written
-            into, such as text that is not YAML.
+            into.
     """
-    yaml, data = round_trip(text)
-    tasks = _tasks(data)
     if old_name is None:
-        task = CommentedMap()
-        tasks.append(task)
-    else:
-        task = tasks[_find(tasks, old_name)]
-    for field in FIELDS:
-        value = values.get(field)
-        if value is None:
-            task.pop(field, None)
-        elif field not in task or _plain(task[field]) != _plain(value):
-            task[field] = value
-    return dump(yaml, data)
+        return add_task(text, {field: values[field] for field in FIELDS
+                               if values.get(field) is not None})
+    return set_settings(text, {field: values.get(field) for field in FIELDS}, FIELDS, old_name)
 
 
 def delete(text: str, name: str) -> str:
-    """The configuration without the task ``name``."""
-    yaml, data = round_trip(text)
-    tasks = _tasks(data)
-    del tasks[_find(tasks, name)]
-    return dump(yaml, data)
+    """The configuration without the task ``name``; for what it raises, see
+    ``apply()``."""
+    return delete_task(text, name)
 
 
 # ----------------------------------------------------------------------------
