@@ -20,7 +20,9 @@ Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, 
 
 ## ⏰ Scheduling {#scheduling}
 
-None at the moment.
+| Issue | Risk | Impact | More |
+| ----- | ---- | ------ | ---- |
+| Saving on the Schedule page writes the whole configuration file again: the comments in it are gone, and saving a schedule puts the settings in alphabetical order. A file that is not valid YAML at that moment is left with only the schedule. | Medium | Who keeps notes in the file loses them. Losing the rest takes a page that was already open while the file was changed outside Mnemosynce. The [history of the configuration](../user/configuration.md#the-history-of-the-configuration) keeps the file as it was. | [#261](https://github.com/mark-me/mnemosynce/issues/261) |
 
 ## 🔌 Connections and setup {#connections}
 
@@ -32,7 +34,10 @@ None at the moment.
 
 ## 🌐 Web UI {#web-ui}
 
-None at the moment.
+| Issue | Risk | Impact | More |
+| ----- | ---- | ------ | ---- |
+| The task form can lose a comment on a line of its own: the one above the next task, when a task is deleted or its last field is taken out. | Low | Who keeps notes in the file loses that one. The history of the configuration keeps the file as it was. | [#262](https://github.com/mark-me/mnemosynce/issues/262) |
+| The task form refuses a task named `no`, `on` or `1:30`, and says to put the name in quotes, which does not help in a form. | Low | The task needs another name, or the editor. | [#263](https://github.com/mark-me/mnemosynce/issues/263) |
 
 ## 🐳 Docker image {#docker}
 
