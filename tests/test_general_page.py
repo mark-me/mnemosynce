@@ -1,6 +1,7 @@
 """The General page: the settings that concern every task (#254)."""
 
 import html
+import re
 
 import pytest
 import yaml
@@ -17,7 +18,9 @@ email_report: me@example.com
 schedule: {cron: "0 4 * * *", enabled: true}
 tasks: []   # none yet
 """
-FORM = {"email": "on", "email_sender": "me@example.com", "email_report": "me@example.com",
+FORM = {"local_path": "/backups", "remote_kind": "remote", "remote_login": "backup@nas",
+        "remote_path": "/volume1/backups",
+        "email": "on", "email_sender": "me@example.com", "email_report": "me@example.com",
         "email_admin": "", "store_warning_days": "", "sync_bandwidth_limit": "",
         "monthly_check": "on"}
 
@@ -41,7 +44,8 @@ def test_the_form_shows_the_settings_and_their_defaults(client, config):
     page = _page(client.get("/general/"))
     assert 'name="email_report"\n                 value="me@example.com"' in page
     assert 'placeholder="14"' in page and "Empty: 14 days." in page
-    assert "/backups" in page and "backup@nas:/volume1/backups" in page
+    assert 'value="/backups"' in page and 'value="/volume1/backups"' in page
+    assert 'value="backup@nas" placeholder' in page and '<option value="backup@nas">' in page
     assert 'href="/schedule/"' in page
 
 
@@ -79,6 +83,61 @@ def test_a_wrong_value_is_refused_and_told_as_it_is_typed(client, config, change
 
 def test_a_form_that_is_right_gives_no_errors(client, config):
     assert client.post("/general/check", data=FORM).get_json()["errors"] == []
+
+
+# --- another store ------------------------------------------------------------------
+
+
+def _confirmed(response) -> str:
+    return re.search(r'name="confirmed" value="([^"]*)"', _page(response)).group(1)
+
+
+def test_another_local_store_is_written_after_it_was_confirmed(client, config, tmp_path):
+    new = tmp_path / "new"
+    new.mkdir()
+    form = {**FORM, "local_path": str(new)}
+    asked = client.post("/general/save", data=form)
+    assert "The snapshots stay in /backups: they are not moved" in _page(asked)
+    assert f"starts from nothing in {new}" in _page(asked)
+    assert "The second copies" not in _page(asked)
+    assert config.read_text() == CONFIG
+    confirmed = _confirmed(asked)
+    # Changed once more after it was asked: asked again
+    again = client.post("/general/save", data={**form, "local_path": "/x", "confirmed": confirmed})
+    assert again.status_code == 422 and config.read_text() == CONFIG
+    saved = client.post("/general/save", data={**form, "confirmed": confirmed})
+    assert saved.headers["Location"] == "/general/"
+    assert config.read_text() == CONFIG.replace(": /backups ", f": {new} ")
+
+
+def test_another_machine_for_the_remote_store_leads_to_the_connection_test(client, config):
+    form = {**FORM, "remote_login": "backup@vault"}
+    typed = client.post("/general/check", data=form).get_json()
+    notes = [note["text"] for note in typed["notes"]]
+    assert notes[0].startswith("The second copies stay in backup@nas:/volume1/backups")
+    assert any("no trusted host key for vault" in note for note in notes)
+    saved = client.post("/general/save", data={
+        **form, "confirmed": _confirmed(client.post("/general/save", data=form))})
+    assert saved.headers["Location"] == "/connections/"
+    assert "dir_backup_remote: backup@vault:/volume1/backups\n" in config.read_text()
+
+
+def test_a_folder_on_this_server_as_the_remote_store(client, config):
+    form = {**FORM, "remote_kind": "local", "remote_path": "/not/there"}
+    notes = client.post("/general/check", data=form).get_json()["notes"]
+    assert any('Folder not found: "/not/there" (dir_backup_remote)' in n["text"] for n in notes)
+    assert not any("host key" in n["text"] for n in notes)
+
+
+def test_a_slash_at_the_end_is_no_other_store(client, config):
+    saved = client.post("/general/save", data={**FORM, "local_path": "/backups/"})
+    assert saved.headers["Location"] == "/general/"
+
+
+def test_a_form_without_a_store_is_refused(client, config):
+    response = client.post("/general/save", data={**FORM, "local_path": ""})
+    assert response.status_code == 422
+    assert "These settings are missing: dir_backup_local" in _page(response)
 
 
 def test_the_mail_server_and_notifications_are_shown_with_their_test(

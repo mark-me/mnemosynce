@@ -1,5 +1,6 @@
 {% extends "web/base.html" %}
 {% import "web/_help.html" as help %}
+{% from "web/_location_fields.html" import location_fields %}
 {% set help_page = "user/configuration" %}
 {% set help_anchor = "the-general-page" %}
 {% block title %}{{ _("General") }} — Mnemosynce{% endblock %}
@@ -31,15 +32,19 @@
   <div class="card shadow-sm mb-3">
     <div class="card-body">
       <h2 class="h6">{{ _("Stores") }}</h2>
-      <dl class="row small mb-2">
-        <dt class="col-sm-4">{{ _("Local store") }}</dt>
-        <dd class="col-sm-8 text-break"><code>{{ stores[0] or "—" }}</code></dd>
-        <dt class="col-sm-4">{{ _("Remote store") }}</dt>
-        <dd class="col-sm-8 text-break mb-0"><code>{{ stores[1] or "—" }}</code></dd>
-      </dl>
-      <div class="form-text">{{ _("Where the snapshots and their second copy are kept.") }}
-        <a href="{{ url_for('config_editor.editor') }}">{{ _("Change the stores in the configuration editor") }}</a>
+      <div class="mb-3">
+        <label class="form-label fw-semibold" for="local-path">{{ _("Local store") }}</label>
+        <input type="text" class="form-control font-monospace" id="local-path" name="local_path"
+               value="{{ values.local_path }}" placeholder="/mnt/backup" autocomplete="off" aria-describedby="local-path-hint">
+        {{ hint("local-path-hint", _("The folder on this server where the snapshots are kept, best on a drive of its own."),
+                "user/configuration", "top-level-fields", _("Fields for all tasks in the documentation")) }}
       </div>
+      <fieldset>
+        <legend class="form-label fw-semibold fs-6">{{ _("Remote store") }}</legend>
+        {{ location_fields("remote", values, logins, _("Where the remote store is"), "/mnt/backup") }}
+        {{ hint("remote-hint", _("Where the second copy of the snapshots goes: another machine, over SSH, or another drive in this server."),
+                "user/configuration", "another-store", _("Changing a store in the documentation")) }}
+      </fieldset>
     </div>
   </div>
 
@@ -100,17 +105,34 @@
     </div>
   </div>
 
-  <div data-checks aria-live="polite">
+  <div data-checks aria-live="polite" id="checks">
     {% if errors %}
     <div class="alert alert-danger py-2" id="form-errors">
       <ul class="mb-0 ps-3">{% for error in errors %}<li class="small">{{ error }}</li>{% endfor %}</ul>
     </div>
+    {% elif confirm %}
+    <div class="alert alert-warning py-2">
+      <ul class="mb-0 ps-3">{% for note in confirm.notes %}<li class="small">{{ note.text }}{% if note.link %}
+        <a href="{{ note.link }}" class="alert-link ms-1">{{ note.link_text }}</a>{% endif %}</li>{% endfor %}</ul>
+    </div>
     {% endif %}
   </div>
 
+  {% if confirm %}
+  <div class="alert alert-warning" id="confirm-stores">
+    <p class="fw-semibold mb-2">{{ _("Not saved yet: you change where the snapshots go. Above is what that means for the ones you have.") }}
+      {{ help.help_link("user/configuration", "another-store", _("Changing a store in the documentation")) }}</p>
+    <div class="d-flex flex-wrap gap-2 mt-2">
+      <button type="submit" class="btn btn-warning" name="confirmed" value="{{ confirm.stores }}" autofocus
+              aria-describedby="checks">{{ _("Save with the changed store") }}</button>
+      <a href="{{ url_for('general.index') }}" class="btn btn-outline-secondary">{{ _("Cancel") }}</a>
+    </div>
+  </div>
+  {% else %}
   <div class="d-flex flex-wrap gap-2 mb-4">
     <button type="submit" class="btn btn-primary"><i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ _("Save") }}</button>
   </div>
+  {% endif %}
 </form>
 
 <div class="card shadow-sm mb-4" style="max-width: 52rem" id="elsewhere">

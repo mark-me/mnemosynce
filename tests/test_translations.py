@@ -30,8 +30,8 @@ TRANSLATED = sorted(set(i18n.languages()) - {"en"})
 
 # The same in every language: names, and the examples in empty fields
 NAMES = {"Mnemosynce", "crontab.guru", "SSH — @", "backup_config.yml",
-         "me", "laptop", "nas", "home/me", "data/photos", "backup-server/laptop", "user@host",
-         "you@example.com"}
+         "me", "laptop", "nas", "home/me", "data/photos", "mnt/backup",
+         "backup-server/laptop", "user@host", "you@example.com"}
 
 
 @pytest.fixture

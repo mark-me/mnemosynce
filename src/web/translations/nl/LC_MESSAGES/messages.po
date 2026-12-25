@@ -1344,6 +1344,25 @@ msgstr ""
 " configuratie-editor."
 
 #: src/web/routes/general.py
+#, python-format
+msgid ""
+"The snapshots stay in %(old)s: they are not moved, and Mnemosynce no longer shows or cleans them "
+"up. The next backup starts from nothing in %(new)s and copies every file again."
+msgstr ""
+"De snapshots blijven in %(old)s staan: ze worden niet verplaatst, en Mnemosynce toont ze niet "
+"meer en ruimt ze niet meer op. De volgende backup begint in %(new)s bij nul en kopieert elk "
+"bestand opnieuw."
+
+#: src/web/routes/general.py
+#, python-format
+msgid ""
+"The second copies stay in %(old)s: they are not moved, and no longer cleaned up. The next backup "
+"sends every snapshot of the local store to %(new)s, which can take long."
+msgstr ""
+"De tweede kopieën blijven in %(old)s staan: ze worden niet verplaatst en niet meer opgeruimd. De "
+"volgende backup stuurt elke snapshot van de lokale opslag naar %(new)s, en dat kan lang duren."
+
+#: src/web/routes/general.py
 msgid "General settings saved."
 msgstr "Algemene instellingen opgeslagen."
 
@@ -1629,6 +1648,13 @@ msgstr "Taak '%(task)s' is opgeslagen."
 
 #: src/web/routes/tasks.py
 #, python-format
+msgid "Mnemosynce has no trusted host key for %(host)s yet: trust it and test the connection."
+msgstr ""
+"Mnemosynce heeft nog geen vertrouwde hostsleutel voor %(host)s: vertrouw die en test de "
+"verbinding."
+
+#: src/web/routes/tasks.py
+#, python-format
 msgid ""
 "Renaming starts the task afresh as '%(new)s': a new task folder and a new run history. The "
 "snapshots of '%(old)s' stay where they are, under the old name, until you remove them."
@@ -1636,13 +1662,6 @@ msgstr ""
 "Met een andere naam begint de taak opnieuw als '%(new)s': met een nieuwe map en een nieuwe "
 "geschiedenis. De snapshots van '%(old)s' blijven staan waar ze staan, onder de oude naam, tot je "
 "ze verwijdert."
-
-#: src/web/routes/tasks.py
-#, python-format
-msgid "Mnemosynce has no trusted host key for %(host)s yet: trust it and test the connection."
-msgstr ""
-"Mnemosynce heeft nog geen vertrouwde hostsleutel voor %(host)s: vertrouw die en test de "
-"verbinding."
 
 #: src/web/routes/tasks.py
 #, python-format
@@ -2600,6 +2619,23 @@ msgstr "Opslaan"
 msgid "Every host"
 msgstr "Elke host"
 
+#: src/web/templates/web/_location_fields.html
+msgid "A folder on this server"
+msgstr "Een map op deze server"
+
+#: src/web/templates/web/_location_fields.html
+msgid "A folder on another machine"
+msgstr "Een map op een andere machine"
+
+#: src/web/templates/web/_location_fields.html
+msgid "Login and machine"
+msgstr "Gebruiker en machine"
+
+#: src/web/templates/web/_location_fields.html src/web/templates/web/connections.html
+#: src/web/templates/web/snapshot_compare.html src/web/templates/web/wizard_connections.html
+msgid "Folder"
+msgstr "Map"
+
 #: src/web/templates/web/_remote_store_key.html
 msgid "The remote store"
 msgstr "De externe opslag"
@@ -2842,8 +2878,9 @@ msgstr ""
 msgid "History"
 msgstr "Geschiedenis"
 
-#: src/web/templates/web/config_editor.html src/web/templates/web/task_delete.html
-#: src/web/templates/web/task_form.html src/web/templates/web/transfer_review.html
+#: src/web/templates/web/config_editor.html src/web/templates/web/general.html
+#: src/web/templates/web/task_delete.html src/web/templates/web/task_form.html
+#: src/web/templates/web/transfer_review.html
 msgid "Cancel"
 msgstr "Annuleren"
 
@@ -2881,8 +2918,9 @@ msgid ""
 "Every version of <code>backup_config.yml</code>, newest first, with what changed against the "
 "version before. They are kept in <code>%(folder)s/config_history</code>."
 msgstr ""
-"Elke versie van <code>backup_config.yml</code>, de nieuwste eerst, met wat er is gewijzigd ten "
-"opzichte van de versie ervoor. Ze worden bewaard in <code>%(folder)s/config_history</code>."
+"Nog niet opgeslagen: je wijzigt waar de snapshots naartoe gaan.Elke versie van "
+"<code>backup_config.yml</code>, de nieuwste eerst, met wat er is gewijzigd ten opzichte van de "
+"versie ervoor. Ze worden bewaard in <code>%(folder)s/config_history</code>."
 
 #: src/web/templates/web/config_history.html
 msgid "Current"
@@ -3031,11 +3069,6 @@ msgstr "E-mail"
 #: src/web/templates/web/wizard_connections.html
 msgid "Notifications"
 msgstr "Meldingen"
-
-#: src/web/templates/web/connections.html src/web/templates/web/snapshot_compare.html
-#: src/web/templates/web/task_form.html src/web/templates/web/wizard_connections.html
-msgid "Folder"
-msgstr "Map"
 
 #: src/web/templates/web/connections.html src/web/templates/web/ssh_keys.html
 #: src/web/templates/web/task_form.html src/web/templates/web/wizard_connections.html
@@ -3507,12 +3540,28 @@ msgid "Stores"
 msgstr "Opslag"
 
 #: src/web/templates/web/general.html
-msgid "Where the snapshots and their second copy are kept."
-msgstr "Waar de snapshots en hun tweede kopie worden bewaard."
+msgid "The folder on this server where the snapshots are kept, best on a drive of its own."
+msgstr "De map op deze server waar de snapshots worden bewaard, het liefst op een eigen schijf."
 
 #: src/web/templates/web/general.html
-msgid "Change the stores in the configuration editor"
-msgstr "Wijzig de opslag in de configuratie-editor"
+msgid "Fields for all tasks in the documentation"
+msgstr "Velden voor alle taken, in de documentatie"
+
+#: src/web/templates/web/general.html
+msgid "Where the remote store is"
+msgstr "Waar de externe opslag is"
+
+#: src/web/templates/web/general.html
+msgid ""
+"Where the second copy of the snapshots goes: another machine, over SSH, or another drive in this "
+"server."
+msgstr ""
+"Waar de tweede kopie van de snapshots naartoe gaat: een andere machine, via SSH, of een andere "
+"schijf in deze server."
+
+#: src/web/templates/web/general.html
+msgid "Changing a store in the documentation"
+msgstr "De opslag wijzigen, in de documentatie"
 
 #: src/web/templates/web/general.html
 msgid "Send reports and warnings by email"
@@ -3555,10 +3604,6 @@ msgid "Gets a copy of a report when something failed, and of a warning."
 msgstr "Krijgt een kopie van een rapport als er iets is mislukt, en van een waarschuwing."
 
 #: src/web/templates/web/general.html
-msgid "Fields for all tasks in the documentation"
-msgstr "Velden voor alle taken, in de documentatie"
-
-#: src/web/templates/web/general.html
 msgid "Warn before the local store is full, in days"
 msgstr "Waarschuwen voordat de lokale opslag vol is, in dagen"
 
@@ -3594,6 +3639,16 @@ msgstr ""
 #: src/web/templates/web/general.html
 msgid "The monthly check in the documentation"
 msgstr "De maandelijkse controle, in de documentatie"
+
+#: src/web/templates/web/general.html
+msgid "Not saved yet: you change where the snapshots go. Above is what that means for the ones you have."
+msgstr ""
+"Nog niet opgeslagen: je wijzigt waar de snapshots naartoe gaan. Hierboven staat wat dat betekent "
+"voor de snapshots die je al hebt."
+
+#: src/web/templates/web/general.html
+msgid "Save with the changed store"
+msgstr "Opslaan met de gewijzigde opslag"
 
 #: src/web/templates/web/general.html
 msgid "Set in another place"
@@ -4667,18 +4722,6 @@ msgstr "De velden van een taak, in de documentatie"
 #: src/web/templates/web/task_form.html
 msgid "Where the source is"
 msgstr "Waar de bron staat"
-
-#: src/web/templates/web/task_form.html
-msgid "A folder on this server"
-msgstr "Een map op deze server"
-
-#: src/web/templates/web/task_form.html
-msgid "A folder on another machine"
-msgstr "Een map op een andere machine"
-
-#: src/web/templates/web/task_form.html
-msgid "Login and machine"
-msgstr "Gebruiker en machine"
 
 #: src/web/templates/web/task_form.html
 msgid ""

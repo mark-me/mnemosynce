@@ -7,7 +7,8 @@ POST /general/check   — the form checked as it is typed, as JSON
 As the task form, it writes the file through the checks and the save of the
 configuration editor (``config_editor._validate`` and ``_write``).
 ``web.settings_form`` writes the settings into the file and leaves the rest of
-it as it was. The stores are shown, and changed in the editor.
+it as it was. Another store has consequences for the snapshots: the page says
+them, and asks before it writes one.
 
 The page also opens when setup was finished once and the file cannot be used
 any more, as it says what is wrong with it.
@@ -32,9 +33,16 @@ from web import settings_form
 from web.auth import login_required
 from web.i18n import _
 from web.mail import server_label
-from web.routes.config_editor import _config_path, _syntax_error, _validate, _write
+from web.routes.config_editor import (
+    _check_local_paths,
+    _config_path,
+    _syntax_error,
+    _validate,
+    _write,
+)
 from web.routes.connections import notifications
-from web.setup_state import is_setup_complete, was_finished
+from web.routes.tasks import untrusted_host_notes
+from web.setup_state import is_setup_complete, remote_locations, was_finished
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("general", __name__, url_prefix="/general")
@@ -66,15 +74,17 @@ def _read() -> tuple[str, dict, dict | None]:
     return text, config or {}, None
 
 
-def _render(values: dict | None, errors: list[str], status: int = 200):
+def _render(values: dict | None, errors: list[str], status: int = 200,
+            confirm: dict | None = None):
     app = current_app._get_current_object()
     _text, config, problem = _read()
     return render_template(
         "web/general.html",
         values=values or settings_form.form_values(config),
         errors=errors,
+        confirm=confirm,
         problem=problem,
-        stores=[config.get("dir_backup_local"), config.get("dir_backup_remote")],
+        logins=[location["target"] for location in remote_locations(config)],
         default_days=DEFAULT_STORE_WARNING_DAYS,
         mail_server=server_label(app),
         **notifications(app),
@@ -100,6 +110,34 @@ def _written(form) -> tuple[str | None, list[str]]:
     return written, _validate(written)
 
 
+def _changed_stores(written: str) -> list[str]:
+    """What happens to the snapshots, for each store that is another one in
+    the configuration as it would be written."""
+    before, after = _read()[1], yaml.safe_load(written)
+    texts = []
+    for key in ("dir_backup_local", "dir_backup_remote"):
+        old, new = (str(config.get(key) or "") for config in (before, after))
+        if not old or old.rstrip("/") == new.rstrip("/"):
+            continue
+        texts.append(_(
+            "The snapshots stay in %(old)s: they are not moved, and Mnemosynce no longer shows "
+            "or cleans them up. The next backup starts from nothing in %(new)s and copies every "
+            "file again.", old=old, new=new) if key == "dir_backup_local" else _(
+            "The second copies stay in %(old)s: they are not moved, and no longer cleaned up. The "
+            "next backup sends every snapshot of the local store to %(new)s, which can take long.",
+            old=old, new=new))
+    return texts
+
+
+def _notes(written: str) -> list[dict]:
+    """What the form says about the settings as typed besides the errors, as
+    the task form does (``tasks._notes``)."""
+    config = yaml.safe_load(written)
+    notes = _changed_stores(written) + _check_local_paths({**config, "tasks": []})
+    return [{"text": text} for text in notes] + untrusted_host_notes(
+        config.get("dir_backup_remote"))
+
+
 @bp.route("/")
 @login_required
 @_finished_once
@@ -112,11 +150,18 @@ def index():
 @login_required
 @_finished_once
 def save():
-    """Write the settings, checked as a save in the editor is."""
+    """Write the settings, checked as a save in the editor is. Another store
+    is written only after it was confirmed: ``confirmed`` holds the stores the
+    page said it for."""
     written, errors = _written(request.form)
+    values = {key: request.form.get(key, "") for key in settings_form.form_values(None)}
     if written is None or errors:
-        values = {key: request.form.get(key, "") for key in settings_form.form_values(None)}
         return _render(values, errors, 422)
+    if _changed_stores(written):
+        config = yaml.safe_load(written)
+        stores = f"{config['dir_backup_local']} | {config['dir_backup_remote']}"
+        if request.form.get("confirmed") != stores:
+            return _render(values, [], 422, {"notes": _notes(written), "stores": stores})
     return _write(written, "settings_form", _("General settings saved."), done="general.index")
 
 
@@ -124,5 +169,8 @@ def save():
 @login_required
 @_finished_once
 def check():
-    """The form as typed, checked: ``errors`` as a save would give them."""
-    return jsonify({"errors": _written(request.form)[1], "notes": [], "next_runs": []})
+    """The form as typed, checked: ``errors`` as a save would give them, and
+    ``notes``."""
+    written, errors = _written(request.form)
+    return jsonify({"errors": errors, "next_runs": [],
+                    "notes": _notes(written) if written and not errors else []})

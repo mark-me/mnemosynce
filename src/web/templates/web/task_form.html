@@ -1,5 +1,6 @@
 {% extends "web/base.html" %}
 {% import "web/_help.html" as help %}
+{% from "web/_location_fields.html" import location_fields %}
 {% set help_page = "user/configuration" %}
 {% set help_anchor = "the-task-form" %}
 {% block title %}{{ _("Edit %(task)s", task=old_name) if old_name else _("Add a task") }} — Mnemosynce{% endblock %}
@@ -34,27 +35,7 @@
 
       <fieldset class="mb-3">
         <legend class="form-label fw-semibold fs-6">{{ _("Source") }}</legend>
-        <div class="btn-group btn-group-sm mb-2" role="group" aria-label="{{ _('Where the source is') }}">
-          <input type="radio" class="btn-check" name="source_kind" id="source-local" value="local"
-                 {% if values.source_kind != "remote" %}checked{% endif %}>
-          <label class="btn btn-outline-secondary" for="source-local"><i class="bi bi-hdd me-1" aria-hidden="true"></i>{{ _("A folder on this server") }}</label>
-          <input type="radio" class="btn-check" name="source_kind" id="source-remote" value="remote"
-                 {% if values.source_kind == "remote" %}checked{% endif %}>
-          <label class="btn btn-outline-secondary" for="source-remote"><i class="bi bi-pc-display me-1" aria-hidden="true"></i>{{ _("A folder on another machine") }}</label>
-        </div>
-        <div class="row g-2">
-          <div class="col-sm-5" data-show-when="source_kind=remote">
-            <label class="form-label small mb-1" for="source-login">{{ _("Login and machine") }}</label>
-            <input type="text" class="form-control font-monospace" id="source-login" name="source_login"
-                   value="{{ values.source_login }}" placeholder="user@host" list="known-logins" autocomplete="off">
-            <datalist id="known-logins">{% for login in logins %}<option value="{{ login }}">{% endfor %}</datalist>
-          </div>
-          <div class="col">
-            <label class="form-label small mb-1" for="source-path">{{ _("Folder") }}</label>
-            <input type="text" class="form-control font-monospace" id="source-path" name="source_path"
-                   value="{{ values.source_path }}" placeholder="/data/photos" autocomplete="off">
-          </div>
-        </div>
+        {{ location_fields("source", values, logins, _("Where the source is"), "/data/photos") }}
         {{ hint(_("What is backed up. A folder on another machine is copied over SSH, with the key of this server; the machines already in the configuration are offered."),
                 "user/configuration", "source-path-formats", _("Source paths in the documentation")) }}
       </fieldset>
