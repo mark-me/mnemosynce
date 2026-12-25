@@ -362,6 +362,8 @@ class ConfigFile:
         # What is wrong with a task, by its name: such a task does not run,
         # and the others do
         self.refused_tasks: dict[str, list[str]] = {}
+        # What is wrong with the tasks that have no name to be refused by
+        self.problems: list[str] = []
 
     def read(self) -> dict:
         """Load and validate the backup configuration from the YAML file.
@@ -376,6 +378,9 @@ class ConfigFile:
         Raises:
             FileNotFoundError: If the configuration file does not exist.
             KeyError: If required configuration keys are missing.
+            ValueError: If the file is not made of settings, or one that
+                concerns every task cannot be used.
+            yaml.YAMLError: If the file is not valid YAML.
         """
         if not self._file_config.exists():
             msg = f"Config file '{self._file_config}' does not exist."
@@ -384,6 +389,9 @@ class ConfigFile:
         logger.info(f"Reading backup config from '{self._file_config}'")
         with open(self._file_config, encoding="utf-8") as file:
             self.backup_config = yaml.load(file, Loader=yaml.Loader)
+        if not isinstance(self.backup_config, dict):
+            raise ValueError("The configuration must be made of settings, each written as "
+                             "name: value.")
         self._check_minimal_requirements()
         self._check_tasks_structure()
         return self.backup_config
@@ -440,31 +448,37 @@ class ConfigFile:
         way as the top-level schedule.
 
         A task with a setting that cannot be used goes into ``refused_tasks``;
-        the name of one that is a number becomes text, for the history.
+        the name of one that is a number becomes text, for the history. So do
+        tasks that share a name, as one: the name identifies a task everywhere
+        (its working directory, its run history, its schedule). A task without
+        a name is left out, and told in ``problems``.
 
         Raises:
-            KeyError: If any task has no ``name``.
-            ValueError: If two tasks have the same name. The name identifies a
-                task everywhere (its working directory, its run history, its
-                schedule), so two tasks cannot share one.
+            ValueError: If ``tasks`` is not a list.
         """
-        names = [str(t["name"]) for t in self.backup_config["tasks"]
-                 if isinstance(t, dict) and t.get("name") is not None]
-        duplicates = sorted({n for n in names if names.count(n) > 1})
-        if duplicates:
-            msg = (
-                f"Task names must be unique in '{self._file_config}'; "
-                f"used more than once: {', '.join(duplicates)}"
-            )
-            logger.error(msg)
-            raise ValueError(msg)
-        for task in self.backup_config["tasks"]:
-            self._assert_keys(task, ["name"], context=f"task in file '{self._file_config}'")
+        listed = self.backup_config["tasks"] or []
+        if not isinstance(listed, list):
+            raise ValueError("'tasks' must be a list, in which each task starts with a dash (-).")
+        tasks: dict[str, dict] = {}
+        shared = set()
+        for number, task in enumerate(listed, start=1):
+            if not isinstance(task, dict) or task.get("name") in (None, ""):
+                self.problems.append(f"Task {number} in the list has no name, so it does not run.")
+                logger.error(self.problems[-1])
+            elif str(task["name"]) in tasks:
+                shared.add(str(task["name"]))
+            else:
+                tasks[str(task["name"])] = task
+        self.backup_config["tasks"] = list(tasks.values())
+        for task in tasks.values():
             logger.info(f"Found task '{task['name']}'")
             errors = task_errors(self.backup_config, task)
             if "dir_source" not in task:
                 errors.append(f"Task '{task['name']}': dir_source is missing.")
             task["name"] = str(task["name"])
+            if task["name"] in shared:
+                errors = [f"Task '{task['name']}': another task has the same name; give each a "
+                          "name of its own."]
             if errors:
                 logger.error("Task '%s' does not run: %s", task["name"], " ".join(errors))
                 self.refused_tasks[task["name"]] = errors

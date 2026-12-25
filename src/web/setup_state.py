@@ -332,6 +332,12 @@ def tested_hosts(app) -> set[str]:
     return set(_read_state(app).get(_TESTED_HOSTS_KEY) or [])
 
 
+def was_finished(app) -> bool:
+    """Whether setup was finished once. Also while the configuration cannot be used, when
+    ``is_setup_complete`` says no, as the wizard comes back for it."""
+    return bool(_read_state(app).get(_COMPLETE_KEY))
+
+
 def connection_targets(app) -> list[dict]:
     """The remote locations in the config, as :func:`remote_locations` gives
     them, each with ``tested``: whether its host passed a connection test."""

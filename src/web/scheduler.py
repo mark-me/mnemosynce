@@ -117,6 +117,24 @@ def init_scheduler(app) -> None:
     for task_name, cron in task_schedules.items():
         _register_task_job(app, sched, task_name, cron)
         logger.info("Restored scheduled job for task '%s': %s", task_name, cron)
+    # A configuration that cannot be read has no schedules, so no run would tell
+    sched.add_job(tell_config_problem, args=[app], id="config_problem", replace_existing=True,
+                  misfire_grace_time=None)
+
+
+def tell_config_problem(app) -> None:
+    """Tell when the configuration cannot be used (``backup_server.config_problem``), once the
+    setup was finished."""
+    from backup_server.config_problem import read_and_tell
+    from web.setup_state import was_finished
+
+    if not _config_path(app).exists() or not was_finished(app):
+        return
+    try:
+        read_and_tell(str(_config_path(app)), {**mail_settings(app), **notify_settings(app)},
+                      Path(app.config["DB_PATH"]).parent)
+    except Exception:
+        logger.debug("The configuration cannot be used", exc_info=True)  # told and logged
 
 
 def _config_path(app) -> Path:
@@ -553,7 +571,9 @@ def _run_backup_locked(app, task_name: str | list[str] | None) -> None:
         try:
             import yaml as _yaml
             raw = _yaml.safe_load(Path(config_path).read_text(encoding="utf-8")) or {}
-            task_names = [t["name"] for t in raw.get("tasks", []) if "name" in t]
+            # Tasks that share a name are one, which is refused
+            task_names = list(dict.fromkeys(t["name"] for t in raw.get("tasks") or []
+                                            if isinstance(t, dict) and t.get("name")))
             if wanted:
                 task_names = [name for name in task_names if name in wanted]
         except Exception:

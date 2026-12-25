@@ -29,6 +29,7 @@ Everything Mnemosynce has to keep is in one folder, `/data` in the container:
 ├── log.db              ← the history of every run
 ├── setup_state.json    ← setup finished, and the hosts that passed a test
 ├── heartbeat           ← the time Mnemosynce last ran, for missed runs
+├── config_problem      ← only while the configuration has a mistake: when you were told
 └── ssh/                ← the SSH keys, and the machines you trust
     ├── ssh_config      ← SSH settings, written by Mnemosynce
     ├── known_hosts     ← trusted remote host keys

@@ -160,6 +160,7 @@ _TEXTS = (
     N_("email_summary_time must be a time such as \"08:00\", not '%(value)s'."),
     N_("store_warning_days must be a whole number of days, 1 or more."),
     N_("monthly_check must be true or false, not '%(value)s'."),
+    N_("Task '%(task)s': another task has the same name; give each a name of its own."),
     N_("Task '%(task)s': name must be text; put it in quotes."),
     N_("Task '%(task)s': name must be the name of a folder: not empty, without a slash, and not "
        ". or .."),

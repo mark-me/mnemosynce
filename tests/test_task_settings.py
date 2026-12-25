@@ -100,10 +100,14 @@ def test_a_name_never_leaves_the_store(run, tmp_path):
     assert not (tmp_path / "srv" / "outside").exists()
 
 
+@needs_rsync
 @pytest.mark.parametrize("names", [("a", "a"), (1, 1), (1, "1"), ("None", "None")])
-def test_two_tasks_of_one_name_still_refuse_the_configuration(run, names):
-    with pytest.raises(ValueError, match="must be unique"):
-        run(*({"name": name} for name in names))
+def test_tasks_of_one_name_fail_as_one_and_the_others_run(run, names):
+    results, told = run({"name": names[0]}, {"name": "settings-b"}, {"name": names[1]})
+    name = str(names[0])
+    assert results == {name: f"Task '{name}': another task has the same name; give each a name "
+                             "of its own.", "settings-b": None}
+    assert [note.title for note in told] == [f"Backup failed: {name}"]
 
 
 STORES = {"dir_backup_local": "/srv/backups", "dir_backup_remote": "me@nas:/volume/backups"}

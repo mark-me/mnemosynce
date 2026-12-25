@@ -662,6 +662,11 @@ msgstr "monthly_check moet true of false zijn, niet '%(value)s'."
 
 #: src/web/messages.py
 #, python-format
+msgid "Task '%(task)s': another task has the same name; give each a name of its own."
+msgstr "Taak '%(task)s': een andere taak heeft dezelfde naam; geef elk een eigen naam."
+
+#: src/web/messages.py
+#, python-format
 msgid "Task '%(task)s': name must be text; put it in quotes."
 msgstr "Taak '%(task)s': name moet tekst zijn; zet het tussen aanhalingstekens."
 

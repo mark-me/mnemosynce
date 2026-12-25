@@ -23,7 +23,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 - ✅ The configuration refuses task settings that cannot work · [#234](https://github.com/mark-me/mnemosynce/issues/234)
 - ✅ An apostrophe in a task's name or the store's path works · [#235](https://github.com/mark-me/mnemosynce/issues/235)
 - ✅ Two installations on one machine can back up a task with the same name at the same time · [#226](https://github.com/mark-me/mnemosynce/issues/226)
-- A configuration that is refused as a whole is told at once · [#244](https://github.com/mark-me/mnemosynce/issues/244)
+- ✅ A configuration that is refused as a whole is told at once · [#244](https://github.com/mark-me/mnemosynce/issues/244)
 - ✅ A store in the source is left out when it is mounted under another path too · [#245](https://github.com/mark-me/mnemosynce/issues/245)
 
 ### 📌 Not planned yet {#not-planned}

@@ -47,7 +47,11 @@ main(file_config="config.yml", mail_settings=None)
 
 - File exists.
 - All required top-level keys are present (`REQUIRED_KEYS`: `dir_backup_local`, `dir_backup_remote`, `tasks`), and `email_sender` and `email_report` (`EMAIL_KEYS`) both or neither. A key that is there but empty is taken, as before v1.1.0, and the report then fails; the config editor refuses it (`email_address_errors()`). `email_addresses(config)` gives the two, or None when email is off.
-- Each task has a `name` of its own.
+- `tasks` is a list.
+
+What concerns the whole configuration raises. A task without a name is left out and goes into `problems`; tasks that share a name go into `refused_tasks`, as one.
+
+`config_problem.read_and_tell(file_config, settings, data)` reads it for `main()`, and for the web app when it starts, as a file that cannot be read has no schedules, and so no run that would tell. What raised, and `problems`, go into an email and a notification (event `configuration`). `config_problem` in the data folder keeps what was told and when, so the same is told once a day, not by each task's schedule. The text of the YAML parser is never told: it quotes the file, which can hold a password.
 
 What is wrong with the other settings of a task does not raise: `task_errors(config, task)` finds it, for the engine and for the config editor. `read()` keeps it in `refused_tasks`, by the name of the task, and `main()` gives such a task a failed run with the first error as its reason (`backup_task.refused_task()`), while the others run. It checks `name` (text that can be the name of a folder), `dir_source` (text, and not the folder of its own snapshots), `excludes`, `before_backup`, `stale_after_days` and `sync_bandwidth_limit`. `exclude_list(value)` reads `excludes`, where one text is one item.
 
