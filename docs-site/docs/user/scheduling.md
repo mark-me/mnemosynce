@@ -104,7 +104,7 @@ Click **:lucide-play: Run now** on the Schedule page or the Progress page. All t
 
 To run a single task, click the play button next to it in the task table on the [Dashboard](monitoring.md#starting-one-task).
 
-When every run is emailed (`email_when: every_run`, the default, with the addresses filled in), **Run now** first logs in to the [mail server](configuration.md#the-mail-server), and starts nothing when that fails, with the reason. With the other choices it starts the run anyway: most such runs send nothing, and a report that cannot be sent is noted in the application log.
+When every run is emailed (`email_when: every_run`, the default, with the addresses filled in), **Run now** first logs in to the [mail server](notifications.md#the-mail-server), and starts nothing when that fails, with the reason. With the other choices it starts the run anyway: most such runs send nothing, and a report that cannot be sent is noted in the application log.
 
 !!! info
     Only one backup runs at a time. **Run now** while a backup is running, scheduled or manual, tells you a backup is already in progress and starts nothing. A schedule that fires while a backup of other tasks is running waits for it to finish and then runs. A schedule that fires while the task's own previous run is still going, or still waiting, is skipped: a task has one run at a time. The skipped run is a [missed run](monitoring.md#runs-that-did-not-happen), on the dashboard and in the next report, so a schedule whose runs take longer than the time between them shows.
@@ -117,7 +117,7 @@ Click **Remove** to delete the global schedule entirely, or **Reset** on a task 
 
 ## :lucide-mail: Email reports
 
-The **Email reports** card on the Schedule page sets when reports are emailed: after every run, only when something failed, or in a weekly summary on a day and time of your choice. The choices are described under [email reports](monitoring.md#email-reports).
+The **Email reports** card on the Schedule page sets when reports are emailed: after every run, only when something failed, or in a weekly summary on a day and time of your choice. The choices are described under [email reports](notifications.md#email-reports).
 
 ## :lucide-save: Schedule persistence
 

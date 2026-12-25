@@ -6,7 +6,7 @@ icon: lucide/calendar-clock
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.11.0](../changelog.md#v0110) | Released in v0.11.0: [#153](https://github.com/mark-me/mnemosynce/pull/153) | [#150](https://github.com/mark-me/mnemosynce/issues/150) | [Retention policy](../../user/configuration.md#retention-policy), [Browse a snapshot](snapshot-browser.md), [Where the space goes](storage-insight.md) |
+| [v0.11.0](../changelog.md#v0110) | Released in v0.11.0: [#153](https://github.com/mark-me/mnemosynce/pull/153) | [#150](https://github.com/mark-me/mnemosynce/issues/150) | [Retention policy](../../user/retention.md), [Browse a snapshot](snapshot-browser.md), [Where the space goes](storage-insight.md) |
 
 ## Why
 

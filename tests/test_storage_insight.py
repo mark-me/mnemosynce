@@ -410,7 +410,7 @@ def test_the_space_page_lists_the_snapshots(app, client):
     assert '<span class="badge rule-daily me-1">Daily</span>' in html
     assert "a snapshot of the last 7 days" in html       # what the badges mean, below the table
     assert f"until {retention(names)[names[1]]['until']}" in html
-    assert 'user/configuration/#retention-policy"' in html
+    assert 'user/retention/#retention-policy"' in html
 
 
 def test_the_space_page_before_any_count(client):

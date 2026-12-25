@@ -382,7 +382,7 @@ def test_the_snapshot_list_says_how_long_each_is_kept(client, web):
     if today.weekday() != 2 and first[:7] == gone[:7]:  # not the first of its week or month
         row = html.split(f">{gone}</a>")[1].split("</tr>")[0]
         assert "Goes at the next backup" in row
-    assert 'user/configuration/#retention-policy"' in html
+    assert 'user/retention/#retention-policy"' in html
 
 
 def test_a_check_runs_and_goes_into_the_history(app, client, web):

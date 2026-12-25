@@ -36,8 +36,8 @@ def built(app, tmp_path):
 
 def test_the_help_links_go_to_the_help_of_this_version(app, built):
     with app.test_request_context():
-        assert docs_url("user/monitoring", "the-remote-store") == \
-            "/help/user/monitoring/#the-remote-store"
+        assert docs_url("user/space", "the-remote-store") == \
+            "/help/user/space/#the-remote-store"
         assert docs_url() == "/help/user/"
 
 
