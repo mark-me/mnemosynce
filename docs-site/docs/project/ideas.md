@@ -12,7 +12,8 @@ Things being considered, and not planned in a release yet. Some will happen, som
 - **Recipes for InfluxDB and Elasticsearch**, next to the [database and app recipes](../user/databases/index.md), when someone asks for them
 - **Pin a snapshot**, so the retention leaves it until you let it go, such as the one from just before a large upgrade; on the remote store as well
 - **A retention policy you can set**: how many daily, weekly, monthly and yearly snapshots are kept, for all tasks or per task
-- **An encrypted remote store**, for a store at someone else's house. Without a format of its own, so a layer such as gocryptfs on the remote side. Restoring from it then takes more than `cp`, so [D1](decisions.md#d1) is looked at first. After [more than one remote store](features/more-remote-stores.md)
+- **An encrypted remote store**, for a store at someone else's house. Without a format of its own, so a layer such as gocryptfs on the remote side. Restoring from it then takes more than `cp`, so [D1](decisions.md#d1) is looked at first. It goes with more than one remote store, below
+- **More than one remote store**, and a choice of stores per task: a copy at home and one at another address, or a task that stays on the server. It has a [design](features/more-remote-stores.md) with its use cases, and waits for someone who needs one of them
 
 ## 📬 Being told
 
