@@ -2,12 +2,13 @@ import argparse
 import logging
 import os
 import tempfile
+import time
 from collections.abc import Mapping
 from pathlib import Path
 
 from config import get_config
 
-from .backup_task import BackupTask, task_lock_held
+from .backup_task import BackupTask, ended_by_error, task_lock_held
 from .config_file import DEFAULT_EMAIL_WHEN, ConfigFile, email_addresses, sync_bandwidth_limit
 from .database import LOCAL, LogDB
 from .email_report import EmailReport, run_failed
@@ -74,6 +75,9 @@ def main(
     When *task_name* is given only that task, or those tasks, are executed, in
     config order; otherwise all tasks in the config are run in order.
 
+    An error that nothing expected ends only the task it is in: it is stored and
+    told as any failed run, and the tasks after it run.
+
     Each run is written down as it starts, so one that is interrupted can be
     found later. First, runs that were interrupted before are stored as such;
     the report mentions them, and runs the schedule missed, once.
@@ -121,7 +125,6 @@ def main(
             raise ValueError(f"No task named {', '.join(sorted(missing))!r} in the config")
 
     run_log_path: Path | None = None
-    # no_store: where a task has its files while the local store is refused
     with LogDB(cfg.DB_PATH) as log_db, tempfile.TemporaryDirectory() as no_store:
         log_db.close_interrupted_runs(task_lock_held)
         lst_task_status = []
@@ -136,30 +139,16 @@ def main(
                 extra={"progress": {"event": "task_start", "task": name,
                                     "index": index, "total": total}},
             )
-            # Before anything is written there: its drive may not be mounted
-            refused = open_store(log_db, LOCAL, backup["dir_backup_local"])
-            if refused:
-                task_work_dir = Path(no_store)
-            else:
-                task_work_dir = Path(backup["dir_backup_local"].rstrip("/")) / name
-                task_work_dir.mkdir(parents=True, exist_ok=True)
-            task = BackupTask(
-                task=task_config,
-                dir_local=backup["dir_backup_local"],
-                dir_remote=backup["dir_backup_remote"],
-                work_dir=task_work_dir,
-                ssh_config_file=cfg.SSH_CONFIG_PATH,
-                progress_file=Path(progress_file) if progress_file else None,
-                on_change=log_db.open_run,
-                bandwidth_limit=sync_bandwidth_limit(backup, task_config),
-                stop=stop,
-                log_db=log_db,
-            )
+            started = time.time()
             try:
-                status = task.refuse(refused) if refused else task.start()
+                status = _run_task(task_config, backup, cfg, log_db, Path(no_store),
+                                   progress_file, stop)
+            except Exception as exc:
+                # Before the task could start, such as on a setting that cannot be used
+                status = ended_by_error({"name": name, "dt_task_start": started}, exc)
             except BaseException:
-                # The run stopped on an error: store it as interrupted now,
-                # rather than when the server starts again.
+                # The program ends: store the run as interrupted now, rather
+                # than when the server starts again.
                 log_db.close_interrupted_runs(task_lock_held)
                 raise
             stopped = bool(status.get("stopped"))
@@ -184,6 +173,34 @@ def main(
         run_log_path.unlink()
 
 
+def _run_task(
+    task_config: dict, backup: dict, cfg, log_db: LogDB, no_store: Path,
+    progress_file: str | None, stop: StopSignal | None,
+) -> dict:
+    """Run one task of the configuration, and return its status. *no_store* is
+    where it has its files while the local store is refused."""
+    # Before anything is written there: its drive may not be mounted
+    refused = open_store(log_db, LOCAL, backup["dir_backup_local"])
+    if refused:
+        task_work_dir = no_store
+    else:
+        task_work_dir = Path(backup["dir_backup_local"].rstrip("/")) / task_config["name"]
+        task_work_dir.mkdir(parents=True, exist_ok=True)
+    task = BackupTask(
+        task=task_config,
+        dir_local=backup["dir_backup_local"],
+        dir_remote=backup["dir_backup_remote"],
+        work_dir=task_work_dir,
+        ssh_config_file=cfg.SSH_CONFIG_PATH,
+        progress_file=Path(progress_file) if progress_file else None,
+        on_change=log_db.open_run,
+        bandwidth_limit=sync_bandwidth_limit(backup, task_config),
+        stop=stop,
+        log_db=log_db,
+    )
+    return task.refuse(refused) if refused else task.start()
+
+
 def _report(
     backup: dict, settings: Mapping[str, str], log_db: LogDB, lst_task_status: list,
     run_log_path: Path,
@@ -202,8 +219,13 @@ def _report(
     addresses = email_addresses(backup)
     emailed = None
     if addresses is not None:
-        emailed = _email_report(backup, addresses, settings, log_db, lst_task_status,
-                                notices, checks, run_log_path)
+        try:
+            emailed = _email_report(backup, addresses, settings, log_db, lst_task_status,
+                                    notices, checks, run_log_path)
+        except Exception:
+            # Such as a full disk, where the logs are zipped: the notification still goes
+            logger.exception("Could not make the back-up report")
+            emailed = False
         if emailed is False:
             note = note.without_email() if note else email_failed(
                 "back-up report", ("Nothing failed in the backup itself.",))

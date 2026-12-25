@@ -52,6 +52,7 @@ _TEXTS = (
        "run the backup again. If you emptied the source yourself, accept it on the dashboard."),
     # What a program said when a step failed (backup_server.backup_task)
     N_("The step failed: %(error)s"),
+    N_("The task stopped on an unexpected error: %(error)s"),
     N_("The before_backup command on %(where)s failed: %(error)s"),
     N_("Could not count the space of %(folder)s: %(error)s"),
     # The retention (backup_server.space)

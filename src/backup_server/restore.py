@@ -376,7 +376,8 @@ class Restore:
         else:
             cmd = ["sh", "-s", "--", *args]
         try:
-            return self.runner(cmd, input=script, capture_output=True, text=True)
+            return self.runner(cmd, input=script, capture_output=True, text=True,
+                               errors="replace")
         except (subprocess.SubprocessError, OSError) as exc:
             return subprocess.CompletedProcess(cmd, 255, "", str(exc))
 

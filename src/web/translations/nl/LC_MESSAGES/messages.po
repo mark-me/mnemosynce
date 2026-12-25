@@ -213,6 +213,11 @@ msgstr "De stap is mislukt: %(error)s"
 
 #: src/web/messages.py
 #, python-format
+msgid "The task stopped on an unexpected error: %(error)s"
+msgstr "De taak stopte op een onverwachte fout: %(error)s"
+
+#: src/web/messages.py
+#, python-format
 msgid "The before_backup command on %(where)s failed: %(error)s"
 msgstr "Het commando van before_backup op %(where)s is mislukt: %(error)s"
 
