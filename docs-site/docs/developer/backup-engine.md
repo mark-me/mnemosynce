@@ -64,7 +64,7 @@ Each step is run via `subprocess.run` (injectable via the `runner` parameter for
 | Step | Script | Key rsync flags |
 |------|--------|----------------|
 | Backup | `backup.sh` | `-az --delete --delete-excluded --numeric-ids --exclude-from=excludes.lst --link-dest=<newest snapshot> -e "ssh -o BatchMode=yes -o ConnectTimeout=10 -F '<ssh_config>'"` |
-| Retention | `delete_old_backups.sh` | Shell date arithmetic — no rsync |
+| Retention | `delete_old_backups.sh` | Shell date arithmetic — no rsync. A snapshot dated after today stays; `space.doubtful_dates()` keeps the script from running when there is more than a year between two of the 7 newest |
 | Sync | `sync_backup_to_remote.sh` | Per snapshot: `-azh --numeric-ids --delete --link-dest=../<previous snapshot> -e "ssh -o BatchMode=yes -o ConnectTimeout=10 -F '<ssh_config>'"` |
 | Space | `space.count_task()`, in Python | None: it reads the task folder |
 

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT
 from .dumps import dump_command, dump_excludes, is_dump_settings
-from .space import REMOTE_SCRIPT, SPACE_STEP, count_task, parse_remote
+from .space import REMOTE_SCRIPT, SPACE_STEP, count_task, doubtful_dates, parse_remote
 from .stop import NOT_RUN_STEP, STOPPED_SPACE, STOPPED_STEP, Stopped, StopSignal
 
 logger = logging.getLogger(__name__)
@@ -396,6 +396,12 @@ class BackupTask:
         Returns:
             bool: True if the retention script completed successfully, otherwise False.
         """
+        task_dir = Path(self._dir_local) / self._name
+        names = [p.name for p in task_dir.iterdir()] if task_dir.is_dir() else []
+        if reason := doubtful_dates(names):
+            logger.error(f"Task '{self._name}': {reason}")
+            self._status["steps"].append(self._make_skipped_step("retention", reason=reason))
+            return False
         script = self._scripts_dir / "delete_old_backups.sh"
         cmd = [str(script), self._name, self._dir_local]
         logger.info(f"Running command: {' '.join(cmd)}")

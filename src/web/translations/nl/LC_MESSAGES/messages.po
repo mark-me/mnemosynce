@@ -162,6 +162,19 @@ msgstr "'%(host)s' antwoordt op een ping, maar SSH als '%(user)s' lukt niet: %(e
 
 #: src/web/messages.py
 #, python-format
+msgid ""
+"No old snapshots were removed: there is more than a year between those of %(earlier)s and "
+"%(later)s, so the server's clock may be wrong, or have been wrong. Check the clock, and remove "
+"the snapshot with the wrong date. When both dates are right, this ends by itself after a few more"
+" backups."
+msgstr ""
+"Er zijn geen oude snapshots verwijderd: tussen die van %(earlier)s en %(later)s zit meer dan een "
+"jaar, dus de klok van de server staat misschien verkeerd, of heeft verkeerd gestaan. Controleer "
+"de klok en verwijder de snapshot met de verkeerde datum. Kloppen beide datums, dan gaat dit na "
+"een paar backups vanzelf over."
+
+#: src/web/messages.py
+#, python-format
 msgid "Could not count the space on %(host)s: %(error)s"
 msgstr "Kon de ruimte op %(host)s niet tellen: %(error)s"
 

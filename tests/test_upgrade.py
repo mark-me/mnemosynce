@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -167,6 +168,12 @@ def test_every_task_still_runs(upgraded, monkeypatch):
     _app, cfg, root, expected = upgraded
     monkeypatch.chdir(root)  # the engine writes its log.json in the current folder
     monkeypatch.setattr(engine, "get_config", lambda: cfg)
+    # As a user who kept backing up: no gap of more than a year up to today
+    for task in expected["tasks"]:
+        day = date.fromisoformat(expected["snapshots"][task][-1]) + timedelta(days=300)
+        while day < date.today():
+            (root / "store" / task / day.isoformat()).mkdir()
+            day += timedelta(days=300)
     sent = []
     monkeypatch.setattr(engine, "send_message", lambda *a, **k: sent.append(a) or True,
                         raising=False)

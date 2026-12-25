@@ -35,6 +35,11 @@ _TEXTS = (
        "%(error)s"),
     N_("Host '%(host)s' answers ping, but SSH as '%(user)s' failed"),
     N_("Host '%(host)s' answers ping, but SSH as '%(user)s' failed: %(error)s"),
+    # The retention (backup_server.space)
+    N_("No old snapshots were removed: there is more than a year between those of %(earlier)s "
+       "and %(later)s, so the server's clock may be wrong, or have been wrong. Check the clock, "
+       "and remove the snapshot with the wrong date. When both dates are right, this ends by "
+       "itself after a few more backups."),
     # The space of a task (backup_server.space)
     N_("Could not count the space on %(host)s: %(error)s"),
     N_("Could not count %(figure)s: %(error)s"),
@@ -170,9 +175,11 @@ _VALUES = {
     "code": r"-?\d+",
     "count": r"\d+",
     "damaged": r"no damaged file|\d+ damaged files?",
+    "earlier": r"\d{4}-\d\d-\d\d",
     "figure": r"[^:]+",
     "files": r"[\d,]+ files?",
     "found": r"[Nn]o difference found so far|\d+ differences?: [^;.]+",
+    "later": r"\d{4}-\d\d-\d\d",
     "reason": r"there is no such file|it is a folder|Mnemosynce may not read it|"
               r"it could not be read as text",
     "same": r"[^;]+ the same already",
