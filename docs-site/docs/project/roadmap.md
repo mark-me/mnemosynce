@@ -16,7 +16,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 ### 🚑 v1.2.4 · Hotfix {#v124}
 
-- A source that is empty because its drive is not mounted is noticed, instead of replacing the good snapshot of the day · [#229](https://github.com/mark-me/mnemosynce/issues/229)
+- ✅ A source that is empty because its drive is not mounted is noticed, instead of replacing the good snapshot of the day · [#229](https://github.com/mark-me/mnemosynce/issues/229)
 
 ### 🛡️ v1.3.0 · Reliable backups {#v130}
 

@@ -17,7 +17,6 @@ Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, 
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| An empty source, such as a drive that is not mounted, is backed up as if all is well. | High | The run succeeds. The good snapshot of that day is replaced by an empty one, on both stores, and the older ones go as the retention says. Until it is fixed, check after a restart that the drives of the sources are mounted. | [#229](https://github.com/mark-me/mnemosynce/issues/229) |
 | A backup that fails does not say why, in the history or in the email report. | Medium | You see a failed step without a reason. It is in `backup.log` in the task's folder on the local store. | [#230](https://github.com/mark-me/mnemosynce/issues/230) |
 | A file that disappears from the source while the backup runs makes the whole backup fail. | Medium | No new snapshot that day, for a source that is in use. The older snapshots stay. | [#231](https://github.com/mark-me/mnemosynce/issues/231) |
 | The SQLite dump of a file that is not there succeeds, with an empty database. | Medium | After a mistake in the path, or when the app moved its database, the backup says it succeeded and holds no data of it. | [#232](https://github.com/mark-me/mnemosynce/issues/232) |
