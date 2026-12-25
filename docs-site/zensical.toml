@@ -117,6 +117,10 @@ nav = [
         { "A web UI everyone can use"    = "project/features/accessibility.md" },
         { "The web UI in your language"  = "project/features/translations.md" },
       ]},
+      { "v1.4.0 · Settings without YAML" = [
+        { "A form for the general settings" = "project/features/settings-form.md" },
+        { "Setup without YAML"           = "project/features/setup-without-yaml.md" },
+      ]},
       { "Not planned" = [
         { "More than one remote store"   = "project/features/more-remote-stores.md" },
       ]},
