@@ -26,6 +26,7 @@ from backup_server.backup_task import BackupTask
 from backup_server.check import ADDED, DIFFERENT, REMOTE, SOURCE, Check
 from backup_server.database import LogDB
 from backup_server.restore import Restore
+from backup_server.stop import StopSignal
 from backup_server.store_marker import MARKER
 
 pytestmark = pytest.mark.functional
@@ -258,6 +259,27 @@ def test_a_remote_source_is_backed_up_and_synced_to_the_remote_store(ssh_server,
     assert _today() in remote
     assert not [e for e in remote if e.startswith((".in-progress-", ".replaced-"))]
     assert ssh_server.sh(f"cat /store/{name}/{_today()}/docs/a.txt") == "first\n"
+
+
+def test_a_remote_store_with_a_slow_connection(ssh_server, tmp_path, monkeypatch):
+    """Each SSH connection takes more than half a second, in a run that can be stopped, as the
+    app's runs can: the look at the store, the sync and the counting there work (#265)."""
+    tools = tmp_path / "bin"
+    tools.mkdir()
+    (tools / "ssh").write_text(f'#!/bin/sh\nsleep 0.7\nexec {shutil.which("ssh")} "$@"\n')
+    (tools / "ssh").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tools}{os.pathsep}{os.environ['PATH']}")
+    name = f"slow-{tmp_path.name}"
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "a.txt").write_text("first\n")
+    with LogDB(str(tmp_path / "log.db")) as log_db:
+        status = _run_task(ssh_server, tmp_path, {"name": name, "dir_source": str(source)},
+                           log_db=log_db, stop=StopSignal())
+    assert status["success"] is True, status
+    assert status["space_remote"]["errors"] == []
+    assert [s["name"] for s in status["space_remote"]["snapshots"]] == [_today()]
+    assert ssh_server.sh(f"cat /store/{name}/{_today()}/a.txt") == "first\n"
 
 
 def test_a_store_in_the_source_that_docker_mounts_under_another_path(tmp_path):

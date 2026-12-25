@@ -90,6 +90,8 @@ class StopSignal:
                         return subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
                     except subprocess.TimeoutExpired:
                         now = time.monotonic()
+                        # Python sends the rest of it by itself, and refuses it a second time
+                        input = None
                     if self.asked:
                         asked_at = asked_at or now
                         by_force = kill_after is not None and now - asked_at >= kill_after

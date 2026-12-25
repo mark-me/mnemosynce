@@ -61,6 +61,23 @@ def test_a_command_runs_as_subprocess_run_does():
         stop.run(["/no/such/command"])
 
 
+@pytest.mark.parametrize("size", [2, 3_000_000])
+def test_a_command_that_takes_a_while_gets_its_input_once_and_whole(size):
+    """Longer than the half second after which it is looked at again (#265)."""
+    done = StopSignal().run(["sh", "-c", "sleep 0.7; cat; sleep 0.7"], input="x" * size, text=True)
+    assert (done.returncode, done.stdout) == (0, "x" * size)
+
+
+def test_a_command_with_input_is_stopped_and_timed_out_as_any_other():
+    stop = StopSignal()
+    threading.Timer(0.7, stop.stop).start()
+    started = time.monotonic()
+    assert stop.run(["sleep", "30"], input="in", text=True).returncode != 0
+    with pytest.raises(subprocess.TimeoutExpired):
+        StopSignal().run(["sleep", "30"], input="in", text=True, timeout=0.7)
+    assert time.monotonic() - started < 10
+
+
 def test_a_stop_ends_the_command_and_what_it_started(tmp_path):
     stop = StopSignal()
     pid = tmp_path / "pid"
@@ -208,6 +225,17 @@ def server(tmp_path, monkeypatch):
 
 
 @needs_rsync
+def test_a_remote_store_that_answers_slowly_gets_its_copy(server):
+    """The look at the store before the sync takes longer than half a second (#265)."""
+    slow = server.bin / "sh"
+    slow.write_text('#!/bin/bash\n[ "$1" = -s ] && sleep 0.7\nexec /bin/sh "$@"\n')
+    slow.chmod(0o755)
+    server.run(StopSignal())
+    for name in server.names:
+        assert server.last_run(name)["success"], server.steps(name)
+        assert server.snapshots("remote", name) == {YESTERDAY: "one", TODAY: "two!"}
+
+
 def test_a_stop_during_the_backup_removes_the_unfinished_snapshot(server):
     first, second = server.names
     server.rsync_waits_on(f"*/source/{first}*")
