@@ -6,7 +6,7 @@ icon: lucide/lightbulb
 
 Things being considered, and not planned in a release yet. Some will happen, some won't, some need more thought before deciding. What is planned is on the [roadmap](roadmap.md), what is built is in the [changelog](changelog.md), and what will not be added follows from [what not to add](roadmap.md#what-not-to-add).
 
-## 💾 Backups
+## 💾 Backups {#backups}
 
 - **Recognise a database or app in a source**, and propose its [recipe](../user/databases/index.md): when the task form or the setup wizard finds a folder of Nextcloud, Immich, Home Assistant or Vaultwarden, a PostgreSQL or MySQL data folder or an SQLite file in a source, it offers to add the dump or the command before the backup that the recipe gives. For a remote source over the SSH connection the task already uses, without anything installed there. After 1.0
 - **Recipes for InfluxDB and Elasticsearch**, next to the [database and app recipes](../user/databases/index.md), when someone asks for them
@@ -14,6 +14,15 @@ Things being considered, and not planned in a release yet. Some will happen, som
 - **A retention policy you can set**: how many daily, weekly, monthly and yearly snapshots are kept, for all tasks or per task
 - **An encrypted remote store**, for a store at someone else's house. Without a format of its own, so a layer such as gocryptfs on the remote side. Restoring from it then takes more than `cp`, so [D1](decisions.md#d1) is looked at first. It goes with more than one remote store, below
 - **More than one remote store**, and a choice of stores per task: a copy at home and one at another address, or a task that stays on the server. It has a [design](features/more-remote-stores.md) with its use cases, and waits for someone who needs one of them
+
+## 🛟 Restoring {#restoring}
+
+Where [version 2](roadmap.md#v200) is heading.
+
+- **Browse and restore from the remote store** in the web UI, as from the local store now. When the local store is lost, that takes `rsync` on the command line today
+- **Recover the whole server from the remote store**: a new installation recognises the store, and takes over the tasks, the settings and the snapshots. For that the store needs a copy of the configuration. It can hold passwords, such as in a command before the backup, and the SSH keys give access to every machine, so what goes there, and how it is protected, is looked at first
+- **Put a database or an app back step by step**, as the opposite of its [recipe](../user/databases/index.md)
+- **A trial restore**: put something back in a place of its own now and then, and tell whether it worked. It goes further than the [check of a snapshot](../user/checking.md), which compares the files
 
 ## 📬 Being told
 
