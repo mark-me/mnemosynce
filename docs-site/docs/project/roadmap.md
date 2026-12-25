@@ -14,6 +14,10 @@ Mnemosynce orchestrates rsync for one home server, and stays that small: snapsho
 
 Each release has a theme. The order can change, and a feature may move to another release when that makes sense. ✅ marks what is on `main` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mnemosynce project](https://github.com/users/mark-me/projects/2) shows where each one stands. A known issue without a release is under [Not planned yet](#not-planned).
 
+### 🚑 v1.3.1 · Hotfix {#v131}
+
+- ✅ Backups go to the remote store again when the connection to it is slow · [#265](https://github.com/mark-me/mnemosynce/issues/265)
+
 ### 📝 v1.4.0 · Settings without YAML {#v140}
 
 - A form for the settings that concern every task, next to the form for the tasks · [Design](features/settings-form.md) · [#250](https://github.com/mark-me/mnemosynce/issues/250)
