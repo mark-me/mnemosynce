@@ -225,6 +225,16 @@ create_backup() {
         "${RSYNC_SSH[@]}" \
         "$DIR_SOURCE"/ "$DIR_WORK"/ >> "$FILE_LOG" 2> "$FILE_ERRORS" || rc=$?
     cat -- "$FILE_ERRORS" >> "$FILE_LOG" || true
+    # Files that were deleted after rsync listed them: a source that is in use.
+    # Everything else is there, and they are not in the source any more either.
+    if [[ $rc -eq 24 ]]; then
+        local gone
+        gone="Files and folders that disappeared during the backup, and are not in the snapshot: $(
+            grep -c ' has vanished: ' "$FILE_ERRORS" || true)"
+        log "$gone"
+        echo "$gone" >&2
+        rc=0
+    fi
     if [[ $rc -ne 0 ]]; then
         # on_exit removes the incomplete backup
         if [[ -n "$stopped" ]]; then

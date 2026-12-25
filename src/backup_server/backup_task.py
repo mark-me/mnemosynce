@@ -737,6 +737,8 @@ class BackupTask:
                 f"Task '{self._name}' step '{step_name}' succeeded",
                 "step_end", step=step_name, success=True,
             )
+            if result and (said := _last_line(_text(result.stderr))):
+                logger.info("Task '%s' step '%s': %s", self._name, step_name, said)
         elif stopped:
             self._event(
                 f"Task '{self._name}' step '{step_name}' stopped",
