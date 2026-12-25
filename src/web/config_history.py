@@ -32,6 +32,7 @@ SOURCES = {
     "editor": N_("Configuration editor"),
     "setup": N_("Setup wizard"),
     "task_form": N_("Task form"),
+    "settings_form": N_("General page"),
     "import": N_("Imported from another server"),
     "schedule": N_("Schedule page"),
     "restore": N_("Put back from an earlier version"),

@@ -40,6 +40,14 @@
   editor.getInputField().setAttribute("aria-describedby", keys.id);
   textarea.classList.add("d-none");
 
+  // ?line=12 opens the editor at that line, such as the one with a mistake
+  const line = Number(new URLSearchParams(location.search).get("line"));
+  if (Number.isInteger(line) && line > 0) {
+    editor.focus();
+    editor.setCursor(line - 1, 0);
+    editor.scrollIntoView(null, 100);
+  }
+
   // Keep CodeMirror theme in sync when the user toggles dark/light
   new MutationObserver(() => {
     editor.setOption("theme", isDark() ? "material-darker" : "default");

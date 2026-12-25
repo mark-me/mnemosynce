@@ -102,11 +102,18 @@
           <!-- Settings dropdown -->
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle
-               {% if request.endpoint and request.endpoint.startswith(('config_editor','connections','ssh_keys','tasks','transfer')) %}active{% endif %}" 
+               {% if request.endpoint and request.endpoint.startswith(('config_editor','connections','general','ssh_keys','tasks','transfer')) %}active{% endif %}"
                href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
               <i class="bi bi-gear me-1" aria-hidden="true"></i>{{ _("Settings") }}
             </a>
             <ul class="dropdown-menu">
+              <li>
+                <a class="dropdown-item
+                   {% if request.endpoint and request.endpoint.startswith('general') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('general') %}aria-current="page"{% endif %}
+                   href="{{ url_for('general.index') }}">
+                  <i class="bi bi-sliders me-2" aria-hidden="true"></i>{{ _("General") }}
+                </a>
+              </li>
               <li>
                 <a class="dropdown-item
                    {% if request.endpoint and request.endpoint.startswith('tasks') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('tasks') %}aria-current="page"{% endif %}

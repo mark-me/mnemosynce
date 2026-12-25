@@ -1,0 +1,16 @@
+# Made by tests/upgrade/make_data.py
+dir_backup_local: @ROOT@/store
+dir_backup_remote: @ROOT@/remote
+email_sender: backup@example.com
+email_report: me@example.com
+email_when: failures
+schedule:
+  cron: "0 3 * * *"
+  enabled: true
+tasks:
+  - name: photos
+    dir_source: @ROOT@/sources/photos/
+    excludes:
+      - "*.tmp"
+  - name: documents
+    dir_source: @ROOT@/sources/documents/

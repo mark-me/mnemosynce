@@ -4,7 +4,7 @@ icon: lucide/file-code
 
 # Configuration
 
-What Mnemosynce backs up, and where to, is in one file, `backup_config.yml`. Edit its tasks with [the task form](#the-task-form), or the whole file in the configuration editor of the web UI or with any text editor. The file is in YAML: a name, a colon and a value on each line, where the spaces at the start of a line matter. The [mail server and the push notifications](notifications.md) are not in it: you set those where you start Mnemosynce, such as in `.env`.
+What Mnemosynce backs up, and where to, is in one file, `backup_config.yml`. Edit its tasks with [the task form](#the-task-form) and most settings for all tasks on [the General page](#the-general-page), or the whole file in the configuration editor of the web UI or with any text editor. The file is in YAML: a name, a colon and a value on each line, where the spaces at the start of a line matter. The [mail server and the push notifications](notifications.md) are not in it: you set those where you start Mnemosynce, such as in `.env`.
 
 ![The configuration editor, with backup_config.yml](../images/screens/editor-light.webp#only-light){ .screenshot loading=lazy }
 ![The configuration editor, with backup_config.yml](../images/screens/editor-dark.webp#only-dark){ .screenshot loading=lazy }
@@ -127,6 +127,21 @@ The easiest way to set a schedule is the [Schedule page](scheduling.md), which w
 | `enabled` | Yes | `true` to activate the schedule, `false` to save it without running. The editor refuses a schedule without it, or with a value other than `true` or `false` |
 
 With `enabled: false` the schedule is kept but does not run. In a task, that switches off the runs of that task only, also when the global schedule is on.
+
+## :lucide-sliders-horizontal: The General page
+
+**Settings → :lucide-sliders-horizontal: General** has a form for the settings that concern every task: the email addresses, the days before the local store is full at which you are warned, the bandwidth limit of the sync and the monthly check. Each has a line on what it does and what counts when you leave it empty.
+
+![The General page, with the form for the settings of every task](../images/screens/general-light.webp#only-light){ .screenshot loading=lazy }
+![The General page, with the form for the settings of every task](../images/screens/general-dark.webp#only-dark){ .screenshot loading=lazy }
+
+- **Email** can be switched off: no email is sent then, and a save takes the addresses out of the configuration.
+- **A field left empty** is taken out of the configuration, so its default counts.
+- **The stores** are shown, and changed in the YAML editor.
+- **When the tasks run and when reports are emailed** is set on the [Schedule page](scheduling.md).
+- **The mail server and the notifications** that are set are shown, each with a link to its test on the Connections page. You change them [where you start Mnemosynce](notifications.md#the-mail-server).
+
+The form is checked as you type, with the same checks and messages as a save in the YAML editor. It writes the same `backup_config.yml`, and only the lines of a setting you changed: the comments and everything else stay as they were. Every save is kept in [the history of the configuration](#the-history-of-the-configuration). A file that is not valid YAML cannot be changed here: the page then says so, and links to the line in the editor.
 
 ## :lucide-square-pen: The task form
 

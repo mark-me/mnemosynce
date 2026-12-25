@@ -81,6 +81,7 @@ globalThis.document = {
   getElementById: element,
   documentElement: { getAttribute: () => "light" },
 };
+globalThis.location = { search: "?line=12" };
 globalThis.MutationObserver = class { observe() {} };
 """
 
@@ -106,6 +107,8 @@ def test_without_codemirror_the_text_box_stays(tmp_path):
 def test_with_codemirror_the_text_box_makes_way_for_the_editor(tmp_path):
     fake = """
 globalThis.CodeMirror = () => ({ on: () => {}, getValue: () => "", setOption: () => {},
-  getInputField: () => ({ setAttribute: () => {} }) });
+  getInputField: () => ({ setAttribute: () => {} }), focus: () => {},
+  setCursor: line => hidden.push(["cursor", line]), scrollIntoView: () => {} });
 """
-    assert _run_editor_script(tmp_path, fake) == '[["raw-yaml-input","d-none"]]'
+    # ... which opens at the line of the address, counted from 0
+    assert _run_editor_script(tmp_path, fake) == '[["raw-yaml-input","d-none"],["cursor",11]]'

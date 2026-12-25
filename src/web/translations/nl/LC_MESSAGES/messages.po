@@ -39,6 +39,10 @@ msgid "Task form"
 msgstr "Taakformulier"
 
 #: src/web/config_history.py
+msgid "General page"
+msgstr "Algemeen"
+
+#: src/web/config_history.py
 msgid "Imported from another server"
 msgstr "Geïmporteerd van een andere server"
 
@@ -1327,6 +1331,22 @@ msgstr "De volgende backup gebruikt %(store)s zoals die is."
 msgid "The next backup of %(task)s makes a snapshot, also when the source has no files."
 msgstr "De volgende backup van %(task)s maakt een snapshot, ook als de bron geen bestanden bevat."
 
+#: src/web/routes/general.py
+msgid "Fill in who the emails are from and who gets the reports, or switch email off."
+msgstr "Vul in van wie de e-mails komen en wie de rapporten krijgt, of zet e-mail uit."
+
+#: src/web/routes/general.py
+msgid ""
+"The settings cannot be written into the configuration as it is. Change them in the configuration "
+"editor."
+msgstr ""
+"De instellingen kunnen niet in de configuratie worden geschreven zoals die nu is. Wijzig ze in de"
+" configuratie-editor."
+
+#: src/web/routes/general.py
+msgid "General settings saved."
+msgstr "Algemene instellingen opgeslagen."
+
 #: src/web/routes/progress.py
 msgid "Nothing was stopped: that run has ended."
 msgstr "Er is niets gestopt: die was al klaar."
@@ -1805,6 +1825,11 @@ msgid "No backup for %(num)s day"
 msgid_plural "No backup for %(num)s days"
 msgstr[0] "Al %(num)s dag geen backup"
 msgstr[1] "Al %(num)s dagen geen backup"
+
+#: src/web/static/js/checked_form.js
+#, python-format
+msgid "Next runs: %(times)s"
+msgstr "Volgende backups: %(times)s"
 
 #: src/web/static/js/config_editor.js
 msgid "Unsaved changes"
@@ -2438,11 +2463,6 @@ msgid_plural "%(num)s snapshots"
 msgstr[0] "%(num)s snapshot"
 msgstr[1] "%(num)s snapshots"
 
-#: src/web/static/js/task_form.js
-#, python-format
-msgid "Next runs: %(times)s"
-msgstr "Volgende backups: %(times)s"
-
 #: src/web/static/js/wizard_connections.js
 msgid "Not all connection tests passed."
 msgstr "Niet alle verbindingstests zijn gelukt."
@@ -2570,7 +2590,8 @@ msgid "The hosts this key is for, separated by spaces; empty: every host."
 msgstr "De hosts waar deze sleutel voor is, met spaties ertussen; leeg: elke host."
 
 #: src/web/templates/web/_key_hosts.html src/web/templates/web/config_editor.html
-#: src/web/templates/web/schedule.html src/web/templates/web/task_form.html
+#: src/web/templates/web/general.html src/web/templates/web/schedule.html
+#: src/web/templates/web/task_form.html
 msgid "Save"
 msgstr "Opslaan"
 
@@ -2770,6 +2791,10 @@ msgstr "Dashboard"
 msgid "Tasks"
 msgstr "Taken"
 
+#: src/web/templates/web/base.html src/web/templates/web/general.html
+msgid "General"
+msgstr "Algemeen"
+
 #: src/web/templates/web/base.html src/web/templates/web/index.html src/web/templates/web/progress.html
 msgid "Progress"
 msgstr "Voortgang"
@@ -2964,10 +2989,6 @@ msgstr ""
 "voortaan. Doe dit één keer per machine, voordat je de SSH-verbinding test."
 
 #: src/web/templates/web/connections.html
-msgid "The mail server in the documentation"
-msgstr "De mailserver, in de documentatie"
-
-#: src/web/templates/web/connections.html
 msgid "Send test email to"
 msgstr "Testmail versturen naar"
 
@@ -2996,6 +3017,20 @@ msgstr ""
 #: src/web/templates/web/connections.html src/web/templates/web/dashboard.html
 msgid "Push notifications in the documentation"
 msgstr "Pushmeldingen, in de documentatie"
+
+#: src/web/templates/web/connections.html src/web/templates/web/general.html
+msgid "The mail server in the documentation"
+msgstr "De mailserver, in de documentatie"
+
+#: src/web/templates/web/connections.html src/web/templates/web/general.html
+#: src/web/templates/web/wizard_connections.html
+msgid "Email"
+msgstr "E-mail"
+
+#: src/web/templates/web/connections.html src/web/templates/web/general.html
+#: src/web/templates/web/wizard_connections.html
+msgid "Notifications"
+msgstr "Meldingen"
 
 #: src/web/templates/web/connections.html src/web/templates/web/snapshot_compare.html
 #: src/web/templates/web/task_form.html src/web/templates/web/wizard_connections.html
@@ -3030,10 +3065,6 @@ msgid "Host"
 msgstr "Host"
 
 #: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
-msgid "Email"
-msgstr "E-mail"
-
-#: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
 #, python-format
 msgid "Sends a test email through %(server)s, the mail server set in the environment variables."
 msgstr "Verstuurt een testmail via %(server)s, de mailserver die in de omgevingsvariabelen is ingesteld."
@@ -3053,10 +3084,6 @@ msgstr "De aanmeldgegevens komen daarvandaan: je hoeft hier niets in te vullen."
 #: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
 msgid "(leave blank to use sender)"
 msgstr "(leeg: naar de afzender)"
-
-#: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
-msgid "Notifications"
-msgstr "Meldingen"
 
 #: src/web/templates/web/csrf_error.html
 msgid ""
@@ -3247,10 +3274,6 @@ msgstr ""
 "%(pace)s bij."
 
 #: src/web/templates/web/dashboard.html
-msgid "The local store in the documentation"
-msgstr "De lokale opslag, in de documentatie"
-
-#: src/web/templates/web/dashboard.html
 msgid "The remote store in the documentation"
 msgstr "De externe opslag, in de documentatie"
 
@@ -3400,6 +3423,20 @@ msgstr "niet uitgevoerd"
 msgid "No backup runs recorded yet."
 msgstr "Er zijn nog geen backups gemaakt."
 
+#: src/web/templates/web/dashboard.html src/web/templates/web/general.html
+msgid "The local store in the documentation"
+msgstr "De lokale opslag, in de documentatie"
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/general.html
+#: src/web/templates/web/task_space.html
+msgid "Local store"
+msgstr "Lokale opslag"
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/general.html
+#: src/web/templates/web/task_space.html
+msgid "Remote store"
+msgstr "Externe opslag"
+
 #: src/web/templates/web/dashboard.html src/web/templates/web/history.html
 #: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
 msgid "Interrupted"
@@ -3438,14 +3475,6 @@ msgid "A backup that stopped in the documentation"
 msgstr "Een backup die niet meer loopt, in de documentatie"
 
 #: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
-msgid "Local store"
-msgstr "Lokale opslag"
-
-#: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
-msgid "Remote store"
-msgstr "Externe opslag"
-
-#: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
 #, python-format
 msgid "Counted %(when)s"
 msgstr "Geteld %(when)s"
@@ -3459,13 +3488,172 @@ msgstr "%(size)s vrij"
 msgid "Space"
 msgstr "Ruimte"
 
+#: src/web/templates/web/general.html
+msgid "The settings that concern every task."
+msgstr "De instellingen die voor elke taak gelden."
+
+#: src/web/templates/web/general.html
+msgid "The settings cannot be shown or changed here, as the configuration has a mistake."
+msgstr ""
+"De instellingen kunnen hier niet worden getoond of gewijzigd, omdat er een fout in de "
+"configuratie staat."
+
+#: src/web/templates/web/general.html
+msgid "Open the configuration editor"
+msgstr "Open de configuratie-editor"
+
+#: src/web/templates/web/general.html
+msgid "Stores"
+msgstr "Opslag"
+
+#: src/web/templates/web/general.html
+msgid "Where the snapshots and their second copy are kept."
+msgstr "Waar de snapshots en hun tweede kopie worden bewaard."
+
+#: src/web/templates/web/general.html
+msgid "Change the stores in the configuration editor"
+msgstr "Wijzig de opslag in de configuratie-editor"
+
+#: src/web/templates/web/general.html
+msgid "Send reports and warnings by email"
+msgstr "Rapporten en waarschuwingen per e-mail sturen"
+
+#: src/web/templates/web/general.html
+msgid "Switched off, no email is sent, and saving takes the addresses out of the configuration."
+msgstr ""
+"Staat dit uit, dan wordt er geen e-mail gestuurd, en haalt opslaan de adressen uit de "
+"configuratie."
+
+#: src/web/templates/web/general.html
+msgid "Working without email in the documentation"
+msgstr "Werken zonder e-mail, in de documentatie"
+
+#: src/web/templates/web/general.html
+msgid "Emails come from"
+msgstr "E-mails komen van"
+
+#: src/web/templates/web/general.html
+msgid "The address the emails are from. It is also the login of the mail server, unless SMTP_USER is set."
+msgstr ""
+"Het adres waar de e-mails vandaan komen. Het is ook de login van de mailserver, tenzij SMTP_USER "
+"is ingesteld."
+
+#: src/web/templates/web/general.html
+msgid "Reports go to"
+msgstr "Rapporten gaan naar"
+
+#: src/web/templates/web/general.html
+msgid "Who gets the reports and warnings."
+msgstr "Wie de rapporten en waarschuwingen krijgt."
+
+#: src/web/templates/web/general.html
+msgid "Copy when something failed (optional)"
+msgstr "Kopie als er iets is mislukt (optioneel)"
+
+#: src/web/templates/web/general.html
+msgid "Gets a copy of a report when something failed, and of a warning."
+msgstr "Krijgt een kopie van een rapport als er iets is mislukt, en van een waarschuwing."
+
+#: src/web/templates/web/general.html
+msgid "Fields for all tasks in the documentation"
+msgstr "Velden voor alle taken, in de documentatie"
+
+#: src/web/templates/web/general.html
+msgid "Warn before the local store is full, in days"
+msgstr "Waarschuwen voordat de lokale opslag vol is, in dagen"
+
+#: src/web/templates/web/general.html
+#, python-format
+msgid ""
+"Warns when the store would be full within this many days, at the pace it fills up. Empty: "
+"%(days)s days."
+msgstr ""
+"Waarschuwt als de opslag binnen zoveel dagen vol zou zijn, in het tempo waarin die nu volloopt. "
+"Leeg: %(days)s dagen."
+
+#: src/web/templates/web/general.html
+msgid "No limit"
+msgstr "Geen limiet"
+
+#: src/web/templates/web/general.html
+msgid ""
+"The most the sync to the remote store sends per second, such as 500K or 5M, for every task "
+"without a limit of its own. Empty: no limit."
+msgstr ""
+"Hoeveel er hoogstens per seconde naar de externe opslag wordt verstuurd, zoals 500K of 5M, voor "
+"elke taak zonder eigen limiet. Leeg: geen limiet."
+
+#: src/web/templates/web/general.html
+msgid ""
+"Compares the newest snapshots with their copy in the remote store, on the first night of each "
+"month. On by default."
+msgstr ""
+"Vergelijkt de nieuwste snapshots met hun kopie in de externe opslag, in de eerste nacht van elke "
+"maand. Staat standaard aan."
+
+#: src/web/templates/web/general.html
+msgid "The monthly check in the documentation"
+msgstr "De maandelijkse controle, in de documentatie"
+
+#: src/web/templates/web/general.html
+msgid "Set in another place"
+msgstr "Ergens anders ingesteld"
+
+#: src/web/templates/web/general.html
+msgid "When tasks run and reports are emailed"
+msgstr "Wanneer taken draaien en rapporten worden gemaild"
+
+#: src/web/templates/web/general.html
+msgid "Set it on the Schedule page"
+msgstr "Stel het in op de pagina Schema"
+
+#: src/web/templates/web/general.html
+msgid "Mail server"
+msgstr "Mailserver"
+
+#: src/web/templates/web/general.html
+msgid "Not set, or not complete"
+msgstr "Niet ingesteld, of niet volledig"
+
+#: src/web/templates/web/general.html
+msgid "Test the mail server"
+msgstr "Test de mailserver"
+
+#: src/web/templates/web/general.html
+msgid "Off"
+msgstr "Uit"
+
+#: src/web/templates/web/general.html
+msgid "Test the notifications"
+msgstr "Test de meldingen"
+
+#: src/web/templates/web/general.html
+msgid ""
+"The mail server and the notifications are set in the environment variables of Mnemosynce, as they"
+" hold passwords."
+msgstr ""
+"De mailserver en de meldingen worden ingesteld in de omgevingsvariabelen van Mnemosynce, omdat er"
+" wachtwoorden bij horen."
+
+#: src/web/templates/web/general.html src/web/templates/web/history.html
+msgid "Monthly check"
+msgstr "Maandelijkse controle"
+
+#: src/web/templates/web/general.html src/web/templates/web/task_form.html
+msgid "Speed limit of the sync"
+msgstr "Snelheidslimiet bij het versturen"
+
+#: src/web/templates/web/general.html src/web/templates/web/task_form.html
+msgid "The speed of the sync in the documentation"
+msgstr "De snelheid van het versturen, in de documentatie"
+
+#: src/web/templates/web/general.html src/web/templates/web/tasks.html
+msgid "YAML editor"
+msgstr "YAML-editor"
+
 #: src/web/templates/web/history.html
 msgid "Run History"
 msgstr "Geschiedenis"
-
-#: src/web/templates/web/history.html
-msgid "Monthly check"
-msgstr "Maandelijkse controle"
 
 #: src/web/templates/web/history.html
 msgid "A file or folder put back in the source."
@@ -4587,10 +4775,6 @@ msgid ""
 msgstr "Een eigen schema gaat voor het algemene; met Niet gepland loopt de taak alleen als je hem start."
 
 #: src/web/templates/web/task_form.html
-msgid "Speed limit of the sync"
-msgstr "Snelheidslimiet bij het versturen"
-
-#: src/web/templates/web/task_form.html
 msgid "The limit at the top, if any"
 msgstr "De algemene limiet, als die er is"
 
@@ -4601,10 +4785,6 @@ msgid ""
 msgstr ""
 "Hoeveel er hoogstens per seconde naar de externe opslag gaat, zoals 500K of 5M; 0 voor geen "
 "limiet. Leeg: de limiet bovenaan in de configuratie, als die er is."
-
-#: src/web/templates/web/task_form.html
-msgid "The speed of the sync in the documentation"
-msgstr "De snelheid van het versturen, in de documentatie"
 
 #: src/web/templates/web/task_form.html
 msgid "Late after, in days"
@@ -4696,10 +4876,6 @@ msgstr ""
 #: src/web/templates/web/task_space.html
 msgid "Not everything could be counted on the remote store; a dash marks what is missing."
 msgstr "In de externe opslag kon niet alles worden geteld; een streepje geeft aan wat ontbreekt."
-
-#: src/web/templates/web/tasks.html
-msgid "YAML editor"
-msgstr "YAML-editor"
 
 #: src/web/templates/web/tasks.html
 #, python-format

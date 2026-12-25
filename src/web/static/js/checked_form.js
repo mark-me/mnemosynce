@@ -1,8 +1,9 @@
-/* The task form: shows the fields that go with each choice, and checks the
- * task as it is typed.
+/* The task form and the form of the General page: shows the fields that go
+ * with each choice, and checks the form as it is typed. It works on the form
+ * with data-check-url, and shows what it finds in the element with data-checks.
  *
  * An element with data-show-when="field=value[,value]" shows only while that
- * radio button field has one of the values; of a ready-made dump, only the
+ * radio button or switch has one of the values; of a ready-made dump, only the
  * names its database takes, each marked optional or not. The check posts the
  * form to the server, a moment after the last key, and shows what a save
  * would refuse, the notes, such as a host without a trusted key, and the
@@ -12,9 +13,9 @@
 (function () {
   "use strict";
 
-  const form = document.getElementById("task-form");
+  const form = document.querySelector("form[data-check-url]");
   if (!form) return;
-  const checks = document.getElementById("task-checks");
+  const checks = form.querySelector("[data-checks]");
   const nextRuns = document.getElementById("next-runs");
   const dumpKind = document.getElementById("dump-kind");
   let timer = null;
@@ -31,6 +32,7 @@
       const [name, values] = el.dataset.showWhen.split("=");
       el.hidden = !values.split(",").includes(chosen(name));
     });
+    if (!dumpKind) return;
     const option = dumpKind.selectedOptions[0];
     const required = option.dataset.required.split(" ").filter(Boolean);
     const optional = option.dataset.optional.split(" ").filter(Boolean);
@@ -68,6 +70,7 @@
     const found = JSON.stringify([result.errors, result.notes]);
     if (found !== shown) showChecks(result);
     shown = found;
+    if (!nextRuns) return;
     nextRuns.hidden = !result.next_runs.length;
     nextRuns.textContent = result.next_runs.length
       ? _("Next runs: %(times)s", { times: result.next_runs.join(" · ") }) : "";
@@ -77,7 +80,7 @@
     checks.replaceChildren();
     if (result.errors.length) {
       const box = alert("danger", result.errors.map((text) => ({ text })));
-      box.id = "task-errors";
+      box.id = "form-errors";
       checks.append(box);
     }
     if (result.notes.length) checks.append(alert("warning", result.notes));
@@ -92,7 +95,7 @@
       });
       if (response.ok) show(await response.json());
     } catch (err) {
-      if (err.name !== "AbortError") console.warn("The task could not be checked", err);
+      if (err.name !== "AbortError") console.warn("The form could not be checked", err);
     }
   }
 
