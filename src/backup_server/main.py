@@ -9,7 +9,8 @@ from pathlib import Path
 from config import get_config
 
 from .backup_task import BackupTask, ended_by_error, refused_task, task_lock_held
-from .config_file import DEFAULT_EMAIL_WHEN, ConfigFile, email_addresses, sync_bandwidth_limit
+from .config_file import DEFAULT_EMAIL_WHEN, email_addresses, sync_bandwidth_limit
+from .config_problem import read_and_tell
 from .database import LOCAL, LogDB
 from .email_report import EmailReport, run_failed
 from .logging_config import setup_logging
@@ -77,7 +78,8 @@ def main(
 
     A task with a setting that cannot be used does not run, and fails with that
     as its reason. An error that nothing expected ends only the task it is in.
-    Both are stored and told as any failed run, and the tasks after it run.
+    Both are stored and told as any failed run, and the tasks after it run. A
+    configuration that cannot be used at all is told at once (``config_problem``).
 
     Each run is written down as it starts, so one that is interrupted can be
     found later. First, runs that were interrupted before are stored as such;
@@ -100,6 +102,7 @@ def main(
 
     Raises:
         ValueError: If *task_name* is set and names a task that does not exist.
+        Exception: As ``ConfigFile.read``, when the configuration cannot be used.
     """
     setup_logging()
     if mail_settings is None:
@@ -110,9 +113,9 @@ def main(
     app_log_path = Path("log.json").resolve()
     log_start_pos = app_log_path.stat().st_size if app_log_path.exists() else 0
 
-    config = ConfigFile(file_config=file_config)
-    backup = config.read()
     cfg = get_config()
+    config = read_and_tell(file_config, mail_settings, Path(cfg.DB_PATH).parent)
+    backup = config.backup_config
 
     # Filter to the requested task when a name is supplied.
     tasks_to_run = backup["tasks"]

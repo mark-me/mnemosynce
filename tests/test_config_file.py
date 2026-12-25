@@ -49,9 +49,9 @@ def test_missing_required_top_level_key(tmp_path):
 def test_missing_task_name(tmp_path):
     data = minimal_data(tmp_path)
     del data["tasks"][0]["name"]
-    config_file = write_config(tmp_path, data)
-    with pytest.raises(KeyError, match="name"):
-        ConfigFile(file_config=str(config_file)).read()
+    config = ConfigFile(file_config=str(write_config(tmp_path, data)))
+    assert config.read()["tasks"] == []
+    assert config.problems == ["Task 1 in the list has no name, so it does not run."]
 
 
 def test_missing_task_dir_source(tmp_path):
@@ -92,5 +92,6 @@ def test_duplicate_task_names_rejected(tmp_path):
     data = minimal_data(tmp_path)
     data["tasks"].append(dict(data["tasks"][0]))
     config_file = write_config(tmp_path, data)
-    with pytest.raises(ValueError, match="photos"):
-        ConfigFile(file_config=str(config_file)).read()
+    config = ConfigFile(file_config=str(config_file))
+    assert len(config.read()["tasks"]) == 1
+    assert "another task has the same name" in config.refused_tasks["photos"][0]

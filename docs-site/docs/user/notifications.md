@@ -176,7 +176,7 @@ Mnemosynce can send a short message to your phone or another service when someth
     }
     ```
 
-    `event` is `run_failed`, `backups_stopped`, `store`, `check`, `email_failed` or `test`. `problem` is `false` when a warning is over, and for a test.
+    `event` is `run_failed`, `configuration`, `backups_stopped`, `store`, `check`, `email_failed` or `test`. `problem` is `false` when a warning is over, and for a test.
 
 !!! warning "A public server reads along"
 
