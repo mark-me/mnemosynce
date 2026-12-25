@@ -79,9 +79,9 @@ def test_revert_discards_the_edits(app, client):
 
     forms = Forms(page)
     assert forms.submits("Save") == "/config/"
-    assert forms.submits("Revert") == "/config/reset"
-    page = client.post(forms.submits("Revert"), follow_redirects=True).get_data(as_text=True)
-    assert "Edits discarded" in page and "[edited]" not in page
+    assert forms.submits("Discard changes") == "/config/reset"
+    page = client.post("/config/reset", follow_redirects=True).get_data(as_text=True)
+    assert "Your changes are discarded" in page and "[edited]" not in page
     assert config.read_text(encoding="utf-8") == saved
 
 

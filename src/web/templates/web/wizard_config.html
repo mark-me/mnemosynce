@@ -59,14 +59,14 @@
   {% endif %}
 </div>
 <p class="text-body-secondary small mb-3">
-  {% trans path=config.CONFIG_PATH %}Define your backup sources, destinations, and email settings.
-  Edit the YAML below and click <strong>Save</strong>.
-  File: <code>{{ path }}</code>{% endtrans %}
+  {% trans path=config.CONFIG_PATH %}Fill in below which folders to back up, where the
+  backups go, and who gets the emails, and click <strong>Save configuration</strong>. It is
+  the file <code>{{ path }}</code>.{% endtrans %}
 </p>
 
 {% if errors %}
 <div class="alert alert-danger py-2 mb-3">
-  <strong><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ _("Validation errors:") }}</strong>
+  <strong><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ _("This is not right yet:") }}</strong>
   <ul class="mb-0 mt-1 ps-3">
     {% for error in errors %}<li class="small">{{ error }}</li>{% endfor %}
   </ul>

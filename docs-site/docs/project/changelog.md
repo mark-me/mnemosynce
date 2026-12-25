@@ -6,6 +6,12 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
+## 🚧 Unreleased
+
+### 🔄 Changed
+
+- The web UI says in plain words what it said in developer's words, in English and in Dutch, with the same words as the user guide. On the Schedule page a task has its *own schedule* or follows the *global schedule*, instead of *override* and *inherits global*; *Revert* in the configuration editor is *Discard changes*; and the messages about connections, keys and the configuration say what to do. Nothing works differently, and the settings in the configuration keep their names
+
 ## 📦 v1.2.1 {#v121}
 
 <span class="md-tag">Release</span>

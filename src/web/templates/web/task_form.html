@@ -60,7 +60,7 @@
       </fieldset>
 
       <div class="mb-3">
-        <label class="form-label fw-semibold" for="excludes">{{ _("Excludes") }}</label>
+        <label class="form-label fw-semibold" for="excludes">{{ _("Leave out") }}</label>
         <textarea class="form-control font-monospace" id="excludes" name="excludes" rows="3"
                   placeholder="{{ _('Nothing left out') }}">{{ values.excludes }}</textarea>
         {{ hint(_("What the backup leaves out, one pattern per line, as rsync reads them: *.tmp leaves out every .tmp file, cache/ every folder named cache."),
@@ -81,7 +81,7 @@
           {% endfor %}
         </div>
         {{ hint(_("Runs on the machine of the source, right before the backup copies: a dump makes a consistent copy of a database, which the backup then takes."),
-                "user/databases/index", "ready-made-dump-settings", _("Dump settings in the documentation")) }}
+                "user/databases/index", "ready-made-dump-settings", _("Database settings in the documentation")) }}
 
         <div class="row g-2 mt-1" data-show-when="before_kind=dump">
           <div class="col-sm-4">
@@ -131,13 +131,13 @@
           {% else %}{{ _("No global schedule is enabled: the task runs only when you start it.") }}{% endif %}
         </div>
         <div data-show-when="schedule_kind=own" style="max-width: 20rem">
-          <label class="form-label small mb-1" for="cron">{{ _("Cron expression, in the server's time zone") }}</label>
+          <label class="form-label small mb-1" for="cron">{{ _("When, as a cron expression in the server's time zone") }}</label>
           <input type="text" class="form-control font-monospace" id="cron" name="cron" value="{{ values.cron }}"
                  placeholder="0 3 * * *" autocomplete="off">
         </div>
         <div class="small mt-2" id="next-runs" hidden></div>
         {{ hint(_("A schedule of its own goes before the global one; with Not scheduled, the task runs only when you start it."),
-                "user/scheduling", "per-task-schedule-overrides", _("Per-task schedules in the documentation")) }}
+                "user/scheduling", "per-task-schedule-overrides", _("A schedule for one task in the documentation")) }}
       </fieldset>
     </div>
   </div>
@@ -145,11 +145,11 @@
   <div class="card shadow-sm mb-3">
     <div class="card-body row g-3">
       <div class="col-sm-6">
-        <label class="form-label fw-semibold" for="bandwidth">{{ _("Bandwidth limit of the sync") }}</label>
+        <label class="form-label fw-semibold" for="bandwidth">{{ _("Speed limit of the sync") }}</label>
         <input type="text" class="form-control" id="bandwidth" name="sync_bandwidth_limit"
                value="{{ values.sync_bandwidth_limit }}" placeholder="{{ _('The limit at the top, if any') }}" autocomplete="off">
         {{ hint(_("The most its sync to the remote store sends per second, such as 500K or 5M; 0 for no limit. Empty: the limit at the top of the configuration, if any."),
-                "user/configuration", "the-bandwidth-of-the-sync", _("The bandwidth of the sync in the documentation")) }}
+                "user/configuration", "the-bandwidth-of-the-sync", _("The speed of the sync in the documentation")) }}
       </div>
       <div class="col-sm-6">
         <label class="form-label fw-semibold" for="stale-after">{{ _("Late after, in days") }}</label>

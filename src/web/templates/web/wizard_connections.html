@@ -9,8 +9,8 @@
   <h1 class="h5 mb-0"><i class="bi bi-wifi me-2 text-success" aria-hidden="true"></i>{{ _("Test Connections") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
 </div>
 <p class="text-body-secondary small mb-3">
-  {% trans %}Verify that the backup server can reach every remote host and your email
-  provider. All cards must pass before you can continue.{% endtrans %}
+  {% trans %}Check that this server can reach every other machine and your mail server. The
+  test of every machine must pass before you can continue.{% endtrans %}
 </p>
 
 {# Overall status banner — hidden until JS updates it #}
@@ -39,8 +39,9 @@
         </div>
         <div class="card-body">
           <p class="text-body-secondary small mb-3">
-            {% trans %}Tests ping, SSH login, and whether the remote directory exists.
-            SSH decides: a host that does not answer ping passes when SSH works.{% endtrans %}
+            {% trans %}Tests a ping, logging in over SSH, and whether the folder exists
+            there. SSH decides: a machine that does not answer the ping passes when SSH
+            works.{% endtrans %}
           </p>
           <div class="row g-2 mb-2">
             <div class="col-5">
@@ -55,7 +56,7 @@
             </div>
             <div class="col-12">
               <label class="form-label small mb-1" for="ssh-path-{{ loop.index }}">
-                {{ _("Directory") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
+                {{ _("Folder") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
               </label>
               <input type="text" id="ssh-path-{{ loop.index }}" class="form-control form-control-sm ssh-path-{{ loop.index }}"
                      value="{{ rh.path }}">
@@ -70,7 +71,7 @@
             {% if rh.public_key %}
             <button class="btn btn-outline-secondary btn-sm"
                     id="copy-btn-{{ loop.index }}"
-                    title="{{ _('Trust host key first, then copy the public key to this host') }}"
+                    title="{{ _('Trust the host key first, then copy the public key to this machine') }}"
                     data-bs-toggle="collapse" aria-expanded="false"
                     aria-controls="copy-form-{{ loop.index }}"
                     data-bs-target="#copy-form-{{ loop.index }}">
@@ -84,7 +85,7 @@
             <div class="input-group input-group-sm">
               <input type="password"
                      class="form-control form-control-sm copy-password-{{ loop.index }}"
-                     placeholder="{{ _('Remote password') }}" autocomplete="off"
+                     placeholder="{{ _('Password on that machine') }}" autocomplete="off"
                      aria-label="{{ _('The password of %(login)s', login=rh.user ~ '@' ~ rh.host) }}">
               <button class="btn btn-warning btn-sm"
                       id="copy-submit-{{ loop.index }}"
@@ -113,8 +114,8 @@
         </div>
         <div class="card-body">
           <p class="text-body-secondary small mb-3">
-            {% trans %}Tests ping, SSH login, and optionally a remote directory.
-            SSH decides: a host that does not answer ping passes when SSH works.{% endtrans %}
+            {% trans %}Tests a ping, logging in over SSH and, if you like, a folder there.
+            SSH decides: a machine that does not answer the ping passes when SSH works.{% endtrans %}
           </p>
           <div class="row g-2 mb-3">
             <div class="col-5">
@@ -127,7 +128,7 @@
             </div>
             <div class="col-12">
               <label class="form-label small mb-1" for="ssh-path-1">
-                {{ _("Directory") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
+                {{ _("Folder") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
               </label>
               <input type="text" id="ssh-path-1" class="form-control form-control-sm ssh-path-1" placeholder="/home/me">
             </div>
@@ -155,11 +156,11 @@
       </div>
       <div class="card-body">
         <p class="text-body-secondary small mb-3">
-          {% if mail_server %}{% trans server=mail_server %}Sends a test email through {{ server }}, the mail server
-          set in the environment.{% endtrans %}{% else %}{% trans %}Sends a test
-          email through the mail server set in the environment. Its settings are not
-          complete yet: the test says which one is missing.{% endtrans %}{% endif %} {% trans %}The login and
-          password are read from there: no credentials needed here.{% endtrans %}
+          {% if mail_server %}{% trans server=mail_server %}Sends a test email through
+          {{ server }}, the mail server set in the environment variables.{% endtrans %}{% else %}{% trans %}Sends a test
+          email through the mail server set in the environment variables. Its settings are
+          not complete yet: the test says which one is missing.{% endtrans %}{% endif %} {% trans %}The login
+          and password come from there: you fill in nothing here.{% endtrans %}
         </p>
         <div class="mb-3">
           <label class="form-label small mb-1" for="email-recipient">
@@ -193,9 +194,10 @@
       </div>
       <div class="card-body">
         <p class="text-body-secondary small mb-3">
-          {% if notifier %}{% trans service=notifier %}Sends a test notification through {{ service }}, the service
-          set in the environment.{% endtrans %}{% else %}{% trans %}The settings of the notifications in the
-          environment are not right: the test says what is wrong.{% endtrans %}{% endif %}
+          {% if notifier %}{% trans service=notifier %}Sends a test notification through
+          {{ service }}, the service set in the environment variables.{% endtrans %}{% else %}{% trans %}The
+          environment variables of the notifications are not right: the test says what is
+          wrong.{% endtrans %}{% endif %}
         </p>
         <button class="btn btn-success btn-sm w-100" id="notify-btn" onclick="runNotifyTest()">
           <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run test") }}
@@ -215,7 +217,7 @@
 {% if setup_status.connection %}
 <p class="text-body-secondary small mt-2 mb-2">
   <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-  {{ _("A test was passed in a previous session. Run the tests above to re-verify all connections before continuing.") }}
+  {{ _("A test passed earlier. Test all connections above again before you continue.") }}
 </p>
 {% endif %}
 

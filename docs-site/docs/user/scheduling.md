@@ -6,9 +6,9 @@ icon: lucide/history
 
 Backups run by themselves on a schedule, and you can start one yourself at any time. All tasks follow one schedule, unless you give a task its own.
 
-## :lucide-history: Global default schedule
+## :lucide-history: Global schedule {#global-default-schedule}
 
-Go to **:lucide-history: Schedule** in the menu (or the Schedule step of the setup wizard) and fill in **Global default schedule**. It is for every task without a schedule of its own.
+Go to **:lucide-history: Schedule** in the menu (or the Schedule step of the setup wizard) and fill in **Global schedule**. It is for every task without a schedule of its own.
 
 ![The Schedule page: the global schedule, the upcoming runs, and the tasks' own schedules](../images/screens/schedule-light.webp#only-light){ .screenshot loading=lazy }
 ![The Schedule page: the global schedule, the upcoming runs, and the tasks' own schedules](../images/screens/schedule-dark.webp#only-dark){ .screenshot loading=lazy }
@@ -22,22 +22,22 @@ Pick one of the ready-made schedules, or type your own as a [cron expression](#c
 | Weekly Sun 03:00 | `0 3 * * 0` | Sunday nights |
 | Monthly 1st | `0 4 1 * *` | First day of each month, at 04:00 |
 
-Check **Enable automatic scheduling** and click **:lucide-save: Save**. The upcoming runs table updates immediately to show the next scheduled time for each task.
+Tick **Make backups by this schedule** and click **:lucide-save: Save**. The upcoming runs table updates immediately to show the next scheduled time for each task.
 
 !!! note "Times are in the server's time zone"
     A schedule runs at the time it says on the server's clock, in summer and in winter. The Schedule page names the time zone. See [the time zone](#the-time-zone).
 
 ## :lucide-list-checks: A schedule for one task {#per-task-schedule-overrides}
 
-Below the global schedule, the **Per-task overrides** section shows a card for each task. A task that follows the global schedule is labelled **inherits global**. To give a task its own schedule:
+Below the global schedule, the section **A schedule for one task** shows a card for each task. A task that follows the global schedule is labelled **global schedule**. To give a task its own schedule:
 
 1. Enter a cron expression in that task's card.
-2. Check **Enable for this task**.
-3. Click **:lucide-save: Save override**.
+2. Tick **Make backups by this schedule**.
+3. Click **:lucide-save: Save schedule**.
 
-The task card is then labelled **override** and its row in the upcoming runs table shows its own schedule.
+The task card is then labelled **own schedule** and its row in the upcoming runs table shows its own schedule.
 
-To let a task follow the global schedule again, click **Reset** on its card. The [task form](configuration.md#the-task-form) sets the same: the global schedule, one of its own, or none.
+To let a task follow the global schedule again, click **Use the global schedule** on its card. The [task form](configuration.md#the-task-form) sets the same: the global schedule, one of its own, or none.
 
 !!! example "Example — different times for different tasks"
     A server backup runs at 04:00 while a desktop backup runs at 22:00 (when the desktop is most likely to be on):
@@ -111,9 +111,9 @@ When every run is emailed (`email_when: every_run`, the default, with the addres
 
 ## :lucide-circle-pause: Disabling a schedule
 
-Uncheck **Enable automatic scheduling** (or **Enable for this task** for a task's own schedule) and click **Save**. The schedule itself is kept, so you can switch it on again later.
+Untick **Make backups by this schedule**, for the global schedule or on the card of a task, and save. The schedule itself is kept, so you can switch it on again later.
 
-Click **Remove** to delete the global schedule entirely, or **Reset** on a task card to let it follow the global schedule again.
+Click **Remove** to delete the global schedule entirely, or **Use the global schedule** on a task card to let it follow the global schedule again.
 
 ## :lucide-mail: Email reports
 

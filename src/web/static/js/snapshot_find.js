@@ -63,7 +63,7 @@
       status.textContent = _("Searching %(name)s, snapshot %(at)s of %(total)s…",
         { name: ev.snapshot, at: ev.done + 1, total: ev.total });
     } else if (ev.type === "progress") {
-      status.textContent = _("Searching %(name)s: %(count)s entries…",
+      status.textContent = _("Searching %(name)s: %(count)s files and folders…",
         { name: ev.snapshot, count: num(ev.scanned) });
     } else if (ev.type === "file") {
       showFile(ev);

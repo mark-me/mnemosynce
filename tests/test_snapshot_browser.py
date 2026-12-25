@@ -149,7 +149,7 @@ def test_resolve_refuses_names_that_leave_the_folder(store):
 def test_a_large_folder_shows_its_first_entries(client, store, monkeypatch):
     monkeypatch.setattr(browser, "MAX_ENTRIES", 2)
     html = client.get("/snapshots/photos/2026-12-18/").get_data(as_text=True)
-    assert "The first 2 of 7 entries" in html
+    assert "The first 2 of 7 files and folders" in html
 
 
 # --- downloading --------------------------------------------------------------------

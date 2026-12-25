@@ -194,7 +194,7 @@ def load_task_names(app) -> list[str]:
         return []
     if not isinstance(raw, dict):
         raise TaskConfigError(
-            _("%(file)s does not contain a mapping at the top level", file=config.name))
+            _("%(file)s is not made of settings, each written as name: value", file=config.name))
     tasks = raw.get("tasks") or []
     if not isinstance(tasks, list):
         raise TaskConfigError(_("'tasks' in %(file)s is not a list", file=config.name))

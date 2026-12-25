@@ -8,9 +8,10 @@
 {% block content %}
 <h1 class="h4 mb-1"><i class="bi bi-key me-2" aria-hidden="true"></i>{{ _("SSH Keys") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
 <p class="text-body-secondary small mb-4">
-  {% trans %}Generate ed25519 keypairs for passwordless SSH access to source and
-  destination machines. Private keys never leave this server.
-  Copy the public key to <code>~/.ssh/authorized_keys</code> on each remote host.{% endtrans %}
+  {% trans %}With an SSH key this server logs in to the machines of the sources and the
+  remote store without a password. A key has two parts: the private key never leaves this
+  server, and the public key goes into <code>~/.ssh/authorized_keys</code> on each other
+  machine.{% endtrans %}
 </p>
 
 {{ remote.section(store, none) }}
@@ -84,8 +85,8 @@
     </div>
     <div class="card-body">
       <p class="small text-body-secondary mb-2">
-        {% trans %}Public key — copy this to <code>~/.ssh/authorized_keys</code>
-        on the remote host:{% endtrans %}
+        {% trans %}Public key: copy this to <code>~/.ssh/authorized_keys</code> on the other
+        machine:{% endtrans %}
         {{ help.help_link("user/ssh-keys", "copying-the-public-key-to-a-remote-host", _("Copying the key in the documentation")) }}
       </p>
       <div class="input-group input-group-sm">
@@ -102,7 +103,7 @@
       {% if not key.has_private %}
       <div class="alert alert-warning py-1 px-2 mt-2 small mb-0">
         <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
-        {{ _("Private key file not found — this key may not work.") }}
+        {{ _("The file of the private key was not found: this key may not work.") }}
       </div>
       {% endif %}
       {{ ties.offered(key, known_hosts, none) }}
