@@ -16,7 +16,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 ### 🚑 v1.2.2 · Hotfix {#v122}
 
-- A backup to a new or empty local store leaves the older snapshots on the remote store · [#222](https://github.com/mark-me/mnemosynce/issues/222)
+- ✅ A backup to a new or empty local store leaves the older snapshots on the remote store · [#222](https://github.com/mark-me/mnemosynce/issues/222)
 
 ### 📌 Not planned yet {#not-planned}
 
