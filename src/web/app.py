@@ -64,6 +64,7 @@ def create_app(config: BaseConfig = None) -> Flask:
     from web.routes.config_editor import bp as config_editor_bp
     from web.routes.connections import bp as connections_bp
     from web.routes.dashboard import bp as dashboard_bp
+    from web.routes.general import bp as general_bp
     from web.routes.main import bp as main_bp
     from web.routes.progress import bp as progress_bp
     from web.routes.schedule import bp as schedule_bp
@@ -81,6 +82,7 @@ def create_app(config: BaseConfig = None) -> Flask:
     app.register_blueprint(ssh_keys_bp)
     app.register_blueprint(schedule_bp)
     app.register_blueprint(dashboard_bp)
+    app.register_blueprint(general_bp)
     app.register_blueprint(progress_bp)
     app.register_blueprint(snapshots_bp)
     app.register_blueprint(tasks_bp)

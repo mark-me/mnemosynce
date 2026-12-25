@@ -8,6 +8,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- **A form for the general settings.** The new **General** page under Settings has the email addresses, the warning for a store that fills up, the bandwidth limit for every task and the monthly check, so these no longer take YAML. It checks as you type, keeps the comments in the file, and shows which mail server and notification service are set, with a link to their test. See [the General page](../user/configuration.md#the-general-page) ([#254](https://github.com/mark-me/mnemosynce/issues/254))
+
 ## 📦 v1.3.1 {#v131}
 
 <span class="md-tag">Release</span>

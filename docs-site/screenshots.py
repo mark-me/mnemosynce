@@ -563,6 +563,7 @@ def screens(app) -> list[Screen]:
         Screen("restore", f"/snapshots/documents/{docs[-2]}/restore?path=taxes/2026"),
         Screen("check", f"/snapshots/nextcloud/checks/{id_check}"),
         Screen("editor", "/config/"),
+        Screen("general", "/general/"),
         Screen("task-form", "/tasks/nextcloud/edit"),
         Screen("config-history", "/config/history/"),
         Screen("schedule", "/schedule/"),

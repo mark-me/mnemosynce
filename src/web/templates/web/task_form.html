@@ -161,9 +161,9 @@
     </div>
   </div>
 
-  <div id="task-checks" aria-live="polite">
+  <div data-checks aria-live="polite">
     {% if errors %}
-    <div class="alert alert-danger py-2" id="task-errors">
+    <div class="alert alert-danger py-2" id="form-errors">
       <ul class="mb-0 ps-3">{% for error in errors %}<li class="small">{{ error }}</li>{% endfor %}</ul>
     </div>
     {% endif %}
@@ -181,5 +181,5 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{{ url_for('static', filename='js/task_form.js') }}"></script>
+<script src="{{ url_for('static', filename='js/checked_form.js') }}"></script>
 {% endblock %}

@@ -100,6 +100,6 @@ A check that fails after setup, for example a schedule you switched off, shows i
 Once setup is complete, the menu at the top changes:
 
 - **Before setup** — the menu shows the four steps of the wizard, with the ones that are not done yet in yellow.
-- **After setup** — the menu shows Dashboard, Progress, Snapshots and Schedule, and **Settings** with Tasks, Configuration, SSH Keys, Connections and Move to another server.
+- **After setup** — the menu shows Dashboard, Progress, Snapshots and Schedule, and **Settings** with General, Tasks, Configuration, SSH Keys, Connections and Move to another server.
 
 When you open Mnemosynce, you start on the dashboard, or in the wizard while setup is not finished.
