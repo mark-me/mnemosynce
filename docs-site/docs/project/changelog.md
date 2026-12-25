@@ -6,23 +6,21 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
-## 🚧 Unreleased
-
-### 🔄 Changed
-
-- The web UI says in plain words what it said in developer's words, in English and in Dutch, with the same words as the user guide. On the Schedule page a task has its *own schedule* or follows the *global schedule*, instead of *override* and *inherits global*; *Revert* in the configuration editor is *Discard changes*; and the messages about connections, keys and the configuration say what to do. Nothing works differently, and the settings in the configuration keep their names
-
 ## 📦 v1.2.2 {#v122}
 
 <span class="md-tag">Release</span>
 
 **🗓️** 2026-12-25
 
-A hotfix: a backup to an empty local store no longer removes the older snapshots from the remote store. Update before you replace the drive of the local store, and when that drive may not be mounted after a restart. An update asks nothing of you.
+A backup to an empty local store no longer removes the older snapshots from the remote store, and the web UI speaks in plain words. Update before you replace the drive of the local store, and when that drive may not be mounted after a restart. An update asks nothing of you.
 
 ### 🩹 Fixed
 
 - When the local store was new or empty, because its drive was replaced or not mounted, the first backup removed every older snapshot of the task from the remote store, which could hold the only copy, and said that it succeeded. The sync now only removes a snapshot that this local store sent itself and that its retention removed. Older snapshots stay on the remote store until you remove them. See [restoring from the remote store](../user/restoring.md#restoring-from-the-remote-store) ([#222](https://github.com/mark-me/mnemosynce/issues/222))
+
+### 🔄 Changed
+
+- The web UI says in plain words what it said in developer's words, in English and in Dutch, with the same words as the user guide. On the Schedule page a task has its *own schedule* or follows the *global schedule*, instead of *override* and *inherits global*; *Revert* in the configuration editor is *Discard changes*; and the messages about connections, keys and the configuration say what to do. Nothing works differently, and the settings in the configuration keep their names
 
 ## 📦 v1.2.1 {#v121}
 
