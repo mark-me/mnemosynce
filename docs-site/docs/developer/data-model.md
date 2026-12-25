@@ -65,6 +65,9 @@ erDiagram
     store_marker {
         text store PK
     }
+    empty_source {
+        text id_task PK
+    }
     summary {
         integer id PK
     }
@@ -102,6 +105,7 @@ The lines are dotted because the database does not enforce them: there is no tab
 | `remote_snapshot_space` | As `snapshot_space`, for the remote store | `id_task` + `snapshot` | Current: each count replaces the task's rows |
 | `store_warning_state` | A store (`local` or `remote`), in the warning that it fills up | `store` | Current |
 | `store_marker` | A store by its path: whether it had its marker, whether it was accepted without, and since when it is refused (see [the backup engine](backup-engine.md#whether-a-store-is-the-one-used-before-store_markerpy)) | `store` | Current |
+| `empty_source` | A task whose source has no files while its newest snapshot has: the source, whether it was accepted so, and since when no backup is made of it (see [the backup engine](backup-engine.md#a-source-without-files)) | `id_task` | Current |
 | `restore_run` | One restore to the source | `id` | History |
 | `check_run` | One check of a snapshot against the remote store or the source | `id` | History |
 | `summary` | When the last weekly summary was sent | `id`, always 1 | Current |

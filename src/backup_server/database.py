@@ -201,6 +201,17 @@ class LogDB:
                 dt_missing      REAL
             )"""
         )
+        # The tasks whose source had no files while the newest snapshot has them
+        # (see backup_task.py): dt_empty since when no backup is made of it,
+        # accepted when the owner said that it is meant to be so
+        cursor.execute(
+            """CREATE TABLE IF NOT EXISTS empty_source
+            (   id_task         TEXT PRIMARY KEY,
+                source          TEXT,
+                accepted        INTEGER,
+                dt_empty        REAL
+            )"""
+        )
         # Restores of a file or folder to the source (see backup_server.restore),
         # apart from the backup runs, whose results tell whether a task is backed
         # up. A row without dt_end is a restore that is going, or was interrupted.
@@ -421,6 +432,42 @@ class LogDB:
         with self.db:
             self.db.execute("INSERT OR REPLACE INTO store_marker VALUES (?, ?, ?, ?)",
                             (_store_path(store), marked, accepted, dt_missing))
+
+    # ------------------------------------------------------------------
+    # Whether a source has no files any more (backup_task.py)
+    # ------------------------------------------------------------------
+
+    def empty_source(self, task: str, source: str) -> dict:
+        """What is known of the *source* of *task*: whether it is ``accepted``
+        without files, and ``dt_empty``, since when no backup is made of it as
+        it has none, or None. Another source of the task than the one that was
+        empty is not known."""
+        row = self.db.execute(
+            "SELECT accepted, dt_empty FROM empty_source WHERE id_task = ? AND source = ?",
+            (task, _store_path(source)),
+        ).fetchone() or (0, None)
+        return {"accepted": bool(row[0]), "dt_empty": row[1]}
+
+    def miss_source(self, task: str, source: str) -> None:
+        """No backup is made of the source: it has no files."""
+        since = self.empty_source(task, source)["dt_empty"] or time.time()
+        self._set_empty_source(task, source, accepted=0, dt_empty=since)
+
+    def accept_source(self, task: str, source: str) -> None:
+        """The next backup of the task may be of a source without files."""
+        self._set_empty_source(task, source, accepted=1, dt_empty=None)
+
+    def source_backed_up(self, task: str) -> None:
+        """A backup of the task was made: nothing is wrong with its source, and
+        it was accepted for this backup only."""
+        with self.db:
+            self.db.execute("DELETE FROM empty_source WHERE id_task = ?", (task,))
+
+    def _set_empty_source(self, task: str, source: str, accepted: int,
+                          dt_empty: float | None) -> None:
+        with self.db:
+            self.db.execute("INSERT OR REPLACE INTO empty_source VALUES (?, ?, ?, ?)",
+                            (task, _store_path(source), accepted, dt_empty))
 
     def snapshot_space(self, task: str, store: str = LOCAL) -> list[dict]:
         """The task's snapshots on *store* as last counted, newest first:

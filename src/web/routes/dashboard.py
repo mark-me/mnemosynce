@@ -10,6 +10,7 @@ GET /dashboard/history       — paginated run history (all tasks or one task)
 GET /dashboard/history/<task> — history filtered to one task
 POST /dashboard/missed/dismiss — stop warning of a missed run
 POST /dashboard/store/accept — use a store that is not the one used before
+POST /dashboard/source/accept — back up a source that has no files any more
 """
 
 import logging
@@ -84,6 +85,7 @@ def index():
         late=_late_tasks(),
         stores=_stores(),
         refused_stores=_refused_stores(db),
+        empty_sources=_empty_sources(db),
         nobody_told=nobody_told(current_app._get_current_object()),
     )
 
@@ -150,6 +152,48 @@ def accept_store():
                 log_db.accept_store(store)
                 logger.info("The store %s is accepted as it is", store)
                 flash(_("The next backup uses %(store)s as it is.", store=store), "success")
+    return redirect(url_for("dashboard.index"))
+
+
+def _configured_sources() -> dict[str, str]:
+    """The source of each task in the configuration, by the task's name."""
+    tasks = read_config(current_app).get("tasks")
+    return {task["name"]: task["dir_source"]
+            for task in (tasks if isinstance(tasks, list) else [])
+            if isinstance(task, dict) and isinstance(task.get("name"), str)
+            and isinstance(task.get("dir_source"), str)}
+
+
+def _empty_sources(db) -> list[dict]:
+    """The configured tasks of which no backup is made, as their source has no
+    files while the newest snapshot has (``BackupTask``)."""
+    if not db.exists():
+        return []
+    try:
+        with LogDB(db) as log_db:
+            return [{"task": task, "path": source, "since": show_unix(empty)}
+                    for task, source in _configured_sources().items()
+                    if (empty := log_db.empty_source(task, source)["dt_empty"])]
+    except Exception:
+        logger.warning("Cannot read which sources are empty", exc_info=True)
+        return []
+
+
+@bp.route("/source/accept", methods=["POST"])
+@login_required
+@setup_complete_required
+def accept_source():
+    """Back up a source without files, once: the ``task`` and ``source`` form fields name
+    it, which must still be so in the configuration, and be refused."""
+    task, source = request.form.get("task", ""), request.form.get("source", "")
+    db = _db_path()
+    if _configured_sources().get(task) == source and db.exists():
+        with LogDB(db) as log_db:
+            if log_db.empty_source(task, source)["dt_empty"]:
+                log_db.accept_source(task, source)
+                logger.info("The empty source %s of task '%s' is accepted", source, task)
+                flash(_("The next backup of %(task)s makes a snapshot, also when the source has "
+                        "no files.", task=task), "success")
     return redirect(url_for("dashboard.index"))
 
 

@@ -19,6 +19,7 @@ The dashboard is the default home after setup. It shows:
 - **Nobody is told** — a warning when neither email nor notifications are set (see [How you hear that something is wrong](notifications.md#how-you-hear-that-something-is-wrong))
 - **Missed runs** — a warning for each scheduled backup that did not run (see [Runs that did not happen](#runs-that-did-not-happen))
 - **A store that is not the one used before** — a warning when the drive of a store may not be mounted (see [A drive that is not mounted](#drive-not-mounted))
+- **A source without files** — a warning when the drive of a task's source may not be mounted (see [A source without files](#source-empty))
 - **Summary cards** — total runs, with how many of them you [stopped](#stopping-a-backup), successful runs, failed runs, time of last run
 - **Local and remote store** — for each, its free space, what backups and other data take, and how fast it fills (see [the local store](space.md#the-local-store) and [the remote store](space.md#the-remote-store))
 - **Per-task table** — every task in your configuration with its run counts, success rate progress bar, last run timestamp, how long a run usually takes (the middle value of its last five successful runs; its hint shows each step), the space its snapshots take (see [Where the space goes](space.md)), a start button and a history button. A task that has not run yet shows *Not run yet*
@@ -119,6 +120,29 @@ What to do:
 **Did you replace the drive or empty the store yourself?** Click **Use the local store as it is**, or **Use the remote store as it is**, in the warning. The next backup starts anew there, and leaves a new file. Only do this when you are sure that the drive is mounted: `findmnt --target /mnt/backup/local` names the drive that a folder is on.
 
 A store you used before version 1.2.3 gets its file at the first backup after the update, when it holds snapshots. When it holds none while the history says that backups went there, you get the same warning.
+
+### A source without files {#source-empty}
+
+The drive of a source can be missing too: its folder is then empty. A backup of that would replace the good snapshot of the day by an empty one. When a source has no files, while the newest snapshot has, Mnemosynce makes no snapshot of it:
+
+- **The run fails**, and the snapshots stay as they are, in the local store and on the remote store. No old snapshots are removed either.
+- **You hear it** as you do of [any failed run](notifications.md#how-you-hear-that-something-is-wrong), and the dashboard shows a red warning with the task and the folder.
+
+![The warning on the dashboard that the drive of a task's source may not be mounted](../images/screens/source-empty-light.webp#only-light){ .screenshot loading=lazy }
+![The warning on the dashboard that the drive of a task's source may not be mounted](../images/screens/source-empty-dark.webp#only-dark){ .screenshot loading=lazy }
+
+What to do:
+
+1. **Is the drive not mounted?** Mount it, on the machine of the source. When Mnemosynce runs in Docker and the source is on this server, restart the container after that: `docker restart mnemosynce`.
+2. **Run the backup again.** The warning goes when the backup succeeds.
+
+**Did you empty the source yourself?** Click **Back up … without files** in the warning. The next backup makes an empty snapshot, in place of one made earlier that day; the snapshots of the days before stay, for as long as the retention keeps them.
+
+Mnemosynce only notices a source without any file:
+
+- **Folders do not count as files**, as they can be the mount points of drives. Neither does the dump from [dump settings](databases/index.md#ready-made-dump-settings), which is made in the source just before the backup.
+- **A source on several drives** still has files when one of them is not mounted. Give each drive a task of its own to have that noticed.
+- **A `before_backup` command of your own** that writes a file in the source makes it a source with files, also when its drive is not mounted. Let the command fail then: start it with `mountpoint -q /mnt/photos &&`, with the folder where the drive is mounted.
 
 ### When setup is not complete {#readiness-strip}
 

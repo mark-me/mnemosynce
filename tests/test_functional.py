@@ -287,6 +287,28 @@ def test_a_remote_store_whose_drive_is_not_mounted_gets_no_sync(ssh_server, tmp_
         assert run()["success"] is True
 
 
+def test_a_remote_source_whose_drive_is_not_mounted_makes_no_snapshot(ssh_server, tmp_path):
+    """The source on the other machine is an empty folder, after it was backed up."""
+    name = f"empty-{tmp_path.name}"
+    source = f"/store/my {name}"
+    ssh_server.sh(f"mkdir '{source}' && echo a > '{source}/a.txt'")
+    task = {"name": name, "dir_source": ssh_server.location(source)}
+    snapshot = tmp_path / "local" / name / _today()
+
+    with LogDB(":memory:") as log_db:
+        assert _run_task(ssh_server, tmp_path, task, log_db=log_db)["success"] is True
+
+        ssh_server.sh(f"mv '{source}' '{source}.away' && mkdir '{source}'")
+        status = _run_task(ssh_server, tmp_path, task, log_db=log_db)
+        assert status["success"] is False
+        assert "its drive may not be mounted" in status["steps"][0]["skip_reason"]
+        assert (snapshot / "a.txt").read_text() == "a\n"
+        assert ssh_server.sh(f"cat /store/{name}/{_today()}/a.txt") == "a\n"
+
+        ssh_server.sh(f"rmdir '{source}' && mv '{source}.away' '{source}'")
+        assert _run_task(ssh_server, tmp_path, task, log_db=log_db)["success"] is True
+
+
 def test_the_sync_over_ssh_keeps_to_the_bandwidth_limit(ssh_server, tmp_path):
     """300 kB at 100 KiB per second takes the sync about three seconds."""
     name = f"limited-{tmp_path.name}"

@@ -73,6 +73,22 @@ discard() {  # <folder>
     rm -rf -- "$1"
 }
 
+# A source without files, while the newest snapshot has them, is most likely a
+# drive that is not mounted: no snapshot is made of it, and the script ends with
+# this code (backup_task.EMPTY_SOURCE), unless MNEMOSYNCE_EMPTY_SOURCE is "accept"
+EXIT_EMPTY_SOURCE=3
+
+# Whether a snapshot has a file, or anything else that is not a folder: the
+# folders alone can be mount points. The dump that Mnemosynce itself wrote in
+# the source just before (its path there in MNEMOSYNCE_DUMP) does not count, as
+# it is also written under a mount point.
+holds_files() {  # <snapshot>
+    local dump found
+    dump=$(printf '%s' "${MNEMOSYNCE_DUMP:-}" | sed 's/[][*?\\]/\\&/g')
+    found=$(cd -- "$1" && find . ! -type d ! -path "./$dump" -print -quit) || true
+    [[ -n "$found" ]]
+}
+
 DIR_WORK=""
 LOCK_FILE=""
 on_exit() {
@@ -207,10 +223,20 @@ create_backup() {
         exit 1
     fi
 
-    # The backup is complete: it takes the date. A snapshot made earlier today
-    # steps aside first, and is removed once the new one has its name. Not to be
-    # cut short: in between, the day has no snapshot under its name.
+    # Not to be cut short from here: a search that is cut short finds no files,
+    # and between the two renames below the day has no snapshot under its name.
     trap '' TERM
+
+    if [[ "${MNEMOSYNCE_EMPTY_SOURCE:-}" != accept && -n "$LAST_DAY" ]] \
+        && ! holds_files "$DIR_WORK" && holds_files "${DIR_SNAPSHOT}/${LAST_DAY}"
+    then
+        # on_exit removes the empty backup
+        log "ERROR: the source has no files, and the snapshot of $LAST_DAY does; the snapshots stay as they were"
+        exit "$EXIT_EMPTY_SOURCE"
+    fi
+
+    # The backup is complete: it takes the date. A snapshot made earlier today
+    # steps aside first, and is removed once the new one has its name.
     if [[ -d "$DIR_TODAY" ]]; then
         forget_synced "$TODAY"
         mv -- "$DIR_TODAY" "$DIR_OLD"

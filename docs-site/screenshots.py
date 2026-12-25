@@ -520,6 +520,24 @@ def _refused_store() -> Callable[[], None]:
     return undo
 
 
+def _empty_source() -> Callable[[], None]:
+    """The drive of the source of a task is not mounted."""
+    import yaml
+
+    from backup_server.database import LogDB
+
+    config = yaml.safe_load((DATA / "backup_config.yml").read_text())
+    task = next(t for t in config["tasks"] if t["name"] == "photos")
+    with LogDB(str(DATA / "log.db")) as log_db:
+        log_db.miss_source(task["name"], task["dir_source"])
+
+    def undo() -> None:
+        with LogDB(str(DATA / "log.db")) as log_db:
+            log_db.source_backed_up(task["name"])
+
+    return undo
+
+
 def screens(app) -> list[Screen]:
     docs = sorted(p.name for p in (STORE / "documents").iterdir() if p.is_dir())
     from backup_server.database import LogDB
@@ -530,6 +548,8 @@ def screens(app) -> list[Screen]:
         Screen("dashboard", "/dashboard/"),
         Screen("store-refused", "/dashboard/", setup=_refused_store,
                selector="#local-store-refused"),
+        Screen("source-empty", "/dashboard/", setup=_empty_source,
+               selector="#source-empty-1"),
         Screen("progress", "/progress/", setup=_running_backup(app),
                wait="#progress-card:visible"),
         Screen("history", "/dashboard/history"),

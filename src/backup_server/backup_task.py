@@ -3,6 +3,7 @@ import fcntl
 import hashlib
 import logging
 import os
+import posixpath
 import re
 import shlex
 import subprocess
@@ -13,7 +14,7 @@ from pathlib import Path
 
 from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT
 from .database import REMOTE, LogDB
-from .dumps import dump_command, dump_excludes, is_dump_settings
+from .dumps import dump_command, dump_excludes, dump_path, is_dump_settings, source_dir
 from .space import REMOTE_SCRIPT, SPACE_STEP, count_task, doubtful_dates, parse_remote
 from .stop import NOT_RUN_STEP, STOPPED_SPACE, STOPPED_STEP, Stopped, StopSignal
 from .store_marker import open_store
@@ -51,6 +52,10 @@ _BEFORE_OUTPUT_LIMIT = 20_000
 # How long a before_backup command may take to end when the run is stopped,
 # before it is ended by force
 _BEFORE_STOP_SECONDS = 10
+
+# The exit code of backup.sh when the source has no files while the newest
+# snapshot has them
+EMPTY_SOURCE = 3
 
 
 class BackupTask:
@@ -111,7 +116,8 @@ class BackupTask:
                 and is not a success. None for a run that cannot be stopped.
             log_db (LogDB | None): Knows the stores that were used before: the
                 sync does not run when the remote store is not the one it was
-                (see ``store_marker``). None to sync without looking. The caller
+                (see ``store_marker``). None to sync without looking. It also
+                knows whether a source without files was accepted. The caller
                 looks at the local store, before it makes the task's folder
                 there, and calls ``refuse`` instead of ``start``.
 
@@ -144,8 +150,11 @@ class BackupTask:
         # Dump settings: the command is written from them, holds no password,
         # and so is logged; an SQLite file in the source is left out
         self._before_backup_written = is_dump_settings(self._before_backup)
+        self._dump: str | None = None
+        self._accept_empty = False
         if self._before_backup_written:
             self._before_backup = dump_command(task)
+            self._dump = posixpath.relpath(dump_path(task), source_dir(self._dir_source))
             excludes += [e for e in dump_excludes(task) if e not in excludes]
         self._before_backup_timeout = task.get(
             "before_backup_timeout", DEFAULT_BEFORE_BACKUP_TIMEOUT
@@ -303,6 +312,9 @@ class BackupTask:
 
         This invokes the backup shell script with the configured source and
         local destination directories and records the step outcome in status.
+        A source without files, while the newest snapshot has them, fails: its
+        drive may not be mounted. It is backed up once it is accepted on the
+        dashboard (``LogDB.accept_source``).
 
         Returns:
             bool: True if the backup script completed successfully, otherwise False.
@@ -310,8 +322,11 @@ class BackupTask:
         script = self._scripts_dir / "backup.sh"
         dir_local = self._ensure_dir_path(self._dir_local)
 
+        if self._log_db is not None:
+            known = self._log_db.empty_source(self._name, self._dir_source)
+            self._accept_empty = known["accepted"]
         cmd = [str(script), self._name, dir_local, self._dir_source]
-        return self._run_step(
+        success = self._run_step(
             step_name="backup",
             cmd=cmd,
             log_suffix="_backup.log",
@@ -319,7 +334,22 @@ class BackupTask:
             dir_to=self._dir_local,
             check_stderr=True,
             before=self._run_before_backup if self._before_backup else None,
+            why_failed=self._why_no_backup,
         )
+        if success and self._log_db is not None:
+            self._log_db.source_backed_up(self._name)
+        return success
+
+    def _why_no_backup(self, result: subprocess.CompletedProcess) -> str | None:
+        """Why ``backup.sh`` made no snapshot, when its exit code says so."""
+        if result.returncode != EMPTY_SOURCE:
+            return None
+        if self._log_db is not None:
+            self._log_db.miss_source(self._name, self._dir_source)
+        return (f"The source {self._dir_source} has no files, while the newest snapshot has, so "
+                "its drive may not be mounted. No snapshot was made; the snapshots stay as they "
+                "are. Mount the drive and run the backup again. If you emptied the source "
+                "yourself, accept it on the dashboard.")
 
     def _run_before_backup(self) -> tuple[bool, Path]:
         """Run the task's ``before_backup`` command on the source's machine.
@@ -590,6 +620,7 @@ class BackupTask:
         check_stderr: bool = False,
         before: Callable[[], tuple[bool, Path]] | None = None,
         stoppable: bool = True,
+        why_failed: Callable[[subprocess.CompletedProcess], str | None] | None = None,
     ) -> bool:
         """Execute a single backup step command and record its result.
 
@@ -609,6 +640,8 @@ class BackupTask:
                 returns.
             stoppable (bool): Whether *cmd* is ended when the run is asked to
                 stop; otherwise it finishes first.
+            why_failed (Callable | None): Gives the reason that *cmd* failed,
+                for the history and the log, or None when it knows none.
 
         Returns:
             bool: True if the step completed successfully, otherwise False.
@@ -627,8 +660,13 @@ class BackupTask:
         stopped = stoppable and not success and self._asked_to_stop()
         if stopped:
             self._status["stopped"] = True
+        reason = STOPPED_STEP if stopped else None
+        if why_failed and result and not success and not stopped:
+            reason = why_failed(result)
 
         self._log_step_result(step_name, success, result, stopped)
+        if reason and not stopped:
+            logger.error(reason)
 
         self._status["steps"].append(
             {
@@ -640,7 +678,7 @@ class BackupTask:
                 "dt_end": time.time(),
                 "time_elapsed": time.strftime("%H:%M:%S", time.gmtime(time.time() - start_time)),
                 "file_log": file_log,
-                **({"skip_reason": STOPPED_STEP} if stopped else {}),
+                **({"skip_reason": reason} if reason else {}),
             }
         )
         self._status["step"] = None
@@ -912,7 +950,10 @@ class BackupTask:
             The environment with the variable set, or None (inherit as is) when
             no SSH config file or progress file is configured. With a progress
             file, ``MNEMOSYNCE_TASK`` names the task the progress belongs to.
-            ``MNEMOSYNCE_SYNC_BWLIMIT`` holds the sync's bandwidth limit, if any.
+            ``MNEMOSYNCE_SYNC_BWLIMIT`` holds the sync's bandwidth limit, if any,
+            ``MNEMOSYNCE_DUMP`` where in the source the dump of the task's dump
+            settings is, and ``MNEMOSYNCE_EMPTY_SOURCE`` is ``accept`` when a
+            source without files is backed up as it is.
         """
         extra = {}
         if self._ssh_config_file:
@@ -922,6 +963,10 @@ class BackupTask:
             extra["MNEMOSYNCE_TASK"] = self._name
         if self._bandwidth_limit:
             extra["MNEMOSYNCE_SYNC_BWLIMIT"] = self._bandwidth_limit
+        if self._dump:
+            extra["MNEMOSYNCE_DUMP"] = self._dump
+        if self._accept_empty:
+            extra["MNEMOSYNCE_EMPTY_SOURCE"] = "accept"
         if not extra:
             return None
         return {**os.environ, **extra}

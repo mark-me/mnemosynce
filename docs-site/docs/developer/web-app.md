@@ -262,6 +262,8 @@ A failure in steps 1 to 3 is logged and does not stop the app.
 
 A [store that is refused](backup-engine.md#whether-a-store-is-the-one-used-before-store_markerpy), and still in the configuration, gets a warning in the same place. **Use the local store as it is** (or **remote**) posts its path as `store` to `POST /dashboard/store/accept`, which only accepts a store that is in the configuration and refused.
 
+A [source without files](backup-engine.md#a-source-without-files) gets one as well. **Back up … without files** posts the task and its source as `task` and `source` to `POST /dashboard/source/accept`, which only accepts a source that the task has in the configuration and that was found empty.
+
 ## Weekly summary — `weekly_summary.py`
 
 `init_scheduler()` adds the job `weekly_summary`, which runs `check_summary(app)` every five minutes. It reads `backup_config.yml` each time, so a change needs no restart, and does nothing unless `email_when` is `weekly`. `last_moment()` gives the last moment of `email_summary_day` at `email_summary_time` that passed, in the server's time zone, at its wall-clock time across summer time. A summary goes out when none was sent since that moment, covering the time since the last one, and at most the week before the moment. The first check only stores the time as the start. A summary that cannot be sent is tried again after `RETRY_SECONDS` (an hour), so a mail server that is down does not fill the log.

@@ -197,6 +197,18 @@ msgstr "Kon niet nagaan of de externe opslag %(dest)s er is: %(error)s"
 #: src/web/messages.py
 #, python-format
 msgid ""
+"The source %(source)s has no files, while the newest snapshot has, so its drive may not be "
+"mounted. No snapshot was made; the snapshots stay as they are. Mount the drive and run the backup"
+" again. If you emptied the source yourself, accept it on the dashboard."
+msgstr ""
+"De bron %(source)s bevat geen bestanden, terwijl de nieuwste snapshot die wel heeft, dus "
+"misschien is de schijf niet aangekoppeld. Er is geen snapshot gemaakt; de snapshots blijven zoals"
+" ze zijn. Koppel de schijf aan en start de backup opnieuw. Heb je de bron zelf leeggemaakt, "
+"accepteer die dan op het dashboard."
+
+#: src/web/messages.py
+#, python-format
+msgid ""
 "No old snapshots were removed: there is more than a year between those of %(earlier)s and "
 "%(later)s, so the server's clock may be wrong, or have been wrong. Check the clock, and remove "
 "the snapshot with the wrong date. When both dates are right, this ends by itself after a few more"
@@ -1232,6 +1244,11 @@ msgstr "Vul de gebruiker en de host in."
 #, python-format
 msgid "The next backup uses %(store)s as it is."
 msgstr "De volgende backup gebruikt %(store)s zoals die is."
+
+#: src/web/routes/dashboard.py
+#, python-format
+msgid "The next backup of %(task)s makes a snapshot, also when the source has no files."
+msgstr "De volgende backup van %(task)s maakt een snapshot, ook als de bron geen bestanden bevat."
 
 #: src/web/routes/progress.py
 msgid "Nothing was stopped: that run has ended."
@@ -3097,6 +3114,37 @@ msgstr "De lokale opslag gebruiken zoals die is"
 #: src/web/templates/web/dashboard.html
 msgid "Use the remote store as it is"
 msgstr "De externe opslag gebruiken zoals die is"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "Is the drive of the source of %(task)s mounted?"
+msgstr "Is de schijf van de bron van %(task)s aangekoppeld?"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid ""
+"<code>%(path)s</code> has no files, while the newest snapshot has. No backup has been made of it "
+"since %(since)s; the snapshots stay as they are."
+msgstr ""
+"<code>%(path)s</code> bevat geen bestanden, terwijl de nieuwste snapshot die wel heeft. Sinds "
+"%(since)s is er geen backup van gemaakt; de snapshots blijven zoals ze zijn."
+
+#: src/web/templates/web/dashboard.html
+msgid "A source without files in the documentation"
+msgstr "Een bron zonder bestanden, in de documentatie"
+
+#: src/web/templates/web/dashboard.html
+msgid ""
+"Mount the drive and run the backup again. Did you empty the source yourself? Then back it up as "
+"it is."
+msgstr ""
+"Koppel de schijf aan en start de backup opnieuw. Heb je de bron zelf leeggemaakt? Maak dan een "
+"backup zoals die is."
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "Back up %(task)s without files"
+msgstr "Backup van %(task)s maken zonder bestanden"
 
 #: src/web/templates/web/dashboard.html
 #, python-format
