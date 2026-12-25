@@ -21,8 +21,11 @@ DIR_TASK="${2%/}/${NAME_SNAPSHOT}"
 DIR_TASK_REMOTE="${DIR_REMOTE_ROOT}/${NAME_SNAPSHOT}"
 # Next to the other step logs, where the report email looks for it
 FILE_LOG="${4:-${DIR_TASK}/${NAME_SNAPSHOT}_sync_remote.log}"
-# Snapshots that were copied to the remote completely: a first line naming the
-# destination, then one snapshot name per line
+# Snapshots that this local store copied to the remote completely: a first line
+# naming the destination, then one snapshot name per line. Only these are ever
+# removed from the remote, so one that retention removed stays on the list until
+# it is gone there too. The list is not sent: copied back to a new local store
+# with only some of its snapshots, it would have the others removed.
 FILE_SYNCED="${DIR_TASK}/synced_remote.lst"
 SYNCED_HEADER="# destination: ${DIR_TASK_REMOTE}"
 SNAPSHOT_GLOB='[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
@@ -262,9 +265,12 @@ echo "===== Sync $NAME_SNAPSHOT to $DIR_TASK_REMOTE $(date) =====" > "$FILE_LOG"
 # 1. The task folder without its snapshots (logs, excludes), which also creates
 #    it on the remote. The excluded snapshots are protected from --delete. So is
 #    a backup that is not complete (.in-progress-<date>, or .replaced-<date>
-#    while a second backup on a day takes its name): it is never sent.
+#    while a second backup on a day takes its name): it is never sent. The list
+#    of sent snapshots is hidden, which also removes the copy that earlier
+#    versions sent.
 if ! remote_rsync -azh --numeric-ids --delete --exclude="/*/${SNAPSHOT_GLOB}/" \
     --exclude="/*/.in-progress-*/" --exclude="/*/.replaced-*/" \
+    --filter="hide /*/${FILE_SYNCED##*/}" \
     "$DIR_TASK" "${DIR_REMOTE_ROOT}/"; then
     end_when_stopped
     echo "Cannot sync the task folder to $DIR_TASK_REMOTE" >&2
@@ -391,24 +397,49 @@ if [[ -n "$stopped" ]]; then
         contains "$now_synced" "$snapshot" || now_synced+="$snapshot"$'\n'
     done <<< "$synced"
 fi
-printf '%s\n%s' "$SYNCED_HEADER" "$now_synced" > "$FILE_SYNCED"
+
+# The snapshots on the remote that are no longer in the local store. Only one
+# that this store sent was removed by its retention. The others were sent by
+# another one: this store is new, or an empty folder because its drive is not
+# mounted, and the remote may have the only copy.
+to_remove=""
+while read -r snapshot; do
+    [[ -n "$snapshot" ]] || continue
+    contains "$local_snapshots" "$snapshot" && continue
+    if contains "$synced" "$snapshot"; then
+        to_remove+="$snapshot"$'\n'
+    else
+        log "Leaving snapshot $snapshot on the remote: this local store did not send it"
+    fi
+done <<< "$remote_snapshots"
+
+write_synced() {  # <snapshots still to remove>
+    local line
+    printf '%s\n%s' "$SYNCED_HEADER" "$now_synced" > "$FILE_SYNCED"
+    while read -r line; do
+        [[ -n "$line" ]] || continue
+        contains "$now_synced" "$line" || printf '%s\n' "$line" >> "$FILE_SYNCED"
+    done <<< "$1"
+}
+write_synced "$to_remove"
 end_when_stopped
 
 # 3. Snapshots that retention removed locally are removed on the remote too, but
 #    only when everything else succeeded.
 if [[ $status -eq 0 ]]; then
+    not_removed=""
     while read -r snapshot; do
         [[ -n "$snapshot" ]] || continue
         end_when_stopped
-        if ! contains "$local_snapshots" "$snapshot"; then
-            log "Removing snapshot $snapshot from the remote"
-            if ! remote_sh "$REMOVE_REMOTE" "$snapshot" >> "$FILE_LOG" 2>&1; then
-                end_when_stopped
-                echo "Removing snapshot $snapshot from the remote failed" >&2
-                status=1
-            fi
+        log "Removing snapshot $snapshot from the remote"
+        if ! remote_sh "$REMOVE_REMOTE" "$snapshot" >> "$FILE_LOG" 2>&1; then
+            end_when_stopped
+            echo "Removing snapshot $snapshot from the remote failed" >&2
+            not_removed+="$snapshot"$'\n'
+            status=1
         fi
-    done <<< "$remote_snapshots"
+    done <<< "$to_remove"
+    write_synced "$not_removed"
 fi
 
 log "===== Sync finished with status $status $(date) ====="
