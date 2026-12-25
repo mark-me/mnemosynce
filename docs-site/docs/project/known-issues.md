@@ -17,7 +17,6 @@ Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, 
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| The SQLite dump of a file that is not there succeeds, with an empty database. | Medium | After a mistake in the path, or when the app moved its database, the backup says it succeeded and holds no data of it. | [#232](https://github.com/mark-me/mnemosynce/issues/232) |
 | An unexpected error in one task ends the whole run, and nobody is told: such as `excludes` with a number, or output of `before_backup` that is not UTF-8. | Medium | The tasks after it in the same run are not backed up, and there is no email or notification of that run. | [#233](https://github.com/mark-me/mnemosynce/issues/233) |
 | The configuration takes task settings that cannot work: `excludes` as one text, a name that is a number or has a slash, and a source that has the local store in it. | Low | The wrong files are left out, the task fails, or the store grows ever faster. | [#234](https://github.com/mark-me/mnemosynce/issues/234) |
 | With an apostrophe in a task's name or in the path of the local store, the retention fails and the sync does not run. | Low | The run fails every time. The local backup is made; nothing goes to the remote store. | [#235](https://github.com/mark-me/mnemosynce/issues/235) |

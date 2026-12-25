@@ -18,7 +18,8 @@ icon: lucide/house
     - /home-assistant.log*
     - /.ha_run.lock
   before_backup: >-
-    docker exec homeassistant python3 -c "import sqlite3;
+    docker exec homeassistant test -s /config/home-assistant_v2.db
+    && docker exec homeassistant python3 -c "import sqlite3;
     sqlite3.connect('/config/home-assistant_v2.db').backup(sqlite3.connect('/config/home-assistant_v2.backup.db.tmp'))"
     && docker exec homeassistant mv /config/home-assistant_v2.backup.db.tmp /config/home-assistant_v2.backup.db
 ```
