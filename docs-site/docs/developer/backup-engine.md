@@ -47,7 +47,11 @@ main(file_config="config.yml", mail_settings=None)
 
 - File exists.
 - All required top-level keys are present (`REQUIRED_KEYS`: `dir_backup_local`, `dir_backup_remote`, `tasks`), and `email_sender` and `email_report` (`EMAIL_KEYS`) both or neither. A key that is there but empty is taken, as before v1.1.0, and the report then fails; the config editor refuses it (`email_address_errors()`). `email_addresses(config)` gives the two, or None when email is off.
-- Each task has `name` and `dir_source`.
+- Each task has a `name` of its own.
+
+What is wrong with the other settings of a task does not raise: `task_errors(config, task)` finds it, for the engine and for the config editor. `read()` keeps it in `refused_tasks`, by the name of the task, and `main()` gives such a task a failed run with the first error as its reason (`backup_task.refused_task()`), while the others run. It checks `name` (text that can be the name of a folder), `dir_source` (text, and not the folder of its own snapshots), `excludes`, `before_backup`, `stale_after_days` and `sync_bandwidth_limit`. `exclude_list(value)` reads `excludes`, where one text is one item.
+
+`locations.py` tells whether a store lies in a source: by their real paths on this server, by host and path on another machine. `BackupTask` adds such a store to the excludes (`store_excludes()`).
 - `email_admin` is normalised to `""` when absent or equal to `email_report`.
 - `email_errors()` checks `email_when`, `email_summary_day` and `email_summary_time`; `summary_time()` reads the time, also as the number YAML makes of an unquoted `8:30` (minutes in base 60).
 
@@ -123,7 +127,7 @@ A task's optional `before_backup` is a shell command for making a consistent cop
 - When it exits non-zero, times out or cannot be started, `backup.sh` does not run: the backup step is recorded as failed (not skipped) and retention and sync are skipped.
 - `<task>_before_backup.log` in the work directory gets the outcome and the last 20,000 characters of stderr and of stdout, so a command that writes the dump to stdout cannot fill it. It becomes the step's `file_log`, which the report email attaches on failure. A command written by hand is written neither there nor to the application log, as it may contain a password; a command written from dump settings is written to both, as `command: …` in the log.
 
-`config_file.before_backup_errors()` validates both keys; the engine refuses a config with an invalid one, and the config editor shows the same errors.
+`config_file.before_backup_errors()` validates both keys; the engine does not run a task with an invalid one, and the config editor shows the same errors.
 
 #### Dump settings
 

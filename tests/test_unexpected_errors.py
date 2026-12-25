@@ -57,10 +57,17 @@ SKIPPED = {"retention": "Previous step failed", "sync": "Previous step failed",
 
 
 @needs_rsync
-def test_a_setting_that_cannot_be_used(run):
-    failed, told = run(excludes=["ok", 2024])
-    reason = failed.pop("backup")
-    assert reason.startswith("The task stopped on an unexpected error: TypeError: ")
+def test_an_error_before_the_task_starts(run, monkeypatch):
+    original = BackupTask._write_excludes
+
+    def crash(self, excludes):
+        if self._name == "unexpected-one":
+            raise TypeError("a bug")
+        original(self, excludes)
+
+    monkeypatch.setattr(BackupTask, "_write_excludes", crash)
+    failed, told = run()
+    assert failed.pop("backup") == "The task stopped on an unexpected error: TypeError: a bug"
     assert failed == SKIPPED
     assert told[0].title == "Backup failed: unexpected-one"
     assert told[0].lines == ("unexpected-one: the backup step failed",)

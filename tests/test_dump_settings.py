@@ -90,8 +90,9 @@ def test_the_engine_refuses_wrong_settings(tmp_path):
         "email_sender": "a@b.c", "email_report": "a@b.c",
         "tasks": [_task({"postgres": {"container": "db"}})],
     }))
-    with pytest.raises(ValueError, match="postgres needs 'database'"):
-        ConfigFile(file_config=str(config)).read()
+    read = ConfigFile(file_config=str(config))
+    read.read()
+    assert "postgres needs 'database'" in read.refused_tasks["db"][0]
 
 
 def test_the_timeout_applies_to_settings_too():

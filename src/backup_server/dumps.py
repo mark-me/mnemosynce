@@ -156,7 +156,7 @@ def dump_excludes(task: dict) -> list[str]:
     if root != "/" and not file.startswith(root + "/"):
         return []
     relative = "/" + file[len(root):].lstrip("/")
-    return [_rsync_literal(relative + suffix) for suffix in ("", "-wal", "-shm")]
+    return [rsync_literal(relative + suffix) for suffix in ("", "-wal", "-shm")]
 
 
 # --- the commands, as the recipes give them ----------------------------------
@@ -268,7 +268,7 @@ def _sql_quote(path: str) -> str:
     return f"'{path}'"
 
 
-def _rsync_literal(pattern: str) -> str:
+def rsync_literal(pattern: str) -> str:
     """*pattern* with rsync's wildcard characters escaped, so it matches only
     the file of that name."""
     return re.sub(r"([*?\[\]\\])", r"\\\1", pattern)

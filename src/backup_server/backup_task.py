@@ -12,9 +12,10 @@ import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
-from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT
+from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT, exclude_list
 from .database import REMOTE, STEPS, LogDB
 from .dumps import dump_command, dump_excludes, dump_path, is_dump_settings, source_dir
+from .locations import store_excludes
 from .space import REMOTE_SCRIPT, SPACE_STEP, count_task, doubtful_dates, parse_remote
 from .stop import NOT_RUN_STEP, PREVIOUS_FAILED, STOPPED_SPACE, STOPPED_STEP, Stopped, StopSignal
 from .store_marker import open_store
@@ -144,7 +145,9 @@ class BackupTask:
         # Why the last remote location could not be reached, for the history
         self._unreachable: str | None = None
         self._before_backup = task.get("before_backup")
-        excludes = list(task.get("excludes") or [])
+        excludes = list(exclude_list(task.get("excludes")))
+        excludes += [e for e in store_excludes(self._dir_source, [dir_local, dir_remote])
+                     if e not in excludes]
         # Dump settings: the command is written from them, holds no password,
         # and so is logged; an SQLite file in the source is left out
         self._before_backup_written = is_dump_settings(self._before_backup)
@@ -1037,7 +1040,16 @@ def ended_by_error(status: dict, exc: Exception) -> dict:
         space left to count keeps its own result.
     """
     logger.error("Task '%s' stopped on an unexpected error", status["name"], exc_info=exc)
-    reason = f"The task stopped on an unexpected error: {type(exc).__name__}: {exc}"
+    return _ended(status, f"The task stopped on an unexpected error: {type(exc).__name__}: {exc}")
+
+
+def refused_task(name: str, dt_start: float, reason: str) -> dict:
+    """The status of a task that does not run, as a setting of it cannot be used."""
+    return _ended({"name": name, "dt_task_start": dt_start}, reason)
+
+
+def _ended(status: dict, reason: str | None) -> dict:
+    """Complete the *status* of a task that ended for *reason*, as ``ended_by_error`` says."""
     now = time.time()
     steps = status.setdefault("steps", [])
     done = {step["step"] for step in steps}

@@ -17,7 +17,6 @@ Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, 
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| The configuration takes task settings that cannot work: `excludes` as one text, a name that is a number or has a slash, and a source that has the local store in it. | Low | The wrong files are left out, the task fails, or the store grows ever faster. | [#234](https://github.com/mark-me/mnemosynce/issues/234) |
 | With an apostrophe in a task's name or in the path of the local store, the retention fails and the sync does not run. | Low | The run fails every time. The local backup is made; nothing goes to the remote store. | [#235](https://github.com/mark-me/mnemosynce/issues/235) |
 | Two installations of Mnemosynce on one machine block each other's backup of a task with the same name, when they run at the same time without Docker. | Low | The backup step of one of them fails, and the history does not say why. One Mnemosynce per server, or each in its own container, never meets this. | [Backup engine](../developer/backup-engine.md#one-run-per-task), [#226](https://github.com/mark-me/mnemosynce/issues/226) |
 

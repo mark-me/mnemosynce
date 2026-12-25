@@ -21,12 +21,11 @@ from markupsafe import escape
 from backup_server.config_file import (
     REQUIRED_KEYS,
     bandwidth_limit_errors,
-    before_backup_errors,
     email_address_errors,
     email_errors,
     monthly_check_errors,
-    stale_after_errors,
     store_warning_errors,
+    task_errors,
 )
 from backup_server.dumps import dump_command, dump_errors, is_dump_settings
 from web import config_history as history
@@ -184,8 +183,9 @@ def _validate(raw_yaml: str) -> list:
     if missing:
         errors.append(_("These settings are missing: %(keys)s", keys=", ".join(missing)))
     for check in (email_address_errors, email_errors, store_warning_errors,
-                  bandwidth_limit_errors, monthly_check_errors):
+                  monthly_check_errors):
         errors.extend(stored(error) for error in check(parsed))
+    errors.extend(stored(error) for error in bandwidth_limit_errors({**parsed, "tasks": []}))
     errors.extend(_schedule_errors(parsed.get("schedule"), _("The global schedule")))
     tasks = parsed.get("tasks")
     if isinstance(tasks, list):
@@ -205,7 +205,7 @@ def _validate(raw_yaml: str) -> list:
                     errors.append(_("Task '%(task)s' lacks the setting '%(key)s'.",
                                     task=name, key=key))
             errors.extend(stored(error) for error in
-                          before_backup_errors(task) + stale_after_errors(task))
+                          task_errors(parsed, task))
             if "schedule" in task:
                 errors.extend(_schedule_errors(
                     task["schedule"], _("Task '%(task)s': its schedule",
