@@ -99,7 +99,7 @@ tasks:
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `dir_backup_local` | Yes | The folder on this server where the snapshots are kept |
+| `dir_backup_local` | Yes | The folder on this server where the snapshots are kept. On a drive of its own, Mnemosynce notices when [the drive is not mounted](monitoring.md#drive-not-mounted) |
 | `dir_backup_remote` | Yes | Where the second copy of the snapshots goes: `user@host:/path` for another machine, or a full path such as `/mnt/usb/backup` for a drive in this server |
 | `email_sender` | No | The address reports are from. Leave it out together with `email_report` to [send no email](notifications.md#without-email). It is also the login of the [mail server](notifications.md#the-mail-server), unless `SMTP_USER` is set |
 | `email_report` | No | Address that receives the reports. One of the two without the other is refused |

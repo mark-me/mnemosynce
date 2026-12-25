@@ -43,6 +43,7 @@ DOCS = "/snapshots/documents/"
 PAGES = {
     "home": ("/", "main.index"),
     "dashboard": ("/dashboard/", "dashboard.index"),
+    "store-refused": ("/dashboard/", "dashboard.index"),
     "progress": ("/progress/", "progress.index"),
     "progress-idle": ("/progress/", "progress.index"),
     "history": ("/dashboard/history", "dashboard.history"),

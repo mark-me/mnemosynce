@@ -17,7 +17,7 @@ Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, 
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| A drive that is not mounted goes unnoticed, when a store is a folder on it. | Medium | The backup goes to the system drive and the run says it succeeded, so the second copy can be on the same drive as the system, which can fill up. **Decision:** how Mnemosynce knows that the drive is there. | [The configuration](../user/configuration.md), [#223](https://github.com/mark-me/mnemosynce/issues/223) |
+| Two installations of Mnemosynce on one machine block each other's backup of a task with the same name, when they run at the same time without Docker. | Low | The backup step of one of them fails, and the history does not say why. One Mnemosynce per server, or each in its own container, never meets this. | [Backup engine](../developer/backup-engine.md#one-run-per-task), [#226](https://github.com/mark-me/mnemosynce/issues/226) |
 
 ## ⏰ Scheduling {#scheduling}
 

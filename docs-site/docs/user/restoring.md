@@ -191,7 +191,7 @@ rsync -az /mnt/backup/local/DesktopHome/2026-04-19/ \
 If the local backup drive is lost or damaged, restore from the remote store (`dir_backup_remote`) instead. The remote location has the same directory structure, and there too a dated folder is always a complete snapshot: the sync sends a snapshot to `.in-progress-<date>` and gives it the date only when it arrived completely.
 
 !!! tip "A new local drive"
-    A backup to a new, empty drive leaves the older snapshots on the remote store as they are. They stay there until you remove them yourself: the retention only removes what this local store sent. To have them on the new drive as well, copy the task folders back before the first backup, with `rsync -aH` so that unchanged files stay shared.
+    After you replaced the drive, Mnemosynce first asks whether [the drive is mounted](monitoring.md#drive-not-mounted): click **Use the local store as it is** on the dashboard. A backup to a new, empty drive leaves the older snapshots on the remote store as they are. They stay there until you remove them yourself: the retention only removes what this local store sent. To have them on the new drive as well, copy the task folders back before the first backup, with `rsync -aH` so that unchanged files stay shared.
 
 ```bash
 docker exec mnemosynce rsync -az \

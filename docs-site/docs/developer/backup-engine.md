@@ -76,6 +76,23 @@ Every `ssh` of the engine, in Python (`_ssh_cmd`) and in the scripts (`SSH_OPTIO
 
 Before the backup of a remote source, and before the sync to a remote store, `_host_reachable` logs in over SSH (`ssh … user@host exit`), then checks the folder with `test -d`, and for the store creates it with `mkdir -p`. SSH decides: there is no ping first, so a host that drops ping, such as Windows with its default firewall, costs no wait. Only when the login fails does `_unreachable_message` ping the host (`ping -c 1 -W 3`), to say which case it is: *no answer to ping and no SSH connection* (off, or not on the network) or *answers ping, but SSH failed*, each with SSH's own error. That message is logged and becomes the `skip_reason` of the step that did not run.
 
+### Whether a store is the one used before — `store_marker.py`
+
+A store on a drive that is not mounted is an empty folder, or none, and the engine would make it and write to the system drive. `open_store(log_db, which, store, shell)` looks first. It runs a small POSIX `sh` script on the machine of the store, over SSH for a remote one, that says whether the marker `.mnemosynce-store` is there, or else whether there are snapshots:
+
+| The store has | And the database | Then |
+|---|---|---|
+| The marker | | It is used |
+| No marker | Knows that it had one (`store_marker.marked`) | It is refused, also with snapshots: under a mount point can be what an earlier version wrote there unnoticed |
+| No marker, but snapshots | Does not know of a marker | It is from before there was one: it gets the marker |
+| No marker and no snapshots | Has a successful backup or sync to that path in `task_run` | It is refused |
+| No marker and no snapshots | Has none | It is new: it is made, with the marker |
+| No marker | Has it `accepted`, on the dashboard | It gets the marker |
+
+`main()` opens the local store for each task, before it makes the task's folder there. When it is refused, `BackupTask.refuse(reason)` gives the status of a run that did not start, with a temporary folder as its working directory, so nothing is written to the store. `BackupTask` opens the remote store in `_open_remote_store`, once the host is reached and before the folder is made; when it is refused, the sync is recorded as not run, with the reason. A store that cannot be looked at counts as refused for that run, without a warning on the dashboard. A marker that cannot be written, as the user may only write in the task folders, is logged, and the backup goes on.
+
+The file is in the store's own folder, not in a task's, so the sync neither sends nor deletes it.
+
 ### Snapshots
 
 `backup.sh` makes a dated folder only from a backup that completed, so a dated folder is always a complete snapshot:

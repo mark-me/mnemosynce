@@ -177,6 +177,27 @@
 </div>
 {% endif %}
 
+{# ── A store that is not the one used before: nothing is written to it ─── #}
+{% for store in refused_stores %}
+<div class="alert alert-danger d-flex align-items-start gap-2" role="alert" id="{{ store.which }}-store-refused">
+  <i class="bi bi-hdd mt-1" aria-hidden="true"></i>
+  <div>
+    <strong>{% if store.which == "local" %}{{ _("Is the drive of the local store mounted?") }}
+    {%- else %}{{ _("Is the drive of the remote store mounted?") }}{% endif %}</strong>
+    {% trans path=store.path, since=store.since %}<code>{{ path }}</code> is not the store used before: the file <code>.mnemosynce-store</code> is not there. No backup has been written to it since {{ since }}.{% endtrans %}
+    {{ help.help_link("user/monitoring", "drive-not-mounted", _("A drive that is not mounted in the documentation")) }}
+    <div class="mt-1">{{ _("Mount the drive and run the backup again. Did you replace or empty the store yourself? Then use it as it is.") }}</div>
+    <form method="post" action="{{ url_for('dashboard.accept_store') }}" class="mt-2">
+      {{ csrf_field() }}
+      <input type="hidden" name="store" value="{{ store.path }}">
+      <button type="submit" class="btn btn-outline-danger btn-sm">
+        {% if store.which == "local" %}{{ _("Use the local store as it is") }}{% else %}{{ _("Use the remote store as it is") }}{% endif %}
+      </button>
+    </form>
+  </div>
+</div>
+{% endfor %}
+
 {% for store in stores if store.warning %}
 <div class="alert alert-danger d-flex align-items-start gap-2" role="alert" id="{{ store.which }}-store-warning">
   <i class="bi bi-hdd mt-1" aria-hidden="true"></i>

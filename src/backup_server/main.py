@@ -9,12 +9,13 @@ from config import get_config
 
 from .backup_task import BackupTask, task_lock_held
 from .config_file import DEFAULT_EMAIL_WHEN, ConfigFile, email_addresses, sync_bandwidth_limit
-from .database import LogDB
+from .database import LOCAL, LogDB
 from .email_report import EmailReport, run_failed
 from .logging_config import setup_logging
 from .mail_server import MailSettingsError, mail_server
 from .notify import email_failed, failed_run, find_notifier, notify
 from .stop import StopSignal
+from .store_marker import open_store
 
 logger = logging.getLogger(__name__)
 
@@ -120,7 +121,8 @@ def main(
             raise ValueError(f"No task named {', '.join(sorted(missing))!r} in the config")
 
     run_log_path: Path | None = None
-    with LogDB(cfg.DB_PATH) as log_db:
+    # no_store: where a task has its files while the local store is refused
+    with LogDB(cfg.DB_PATH) as log_db, tempfile.TemporaryDirectory() as no_store:
         log_db.close_interrupted_runs(task_lock_held)
         lst_task_status = []
         total = len(tasks_to_run)
@@ -134,8 +136,13 @@ def main(
                 extra={"progress": {"event": "task_start", "task": name,
                                     "index": index, "total": total}},
             )
-            task_work_dir = Path(backup["dir_backup_local"].rstrip("/")) / task_config["name"]
-            task_work_dir.mkdir(parents=True, exist_ok=True)
+            # Before anything is written there: its drive may not be mounted
+            refused = open_store(log_db, LOCAL, backup["dir_backup_local"])
+            if refused:
+                task_work_dir = Path(no_store)
+            else:
+                task_work_dir = Path(backup["dir_backup_local"].rstrip("/")) / name
+                task_work_dir.mkdir(parents=True, exist_ok=True)
             task = BackupTask(
                 task=task_config,
                 dir_local=backup["dir_backup_local"],
@@ -146,9 +153,10 @@ def main(
                 on_change=log_db.open_run,
                 bandwidth_limit=sync_bandwidth_limit(backup, task_config),
                 stop=stop,
+                log_db=log_db,
             )
             try:
-                status = task.start()
+                status = task.refuse(refused) if refused else task.start()
             except BaseException:
                 # The run stopped on an error: store it as interrupted now,
                 # rather than when the server starts again.

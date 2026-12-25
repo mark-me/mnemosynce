@@ -9,11 +9,12 @@ GET /dashboard/              — summary cards + per-task stats table
 GET /dashboard/history       — paginated run history (all tasks or one task)
 GET /dashboard/history/<task> — history filtered to one task
 POST /dashboard/missed/dismiss — stop warning of a missed run
+POST /dashboard/store/accept — use a store that is not the one used before
 """
 
 import logging
 
-from flask import Blueprint, current_app, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 
 from backup_server.database import LOCAL, REMOTE, LogDB
 from backup_server.space import retention
@@ -27,6 +28,8 @@ from web.dashboard_data import (
     get_task_history,
     get_task_stats,
 )
+from web.i18n import _
+from web.mail import read_config
 from web.messages import run_shown, step_name
 from web.missed_runs import missed_run_warnings
 from web.run_state import state as run_state
@@ -80,6 +83,7 @@ def index():
         missed=_missed_runs(db, configured),
         late=_late_tasks(),
         stores=_stores(),
+        refused_stores=_refused_stores(db),
         nobody_told=nobody_told(current_app._get_current_object()),
     )
 
@@ -108,6 +112,45 @@ def _stores() -> list[dict]:
         if found:
             stores.append(found)
     return stores
+
+
+def _configured_stores() -> dict[str, str]:
+    """The stores in the configuration, by ``local`` and ``remote``."""
+    config = read_config(current_app)
+    stores = {LOCAL: config.get("dir_backup_local"), REMOTE: config.get("dir_backup_remote")}
+    return {which: store for which, store in stores.items() if store and isinstance(store, str)}
+
+
+def _refused_stores(db) -> list[dict]:
+    """The configured stores that backups are not written to, as they are not the
+    ones used before (``backup_server.store_marker``)."""
+    if not db.exists():
+        return []
+    try:
+        with LogDB(db) as log_db:
+            return [{"which": which, "path": store, "since": show_unix(missing)}
+                    for which, store in _configured_stores().items()
+                    if (missing := log_db.store_marker(store)["dt_missing"])]
+    except Exception:
+        logger.warning("Cannot read which stores are refused", exc_info=True)
+        return []
+
+
+@bp.route("/store/accept", methods=["POST"])
+@login_required
+@setup_complete_required
+def accept_store():
+    """Use a store that is not the one used before: the ``store`` form field is its path,
+    which must still be a store of the configuration and be refused."""
+    store = request.form.get("store", "")
+    db = _db_path()
+    if store in _configured_stores().values() and db.exists():
+        with LogDB(db) as log_db:
+            if log_db.store_marker(store)["dt_missing"]:
+                log_db.accept_store(store)
+                logger.info("The store %s is accepted as it is", store)
+                flash(_("The next backup uses %(store)s as it is.", store=store), "success")
+    return redirect(url_for("dashboard.index"))
 
 
 def _missed_runs(db, configured: list[str]) -> list[dict]:

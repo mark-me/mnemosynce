@@ -6,6 +6,18 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
+## 📦 v1.2.3 {#v123}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-25
+
+A hotfix: a backup no longer goes to the system drive when the drive of a store is not mounted. Update when one of your stores is on a drive of its own. An update asks nothing of you.
+
+### 🩹 Fixed
+
+- When the drive of the local or the remote store was not mounted, such as after a restart, the backup went to the system drive, and said that it succeeded. Mnemosynce now leaves a small file, `.mnemosynce-store`, in each store. When it is missing in a store that was used before, nothing is written there: the run fails and says that the drive may not be mounted, and the dashboard warns. Did you replace or empty the store yourself, then one click there accepts it. See [a drive that is not mounted](../user/monitoring.md#drive-not-mounted) ([#223](https://github.com/mark-me/mnemosynce/issues/223))
+
 ## 📦 v1.2.2 {#v122}
 
 <span class="md-tag">Release</span>

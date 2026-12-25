@@ -189,6 +189,18 @@ class LogDB:
                 dt_emailed      REAL
             )"""
         )
+        # The stores by their path in the configuration (see store_marker.py):
+        # marked when the file that tells them apart was left there, dt_missing
+        # since when a store is refused because that file is gone, accepted
+        # when the owner said that it is meant to be so
+        cursor.execute(
+            """CREATE TABLE IF NOT EXISTS store_marker
+            (   store           TEXT PRIMARY KEY,
+                marked          INTEGER,
+                accepted        INTEGER,
+                dt_missing      REAL
+            )"""
+        )
         # Restores of a file or folder to the source (see backup_server.restore),
         # apart from the backup runs, whose results tell whether a task is backed
         # up. A row without dt_end is a restore that is going, or was interrupted.
@@ -366,6 +378,49 @@ class LogDB:
                 "VALUES (?, ?, ?)",
                 (store, dt_warned, dt_emailed),
             )
+
+    # ------------------------------------------------------------------
+    # Whether a store is the one used before (store_marker.py)
+    # ------------------------------------------------------------------
+
+    def store_marker(self, store: str) -> dict:
+        """What is known of the store at the path *store*: whether it is
+        ``marked``, whether it is ``accepted`` without its marker, and
+        ``dt_missing``, since when it is refused, or None."""
+        row = self.db.execute(
+            "SELECT marked, accepted, dt_missing FROM store_marker WHERE store = ?",
+            (_store_path(store),),
+        ).fetchone() or (0, 0, None)
+        return {"marked": bool(row[0]), "accepted": bool(row[1]), "dt_missing": row[2]}
+
+    def store_was_used(self, which: str, store: str) -> bool:
+        """Whether the run history has a backup (for the local store) or a sync
+        (for the remote store) to the path *store* that succeeded."""
+        return self.db.execute(
+            """SELECT 1 FROM task_run WHERE id_step = ? AND success_step = 1
+               AND rtrim(dir_to, '/') = ? LIMIT 1""",
+            ("backup" if which == LOCAL else "sync", _store_path(store)),
+        ).fetchone() is not None
+
+    def mark_store(self, store: str) -> None:
+        """The store has its marker."""
+        self._set_store_marker(store, marked=1, accepted=0, dt_missing=None)
+
+    def miss_store(self, store: str) -> None:
+        """The store is refused: its marker is not there."""
+        known = self.store_marker(store)
+        self._set_store_marker(store, marked=int(known["marked"]), accepted=0,
+                               dt_missing=known["dt_missing"] or time.time())
+
+    def accept_store(self, store: str) -> None:
+        """The store may be used without its marker; the next backup leaves a new one."""
+        self._set_store_marker(store, marked=0, accepted=1, dt_missing=None)
+
+    def _set_store_marker(self, store: str, marked: int, accepted: int,
+                          dt_missing: float | None) -> None:
+        with self.db:
+            self.db.execute("INSERT OR REPLACE INTO store_marker VALUES (?, ?, ?, ?)",
+                            (_store_path(store), marked, accepted, dt_missing))
 
     def snapshot_space(self, task: str, store: str = LOCAL) -> list[dict]:
         """The task's snapshots on *store* as last counted, newest first:
@@ -877,6 +932,11 @@ class LogDB:
             check["interrupted"] = check["message"] == INTERRUPTED_CHECK
             checks.append(check)
         return checks
+
+
+def _store_path(store: str) -> str:
+    """A store's path without the slashes at its end, which make no other store of it."""
+    return store.rstrip("/")
 
 
 def _json_step(step: dict) -> dict:

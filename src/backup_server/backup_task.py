@@ -12,9 +12,11 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT
+from .database import REMOTE, LogDB
 from .dumps import dump_command, dump_excludes, is_dump_settings
 from .space import REMOTE_SCRIPT, SPACE_STEP, count_task, doubtful_dates, parse_remote
 from .stop import NOT_RUN_STEP, STOPPED_SPACE, STOPPED_STEP, Stopped, StopSignal
+from .store_marker import open_store
 
 logger = logging.getLogger(__name__)
 
@@ -71,6 +73,7 @@ class BackupTask:
         on_change: Callable[[dict], None] | None = None,
         bandwidth_limit: str | None = None,
         stop: StopSignal | None = None,
+        log_db: LogDB | None = None,
     ) -> None:
         """Construct a BackupTask from a task definition and backup locations.
 
@@ -106,6 +109,11 @@ class BackupTask:
                 the step it is on is ended (the retention finishes first), and
                 the steps after it do not run. The status then has ``stopped``,
                 and is not a success. None for a run that cannot be stopped.
+            log_db (LogDB | None): Knows the stores that were used before: the
+                sync does not run when the remote store is not the one it was
+                (see ``store_marker``). None to sync without looking. The caller
+                looks at the local store, before it makes the task's folder
+                there, and calls ``refuse`` instead of ``start``.
 
         The task's optional ``before_backup`` is a shell command that runs at
         the start of the backup step, on the machine of the source: over SSH
@@ -128,6 +136,7 @@ class BackupTask:
         self._on_change = on_change
         self._bandwidth_limit = bandwidth_limit
         self._stop = stop
+        self._log_db = log_db
         # Why the last remote location could not be reached, for the history
         self._unreachable: str | None = None
         self._before_backup = task.get("before_backup")
@@ -181,6 +190,26 @@ class BackupTask:
             self._changed()
             return self._run_steps()
 
+    def refuse(self, reason: str) -> dict:
+        """The status of a run that did not start, with *reason* at its first
+        step. Nothing is read or written."""
+        self._status["dt_task_start"] = time.time()
+        logger.error(reason)
+        return self._not_started(reason)
+
+    def _not_started(self, reason: str) -> dict:
+        """End the run before its first step: recorded as steps that did not
+        run, so the failure appears in the run history."""
+        self._status["success"] = False
+        self._status["dt_task_end"] = time.time()
+        self._status["steps"] += [
+            self._make_skipped_step("backup", reason=reason),
+            self._make_skipped_step("retention"),
+            self._make_skipped_step("sync"),
+            self._make_skipped_step(SPACE_STEP, reason="No new snapshot to count"),
+        ]
+        return self._status
+
     def _changed(self) -> None:
         """Pass the status on to ``on_change``. Writing it down must not stop the
         backup: a failure is logged and the run goes on."""
@@ -216,23 +245,11 @@ class BackupTask:
     def _run_steps(self) -> dict:
         """Run backup, retention and sync in order; the caller holds the task lock."""
         if not self._test_locations_local() and not self._asked_to_stop():
-            self._status["success"] = False
-            self._status["dt_task_end"] = time.time()
-            # Record a synthetic step so the failure appears in run history
-            self._status["steps"].append(
-                self._make_skipped_step(
-                    "backup",
-                    reason=self._unreachable
-                    or f"Source or local destination not reachable "
-                       f"(source: {self._dir_source}, dest: {self._dir_local})",
-                )
+            return self._not_started(
+                self._unreachable
+                or f"Source or local destination not reachable "
+                   f"(source: {self._dir_source}, dest: {self._dir_local})"
             )
-            self._status["steps"].append(self._make_skipped_step("retention"))
-            self._status["steps"].append(self._make_skipped_step("sync"))
-            self._status["steps"].append(
-                self._make_skipped_step(SPACE_STEP, reason="No new snapshot to count")
-            )
-            return self._status
 
         success = True
         for step_name, run in (
@@ -721,16 +738,41 @@ class BackupTask:
         return source_ok and dest_ok
 
     def _test_location_remote(self) -> bool:
-        reachable = self._test_location(self._dir_remote, create_if_missing=True)
+        reachable = self._test_location(
+            self._dir_remote, create_if_missing=True, before=self._open_remote_store
+        )
         if not reachable and not self._asked_to_stop():
             logger.error(f"Cannot reach back-up remote destination '{self._dir_remote}'")
         return reachable
 
-    def _test_location(self, dir_location: str, create_if_missing: bool = False) -> bool:
+    def _open_remote_store(self) -> bool:
+        """Whether the remote store is the one used before (``store_marker``)."""
+        if self._log_db is None:
+            return True
+        remote = _REMOTE_RE.match(self._dir_remote)
+
+        def shell(script: str) -> subprocess.CompletedProcess:
+            if remote:
+                cmd = self._ssh_cmd(f"{remote['user']}@{remote['host']}",
+                                    f"sh -s -- {shlex.quote(remote['dir'])}")
+            else:
+                cmd = ["sh", "-s", "--", self._dir_remote]
+            return self._run_command(cmd, input=script, capture_output=True, text=True)
+
+        reason = open_store(self._log_db, REMOTE, self._dir_remote, shell)
+        if reason and not self._asked_to_stop():
+            self._unreachable = reason
+            logger.error(reason)
+        return reason is None
+
+    def _test_location(self, dir_location: str, create_if_missing: bool = False,
+                       before: Callable[[], bool] | None = None) -> bool:
         """Check that the configured remote backup destination is reachable.
 
         This verifies that the remote host, SSH access, and destination
-        directory are available before attempting to sync backups.
+        directory are available before attempting to sync backups. *before*
+        runs once the host is reached and before a folder is made there; when
+        it says no, the location counts as not reachable.
 
         Returns:
             bool: True if the remote destination is reachable, otherwise False.
@@ -741,7 +783,10 @@ class BackupTask:
                 user=match["user"],
                 dir=match["dir"],
                 create_if_missing=create_if_missing,
+                before=before,
             )
+        if before and not before():
+            return False
         path = Path(dir_location)
         if not path.exists():
             if create_if_missing:
@@ -757,7 +802,8 @@ class BackupTask:
 
         return path.is_dir()
 
-    def _host_reachable(self, host: str, user: str, dir: str, create_if_missing: bool) -> bool:
+    def _host_reachable(self, host: str, user: str, dir: str, create_if_missing: bool,
+                        before: Callable[[], bool] | None = None) -> bool:
         """Check that a remote host, SSH access, and directory are all reachable.
 
         SSH decides: a host that does not answer ping, such as Windows with its
@@ -769,6 +815,8 @@ class BackupTask:
             host (str): Hostname or IP address of the remote machine.
             user (str): Username to use when connecting via SSH.
             dir (str): Absolute path to the expected backup directory on the remote host.
+            create_if_missing (bool): Make the directory when it is not there.
+            before (Callable | None): See ``_test_location``.
 
         Returns:
             bool: True if all connectivity and directory checks succeed, otherwise False.
@@ -781,6 +829,8 @@ class BackupTask:
         if login.returncode != 0:
             self._unreachable = self._unreachable_message(host, user, _text(login.stderr))
             logger.error(self._unreachable)
+            return False
+        if before and not before():
             return False
         if (
             self._run_command(

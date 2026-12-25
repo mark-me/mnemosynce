@@ -18,6 +18,7 @@ The dashboard is the default home after setup. It shows:
 - **A running backup** — while a backup runs, a card at the top (see below)
 - **Nobody is told** — a warning when neither email nor notifications are set (see [How you hear that something is wrong](notifications.md#how-you-hear-that-something-is-wrong))
 - **Missed runs** — a warning for each scheduled backup that did not run (see [Runs that did not happen](#runs-that-did-not-happen))
+- **A store that is not the one used before** — a warning when the drive of a store may not be mounted (see [A drive that is not mounted](#drive-not-mounted))
 - **Summary cards** — total runs, with how many of them you [stopped](#stopping-a-backup), successful runs, failed runs, time of last run
 - **Local and remote store** — for each, its free space, what backups and other data take, and how fast it fills (see [the local store](space.md#the-local-store) and [the remote store](space.md#the-remote-store))
 - **Per-task table** — every task in your configuration with its run counts, success rate progress bar, last run timestamp, how long a run usually takes (the middle value of its last five successful runs; its hint shows each step), the space its snapshots take (see [Where the space goes](space.md)), a start button and a history button. A task that has not run yet shows *Not run yet*
@@ -96,6 +97,28 @@ A backup can also stop without anything failing: a schedule switched off by mist
 - **A successful run** is a run in which every step succeeded. When the backup succeeded but the sync did not, the warning says *No copy on the remote store for 3 days*; otherwise *No backup for 3 days*. A task that has never succeeded counts from its first run, or, when it never ran, from when Mnemosynce first watched it.
 - **On the dashboard**, a red warning above the summary names the tasks over their limit, and in the task table such a task has a red badge with the same text. Its hint says what the limit is.
 - **By email**, to `email_report` and, when it is set and different, `email_admin`, and with a [notification](notifications.md#how-you-hear-that-something-is-wrong) when that is set: once when a task goes over its limit, again every three days while it stays over, and once when it is back. This is separate from the [email reports](notifications.md#email-reports) and does not depend on `email_when`. Mnemosynce checks every hour; a warning that got through neither way is tried again at the next check. The web app does the checking, so it needs the web app to run, as it does in Docker.
+
+### A drive that is not mounted {#drive-not-mounted}
+
+When a store is on a drive of its own, and that drive is not mounted, such as after a restart, its folder is empty. A backup would then go to the system drive. Mnemosynce notices, and writes nothing there.
+
+It knows a store by a small file, `.mnemosynce-store`, which the first backup leaves in the folder of the local store and in that of the remote store. Leave that file where it is. When it is missing in a store that was used before:
+
+- **For the local store**, the run fails before anything is backed up.
+- **For the remote store**, the backup is made in the local store as usual, and the sync fails.
+- **You hear it** as you do of [any failed run](notifications.md#how-you-hear-that-something-is-wrong), and the dashboard shows a red warning with the folder.
+
+![The warning on the dashboard that the drive of the local store may not be mounted](../images/screens/store-refused-light.webp#only-light){ .screenshot loading=lazy }
+![The warning on the dashboard that the drive of the local store may not be mounted](../images/screens/store-refused-dark.webp#only-dark){ .screenshot loading=lazy }
+
+What to do:
+
+1. **Is the drive not mounted?** Mount it. When Mnemosynce runs in Docker and the drive is in this server, restart the container after that: `docker restart mnemosynce`. A container that started before the drive was mounted keeps seeing the empty folder.
+2. **Run the backup again.** The warning goes when it finds the file.
+
+**Did you replace the drive or empty the store yourself?** Click **Use the local store as it is**, or **Use the remote store as it is**, in the warning. The next backup starts anew there, and leaves a new file. Only do this when you are sure that the drive is mounted: `findmnt --target /mnt/backup/local` names the drive that a folder is on.
+
+A store you used before version 1.2.3 gets its file at the first backup after the update, when it holds snapshots. When it holds none while the history says that backups went there, you get the same warning.
 
 ### When setup is not complete {#readiness-strip}
 
