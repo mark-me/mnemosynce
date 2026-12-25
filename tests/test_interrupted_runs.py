@@ -218,17 +218,17 @@ def test_a_report_that_was_not_sent_leaves_the_notice_for_the_next(tmp_path, mon
     assert _Email.sent == [["t0"], ["t0"]]
 
 
-def test_a_run_stopped_by_an_error_is_stored_as_interrupted_at_once(tmp_path, monkeypatch):
+def test_a_run_whose_program_ends_is_stored_as_interrupted_at_once(tmp_path, monkeypatch):
     _Email.sent, _Email.works = [], True
 
     def crash(on_change):
         on_change({"name": "t0", "dt_task_start": 20.0, "steps": [],
                    "step": {"step": "backup", "dt_start": 21.0}})
-        raise RuntimeError("a bug")
+        raise SystemExit
 
     try:
         _run_main(tmp_path, monkeypatch, crash)
-    except RuntimeError:
+    except SystemExit:
         pass
     with LogDB(str(tmp_path / "log.db")) as db:
         assert _rows(db)[0][:4] == ("backup", 0, 0, INTERRUPTED_STEP)

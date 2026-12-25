@@ -47,7 +47,7 @@ Shell = Callable[[str], subprocess.CompletedProcess]
 def _this_machine(store: str) -> Shell:
     def run(script: str) -> subprocess.CompletedProcess:
         return subprocess.run(["sh", "-s", "--", store], input=script,
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, errors="replace")
     return run
 
 

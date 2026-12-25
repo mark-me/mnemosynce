@@ -52,6 +52,7 @@ class StopSignal:
             raise Stopped
 
     def run(self, cmd: list, *, capture_output: bool = True, text: bool = False,
+            errors: str | None = None,
             env: dict | None = None, input: str | bytes | None = None,
             timeout: float | None = None,
             kill_after: float | None = None) -> subprocess.CompletedProcess:
@@ -79,7 +80,8 @@ class StopSignal:
         asked_at = None
         with subprocess.Popen(
             cmd, stdin=subprocess.DEVNULL if input is None else subprocess.PIPE,
-            stdout=pipe, stderr=pipe, text=text, env=env, start_new_session=True,
+            stdout=pipe, stderr=pipe, text=text, errors=errors, env=env,
+            start_new_session=True,
         ) as proc:
             try:
                 while True:

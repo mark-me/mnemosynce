@@ -10,6 +10,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ### 🩹 Fixed
 
+- An unexpected error in one task ended the whole run: the tasks after it had no backup, and nobody was told. Such a task now fails with the error as its reason, the others run, and the report and the notification tell it as any failed run. Output of a `before_backup` command that is not UTF-8 is no error any more ([#233](https://github.com/mark-me/mnemosynce/issues/233))
 - The ready-made SQLite dump succeeded with an empty database when there was none at `file`, such as after a mistake in the path, and left an empty file there. The backup now fails and says that there is no database. Does your own `before_backup` command use `sqlite3`, then add the `test -s` of the [recipe](../user/databases/sqlite.md) ([#232](https://github.com/mark-me/mnemosynce/issues/232))
 - A file that disappeared from the source while the backup ran made the whole backup fail, without a snapshot that day. The snapshot is now made without that file, and `backup.log` in the folder of the task names it ([#231](https://github.com/mark-me/mnemosynce/issues/231))
 - When a backup or the retention failed, neither the history nor the report by email said why, and the log of the step was not attached. Both now give the reason, such as the file that could not be read, and the report has the log. The same goes for a sync, a `before_backup` command and the counting of the space ([#230](https://github.com/mark-me/mnemosynce/issues/230))

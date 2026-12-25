@@ -13,7 +13,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT
-from .database import REMOTE, LogDB
+from .database import REMOTE, STEPS, LogDB
 from .dumps import dump_command, dump_excludes, dump_path, is_dump_settings, source_dir
 from .space import REMOTE_SCRIPT, SPACE_STEP, count_task, doubtful_dates, parse_remote
 from .stop import NOT_RUN_STEP, PREVIOUS_FAILED, STOPPED_SPACE, STOPPED_STEP, Stopped, StopSignal
@@ -178,12 +178,20 @@ class BackupTask:
 
         This records the start and end times, executes each backup step in
         sequence, and reports whether the overall task completed successfully.
+        An error that no step expects ends this task only: see ``ended_by_error``.
 
         Returns:
             dict: A status dictionary describing the task run, including step details and timing.
         """
         self._status["dt_task_start"] = time.time()
+        try:
+            return self._start()
+        except Exception as exc:
+            return ended_by_error(self._status, exc)
 
+    def _start(self) -> dict:
+        """Run the steps while holding the task's lock, which another run of
+        the task may have."""
         with self._task_lock() as locked:
             if not locked:
                 reason = f"Another run of task '{self._name}' is in progress"
@@ -296,7 +304,11 @@ class BackupTask:
         self, cmd: list, kill_after: float | None = None, **kwargs
     ) -> subprocess.CompletedProcess:
         """Run a command that ends when the run is asked to stop. *kwargs* are
-        those of ``subprocess.run``; for *kill_after* see ``StopSignal.run``."""
+        those of ``subprocess.run``; for *kill_after* see ``StopSignal.run``.
+        Output that is not in the encoding of this machine does not matter: what
+        cannot be read of it becomes a replacement character."""
+        if kwargs.get("text"):
+            kwargs["errors"] = "replace"
         if self._stop is None:
             return self._runner(cmd, **kwargs)
         return self._stop.run(cmd, kill_after=kill_after, **kwargs)
@@ -713,7 +725,8 @@ class BackupTask:
         """
         run = self._run_command if stoppable else self._runner
         try:
-            result = run(cmd, capture_output=True, text=True, env=self._script_env())
+            result = run(cmd, capture_output=True, text=True, errors="replace",
+                         env=self._script_env())
         except (subprocess.SubprocessError, OSError) as exc:
             # OSError: the script or bash cannot be started. The step fails
             # like any other, so it is recorded and reported as failed.
@@ -1007,6 +1020,55 @@ def _text(output: str | bytes | None) -> str:
     if isinstance(output, bytes):
         return output.decode("utf-8", errors="replace")
     return output
+
+
+def ended_by_error(status: dict, exc: Exception) -> dict:
+    """End the run of a task on an error that nothing expected, so it is stored
+    and told as any failed run, and the tasks after it still run.
+
+    Args:
+        status: The status of the run so far: at least ``name`` and
+            ``dt_task_start``, the ``steps`` that ended, and ``step``, the one
+            it was on.
+
+    Returns:
+        *status*, with the error as the reason of the step it was on, or of the
+        next one, and the steps after that as not run. A run that only had its
+        space left to count keeps its own result.
+    """
+    logger.error("Task '%s' stopped on an unexpected error", status["name"], exc_info=exc)
+    reason = f"The task stopped on an unexpected error: {type(exc).__name__}: {exc}"
+    now = time.time()
+    steps = status.setdefault("steps", [])
+    done = {step["step"] for step in steps}
+    current = status.get("step") or {}
+    status["step"] = None
+    started = current.get("dt_start") or max(
+        [status["dt_task_start"], *(step["dt_end"] for step in steps)])
+    for name in (*STEPS, SPACE_STEP):
+        if name in done:
+            continue
+        failed = reason is not None and current.get("step") in (None, name)
+        steps.append({
+            "step": name, "success": False,
+            "dt_start": started if failed else now, "dt_end": now,
+            "time_elapsed": time.strftime("%H:%M:%S", time.gmtime(now - started if failed else 0)),
+            "skip_reason": reason if failed else PREVIOUS_FAILED,
+            **({} if failed else {"skipped": True}),
+        })
+        # For the progress view, as BackupTask._event does
+        logger.log(
+            logging.ERROR if failed else logging.INFO, "Task '%s' step '%s' %s",
+            status["name"], name, "failed" if failed else f"skipped: {PREVIOUS_FAILED}",
+            extra={"progress": {"event": "step_end" if failed else "step_skipped",
+                                "task": status["name"], "step": name, "success": False}})
+        if failed:
+            reason = None
+    if not set(STEPS) <= done:
+        status["success"] = False
+    status.setdefault("success", False)
+    status["dt_task_end"] = now
+    return status
 
 
 def _last_line(output: str) -> str:
