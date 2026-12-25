@@ -204,6 +204,55 @@ def test_failure_is_reported_and_removes_nothing(dirs, tmp_path):
     assert "Syncing snapshot 2026-03-01 failed" in result.stderr
     assert "2026-01-01" in snapshots(remote / TASK)
 
+    # It is still known as sent by this store, so the next sync removes it
+    assert run_sync(tmp_path).returncode == 0
+    assert snapshots(remote / TASK) == ["2026-02-01", "2026-03-01"]
+
+
+def _empty_local_store(task: Path) -> None:
+    """A new drive, or the folder under one that is not mounted, with the
+    snapshot of the backup that runs next."""
+    shutil.rmtree(task)
+    (task / "2026-04-01").mkdir(parents=True)
+    (task / "2026-04-01" / "a").write_text("new")
+
+
+def test_an_empty_local_store_leaves_the_snapshots_on_the_remote(dirs):
+    """They may be the only copy (#222), after the first backup and the ones
+    that follow."""
+    tmp_path, task, remote = dirs
+    run_sync(tmp_path)
+    _empty_local_store(task)
+
+    assert run_sync(tmp_path).returncode == 0
+
+    earlier = ["2026-01-01", "2026-02-01", "2026-03-01"]
+    assert snapshots(remote / TASK) == [*earlier, "2026-04-01"]
+    assert (remote / TASK / "2026-01-01" / "sub" / "b").read_text() == "b"
+    log = (task / f"{TASK}_sync_remote.log").read_text()
+    assert "Leaving snapshot 2026-01-01 on the remote" in log
+
+    # What the new store sent itself follows its retention as before
+    (task / "2026-05-01").mkdir()
+    assert run_sync(tmp_path).returncode == 0
+    shutil.rmtree(task / "2026-04-01")
+    assert run_sync(tmp_path).returncode == 0
+    assert snapshots(remote / TASK) == [*earlier, "2026-05-01"]
+
+
+def test_the_list_of_sent_snapshots_is_not_on_the_remote(dirs):
+    """Copied back to a new local store with one of its snapshots, it would
+    have the others removed. A copy an earlier version sent goes."""
+    tmp_path, task, remote = dirs
+    run_sync(tmp_path)
+    shutil.copy(task / "synced_remote.lst", remote / TASK / "synced_remote.lst")
+
+    assert run_sync(tmp_path).returncode == 0
+
+    assert (task / "synced_remote.lst").exists()
+    assert not (remote / TASK / "synced_remote.lst").exists()
+    assert (remote / TASK / "backup.log").exists()
+
 
 def test_a_removal_that_is_cut_short_leaves_nothing_that_looks_whole(dirs, tmp_path):
     """The snapshot loses its date before its files go, and the next sync
