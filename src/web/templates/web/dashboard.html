@@ -181,7 +181,7 @@
 {% for store in refused_stores %}
 <div class="alert alert-danger d-flex align-items-start gap-2" role="alert" id="{{ store.which }}-store-refused">
   <i class="bi bi-hdd mt-1" aria-hidden="true"></i>
-  <div>
+  <div class="text-break">
     <strong>{% if store.which == "local" %}{{ _("Is the drive of the local store mounted?") }}
     {%- else %}{{ _("Is the drive of the remote store mounted?") }}{% endif %}</strong>
     {% trans path=store.path, since=store.since %}<code>{{ path }}</code> is not the store used before: the file <code>.mnemosynce-store</code> is not there. No backup has been written to it since {{ since }}.{% endtrans %}
@@ -193,6 +193,25 @@
       <button type="submit" class="btn btn-outline-danger btn-sm">
         {% if store.which == "local" %}{{ _("Use the local store as it is") }}{% else %}{{ _("Use the remote store as it is") }}{% endif %}
       </button>
+    </form>
+  </div>
+</div>
+{% endfor %}
+
+{# ── A source without files: no snapshot is made of it ─── #}
+{% for source in empty_sources %}
+<div class="alert alert-danger d-flex align-items-start gap-2" role="alert" id="source-empty-{{ loop.index }}">
+  <i class="bi bi-hdd mt-1" aria-hidden="true"></i>
+  <div class="text-break">
+    <strong>{{ _("Is the drive of the source of %(task)s mounted?", task=source.task) }}</strong>
+    {% trans path=source.path, since=source.since %}<code>{{ path }}</code> has no files, while the newest snapshot has. No backup has been made of it since {{ since }}; the snapshots stay as they are.{% endtrans %}
+    {{ help.help_link("user/monitoring", "source-empty", _("A source without files in the documentation")) }}
+    <div class="mt-1">{{ _("Mount the drive and run the backup again. Did you empty the source yourself? Then back it up as it is.") }}</div>
+    <form method="post" action="{{ url_for('dashboard.accept_source') }}" class="mt-2">
+      {{ csrf_field() }}
+      <input type="hidden" name="task" value="{{ source.task }}">
+      <input type="hidden" name="source" value="{{ source.path }}">
+      <button type="submit" class="btn btn-outline-danger btn-sm">{{ _("Back up %(task)s without files", task=source.task) }}</button>
     </form>
   </div>
 </div>

@@ -46,6 +46,10 @@ _TEXTS = (
        "dashboard."),
     N_("Could not look whether the local store %(dest)s is there: %(error)s"),
     N_("Could not look whether the remote store %(dest)s is there: %(error)s"),
+    # A source without files (backup_server.backup_task)
+    N_("The source %(source)s has no files, while the newest snapshot has, so its drive may not "
+       "be mounted. No snapshot was made; the snapshots stay as they are. Mount the drive and "
+       "run the backup again. If you emptied the source yourself, accept it on the dashboard."),
     # The retention (backup_server.space)
     N_("No old snapshots were removed: there is more than a year between those of %(earlier)s "
        "and %(later)s, so the server's clock may be wrong, or have been wrong. Check the clock, "

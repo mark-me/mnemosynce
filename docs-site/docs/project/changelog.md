@@ -6,6 +6,19 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
+## 📦 v1.2.4 {#v124}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-25
+
+A hotfix: a source on a drive that is not mounted no longer replaces a good snapshot by an empty one. Update when one of your sources is on a drive of its own. An update asks nothing of you.
+
+### 🩹 Fixed
+
+- When the source of a task was empty, such as when its drive was not mounted, the backup made an empty snapshot and said that it succeeded. A snapshot made earlier that day was replaced, on the remote store too. Mnemosynce now makes no snapshot of a source without files while the newest snapshot has files: the run fails and says that the drive may not be mounted, and the dashboard warns. Did you empty the source yourself, then one click there accepts it. A task whose newest snapshot is empty already is not noticed: look at that snapshot once. See [a source without files](../user/monitoring.md#source-empty) ([#229](https://github.com/mark-me/mnemosynce/issues/229))
+- The dashboard's warning that the drive of a store may not be mounted ran off the screen of a phone when the path was long
+
 ## 📦 v1.2.3 {#v123}
 
 <span class="md-tag">Release</span>
