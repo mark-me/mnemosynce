@@ -8,6 +8,18 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+## 📦 v1.3.1 {#v131}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-26
+
+A hotfix: backups go to the remote store again when the connection to it is slow. Update when your remote store is on another machine. An update asks nothing of you.
+
+### 🩹 Fixed
+
+- When an SSH connection to the remote store took more than half a second, the sync failed with "Cannot send input after starting communication", and nothing went to the remote store. The snapshots in the local store were made as usual. After the update, the next backup sends the snapshots that the remote store misses. This went wrong before the sync since v1.2.3, and while the space on the remote store was counted since v1.1.0 ([#265](https://github.com/mark-me/mnemosynce/issues/265))
+
 ## 📦 v1.3.0 {#v130}
 
 <span class="md-tag">Release</span>
