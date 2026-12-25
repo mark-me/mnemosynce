@@ -116,7 +116,7 @@ def stream():
     """
     if not _stream_slots.acquire(blocking=False):
         return Response(
-            _("Too many open progress streams; retry shortly.") + "\n",
+            _("The progress is open in too many places; try again in a moment.") + "\n",
             status=503,
             mimetype="text/plain",
             headers={"Retry-After": "3"},

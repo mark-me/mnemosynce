@@ -33,12 +33,12 @@ function updateOverallBanner() {
   announce(failed ? _("Not all connection tests passed.") : _("All connection tests passed."));
   if (failed) {
     showBanner(banner, "alert-warning", "bi-exclamation-triangle-fill",
-               ngettext("%(num)s test failed — fix the issues above and re-run.",
-                        "%(num)s tests failed — fix the issues above and re-run.", failed));
+               ngettext("%(num)s test failed: solve what it says above and test again.",
+                        "%(num)s tests failed: solve what they say above and test again.", failed));
     return;
   }
   const alert = showBanner(banner, "alert-success", "bi-check-circle-fill",
-                           _("All connection tests passed — you're good to continue."));
+                           _("All connection tests passed: you can continue."));
   if (nextBtn) {
     const next = el("a", "btn btn-sm btn-success ms-auto", ...nextLabel());
     next.href = nextBtn.href;
@@ -98,7 +98,7 @@ async function runSshTest(idx) {
                    if (!step.missing_dir) return null;
                    const button = el("button", "btn btn-outline-warning btn-sm ms-4 mt-1 js-create-dir");
                    button.type = "button";
-                   showLabel(button, "bi-folder-plus", _("Create directory"));
+                   showLabel(button, "bi-folder-plus", _("Make the folder"));
                    button.addEventListener("click", () => createDir(idx, step.missing_dir));
                    return button;
                  });
@@ -129,7 +129,7 @@ async function copyKey(idx) {
   const login = sshLogin(idx);
   if (!login) return;
   const password = field.value;
-  if (!password) { alert(_("Enter the remote password to install the key.")); return; }
+  if (!password) { alert(_("Enter the password of that machine to install the key.")); return; }
 
   const btn = document.getElementById(`copy-submit-${idx}`);
   btn.disabled = true;

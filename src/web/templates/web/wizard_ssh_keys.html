@@ -11,9 +11,9 @@
   <h1 class="h5 mb-0"><i class="bi bi-key me-2 text-warning" aria-hidden="true"></i>{{ _("SSH Keys") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
 </div>
 <p class="text-body-secondary small mb-3">
-  {% trans %}Generate an ed25519 keypair for each remote host. After generating, copy
-  the public key to <code>~/.ssh/authorized_keys</code> on the remote machine.
-  Private keys never leave this server.{% endtrans %}
+  {% trans %}With an SSH key this server logs in to another machine without a password. Make
+  one for each other machine, then copy the public key to
+  <code>~/.ssh/authorized_keys</code> there. The private key never leaves this server.{% endtrans %}
 </p>
 
 {{ remote.section(store, "setup.step_ssh_keys") }}
@@ -92,8 +92,8 @@
     </div>
     <div class="card-body">
       <p class="small text-body-secondary mb-2">
-        {% trans %}Public key — copy this to <code>~/.ssh/authorized_keys</code>
-        on the remote host:{% endtrans %}
+        {% trans %}Public key: copy this to <code>~/.ssh/authorized_keys</code> on the other
+        machine:{% endtrans %}
       </p>
       <div class="input-group input-group-sm">
         <input type="text" class="form-control font-monospace small"
@@ -109,7 +109,7 @@
       {% if not key.has_private %}
       <div class="alert alert-warning py-1 px-2 mt-2 small mb-0">
         <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
-        {{ _("Private key file not found — this key may not work.") }}
+        {{ _("The file of the private key was not found: this key may not work.") }}
       </div>
       {% endif %}
       {{ ties.offered(key, known_hosts, "setup.step_ssh_keys") }}
@@ -118,7 +118,7 @@
   {% endfor %}
 {% else %}
   <div class="text-body-secondary small mb-3">
-    <i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ _("No keys yet — generate one above.") }}
+    <i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ _("No keys yet: generate one above.") }}
   </div>
 {% endif %}
 

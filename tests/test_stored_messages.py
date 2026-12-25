@@ -196,7 +196,7 @@ def test_the_editor_says_what_is_wrong(client):
           "schedule: {cron: 0 99 * * *, enabled: true}\ntasks:\n  - name: a\n"
     page = client.post("/config/", data={"raw_yaml": raw}, headers=DUTCH).get_data(as_text=True)
     for said in ("monthly_check moet true of false zijn", "email_when moet een van deze zijn",
-                 "Het algemene schema: de cron-expressie", "ontbreekt het verplichte veld"):
+                 "Het algemene schema: de cron-expressie", "ontbreekt de instelling"):
         assert page.count(said) == 2, said      # above the page, and in it
     # What comes from the configuration is no markup, also in a message above the page
     assert "niet &#39;&lt;b&gt;&#39;" in page and "'<b>'" not in page

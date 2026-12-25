@@ -160,7 +160,7 @@ def generate():
 
     # Reject names with path separators or shell-unsafe characters
     if any(c in name for c in "/\\. \t\n"):
-        flash(_("Key name must not contain spaces, dots, or path separators."), "danger")
+        flash(_("The name of a key must not contain spaces, dots or slashes."), "danger")
         return redirect(url_for("ssh_keys.index"))
 
     ssh_dir = _ssh_dir()
@@ -276,7 +276,7 @@ def remote_store_tie():
     has it now, such as after the store moved to another machine."""
     store = remote_store()
     if store["kind"] != "remote" or not store["key"]:
-        flash(_("There is no key for a remote store to tie."), "warning")
+        flash(_("There is no key of a remote store to offer."), "warning")
         return redirect(next_url("ssh_keys.index"))
     key_hosts.tie(_ssh_dir(), key_hosts.REMOTE_STORE_KEY, [store["host"]])
     key_hosts.write_ssh_config(_ssh_dir())

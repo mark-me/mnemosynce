@@ -27,17 +27,17 @@
   const LOG_ACTIONS = [
     {
       re: /username and password not accepted|smtpauthenticationerror|badcredentials/i,
-      msg: _("The mail server refused the login — fix the mail settings and try again."),
+      msg: _("The mail server refused the login: fix the mail settings and try again."),
       buttons: ["connections"],
     },
     {
       re: /cannot reach back-up (local|source)/i,
-      msg: _("A backup path was not found — check your configuration."),
+      msg: _("A folder of the backup was not found: check the configuration."),
       buttons: ["config"],
     },
     {
       re: /cannot reach back-up remote/i,
-      msg: _("The remote destination was not reachable — check SSH connectivity."),
+      msg: _("The remote store could not be reached: test the connections."),
       buttons: ["connections"],
     },
   ];

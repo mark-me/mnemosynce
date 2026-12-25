@@ -900,22 +900,30 @@ msgstr "de vorige backup van de taak wachtte nog tot die van een andere taak kla
 
 #: src/web/routes/config_editor.py
 #, python-format
-msgid "Path not found: \"%(path)s\" (%(field)s) — make sure the volume is mounted."
-msgstr "Map niet gevonden: \"%(path)s\" (%(field)s). Zorg dat het volume is gekoppeld."
+msgid ""
+"Folder not found: \"%(path)s\" (%(field)s). Check the path, and in Docker that the folder is "
+"mounted in the container."
+msgstr ""
+"Map niet gevonden: \"%(path)s\" (%(field)s). Controleer het pad, en in Docker of de map aan de "
+"container is gekoppeld."
 
 #: src/web/routes/config_editor.py
 #, python-format
-msgid "Path not found: \"%(path)s\" (task \"%(task)s\") — make sure the volume is mounted."
-msgstr "Map niet gevonden: \"%(path)s\" (taak \"%(task)s\"). Zorg dat het volume is gekoppeld."
+msgid ""
+"Folder not found: \"%(path)s\" (task \"%(task)s\"). Check the path, and in Docker that the folder"
+" is mounted in the container."
+msgstr ""
+"Map niet gevonden: \"%(path)s\" (taak \"%(task)s\"). Controleer het pad, en in Docker of de map "
+"aan de container is gekoppeld."
 
 #: src/web/routes/config_editor.py
-msgid "Config must be a YAML mapping."
-msgstr "De configuratie moet uit YAML-velden met waarden bestaan."
+msgid "The configuration must be made of settings, each written as name: value."
+msgstr "De configuratie moet uit instellingen bestaan, elk geschreven als naam: waarde."
 
 #: src/web/routes/config_editor.py
 #, python-format
-msgid "Missing required keys: %(keys)s"
-msgstr "Deze verplichte velden ontbreken: %(keys)s"
+msgid "These settings are missing: %(keys)s"
+msgstr "Deze instellingen ontbreken: %(keys)s"
 
 #: src/web/routes/config_editor.py
 #, python-format
@@ -924,13 +932,13 @@ msgstr "Elke taak heeft een eigen naam nodig; vaker gebruikt: %(names)s."
 
 #: src/web/routes/config_editor.py
 #, python-format
-msgid "Task %(number)s must be a mapping."
-msgstr "Taak %(number)s moet uit velden met waarden bestaan."
+msgid "Task %(number)s must be made of settings, each written as name: value."
+msgstr "Taak %(number)s moet uit instellingen bestaan, elk geschreven als naam: waarde."
 
 #: src/web/routes/config_editor.py
 #, python-format
-msgid "Task '%(task)s' is missing required key '%(key)s'."
-msgstr "In taak '%(task)s' ontbreekt het verplichte veld '%(key)s'."
+msgid "Task '%(task)s' lacks the setting '%(key)s'."
+msgstr "In taak '%(task)s' ontbreekt de instelling '%(key)s'."
 
 #: src/web/routes/config_editor.py
 #, python-format
@@ -938,8 +946,8 @@ msgid "Task '%(task)s': its schedule"
 msgstr "Taak '%(task)s': het eigen schema"
 
 #: src/web/routes/config_editor.py
-msgid "'tasks' must be a list."
-msgstr "'tasks' moet een lijst zijn."
+msgid "'tasks' must be a list, in which each task starts with a dash (-)."
+msgstr "'tasks' moet een lijst zijn, waarin elke taak met een streepje (-) begint."
 
 #: src/web/routes/config_editor.py
 msgid "YAML syntax error: the text is not valid YAML."
@@ -981,17 +989,17 @@ msgstr ""
 "het loopt."
 
 #: src/web/routes/config_editor.py
-msgid "Configuration saved — remote hosts have changed. Please re-verify your connections below."
+msgid "Configuration saved. It names other machines than before: test the connections below again."
 msgstr ""
-"De configuratie is opgeslagen. Er zijn andere machines in gekomen: test hieronder de verbindingen"
-" opnieuw."
+"De configuratie is opgeslagen. Er staan andere machines in dan eerst: test hieronder de "
+"verbindingen opnieuw."
 
 #: src/web/routes/config_editor.py
 msgid "Configuration saved successfully."
 msgstr "De configuratie is opgeslagen."
 
 #: src/web/routes/config_editor.py
-msgid "Edits discarded — reverted to saved version."
+msgid "Your changes are discarded: this is the saved version again."
 msgstr "Je wijzigingen zijn weggegooid; dit is weer de opgeslagen versie."
 
 #: src/web/routes/config_editor.py
@@ -1027,7 +1035,7 @@ msgstr "Aanmelden via SSH als %(user)s@%(host)s"
 
 #: src/web/routes/connections.py
 #, python-format
-msgid "Directory %(path)s"
+msgid "Folder %(path)s"
 msgstr "Map %(path)s"
 
 #: src/web/routes/connections.py
@@ -1035,7 +1043,7 @@ msgid "exists"
 msgstr "bestaat"
 
 #: src/web/routes/connections.py
-msgid "Not found — create it on the remote host first"
+msgid "Not found: make the folder on that machine first"
 msgstr "Niet gevonden: maak de map eerst op die machine"
 
 #: src/web/routes/connections.py
@@ -1045,7 +1053,7 @@ msgstr "Verbinden met %(server)s"
 
 #: src/web/routes/connections.py
 msgid ""
-"No connection — check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, and that this server can reach the "
+"No connection: check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, and that this server can reach the "
 "mail server."
 msgstr ""
 "Geen verbinding: controleer SMTP_HOST, SMTP_PORT en SMTP_SECURITY, en of deze server bij de "
@@ -1053,7 +1061,7 @@ msgstr ""
 
 #: src/web/routes/connections.py
 msgid ""
-"No encrypted connection — check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, and that this server can "
+"No encrypted connection: check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, and that this server can "
 "reach the mail server."
 msgstr ""
 "Geen versleutelde verbinding: controleer SMTP_HOST, SMTP_PORT en SMTP_SECURITY, en of deze server"
@@ -1071,18 +1079,18 @@ msgstr "Een testmail versturen naar %(address)s"
 
 #: src/web/routes/connections.py
 msgid ""
-"The mail server refused the message — it may need a login, or not take mail from this machine, "
+"The mail server refused the message: it may need a login, or not take mail from this machine, "
 "from email_sender or for this recipient."
 msgstr ""
 "De mailserver weigerde het bericht. Misschien is een aanmelding nodig, of neemt de server geen "
 "mail aan van deze machine, van email_sender of voor deze ontvanger."
 
 #: src/web/routes/connections.py
-msgid "Authentication failed — check email_sender and the Gmail app password."
+msgid "Logging in failed: check email_sender and the Gmail app password."
 msgstr "Het aanmelden is mislukt: controleer email_sender en het app-wachtwoord van Gmail."
 
 #: src/web/routes/connections.py
-msgid "Authentication failed — check SMTP_USER and SMTP_PASSWORD."
+msgid "Logging in failed: check SMTP_USER and SMTP_PASSWORD."
 msgstr "Het aanmelden is mislukt: controleer SMTP_USER en SMTP_PASSWORD."
 
 #: src/web/routes/connections.py
@@ -1099,17 +1107,17 @@ msgstr "De test is gelukt, maar de uitslag kon niet worden bewaard; in het log v
 
 #: src/web/routes/connections.py
 #, python-format
-msgid "Host '%(host)s' is already in known_hosts."
-msgstr "'%(host)s' staat al in known_hosts."
+msgid "The host key of '%(host)s' is trusted already."
+msgstr "De hostsleutel van '%(host)s' wordt al vertrouwd."
 
 #: src/web/routes/connections.py
 #, python-format
 msgid ""
-"No host key found for '%(host)s' — is the host reachable from the container? The server log has "
-"the details."
+"No host key found for '%(host)s': check the name, and that the machine is on and SSH runs there. "
+"The server log has the details."
 msgstr ""
-"Geen hostsleutel gevonden voor '%(host)s': is die machine te bereiken vanuit de container? In het"
-" log van de server staat meer."
+"Geen hostsleutel gevonden voor '%(host)s': controleer de naam, en of de machine aan staat en SSH "
+"er loopt. In het log van de server staat meer."
 
 #: src/web/routes/connections.py
 msgid "Could not write the trusted host keys file; the server log has the details."
@@ -1117,8 +1125,8 @@ msgstr "Kon het bestand met vertrouwde hostsleutels niet schrijven; in het log v
 
 #: src/web/routes/connections.py
 #, python-format
-msgid "Host key for '%(host)s' added to known_hosts."
-msgstr "De hostsleutel van '%(host)s' staat nu in known_hosts."
+msgid "The host key of '%(host)s' is trusted from now on."
+msgstr "De hostsleutel van '%(host)s' wordt voortaan vertrouwd."
 
 #: src/web/routes/connections.py
 msgid "User, host and key are required."
@@ -1135,7 +1143,7 @@ msgstr "'%(host)s' wordt nog niet vertrouwd. Gebruik eerst 'Hostsleutel vertrouw
 
 #: src/web/routes/connections.py
 #, python-format
-msgid "Timed out connecting to %(host)s"
+msgid "Connecting to %(host)s took too long"
 msgstr "Verbinden met %(host)s duurde te lang"
 
 #: src/web/routes/connections.py
@@ -1152,7 +1160,7 @@ msgid "Failed to copy key"
 msgstr "Het kopiëren van de sleutel is mislukt"
 
 #: src/web/routes/connections.py
-msgid "User, host and path are required."
+msgid "User, host and folder are required."
 msgstr "Gebruiker, host en map zijn verplicht."
 
 #: src/web/routes/connections.py
@@ -1161,7 +1169,7 @@ msgid "Created %(path)s on %(host)s."
 msgstr "%(path)s is gemaakt op %(host)s."
 
 #: src/web/routes/connections.py
-msgid "mkdir failed"
+msgid "The folder could not be made"
 msgstr "Het maken van de map is mislukt"
 
 #: src/web/routes/connections.py
@@ -1169,8 +1177,8 @@ msgid "Set email_sender in the configuration first."
 msgstr "Vul eerst email_sender in de configuratie in."
 
 #: src/web/routes/connections.py
-msgid "Notifications are off: set NOTIFY_SERVICE and NOTIFY_URL in the environment."
-msgstr "Meldingen staan uit: stel NOTIFY_SERVICE en NOTIFY_URL in de omgeving in."
+msgid "Notifications are off: set the environment variables NOTIFY_SERVICE and NOTIFY_URL."
+msgstr "Meldingen staan uit: stel de omgevingsvariabelen NOTIFY_SERVICE en NOTIFY_URL in."
 
 #: src/web/routes/connections.py
 #, python-format
@@ -1191,7 +1199,7 @@ msgid "Nothing was stopped: that run has ended."
 msgstr "Er is niets gestopt: die was al klaar."
 
 #: src/web/routes/progress.py
-msgid "Too many open progress streams; retry shortly."
+msgid "The progress is open in too many places; try again in a moment."
 msgstr "De voortgang staat op te veel plekken open; probeer het zo opnieuw."
 
 #: src/web/routes/schedule.py
@@ -1210,21 +1218,21 @@ msgstr "Kon het schema niet opslaan: %(error)s"
 
 #: src/web/routes/schedule.py
 #, python-format
-msgid "Schedule saved and active for task '%(task)s': %(cron)s"
-msgstr "Schema opgeslagen en actief voor taak '%(task)s': %(cron)s"
+msgid "Schedule of task '%(task)s' saved and active: %(cron)s"
+msgstr "Schema van taak '%(task)s' opgeslagen en actief: %(cron)s"
 
 #: src/web/routes/schedule.py
 #, python-format
-msgid "Schedule saved but disabled for task '%(task)s'."
-msgstr "Schema opgeslagen voor taak '%(task)s', maar uitgeschakeld."
+msgid "Schedule of task '%(task)s' saved, but disabled."
+msgstr "Schema van taak '%(task)s' opgeslagen, maar uitgeschakeld."
 
 #: src/web/routes/schedule.py
 #, python-format
-msgid "Schedule saved and active for global schedule: %(cron)s"
+msgid "Global schedule saved and active: %(cron)s"
 msgstr "Algemeen schema opgeslagen en actief: %(cron)s"
 
 #: src/web/routes/schedule.py
-msgid "Schedule saved but disabled for global schedule."
+msgid "Global schedule saved, but disabled."
 msgstr "Algemeen schema opgeslagen, maar uitgeschakeld."
 
 #: src/web/routes/schedule.py
@@ -1248,21 +1256,21 @@ msgstr ""
 
 #: src/web/routes/schedule.py
 #, python-format
-msgid "Schedule removed for task '%(task)s'."
+msgid "Schedule of task '%(task)s' removed."
 msgstr "Schema van taak '%(task)s' verwijderd."
 
 #: src/web/routes/schedule.py
-msgid "Schedule removed for global schedule."
+msgid "Global schedule removed."
 msgstr "Algemeen schema verwijderd."
 
 #: src/web/routes/schedule.py
 #, python-format
 msgid ""
-"The mail server %(server)s refused the login of %(user)s — the password in your environment is "
-"incorrect or has been revoked."
+"The mail server %(server)s refused the login of %(user)s: the password in the environment "
+"variables is wrong, or no longer valid."
 msgstr ""
-"De mailserver %(server)s weigerde de aanmelding van %(user)s: het wachtwoord in je omgeving klopt"
-" niet of is ingetrokken."
+"De mailserver %(server)s weigerde de aanmelding van %(user)s: het wachtwoord in de "
+"omgevingsvariabelen klopt niet of is niet meer geldig."
 
 #: src/web/routes/schedule.py
 #, python-format
@@ -1307,7 +1315,8 @@ msgstr "Verbindingen"
 
 #: src/web/routes/setup_wizard.py src/web/templates/web/base.html
 #: src/web/templates/web/config_editor.html src/web/templates/web/config_history.html
-#: src/web/templates/web/index.html src/web/templates/web/wizard_config.html
+#: src/web/templates/web/dashboard.html src/web/templates/web/index.html
+#: src/web/templates/web/wizard_config.html
 msgid "Configuration"
 msgstr "Configuratie"
 
@@ -1367,7 +1376,7 @@ msgid "Key name is required."
 msgstr "Geef de sleutel een naam."
 
 #: src/web/routes/ssh_keys.py
-msgid "Key name must not contain spaces, dots, or path separators."
+msgid "The name of a key must not contain spaces, dots or slashes."
 msgstr "In de naam van een sleutel mogen geen spaties, punten of schuine strepen staan."
 
 #: src/web/routes/ssh_keys.py
@@ -1429,8 +1438,8 @@ msgstr ""
 "de opslag en test hem daarna."
 
 #: src/web/routes/ssh_keys.py
-msgid "There is no key for a remote store to tie."
-msgstr "Er is geen sleutel voor een externe opslag om te koppelen."
+msgid "There is no key of a remote store to offer."
+msgstr "Er is geen sleutel van een externe opslag om aan te bieden."
 
 #: src/web/routes/ssh_keys.py
 #, python-format
@@ -1550,8 +1559,8 @@ msgstr "Kon %(file)s niet lezen: %(error)s"
 
 #: src/web/scheduler.py
 #, python-format
-msgid "%(file)s does not contain a mapping at the top level"
-msgstr "%(file)s bestaat niet uit velden met waarden"
+msgid "%(file)s is not made of settings, each written as name: value"
+msgstr "%(file)s bestaat niet uit instellingen, elk geschreven als naam: waarde"
 
 #: src/web/scheduler.py
 #, python-format
@@ -1757,16 +1766,16 @@ msgid "Stop"
 msgstr "Stoppen"
 
 #: src/web/static/js/progress.js
-msgid "The mail server refused the login — fix the mail settings and try again."
+msgid "The mail server refused the login: fix the mail settings and try again."
 msgstr "De mailserver weigerde de aanmelding: herstel de mailinstellingen en probeer het opnieuw."
 
 #: src/web/static/js/progress.js
-msgid "A backup path was not found — check your configuration."
+msgid "A folder of the backup was not found: check the configuration."
 msgstr "Een map van de backup is niet gevonden: controleer de configuratie."
 
 #: src/web/static/js/progress.js
-msgid "The remote destination was not reachable — check SSH connectivity."
-msgstr "De externe opslag was niet bereikbaar: controleer de SSH-verbinding."
+msgid "The remote store could not be reached: test the connections."
+msgstr "De externe opslag was niet bereikbaar: test de verbindingen."
 
 #: src/web/static/js/progress.js
 #, python-format
@@ -2183,15 +2192,15 @@ msgstr "Zoek het in alle snapshots"
 
 #: src/web/static/js/snapshot_compare.js
 #, python-format
-msgid "%(num)s file changed, in %(count)s entries compared."
-msgid_plural "%(num)s files changed, in %(count)s entries compared."
-msgstr[0] "%(num)s bestand gewijzigd, van %(count)s vergeleken onderdelen."
-msgstr[1] "%(num)s bestanden gewijzigd, van %(count)s vergeleken onderdelen."
+msgid "%(num)s file changed, in %(count)s files and folders compared."
+msgid_plural "%(num)s files changed, in %(count)s files and folders compared."
+msgstr[0] "%(num)s bestand gewijzigd, van %(count)s vergeleken bestanden en mappen."
+msgstr[1] "%(num)s bestanden gewijzigd, van %(count)s vergeleken bestanden en mappen."
 
 #: src/web/static/js/snapshot_compare.js
 #, python-format
-msgid "Nothing changed, in %(count)s entries compared."
-msgstr "Niets gewijzigd, van %(count)s vergeleken onderdelen."
+msgid "Nothing changed, in %(count)s files and folders compared."
+msgstr "Niets gewijzigd, van %(count)s vergeleken bestanden en mappen."
 
 #: src/web/static/js/snapshot_compare.js
 msgid "rights or owner only"
@@ -2212,8 +2221,8 @@ msgstr "De vergelijking is niet begonnen: log opnieuw in en probeer het nog eens
 
 #: src/web/static/js/snapshot_compare.js
 #, python-format
-msgid "Comparing: %(count)s entries…"
-msgstr "Vergelijken: %(count)s onderdelen…"
+msgid "Comparing: %(count)s files and folders…"
+msgstr "Vergelijken: %(count)s bestanden en mappen…"
 
 #: src/web/static/js/snapshot_compare.js
 msgid "Stopped."
@@ -2253,8 +2262,8 @@ msgstr "Zoeken in %(name)s, snapshot %(at)s van %(total)s…"
 
 #: src/web/static/js/snapshot_find.js
 #, python-format
-msgid "Searching %(name)s: %(count)s entries…"
-msgstr "Zoeken in %(name)s: %(count)s onderdelen…"
+msgid "Searching %(name)s: %(count)s files and folders…"
+msgstr "Zoeken in %(name)s: %(count)s bestanden en mappen…"
 
 #: src/web/static/js/snapshot_find.js
 #, python-format
@@ -2311,21 +2320,21 @@ msgstr "Alle verbindingstests zijn gelukt."
 
 #: src/web/static/js/wizard_connections.js
 #, python-format
-msgid "%(num)s test failed — fix the issues above and re-run."
-msgid_plural "%(num)s tests failed — fix the issues above and re-run."
+msgid "%(num)s test failed: solve what it says above and test again."
+msgid_plural "%(num)s tests failed: solve what they say above and test again."
 msgstr[0] "%(num)s test is mislukt: los op wat hierboven staat en test opnieuw."
 msgstr[1] "%(num)s tests zijn mislukt: los op wat hierboven staat en test opnieuw."
 
 #: src/web/static/js/wizard_connections.js
-msgid "All connection tests passed — you're good to continue."
+msgid "All connection tests passed: you can continue."
 msgstr "Alle verbindingstests zijn gelukt: je kunt verder."
 
 #: src/web/static/js/wizard_connections.js
-msgid "Create directory"
+msgid "Make the folder"
 msgstr "Map maken"
 
 #: src/web/static/js/wizard_connections.js
-msgid "Enter the remote password to install the key."
+msgid "Enter the password of that machine to install the key."
 msgstr "Vul het wachtwoord van die machine in om de sleutel te installeren."
 
 #: src/web/static/js/wizard_connections.js
@@ -2555,24 +2564,26 @@ msgstr "Maandelijks de 1e"
 
 #: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/schedule.html
 #: src/web/templates/web/wizard_schedule.html
+msgid "When, as a cron expression"
+msgstr "Wanneer, als cron-expressie"
+
+#: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/schedule.html
+#: src/web/templates/web/wizard_schedule.html
 msgid "Cron expressions in the documentation"
 msgstr "Cron-expressies, in de documentatie"
 
-#: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/wizard_schedule.html
-msgid "Cron expression"
-msgstr "Cron-expressie"
+#: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/schedule.html
+#: src/web/templates/web/wizard_schedule.html
+msgid "Make backups by this schedule"
+msgstr "Backups maken volgens dit schema"
 
 #: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/wizard_schedule.html
-msgid "Quick presets"
-msgstr "Snel kiezen"
+msgid "Ready-made schedules"
+msgstr "Kant-en-klare schema's"
 
 #: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/wizard_schedule.html
 msgid "Weekly Sun 03:00"
 msgstr "Wekelijks zo 03:00"
-
-#: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/wizard_schedule.html
-msgid "Enable automatic scheduling"
-msgstr "Automatisch backups maken"
 
 #: src/web/templates/web/base.html
 msgid "Skip to the content"
@@ -2583,7 +2594,7 @@ msgid "Main"
 msgstr "Hoofdmenu"
 
 #: src/web/templates/web/base.html
-msgid "Toggle navigation"
+msgid "Open or close the menu"
 msgstr "Menu openen of sluiten"
 
 #: src/web/templates/web/base.html
@@ -2642,18 +2653,20 @@ msgstr "Verhuizen naar een andere server"
 
 #: src/web/templates/web/config_editor.html
 #, python-format
-msgid "Edit your backup YAML below and click <strong>Save</strong>. File location: <code>%(path)s</code>"
+msgid ""
+"Change the configuration below and click <strong>Save</strong>. It is the file "
+"<code>%(path)s</code>."
 msgstr ""
-"Bewerk hieronder de YAML van je backups en klik op <strong>Opslaan</strong>. Het bestand staat in"
-" <code>%(path)s</code>"
+"Pas hieronder de configuratie aan en klik op <strong>Opslaan</strong>. Het is het bestand "
+"<code>%(path)s</code>."
 
 #: src/web/templates/web/config_editor.html
 msgid "Discard all unsaved edits?"
 msgstr "Alle niet opgeslagen wijzigingen weggooien?"
 
 #: src/web/templates/web/config_editor.html
-msgid "Revert"
-msgstr "Terugdraaien"
+msgid "Discard changes"
+msgstr "Wijzigingen weggooien"
 
 #: src/web/templates/web/config_editor.html
 msgid "Commands before the backup"
@@ -2661,11 +2674,11 @@ msgstr "Opdrachten vóór de backup"
 
 #: src/web/templates/web/config_editor.html
 msgid ""
-"Written from the dump settings of these tasks: each runs on the machine of the task's source, "
+"Made from the database settings of these tasks: each runs on the machine of the task's source, "
 "right before its backup."
 msgstr ""
-"Gemaakt van de dumpinstellingen van deze taken: elke opdracht loopt op de machine van de bron, "
-"vlak voor de backup van de taak."
+"Gemaakt van de database-instellingen van deze taken: elke opdracht loopt op de machine van de "
+"bron, vlak voor de backup van de taak."
 
 #: src/web/templates/web/config_editor.html src/web/templates/web/config_version.html
 msgid "History"
@@ -2677,8 +2690,8 @@ msgid "Cancel"
 msgstr "Annuleren"
 
 #: src/web/templates/web/config_editor.html src/web/templates/web/task_form.html
-msgid "Dump settings in the documentation"
-msgstr "Dumpinstellingen, in de documentatie"
+msgid "Database settings in the documentation"
+msgstr "Database-instellingen, in de documentatie"
 
 #: src/web/templates/web/config_editor.html src/web/templates/web/wizard_config.html
 msgid "Saved"
@@ -2689,7 +2702,7 @@ msgid "Not saved yet"
 msgstr "Nog niet opgeslagen"
 
 #: src/web/templates/web/config_editor.html src/web/templates/web/wizard_config.html
-msgid "Validation errors:"
+msgid "This is not right yet:"
 msgstr "Dit klopt nog niet:"
 
 #: src/web/templates/web/config_editor.html src/web/templates/web/wizard_config.html
@@ -2756,15 +2769,15 @@ msgstr "Openen in de editor"
 
 #: src/web/templates/web/connections.html
 msgid ""
-"Verify that your backup server can reach its sources, destinations, mail server and notification "
-"service before running a backup."
+"Check that this server can reach the sources, the stores, the mail server and the notification "
+"service, before you make a backup."
 msgstr ""
-"Controleer of de server bij de bronnen, de opslag, de mailserver en de meldingendienst kan, "
+"Controleer of deze server bij de bronnen, de opslag, de mailserver en de meldingendienst kan, "
 "voordat je een backup maakt."
 
 #: src/web/templates/web/connections.html
-msgid "Hosts in your configuration"
-msgstr "Hosts in je configuratie"
+msgid "Machines in your configuration"
+msgstr "Machines in je configuratie"
 
 #: src/web/templates/web/connections.html
 msgid "Testing a connection in the documentation"
@@ -2772,12 +2785,11 @@ msgstr "Een verbinding testen, in de documentatie"
 
 #: src/web/templates/web/connections.html
 msgid ""
-"Every remote host in the configuration must pass a connection test before the dashboard's setup "
-"checklist counts the connection as tested. A host that fails on its key can be trusted first with"
-" <em>Trust host key</em>."
+"The dashboard shows the connection as tested once the test has passed for every other machine in "
+"the configuration. When a test fails on the host key, use <em>Trust host key</em> first."
 msgstr ""
 "Pas als de test bij elke andere machine in de configuratie is gelukt, staat de verbinding op het "
-"dashboard als getest. Mislukt een host op de sleutel, gebruik dan eerst <em>Hostsleutel "
+"dashboard als getest. Mislukt een test op de hostsleutel, gebruik dan eerst <em>Hostsleutel "
 "vertrouwen</em>."
 
 #: src/web/templates/web/connections.html
@@ -2786,20 +2798,21 @@ msgstr "Andere SSH-verbinding"
 
 #: src/web/templates/web/connections.html
 msgid ""
-"Tests reachability in three steps: ping, SSH login, and (optionally) whether a directory exists "
-"on the remote host. SSH decides: a host that does not answer ping passes when SSH works."
+"Tests in three steps whether this server can reach a machine: a ping, logging in over SSH and (if"
+" you like) whether a folder exists there. SSH decides: a machine that does not answer the ping "
+"passes when SSH works."
 msgstr ""
-"Test in drie stappen of een machine te bereiken is: een ping, aanmelden via SSH en (als je wilt) "
-"of een map daar bestaat. SSH beslist: een host die niet op een ping antwoordt, slaagt als SSH het"
-" doet."
+"Test in drie stappen of deze server een machine kan bereiken: een ping, aanmelden via SSH en (als"
+" je wilt) of een map daar bestaat. SSH beslist: een machine die niet op de ping antwoordt, slaagt"
+" als SSH het doet."
 
 #: src/web/templates/web/connections.html
 msgid ""
-"A test here counts for the checklist only when user and host are exactly those of a host in the "
-"configuration."
+"A test here counts for the dashboard only when user and host are exactly those of a machine in "
+"the configuration."
 msgstr ""
-"Een test hier telt alleen mee voor het dashboard als gebruiker en host precies die van een host "
-"in de configuratie zijn."
+"Een test hier telt alleen mee voor het dashboard als gebruiker en host precies die van een "
+"machine in de configuratie zijn."
 
 #: src/web/templates/web/connections.html
 msgid "Trust Host Key"
@@ -2811,13 +2824,11 @@ msgstr "Hostsleutels vertrouwen, in de documentatie"
 
 #: src/web/templates/web/connections.html
 msgid ""
-"Scans a remote host's public key and adds it to <code>known_hosts</code> so SSH connections from "
-"the backup server are trusted automatically. Run this once per host before testing the SSH "
-"connection."
+"Fetches the host key, by which this server recognizes the other machine, and trusts it from then "
+"on. Do this once for each machine, before you test the SSH connection."
 msgstr ""
-"Haalt de publieke sleutel van een andere machine op en zet die in <code>known_hosts</code>, zodat"
-" SSH-verbindingen vanaf deze server worden vertrouwd. Doe dit één keer per host, voordat je de "
-"SSH-verbinding test."
+"Haalt de hostsleutel op, waaraan deze server de andere machine herkent, en vertrouwt die "
+"voortaan. Doe dit één keer per machine, voordat je de SSH-verbinding test."
 
 #: src/web/templates/web/connections.html
 msgid "The mail server in the documentation"
@@ -2830,30 +2841,33 @@ msgstr "Testmail versturen naar"
 #: src/web/templates/web/connections.html
 #, python-format
 msgid ""
-"Sends a test notification through %(service)s, the service set in the environment. You get one "
-"when a backup failed or something else needs a look."
+"Sends a test notification through %(service)s, the service set in the environment variables. You "
+"get one when a backup failed or something else needs a look."
 msgstr ""
-"Verstuurt een testmelding via %(service)s, de dienst die in de omgeving is ingesteld. Je krijgt "
-"een melding als een backup is mislukt of iets anders aandacht nodig heeft."
+"Verstuurt een testmelding via %(service)s, de dienst die in de omgevingsvariabelen is ingesteld. "
+"Je krijgt een melding als een backup is mislukt of iets anders aandacht nodig heeft."
 
 #: src/web/templates/web/connections.html
 #, python-format
-msgid "No notifications are sent, as their settings in the environment are not right: %(problem)s"
-msgstr ""
-"Er worden geen meldingen verstuurd, want de instellingen ervan in de omgeving kloppen niet: "
-"%(problem)s"
+msgid "No notifications are sent, as their environment variables are not right: %(problem)s"
+msgstr "Er worden geen meldingen verstuurd, want de omgevingsvariabelen ervan kloppen niet: %(problem)s"
 
 #: src/web/templates/web/connections.html
 msgid ""
-"Notifications are off. With ntfy, Gotify or a webhook set in the environment you get a message "
-"when a backup failed or something else needs a look."
+"Notifications are off. With ntfy, Gotify or a webhook set in the environment variables you get a "
+"message when a backup failed or something else needs a look."
 msgstr ""
-"Meldingen staan uit. Stel je in de omgeving ntfy, Gotify of een webhook in, dan krijg je een "
-"bericht als een backup is mislukt of iets anders aandacht nodig heeft."
+"Meldingen staan uit. Stel je in de omgevingsvariabelen ntfy, Gotify of een webhook in, dan krijg "
+"je een bericht als een backup is mislukt of iets anders aandacht nodig heeft."
 
 #: src/web/templates/web/connections.html src/web/templates/web/dashboard.html
 msgid "Push notifications in the documentation"
 msgstr "Pushmeldingen, in de documentatie"
+
+#: src/web/templates/web/connections.html src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/task_form.html src/web/templates/web/wizard_connections.html
+msgid "Folder"
+msgstr "Map"
 
 #: src/web/templates/web/connections.html src/web/templates/web/ssh_keys.html
 #: src/web/templates/web/task_form.html src/web/templates/web/wizard_connections.html
@@ -2883,28 +2897,24 @@ msgid "Host"
 msgstr "Host"
 
 #: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
-msgid "Directory"
-msgstr "Map"
-
-#: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
 msgid "Email"
 msgstr "E-mail"
 
 #: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
 #, python-format
-msgid "Sends a test email through %(server)s, the mail server set in the environment."
-msgstr "Verstuurt een testmail via %(server)s, de mailserver die in de omgeving is ingesteld."
+msgid "Sends a test email through %(server)s, the mail server set in the environment variables."
+msgstr "Verstuurt een testmail via %(server)s, de mailserver die in de omgevingsvariabelen is ingesteld."
 
 #: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
 msgid ""
-"Sends a test email through the mail server set in the environment. Its settings are not complete "
-"yet: the test says which one is missing."
+"Sends a test email through the mail server set in the environment variables. Its settings are not"
+" complete yet: the test says which one is missing."
 msgstr ""
-"Verstuurt een testmail via de mailserver die in de omgeving is ingesteld. De instellingen zijn "
-"nog niet compleet: de test zegt welke ontbreekt."
+"Verstuurt een testmail via de mailserver die in de omgevingsvariabelen is ingesteld. De "
+"instellingen zijn nog niet compleet: de test zegt welke ontbreekt."
 
 #: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
-msgid "The login and password are read from there: no credentials needed here."
+msgid "The login and password come from there: you fill in nothing here."
 msgstr "De aanmeldgegevens komen daarvandaan: je hoeft hier niets in te vullen."
 
 #: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
@@ -2938,10 +2948,6 @@ msgstr "Nog in te stellen"
 #: src/web/templates/web/dashboard.html
 msgid "The setup checklist in the documentation"
 msgstr "Wat er nog is in te stellen, in de documentatie"
-
-#: src/web/templates/web/dashboard.html
-msgid "Config"
-msgstr "Configuratie"
 
 #: src/web/templates/web/dashboard.html
 msgid "SSH Key"
@@ -3126,8 +3132,8 @@ msgid "Usually takes"
 msgstr "Duurt normaal"
 
 #: src/web/templates/web/dashboard.html
-msgid "Median of the last five successful runs"
-msgstr "Mediaan van de laatste vijf geslaagde backups"
+msgid "The middle one of the last five successful runs"
+msgstr "De middelste van de laatste vijf geslaagde backups"
 
 #: src/web/templates/web/dashboard.html
 msgid "What its snapshots take on the disk, each file counted once"
@@ -3433,18 +3439,18 @@ msgstr "Terugzetten"
 #: src/web/templates/web/schedule.html
 #, python-format
 msgid ""
-"Set a global default schedule that applies to all tasks, then override individual tasks as "
-"needed. All times are in the server's time zone, <strong>%(time_zone)s</strong>."
+"Set a global schedule for all tasks, and give a task a schedule of its own where it needs one. "
+"All times are in the server's time zone, <strong>%(time_zone)s</strong>."
 msgstr ""
 "Stel een algemeen schema in voor alle taken, en geef een taak een eigen schema waar dat nodig is."
 " Alle tijden zijn in de tijdzone van de server, <strong>%(time_zone)s</strong>."
 
 #: src/web/templates/web/schedule.html
-msgid "Global default schedule"
+msgid "Global schedule"
 msgstr "Algemeen schema"
 
 #: src/web/templates/web/schedule.html
-msgid "Applied to all tasks that don't have their own schedule override."
+msgid "For every task without a schedule of its own."
 msgstr "Geldt voor alle taken zonder eigen schema."
 
 #: src/web/templates/web/schedule.html
@@ -3456,7 +3462,7 @@ msgid "Run backup now"
 msgstr "Nu een backup maken"
 
 #: src/web/templates/web/schedule.html
-msgid "Trigger all tasks immediately, outside the regular schedule."
+msgid "Start all tasks right away, whatever the schedule."
 msgstr "Start alle taken meteen, los van het schema."
 
 #: src/web/templates/web/schedule.html
@@ -3468,45 +3474,29 @@ msgid "Upcoming runs"
 msgstr "Volgende backups"
 
 #: src/web/templates/web/schedule.html
-msgid "Cron"
-msgstr "Cron"
-
-#: src/web/templates/web/schedule.html
 msgid "Next run"
 msgstr "Volgende backup"
 
 #: src/web/templates/web/schedule.html
-msgid "override"
+msgid "own schedule"
 msgstr "eigen schema"
 
 #: src/web/templates/web/schedule.html
-msgid "Per-task overrides"
-msgstr "Eigen schema per taak"
+msgid "A schedule for one task"
+msgstr "Een eigen schema voor een taak"
 
 #: src/web/templates/web/schedule.html
-msgid "inherits global"
+msgid "global schedule"
 msgstr "algemeen schema"
 
 #: src/web/templates/web/schedule.html
-msgid "Cron override"
-msgstr "Eigen cron-expressie"
-
-#: src/web/templates/web/schedule.html
-msgid "Enable for this task"
-msgstr "Inschakelen voor deze taak"
-
-#: src/web/templates/web/schedule.html
-msgid "Save override"
-msgstr "Eigen schema opslaan"
-
-#: src/web/templates/web/schedule.html
 #, python-format
-msgid "Remove override for %(task)s? It will inherit the global schedule."
+msgid "Remove the schedule of %(task)s? It then follows the global schedule."
 msgstr "Het eigen schema van %(task)s verwijderen? Dan geldt het algemene schema."
 
 #: src/web/templates/web/schedule.html
-msgid "Reset"
-msgstr "Terug naar algemeen"
+msgid "Use the global schedule"
+msgstr "Algemeen schema gebruiken"
 
 #: src/web/templates/web/schedule.html
 msgid "Email reports"
@@ -3562,8 +3552,8 @@ msgid "at"
 msgstr "om"
 
 #: src/web/templates/web/schedule.html
-msgid "Cron reference"
-msgstr "Cron in het kort"
+msgid "Cron expressions in short"
+msgstr "Cron-expressies in het kort"
 
 #: src/web/templates/web/schedule.html
 msgid "Field"
@@ -3574,7 +3564,7 @@ msgid "Values"
 msgstr "Waarden"
 
 #: src/web/templates/web/schedule.html
-msgid "Special chars"
+msgid "Special characters"
 msgstr "Speciale tekens"
 
 #: src/web/templates/web/schedule.html
@@ -3598,8 +3588,8 @@ msgid "Day of week"
 msgstr "Dag van de week"
 
 #: src/web/templates/web/schedule.html
-msgid "0–6 (Sun=0)"
-msgstr "0–6 (zo=0)"
+msgid "0–6 (0 is Sunday)"
+msgstr "0–6 (0 is zondag)"
 
 #: src/web/templates/web/schedule.html
 msgid "any"
@@ -3618,7 +3608,7 @@ msgid "step"
 msgstr "stap"
 
 #: src/web/templates/web/schedule.html src/web/templates/web/task_form.html
-msgid "Per-task schedules in the documentation"
+msgid "A schedule for one task in the documentation"
 msgstr "Een eigen schema per taak, in de documentatie"
 
 #: src/web/templates/web/schedule.html src/web/templates/web/wizard_schedule.html
@@ -3633,21 +3623,25 @@ msgstr "Uitgeschakeld"
 msgid "Remove"
 msgstr "Verwijderen"
 
+#: src/web/templates/web/schedule.html src/web/templates/web/wizard_schedule.html
+msgid "Save schedule"
+msgstr "Schema opslaan"
+
 #: src/web/templates/web/snapshot_browse.html
 msgid "This folder in another snapshot"
 msgstr "Deze map in een andere snapshot"
 
 #: src/web/templates/web/snapshot_browse.html
 #, python-format
-msgid "The first %(shown)s of %(total)s entries"
-msgstr "De eerste %(shown)s van %(total)s onderdelen"
+msgid "The first %(shown)s of %(total)s files and folders"
+msgstr "De eerste %(shown)s van %(total)s bestanden en mappen"
 
 #: src/web/templates/web/snapshot_browse.html
 #, python-format
-msgid "%(total)s entry"
-msgid_plural "%(total)s entries"
-msgstr[0] "%(total)s onderdeel"
-msgstr[1] "%(total)s onderdelen"
+msgid "%(total)s file or folder"
+msgid_plural "%(total)s files and folders"
+msgstr[0] "%(total)s bestand of map"
+msgstr[1] "%(total)s bestanden en mappen"
 
 #: src/web/templates/web/snapshot_browse.html
 msgid "Download this folder"
@@ -3880,10 +3874,6 @@ msgstr "Vergelijken"
 #: src/web/templates/web/task_form.html
 msgid "File"
 msgstr "Bestand"
-
-#: src/web/templates/web/snapshot_compare.html src/web/templates/web/task_form.html
-msgid "Folder"
-msgstr "Map"
 
 #: src/web/templates/web/snapshot_list.html
 msgid "Find a file in all snapshots"
@@ -4157,13 +4147,13 @@ msgstr "De configuratie heeft geen taken."
 
 #: src/web/templates/web/ssh_keys.html
 msgid ""
-"Generate ed25519 keypairs for passwordless SSH access to source and destination machines. Private"
-" keys never leave this server. Copy the public key to <code>~/.ssh/authorized_keys</code> on each"
-" remote host."
+"With an SSH key this server logs in to the machines of the sources and the remote store without a"
+" password. A key has two parts: the private key never leaves this server, and the public key goes"
+" into <code>~/.ssh/authorized_keys</code> on each other machine."
 msgstr ""
-"Maak ed25519-sleutelparen om zonder wachtwoord via SSH bij de machines van de bronnen en de "
-"opslag te komen. Privésleutels verlaten deze server nooit. Kopieer de publieke sleutel naar "
-"<code>~/.ssh/authorized_keys</code> op elke andere machine."
+"Met een SSH-sleutel meldt deze server zich zonder wachtwoord aan bij de machines van de bronnen "
+"en de externe opslag. Een sleutel heeft twee delen: de privésleutel verlaat deze server nooit, en"
+" de publieke sleutel komt in <code>~/.ssh/authorized_keys</code> op elke andere machine."
 
 #: src/web/templates/web/ssh_keys.html
 #, python-format
@@ -4217,7 +4207,7 @@ msgid "Delete key '%(name)s'? This cannot be undone."
 msgstr "Sleutel '%(name)s' verwijderen? Dit kan niet ongedaan worden gemaakt."
 
 #: src/web/templates/web/ssh_keys.html src/web/templates/web/wizard_ssh_keys.html
-msgid "Public key — copy this to <code>~/.ssh/authorized_keys</code> on the remote host:"
+msgid "Public key: copy this to <code>~/.ssh/authorized_keys</code> on the other machine:"
 msgstr "Publieke sleutel: kopieer deze naar <code>~/.ssh/authorized_keys</code> op de andere machine:"
 
 #: src/web/templates/web/ssh_keys.html src/web/templates/web/wizard_ssh_keys.html
@@ -4235,7 +4225,7 @@ msgid "Copy the public key %(name)s"
 msgstr "Kopieer de publieke sleutel %(name)s"
 
 #: src/web/templates/web/ssh_keys.html src/web/templates/web/wizard_ssh_keys.html
-msgid "Private key file not found — this key may not work."
+msgid "The file of the private key was not found: this key may not work."
 msgstr "Het bestand van de privésleutel is niet gevonden: deze sleutel werkt misschien niet."
 
 #: src/web/templates/web/task_delete.html
@@ -4314,7 +4304,7 @@ msgid "Source paths in the documentation"
 msgstr "Paden van bronnen, in de documentatie"
 
 #: src/web/templates/web/task_form.html
-msgid "Excludes"
+msgid "Leave out"
 msgstr "Overslaan"
 
 #: src/web/templates/web/task_form.html
@@ -4386,8 +4376,8 @@ msgid "No global schedule is enabled: the task runs only when you start it."
 msgstr "Er staat geen algemeen schema aan: de taak loopt alleen als je hem start."
 
 #: src/web/templates/web/task_form.html
-msgid "Cron expression, in the server's time zone"
-msgstr "Cron-expressie, in de tijdzone van de server"
+msgid "When, as a cron expression in the server's time zone"
+msgstr "Wanneer, als cron-expressie in de tijdzone van de server"
 
 #: src/web/templates/web/task_form.html
 msgid ""
@@ -4396,7 +4386,7 @@ msgid ""
 msgstr "Een eigen schema gaat voor het algemene; met Niet gepland loopt de taak alleen als je hem start."
 
 #: src/web/templates/web/task_form.html
-msgid "Bandwidth limit of the sync"
+msgid "Speed limit of the sync"
 msgstr "Snelheidslimiet bij het versturen"
 
 #: src/web/templates/web/task_form.html
@@ -4412,7 +4402,7 @@ msgstr ""
 "limiet. Leeg: de limiet bovenaan in de configuratie, als die er is."
 
 #: src/web/templates/web/task_form.html
-msgid "The bandwidth of the sync in the documentation"
+msgid "The speed of the sync in the documentation"
 msgstr "De snelheid van het versturen, in de documentatie"
 
 #: src/web/templates/web/task_form.html
@@ -4455,8 +4445,8 @@ msgid "Each snapshot counted on its own"
 msgstr "Elke snapshot apart geteld"
 
 #: src/web/templates/web/task_space.html
-msgid "Saved by hard links"
-msgstr "Bespaard met hardlinks"
+msgid "Saved by sharing files"
+msgstr "Bespaard door bestanden te delen"
 
 #: src/web/templates/web/task_space.html
 #, python-format
@@ -4712,11 +4702,12 @@ msgstr "De export van de Mnemosynce waar je vandaan komt: met configuratie, sleu
 #: src/web/templates/web/wizard_config.html
 #, python-format
 msgid ""
-"Define your backup sources, destinations, and email settings. Edit the YAML below and click "
-"<strong>Save</strong>. File: <code>%(path)s</code>"
+"Fill in below which folders to back up, where the backups go, and who gets the emails, and click "
+"<strong>Save configuration</strong>. It is the file <code>%(path)s</code>."
 msgstr ""
-"Stel de bronnen, de opslag en de e-mail in. Bewerk de YAML hieronder en klik op "
-"<strong>Configuratie opslaan</strong>. Bestand: <code>%(path)s</code>"
+"Vul hieronder in van welke mappen je een backup wilt, waar de backups komen en wie de e-mails "
+"krijgt, en klik op <strong>Configuratie opslaan</strong>. Het is het bestand "
+"<code>%(path)s</code>."
 
 #: src/web/templates/web/wizard_config.html
 msgid "Save configuration"
@@ -4729,31 +4720,31 @@ msgstr "Installatie"
 
 #: src/web/templates/web/wizard_connections.html
 msgid ""
-"Verify that the backup server can reach every remote host and your email provider. All cards must"
-" pass before you can continue."
+"Check that this server can reach every other machine and your mail server. The test of every "
+"machine must pass before you can continue."
 msgstr ""
-"Controleer of de server bij elke andere machine en bij je mailserver kan. Alle tests moeten "
-"lukken voordat je verdergaat."
+"Controleer of deze server bij elke andere machine en bij je mailserver kan. De test van elke "
+"machine moet lukken voordat je verder kunt."
 
 #: src/web/templates/web/wizard_connections.html
 msgid ""
-"Tests ping, SSH login, and whether the remote directory exists. SSH decides: a host that does not"
-" answer ping passes when SSH works."
+"Tests a ping, logging in over SSH, and whether the folder exists there. SSH decides: a machine "
+"that does not answer the ping passes when SSH works."
 msgstr ""
-"Test een ping, aanmelden via SSH en of de map daar bestaat. SSH beslist: een host die niet op een"
-" ping antwoordt, slaagt als SSH het doet."
+"Test een ping, aanmelden via SSH en of de map daar bestaat. SSH beslist: een machine die niet op "
+"de ping antwoordt, slaagt als SSH het doet."
 
 #: src/web/templates/web/wizard_connections.html
-msgid "Trust host key first, then copy the public key to this host"
-msgstr "Vertrouw eerst de hostsleutel, kopieer dan de publieke sleutel naar deze host"
+msgid "Trust the host key first, then copy the public key to this machine"
+msgstr "Vertrouw eerst de hostsleutel, kopieer dan de publieke sleutel naar deze machine"
 
 #: src/web/templates/web/wizard_connections.html
 msgid "Copy key"
 msgstr "Sleutel kopiëren"
 
 #: src/web/templates/web/wizard_connections.html
-msgid "Remote password"
-msgstr "Wachtwoord daar"
+msgid "Password on that machine"
+msgstr "Wachtwoord op die machine"
 
 #: src/web/templates/web/wizard_connections.html
 #, python-format
@@ -4764,11 +4755,11 @@ msgstr ""
 
 #: src/web/templates/web/wizard_connections.html
 msgid ""
-"Tests ping, SSH login, and optionally a remote directory. SSH decides: a host that does not "
-"answer ping passes when SSH works."
+"Tests a ping, logging in over SSH and, if you like, a folder there. SSH decides: a machine that "
+"does not answer the ping passes when SSH works."
 msgstr ""
-"Test een ping, aanmelden via SSH en, als je wilt, een map daar. SSH beslist: een host die niet op"
-" een ping antwoordt, slaagt als SSH het doet."
+"Test een ping, aanmelden via SSH en, als je wilt, een map daar. SSH beslist: een machine die niet"
+" op de ping antwoordt, slaagt als SSH het doet."
 
 #: src/web/templates/web/wizard_connections.html
 msgid "Send to"
@@ -4776,17 +4767,15 @@ msgstr "Versturen naar"
 
 #: src/web/templates/web/wizard_connections.html
 #, python-format
-msgid "Sends a test notification through %(service)s, the service set in the environment."
-msgstr "Verstuurt een testmelding via %(service)s, de dienst die in de omgeving is ingesteld."
+msgid "Sends a test notification through %(service)s, the service set in the environment variables."
+msgstr "Verstuurt een testmelding via %(service)s, de dienst die in de omgevingsvariabelen is ingesteld."
 
 #: src/web/templates/web/wizard_connections.html
-msgid "The settings of the notifications in the environment are not right: the test says what is wrong."
-msgstr "De instellingen van de meldingen in de omgeving kloppen niet: de test zegt wat er mis is."
+msgid "The environment variables of the notifications are not right: the test says what is wrong."
+msgstr "De omgevingsvariabelen van de meldingen kloppen niet: de test zegt wat er mis is."
 
 #: src/web/templates/web/wizard_connections.html
-msgid ""
-"A test was passed in a previous session. Run the tests above to re-verify all connections before "
-"continuing."
+msgid "A test passed earlier. Test all connections above again before you continue."
 msgstr "Er is eerder al een test gelukt. Test hierboven alle verbindingen opnieuw voordat je verdergaat."
 
 #: src/web/templates/web/wizard_connections.html src/web/templates/web/wizard_schedule.html
@@ -4800,23 +4789,19 @@ msgstr "Nu overslaan"
 
 #: src/web/templates/web/wizard_schedule.html
 msgid ""
-"Configure when backups run automatically. You can also skip scheduling for now and trigger runs "
-"manually from the dashboard."
+"Choose when backups are made by themselves. You can also skip this for now, and start backups "
+"yourself on the dashboard."
 msgstr ""
-"Stel in wanneer er vanzelf backups worden gemaakt. Je kunt dit ook overslaan en backups zelf "
-"starten op het dashboard."
+"Kies wanneer er vanzelf backups worden gemaakt. Je kunt dit ook overslaan en backups zelf starten"
+" op het dashboard."
 
 #: src/web/templates/web/wizard_schedule.html
-msgid "All checks passed — setup is complete."
+msgid "All is well: setup is complete."
 msgstr "Alles klopt: de installatie is klaar."
 
 #: src/web/templates/web/wizard_schedule.html
 msgid "Go to dashboard"
 msgstr "Naar het dashboard"
-
-#: src/web/templates/web/wizard_schedule.html
-msgid "Cron schedule"
-msgstr "Cron-schema"
 
 #: src/web/templates/web/wizard_schedule.html
 #, python-format
@@ -4836,10 +4821,6 @@ msgid "Every 6 h"
 msgstr "Elke 6 uur"
 
 #: src/web/templates/web/wizard_schedule.html
-msgid "Save schedule"
-msgstr "Schema opslaan"
-
-#: src/web/templates/web/wizard_schedule.html
 msgid "Remove the schedule?"
 msgstr "Het schema verwijderen?"
 
@@ -4857,7 +4838,7 @@ msgid "Schedule saved but not active."
 msgstr "Schema opgeslagen, maar niet actief."
 
 #: src/web/templates/web/wizard_schedule.html
-msgid "No schedule configured yet."
+msgid "No schedule set yet."
 msgstr "Nog geen schema ingesteld."
 
 #: src/web/templates/web/wizard_schedule.html
@@ -4869,8 +4850,8 @@ msgid "Everything looks good. Go to the dashboard to monitor your backups."
 msgstr "Alles ziet er goed uit. Ga naar het dashboard om je backups te volgen."
 
 #: src/web/templates/web/wizard_schedule.html
-msgid "You can finish setup now and configure the remaining items later from the Settings menu."
-msgstr "Je kunt de installatie nu afronden en de rest later instellen via het menu Instellingen."
+msgid "You can finish setup now and do the rest later, in the Settings menu."
+msgstr "Je kunt de installatie nu afronden en de rest later doen, in het menu Instellingen."
 
 #: src/web/templates/web/wizard_schedule.html
 msgid "Finish setup anyway"
@@ -4878,11 +4859,13 @@ msgstr "Installatie toch afronden"
 
 #: src/web/templates/web/wizard_ssh_keys.html
 msgid ""
-"Generate an ed25519 keypair for each remote host. After generating, copy the public key to "
-"<code>~/.ssh/authorized_keys</code> on the remote machine. Private keys never leave this server."
+"With an SSH key this server logs in to another machine without a password. Make one for each "
+"other machine, then copy the public key to <code>~/.ssh/authorized_keys</code> there. The private"
+" key never leaves this server."
 msgstr ""
-"Maak een ed25519-sleutelpaar voor elke andere machine. Kopieer daarna de publieke sleutel naar "
-"<code>~/.ssh/authorized_keys</code> op die machine. Privésleutels verlaten deze server nooit."
+"Met een SSH-sleutel meldt deze server zich zonder wachtwoord aan bij een andere machine. Maak er "
+"een voor elke andere machine en kopieer daarna de publieke sleutel naar "
+"<code>~/.ssh/authorized_keys</code> daar. De privésleutel verlaat deze server nooit."
 
 #: src/web/templates/web/wizard_ssh_keys.html
 #, python-format
@@ -4890,7 +4873,7 @@ msgid "Keys saved to <code>%(folder)s</code>."
 msgstr "Sleutels komen in <code>%(folder)s</code>."
 
 #: src/web/templates/web/wizard_ssh_keys.html
-msgid "No keys yet — generate one above."
+msgid "No keys yet: generate one above."
 msgstr "Nog geen sleutels: maak er hierboven een."
 
 #: src/web/transfer.py

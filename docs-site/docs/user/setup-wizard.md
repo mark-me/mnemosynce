@@ -66,7 +66,7 @@ Then test every machine. When all of them pass, the step is done and you can cli
 
 ### Step 4 — Schedule
 
-Choose when backups run by themselves. This is the **global default schedule**, for all tasks. Click one of the ready-made schedules, or type your own as a [cron expression](scheduling.md#cron-expression-reference): five fields that say when. Times are in the server's [time zone](scheduling.md#the-time-zone), which the step names. A task can get a schedule of its own later, on the Schedule page.
+Choose when backups run by themselves. This is the **global schedule**, for all tasks. Click one of the ready-made schedules, or type your own as a [cron expression](scheduling.md#cron-expression-reference): five fields that say when. Times are in the server's [time zone](scheduling.md#the-time-zone), which the step names. A task can get a schedule of its own later, on the Schedule page.
 
 ![Step 4 of the setup wizard: the schedule](../images/screens/wizard-schedule-light.webp#only-light){ .screenshot loading=lazy }
 ![Step 4 of the setup wizard: the schedule](../images/screens/wizard-schedule-dark.webp#only-dark){ .screenshot loading=lazy }
@@ -78,7 +78,7 @@ Choose when backups run by themselves. This is the **global default schedule**, 
 | Monthly 1st 04:00 | `0 4 1 * *` | First of each month at 04:00 |
 | Every 6 h | `0 */6 * * *` | Four times a day |
 
-Enable the **Enable automatic scheduling** checkbox and click **:lucide-save: Save schedule**.
+Tick **Make backups by this schedule** and click **:lucide-save: Save schedule**.
 
 ---
 

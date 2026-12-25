@@ -9,15 +9,15 @@
   <h1 class="h5 mb-0"><i class="bi bi-clock-history me-2 text-info" aria-hidden="true"></i>{{ _("Schedule") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
 </div>
 <p class="text-body-secondary small mb-3">
-  {% trans %}Configure when backups run automatically. You can also skip scheduling
-  for now and trigger runs manually from the dashboard.{% endtrans %}
+  {% trans %}Choose when backups are made by themselves. You can also skip this for now, and
+  start backups yourself on the dashboard.{% endtrans %}
 </p>
 
 <!-- All-checks-pass banner -->
 {% if all_checks_pass %}
 <div class="alert alert-success py-2 mb-3 d-flex align-items-center gap-2">
   <i class="bi bi-check-circle-fill flex-shrink-0" aria-hidden="true"></i>
-  <span class="small">{{ _("All checks passed — setup is complete.") }}</span>
+  <span class="small">{{ _("All is well: setup is complete.") }}</span>
   <form method="post" action="{{ url_for('setup.complete') }}" class="ms-auto">
     {{ csrf_field() }}
     <button type="submit" class="btn btn-sm btn-success">
@@ -33,7 +33,7 @@
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm">
       <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
-        <i class="bi bi-calendar-event" aria-hidden="true"></i>{{ _("Cron schedule") }}
+        <i class="bi bi-calendar-event" aria-hidden="true"></i>{{ _("Schedule") }}
       </div>
       <div class="card-body">
         {# Posts to existing schedule.save, which redirects back here #}
@@ -42,7 +42,7 @@
           {{ csrf_field() }}
           <div class="mb-3">
             <div class="mb-1">
-              <label class="form-label small mb-0" for="cron-input">{{ _("Cron expression") }}</label>
+              <label class="form-label small mb-0" for="cron-input">{{ _("When, as a cron expression") }}</label>
               {{ help.help_link("user/scheduling", "cron-expression-reference", _("Cron expressions in the documentation")) }}
               <a href="https://crontab.guru" target="_blank" rel="noopener"
                  class="ms-1 text-body-secondary small">
@@ -57,7 +57,7 @@
             <div class="form-text">{% trans %}Times are in the server's time zone, {{ time_zone }}.{% endtrans %}</div>
           </div>
           <div class="mb-3">
-            <div class="small text-body-secondary mb-1">{{ _("Quick presets") }}</div>
+            <div class="small text-body-secondary mb-1">{{ _("Ready-made schedules") }}</div>
             <div class="d-flex flex-wrap gap-1">
               {% for expr, label in [("0 2 * * *", _("Daily 02:00")), ("0 3 * * 0", _("Weekly Sun 03:00")), ("0 4 1 * *", _("Monthly 1st 04:00")), ("0 */6 * * *", _("Every 6 h"))] %}
               <button type="button" class="btn btn-outline-secondary btn-sm"
@@ -69,7 +69,7 @@
             <input class="form-check-input" type="checkbox" id="enabled" name="enabled"
                    {% if cfg and cfg.enabled %}checked{% endif %}>
             <label class="form-check-label small" for="enabled">
-              {{ _("Enable automatic scheduling") }}
+              {{ _("Make backups by this schedule") }}
             </label>
           </div>
           <div class="d-flex gap-2">
@@ -119,7 +119,7 @@
           <div class="small text-body-secondary">{{ _("Schedule saved but not active.") }}</div>
         {% else %}
           <div class="text-body-secondary small">
-            <i class="bi bi-calendar-x me-1" aria-hidden="true"></i>{{ _("No schedule configured yet.") }}
+            <i class="bi bi-calendar-x me-1" aria-hidden="true"></i>{{ _("No schedule set yet.") }}
           </div>
         {% endif %}
       </div>
@@ -135,8 +135,7 @@
           {% if all_checks_pass %}
             {{ _("Everything looks good. Go to the dashboard to monitor your backups.") }}
           {% else %}
-            {% trans %}You can finish setup now and configure the remaining items later
-            from the Settings menu.{% endtrans %}
+            {% trans %}You can finish setup now and do the rest later, in the Settings menu.{% endtrans %}
           {% endif %}
         </p>
         <form method="post" action="{{ url_for('setup.complete') }}">

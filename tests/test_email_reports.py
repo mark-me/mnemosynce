@@ -381,7 +381,7 @@ def test_a_refused_login_says_what_to_check(app, client, monkeypatch):
 
     monkeypatch.setattr(MailServer, "connect", lambda self, timeout: _Refuse([]))
     steps = client.post("/connections/email", json={}).get_json()["steps"]
-    assert steps[-1]["detail"] == "Authentication failed — check SMTP_USER and SMTP_PASSWORD."
+    assert steps[-1]["detail"] == "Logging in failed: check SMTP_USER and SMTP_PASSWORD."
 
 
 _PAGES = ["/connections/", "/setup/connections"]

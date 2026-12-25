@@ -6,8 +6,8 @@
 {% block content %}
 <h1 class="h4 mb-1"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>{{ _("Schedule") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
 <p class="text-body-secondary small mb-4">
-  {% trans %}Set a global default schedule that applies to all tasks, then override
-  individual tasks as needed. All times are in the server's time zone,
+  {% trans %}Set a global schedule for all tasks, and give a task a schedule of its own
+  where it needs one. All times are in the server's time zone,
   <strong>{{ time_zone }}</strong>.{% endtrans %}
 </p>
 
@@ -17,7 +17,7 @@
   <div class="col-12 col-lg-6">
     <div class="card shadow-sm">
       <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-globe" aria-hidden="true"></i>{{ _("Global default schedule") }}
+        <i class="bi bi-globe" aria-hidden="true"></i>{{ _("Global schedule") }}
         {% if status.global_schedule and status.global_schedule.enabled %}
           <span class="badge bg-success ms-auto">{{ _("Active") }}</span>
         {% elif status.global_schedule %}
@@ -26,7 +26,7 @@
       </div>
       <div class="card-body">
         <p class="small text-body-secondary mb-3">
-          {{ _("Applied to all tasks that don't have their own schedule override.") }}
+          {{ _("For every task without a schedule of its own.") }}
         </p>
         <form method="post" action="{{ url_for('schedule.save') }}">
           {{ csrf_field() }}
@@ -62,7 +62,7 @@
       </div>
       <div class="card-body">
         <p class="small text-body-secondary mb-3">
-          {{ _("Trigger all tasks immediately, outside the regular schedule.") }}
+          {{ _("Start all tasks right away, whatever the schedule.") }}
         </p>
         <div id="run-status" class="mb-2" role="status" style="display:none">
           <div class="alert alert-info py-2 small mb-0">
@@ -85,7 +85,7 @@
       <div class="table-responsive">
         <table class="table table-sm mb-0 small align-middle">
           <thead class="table-secondary">
-            <tr><th>{{ _("Task") }}</th><th>{{ _("Cron") }}</th><th>{{ _("Next run") }}</th></tr>
+            <tr><th>{{ _("Task") }}</th><th>{{ _("Schedule") }}</th><th>{{ _("Next run") }}</th></tr>
           </thead>
           <tbody>
             {% for t in status.tasks %}
@@ -93,7 +93,7 @@
               <td>
                 {{ t.name }}
                 {% if t.has_override %}
-                  <span class="badge bg-primary ms-1">{{ _("override") }}</span>
+                  <span class="badge bg-primary ms-1">{{ _("own schedule") }}</span>
                 {% endif %}
               </td>
               <td><code>{{ t.cron }}</code></td>
@@ -111,7 +111,7 @@
 
 <!-- Per-task overrides -->
 {% if status.tasks %}
-<h2 class="h5 mt-4 mb-3"><i class="bi bi-sliders me-2" aria-hidden="true"></i>{{ _("Per-task overrides") }} {{ help.help_link("user/scheduling", "per-task-schedule-overrides", _("Per-task schedules in the documentation")) }}</h2>
+<h2 class="h5 mt-4 mb-3"><i class="bi bi-sliders me-2" aria-hidden="true"></i>{{ _("A schedule for one task") }} {{ help.help_link("user/scheduling", "per-task-schedule-overrides", _("A schedule for one task in the documentation")) }}</h2>
 <div class="row g-3">
   {% for t in status.tasks %}
   <div class="col-12 col-md-6 col-xl-4">
@@ -119,9 +119,9 @@
       <div class="card-header d-flex align-items-center gap-2 small">
         <i class="bi bi-hdd me-1" aria-hidden="true"></i><strong>{{ t.name }}</strong>
         {% if t.has_override %}
-          <span class="badge bg-primary ms-auto">{{ _("override") }}</span>
+          <span class="badge bg-primary ms-auto">{{ _("own schedule") }}</span>
         {% else %}
-          <span class="badge bg-secondary ms-auto">{{ _("inherits global") }}</span>
+          <span class="badge bg-secondary ms-auto">{{ _("global schedule") }}</span>
         {% endif %}
       </div>
       <div class="card-body">
@@ -130,7 +130,7 @@
           <input type="hidden" name="task_name" value="{{ t.name }}">
           <div class="mb-2">
             <div class="mb-1">
-              <label class="form-label small mb-0" for="cron-{{ loop.index }}">{{ _("Cron override") }}</label>
+              <label class="form-label small mb-0" for="cron-{{ loop.index }}">{{ _("When, as a cron expression") }}</label>
               {{ help.help_link("user/scheduling", "cron-expression-reference", _("Cron expressions in the documentation")) }}
               <a href="https://crontab.guru" target="_blank" rel="noopener"
                  class="ms-1 text-body-secondary small">
@@ -149,18 +149,18 @@
                    {% elif not t.override and status.global_schedule and status.global_schedule.enabled %}checked
                    {% endif %}>
             <label class="form-check-label small" for="enabled-{{ loop.index }}">
-              {{ _("Enable for this task") }}
+              {{ _("Make backups by this schedule") }}
             </label>
           </div>
           <div class="d-flex gap-2">
             <button type="submit" class="btn btn-primary btn-sm">
-              <i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ _("Save override") }}
+              <i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ _("Save schedule") }}
             </button>
             {% if t.has_override %}
             <button type="submit" form="remove-task-{{ loop.index }}"
                     class="btn btn-outline-secondary btn-sm"
-                    data-confirm="{{ _('Remove override for %(task)s? It will inherit the global schedule.', task=t.name) }}">
-              <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>{{ _("Reset") }}
+                    data-confirm="{{ _('Remove the schedule of %(task)s? It then follows the global schedule.', task=t.name) }}">
+              <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>{{ _("Use the global schedule") }}
             </button>
             {% endif %}
           </div>
@@ -236,15 +236,15 @@
 
 <!-- Cron reference -->
 <div class="card shadow-sm mt-4">
-  <div class="card-header small"><i class="bi bi-table me-1" aria-hidden="true"></i>{{ _("Cron reference") }}</div>
+  <div class="card-header small"><i class="bi bi-table me-1" aria-hidden="true"></i>{{ _("Cron expressions in short") }}</div>
   <div class="card-body p-0">
     <div class="table-responsive">
       <table class="table table-sm table-bordered mb-0 small">
         <thead class="table-secondary">
-          <tr><th>{{ _("Field") }}</th><th>{{ _("Values") }}</th><th>{{ _("Special chars") }}</th></tr>
+          <tr><th>{{ _("Field") }}</th><th>{{ _("Values") }}</th><th>{{ _("Special characters") }}</th></tr>
         </thead>
         <tbody>
-          {% for field, vals in [(_("Minute"), "0–59"), (_("Hour"), "0–23"), (_("Day of month"), "1–31"), (_("Month"), "1–12"), (_("Day of week"), _("0–6 (Sun=0)"))] %}
+          {% for field, vals in [(_("Minute"), "0–59"), (_("Hour"), "0–23"), (_("Day of month"), "1–31"), (_("Month"), "1–12"), (_("Day of week"), _("0–6 (0 is Sunday)"))] %}
           <tr>
             <td>{{ field }}</td><td>{{ vals }}</td>
             <td>{% if loop.first %}<code>*</code> {{ _("any") }} &nbsp;<code>,</code> {{ _("list") }} &nbsp;<code>-</code> {{ _("range") }} &nbsp;<code>/</code> {{ _("step") }}{% endif %}</td>
