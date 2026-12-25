@@ -21,6 +21,7 @@ from ruamel.yaml import YAML
 from ruamel.yaml.comments import CommentedMap, CommentedSeq
 from ruamel.yaml.util import load_yaml_guess_indent
 
+from backup_server.config_file import exclude_list
 from backup_server.dumps import DATABASES
 
 # The task fields the form shows, in the order a new task gets them
@@ -218,8 +219,7 @@ def form_values(task: dict | None) -> dict:
         "source_kind": "remote" if remote else "local",
         "source_login": remote.group("login") if remote else "",
         "source_path": remote.group("path") if remote else source,
-        "excludes": "\n".join(str(e) for e in task.get("excludes") or []
-                              if isinstance(task.get("excludes"), list)),
+        "excludes": "\n".join(str(e) for e in exclude_list(task.get("excludes"))),
         "before_kind": "none",
         "before_command": "",
         "dump_kind": "postgres",

@@ -58,8 +58,9 @@ def test_missing_task_dir_source(tmp_path):
     data = minimal_data(tmp_path)
     del data["tasks"][0]["dir_source"]
     config_file = write_config(tmp_path, data)
-    with pytest.raises(KeyError, match="dir_source"):
-        ConfigFile(file_config=str(config_file)).read()
+    config = ConfigFile(file_config=str(config_file))
+    config.read()
+    assert config.refused_tasks == {"photos": ["Task 'photos': dir_source is missing."]}
 
 
 def test_admin_email_defaults_to_empty_when_absent(tmp_path):

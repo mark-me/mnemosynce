@@ -662,6 +662,58 @@ msgstr "monthly_check moet true of false zijn, niet '%(value)s'."
 
 #: src/web/messages.py
 #, python-format
+msgid "Task '%(task)s': name must be text; put it in quotes."
+msgstr "Taak '%(task)s': name moet tekst zijn; zet het tussen aanhalingstekens."
+
+#: src/web/messages.py
+#, python-format
+msgid "Task '%(task)s': name must be the name of a folder: not empty, without a slash, and not . or .."
+msgstr ""
+"Taak '%(task)s': name moet de naam van een map kunnen zijn: niet leeg, zonder schuine streep, en "
+"niet . of .."
+
+#: src/web/messages.py
+#, python-format
+msgid "Task '%(task)s': dir_source is missing."
+msgstr "Taak '%(task)s': dir_source ontbreekt."
+
+#: src/web/messages.py
+#, python-format
+msgid "Task '%(task)s': dir_source must be a folder, such as /home/me or user@host:/home/me."
+msgstr "Taak '%(task)s': dir_source moet een map zijn, zoals /home/me of user@host:/home/me."
+
+#: src/web/messages.py
+#, python-format
+msgid ""
+"Task '%(task)s': dir_source is the folder where its snapshots go; choose the folder with your own"
+" files."
+msgstr ""
+"Taak '%(task)s': dir_source is de map waar de snapshots van deze taak komen; kies de map met je "
+"eigen bestanden."
+
+#: src/web/messages.py
+#, python-format
+msgid "Task '%(task)s': excludes has an empty item: remove its dash (-)."
+msgstr "Taak '%(task)s': excludes heeft een leeg item: haal het streepje (-) weg."
+
+#: src/web/messages.py
+#, python-format
+msgid ""
+"Task '%(task)s': excludes must be a list of names, each on a line of its own that starts with a "
+"dash (-)."
+msgstr ""
+"Taak '%(task)s': excludes moet een lijst met namen zijn, elk op een eigen regel die met een "
+"streepje (-) begint."
+
+#: src/web/messages.py
+#, python-format
+msgid "Task '%(task)s': excludes has '%(value)s', which is not text; put it in quotes."
+msgstr ""
+"Taak '%(task)s': excludes heeft '%(value)s', en dat is geen tekst; zet het tussen "
+"aanhalingstekens."
+
+#: src/web/messages.py
+#, python-format
 msgid "Task '%(task)s': stale_after_days must be a whole number of days, 1 or more."
 msgstr "Taak '%(task)s': stale_after_days moet een heel aantal dagen zijn, 1 of meer."
 

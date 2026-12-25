@@ -83,8 +83,9 @@ def test_engine_refuses_an_invalid_before_backup(tmp_path):
         "email_sender": "a@b.c", "email_report": "a@b.c",
         "tasks": [{"name": "db", "dir_source": "/x", "before_backup": ""}],
     }))
-    with pytest.raises(ValueError, match="before_backup"):
-        ConfigFile(file_config=str(config)).read()
+    read = ConfigFile(file_config=str(config))
+    read.read()
+    assert "before_backup" in read.refused_tasks["db"][0]
 
 
 def test_config_editor_reports_an_invalid_before_backup():

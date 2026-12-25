@@ -5,6 +5,7 @@ from pathlib import Path
 import yaml
 
 from .dumps import dump_errors, is_dump_settings
+from .locations import own_snapshots
 
 logger = logging.getLogger(__name__)
 
@@ -267,6 +268,78 @@ def before_backup_errors(task: dict) -> list[str]:
     return errors
 
 
+def exclude_list(value) -> list:
+    """A task's ``excludes`` as a list: none, a list, or one text, which is one item."""
+    if not value:
+        return []
+    return value if isinstance(value, list) else [value]
+
+
+def name_errors(task: dict) -> list[str]:
+    """Check a task's ``name``: a text that can be the name of a folder.
+
+    Returns:
+        Human-readable errors; empty when it is absent or valid.
+    """
+    if "name" not in task:
+        return []
+    name = task["name"]
+    if not isinstance(name, str):
+        return [f"Task '{name}': name must be text; put it in quotes."]
+    if not name.strip() or "/" in name or name in (".", "..") or "\0" in name:
+        return [f"Task '{name}': name must be the name of a folder: not empty, without a slash, "
+                "and not . or .."]
+    return []
+
+
+def excludes_errors(task: dict) -> list[str]:
+    """Check a task's ``excludes``: a list of texts, or one text. Optional.
+
+    Returns:
+        Human-readable errors; empty when it is absent or valid.
+    """
+    prefix = f"Task '{task.get('name', '?')}': excludes"
+    errors = []
+    for item in exclude_list(task.get("excludes")):
+        if item is None:
+            errors.append(f"{prefix} has an empty item: remove its dash (-).")
+        elif isinstance(item, (dict, list)):
+            errors.append(f"{prefix} must be a list of names, each on a line of its own that "
+                          "starts with a dash (-).")
+        elif not isinstance(item, str):
+            errors.append(f"{prefix} has '{item}', which is not text; put it in quotes.")
+    return errors
+
+
+def source_errors(config: dict, task: dict) -> list[str]:
+    """Check a task's ``dir_source``: a text, and not the folder where its own snapshots go,
+    as each backup would then copy those before it.
+
+    Returns:
+        Human-readable errors; empty when it is absent or valid.
+    """
+    if "dir_source" not in task:
+        return []
+    name, source = task.get("name", "?"), task["dir_source"]
+    if not isinstance(source, str) or not source.strip():
+        return [f"Task '{name}': dir_source must be a folder, such as /home/me or "
+                "user@host:/home/me."]
+    stores = [store for key in ("dir_backup_local", "dir_backup_remote")
+              if isinstance(store := config.get(key), str)]
+    if own_snapshots(source, str(name), stores):
+        return [f"Task '{name}': dir_source is the folder where its snapshots go; choose the "
+                "folder with your own files."]
+    return []
+
+
+def task_errors(config: dict, task: dict) -> list[str]:
+    """Everything that is wrong with the settings of one *task* of *config*, but for its
+    schedule. The engine does not run such a task, and the editor does not save it."""
+    return (name_errors(task) + source_errors(config, task) + excludes_errors(task)
+            + before_backup_errors(task) + stale_after_errors(task)
+            + bandwidth_limit_errors({"tasks": [task]}))
+
+
 class ConfigFile:
     """Load and validate backup configuration from a YAML file on disk.
 
@@ -286,6 +359,9 @@ class ConfigFile:
         """
         self._file_config = Path(file_config)
         self.backup_config = {}
+        # What is wrong with a task, by its name: such a task does not run,
+        # and the others do
+        self.refused_tasks: dict[str, list[str]] = {}
 
     def read(self) -> dict:
         """Load and validate the backup configuration from the YAML file.
@@ -348,7 +424,7 @@ class ConfigFile:
         if errors := (
             email_errors(self.backup_config)
             + store_warning_errors(self.backup_config)
-            + bandwidth_limit_errors(self.backup_config)
+            + bandwidth_limit_errors({**self.backup_config, "tasks": []})
             + monthly_check_errors(self.backup_config)
         ):
             msg = " ".join(errors)
@@ -363,15 +439,18 @@ class ConfigFile:
         Per-task ``schedule`` sections are validated and normalised the same
         way as the top-level schedule.
 
+        A task with a setting that cannot be used goes into ``refused_tasks``;
+        the name of one that is a number becomes text, for the history.
+
         Raises:
-            KeyError: If any task is missing mandatory keys such as ``name`` or ``dir_source``.
+            KeyError: If any task has no ``name``.
             ValueError: If two tasks have the same name. The name identifies a
                 task everywhere (its working directory, its run history, its
-                schedule), so two tasks cannot share one. Also when a task's
-                ``before_backup`` or ``before_backup_timeout`` is invalid.
+                schedule), so two tasks cannot share one.
         """
-        names = [t.get("name") for t in self.backup_config["tasks"] if isinstance(t, dict)]
-        duplicates = sorted({n for n in names if n is not None and names.count(n) > 1})
+        names = [str(t["name"]) for t in self.backup_config["tasks"]
+                 if isinstance(t, dict) and t.get("name") is not None]
+        duplicates = sorted({n for n in names if names.count(n) > 1})
         if duplicates:
             msg = (
                 f"Task names must be unique in '{self._file_config}'; "
@@ -380,15 +459,14 @@ class ConfigFile:
             logger.error(msg)
             raise ValueError(msg)
         for task in self.backup_config["tasks"]:
+            self._assert_keys(task, ["name"], context=f"task in file '{self._file_config}'")
             logger.info(f"Found task '{task['name']}'")
-            self._assert_keys(
-                task,
-                ["name", "dir_source"],
-                context=f"task in file '{self._file_config}'",
-            )
-            if errors := before_backup_errors(task) + stale_after_errors(task):
-                msg = " ".join(errors)
-                logger.error(msg)
-                raise ValueError(msg)
+            errors = task_errors(self.backup_config, task)
+            if "dir_source" not in task:
+                errors.append(f"Task '{task['name']}': dir_source is missing.")
+            task["name"] = str(task["name"])
+            if errors:
+                logger.error("Task '%s' does not run: %s", task["name"], " ".join(errors))
+                self.refused_tasks[task["name"]] = errors
             if "excludes" not in task:
                 logger.warning(f"No excludes defined for task '{task['name']}'")

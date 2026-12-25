@@ -160,6 +160,17 @@ _TEXTS = (
     N_("email_summary_time must be a time such as \"08:00\", not '%(value)s'."),
     N_("store_warning_days must be a whole number of days, 1 or more."),
     N_("monthly_check must be true or false, not '%(value)s'."),
+    N_("Task '%(task)s': name must be text; put it in quotes."),
+    N_("Task '%(task)s': name must be the name of a folder: not empty, without a slash, and not "
+       ". or .."),
+    N_("Task '%(task)s': dir_source is missing."),
+    N_("Task '%(task)s': dir_source must be a folder, such as /home/me or user@host:/home/me."),
+    N_("Task '%(task)s': dir_source is the folder where its snapshots go; choose the folder with "
+       "your own files."),
+    N_("Task '%(task)s': excludes has an empty item: remove its dash (-)."),
+    N_("Task '%(task)s': excludes must be a list of names, each on a line of its own that starts "
+       "with a dash (-)."),
+    N_("Task '%(task)s': excludes has '%(value)s', which is not text; put it in quotes."),
     N_("Task '%(task)s': stale_after_days must be a whole number of days, 1 or more."),
     N_("sync_bandwidth_limit must be a speed such as 500K or 5M (bytes per second, at least "
        "512), or 0 for no limit, not '%(value)s'."),
@@ -211,6 +222,7 @@ _VALUES = {
     "snapshot": r"\d{4}-\d\d-\d\d",
     "tasks": r"\d+ tasks?",
     "where": r"this machine|[^\s;]+",
+    "task": r".*?",  # its name may be the thing that is wrong: empty
 }
 
 

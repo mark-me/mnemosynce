@@ -8,7 +8,7 @@ from pathlib import Path
 
 from config import get_config
 
-from .backup_task import BackupTask, ended_by_error, task_lock_held
+from .backup_task import BackupTask, ended_by_error, refused_task, task_lock_held
 from .config_file import DEFAULT_EMAIL_WHEN, ConfigFile, email_addresses, sync_bandwidth_limit
 from .database import LOCAL, LogDB
 from .email_report import EmailReport, run_failed
@@ -75,8 +75,9 @@ def main(
     When *task_name* is given only that task, or those tasks, are executed, in
     config order; otherwise all tasks in the config are run in order.
 
-    An error that nothing expected ends only the task it is in: it is stored and
-    told as any failed run, and the tasks after it run.
+    A task with a setting that cannot be used does not run, and fails with that
+    as its reason. An error that nothing expected ends only the task it is in.
+    Both are stored and told as any failed run, and the tasks after it run.
 
     Each run is written down as it starts, so one that is interrupted can be
     found later. First, runs that were interrupted before are stored as such;
@@ -116,7 +117,8 @@ def main(
     # Filter to the requested task when a name is supplied.
     tasks_to_run = backup["tasks"]
     if task_name is not None:
-        wanted = [task_name] if isinstance(task_name, str) else list(task_name)
+        wanted = [str(name) for name in
+                  (task_name if isinstance(task_name, (list, tuple)) else [task_name])]
         tasks_to_run = [t for t in tasks_to_run if t["name"] in wanted]
         missing = set(wanted) - {t["name"] for t in tasks_to_run}
         if missing or not wanted:
@@ -141,8 +143,11 @@ def main(
             )
             started = time.time()
             try:
-                status = _run_task(task_config, backup, cfg, log_db, Path(no_store),
-                                   progress_file, stop)
+                if errors := config.refused_tasks.get(name):
+                    status = refused_task(name, started, errors[0])
+                else:
+                    status = _run_task(task_config, backup, cfg, log_db, Path(no_store),
+                                       progress_file, stop)
             except Exception as exc:
                 # Before the task could start, such as on a setting that cannot be used
                 status = ended_by_error({"name": name, "dt_task_start": started}, exc)

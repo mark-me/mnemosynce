@@ -20,7 +20,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 - ✅ A file that disappears during the backup no longer makes it fail · [#231](https://github.com/mark-me/mnemosynce/issues/231)
 - ✅ The SQLite dump fails when the database file is not there · [#232](https://github.com/mark-me/mnemosynce/issues/232)
 - ✅ An unexpected error in one task is reported, and the other tasks still run · [#233](https://github.com/mark-me/mnemosynce/issues/233)
-- The configuration refuses task settings that cannot work · [#234](https://github.com/mark-me/mnemosynce/issues/234)
+- ✅ The configuration refuses task settings that cannot work · [#234](https://github.com/mark-me/mnemosynce/issues/234)
 - An apostrophe in a task's name or the store's path works · [#235](https://github.com/mark-me/mnemosynce/issues/235)
 - Two installations on one machine can back up a task with the same name at the same time · [#226](https://github.com/mark-me/mnemosynce/issues/226)
 
