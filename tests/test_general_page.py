@@ -88,12 +88,12 @@ def test_the_mail_server_and_notifications_are_shown_with_their_test(
     assert 'href="/connections/#notification-test"' in page
     tests = client.get("/connections/").get_data(as_text=True)
     assert 'id="email-test"' in tests and 'id="notification-test"' in tests
-    monkeypatch.setitem(app.config, "SMTP_HOST", "mail.example.com")
+    monkeypatch.setitem(app.config, "SMTP_HOST", "mailhost")
     monkeypatch.setitem(app.config, "NOTIFY_SERVICE", "ntfy")
     monkeypatch.setitem(app.config, "NOTIFY_URL", "https://ntfy.example.com/backups")
     monkeypatch.setitem(app.config, "SMTP_PASSWORD", "secret")
     page = _page(client.get("/general/"))
-    assert "mail.example.com" in page and "ntfy" in page and "secret" not in page
+    assert "mailhost:" in page and "ntfy" in page and "secret" not in page
 
 
 def test_a_file_that_is_not_yaml_is_told_with_a_link_to_the_line(client, config):
