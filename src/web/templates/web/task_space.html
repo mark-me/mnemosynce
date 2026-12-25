@@ -1,7 +1,7 @@
 {% extends "web/base.html" %}
 {% import "web/_help.html" as help %}
 {% import "web/_kept.html" as retention %}
-{% set help_page = "user/monitoring" %}
+{% set help_page = "user/space" %}
 {% set help_anchor = "where-the-space-goes" %}
 {% block title %}{% trans %}Space of {{ task_name }}{% endtrans %} - Mnemosynce{% endblock %}
 
@@ -78,7 +78,7 @@
           <th class="text-end">{{ help.hint(_("Added"), _("New or changed since the snapshot before: the space this backup took")) }}</th>
           <th class="text-end">{{ help.hint(_("Freed when deleted"), _("The files no other snapshot holds")) }}</th>
           <th>{{ _("Kept") }}
-            {{ help.help_link("user/configuration", "retention-policy", _("The retention policy in the documentation")) }}</th>
+            {{ help.help_link("user/retention", "retention-policy", _("The retention policy in the documentation")) }}</th>
         </tr>
       </thead>
       <tbody>

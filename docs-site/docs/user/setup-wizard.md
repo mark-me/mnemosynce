@@ -52,7 +52,7 @@ Test that the server can reach its sources and send email.
 | Test | What it checks |
 |------|---------------|
 | SSH | Ping → SSH login → (optionally) directory existence. SSH decides: a host that does not answer ping, such as Windows with its default firewall, shows the ping as a warning and passes when SSH works |
-| Email | Encrypted connection to the [mail server](configuration.md#the-mail-server) → login → test message sent |
+| Email | Encrypted connection to the [mail server](notifications.md#the-mail-server) → login → test message sent |
 
 The mail server and its password are set in the environment, not in the wizard. For Gmail the password is a 16-character **app password**, not your regular Google account password; see the [Gmail app password](gmail-app-password.md) guide.
 
@@ -60,7 +60,7 @@ Before running an SSH test, use the **Trust host key** panel to add each remote 
 
 Each remote host in the configuration has a card of its own, with its login and folder filled in: **Run test** tests it, and **Copy key** installs its key there with the password of that login, used once and not kept; see [which hosts a key is offered to](ssh-keys.md#which-hosts-a-key-is-offered-to).
 
-Once you have trusted the host keys, test every remote host. When all of them pass, the step is marked complete and the **Next** button activates. The email test checks the mail server and does not count for this step, nor does the test of the [notifications](configuration.md#push-notifications), which is there when they are set; without addresses in the configuration there is no email test. If you cannot get a test to pass, click **Skip for now** and fix it later from **Settings → Connections**.
+Once you have trusted the host keys, test every remote host. When all of them pass, the step is marked complete and the **Next** button activates. The email test checks the mail server and does not count for this step, nor does the test of the [notifications](notifications.md#push-notifications), which is there when they are set; without addresses in the configuration there is no email test. If you cannot get a test to pass, click **Skip for now** and fix it later from **Settings → Connections**.
 
 ---
 

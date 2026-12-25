@@ -4,7 +4,7 @@ icon: lucide/mail
 
 # Gmail app password
 
-Mnemosynce sends its reports through Gmail when no other [mail server](configuration.md#the-mail-server) is set. Gmail does not allow
+Mnemosynce sends its reports through Gmail when no other [mail server](notifications.md#the-mail-server) is set. Gmail does not allow
 your regular Google account password to be used for this — you must generate a
 dedicated **app password** instead. App passwords are 16-character strings that
 give a single application access to your Gmail account without exposing your

@@ -46,9 +46,9 @@ flowchart LR
 | Step | What happens |
 |------|-------------|
 | **Backup** | `rsync` from source to a dated snapshot directory, using hard links so unchanged files cost no extra space |
-| **Retention** | Removes the snapshots no [retention rule](user/configuration.md#retention-policy) keeps: the last 7 days, and the first of each of the last 5 weeks, 13 months and 6 years |
+| **Retention** | Removes the snapshots no [retention rule](user/retention.md) keeps: the last 7 days, and the first of each of the last 5 weeks, 13 months and 6 years |
 | **Sync** | `rsync` the local backup directory to a remote machine over SSH |
-| **Space** | Counts what the task's snapshots really take on the disk, each file once, and what each snapshot added and would free; see [Where the space goes](user/monitoring.md#where-the-space-goes) |
+| **Space** | Counts what the task's snapshots really take on the disk, each file once, and what each snapshot added and would free; see [Where the space goes](user/space.md) |
 
 After all tasks finish, an HTML email report summarises what succeeded and what failed, with log files attached for any failed steps. A push notification through ntfy, Gotify or a webhook can tell you too, or instead.
 

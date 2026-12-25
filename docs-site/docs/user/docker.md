@@ -59,10 +59,10 @@ volumes:
 | `SECRET_KEY` | Yes (production) | Flask session secret — use a long random string |
 | `ADMIN_USER` | No | Web UI username (default: `admin`) |
 | `ADMIN_PASSWORD` | Yes (production) | Web UI password |
-| `SMTP_HOST`, `SMTP_SECURITY`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_PASSWORD_FILE`, `SMTP_LOGIN` | For a mail server other than Gmail | The [mail server](configuration.md#the-mail-server) of the reports |
+| `SMTP_HOST`, `SMTP_SECURITY`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_PASSWORD_FILE`, `SMTP_LOGIN` | For a mail server other than Gmail | The [mail server](notifications.md#the-mail-server) of the reports |
 | `GMAIL_PASSWORD`, `GMAIL_PASSWORD_FILE` | For Gmail | Gmail [app password](gmail-app-password.md), or the file that holds it, used when `SMTP_HOST` is not set |
 | `GMAIL_ADDRESS` | No | The From address of the email test while there is no configuration yet |
-| `NOTIFY_SERVICE`, `NOTIFY_URL`, `NOTIFY_URL_FILE`, `NOTIFY_TOKEN`, `NOTIFY_TOKEN_FILE` | No | [Push notifications](configuration.md#push-notifications) through ntfy, Gotify or a webhook |
+| `NOTIFY_SERVICE`, `NOTIFY_URL`, `NOTIFY_URL_FILE`, `NOTIFY_TOKEN`, `NOTIFY_TOKEN_FILE` | No | [Push notifications](notifications.md#push-notifications) through ntfy, Gotify or a webhook |
 | `WEB_URL` | No | The address of this web UI, for the link in a notification |
 | `DATA_ROOT` | No | Override the data directory (default: `/data`) |
 | `APP_ENV` | No | `production` (default in Docker) or `development` |
@@ -102,7 +102,7 @@ GMAIL_ADDRESS=your.account@gmail.com
 GMAIL_PASSWORD=your-16-char-app-password
 ```
 
-For a mail server other than Gmail, set the `SMTP_` variables of [the mail server](configuration.md#the-mail-server) instead of `GMAIL_PASSWORD`.
+For a mail server other than Gmail, set the `SMTP_` variables of [the mail server](notifications.md#the-mail-server) instead of `GMAIL_PASSWORD`.
 
 ## :lucide-network: Tailscale
 

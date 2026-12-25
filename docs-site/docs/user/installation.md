@@ -37,7 +37,7 @@ services:
       GMAIL_PASSWORD: "your-16-char-app-password"
 ```
 
-These send the reports through Gmail; for another mail server, see [the mail server](configuration.md#the-mail-server).
+These send the reports through Gmail; for another mail server, see [the mail server](notifications.md#the-mail-server).
 
 Start it:
 

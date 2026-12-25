@@ -157,10 +157,10 @@
     {% if nobody_told == "nowhere" %}
     {% trans %}<strong>You will not hear when a backup fails:</strong>
     neither email nor notifications are set, so only this page shows it.{% endtrans %}
-    {{ help.help_link("user/monitoring", "how-you-hear-that-something-is-wrong", _("How you hear that something is wrong in the documentation")) }}
+    {{ help.help_link("user/notifications", "how-you-hear-that-something-is-wrong", _("How you hear that something is wrong in the documentation")) }}
     {% else %}
     <strong>{{ _("Notifications are not sent:") }}</strong> {{ nobody_told }}
-    {{ help.help_link("user/configuration", "push-notifications", _("Push notifications in the documentation")) }}
+    {{ help.help_link("user/notifications", "push-notifications", _("Push notifications in the documentation")) }}
     {% endif %}
   </div>
 </div>
@@ -184,8 +184,8 @@
     <strong>{% if store.which == "local" %}{% trans days=store.days_left %}The local store is full in about {{ days }} day{% pluralize %}The local store is full in about {{ days }} days{% endtrans %}
     {%- else %}{% trans days=store.days_left %}The remote store is full in about {{ days }} day{% pluralize %}The remote store is full in about {{ days }} days{% endtrans %}{% endif %}</strong>
     {% trans days=store.window_days, free=store.free_text, pace=store.pace_text %}at the pace it filled up over the last {{ days }} days: {{ free }} free, and about {{ pace }} more a day.{% endtrans %}
-    {% if store.which == "local" %}{{ help.help_link("user/monitoring", "the-local-store", _("The local store in the documentation")) }}
-    {% else %}{{ help.help_link("user/monitoring", "the-remote-store", _("The remote store in the documentation")) }}{% endif %}
+    {% if store.which == "local" %}{{ help.help_link("user/space", "the-local-store", _("The local store in the documentation")) }}
+    {% else %}{{ help.help_link("user/space", "the-remote-store", _("The remote store in the documentation")) }}{% endif %}
   </div>
 </div>
 {% endfor %}

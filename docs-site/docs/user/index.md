@@ -11,7 +11,7 @@ This guide covers everything you need to get Mnemosynce running and keeping your
 - :lucide-server: A Linux server that will run Mnemosynce (the *backup server*)
 - :lucide-monitor-smartphone: One or more machines whose data you want to back up (can include the backup server itself)
 - :lucide-hard-drive-upload: A destination for the remote copy — another machine reachable over SSH, or a locally-mounted drive
-- :lucide-mail: A mail server for the email reports: any SMTP server with SSL or STARTTLS, or a Gmail account with an [app password](gmail-app-password.md); or [ntfy, Gotify or a webhook](configuration.md#push-notifications) for notifications instead
+- :lucide-mail: A mail server for the email reports: any SMTP server with SSL or STARTTLS, or a Gmail account with an [app password](gmail-app-password.md); or [ntfy, Gotify or a webhook](notifications.md#push-notifications) for notifications instead
 
 ## :lucide-book-open: The guide
 
@@ -32,21 +32,25 @@ This guide covers everything you need to get Mnemosynce running and keeping your
 
     ---
 
-    What to back up and where to, a database or app with its dump, the keys to reach other machines, and when it runs.
+    What to back up and where to, a database or app with its dump, the keys to reach other machines, when it runs, how long snapshots are kept, and how you hear about it.
 
     - [:lucide-file-code: Configuration](configuration.md)
     - [:lucide-chef-hat: Databases and apps](databases/index.md)
     - [:lucide-key: SSH keys](ssh-keys.md)
     - [:lucide-history: Scheduling](scheduling.md)
+    - [:lucide-calendar-days: Retention policy](retention.md)
+    - [:lucide-bell: Emails and notifications](notifications.md)
 
 -   :lucide-calendar-check: **Day to day**
 
     ---
 
-    Follow the runs, the space and the reports, get files back from a snapshot, or check that it can be read, and update Mnemosynce.
+    Follow the runs and the space, get files back from a snapshot, or check that it can be read, and update Mnemosynce.
 
     - [:lucide-activity: Monitoring](monitoring.md)
-    - [:lucide-archive-restore: Restoring files](restoring.md)
+    - [:lucide-hard-drive: Where the space goes](space.md)
+    - [:lucide-archive-restore: Snapshots and restoring](restoring.md)
+    - [:lucide-shield-check: Checking a snapshot](checking.md)
     - [:lucide-badge-check: Updates and what stays stable](updating.md)
 
 </div>
