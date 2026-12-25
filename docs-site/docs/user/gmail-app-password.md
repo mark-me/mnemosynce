@@ -12,9 +12,8 @@ main password.
 
 !!! info "Why an app password?"
     Google blocks sign-in attempts from apps that use only a username and
-    password, treating them as less secure. App passwords are the approved way
-    to grant SMTP access to a specific application while keeping your main
-    account credentials safe.
+    password, treating them as less secure. App passwords are Google's way
+    to let one application send email, while your own password stays with you.
 
 ## :lucide-clipboard-check: Prerequisites
 
@@ -49,7 +48,7 @@ Once 2-Step Verification is active, app passwords become available.
 
 ## :lucide-container: Adding the password to Mnemosynce
 
-The app password is supplied as an environment variable, never stored in
+The app password goes where you start Mnemosynce, such as in `.env`, and never in
 `backup_config.yml`.
 
 The login is the `email_sender` address of the configuration, so that is your Gmail address. `GMAIL_ADDRESS` is only the From address of the email test while there is no configuration yet.
@@ -72,7 +71,7 @@ docker run ... \
   ghcr.io/mark-me/mnemosynce:1
 ```
 
-**File-based secret** (sops-nix or similar):
+**From a file**, for who keeps passwords in files, such as with sops-nix:
 
 ```bash
 echo "abcdefghijklmnop" > /etc/mnemosynce/gmail-password
@@ -84,8 +83,7 @@ export GMAIL_PASSWORD_FILE=/etc/mnemosynce/gmail-password
 
 Once Mnemosynce is running, go to **:lucide-settings: Settings → :lucide-wifi: Connections** and use the
 **Email** card, which names `smtp.gmail.com:465 (SSL)` while no `SMTP_HOST` is set. Enter a recipient address and click **Run test**.
-A successful test confirms the app password is correct and SMTP access is
-working.
+When the test email arrives, the app password is right.
 
 If the test fails, check:
 

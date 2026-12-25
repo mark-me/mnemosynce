@@ -64,7 +64,7 @@ When the server is down at that moment, or the mail server does not answer, the 
 
 ## :lucide-server: The mail server
 
-Reports go through an SMTP server that is set in the environment, never in `backup_config.yml`, so its password is not in the configuration file. Without `SMTP_HOST` they go through Gmail.
+The mail server that sends the reports is set where you start Mnemosynce, such as in `.env`, and never in `backup_config.yml`, so its password is not in the configuration. Your email provider says which values to use, often under *SMTP* or *outgoing mail*. Without `SMTP_HOST` the reports go through Gmail.
 
 | Variable | Description |
 |----------|-------------|
@@ -123,7 +123,7 @@ Leave `email_sender` and `email_report` both out of the configuration, and Mnemo
 
 ## :lucide-smartphone: Push notifications
 
-Mnemosynce can send a short message to your phone or another service when something needs a look, next to the emails or instead of them. [How you hear that something is wrong](#how-you-hear-that-something-is-wrong) says when. It is off until you set it, in the environment, as the [mail server](#the-mail-server) is: never in `backup_config.yml`, as the address can be as good as a password.
+Mnemosynce can send a short message to your phone or another service when something needs a look, next to the emails or instead of them. [How you hear that something is wrong](#how-you-hear-that-something-is-wrong) says when. It is off until you set it, in the same place as the [mail server](#the-mail-server), and never in `backup_config.yml`: who knows the address may be able to send to it or read along.
 
 | Variable | Description |
 |----------|-------------|
@@ -156,7 +156,7 @@ Mnemosynce can send a short message to your phone or another service when someth
 
 === "Webhook"
 
-    For anything else that takes a message, such as Home Assistant. `NOTIFY_URL` gets a `POST` with JSON; a `NOTIFY_TOKEN` is sent as `Authorization: Bearer`.
+    For anything else that takes a message, such as Home Assistant. This one is for who sets up the receiving side: `NOTIFY_URL` gets a `POST` with JSON; a `NOTIFY_TOKEN` is sent as `Authorization: Bearer`.
 
     ```ini title=".env"
     NOTIFY_SERVICE=webhook
@@ -181,4 +181,4 @@ Mnemosynce can send a short message to your phone or another service when someth
 
     A notification names your tasks and what is wrong with them. With a server of someone else, such as `ntfy.sh`, that goes to them, and on `ntfy.sh` anyone who knows the topic can read it. Run [ntfy](https://docs.ntfy.sh/install/) or [Gotify](https://gotify.net/docs/install) yourself, for example in a container next to Mnemosynce, or at least choose a topic that nobody can guess. An address that starts with `http://` is not encrypted: use it only in a network you trust.
 
-Test the settings on **:lucide-settings: Settings → :lucide-wifi: Connections**: the **Notifications** card names the service and its server, or says what is wrong with the settings, and **Run test** sends a notification, saying why when it does not arrive at the service. A redirect is not followed: set the address the server sends on to.
+Test the settings on **:lucide-settings: Settings → :lucide-wifi: Connections**: the **Notifications** card names the service and its server, or says what is wrong with the settings, and **Run test** sends a notification, saying why when it does not arrive at the service. When the address sends on to another one, set that other address.

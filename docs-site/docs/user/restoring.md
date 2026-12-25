@@ -4,11 +4,11 @@ icon: lucide/archive-restore
 
 # Snapshots and restoring
 
-Mnemosynce stores backups as **plain directories**. Each snapshot is a complete, browsable copy of your source at the time it was taken — no proprietary format, no special tool needed to read it. You restore with `rsync` or `cp`, the same tools that created the backup, or [browse a snapshot in the web UI](#browsing-a-snapshot-in-the-web-ui) and download what you need.
+A snapshot is an **ordinary folder** with a complete copy of your files as they were at the time of the backup. You need no special program to read it. The easiest way to get files back is to [browse a snapshot in the web UI](#browsing-a-snapshot-in-the-web-ui) and download or restore what you need; you can also copy them yourself.
 
 ## :lucide-folder-tree: Understanding the snapshot layout
 
-Each task gets its own subdirectory under `dir_backup_local`, with one dated folder per snapshot:
+Each task has its own folder in the local store (`dir_backup_local`), with a folder per snapshot, named after its date:
 
 ```
 /mnt/backup/local/
@@ -22,10 +22,10 @@ Each task gets its own subdirectory under `dir_backup_local`, with one dated fol
     └── 2026-04-20/           ← most recent
 ```
 
-Snapshots appear complete because unchanged files are stored as **hard links** to the previous snapshot rather than copies. This means:
+A file that did not change is on the disk once, and shows in every snapshot that holds it, through a **hard link**: a second name for the same file. So a snapshot is complete and still takes little space. This means:
 
-- You can browse any snapshot as a normal directory and see all files.
-- Copying from a snapshot gives you real, independent files — the hard links are transparent.
+- You can open any snapshot as a normal folder and see all files.
+- What you copy out of a snapshot is a file of its own; changing it does not change the snapshot.
 - Deleting one snapshot does not affect files in any other snapshot.
 - A change to only the permissions or the owner of a file shows in the snapshots made after it; the earlier ones keep the permissions and owner the file had then.
 
@@ -36,7 +36,7 @@ While a backup runs, it writes to a folder named `.in-progress-<date>` in the ta
 
 ## :lucide-folder-open: Browsing a snapshot in the web UI
 
-**Navigation → :lucide-folder-open: Snapshots**, or the folder button of a task on the dashboard, shows the snapshots of the local store, without a shell on the server:
+**Navigation → :lucide-folder-open: Snapshots**, or the folder button of a task on the dashboard, shows the snapshots of the local store:
 
 ![The snapshots of a task, with finding a file, comparing two snapshots and what each snapshot added above them](../images/screens/snapshots-light.webp#only-light){ .screenshot loading=lazy }
 ![The snapshots of a task, with finding a file, comparing two snapshots and what each snapshot added above them](../images/screens/snapshots-dark.webp#only-dark){ .screenshot loading=lazy }
@@ -128,7 +128,7 @@ A file whose folders are gone gets them back. The restore then shows in the dash
 
 ## :lucide-calendar-days: Choosing which snapshot to restore from
 
-The [retention policy](retention.md) keeps snapshots at daily, weekly, monthly, and yearly granularity. To find the right point in time, list the available snapshots:
+The [retention policy](retention.md) keeps daily, weekly, monthly and yearly snapshots. The Snapshots page lists the ones there are, or on the server:
 
 ```bash
 ls /mnt/backup/local/ServerData/
@@ -140,7 +140,7 @@ ls /mnt/backup/local/ServerData/
 2026-04-20
 ```
 
-Pick the date that represents the state you want to restore to. The most recent is always the rightmost when sorted alphabetically.
+Pick the date that represents the state you want to restore to. The last one is the newest.
 
 ## :lucide-rotate-ccw: Restoring files
 
@@ -160,13 +160,13 @@ cp -a /mnt/backup/local/ServerData/2026-04-19/projects/ \
       /mnt/data/projects-restored/
 ```
 
-The paths here are those Mnemosynce sees; in Docker, on the host, use the host's folders of the same mounts.
+These are the paths as Mnemosynce sees them. With Docker, use the folders on the server that you gave the container under `volumes:`.
 
-The `-a` flag preserves permissions, timestamps, and ownership.
+`-a` also copies the permissions, the times and the owner of the files.
 
 ### Restore an entire task to its original location
 
-Use `rsync` to push the snapshot back to the source — this is the mirror image of the original backup command:
+Copy the snapshot back to the source with `rsync`:
 
 ```bash
 rsync -az --delete \
@@ -175,7 +175,7 @@ rsync -az --delete \
 ```
 
 !!! warning "--delete will remove files added after the snapshot date"
-    The `--delete` flag makes the destination exactly match the snapshot, including removing anything that did not exist on that date. Omit it if you only want to add or update files without removing anything.
+    With `--delete` the folder becomes exactly as it was in the snapshot, including removing anything that did not exist on that date. Omit it if you only want to add or update files without removing anything.
 
 ### Restore to a remote source machine
 
@@ -207,11 +207,11 @@ If Mnemosynce runs in Docker and your backup volume is mounted at `/mnt/backup`,
 ls /mnt/backup/local/ServerData/2026-04-19/
 ```
 
-The volume is a normal filesystem directory — no need to exec into the container.
+It is an ordinary folder on the server, so you need not be in the container.
 
 ## :lucide-circle-slash: What is not in the backup
 
-Files matched by the `excludes` patterns in your `backup_config.yml` were never copied and cannot be restored. Check your configuration if an expected file is missing from a snapshot.
+What you left out with `excludes` in the [configuration](configuration.md#task-fields) was never copied, and cannot be restored. Check your configuration if an expected file is missing from a snapshot.
 
 ## :lucide-corner-down-right: On a page of its own {#moved}
 

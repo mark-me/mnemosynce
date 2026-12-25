@@ -4,7 +4,7 @@ icon: lucide/calendar-days
 
 # Retention policy
 
-Mnemosynce applies a fixed retention window — you cannot currently change it per-task. After each backup, a snapshot is kept when one of these rules keeps it, and deleted otherwise:
+Old snapshots are removed by themselves, so the disk does not fill up. After each backup, Mnemosynce keeps a snapshot when one of these rules says so, and removes the others. The rules are the same for every task, and cannot be changed:
 
 | Rule | Keeps |
 |------|-------|
@@ -24,7 +24,7 @@ The **Kept** column on the [Snapshots page](restoring.md#browsing-a-snapshot-in-
 | Monthly | The last day of the same month a year later |
 | Yearly | 31 December, 5 years later |
 
-A snapshot with more than one rule, such as the first snapshot of a year, which is also the first of its month, is kept until the latest of them. *Goes at the next backup* means no rule keeps it any more: the next backup's retention removes it.
+A snapshot with more than one rule, such as the first snapshot of a year, which is also the first of its month, is kept until the latest of them. *Goes at the next backup* means no rule keeps it any more: the next backup removes it.
 
 ## :lucide-clock-alert: When the server's clock is wrong {#wrong-clock}
 

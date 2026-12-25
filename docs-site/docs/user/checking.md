@@ -16,7 +16,7 @@ On the **Snapshots** page of a task, **:lucide-shield-check: Check** next to a s
 - **Against the remote store**: the snapshot here against the same snapshot on the remote store, file by file. Only a snapshot that was sent to the remote store completely can be checked this way; for one that was not, the choice is greyed out.
 - **Against the source**: the snapshot against the source as it is now, leaving out the task's current `excludes`.
 
-The check compares checksums with rsync (`--checksum --dry-run`): each side reads its own files, and only checksums travel over the network. It finds content that differs also when the size and time are the same, and it writes nothing: not to the snapshot, the remote store or the source. Rights, owners and times are not compared, only names, content, and where a link points.
+Each side reads its own files and works out a short code for each, a *checksum*. Only those codes travel over the network, not your files. When the codes differ, the content does too, also when the size and the time are the same. A check changes nothing: not in the snapshot, the remote store or the source. It compares names, content and where a link points, not who owns a file or when it was changed.
 
 !!! tip "A file the check found"
 

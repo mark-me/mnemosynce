@@ -4,16 +4,16 @@ icon: lucide/key
 
 # SSH keys
 
-Mnemosynce uses SSH keys for two distinct purposes. Understanding which key does what will save you time when setting things up.
+Mnemosynce logs in to other machines over SSH with a key instead of a password. A key has two halves: the public one goes to the other machine, the private one stays on the backup server. There are two kinds of keys, for two purposes.
 
 ## :lucide-key: Two key roles
 
 | Key | Used for | Where it lives |
 |-----|----------|---------------|
-| **Source key** | Pulling data from remote source machines (e.g. your desktop) | Made in the web UI, stored in `/data/ssh/` |
-| **The remote store's key** | Pushing the local backup to the remote store | Made in the web UI as `remote-store` in `/data/ssh/`, or mounted, such as at `/root/.ssh/id_ed25519_backup` |
+| **Source key** | Fetching the files of the machines you back up, such as your desktop | Made in the web UI, stored in `/data/ssh/` |
+| **The remote store's key** | Copying the snapshots to the remote store | Made in the web UI as `remote-store` in `/data/ssh/`, or mounted, such as at `/root/.ssh/id_ed25519_backup` |
 
-Both are made, installed and tested in the web UI, without a shell.
+You make, install and test both in the web UI, without typing commands.
 
 ---
 
@@ -30,11 +30,11 @@ Go to **:lucide-settings: Settings → :lucide-key: SSH Keys** (or the **SSH Key
 2. Optionally add a comment (e.g. `backup-server/laptop`).
 3. Click **Generate**.
 
-The private key is saved to `/data/ssh/<name>` with mode `600`. The public key is shown immediately.
+The private key is saved as `/data/ssh/<name>`, where only Mnemosynce can read it. The public key is shown right away.
 
 ### Copying the public key to a remote host
 
-After generating, copy the public key string displayed on screen and paste it into `~/.ssh/authorized_keys` on the remote machine:
+After generating, copy the public key on the screen and paste it into `~/.ssh/authorized_keys` on the remote machine:
 
 ```bash
 # On the remote machine (e.g. your desktop)
@@ -49,7 +49,7 @@ ssh-copy-id -i /data/ssh/laptop.pub me@laptop
 
 ### Testing the key
 
-After copying the public key, go to **Settings → Connections** and run an SSH test with the same `user@host` pair. A successful test confirms the key is trusted.
+After copying the public key, go to **Settings → Connections** and run an SSH test with the same login and machine, such as `me@laptop`. When it passes, the other machine accepts the key.
 
 ---
 
@@ -87,7 +87,7 @@ The setup wizard's **Copy key** installs the key tied to that host, or else the 
 
 ## :lucide-shield-check: Trusting remote host keys
 
-Before an SSH connection can succeed non-interactively (during a backup run or a connection test), the remote host's public key must be present in `known_hosts`. Use the **Trust host key** panel on **Settings → Connections**:
+Every machine has a *host key*, by which others recognise it. Mnemosynce only connects to a machine whose host key you have trusted, so your files never go to another machine that answers under the same name. Do this once for each machine, in the **Trust host key** panel on **Settings → Connections**:
 
 ![The Connections page: the hosts in the configuration, tested, and trusting a host key](../images/screens/connections-light.webp#only-light){ .screenshot loading=lazy }
 ![The Connections page: the hosts in the configuration, tested, and trusting a host key](../images/screens/connections-dark.webp#only-dark){ .screenshot loading=lazy }
@@ -95,16 +95,16 @@ Before an SSH connection can succeed non-interactively (during a backup run or a
 1. Enter the hostname (e.g. `nas` or `laptop`).
 2. Click **Trust host key**.
 
-The application runs `ssh-keyscan` against that host and appends the result to `/data/ssh/known_hosts`. This file is inside the persistent data volume so it survives container restarts.
+Mnemosynce fetches the host key and keeps it in the data folder, in `ssh/known_hosts`, also after a restart or an update.
 
 !!! tip "Do this before testing connections"
-    Run **Trust host key** for every remote host before using the SSH connection test or triggering a backup run. SSH will refuse to connect to any host not in `known_hosts` when running non-interactively.
+    Neither the connection test nor a backup can connect to a machine whose host key is not trusted yet.
 
 ---
 
 ## :lucide-trash-2: Deleting a key
 
-On the **SSH Keys** page, click **Delete** next to any key. Both the private and public key files are removed. If a backup task references that key's host, the backup step will fail until a new key is generated and installed.
+On the **SSH Keys** page, click **Delete** next to any key. Both halves of the key are removed. A task that needs the key to reach its machine fails until you make and install a new one.
 
 !!! warning
-    Deleting a key is irreversible. If you delete a key that is in active use, the corresponding backup task will fail at its next run.
+    A deleted key cannot be brought back.

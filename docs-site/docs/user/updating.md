@@ -77,7 +77,7 @@ An export made by [Move to another server](docker.md#moving-to-another-server) i
 These are not on the list, so a version may change them without a new major version:
 
 - The look of the web UI, its pages and their addresses, apart from those above.
-- The JSON of the progress view (`/progress/state`) and of the other pages' scripts: it serves the web UI.
+- What the pages of the web UI exchange with the server behind the scenes, such as `/progress/state`.
 - The format of the log, and the layout of the emails.
 - The files Mnemosynce keeps next to the snapshots for its own use, such as its logs and the list of snapshots sent to the remote store.
 - The Python code: Mnemosynce is an application, not a library.
