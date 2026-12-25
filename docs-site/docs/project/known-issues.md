@@ -18,7 +18,6 @@ Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
 | A configuration that is refused as a whole, such as with two tasks of the same name, stops every backup, and nobody is told at once. The web UI does not save such a configuration, so this takes a change to the file itself. | Low | No task runs. The log says why; an email or notification only comes when the backups are late. | [#244](https://github.com/mark-me/mnemosynce/issues/244) |
-| A store that lies in the source is copied into each snapshot when the two are mounted under different paths, such as `/srv` as `/source` and `/srv/backups` as `/backups` in Docker. | Low | The store grows ever faster. An exclude for the folder of the store prevents it. | [#245](https://github.com/mark-me/mnemosynce/issues/245) |
 
 ## ⏰ Scheduling {#scheduling}
 

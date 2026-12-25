@@ -153,7 +153,7 @@ A save that changes a remote machine leads to the connection test, as a save in 
 | Field | Required | Description |
 |-------|----------|-------------|
 | `name` | Yes | The name of the task, in the web UI, the reports and as the folder of its snapshots, so without a slash. Put a number in quotes, such as `"2024"`. Two tasks cannot have the same name |
-| `dir_source` | Yes | The folder to back up: its full path on this server, or `user@host:/path` on another machine. A store that lies in it, such as `/srv/backups` in `/srv`, is left out by itself |
+| `dir_source` | Yes | The folder to back up: its full path on this server, or `user@host:/path` on another machine. A store that lies in it, such as `/srv/backups` in `/srv`, is left out by itself, also when Docker mounts the two under different paths |
 | `excludes` | No | What to leave out: names of files and folders, where `*` stands for anything, such as `"*.log"` or `.cache`. A list, or one name. Put a number in quotes |
 | `before_backup` | No | A shell command that runs before the backup copies, on the machine of `dir_source`, or a database with its names, from which Mnemosynce writes the command. For a database dump; see [Databases and apps](databases/index.md) and [ready-made dump settings](databases/index.md#ready-made-dump-settings) |
 | `before_backup_timeout` | No | How long `before_backup` may run, in seconds. Default `3600` (one hour) |
