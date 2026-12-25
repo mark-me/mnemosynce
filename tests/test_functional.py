@@ -23,7 +23,9 @@ import pytest
 
 from backup_server.backup_task import BackupTask
 from backup_server.check import ADDED, DIFFERENT, REMOTE, SOURCE, Check
+from backup_server.database import LogDB
 from backup_server.restore import Restore
+from backup_server.store_marker import MARKER
 
 pytestmark = pytest.mark.functional
 
@@ -255,6 +257,34 @@ def test_a_remote_source_is_backed_up_and_synced_to_the_remote_store(ssh_server,
     assert _today() in remote
     assert not [e for e in remote if e.startswith((".in-progress-", ".replaced-"))]
     assert ssh_server.sh(f"cat /store/{name}/{_today()}/docs/a.txt") == "first\n"
+
+
+def test_a_remote_store_whose_drive_is_not_mounted_gets_no_sync(ssh_server, tmp_path):
+    """The store on the other machine is an empty folder, or gone, after it was used."""
+    name = f"unmounted-{tmp_path.name}"
+    source, store = tmp_path / "source", f"/store/my {name}"
+    source.mkdir()
+    (source / "a.txt").write_text("a\n")
+    task = {"name": name, "dir_source": str(source)}
+
+    with LogDB(":memory:") as log_db:
+        def run() -> dict:
+            return _run_task(ssh_server, tmp_path, task, log_db=log_db,
+                             dir_remote=ssh_server.location(store))
+
+        assert run()["success"] is True
+        assert ssh_server.sh(f"ls -A '{store}'").split() == [MARKER, name]
+
+        for leave in (f"mv '{store}' '{store}.away' && mkdir '{store}'", f"rmdir '{store}'"):
+            ssh_server.sh(leave)
+            status = run()
+            assert _steps(status)["backup"] is True and _steps(status)["sync"] is False
+            sync = next(s for s in status["steps"] if s["step"] == "sync")
+            assert "its drive may not be mounted" in sync["skip_reason"]
+            assert ssh_server.sh(f"ls -A '{store}' 2>/dev/null || true") == ""
+
+        ssh_server.sh(f"mv '{store}.away' '{store}'")
+        assert run()["success"] is True
 
 
 def test_the_sync_over_ssh_keeps_to_the_bandwidth_limit(ssh_server, tmp_path):

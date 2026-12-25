@@ -35,6 +35,17 @@ _TEXTS = (
        "%(error)s"),
     N_("Host '%(host)s' answers ping, but SSH as '%(user)s' failed"),
     N_("Host '%(host)s' answers ping, but SSH as '%(user)s' failed: %(error)s"),
+    # A store that is not the one used before (backup_server.store_marker)
+    N_("The local store %(dest)s is not the one used before: the file .mnemosynce-store is not "
+       "there, so its drive may not be mounted. Nothing was written to it. Mount the drive and "
+       "run the backup again. If you replaced or emptied the store yourself, accept it on the "
+       "dashboard."),
+    N_("The remote store %(dest)s is not the one used before: the file .mnemosynce-store is not "
+       "there, so its drive may not be mounted. Nothing was written to it. Mount the drive and "
+       "run the backup again. If you replaced or emptied the store yourself, accept it on the "
+       "dashboard."),
+    N_("Could not look whether the local store %(dest)s is there: %(error)s"),
+    N_("Could not look whether the remote store %(dest)s is there: %(error)s"),
     # The retention (backup_server.space)
     N_("No old snapshots were removed: there is more than a year between those of %(earlier)s "
        "and %(later)s, so the server's clock may be wrong, or have been wrong. Check the clock, "

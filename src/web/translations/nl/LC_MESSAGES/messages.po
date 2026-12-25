@@ -163,6 +163,40 @@ msgstr "'%(host)s' antwoordt op een ping, maar SSH als '%(user)s' lukt niet: %(e
 #: src/web/messages.py
 #, python-format
 msgid ""
+"The local store %(dest)s is not the one used before: the file .mnemosynce-store is not there, so "
+"its drive may not be mounted. Nothing was written to it. Mount the drive and run the backup "
+"again. If you replaced or emptied the store yourself, accept it on the dashboard."
+msgstr ""
+"De lokale opslag %(dest)s is niet de opslag van eerder: het bestand .mnemosynce-store staat er "
+"niet, dus misschien is de schijf niet aangekoppeld. Er is niets naartoe geschreven. Koppel de "
+"schijf aan en start de backup opnieuw. Heb je de opslag zelf vervangen of leeggemaakt, accepteer "
+"die dan op het dashboard."
+
+#: src/web/messages.py
+#, python-format
+msgid ""
+"The remote store %(dest)s is not the one used before: the file .mnemosynce-store is not there, so"
+" its drive may not be mounted. Nothing was written to it. Mount the drive and run the backup "
+"again. If you replaced or emptied the store yourself, accept it on the dashboard."
+msgstr ""
+"De externe opslag %(dest)s is niet de opslag van eerder: het bestand .mnemosynce-store staat er "
+"niet, dus misschien is de schijf niet aangekoppeld. Er is niets naartoe geschreven. Koppel de "
+"schijf aan en start de backup opnieuw. Heb je de opslag zelf vervangen of leeggemaakt, accepteer "
+"die dan op het dashboard."
+
+#: src/web/messages.py
+#, python-format
+msgid "Could not look whether the local store %(dest)s is there: %(error)s"
+msgstr "Kon niet nagaan of de lokale opslag %(dest)s er is: %(error)s"
+
+#: src/web/messages.py
+#, python-format
+msgid "Could not look whether the remote store %(dest)s is there: %(error)s"
+msgstr "Kon niet nagaan of de externe opslag %(dest)s er is: %(error)s"
+
+#: src/web/messages.py
+#, python-format
+msgid ""
 "No old snapshots were removed: there is more than a year between those of %(earlier)s and "
 "%(later)s, so the server's clock may be wrong, or have been wrong. Check the clock, and remove "
 "the snapshot with the wrong date. When both dates are right, this ends by itself after a few more"
@@ -1193,6 +1227,11 @@ msgstr "Vul de host in."
 #: src/web/static/js/wizard_connections.js
 msgid "User and Host are required."
 msgstr "Vul de gebruiker en de host in."
+
+#: src/web/routes/dashboard.py
+#, python-format
+msgid "The next backup uses %(store)s as it is."
+msgstr "De volgende backup gebruikt %(store)s zoals die is."
 
 #: src/web/routes/progress.py
 msgid "Nothing was stopped: that run has ended."
@@ -3021,6 +3060,43 @@ msgid "%(count)s task without a successful backup for longer than its limit:"
 msgid_plural "%(count)s tasks without a successful backup for longer than their limit:"
 msgstr[0] "%(count)s taak heeft langer dan de limiet geen geslaagde backup:"
 msgstr[1] "%(count)s taken hebben langer dan hun limiet geen geslaagde backup:"
+
+#: src/web/templates/web/dashboard.html
+msgid "Is the drive of the local store mounted?"
+msgstr "Is de schijf van de lokale opslag aangekoppeld?"
+
+#: src/web/templates/web/dashboard.html
+msgid "Is the drive of the remote store mounted?"
+msgstr "Is de schijf van de externe opslag aangekoppeld?"
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid ""
+"<code>%(path)s</code> is not the store used before: the file <code>.mnemosynce-store</code> is "
+"not there. No backup has been written to it since %(since)s."
+msgstr ""
+"<code>%(path)s</code> is niet de opslag van eerder: het bestand <code>.mnemosynce-store</code> "
+"staat er niet. Sinds %(since)s is er geen backup naartoe geschreven."
+
+#: src/web/templates/web/dashboard.html
+msgid "A drive that is not mounted in the documentation"
+msgstr "Een schijf die niet is aangekoppeld, in de documentatie"
+
+#: src/web/templates/web/dashboard.html
+msgid ""
+"Mount the drive and run the backup again. Did you replace or empty the store yourself? Then use "
+"it as it is."
+msgstr ""
+"Koppel de schijf aan en start de backup opnieuw. Heb je de opslag zelf vervangen of leeggemaakt? "
+"Gebruik die dan zoals die is."
+
+#: src/web/templates/web/dashboard.html
+msgid "Use the local store as it is"
+msgstr "De lokale opslag gebruiken zoals die is"
+
+#: src/web/templates/web/dashboard.html
+msgid "Use the remote store as it is"
+msgstr "De externe opslag gebruiken zoals die is"
 
 #: src/web/templates/web/dashboard.html
 #, python-format

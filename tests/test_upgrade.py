@@ -189,5 +189,7 @@ def test_every_task_still_runs(upgraded, monkeypatch):
         for snapshot in expected["snapshots"][task]:
             assert (root / "store" / task / snapshot).is_dir()
         assert (root / "remote" / task).is_dir()
+    for store in ("store", "remote"):
+        assert (root / store / ".mnemosynce-store").is_file()
     assert _runs(cfg, "backup") == {t: n + 1 for t, n in expected["task_runs"].items()}
     assert not sent

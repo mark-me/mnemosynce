@@ -243,7 +243,7 @@ The data folder stays as it is. Which tag to use, what to read before an update,
 ![Move to another server: export this server, or import the export of another](../images/screens/transfer-dark.webp#only-dark){ .screenshot loading=lazy }
 
 1. **On the old server, export it.** Choose a password and download the file, `mnemosynce-<date>.export`. It holds the configuration and its history, the SSH keys made in the web UI with the hosts they are for, the trusted host keys, and the run history.
-2. **Bring the snapshots along, or leave them.** An export does not hold them: move the disks of the stores, or leave the stores where they are and mount them on the new server at the paths the configuration names.
+2. **Bring the snapshots along, or leave them.** An export does not hold them: move the disks of the stores, or leave the stores where they are and mount them on the new server at the paths the configuration names. For a new, empty store the dashboard asks whether [its drive is mounted](monitoring.md#drive-not-mounted); there you accept it.
 3. **On the new server, import it.** Start the container with its own environment variables, log in, and choose **Import from another server** in the first step of the setup wizard (or under **Settings** later). Give the file and its password: Mnemosynce shows what the export holds before it writes anything, and **Import** puts it in place.
 4. **Test the connections.** After the import, Mnemosynce lists what an export cannot hold and what it did not find on this server, and leads to the connection tests: they prove the new server reaches every machine, with the same keys.
 

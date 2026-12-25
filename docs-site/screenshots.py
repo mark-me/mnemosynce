@@ -506,6 +506,20 @@ def _in_the_wizard() -> Callable[[], None]:
     return lambda: path.write_text(finished)
 
 
+def _refused_store() -> Callable[[], None]:
+    """The drive of the local store is not mounted."""
+    from backup_server.database import LogDB
+
+    with LogDB(str(DATA / "log.db")) as log_db:
+        log_db.miss_store("/srv/backups")
+
+    def undo() -> None:
+        with LogDB(str(DATA / "log.db")) as log_db:
+            log_db.mark_store("/srv/backups")
+
+    return undo
+
+
 def screens(app) -> list[Screen]:
     docs = sorted(p.name for p in (STORE / "documents").iterdir() if p.is_dir())
     from backup_server.database import LogDB
@@ -514,6 +528,8 @@ def screens(app) -> list[Screen]:
         id_check = log_db.db.execute("SELECT MAX(id) FROM check_run").fetchone()[0]
     return [
         Screen("dashboard", "/dashboard/"),
+        Screen("store-refused", "/dashboard/", setup=_refused_store,
+               selector="#local-store-refused"),
         Screen("progress", "/progress/", setup=_running_backup(app),
                wait="#progress-card:visible"),
         Screen("history", "/dashboard/history"),

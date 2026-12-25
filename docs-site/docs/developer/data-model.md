@@ -62,6 +62,9 @@ erDiagram
     store_warning_state {
         text store PK
     }
+    store_marker {
+        text store PK
+    }
     summary {
         integer id PK
     }
@@ -78,7 +81,7 @@ erDiagram
     remote_space_count ||..o{ remote_snapshot_space : "last count, per snapshot"
 ```
 
-The lines are dotted because the database does not enforce them: there is no table of tasks and there are no foreign keys. `store_warning_state` and `summary` belong to no task.
+The lines are dotted because the database does not enforce them: there is no table of tasks and there are no foreign keys. `store_warning_state`, `store_marker` and `summary` belong to no task.
 
 - **`id_task` is the task's name** in `backup_config.yml`. A task that is renamed starts with an empty history; the rows under its old name stay.
 - **`snapshot` is the name of the snapshot's folder** in the task's folder on the store. A row can name a snapshot that retention has deleted since.
@@ -98,6 +101,7 @@ The lines are dotted because the database does not enforce them: there is no tab
 | `remote_space_count` | As `space_count`, for the remote store | `id_task` + `dt_counted` | History |
 | `remote_snapshot_space` | As `snapshot_space`, for the remote store | `id_task` + `snapshot` | Current: each count replaces the task's rows |
 | `store_warning_state` | A store (`local` or `remote`), in the warning that it fills up | `store` | Current |
+| `store_marker` | A store by its path: whether it had its marker, whether it was accepted without, and since when it is refused (see [the backup engine](backup-engine.md#whether-a-store-is-the-one-used-before-store_markerpy)) | `store` | Current |
 | `restore_run` | One restore to the source | `id` | History |
 | `check_run` | One check of a snapshot against the remote store or the source | `id` | History |
 | `summary` | When the last weekly summary was sent | `id`, always 1 | Current |

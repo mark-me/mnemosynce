@@ -56,7 +56,7 @@ The run history opens in the next version with all its runs: where its layout ch
 
 ### The snapshots
 
-Per task a folder in the local store and on the remote store, named after the task, with a folder per snapshot named after its date, such as `photos/2027-03-01/`, of plain files. Files that did not change are hard links to the snapshot before. You restore a file with `cp`, without Mnemosynce; see [restoring files](restoring.md). This is [decision D1](https://mark-me.github.io/mnemosynce/project/decisions/#d1).
+Per task a folder in the local store and on the remote store, named after the task, with a folder per snapshot named after its date, such as `photos/2027-03-01/`, of plain files. Files that did not change are hard links to the snapshot before. Next to the task folders is the file `.mnemosynce-store`, by which Mnemosynce knows [that the drive is mounted](monitoring.md#drive-not-mounted). You restore a file with `cp`, without Mnemosynce; see [restoring files](restoring.md). This is [decision D1](https://mark-me.github.io/mnemosynce/project/decisions/#d1).
 
 ### Docker
 
