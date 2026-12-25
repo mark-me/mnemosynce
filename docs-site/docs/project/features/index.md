@@ -27,6 +27,7 @@ The status is one of:
 | **In review** | Built, in a pull request |
 | **Done** | On `main`, comes with the next release |
 | **Released** | In a release; the page then describes what was released |
+| **Not planned** | Designed, and not on the roadmap; the page says why, and is kept as an [idea](../ideas.md) |
 
 Each feature has an issue on GitHub that holds the work: its *Done when* list as a checklist, the discussion and the pull requests. The page stays the design. The [Mnemosynce project](https://github.com/users/mark-me/projects/2) shows all issues by status and release; the [known issues](../known-issues.md) are there too, each as a sub-issue of the feature that fixes it.
 
@@ -66,4 +67,4 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.1.0 | [Email through a server without a password](mail-without-password.md) | Released | [#198](https://github.com/mark-me/mnemosynce/issues/198) |
 | v1.2.0 | [A web UI everyone can use](accessibility.md) | Released | [#193](https://github.com/mark-me/mnemosynce/issues/193) |
 | v1.2.0 | [The web UI in your language](translations.md) | Released | [#194](https://github.com/mark-me/mnemosynce/issues/194) |
-| v1.3.0 | [More than one remote store](more-remote-stores.md) | Planned | [#195](https://github.com/mark-me/mnemosynce/issues/195) |
+| None | [More than one remote store](more-remote-stores.md) | Not planned | [#195](https://github.com/mark-me/mnemosynce/issues/195) |
