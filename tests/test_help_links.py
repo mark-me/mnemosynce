@@ -44,7 +44,8 @@ def _anchors(page: str) -> set[str]:
                 fence = None
             continue
         if fence is None and (m := re.match(r"^#{1,6}\s+(.+?)\s*#*\s*$", line)):
-            anchors.add(_slug(m.group(1)))
+            own = re.search(r"\{\s*#([\w-]+)\s*\}$", m.group(1))  # an id given by hand
+            anchors.add(own.group(1) if own else _slug(m.group(1)))
     return anchors
 
 

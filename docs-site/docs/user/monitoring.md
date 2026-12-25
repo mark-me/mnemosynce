@@ -37,7 +37,7 @@ When the run ends, the card says how it went, *Backup finished*, *Backup stopped
 
 A [restore](restoring.md#putting-a-file-back-where-it-came-from) shows in the same card, as *Restore running*, with the files it has done of how many, and a [check of a snapshot](checking.md) as *Check running*, with the files it has read.
 
-On every page, a green dot next to **:lucide-activity: Progress** in the navbar shows that a backup, a restore or a check is running. The page checks every two seconds while a backup runs, and every fifteen seconds otherwise, so a scheduled run shows up within a quarter of a minute; it does not check while its tab is in the background.
+On every page, a green dot next to **:lucide-activity: Progress** in the menu shows that a backup, a restore or a check is running. The page checks every two seconds while a backup runs, and every fifteen seconds otherwise, so a scheduled run shows up within a quarter of a minute; it does not check while its tab is in the background.
 
 ### Stopping a backup
 
@@ -77,7 +77,7 @@ After both, the next run starts on schedule; nothing is caught up by itself. Its
 
 Click the play button next to a task to back up only that task, right away. You are taken to the Progress view to watch it. The buttons are disabled while a backup is running: only one backup runs at a time. The email report covers just that task.
 
-If the task list in `backup_config.yml` cannot be read (a YAML error, `tasks` not being a list, a task without a name or two tasks with the same name), the dashboard says so above the table and offers no start buttons until the config is fixed.
+When there is a mistake in `backup_config.yml` that keeps the tasks from being read, such as two tasks with the same name, the dashboard says so above the table. The start buttons are back once it is fixed.
 
 ### Runs that did not happen
 
@@ -88,8 +88,6 @@ A backup can fail to happen in two ways without failing itself:
 
 Nothing starts on its own after a restart: a backup at an unexpected moment, during the day, can be worse than a warning. The next [email report](notifications.md#email-reports) mentions each interrupted and missed run once.
 
-Mnemosynce knows how long it was down from a time it writes to `heartbeat` in the data folder every minute. The first start after updating to 0.6.0 has no such time yet, and finds no missed runs.
-
 ### A backup that stopped
 
 A backup can also stop without anything failing: a schedule switched off by mistake, a task that fails night after night, or a sync that keeps failing while the local backup works. Each task with a schedule has a limit in days. When the task has had no successful run for longer than its limit, Mnemosynce warns.
@@ -99,13 +97,13 @@ A backup can also stop without anything failing: a schedule switched off by mist
 - **On the dashboard**, a red warning above the summary names the tasks over their limit, and in the task table such a task has a red badge with the same text. Its hint says what the limit is.
 - **By email**, to `email_report` and, when it is set and different, `email_admin`, and with a [notification](notifications.md#how-you-hear-that-something-is-wrong) when that is set: once when a task goes over its limit, again every three days while it stays over, and once when it is back. This is separate from the [email reports](notifications.md#email-reports) and does not depend on `email_when`. Mnemosynce checks every hour; a warning that got through neither way is tried again at the next check. The web app does the checking, so it needs the web app to run, as it does in Docker.
 
-### Readiness strip
+### When setup is not complete {#readiness-strip}
 
-When any of the four setup checks are still incomplete (config, SSH key, connection tested, schedule), a warning strip appears at the top of the dashboard with badge indicators and a direct link back to the relevant setup step. When the connection check is open, the strip names the remote hosts that have not passed a test yet; the **:lucide-wifi: Test connections** page lists every host in the configuration with a button to test it.
+When the configuration, the SSH key, the connection test or the schedule is not in order, a bar at the top of the dashboard says which, with a link to the page to fix it. For the connection test, it names the machines that have not passed yet; the **:lucide-wifi: Test connections** page lists every host in the configuration with a button to test it.
 
 ### Full history
 
-Click **:lucide-history: Full history** (top right of the dashboard) or the clock icon next to any task to see a paginated, filterable log of every run. Expand any row to see step-by-step timing and source/destination paths. A run that was [interrupted](#runs-that-did-not-happen) is marked *Interrupted*, and one that was [stopped](#stopping-a-backup) *Stopped*.
+Click **:lucide-history: Full history** (top right of the dashboard) or the clock icon next to any task to see every run, which you can filter. Click a run to see its steps: how long each took, and from where to where it copied. A run that was [interrupted](#runs-that-did-not-happen) is marked *Interrupted*, and one that was [stopped](#stopping-a-backup) *Stopped*.
 
 ![The run history of all tasks, a restore among the backups](../images/screens/history-light.webp#only-light){ .screenshot loading=lazy }
 ![The run history of all tasks, a restore among the backups](../images/screens/history-dark.webp#only-dark){ .screenshot loading=lazy }
@@ -121,7 +119,7 @@ A [check of a snapshot](checking.md) is in the history as well, marked *Check*, 
 ![The progress view during a backup: the second of four tasks at its sync, with the log](../images/screens/progress-light.webp#only-light){ .screenshot loading=lazy }
 ![The progress view during a backup: the second of four tasks at its sync, with the log](../images/screens/progress-dark.webp#only-dark){ .screenshot loading=lazy }
 
-The progress view shows a **live terminal feed** of the current or most recent backup run using Server-Sent Events (SSE). The page updates automatically without any polling delay.
+The progress view shows what the running backup does, line by line as it happens, or what the last one did. The page keeps itself up to date.
 
 ### Status indicators
 
@@ -151,7 +149,7 @@ The retention step has no bar; it only removes old snapshots and is usually done
 
 ### Log output
 
-The terminal panel streams log lines colour-coded by level:
+The panel shows the lines of the log, with a colour for how serious each is:
 
 | Colour | Level |
 |--------|-------|
@@ -160,7 +158,7 @@ The terminal panel streams log lines colour-coded by level:
 | Red | Error |
 | Grey | Debug |
 
-Use the autoscroll toggle (↓) to pause scrolling when inspecting earlier output. Click the trash icon to clear the display (does not delete the underlying logs).
+The panel scrolls along with the newest line. Click ↓ to stop that while you read back. The bin empties the panel; the log itself is kept.
 
 ## :lucide-heart-pulse: Health check
 
@@ -168,10 +166,10 @@ The [emails and notifications](notifications.md) need Mnemosynce itself to run. 
 
 | Address | `200` when | For |
 |---------|------------|-----|
-| `/health` | The web app answers and its scheduler runs | Docker's health check, which the image sets: `docker ps` shows the container as *healthy* or *unhealthy* |
+| `/health` | The web UI answers and the schedules run | Docker's health check, which the image sets: `docker ps` shows the container as *healthy* or *unhealthy* |
 | `/health/backups` | The same, the setup is finished, and no task has gone without a successful backup for longer than its limit, as in [A backup that stopped](#a-backup-that-stopped) | A monitoring tool, which then warns through its own channels |
 
-When not, they answer `503`. Both give a short JSON answer, such as `{"status": "ok", "tasks": 3, "late": 0}` or `{"status": "unhealthy", "reason": "1 of 3 tasks has had no successful backup for too long", "tasks": 3, "late": 1}`. The answer names no task, host or path: whoever can reach the address only learns the counts.
+When not, they answer `503`. Both also give a short text for the tool to read, such as `{"status": "ok", "tasks": 3, "late": 0}` or `{"status": "unhealthy", "reason": "1 of 3 tasks has had no successful backup for too long", "tasks": 3, "late": 1}`. The answer names no task, host or path: whoever can reach the address only learns the counts.
 
 A running backup does not make Mnemosynce unhealthy, however long it takes. A late backup does not fail `/health`: restarting Mnemosynce would not fix it.
 

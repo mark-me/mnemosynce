@@ -4,7 +4,7 @@ icon: lucide/file-code
 
 # Configuration
 
-Mnemosynce is configured through a single YAML file (`backup_config.yml`): its tasks with [the task form](#the-task-form), and all of it in the YAML editor of the web UI or with any text editor. The [mail server and the push notifications](notifications.md) are not in it, but in the environment.
+What Mnemosynce backs up, and where to, is in one file, `backup_config.yml`. Edit its tasks with [the task form](#the-task-form), or the whole file in the configuration editor of the web UI or with any text editor. The file is in YAML: a name, a colon and a value on each line, where the spaces at the start of a line matter. The [mail server and the push notifications](notifications.md) are not in it: you set those where you start Mnemosynce, such as in `.env`.
 
 ![The configuration editor, with backup_config.yml](../images/screens/editor-light.webp#only-light){ .screenshot loading=lazy }
 ![The configuration editor, with backup_config.yml](../images/screens/editor-dark.webp#only-dark){ .screenshot loading=lazy }
@@ -54,8 +54,8 @@ sync_bandwidth_limit: 5M
 monthly_check: true
 
 # Global default schedule (optional).
-# Applied to all tasks that don't have their own schedule override.
-# The cron expression is in the server's time zone (TZ).
+# For all tasks without a schedule of their own.
+# The time is in the server's time zone (TZ).
 schedule:
   cron: "0 4 * * *"   # every day at 04:00
   enabled: true
@@ -67,7 +67,7 @@ tasks:
       - downloads
       - tmp
       - "*.log"
-    # No schedule key — inherits the global 04:00 schedule
+    # No schedule of its own, so it runs at 04:00 as set above
 
   - name: DesktopHome
     dir_source: user@desktop:/home/user   # remote source over SSH
@@ -76,7 +76,7 @@ tasks:
       - .cache
       - .Trash
       - ".DS_Store"
-    # Per-task override — runs at 22:00 instead of the global 04:00
+    # A schedule of its own: at 22:00 instead of 04:00
     schedule:
       cron: "0 22 * * *"
       enabled: true
@@ -95,40 +95,38 @@ tasks:
         database: app
 ```
 
-## :lucide-list: Top-level fields
+## :lucide-list: Fields for all tasks {#top-level-fields}
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `dir_backup_local` | Yes | Local directory where task snapshots are stored |
-| `dir_backup_remote` | Yes | Remote destination for the final sync step. Use `user@host:/path` for SSH or an absolute path for a locally-mounted drive |
+| `dir_backup_local` | Yes | The folder on this server where the snapshots are kept |
+| `dir_backup_remote` | Yes | Where the second copy of the snapshots goes: `user@host:/path` for another machine, or a full path such as `/mnt/usb/backup` for a drive in this server |
 | `email_sender` | No | The address reports are from. Leave it out together with `email_report` to [send no email](notifications.md#without-email). It is also the login of the [mail server](notifications.md#the-mail-server), unless `SMTP_USER` is set |
 | `email_report` | No | Address that receives the reports. One of the two without the other is refused |
-| `email_admin` | No | Gets a copy (CC) of a report when something failed. Omit or leave equal to `email_report` to disable |
+| `email_admin` | No | Gets a copy (CC) of a report when something failed. Leave it out when that is not needed |
 | `email_when` | No | When reports are emailed: `every_run` (the default), `failures` or `weekly`. See [email reports](notifications.md#email-reports) |
 | `email_summary_day` | No | The day of the weekly summary, such as `friday`. Default `monday` |
 | `email_summary_time` | No | The time of the weekly summary, in quotes, such as `"18:30"`. Default `"08:00"` |
 | `store_warning_days` | No | Warn when the local store would be full within this many days at the pace it fills up, a whole number of 1 or more. Default `14`; see [the local store](space.md#the-local-store) |
 | `sync_bandwidth_limit` | No | The most the sync to the remote store sends per second, such as `500K` or `5M`, for every task. Default: no limit; see [the bandwidth of the sync](#the-bandwidth-of-the-sync) |
 | `monthly_check` | No | `false` switches off the check of the newest snapshots against the remote store on the first night of each month. Default `true`; see [the monthly check](#monthly-check) |
-| `schedule` | No | Global default schedule applied to all tasks (see below) |
-| `tasks` | Yes | List of one or more task definitions (see below) |
+| `schedule` | No | When the tasks run (see below) |
+| `tasks` | Yes | What to back up: one task or more (see below) |
 
 ## :lucide-history: Schedule
 
-The `schedule` section is optional and is managed by the web UI Schedule page, but you can also edit it directly in the YAML file. There are two levels:
+The easiest way to set a schedule is the [Schedule page](scheduling.md), which writes these fields for you. There are two places for one:
 
-**Global schedule** — a top-level `schedule` key that applies to every task with no per-task override.
+**The global schedule** — `schedule` at the top of the file, for every task without one of its own.
 
-**Per-task override** — a `schedule` key inside an individual task that overrides the global schedule for that task only.
+**A task's own schedule** — `schedule` within a task, for that task only, instead of the global one.
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `cron` | Yes | Standard five-field cron expression, in the server's [time zone](scheduling.md#the-time-zone) (e.g. `"0 4 * * *"` for daily at 04:00) |
+| `cron` | Yes | When it runs, as a [cron expression](scheduling.md#cron-expression-reference) in the server's [time zone](scheduling.md#the-time-zone), such as `"0 4 * * *"` for every day at 04:00 |
 | `enabled` | Yes | `true` to activate the schedule, `false` to save it without running. The editor refuses a schedule without it, or with a value other than `true` or `false` |
 
-Setting `enabled: false` preserves the cron expression while suspending automatic runs. A task with no `schedule` key inherits the global schedule. A task with `schedule.enabled: false` is excluded from automatic runs even if the global schedule is enabled.
-
-See [Scheduling](scheduling.md) for the full guide including the web UI walkthrough.
+With `enabled: false` the schedule is kept but does not run. In a task, that switches off the runs of that task only, also when the global schedule is on.
 
 ## :lucide-square-pen: The task form
 
@@ -146,7 +144,7 @@ See [Scheduling](scheduling.md) for the full guide including the web UI walkthro
 **The rest of the file stays as it was**: its comments, the order of the tasks and fields, and fields the form does not show, also within the task. Only a field you changed is written again; a field that changes loses the comments within it.
 
 !!! warning "Renaming or deleting a task keeps its snapshots"
-    The name is the task's folder in both stores and the key of its run history. A renamed task starts afresh, with a new folder and history; the snapshots of the old name stay where they are. **Delete** takes a task out of the configuration and says where its snapshots are: they stay until you remove them by hand.
+    The snapshots and the history of a task are kept under its name. A renamed task starts afresh, with a new folder and history; the snapshots of the old name stay where they are. **Delete** takes a task out of the configuration and says where its snapshots are: they stay until you remove them by hand.
 
 A save that changes a remote machine leads to the connection test, as a save in the editor does. Every save is kept in [the history of the configuration](#the-history-of-the-configuration).
 
@@ -154,9 +152,9 @@ A save that changes a remote machine leads to the connection test, as a save in 
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `name` | Yes | Unique label used in reports and dashboard. It identifies the task everywhere (working directory, run history, schedule, start button), so a config with two tasks of the same name is refused |
-| `dir_source` | Yes | Source to back up. Local absolute path or `user@host:/path` for remote |
-| `excludes` | No | List of rsync-style glob patterns to exclude from the backup |
+| `name` | Yes | The name of the task, in the web UI, the reports and as the folder of its snapshots. Two tasks cannot have the same name |
+| `dir_source` | Yes | The folder to back up: its full path on this server, or `user@host:/path` on another machine |
+| `excludes` | No | What to leave out: names of files and folders, where `*` stands for anything, such as `"*.log"` or `.cache` |
 | `before_backup` | No | A shell command that runs before the backup copies, on the machine of `dir_source`, or a database with its names, from which Mnemosynce writes the command. For a database dump; see [Databases and apps](databases/index.md) and [ready-made dump settings](databases/index.md#ready-made-dump-settings) |
 | `before_backup_timeout` | No | How long `before_backup` may run, in seconds. Default `3600` (one hour) |
 | `stale_after_days` | No | Warn when the task has had no successful run for longer than this many days, a whole number of 1 or more. Default: the longest time between two runs of its schedule, plus a day; see [A backup that stopped](monitoring.md#a-backup-that-stopped) |
@@ -170,7 +168,7 @@ A save that changes a remote machine leads to the connection test, as a save in 
     dir_source: /home/user
     ```
 
-    Backs up a directory on the same machine running Mnemosynce.
+    A folder on the server that runs Mnemosynce.
 
 === "Remote (SSH)"
 
@@ -178,7 +176,7 @@ A save that changes a remote machine leads to the connection test, as a save in 
     dir_source: user@hostname:/home/user
     ```
 
-    Backs up from a remote machine over SSH. The backup server's SSH key must be in `~/.ssh/authorized_keys` on the remote host. See [SSH keys](ssh-keys.md).
+    A folder on another machine. Mnemosynce logs in there with an SSH key; [SSH keys](ssh-keys.md) says how to make one and put it on that machine.
 
 ## :lucide-database: Databases and other data that changes while it is copied
 
@@ -199,20 +197,20 @@ tasks:
     sync_bandwidth_limit: 2M  # for this task
 ```
 
-- **The value** is bytes per second, with one of rsync's units: `K`, `M` or `G` for 1024, 1024² or 1024³ (`KB`, `MB` and `GB` for 1000, 1000², 1000³), such as `500K` or `1.5M`. It is rsync's `--bwlimit`. The smallest limit is 512 bytes per second; `0` means no limit.
+- **The value** is an amount per second: `500K` is 500 kilobytes, `1.5M` one and a half megabytes, `1G` a gigabyte. `0` means no limit. Internet speeds are often given in megabits; eight of those make one megabyte, so a line with 40 megabits of upload does at most `5M`.
 - **A limit in a task** goes before the one at the top; `0` in a task means no limit for that task.
 - **Only the sync** is limited: the backup from the sources usually runs over the local network, and is not.
-- **The limit is an average**: rsync sends in bursts and pauses to keep to it.
+- **The limit is an average**: the speed goes up and down around it.
 
 !!! warning "A number needs a unit"
 
-    `sync_bandwidth_limit: 5000000` is refused: rsync would read a number without a unit as kibibytes per second, which makes it about 5 GB/s. Write `5M`, or `5MB` for 5,000,000 bytes per second.
+    `sync_bandwidth_limit: 5000000` is refused, as it would be read as a much higher limit than it looks. Write `5M`.
 
 The [progress view](monitoring.md#progress-bars) shows the speed of the sync next to the limit, so you can see it working. To check what one upload of a size takes: 10 GB at `5M` takes about half an hour.
 
 ## :lucide-shield-check: Monthly check
 
-On the first night of each month, Mnemosynce reads the newest snapshot of each task that was sent to the remote store, and compares it with the copy there by checksum, at an hour from 01:00 to 05:00 at which no backup is scheduled. A fault is emailed at once. [Checking a snapshot](checking.md) says what it finds, and how to check a snapshot by hand.
+On the first night of each month, Mnemosynce reads the newest snapshot of each task that was sent to the remote store, and compares what is in every file with the copy there, at an hour from 01:00 to 05:00 at which no backup is scheduled. A fault is emailed at once. [Checking a snapshot](checking.md) says what it finds, and how to check a snapshot by hand.
 
 !!! note "It takes time"
 

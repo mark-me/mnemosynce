@@ -4,11 +4,11 @@ icon: lucide/package
 
 # Installation
 
-Mnemosynce is distributed as a Python package and runs inside Docker in production. Pick the path that suits your setup.
+There are two ways to run Mnemosynce: with Docker, which suits almost everyone, or directly on the server.
 
-## :lucide-container: Option A — Docker (recommended for production)
+## :lucide-container: Option A — Docker (recommended)
 
-Docker is the simplest way to run Mnemosynce on a home server. It bundles Python, `rsync`, `ssh`, and the web UI into a single image.
+Docker is the simplest way to run Mnemosynce on a home server. Everything Mnemosynce needs is in one image.
 
 ### Prerequisites
 
@@ -45,10 +45,10 @@ Start it:
 docker compose up -d
 ```
 
-Open `http://<your-server>:5000` in a browser. You will land on the [setup wizard](setup-wizard.md).
+Open `http://<your-server>:5000` in a browser. You start in the [setup wizard](setup-wizard.md).
 
 !!! warning "Change the defaults"
-    The container refuses to start in production if `SECRET_KEY` or `ADMIN_PASSWORD` are left as the placeholder strings. Set them to strong, unique values before going live.
+    Mnemosynce does not start while `SECRET_KEY` or `ADMIN_PASSWORD` still have the example value. Give both a long value of your own. `SECRET_KEY` protects the logins; you never have to type it.
 
 ---
 
@@ -75,7 +75,7 @@ cd mnemosynce
 uv sync
 ```
 
-### Configure environment
+### Fill in the settings {#configure-environment}
 
 Copy the example file and fill in your values:
 
@@ -110,24 +110,22 @@ uv run gunicorn \
   "web.app:create_app()"
 ```
 
-Keep it at one worker: the scheduler runs inside the worker, so a second one
-would run every backup twice. The threads keep the dashboard responsive while
-the progress stream of a running backup is open.
+Keep `--workers` at 1: with a second one, every backup would run twice.
 
 ---
 
 ## :lucide-folder: Data directory
 
-Both install methods use a single persistent directory (`/data` in Docker, `dev-data/` locally) that holds:
+Mnemosynce keeps everything it needs in one folder, `/data` in Docker and `dev-data/` without it:
 
 | Path | Purpose |
 |------|---------|
 | `backup_config.yml` | Your backup tasks, and their schedules |
 | `config_history/` | Every saved version of the configuration |
-| `log.db` | SQLite database of every run |
+| `log.db` | The history of every run |
 | `setup_state.json` | That setup was finished, and the hosts that passed a connection test |
 | `ssh/` | The SSH keys made in the web UI, the hosts each is for, the trusted host keys, and the SSH config made from them |
 
 [What stays stable](updating.md#what-stays-stable) says which of these an update keeps as they are.
 
-Mount or back up this directory — it is everything Mnemosynce needs to survive a restart.
+Do not lose this folder, and include it in a backup. In Docker, keep it on the server itself, as `./data:/data` does in the example above; otherwise it is gone when the container is replaced.
