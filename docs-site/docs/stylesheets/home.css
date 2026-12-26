@@ -28,103 +28,201 @@
   line-height: 1.6;
 }
 
-/* The steps of a backup, from left to right, and below each other on a narrow page */
-.md-typeset .backup-flow {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.6rem;
+/* How a backup works: a drawing in the colours of the banner, that follows the theme. Its parts are
+   drawn once, and laid out from left to right, and from top to bottom on a narrow page. */
+.md-typeset .drawing-figure {
+  width: 100%;
+  max-width: none;
   margin: 1.2rem 0;
 }
-.md-typeset .backup-step {
-  position: relative;
-  padding: 0.8rem;
-  border: 1px solid var(--md-default-fg-color--lightest);
-  border-top: 0.2rem solid #1fa89a;
-  border-radius: 0.4rem;
-  font-size: 0.7rem;
-}
-.md-typeset .backup-step p {
-  margin: 0 0 0.4rem;
-}
-.md-typeset .backup-step p:last-child {
-  margin-bottom: 0;
-}
-.md-typeset .backup-icon,
-.md-typeset .backup-icon svg {
-  width: 1.6rem;
-  height: 1.6rem;
-  margin: 0;
-  color: var(--md-typeset-a-color);
-}
-.md-typeset .backup-name {
-  font-size: 0.8rem;
-}
-.md-typeset .backup-step:not(:last-child)::after {
-  content: "→";
-  content: "→" / "";
+.md-typeset .drawing-parts {
   position: absolute;
-  top: 50%;
-  right: -1.6rem;
-  width: 1.6rem;
-  font-size: 1rem;
-  line-height: 0;
-  text-align: center;
-  color: var(--md-default-fg-color--light);
 }
-
-/* Three days of snapshots: a filled file takes space, an outlined one is stored already */
-.md-typeset .snapshot-days {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.8rem;
-  margin: 1.2rem 0;
-  font-size: 0.7rem;
+.md-typeset .drawing {
+  width: 100%;
+  height: auto;
+  font-family: var(--md-text-font-family);
 }
-.md-typeset .snapshot-day {
-  display: flex;
-  flex-direction: column;
-  padding: 0.8rem;
-  border: 1px solid var(--md-default-fg-color--lightest);
-  border-radius: 0.4rem;
+.md-typeset .drawing-tall {
+  display: none;
+  max-width: 20rem;
+  margin: 0 auto;
 }
-.md-typeset .snapshot-day p {
-  margin: 0;
+.d-line,
+.d-accent {
+  fill: none;
+  stroke: var(--md-default-fg-color--light);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.md-typeset .snapshot-date {
-  font-family: var(--md-code-font-family);
+.d-accent {
+  stroke: #1fb8a6;
+  stroke-width: 3;
+}
+.d-card {
+  fill: var(--md-code-bg-color);
+  stroke: var(--md-default-fg-color--lighter);
+}
+.d-card-main {
+  stroke: url(#d-brand);
+  stroke-width: 2;
+}
+.d-folder {
+  fill: url(#d-brand);
+}
+.d-folder-1 {
+  opacity: 0.85;
+}
+.d-folder-2 {
+  opacity: 0.7;
+}
+.d-folder-3 {
+  opacity: 0.55;
+}
+.d-folder-4 {
+  opacity: 0.4;
+}
+.d-gone {
+  fill: none;
+  stroke: var(--md-default-fg-color--light);
+  stroke-dasharray: 3 3;
+}
+.d-flow {
+  fill: none;
+  stroke: #1fb8a6;
+  stroke-width: 2.5;
+  marker-end: url(#d-arrow);
+}
+/* A message, and not a copy of the files */
+.d-message {
+  stroke-dasharray: 5 6;
+}
+.d-head,
+.d-good {
+  fill: #1fb8a6;
+}
+.d-tick {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.d-badge {
+  fill: #3f51b5;
+}
+.d-number {
+  fill: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.d-name,
+.d-title,
+.d-row {
+  fill: var(--md-typeset-color);
+  font-size: 13px;
+}
+.d-name {
+  font-weight: 600;
+  text-anchor: middle;
+}
+.d-title {
+  font-size: 15px;
   font-weight: 700;
 }
-.md-typeset .snapshot-day ul {
-  flex: 1;
-  margin: 0.6rem 0;
-  padding: 0;
-  list-style: none;
+.d-path,
+.d-sub {
+  fill: var(--md-default-fg-color--light);
+  font-size: 12px;
 }
-.md-typeset .snapshot-days .snapshot-day li {
-  display: flex;
-  justify-content: space-between;
-  margin: 0 0 0.3rem;
-  padding: 0.2rem 0.5rem;
-  border: 1px dashed var(--md-default-fg-color--light);
-  border-radius: 0.2rem;
+.d-path {
+  text-anchor: middle;
 }
-.md-typeset .snapshot-day li.is-stored {
-  border: 1px solid #3f51b5;
-  background: #3f51b5;
-  color: #fff;
+.d-row.d-faint {
+  fill: var(--md-default-fg-color--light);
 }
 
-@media screen and (max-width: 59.9375em) {
-  .md-typeset .backup-flow,
-  .md-typeset .snapshot-days {
-    grid-template-columns: 1fr;
+/* Every day complete: a column per day, and a bar for each file on the drive */
+.md-typeset .timeline {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.2rem 0.4rem;
+  margin: 1.2rem 0;
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+.md-typeset .t-column {
+  grid-row: 1 / 12;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-top: 0.2rem solid #1fb8a6;
+  border-radius: 0.4rem;
+  background: var(--md-code-bg-color);
+}
+.md-typeset .t-day {
+  grid-row: 1;
+  z-index: 1;
+  padding: 0.5rem 0 0.1rem;
+  font-weight: 700;
+  text-align: center;
+}
+.md-typeset .t-day svg {
+  display: block;
+  width: 1.5rem;
+  margin: 0 auto 0.2rem;
+}
+.md-typeset .t-file {
+  z-index: 1;
+  margin: 0.3rem 0.5rem 0;
+  font-family: var(--md-code-font-family);
+}
+.md-typeset .t-bar {
+  z-index: 1;
+  margin: 0 0.4rem;
+  padding: 0.25rem 0.6rem;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 1rem;
+  background: #3f51b5;
+  color: #fff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.md-typeset .t-bar.t-gone {
+  border: 1px dashed var(--md-default-fg-color--light);
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color--light);
+}
+.md-typeset .t-label {
+  z-index: 1;
+  margin-top: 0.6rem;
+  padding: 0.3rem 0.5rem 0;
+  border-top: 1px solid var(--md-default-fg-color--lighter);
+  font-weight: 700;
+}
+.md-typeset .t-new {
+  z-index: 1;
+  padding: 0 0 0.4rem;
+  text-align: center;
+}
+
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .drawing-wide {
+    display: none;
   }
-  .md-typeset .backup-step:not(:last-child)::after {
-    content: "↓";
-    content: "↓" / "";
-    top: auto;
-    right: 0;
-    bottom: -0.8rem;
-    width: 100%;
+  .md-typeset .drawing-tall {
+    display: block;
+  }
+  .md-typeset .timeline {
+    gap: 0.15rem;
+    font-size: 0.6rem;
+  }
+  .md-typeset .t-bar {
+    margin: 0 0.15rem;
+    padding: 0.25rem 0.4rem;
+  }
+  .md-typeset .t-file {
+    margin: 0.3rem 0.3rem 0;
   }
 }
