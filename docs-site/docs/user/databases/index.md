@@ -37,11 +37,38 @@ For the databases the recipes cover, `before_backup` takes the database and its 
 - **The configuration editor shows the command** each task will run, below the editor, and the command is in the step's log, as it holds no password.
 - **`before_backup_timeout`** applies as it does to a command.
 
+### More than one database {#more-than-one}
+
+A source can hold the data of several apps. `before_backup` then takes a list, of databases and commands of your own:
+
+```yaml
+- name: Apps
+  dir_source: user@server:/srv/apps/
+  excludes:
+    - /shop/db/
+  before_backup:
+    - postgres:
+        container: shop-db
+        database: shop
+        to: dumps/
+    - sqlite:
+        file: /srv/apps/notes/notes.db
+```
+
+- **They run one after the other**, in the order of the list. The first that fails stops the rest, and nothing is backed up. The run history, the report email and the log name the one that failed by its number and its database, such as `before_backup number 2 (sqlite notes.db)`.
+- **`before_backup_timeout`** is for all of them together.
+- **Each dump needs its own name.** Two databases whose dumps would get the same name in the same folder are refused, as the second would write over the first: give one of them another `to`, such as `to: dumps/recipes/`.
+- **In the [task form](../configuration.md#the-task-form)**, *Add another* adds one and *Remove* takes one out.
+- **A version before v1.6.0 refuses a list.** To [go back to one](../updating.md#going-back), leave one database or one command, without the dash before it.
+
+### Anything else
+
 For anything else, such as another option, a compressed dump or an app, write the command yourself: the recipe of each database starts from the command the settings write.
 
 ## How `before_backup` works
 
 - **Where it runs.** For a remote source (`user@host:/path`) the command runs on that host over SSH, as that user, with the same keys as the backup. For a local source it runs in a shell on the machine running Mnemosynce; in the Docker image that is the container, which has `bash`, `rsync`, `ssh` and Python, but no database tools. A database on the Docker host is therefore best reached as a remote source, `user@dockerhost:/path`.
+- **More than one** can run, as [a list](#more-than-one).
 - **When it fails** (an exit code other than 0, or running longer than `before_backup_timeout`), the backup step fails and nothing is copied; retention and sync are skipped. The run history, the progress view and the report email show the failure, and the email attaches `<task>_before_backup.log` with the end of the command's output. A command you wrote is not logged, as it may hold a password; one written from [dump settings](#ready-made-dump-settings) is.
 - **Each snapshot holds the dumps** as they were at that backup; retention thins them out like any other snapshot. A dump that changed takes its full size in every snapshot, unlike unchanged files, which are hard links.
 

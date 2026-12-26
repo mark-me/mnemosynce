@@ -226,6 +226,38 @@ def test_backup_creates_files_in_destination(tmp_path):
 # --- whole tasks over SSH -----------------------------------------------------
 
 
+def test_a_list_of_dumps_runs_in_order_on_the_source(ssh_server, tmp_path):
+    """#322: over SSH, up to the first that fails, which is named."""
+    name = f"dumps-{tmp_path.name}"
+    source = f"/data/{name}"
+    make = "import sqlite3, sys; sqlite3.connect(sys.argv[1]).execute('CREATE TABLE t (a)')"
+    ssh_server.sh(f"mkdir -p {source}/notes {source}/shop && for f in notes/notes.db shop/shop.db; "
+                  f'do python3 -c "{make}" {source}/$f; done')
+    task = {
+        "name": name,
+        "dir_source": ssh_server.location(source),
+        "before_backup": [
+            {"sqlite": {"file": f"{source}/notes/notes.db"}},
+            f"ls {source}/dumps > {source}/then.txt",
+            {"sqlite": {"file": f"{source}/shop/shop.db"}},
+        ],
+    }
+    status = _run_task(ssh_server, tmp_path, task)
+    assert status["success"] is True, status
+    snapshot = tmp_path / "local" / name / _today()
+    files = {str(p.relative_to(snapshot)) for p in snapshot.rglob("*") if p.is_file()}
+    assert files == {"dumps/notes.db", "dumps/shop.db", "then.txt"}, "without the databases"
+    assert (snapshot / "then.txt").read_text() == "notes.db\n", "the second ran after the first"
+
+    ssh_server.sh(f"rm {source}/notes/notes.db {source}/then.txt")
+    status = _run_task(ssh_server, tmp_path, task)
+    assert status["success"] is False
+    assert status["steps"][0]["skip_reason"] == (
+        f"before_backup number 1 (sqlite notes.db) on {ssh_server.ip} failed: There is no SQLite "
+        f"database at {source}/notes/notes.db, or it is empty")
+    assert "then.txt" not in ssh_server.sh(f"ls {source}"), "the rest did not run"
+
+
 def test_a_remote_source_is_backed_up_and_synced_to_the_remote_store(ssh_server, tmp_path):
     name = f"remote-{tmp_path.name}"
     source = f"/data/{name}"

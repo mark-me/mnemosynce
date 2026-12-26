@@ -12,10 +12,17 @@ turns them into the task's fields, with the type the configuration takes
 (a whole number for a number, a list for the excludes), and None for a field
 to leave out. A value that is not of the right type, such as ``abc`` for the
 days, is kept as text, so the editor's checks refuse it with their message.
+
+What runs before the backup is a block of fields for each command or dump. The
+names of the first block are ``before_kind``, ``before_command`` and ``dump_…``,
+those of the others end in ``_2``, ``_3`` and so on, in their order; a number can
+be missing. ``before_blocks()`` gives these ends.
 """
 
+import re
+
 from backup_server.config_file import exclude_list
-from backup_server.dumps import DATABASES
+from backup_server.dumps import DATABASES, each_before
 from web.config_text import (
     add_task,
     delete_task,
@@ -34,6 +41,8 @@ SETUP_FIELDS = ("name", "dir_source", "excludes")
 
 # What the form asks of each ready-made dump, in the order it shows them
 DUMP_FIELDS = ("container", "database", "user", "file", "to")
+
+_BEFORE_RE = re.compile(r"before_kind(?:_([1-9]\d{0,3}))?", re.ASCII)
 
 DEFAULT_CRON = "0 3 * * *"
 
@@ -82,13 +91,35 @@ def delete(text: str, name: str) -> str:
 # The form's values
 # ----------------------------------------------------------------------------
 
+def before_blocks(form) -> list[str]:
+    """What the names of the fields end in, of each block of the form for what runs before
+    the backup, in their order: nothing for the first."""
+    numbers = {int(match[1] or 1): match[0].removeprefix("before_kind")
+               for match in map(_BEFORE_RE.fullmatch, form) if match}
+    return [numbers[number] for number in sorted(numbers)]
+
+
+def _before_value(form, end: str):
+    """What one block has to run before the backup; None for nothing."""
+    get = lambda key: (form.get(key + end) or "").strip()  # noqa: E731
+    match get("before_kind"):
+        case "command":
+            return get("before_command")
+        case "dump":
+            kind = get("dump_kind")
+            return {kind: {f: get(f"dump_{f}") for f in DUMP_FIELDS
+                           if f in sum(DATABASES.get(kind, ((), ())), ()) and get(f"dump_{f}")}}
+    return None
+
+
 def task_values(form, current: dict | None = None, global_cron: str | None = None) -> dict:
     """The task's fields from the form's values.
 
     Args:
         form: The posted form: a mapping of field names to text.
         current: The task as it is in the configuration, for a schedule that
-            is switched off: it keeps the cron expression the task had.
+            is switched off, which keeps the cron expression the task had, and
+            for a list of one before the backup, which stays a list.
         global_cron: The cron expression of the global schedule, for a task
             whose own schedule is switched off and that had none.
 
@@ -105,17 +136,13 @@ def task_values(form, current: dict | None = None, global_cron: str | None = Non
     excludes = [line.strip() for line in (form.get("excludes") or "").splitlines()]
     values["excludes"] = [e for e in excludes if e] or None
 
-    before = get("before_kind")
-    values["before_backup"] = None
-    if before == "command":
-        values["before_backup"] = (form.get("before_command") or "").strip()
-    elif before == "dump":
-        kind = get("dump_kind")
-        names = {f: get(f"dump_{f}") for f in DUMP_FIELDS
-                 if f in sum(DATABASES.get(kind, ((), ())), ()) and get(f"dump_{f}")}
-        values["before_backup"] = {kind: names}
-    values["before_backup_timeout"] = number(get("before_timeout")) if before != "none" \
-        and before else None
+    before = [value for end in before_blocks(form)
+              if (value := _before_value(form, end)) is not None]
+    had = current.get("before_backup")
+    # A list only for more than one, or where the file already has a list of one
+    as_list = len(before) > 1 or (before and isinstance(had, list) and len(had) == 1)
+    values["before_backup"] = before if as_list else before[0] if before else None
+    values["before_backup_timeout"] = number(get("before_timeout")) if before else None
 
     schedule = get("schedule_kind")
     values["schedule"] = None
@@ -132,31 +159,11 @@ def task_values(form, current: dict | None = None, global_cron: str | None = Non
     return values
 
 
-def form_values(task: dict | None) -> dict:
-    """The form's values for a task as it is in the configuration; for a new
-    task, those of an empty one."""
-    task = task or {}
-    kind, login, path = split_location(task.get("dir_source"))
-    before = task.get("before_backup")
-    schedule = task.get("schedule") if isinstance(task.get("schedule"), dict) else None
-    values = {
-        "name": str(task.get("name") or ""),
-        "source_kind": kind,
-        "source_login": login,
-        "source_path": path,
-        "excludes": "\n".join(str(e) for e in exclude_list(task.get("excludes"))),
-        "before_kind": "none",
-        "before_command": "",
-        "dump_kind": "postgres",
-        "before_timeout": str(task.get("before_backup_timeout") or ""),
-        "schedule_kind": "global",
-        "cron": DEFAULT_CRON,
-        "sync_bandwidth_limit": str(task["sync_bandwidth_limit"])
-        if task.get("sync_bandwidth_limit") is not None else "",
-        "stale_after_days": str(task.get("stale_after_days") or ""),
-    }
-    for field in DUMP_FIELDS:
-        values[f"dump_{field}"] = ""
+def before_fields(before=None, end: str = "") -> dict:
+    """The fields of one block, for one thing to run before the backup, or for nothing;
+    their names end in *end*."""
+    values = {"before_kind": "none", "before_command": "", "dump_kind": "postgres",
+              **{f"dump_{field}": "" for field in DUMP_FIELDS}}
     if isinstance(before, dict) and len(before) == 1:
         kind, names = next(iter(before.items()))
         values.update(before_kind="dump", dump_kind=str(kind))
@@ -164,6 +171,31 @@ def form_values(task: dict | None) -> dict:
             values[f"dump_{field}"] = str(value)
     elif before is not None:
         values.update(before_kind="command", before_command=str(before))
+    return {name + end: value for name, value in values.items()}
+
+
+def form_values(task: dict | None) -> dict:
+    """The form's values for a task as it is in the configuration; for a new
+    task, those of an empty one."""
+    task = task or {}
+    kind, login, path = split_location(task.get("dir_source"))
+    schedule = task.get("schedule") if isinstance(task.get("schedule"), dict) else None
+    values = {
+        "name": str(task.get("name") or ""),
+        "source_kind": kind,
+        "source_login": login,
+        "source_path": path,
+        "excludes": "\n".join(str(e) for e in exclude_list(task.get("excludes"))),
+        "before_timeout": str(task.get("before_backup_timeout") or ""),
+        "schedule_kind": "global",
+        "cron": DEFAULT_CRON,
+        "sync_bandwidth_limit": str(task["sync_bandwidth_limit"])
+        if task.get("sync_bandwidth_limit") is not None else "",
+        "stale_after_days": str(task.get("stale_after_days") or ""),
+    }
+    before = [one["before_backup"] for one in each_before(task)] or [None]
+    for place, one in enumerate(before, 1):
+        values.update(before_fields(one, "" if place == 1 else f"_{place}"))
     if schedule:
         values["cron"] = str(schedule.get("cron") or DEFAULT_CRON)
         values["schedule_kind"] = "own" if schedule.get("enabled") else "none"

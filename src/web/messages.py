@@ -57,6 +57,7 @@ _TEXTS = (
     N_("The step failed: %(error)s"),
     N_("The task stopped on an unexpected error: %(error)s"),
     N_("The before_backup command on %(where)s failed: %(error)s"),
+    N_("%(before)s (%(dump)s) on %(where)s failed: %(error)s"),
     N_("Could not count the space of %(folder)s: %(error)s"),
     # The retention (backup_server.space)
     N_("No old snapshots were removed: there is more than a year between those of %(earlier)s "
@@ -180,33 +181,39 @@ _TEXTS = (
        "512), or 0 for no limit, not '%(value)s'."),
     N_("Task '%(task)s': sync_bandwidth_limit must be a speed such as 500K or 5M (bytes per "
        "second, at least 512), or 0 for no limit, not '%(value)s'."),
-    N_("Task '%(task)s': before_backup must be a command (text), or a database with its "
+    N_("Task '%(task)s': before_backup is an empty list; leave it out to run nothing."),
+    N_("Task '%(task)s': %(before)s must be a command (text), or a database with its "
        "settings."),
     N_("Task '%(task)s': before_backup_timeout must be a whole number of seconds above 0."),
     N_("Task '%(task)s': before_backup_timeout is set without before_backup."),
     # Its dump settings (backup_server.dumps)
-    N_("Task '%(task)s': before_backup must be a command, or one of %(allowed)s with its "
+    N_("Task '%(task)s': %(before)s would write over the dump of number %(count)s, %(dest)s; set "
+       "'to' to another name or folder."),
+    N_("Task '%(task)s': %(before)s would write over the database file of number %(count)s; set "
+       "'to' to another name or folder."),
+    N_("Task '%(task)s': %(before)s must be a command, or one of %(allowed)s with its "
        "settings."),
-    N_("Task '%(task)s': before_backup: %(kind)s takes settings such as %(example)s."),
-    N_("Task '%(task)s': before_backup: %(kind)s has no setting '%(name)s'; it takes "
+    N_("Task '%(task)s': %(before)s: %(kind)s takes settings such as %(example)s."),
+    N_("Task '%(task)s': %(before)s: %(kind)s has no setting '%(name)s'; it takes "
        "%(allowed)s."),
-    N_("Task '%(task)s': before_backup: %(kind)s needs '%(name)s'."),
-    N_("Task '%(task)s': before_backup: %(kind)s needs 'container' for a database in Docker, or "
+    N_("Task '%(task)s': %(before)s: %(kind)s needs '%(name)s'."),
+    N_("Task '%(task)s': %(before)s: %(kind)s needs 'container' for a database in Docker, or "
        "'database' for one on the host, not both."),
-    N_("Task '%(task)s': before_backup: %(kind)s %(name)s must be a name of letters, digits, "
+    N_("Task '%(task)s': %(before)s: %(kind)s %(name)s must be a name of letters, digits, "
        "'_', '.' and '-', not '%(value)s'."),
-    N_("Task '%(task)s': before_backup: sqlite file must be the database file's full path, such "
+    N_("Task '%(task)s': %(before)s: sqlite file must be the database file's full path, such "
        "as /srv/app/app.db, without quotes."),
-    N_("Task '%(task)s': before_backup: %(kind)s to must be a name or folder within dir_source, "
+    N_("Task '%(task)s': %(before)s: %(kind)s to must be a name or folder within dir_source, "
        "such as app.dump or dumps/, not '%(value)s'."),
-    N_("Task '%(task)s': before_backup: sqlite needs a dir_source without quotes."),
-    N_("Task '%(task)s': before_backup: sqlite to would write the copy over the database file "
+    N_("Task '%(task)s': %(before)s: sqlite needs a dir_source without quotes."),
+    N_("Task '%(task)s': %(before)s: sqlite to would write the copy over the database file "
        "itself."),
 )
 
 # What a value in a message is, where it is not just anything
 _VALUES = {
     "aside": r".*/.+",  # from the home folder it does not start with a slash
+    "before": r"before_backup(?: number \d+)?",
     "code": r"-?\d+",
     "count": r"\d+",
     "damaged": r"no damaged file|\d+ damaged files?",
@@ -316,13 +323,24 @@ def _settings(text: str) -> str:
     return f" {_('and')} ".join(text.split(" and "))
 
 
+def _before(text: str) -> str:
+    """The field of a task as it is, or which one of its list."""
+    name, _space, number = text.partition(" number ")
+    return _("%(name)s number %(count)s", name=name, count=number) if number else name
+
+
+def _dump(text: str) -> str:
+    return _("a command") if text == "a command" else text
+
+
 def _error(text: str) -> str:
     return _("no reason given") if text == "no reason given" else text
 
 
-_SHOWN = {"count": lambda text: number(int(text)), "damaged": _damaged, "error": _error,
-          "figure": _figure, "files": _files, "found": _found, "reason": _reason, "same": _same,
-          "settings": _settings, "size": _size, "tasks": _tasks, "where": _where}
+_SHOWN = {"before": _before, "count": lambda text: number(int(text)), "damaged": _damaged,
+          "dump": _dump, "error": _error, "figure": _figure, "files": _files, "found": _found,
+          "reason": _reason, "same": _same, "settings": _settings, "size": _size,
+          "tasks": _tasks, "where": _where}
 
 
 @cache

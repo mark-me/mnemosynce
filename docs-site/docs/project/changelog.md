@@ -8,6 +8,18 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- A task can make more than one dump before its backup: `before_backup` takes a list of databases and commands, and the task form has **Add another** and **Remove**. They run one after the other, and the first that fails stops the backup and is named in the history, the report and the log. Two dumps that would get the same file are refused. One command or database works as before; a version before this one refuses a list ([#322](https://github.com/mark-me/mnemosynce/issues/322))
+
+### 🔄 Changed
+
+- A list that changes in the task form, such as the excludes, keeps the comments at the items you did not change ([#322](https://github.com/mark-me/mnemosynce/issues/322))
+
+### 🩹 Fixed
+
+- The field for a command before the backup, on the task form, has its label for a screen reader; a click on the label chose *A command* instead ([#322](https://github.com/mark-me/mnemosynce/issues/322))
+
 ## 📦 v1.5.0 {#v150}
 
 <span class="md-tag">Release</span>

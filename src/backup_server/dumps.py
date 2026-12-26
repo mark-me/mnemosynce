@@ -15,6 +15,10 @@ dump uses the container's own environment, on the host the database's own
 credentials file. ``dump_errors(task)`` checks the settings, and
 ``dump_excludes(task)`` gives what the backup leaves out by itself: an SQLite
 database file within the source, with its ``-wal`` and ``-shm`` files.
+
+These work on one database. ``before_backup`` can also be a list of databases
+and commands: ``each_before(task)`` gives the task once for each, and
+``list_errors(task)`` checks what they do to each other.
 """
 
 import posixpath
@@ -45,6 +49,31 @@ def is_dump_settings(before_backup) -> bool:
     return isinstance(before_backup, dict)
 
 
+def each_before(task: dict) -> list[dict]:
+    """The task once for each thing its ``before_backup`` runs, in their order, each with
+    that one as its ``before_backup``: one task when it is not a list, none without it."""
+    if "before_backup" not in task:
+        return []
+    before = task["before_backup"]
+    return [{**task, "before_backup": one} for one in before] if isinstance(before, list) \
+        else [task]
+
+
+def before_name(number: int | None) -> str:
+    """What a message calls one of a task's ``before_backup``: with its *number* in a list."""
+    return "before_backup" if number is None else f"before_backup number {number}"
+
+
+def dump_name(before_backup) -> str:
+    """What one of a list is, for a message: its database, such as ``postgres shop`` or
+    ``sqlite app.db``, or ``a command``, which is not shown as it may hold a password."""
+    if not is_dump_settings(before_backup):
+        return "a command"
+    kind, names = _settings({"before_backup": before_backup})
+    name = names.get("database") or names.get("container") or posixpath.basename(names["file"])
+    return f"{kind} {name}"
+
+
 def source_dir(dir_source: str) -> str:
     """The folder of ``dir_source`` on the machine of the source, without the
     ``user@host:`` of a remote source and without a trailing slash."""
@@ -53,8 +82,12 @@ def source_dir(dir_source: str) -> str:
     return dir_source.rstrip("/") or "/"
 
 
-def dump_errors(task: dict) -> list[str]:
+def dump_errors(task: dict, number: int | None = None) -> list[str]:
     """Check a task's dump settings, when its ``before_backup`` is a mapping.
+
+    Args:
+        task: The task, with one database as its ``before_backup``.
+        number: Its number in the list it is from, for the messages.
 
     Returns:
         Human-readable errors; empty when the settings are valid, or when
@@ -63,7 +96,7 @@ def dump_errors(task: dict) -> list[str]:
     settings = task.get("before_backup")
     if not is_dump_settings(settings):
         return []
-    prefix = f"Task '{task.get('name', '?')}': before_backup"
+    prefix = f"Task '{task.get('name', '?')}': {before_name(number)}"
     if len(settings) != 1 or next(iter(settings)) not in DATABASES:
         return [f"{prefix} must be a command, or one of {', '.join(DATABASES)} with its settings."]
     kind, names = next(iter(settings.items()))
@@ -104,6 +137,32 @@ def dump_errors(task: dict) -> list[str]:
     elif kind == "sqlite" and not errors and isinstance(task.get("dir_source"), str) \
             and posixpath.normpath(names["file"]) == dump_path(task):
         errors.append(f"{prefix}: sqlite to would write the copy over the database file itself.")
+    return errors
+
+
+def list_errors(task: dict) -> list[str]:
+    """Check what the databases in a task's list of valid ``before_backup`` do to each
+    other: a dump may not go where another one goes, or over the database file of another."""
+    each = [(number, one, dump_path(one)) for number, one in enumerate(each_before(task), 1)
+            if is_dump_settings(one["before_backup"])]
+    errors = []
+    for at, (number, one, path) in enumerate(each):
+        prefix = f"Task '{task.get('name', '?')}': {before_name(number)}"
+        for earlier, _one, other in each[:at]:
+            # A dump is first written to its name with .tmp
+            if path in (other, f"{other}.tmp") or other == f"{path}.tmp":
+                errors.append(
+                    f"{prefix} would write over the dump of number {earlier}, "
+                    f"{posixpath.relpath(other, source_dir(task['dir_source']))}; set 'to' to "
+                    f"another name or folder."
+                )
+                break
+        for owner, other, _path in each:
+            kind, names = _settings(other)
+            if owner != number and kind == "sqlite" and posixpath.normpath(names["file"]) \
+                    in (path, f"{path}.tmp"):
+                errors.append(f"{prefix} would write over the database file of number {owner}; "
+                              f"set 'to' to another name or folder.")
     return errors
 
 

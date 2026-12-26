@@ -17,6 +17,7 @@ import io
 import re
 import textwrap
 from collections.abc import Callable
+from difflib import SequenceMatcher
 
 import yaml
 from ruamel.yaml import YAML
@@ -367,19 +368,59 @@ def _put(text: str, find: Callable[[str], list[tuple]], key: str, value,
     if isinstance(node, yaml.CollectionNode) and node.flow_style:
         return text[:start] + _written(value, flow=True).strip() + text[end:]
     if isinstance(node, yaml.MappingNode) and isinstance(value, dict):
-        old = yaml.safe_load(yaml.serialize(node))
-        for part, new in value.items():
-            if part not in old or not _same(old[part], new):
-                text = _put(text, lambda t: _entries(_entry(find(t), key)[1]), part, new,
-                            tuple(value))
-        for part in old.keys() - value.keys():
-            text = _take_out(text, _entries(_entry(find(text), key)[1]), part)
-        return text
+        return _put_settings(text, lambda t: _entry(find(t), key)[1], value)
+    if isinstance(node, yaml.SequenceNode) and isinstance(value, list) and value:
+        return _put_items(text, lambda t: _entry(find(t), key)[1], value)
     plain = isinstance(node, yaml.ScalarNode) and node.style not in ("|", ">")
     if plain and not isinstance(value, (dict, list)):
         space = "" if text[start - 1:start].isspace() else " "
         return text[:start] + space + lines[column + len(key) + 2:-1] + text[end:]
     return text[:name.start_mark.index] + lines[column:] + text[_end(text, node):]
+
+
+def _put_settings(text: str, find: Callable[[str], yaml.Node], value: dict) -> str:
+    """Writes what changed in the settings of a value; *find* gives its node in a text."""
+    old = yaml.safe_load(yaml.serialize(find(text)))
+    for part, new in value.items():
+        if part not in old or not _same(old[part], new):
+            text = _put(text, lambda t: _entries(find(t)), part, new, tuple(value))
+    for part in old.keys() - value.keys():
+        text = _take_out(text, _entries(find(text)), part)
+    return text
+
+
+def _put_items(text: str, find: Callable[[str], yaml.Node], value: list) -> str:
+    """Writes the items of a list that changed, from the last to the first, so that those
+    before it stay where they are; *find* gives the list's node in a text."""
+    nodes = find(text).value
+    old = yaml.safe_load(yaml.serialize(find(text)))
+    starts = [_line_start(text, node.start_mark.index) for node in nodes]
+    dash = text.index("-", starts[0]) - starts[0]
+    if any(text[start:node.start_mark.index].strip() != "-"
+           for start, node in zip(starts, nodes, strict=True)):
+        raise ValueError("The items are not on lines of their own.")
+
+    def lines(items: list) -> str:
+        return textwrap.indent(_written(items, indented=_indented(text)), " " * dash)
+
+    same = SequenceMatcher(None, [_written(o) for o in old], [_written(n) for n in value], False)
+    for kind, i1, i2, j1, j2 in reversed(same.get_opcodes()):
+        if kind == "equal":
+            continue
+        both = min(i2 - i1, j2 - j1)
+        if j1 + both < j2:
+            at = _end(text, nodes[i1 + both - 1]) if i1 + both else starts[0]
+            text = _insert(text, lines(value[j1 + both:j2]), at)
+        for index in reversed(range(i1 + both, i2)):
+            text = text[:starts[index]] + text[_end(text, nodes[index]):]
+        for index, new in reversed(list(zip(range(i1, i2), value[j1:j2], strict=False))):
+            node = nodes[index]
+            if isinstance(node, yaml.MappingNode) and not node.flow_style \
+                    and isinstance(new, dict) and old[index].keys() == new.keys():
+                text = _put_settings(text, lambda t, at=index: find(t).value[at], new)
+            else:
+                text = text[:starts[index]] + lines([new]) + text[_end(text, node):]
+    return text
 
 
 def _place(text: str, entries: list[tuple], key: str, order: tuple[str, ...]) -> int:
