@@ -1,7 +1,6 @@
 """YAML configuration editor routes."""
 
 import logging
-import re
 from pathlib import Path
 
 import yaml
@@ -28,6 +27,7 @@ from backup_server.config_file import (
     task_errors,
 )
 from backup_server.dumps import dump_command, dump_errors, is_dump_settings
+from backup_server.remote import remote
 from web import config_history as history
 from web.auth import login_required
 from web.clock import show_unix
@@ -35,7 +35,7 @@ from web.i18n import _
 from web.messages import stored
 from web.redirects import next_url
 from web.scheduler import refresh_jobs
-from web.setup_state import is_setup_complete
+from web.setup_state import is_setup_complete, remote_hosts
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("config_editor", __name__, url_prefix="/config")
@@ -98,31 +98,6 @@ tasks:
 """
 
 
-_REMOTE_RE = re.compile(r"^[^@]+@[^:]+:.+$")
-
-
-def _extract_remote_hosts(parsed: dict) -> set[str]:
-    """Return a set of 'user@host' strings from all remote locations in config.
-
-    Covers both ``dir_backup_remote`` and any remote ``dir_source`` in tasks.
-    Used to detect whether a save has changed which hosts need to be reachable.
-    """
-    hosts: set[str] = set()
-    for field in ("dir_backup_remote",):
-        value = str(parsed.get(field, ""))
-        m = re.match(r"^([^@]+@[^:/]+):", value)
-        if m:
-            hosts.add(m.group(1))
-    for task in parsed.get("tasks") or []:
-        if not isinstance(task, dict):
-            continue
-        source = str(task.get("dir_source", ""))
-        m = re.match(r"^([^@]+@[^:/]+):", source)
-        if m:
-            hosts.add(m.group(1))
-    return hosts
-
-
 def _check_local_paths(parsed: dict) -> list[str]:
     """Return non-blocking warnings for local paths that do not exist on disk.
 
@@ -139,7 +114,7 @@ def _check_local_paths(parsed: dict) -> list[str]:
     warnings: list[str] = []
     for field in ("dir_backup_local", "dir_backup_remote"):
         value = parsed.get(field, "")
-        if value and not _REMOTE_RE.match(str(value)):
+        if value and not remote(str(value)):
             if not Path(str(value)).is_dir():
                 warnings.append(
                     _('Folder not found: "%(path)s" (%(field)s). Check the path, and in Docker '
@@ -150,7 +125,7 @@ def _check_local_paths(parsed: dict) -> list[str]:
         if not isinstance(task, dict):
             continue
         source = str(task.get("dir_source", ""))
-        if source and not _REMOTE_RE.match(source):
+        if source and not remote(source):
             if not Path(source).is_dir():
                 warnings.append(
                     _('Folder not found: "%(path)s" (task "%(task)s"). Check the path, and in '
@@ -337,7 +312,7 @@ def _write(raw: str, source: str, saved: str | None = None, done: str | None = N
         try:
             old_parsed = yaml.safe_load(config_path.read_text(encoding="utf-8"))
             if isinstance(old_parsed, dict):
-                old_hosts = _extract_remote_hosts(old_parsed)
+                old_hosts = remote_hosts(old_parsed)
         except Exception:
             pass
 
@@ -346,7 +321,7 @@ def _write(raw: str, source: str, saved: str | None = None, done: str | None = N
     refresh_jobs(current_app._get_current_object())
 
     new_parsed = yaml.safe_load(raw)
-    new_hosts = _extract_remote_hosts(new_parsed) if isinstance(new_parsed, dict) else set()
+    new_hosts = remote_hosts(new_parsed) if isinstance(new_parsed, dict) else set()
     hosts_changed = new_hosts != old_hosts
 
     path_warnings = _check_local_paths(new_parsed) if isinstance(new_parsed, dict) else []

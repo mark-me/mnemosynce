@@ -201,7 +201,7 @@ def untrusted_host_notes(location) -> list[dict]:
     """The note for a folder on another machine, ``user@host:/path``, whose
     host key is not trusted yet; none for a folder on this server."""
     kind, login, _path = split_location(location)
-    host = login.split("@", 1)[1] if kind == "remote" else ""
+    host = login.rsplit("@", 1)[1] if kind == "remote" else ""
     if not host or _trusted(host):
         return []
     return [{"text": _("Mnemosynce has no trusted host key for %(host)s yet: "

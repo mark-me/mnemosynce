@@ -4,7 +4,6 @@ import hashlib
 import logging
 import os
 import posixpath
-import re
 import shlex
 import subprocess
 import tempfile
@@ -16,6 +15,7 @@ from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT, exclude_list
 from .database import REMOTE, STEPS, LogDB
 from .dumps import dump_command, dump_excludes, dump_path, is_dump_settings, source_dir
 from .locations import store_excludes
+from .remote import remote
 from .space import REMOTE_SCRIPT, SPACE_STEP, count_task, doubtful_dates, parse_remote
 from .stop import NOT_RUN_STEP, PREVIOUS_FAILED, STOPPED_SPACE, STOPPED_STEP, Stopped, StopSignal
 from .store_marker import open_store
@@ -28,9 +28,6 @@ _SCRIPTS_DIR = Path(__file__).parent
 
 # Type alias for the subprocess.run-compatible callable
 Runner = Callable[..., subprocess.CompletedProcess]
-
-# A remote location: user@host:/path
-_REMOTE_RE = re.compile(r"^(?P<user>[^@]+)@(?P<host>[^:]+):(?P<dir>.+)$")
 
 # Every ssh fails instead of asking for a password nobody types, and gives up
 # connecting after this many seconds: a host that is off must not hold the
@@ -378,9 +375,9 @@ class BackupTask:
             path of its log.
         """
         log_path = self._prepare_step_log("_before_backup.log")
-        if match := _REMOTE_RE.match(self._dir_source):
-            where = match["host"]
-            cmd = self._ssh_cmd(f"{match['user']}@{match['host']}", self._before_backup)
+        if there := remote(self._dir_source):
+            where = there.host
+            cmd = self._ssh_cmd(there.login, self._before_backup)
         else:
             where = "this machine"
             cmd = ["sh", "-c", self._before_backup]
@@ -414,7 +411,7 @@ class BackupTask:
         stopped = not success and self._asked_to_stop()
         if stopped:
             outcome = "ended, as the run was stopped"
-            if match:
+            if there:
                 outcome += f"; it may still finish on {where}"
         self._write_before_log(log_path, where, outcome, stdout, stderr)
         if success:
@@ -597,10 +594,10 @@ class BackupTask:
             Stopped: The run was asked to stop.
         """
         now = time.time()
-        if match := _REMOTE_RE.match(self._dir_remote):
-            host = match["host"]
-            task_dir = f"{match['dir'].rstrip('/')}/{self._name}"
-            cmd = self._ssh_cmd(f"{match['user']}@{host}", f"sh -s -- {shlex.quote(task_dir)}")
+        if there := remote(self._dir_remote):
+            host = there.host
+            task_dir = f"{there.path.rstrip('/')}/{self._name}"
+            cmd = self._ssh_cmd(there.login, f"sh -s -- {shlex.quote(task_dir)}")
             try:
                 result = self._run_command(
                     cmd, input=REMOTE_SCRIPT, capture_output=True, text=True
@@ -801,12 +798,11 @@ class BackupTask:
         """Whether the remote store is the one used before (``store_marker``)."""
         if self._log_db is None:
             return True
-        remote = _REMOTE_RE.match(self._dir_remote)
+        there = remote(self._dir_remote)
 
         def shell(script: str) -> subprocess.CompletedProcess:
-            if remote:
-                cmd = self._ssh_cmd(f"{remote['user']}@{remote['host']}",
-                                    f"sh -s -- {shlex.quote(remote['dir'])}")
+            if there:
+                cmd = self._ssh_cmd(there.login, f"sh -s -- {shlex.quote(there.path)}")
             else:
                 cmd = ["sh", "-s", "--", self._dir_remote]
             return self._run_command(cmd, input=script, capture_output=True, text=True)
@@ -829,11 +825,11 @@ class BackupTask:
         Returns:
             bool: True if the remote destination is reachable, otherwise False.
         """
-        if match := _REMOTE_RE.match(dir_location):
+        if there := remote(dir_location):
             return self._host_reachable(
-                host=match["host"],
-                user=match["user"],
-                dir=match["dir"],
+                host=there.host,
+                user=there.user,
+                dir=there.path,
                 create_if_missing=create_if_missing,
                 before=before,
             )

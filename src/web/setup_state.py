@@ -42,7 +42,6 @@ import fcntl
 import json
 import logging
 import os
-import re
 import sqlite3
 import tempfile
 from pathlib import Path
@@ -52,6 +51,7 @@ import yaml
 from flask import current_app
 
 from backup_server.config_file import EMAIL_KEYS, REQUIRED_KEYS, email_addresses, task_cron
+from backup_server.remote import remote
 
 logger = logging.getLogger(__name__)
 
@@ -61,9 +61,7 @@ _LOCK_FILE = ".setup_state.lock"
 # The user@host of every remote host whose connection test passed
 _TESTED_HOSTS_KEY = "tested_hosts"
 _COMPLETE_KEY = "complete"
-# user@host:path, as in a remote store or a remote task source
 _STORES = ("dir_backup_local", "dir_backup_remote")
-_REMOTE_RE = re.compile(r"^([^@]+)@([^:/]+):(.*)$")
 
 
 # ---------------------------------------------------------------------------
@@ -145,13 +143,9 @@ def remote_locations(parsed: dict | None) -> list[dict]:
     values += [task.get("dir_source", "") for task in _tasks(parsed)]
     locations: dict[str, dict] = {}
     for value in values:
-        m = _REMOTE_RE.match(str(value or "").strip())
-        if m:
-            user, host, path = m.groups()
-            target = f"{user}@{host}"
-            locations.setdefault(
-                target, {"user": user, "host": host, "path": path, "target": target}
-            )
+        there = remote(str(value or "").strip(), with_path=False)
+        if there:
+            locations.setdefault(there.login, {**there._asdict(), "target": there.login})
     return list(locations.values())
 
 

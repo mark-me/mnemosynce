@@ -23,11 +23,12 @@ First the code, so no page is rebuilt twice; then the pages. What Mnemosynce doe
 - A dashboard that says how things are now, with the last result of each task · [Design](features/dashboard-now.md) · [#278](https://github.com/mark-me/mnemosynce/issues/278)
 - A Snapshots page with one menu per snapshot, and the list higher up · [Design](features/calmer-snapshots.md) · [#279](https://github.com/mark-me/mnemosynce/issues/279)
 - One main button per page, and colours that mean something · [Design](features/buttons-and-colours.md) · [#280](https://github.com/mark-me/mnemosynce/issues/280)
-- A local folder with an `@` and a `:` in its name is no longer taken for another machine · [#281](https://github.com/mark-me/mnemosynce/issues/281)
+- ✅ A local folder with an `@` and a `:` in its name is no longer taken for another machine · [#281](https://github.com/mark-me/mnemosynce/issues/281)
 - ✅ The Connections page checks the user and host before it uses them · [#282](https://github.com/mark-me/mnemosynce/issues/282)
 - The dashboard shows a step that was skipped as skipped, not as failed · [#283](https://github.com/mark-me/mnemosynce/issues/283)
 - ✅ Installing a key works when `authorized_keys` on the other machine has no line end · [#293](https://github.com/mark-me/mnemosynce/issues/293)
 - The connection test finds a folder that starts with `~` · [#294](https://github.com/mark-me/mnemosynce/issues/294)
+- A login with a dash in front in the configuration is refused · [#298](https://github.com/mark-me/mnemosynce/issues/298)
 
 ### 📌 Not planned yet {#not-planned}
 

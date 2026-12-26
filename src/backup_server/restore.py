@@ -32,7 +32,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .backup_task import _REMOTE_RE, _SSH_OPTIONS
+from .backup_task import _SSH_OPTIONS
+from .remote import remote
 
 logger = logging.getLogger(__name__)
 
@@ -132,8 +133,8 @@ def count(place: Path, budget: float | None = None) -> Count:
 def target_of(dir_source: str, path: str) -> tuple[str | None, str]:
     """Where *path* of a snapshot goes back to: the SSH login (``user@host``,
     or None for a source on this machine) and the path on that machine."""
-    if match := _REMOTE_RE.match(dir_source):
-        login, base = f"{match['user']}@{match['host']}", match["dir"]
+    if there := remote(dir_source):
+        login, base = there.login, there.path
     else:
         login, base = None, dir_source
     return login, f"{base.rstrip('/')}/{path}" if base.rstrip("/") else f"/{path}"
@@ -198,7 +199,7 @@ class Restore:
     @property
     def where(self) -> str:
         """The machine of the source, for messages."""
-        return self.login.split("@", 1)[1] if self.login else "this machine"
+        return self.login.rsplit("@", 1)[1] if self.login else "this machine"
 
     def refuse(self, reason: str) -> dict:
         """The status of a restore that does not start, for *reason*; it is
@@ -322,7 +323,7 @@ class Restore:
         if self.login is None and _read_only(folder):
             return (f"{folder} is on a file system mounted read-only, so Mnemosynce cannot "
                     "write there (in Docker, a volume ending in :ro). Nothing was changed.")
-        who = self.login.split("@", 1)[0] if self.login else "Mnemosynce"
+        who = self.login.rsplit("@", 1)[0] if self.login else "Mnemosynce"
         return (f"Cannot write to {folder} on {self.where}: the file system is read-only, or "
                 f"{who} may not write there. Nothing was changed.")
 

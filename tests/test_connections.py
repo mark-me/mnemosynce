@@ -81,12 +81,12 @@ def test_what_is_missing_is_told_and_nothing_runs(ask, pc, action, sent):
     assert not any(pc.calls(program) for program in ("ping", "ssh", "ssh-keyscan", "sshpass"))
 
 
-BAD = ["-oProxyCommand=touch", "-F", "a b", "a\tb", "a/b", "me@pc"]
+BAD = {"user": ["-oProxyCommand=touch", "-F", "a/b", "me:pc"],
+       "host": ["-oProxyCommand=touch", "-F", "a b", "a\tb", "a/b", "me@pc"]}
 
 
-@pytest.mark.parametrize("bad", BAD)
-@pytest.mark.parametrize("action, field", [
-    (action, field) for action in ACTIONS for field in ("user", "host")
+@pytest.mark.parametrize("action, field, bad", [
+    (action, field, bad) for action in ACTIONS for field in ("user", "host") for bad in BAD[field]
     if (action, field) != ("trust-host-key", "user")])
 def test_a_user_or_host_that_is_none_is_told_and_nothing_runs(ask, pc, action, field, bad):
     """A dash in front would make it an option of ssh, ssh-keyscan or ping."""
@@ -99,7 +99,7 @@ def test_a_user_or_host_that_is_none_is_told_and_nothing_runs(ask, pc, action, f
 
 @pytest.mark.parametrize("user, host", [
     ("DOMAIN\\me", "pc"), ("me.too+x_1", "nas-2.example.com"), ("me", "192.168.1.5"),
-    ("me", "fe80::1%eth0"), ("mé", "my_nas")])
+    ("me", "fe80::1%eth0"), ("mé", "my_nas"), ("me@corp", "pc"), ("Jo Doe", "pc")])
 def test_every_name_the_configuration_takes_can_be_used(ask, pc, user, host):
     ask("ssh", user=user, host=host)
     assert pc.calls("ssh")[0][-2] == f"{user}@{host}"

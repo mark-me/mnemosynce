@@ -1,7 +1,6 @@
 """Connection testing routes."""
 
 import logging
-import re
 import shlex
 import smtplib
 import subprocess
@@ -12,6 +11,7 @@ from flask import Blueprint, current_app, jsonify, render_template, request
 
 from backup_server.mail_server import MailServer
 from backup_server.notify import Notification, Notifier, find_notifier
+from backup_server.remote import is_host, is_user, remote
 from web.auth import login_required
 from web.i18n import _
 from web.mail import email_sender, find_configured_server, notify_settings, server_label
@@ -27,22 +27,14 @@ def _ssh_config_args() -> list[str]:
 logger = logging.getLogger(__name__)
 bp = Blueprint("connections", __name__, url_prefix="/connections")
 
-# A remote spec pasted into the path field: user@host:path, where user and
-# host hold no slash, so a directory such as /data/a@b:c is not one
-_PASTED_SPEC_RE = re.compile(r"^[^@/\s]+@[^:/\s]+:(.*)$")
-
-# A user or a host, as the configuration takes them, and not with a dash in
-# front, which ssh, ssh-keyscan and ping would read as an option
-_LOGIN_PART_RE = re.compile(r"[^-@/\s][^@/\s]*")
-
 
 def _login_problem(host: str, user: str | None = None) -> str | None:
     """Why *host*, or *user* when it is given, cannot be used in a command;
     None when they can."""
-    if user is not None and not _LOGIN_PART_RE.fullmatch(user):
-        return _("'%(name)s' is not a user name: it cannot start with a dash, or have a "
-                 "space, / or @ in it.", name=user)
-    if not _LOGIN_PART_RE.fullmatch(host):
+    if user is not None and not is_user(user):
+        return _("'%(name)s' is not a user name: it cannot start with a dash, or have a / "
+                 "or : in it.", name=user)
+    if not is_host(host):
         return _("'%(name)s' is not the name or address of a machine: it cannot start with a "
                  "dash, or have a space, / or @ in it.", name=host)
     return None
@@ -306,8 +298,8 @@ def test_ssh():
     # Strip a user@host: prefix pasted into the path field (a full remote
     # spec like jan@pibackup:/some/dir). Only a prefix of that form: a
     # directory whose name holds @ and : is tested as it is.
-    if m := _PASTED_SPEC_RE.match(path):
-        path = m.group(1)
+    if there := remote(path, with_path=False):
+        path = there.path
     if not user or not host:
         return jsonify({"success": False, "steps": [],
                         "error": _("User and Host are required.")}), 400

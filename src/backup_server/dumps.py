@@ -21,6 +21,8 @@ import posixpath
 import re
 import shlex
 
+from .remote import remote
+
 # The settings of each database: required, and optional
 DATABASES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "postgres": (("database",), ("user", "container", "to")),
@@ -36,8 +38,6 @@ DATABASES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 _NAME_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}")
 # Characters a path may not hold: the SQLite command quotes it in single quotes
 _PATH_FORBIDDEN = ("'", "\n", "\r", "\0")
-# A remote location: user@host:/path
-_REMOTE_RE = re.compile(r"^[^@]+@[^:]+:(?P<dir>.+)$")
 
 
 def is_dump_settings(before_backup) -> bool:
@@ -48,8 +48,8 @@ def is_dump_settings(before_backup) -> bool:
 def source_dir(dir_source: str) -> str:
     """The folder of ``dir_source`` on the machine of the source, without the
     ``user@host:`` of a remote source and without a trailing slash."""
-    if match := _REMOTE_RE.match(dir_source):
-        dir_source = match["dir"]
+    if there := remote(dir_source):
+        dir_source = there.path
     return dir_source.rstrip("/") or "/"
 
 

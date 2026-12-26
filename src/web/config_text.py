@@ -25,12 +25,13 @@ from ruamel.yaml.error import YAMLError as RoundTripError
 from ruamel.yaml.scalarstring import DoubleQuotedScalarString
 from ruamel.yaml.util import load_yaml_guess_indent
 
+from backup_server.remote import remote
+
 
 class TaskNotFound(LookupError):
     """There is no task of that name in the configuration."""
 
 
-_REMOTE_RE = re.compile(r"^(?P<login>[^@/\s]+@[^:/\s]+):(?P<path>.*)$")
 # Whether the dash of the first task is further in than ``tasks``
 _INDENTED_RE = re.compile(r"^tasks:[^\n]*\n(?:[ \t]*(?:#[^\n]*)?\n)*[ ]+-", re.MULTILINE)
 # A value with settings of its own that can also hold fields Mnemosynce does not know
@@ -51,9 +52,9 @@ def split_location(value) -> tuple[str, str, str]:
     """A folder as a form shows it: ``local`` or ``remote``, the login of its
     machine (``user@host``, empty for a local folder) and the path."""
     text = str(value or "")
-    remote = _REMOTE_RE.match(text)
-    if remote:
-        return "remote", remote.group("login"), remote.group("path")
+    there = remote(text, with_path=False)
+    if there:
+        return "remote", there.login, there.path
     return "local", "", text
 
 
