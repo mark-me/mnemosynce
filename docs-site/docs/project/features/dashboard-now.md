@@ -6,7 +6,7 @@ icon: lucide/gauge
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.5.0](../roadmap.md#v150) | Done | [#278](https://github.com/mark-me/mnemosynce/issues/278) | [Monitoring](../../user/monitoring.md#dashboard), [A running backup on the dashboard](running-backup.md) |
+| [v1.5.0](../changelog.md#v150) | Released in v1.5.0: [#314](https://github.com/mark-me/mnemosynce/pull/314), [#315](https://github.com/mark-me/mnemosynce/pull/315), [#316](https://github.com/mark-me/mnemosynce/pull/316) | [#278](https://github.com/mark-me/mnemosynce/issues/278) | [Monitoring](../../user/monitoring.md#dashboard), [A running backup on the dashboard](running-backup.md) |
 
 ## Why
 

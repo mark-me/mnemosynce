@@ -6,7 +6,7 @@ icon: lucide/palette
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.5.0](../roadmap.md#v150) | Done | [#280](https://github.com/mark-me/mnemosynce/issues/280) | [A web UI everyone can use](accessibility.md) |
+| [v1.5.0](../changelog.md#v150) | Released in v1.5.0: [#319](https://github.com/mark-me/mnemosynce/pull/319), [#320](https://github.com/mark-me/mnemosynce/pull/320) | [#280](https://github.com/mark-me/mnemosynce/issues/280) | [A web UI everyone can use](accessibility.md) |
 
 ## Why
 

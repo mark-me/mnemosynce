@@ -8,6 +8,14 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+## 📦 v1.5.0 {#v150}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-26
+
+Calmer inside and out. The dashboard says at the top how things are now, the Schedule and Snapshots pages have fewer buttons and cards, and each page has one main button. Inside, the code has one place for each thing it does, which brought most of the fixes below to light. How backups are made and kept stays the same, and an update asks nothing of you.
+
 ### ✨ Added
 
 - The numbers above the history can start again: **Count again from now**, for all tasks or for one, leaves failures from long ago out of the success rate. No backup is deleted, and **Count every backup** counts them all again ([#307](https://github.com/mark-me/mnemosynce/issues/307))

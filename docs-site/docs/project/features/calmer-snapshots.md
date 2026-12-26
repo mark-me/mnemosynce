@@ -6,7 +6,7 @@ icon: lucide/folder-open
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.5.0](../roadmap.md#v150) | Done | [#279](https://github.com/mark-me/mnemosynce/issues/279) | [Restoring](../../user/restoring.md), [Check a snapshot](snapshot-check.md), [What changed between snapshots](snapshot-changes.md) |
+| [v1.5.0](../changelog.md#v150) | Released in v1.5.0: [#317](https://github.com/mark-me/mnemosynce/pull/317) | [#279](https://github.com/mark-me/mnemosynce/issues/279) | [Restoring](../../user/restoring.md), [Check a snapshot](snapshot-check.md), [What changed between snapshots](snapshot-changes.md) |
 
 ## Why
 

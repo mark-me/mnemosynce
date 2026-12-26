@@ -6,7 +6,7 @@ icon: lucide/blocks
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.5.0](../roadmap.md#v150) | Done | [#276](https://github.com/mark-me/mnemosynce/issues/276) | [Architecture](../../developer/architecture.md), [Web application](../../developer/web-app.md) |
+| [v1.5.0](../changelog.md#v150) | Released in v1.5.0: [#295](https://github.com/mark-me/mnemosynce/pull/295), [#296](https://github.com/mark-me/mnemosynce/pull/296), [#297](https://github.com/mark-me/mnemosynce/pull/297), [#299](https://github.com/mark-me/mnemosynce/pull/299), [#300](https://github.com/mark-me/mnemosynce/pull/300), [#301](https://github.com/mark-me/mnemosynce/pull/301), [#302](https://github.com/mark-me/mnemosynce/pull/302), [#303](https://github.com/mark-me/mnemosynce/pull/303), [#305](https://github.com/mark-me/mnemosynce/pull/305), [#306](https://github.com/mark-me/mnemosynce/pull/306), [#308](https://github.com/mark-me/mnemosynce/pull/308) | [#276](https://github.com/mark-me/mnemosynce/issues/276) | [Architecture](../../developer/architecture.md), [Web application](../../developer/web-app.md) |
 
 ## Why
 
