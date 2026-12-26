@@ -84,7 +84,7 @@ def test_health_does_not_care_about_late_backups_or_the_setup(app, monkeypatch):
 
 
 def test_a_running_backup_does_not_make_it_unhealthy(app, health, slow_backup):
-    from web.scheduler import release_run, try_reserve_run
+    from web.runs import release_run, try_reserve_run
     assert try_reserve_run()
     try:
         assert health.get("/health").status_code == 200

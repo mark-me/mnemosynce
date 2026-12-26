@@ -17,7 +17,7 @@ from werkzeug.serving import make_server
 
 from config.config import BaseConfig
 from tests.test_accessibility import _missing, sync_playwright
-from web.scheduler import is_run_active
+from web.runs import is_run_active
 
 LOGIN = ("admin", "a long test password")
 

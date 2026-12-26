@@ -27,7 +27,7 @@ from flask import (
     url_for,
 )
 
-from web import scheduler
+from web import runs
 from web.auth import login_required
 from web.i18n import _
 from web.messages import run_shown
@@ -68,14 +68,14 @@ def index():
 @login_required
 @setup_complete_required
 def stop():
-    """Stop the backup or the check that is running (``scheduler.stop_run``). A
+    """Stop the backup or the check that is running (``runs.stop_run``). A
     restore cannot be stopped.
 
     The form names the run its page showed (``run``), so a click that comes
     after that run ended does not stop the next one. ``from`` says which page
     to go back to: ``dashboard``, or the progress view.
     """
-    if not scheduler.stop_run(request.form.get("run") or None):
+    if not runs.stop_run(request.form.get("run") or None):
         flash(_("Nothing was stopped: that run has ended."), "info")
     back = "dashboard.index" if request.form.get("from") == "dashboard" else "progress.index"
     return redirect(url_for(back))

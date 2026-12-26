@@ -215,7 +215,7 @@ A form never goes inside another form: the browser leaves the inner one out, and
 
 `RunState` is a module-level singleton (`state = RunState()`) shared between:
 
-- `scheduler.py` (writer) — calls `state.start()`, `state.add_line()`, `state.step_running()`, `state.step_done()`, `state.finish()`; for a restore also `state.restore_started()` and `state.restore_progress()`, for a check of a snapshot `state.check_started()` and `state.check_progress()`, and when a person stops a backup or a check `state.stop_requested()`.
+- `runs.py` (writer) — calls `state.start()`, `state.add_line()`, `state.step_running()`, `state.step_done()`, `state.finish()`; for a restore also `state.restore_started()` and `state.restore_progress()`, for a check of a snapshot `state.check_started()` and `state.check_progress()`, and when a person stops a backup or a check `state.stop_requested()`.
 - `progress.py` (reader) — calls `state.snapshot()` and `state.lines_from(seq)`.
 
 The SSE endpoint at `GET /progress/stream` generates an infinite stream that:
@@ -256,13 +256,23 @@ The dashboard's running card and the navbar's dot use the same snapshot, from `G
 - `stepProgress`, `taskLabel`, `taskStates`, `outcome`, `announcement` (what a screen reader is told) and `stopQuestion` (what the page asks before it stops a run) turn a snapshot into what is shown. Their texts go through `i18n.js`. They do not touch the page, and `tests/test_dashboard_running.py` and `tests/test_stop_backup.py` run them in Node.
 - When a run it saw running ends, the dashboard fetches itself and swaps the contents of `#dashboard-now` (the line at the top) and `#run-history` (warnings, stores, task table, recent runs) for the fresh ones.
 
-The context processor `inject_run_active` gives every template `run_active` (`scheduler.is_run_active()`), so the dot is right before the first poll.
+The context processor `inject_run_active` gives every template `run_active` (`runs.is_run_active()`), so the dot is right before the first poll.
 
 ## Scheduler — `scheduler.py`
 
 `get_scheduler()` returns a lazily-initialised `BackgroundScheduler` (APScheduler) singleton in the server's time zone, which `web/clock.py` reads once (`server_zone()`: `TZ`, else the system's zone, else UTC) and which also formats every time the pages show, with the zone's abbreviation. The scheduler is started once at application boot via `init_scheduler(app)`, which first calls `missed_runs.start_watching()` and then registers one job per scheduled task, with the trigger from `cron_trigger(cron)`. Which tasks run, and at what, comes from `backup_server.config_file.task_cron(task, global_schedule)`: the task's own schedule when it has one, otherwise the global one, each only when `schedule_on()` holds, a cron expression and `enabled: true`. A schedule of its own that is off does not fall back to the global one. The monthly check picks its hour with the same function, and the editor's `_schedule_errors()` refuses a schedule without `enabled` true or false, so no schedule is saved that would silently not run. The schedule pages validate an expression with the same function. APScheduler counts weekdays from Monday, cron from Sunday, so `cron_weekdays()` works the weekday field out to the days it means in cron (ranges, lists and steps included) and passes them on as day names, which both read the same. When both the day of the month and the weekday are restricted, cron runs on a day that matches either, APScheduler only on one that matches both; `cron_trigger()` then returns an `OrTrigger` of two triggers, one for each field.
 
-`_run_backup(app, task_name)` is the job function. `task_name` is one task, a list of tasks (the **Run now** of a missed run), or None for all. It:
+The job of a task calls `runs.run_backup(app, task)`, below. `scheduler.py` uses `runs.py`, and never the other way round; `tests/test_one_run_at_a_time.py` keeps it so.
+
+### The monthly check — `monthly_check.py`
+
+`start_monthly_check()` adds a cron job at 00:05 on the 1st of the month, which calls `plan_monthly_check()`: when `monthly_check` is not `false`, it adds a one-off job that runs `run_monthly_check(app)` at `free_hour(crons, midnight)`, the first of `NIGHT_HOURS` (01:00 to 05:00) at which no enabled schedule fires that night, else 01:00, with six hours of grace for a server that was down. That job lives in the scheduler's memory only, so `start_monthly_check()` also calls `catch_up(app, sched)`: on the 1st, from 00:05 up to 06:00, it plans the check again unless `LogDB.monthly_check_since(midnight)` finds a monthly check that started that night, at the free hour or, when that has gone by, in a minute. `monthly_checks(app, config)` gives per task with snapshots a `Check` against the remote store of its newest snapshot in `synced_remote.lst`, else of its newest, which then says it was not sent. `tell_checks(app, statuses)` emails those that `needs_email()` to `email_report`, with `email_admin` in copy.
+
+## Running — `runs.py`
+
+The one place for a run: the backups, the checks and the restores, whoever started them. `_run_lock` is the run slot, which is held for the whole of a run. Other modules use it through `try_reserve_run()`, which takes it without waiting, `release_run()` for a slot that will not be used after all, and `is_run_active()`.
+
+`run_backup(app, task_name)` runs a backup, and is the job function of every schedule. `task_name` is one task, a list of tasks (the **Run now** of a missed run), or None for all. It:
 
 1. Makes a private temporary folder for the sync script's progress file, and calls `state.start()` with the backup estimates and that file. If the folder cannot be made, the run goes on without a progress file.
 2. Attaches `_StateHandler` to the `backup_server` logger to bridge log records into `RunState`.
@@ -274,10 +284,6 @@ The context processor `inject_run_active` gives every template `run_active` (`sc
 `run_checks(app, checks, reserved=True, label=None)` runs checks of snapshots (`Check`), one after the other, as one run of kind `check`: the route reserved the run slot, the monthly check passes `reserved=False` and waits for it, as a scheduled backup does. Per check it calls `state.task_started()`, writes the check down with `LogDB.start_check()`, takes the task's lock without waiting, refusing when a backup of the task from the command line holds it, runs `Check.run()` with `on_count` and `on_progress` set to the run state, and stores the end. After the last it calls `monthly_check.tell_checks()` with the results. `init_scheduler()` calls `close_open_checks(app)` at startup, and `start_monthly_check(app, scheduler)`.
 
 `stop_run(run)` (`POST /progress/stop`) stops the backup or the check that is running, and returns at once. For a backup it calls `stop()` on `_current_backup` ([Stopping a run](backup-engine.md#stopping-a-run-stoppy)); for a check it stops `_current_check`, and `_stop_checks` keeps the ones after it from starting. `_stop_lock` guards them. When `run` is not the run that is going, it stops nothing.
-
-### The monthly check — `monthly_check.py`
-
-`start_monthly_check()` adds a cron job at 00:05 on the 1st of the month, which calls `plan_monthly_check()`: when `monthly_check` is not `false`, it adds a one-off job that runs `run_monthly_check(app)` at `free_hour(crons, midnight)`, the first of `NIGHT_HOURS` (01:00 to 05:00) at which no enabled schedule fires that night, else 01:00, with six hours of grace for a server that was down. That job lives in the scheduler's memory only, so `start_monthly_check()` also calls `catch_up(app, sched)`: on the 1st, from 00:05 up to 06:00, it plans the check again unless `LogDB.monthly_check_since(midnight)` finds a monthly check that started that night, at the free hour or, when that has gone by, in a minute. `monthly_checks(app, config)` gives per task with snapshots a `Check` against the remote store of its newest snapshot in `synced_remote.lst`, else of its newest, which then says it was not sent. `tell_checks(app, statuses)` emails those that `needs_email()` to `email_report`, with `email_admin` in copy.
 
 `_StateHandler` adds every record to the log. Records the engine logs with `extra={"progress": {...}}` also move the progress view along; it does not depend on the wording of the messages:
 

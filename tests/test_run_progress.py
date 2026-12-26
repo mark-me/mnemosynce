@@ -24,7 +24,7 @@ import pytest
 
 from backup_server.backup_task import BackupTask
 from backup_server.database import LogDB
-from web import scheduler
+from web import runs
 from web.dashboard_data import get_step_estimates
 from web.run_state import RunState, read_sync_progress, state
 
@@ -200,7 +200,7 @@ def test_step_whose_script_cannot_start_fails(work_dir, src_dir, dst_dir, caplog
 
 
 def test_scheduler_applies_progress_events():
-    handler = scheduler._create_state_handler()
+    handler = runs._create_state_handler()
     log = logging.getLogger("backup_server.test_progress")
 
     def emit(msg, **progress):
@@ -230,8 +230,8 @@ def test_run_hands_the_engine_a_progress_file_and_removes_it(app, monkeypatch):
         Path(progress_file).write_text("task=t0\n")
         seen["file"] = Path(progress_file)
 
-    monkeypatch.setattr(scheduler, "_run_with_live_output", fake)
-    scheduler._run_backup(app, "t0")
+    monkeypatch.setattr(runs, "_run_with_live_output", fake)
+    runs.run_backup(app, "t0")
     assert seen["file"].name == "sync"
     assert not seen["file"].parent.exists()
 
@@ -247,9 +247,9 @@ def test_run_goes_on_without_a_progress_folder(app, monkeypatch):
              stop=None):
         seen["progress_file"] = progress_file
 
-    monkeypatch.setattr(scheduler.tempfile, "mkdtemp", no_folder)
-    monkeypatch.setattr(scheduler, "_run_with_live_output", fake)
-    scheduler._run_backup(app, "t0")
+    monkeypatch.setattr(runs.tempfile, "mkdtemp", no_folder)
+    monkeypatch.setattr(runs, "_run_with_live_output", fake)
+    runs.run_backup(app, "t0")
     assert seen == {"progress_file": None}
     assert state.snapshot()["success"] is True
 

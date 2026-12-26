@@ -44,7 +44,7 @@ from backup_server.database import INTERRUPTED_CHECK, LogDB
 from backup_server.email_report import EmailReport
 from backup_server.space import retention
 from backup_server.weekly_summary import summarise
-from web import monthly_check, scheduler
+from web import monthly_check, runs
 from web.clock import server_zone
 from web.dashboard_data import get_task_history
 from web.run_state import state
@@ -353,9 +353,9 @@ def web(app, store):
 
 def _wait_for_the_run():
     deadline = time.monotonic() + 10
-    while scheduler.is_run_active() and time.monotonic() < deadline:
+    while runs.is_run_active() and time.monotonic() < deadline:
         time.sleep(0.02)
-    assert not scheduler.is_run_active()
+    assert not runs.is_run_active()
 
 
 def test_the_snapshot_list_offers_a_check(client, web):
@@ -420,7 +420,7 @@ def test_a_check_does_not_count_as_a_backup(app, client, web):
 def test_a_choice_of_what_to_check_against_is_needed(client, web):
     response = client.post(f"/snapshots/docs/{SNAP}/check", data={"against": "tape"})
     assert response.headers["Location"] == "/snapshots/docs/"
-    assert not scheduler.is_run_active()
+    assert not runs.is_run_active()
 
 
 @pytest.mark.parametrize("url", [f"/snapshots/other/{SNAP}/check",
@@ -437,7 +437,7 @@ def test_the_result_of_another_task_is_not_shown(app, client, web):
 
 
 def test_no_check_starts_while_a_backup_runs(client, web):
-    assert scheduler.try_reserve_run()
+    assert runs.try_reserve_run()
     try:
         response = client.post(f"/snapshots/docs/{SNAP}/check", data={"against": "source"})
         assert response.headers["Location"] == "/snapshots/docs/"
@@ -445,15 +445,15 @@ def test_no_check_starts_while_a_backup_runs(client, web):
         for against in ("remote", "source"):
             assert "disabled" in page.split(f'name="against" value="{against}"')[1].split(">")[0]
     finally:
-        scheduler.release_run()
+        runs.release_run()
 
 
 def test_a_backup_of_the_task_from_the_command_line_holds_a_check_off(app, web):
     task_dir, _, _ = web
-    assert scheduler.try_reserve_run()
+    assert runs.try_reserve_run()
     with hold_task_lock(task_dir) as locked:
         assert locked
-        scheduler.run_checks(app, [_check(web, SOURCE)])
+        runs.run_checks(app, [_check(web, SOURCE)])
     (run,) = get_task_history(app.config["DB_PATH"])
     assert not run["success"]
     assert "from the command line" in run["steps"][0]["skip_reason"]
@@ -486,7 +486,7 @@ def test_a_running_check_can_be_stopped_from_the_progress_view(app, client, web,
 def test_stopping_without_a_check_does_nothing(client, web):
     response = client.post("/progress/stop")
     assert response.status_code == 302
-    assert not scheduler.stop_run()
+    assert not runs.stop_run()
 
 
 def test_a_check_a_restart_interrupted_is_marked(app, web):
@@ -494,7 +494,7 @@ def test_a_check_a_restart_interrupted_is_marked(app, web):
         db.start_check("docs", time.time(), SNAP, REMOTE)
     (run,) = get_task_history(app.config["DB_PATH"])
     assert run["going"]
-    scheduler.close_open_checks(app)
+    runs.close_open_checks(app)
     (run,) = get_task_history(app.config["DB_PATH"])
     assert (run["going"], run["interrupted"]) == (False, True)
     assert run["steps"][0]["skip_reason"] == INTERRUPTED_CHECK
@@ -505,7 +505,7 @@ def test_checking_needs_a_login(app, client, web):
     response = client.post(f"/snapshots/docs/{SNAP}/check", data={"against": "source"})
     assert response.status_code == 302
     assert client.post("/progress/stop").status_code == 302
-    assert not scheduler.is_run_active()
+    assert not runs.is_run_active()
 
 
 # --- the monthly check -------------------------------------------------------
@@ -624,7 +624,7 @@ def test_the_monthly_check_runs_every_task_as_one_run(app, web, monkeypatch):
     monkeypatch.setattr(monthly_check, "tell_checks",
                         lambda app, statuses: sent.append(statuses))
     monthly_check.run_monthly_check(app)
-    assert not scheduler.is_run_active()
+    assert not runs.is_run_active()
     (found,) = LogDB(str(app.config["DB_PATH"])).checks()
     assert found["monthly"] and found["success"]
     assert state.snapshot()["task_name"] == "Monthly check of 1 task against the remote store"

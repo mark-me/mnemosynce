@@ -16,7 +16,7 @@ from tests.test_accessibility import (  # noqa: F401 (fixtures)
     demo,
     page,
 )
-from web import scheduler
+from web import runs
 
 NAMES = ["2026-03-01", "2026-03-02", "2026-03-03"]
 BUSY = "a check can start when it has finished"
@@ -72,11 +72,11 @@ def test_a_snapshot_that_was_not_sent_says_so(client, docs, sent):
 
 def test_while_something_runs_the_checks_say_why_and_the_download_stays(client, docs, sent):
     assert not any(BUSY in menu for menu in _menus(client).values())
-    assert scheduler.try_reserve_run()
+    assert runs.try_reserve_run()
     try:
         menus = _menus(client)
     finally:
-        scheduler.release_run()
+        runs.release_run()
     for name, menu in menus.items():
         assert "disabled" in _choice(menu, "remote") and "disabled" in _choice(menu, "source")
         assert BUSY in menu.split(f'id="busy-{name}"')[1]

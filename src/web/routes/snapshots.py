@@ -44,7 +44,7 @@ from backup_server import check as checking
 from backup_server import restore as restoring
 from backup_server.database import LogDB
 from backup_server.space import retention
-from web import scheduler, snapshot_chart, snapshot_compare
+from web import runs, snapshot_chart, snapshot_compare
 from web import snapshot_browser as browser
 from web.auth import login_required
 from web.clock import show_unix
@@ -116,7 +116,7 @@ def task(task: str):
              "kept": kept.get(n), "check": checked.get(n), "sent": n in sent} for n in found]
     return render_template("web/snapshot_list.html", task=task, snapshots=rows,
                            chart=snapshot_chart.chart(found, spaces, kept),
-                           running=scheduler.is_run_active())
+                           running=runs.is_run_active())
 
 
 def _last_checks(task: str) -> dict[str, dict]:
@@ -339,16 +339,16 @@ def check_start(task: str, snapshot: str):
         dir_source=_task_config(task_dir.name)["dir_source"], dir_remote=remote,
         ssh_config_file=ssh_config if ssh_config.is_file() else None,
     )
-    if not scheduler.try_reserve_run():
+    if not runs.try_reserve_run():
         flash(_("A backup, a restore or a check is running; try again when it has finished."),
               "warning")
         return redirect(back)
     app = current_app._get_current_object()
     try:
-        threading.Thread(target=scheduler.run_checks, args=(app, [check]),
+        threading.Thread(target=runs.run_checks, args=(app, [check]),
                          daemon=True, name="check").start()
     except Exception:
-        scheduler.release_run()
+        runs.release_run()
         raise
     return redirect(url_for("progress.index"))
 
@@ -425,7 +425,7 @@ def restore(task: str, snapshot: str):
         is_dir=plan.is_dir, target=plan.target, where=plan.where, login=plan.login,
         files=counted.files, size=format_bytes(counted.size), complete=counted.complete,
         aside=restoring.aside_name(plan.target, plan.now()).rsplit("/", 1)[-1],
-        running=scheduler.is_run_active(),
+        running=runs.is_run_active(),
     )
 
 
@@ -442,14 +442,14 @@ def restore_start(task: str, snapshot: str):
         flash(_("Choose what happens to the current version."), "warning")
         return redirect(back)
     plan.keep = mode == restoring.KEEP
-    if not scheduler.try_reserve_run():
+    if not runs.try_reserve_run():
         flash(_("A backup or a restore is running; try again when it has finished."), "warning")
         return redirect(back)
     app = current_app._get_current_object()
     try:
-        threading.Thread(target=scheduler.run_restore, args=(app, plan, task_dir),
+        threading.Thread(target=runs.run_restore, args=(app, plan, task_dir),
                          daemon=True, name="restore").start()
     except Exception:
-        scheduler.release_run()
+        runs.release_run()
         raise
     return redirect(url_for("progress.index"))

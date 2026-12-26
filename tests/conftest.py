@@ -19,7 +19,7 @@ from backup_server.database import LogDB
 from backup_server.restore import Restore
 from config.config import TestConfig
 from tests.other_machine import OtherMachine
-from web import scheduler
+from web import runs, scheduler
 from web.app import create_app
 from web.messages import recognized
 
@@ -279,10 +279,10 @@ def slow_backup(monkeypatch):
         started.set()
         assert release.wait(5)
 
-    monkeypatch.setattr(scheduler, "_run_with_live_output", fake)
+    monkeypatch.setattr(runs, "_run_with_live_output", fake)
     yield started, release, calls
     release.set()
     # Leave the slot free for the next test.
     deadline = time.monotonic() + 5
-    while scheduler.is_run_active() and time.monotonic() < deadline:
+    while runs.is_run_active() and time.monotonic() < deadline:
         time.sleep(0.01)

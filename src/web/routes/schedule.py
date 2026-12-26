@@ -25,17 +25,14 @@ from web.i18n import _
 from web.mail import email_sender, find_configured_server
 from web.messages import stored
 from web.redirects import next_url
+from web.runs import is_run_active, release_run, run_backup, try_reserve_run
 from web.scheduler import (
     TaskConfigError,
-    _run_backup,
     get_job_status,
-    is_run_active,
     load_schedule,
     load_task_names,
-    release_run,
     remove_schedule,
     save_schedule,
-    try_reserve_run,
 )
 from web.setup_guard import setup_complete_required
 
@@ -241,7 +238,7 @@ def run_now():
         return redirect(url_for("progress.index"))
     try:
         threading.Thread(
-            target=_run_backup, args=(app, task_name), kwargs={"reserved": True},
+            target=run_backup, args=(app, task_name), kwargs={"reserved": True},
             daemon=True, name="manual-backup",
         ).start()
     except Exception:

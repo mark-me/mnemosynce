@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from web import scheduler
+from web import runs
 from web.run_state import RunState, state
 
 _SCRIPT = Path(__file__).parent.parent / "src" / "web" / "static" / "js" / "run_status.js"
@@ -43,13 +43,13 @@ def operations(monkeypatch):
 @pytest.fixture()
 def running():
     """A run of two tasks in progress: t0 is busy with its backup."""
-    assert scheduler.try_reserve_run()
+    assert runs.try_reserve_run()
     state.start("t0, t1", tasks=["t0", "t1"], estimates={"t0": {"backup": 600}})
     state.task_started("t0", 1, 2)
     state.step_running("backup")
     yield state
     state.finish(success=True)
-    scheduler.release_run()
+    runs.release_run()
 
 
 # --- run_state ---------------------------------------------------------------
@@ -67,7 +67,7 @@ def test_run_state_keeps_the_tasks_and_their_results():
 
 
 def test_scheduler_records_the_end_of_a_task():
-    handler = scheduler._create_state_handler()
+    handler = runs._create_state_handler()
     log = logging.getLogger("backup_server.test_running")
     state.start("a", tasks=["a"])
     try:

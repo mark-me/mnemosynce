@@ -43,7 +43,8 @@ mnemosynce/
 │       ├── login_limit.py             # A limit on failed logins
 │       ├── csrf.py                    # Protection against cross-site request forgery
 │       ├── redirects.py               # Where to go after a form, without open redirects
-│       ├── scheduler.py               # APScheduler singleton + live log bridging
+│       ├── scheduler.py               # APScheduler singleton: when each task runs
+│       ├── runs.py                    # Runs backups, checks and restores, one at a time
 │       ├── run_state.py               # Thread-safe live run progress (SSE source)
 │       ├── clock.py                   # The server's time zone, for schedules and pages
 │       ├── missed_runs.py             # Heartbeat, interrupted and missed runs
@@ -93,6 +94,6 @@ mnemosynce/
 
 **Single SQLite database, two access paths.** `LogDB` (in `backup_server/database.py`) writes run results; `dashboard_data.py` (in `web/`) reads them with separate read-only queries. Both access the same `log.db` file but are never imported together. The [data model](data-model.md) describes its tables.
 
-**Live progress via SSE.** `RunState` in `run_state.py` is a module-level singleton shared between the scheduler thread (writer) and the Flask SSE endpoint (reader). A `threading.Lock` guards all mutations. The SSE stream in `progress.py` polls `RunState` at 300 ms intervals and pushes `line` and `state` events to the browser.
+**Live progress via SSE.** `RunState` in `run_state.py` is a module-level singleton shared between the thread of the run (writer) and the Flask SSE endpoint (reader). A `threading.Lock` guards all mutations. The SSE stream in `progress.py` polls `RunState` at 300 ms intervals and pushes `line` and `state` events to the browser.
 
 **Setup state is derived from disk.** The four readiness checks are re-derived from the filesystem on every request. The two facts that can't be inferred from disk, which remote hosts passed a connection test and that setup was finished, are kept in `setup_state.json` in the data folder, so they hold for every browser and survive a new login or a restart.
