@@ -4,7 +4,15 @@
 
 **Remember everything.**
 
-A beautiful, reliable backup orchestrator for Linux home servers. Mnemosynce (Mnemosyne + Sync) creates dated snapshots with `rsync`, enforces smart retention policies, syncs to remote storage, and keeps you informed via email - all managed through a clean web dashboard.
+**Backups of everything at home, in folders you can simply open.** Mnemosynce runs on your home server. It copies the folders you choose, from the server itself and from the other machines in the house, keeps earlier versions for years, and puts a second copy somewhere else. You set it up and follow it in your browser.
+
+What makes it different from most backup tools:
+
+- **A backup is a folder** with all your files of that day, not a format of its own: you get a file back by copying it, also without Mnemosynce
+- **Nothing to install on your other machines**: they need only an SSH server and rsync
+- **No account and no cloud service**: both copies are on drives of yours
+
+Another tool may [fit you better](https://mark-me.github.io/mnemosynce/#another-tool), such as when the second copy has to be encrypted.
 
 📖 **[Documentation](https://mark-me.github.io/mnemosynce/)**
 
