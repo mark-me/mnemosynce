@@ -31,9 +31,7 @@ None at the moment.
 
 ## 🌐 Web UI {#web-ui}
 
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| The bar with the steps of the setup wizard marks the first step that is not finished as the one you are on, also when you are on another. A screen reader hears the wrong step too. | High | Low: the wizard works, and the title of the page says where you are. | [#318](https://github.com/mark-me/mnemosynce/issues/318) |
+None at the moment.
 
 ## 🐳 Docker image {#docker}
 
