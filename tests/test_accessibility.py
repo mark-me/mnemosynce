@@ -531,6 +531,7 @@ def test_choose_the_remote_store_on_the_space_page_with_the_keyboard(page, demo)
     try:
         page.set_viewport_size(DESKTOP)
         page.goto(demo.base + "/dashboard/space/nextcloud")
+        page.add_style_tag(content=STILL)            # the colours, not those of a transition
         assert page.locator("#remote-incomplete").is_visible()
         page.set_viewport_size(PHONE)
         assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
