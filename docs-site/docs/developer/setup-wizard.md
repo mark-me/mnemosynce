@@ -12,7 +12,7 @@ The setup wizard is implemented across three modules that together answer one qu
 |--------|---------------|
 | `setup_state.py` | Derives readiness from disk and `setup_state.json`; exposes `get_setup_status()` and `is_setup_complete()` |
 | `setup_guard.py` | `setup_complete_required` decorator — redirects to `/setup/` when incomplete |
-| `routes/setup_wizard.py` | Flask blueprint — five step pages, `POST /setup/stores` and `POST /setup/complete` |
+| `routes/setup_wizard.py` | Flask blueprint — five step pages with the saves of the first two, and `POST /setup/complete` |
 
 ---
 
@@ -139,11 +139,23 @@ When the config is not valid YAML, or not a mapping, `/setup/stores` redirects t
 
 ### The tasks
 
-`/setup/config` is the YAML editor in the wizard. It serves the tasks step, **Write the YAML yourself** and a config that cannot be read. Without a file it shows the example of the editor; with a file without tasks it adds an example of a task to the text, which is saved only when the user saves.
+`/setup/tasks` shows the form of the first task while there is none, and the list of tasks after that; `/setup/tasks/new` and `/setup/tasks/<name>/edit` are the form for the others. It is the first card of the task form (`_task_fields.html`), and saves through `tasks._written()` with `task_form.apply_setup()`: that writes only the name, the source and the excludes, so another field that a task has stays as it is.
+
+The form needs stores and a valid config. `_not_for_the_task_form()` redirects to the stores when they are missing, and to the editor when `_validate()` finds a mistake.
+
+Neither form of the wizard has the note about a host without a trusted key: the connections step is there for that.
+
+### The editor
+
+`/setup/config` is the YAML editor in the wizard, for **Write the YAML yourself** and for a config that the forms cannot use. Without a file it shows the example of the editor; with a file without tasks it adds an example of a task to the text, which is saved only when the user saves.
+
+### The file it leaves
+
+`settings_form._NEW` is what a new configuration starts from: each part with a comment above it. `schedule:` is there without a value, which means no schedule, so that the schedule step writes it under its own comment.
 
 ### `?next=` parameter
 
-Except for the stores, wizard step templates post forms to the **existing** route handlers for config, SSH keys, and schedule, not to new wizard-specific endpoints. Each form action includes `?next=<wizard-step-endpoint>`, the endpoint name rather than a URL:
+Except for the stores and the tasks, wizard step templates post forms to the **existing** route handlers for config, SSH keys, and schedule, not to new wizard-specific endpoints. Each form action includes `?next=<wizard-step-endpoint>`, the endpoint name rather than a URL:
 
 ```html
 <form method="post"

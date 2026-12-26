@@ -1,0 +1,30 @@
+{# The name, the source and what to leave out of a task: in the task form and in the setup
+   wizard. It needs values and logins. #}
+{% import "web/_help.html" as help %}
+{% from "web/_location_fields.html" import location_fields %}
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <div class="mb-3">
+      <label class="form-label fw-semibold" for="name">{{ _("Name") }}</label>
+      <input type="text" class="form-control" id="name" name="name" value="{{ values.name }}" required
+             autocomplete="off" maxlength="100" aria-describedby="name-hint">
+      {{ help.field_hint("name-hint", _("Names the task everywhere: its folder in the stores, its run history, reports and the dashboard. Each task needs a name of its own."),
+              "user/configuration", "task-fields", _("Task fields in the documentation")) }}
+    </div>
+
+    <fieldset class="mb-3">
+      <legend class="form-label fw-semibold fs-6">{{ _("Source") }}</legend>
+      {{ location_fields("source", values, logins, _("Where the source is"), "/data/photos") }}
+      {{ help.field_hint("source-hint", _("What is backed up. A folder on another machine is copied over SSH, with the key of this server; the machines already in the configuration are offered."),
+              "user/configuration", "source-path-formats", _("Source paths in the documentation")) }}
+    </fieldset>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold" for="excludes">{{ _("Leave out") }}</label>
+      <textarea class="form-control font-monospace" id="excludes" name="excludes" rows="3" aria-describedby="excludes-hint"
+                placeholder="{{ _('Nothing left out') }}">{{ values.excludes }}</textarea>
+      {{ help.field_hint("excludes-hint", _("What the backup leaves out, one pattern per line, as rsync reads them: *.tmp leaves out every .tmp file, cache/ every folder named cache."),
+              "user/configuration", "task-fields", _("Task fields in the documentation")) }}
+    </div>
+  </div>
+</div>

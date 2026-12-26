@@ -71,6 +71,10 @@ PAGES = {
     "transfer": ("/transfer/", "transfer.index"),
     "import": (None, "transfer.import_review"),
     "wizard-stores": ("/setup/stores", "setup.step_stores"),
+    "wizard-task": ("/setup/tasks", "setup.step_tasks"),
+    "wizard-tasks": ("/setup/tasks", "setup.step_tasks"),
+    "wizard-task-new": ("/setup/tasks/new", "setup.new_task"),
+    "wizard-task-edit": ("/setup/tasks/nextcloud/edit", "setup.edit_task"),
     "wizard-config": ("/setup/config", "setup.step_config"),
     "wizard-ssh-keys": ("/setup/ssh-keys", "setup.step_ssh_keys"),
     "wizard-connections": ("/setup/connections", "setup.step_connections"),
@@ -535,6 +539,19 @@ def test_set_up_with_the_keyboard(page, demo):
     page.keyboard.press("Enter")
     page.wait_for_selector("h1:text('Caught')")
     assert "%2Fsrv%2Fbackups" in stores[0] and "%2Fmnt%2Fcopy" in stores[0]
+    page.unroute_all()
+
+    demo.state("wizard-task")
+    page.goto(demo.base + "/setup/tasks")
+    task = _caught(page, "/setup/tasks/save")
+    for field, value in (("#name", "photos"), ("#source-path", "/srv/photos"),
+                         ("#excludes", "cache/")):
+        _tab_to(page, field)
+        page.keyboard.type(value)
+    _tab_to(page, "#task-form button[type=submit]")
+    page.keyboard.press("Enter")
+    page.wait_for_selector("h1:text('Caught')")
+    assert "%2Fsrv%2Fphotos" in task[0]
     page.unroute_all()
 
     demo.state("wizard-ssh-keys")

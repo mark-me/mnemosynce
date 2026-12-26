@@ -29,6 +29,9 @@ from web.config_text import (
 FIELDS = ("name", "dir_source", "excludes", "before_backup", "before_backup_timeout",
           "schedule", "sync_bandwidth_limit", "stale_after_days")
 
+# The fields the setup wizard asks for
+SETUP_FIELDS = ("name", "dir_source", "excludes")
+
 # What the form asks of each ready-made dump, in the order it shows them
 DUMP_FIELDS = ("container", "database", "user", "file", "to")
 
@@ -58,6 +61,15 @@ def apply(text: str, old_name: str | None, values: dict) -> str:
         return add_task(text, {field: values[field] for field in FIELDS
                                if values.get(field) is not None})
     return set_settings(text, {field: values.get(field) for field in FIELDS}, FIELDS, old_name)
+
+
+def apply_setup(text: str, old_name: str | None, values: dict) -> str:
+    """As ``apply()``, with only the fields the setup wizard asks for: another
+    field that the task has stays as it is."""
+    values = {field: values.get(field) for field in SETUP_FIELDS}
+    if old_name is None:
+        return apply(text, None, values)
+    return set_settings(text, values, FIELDS, old_name)
 
 
 def delete(text: str, name: str) -> str:

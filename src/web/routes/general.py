@@ -140,12 +140,13 @@ def _changed_stores(written: str) -> list[str]:
 def _notes(written: str, in_use: bool = True) -> list[dict]:
     """What the form says about the settings as typed besides the errors, as
     the task form does (``tasks._notes``). Not in use yet, the stores have no
-    snapshots to say anything about."""
+    snapshots to say anything about, and the setup wizard has a step of its
+    own to test the machines."""
     config = yaml.safe_load(written)
     notes = _changed_stores(written) if in_use else []
     notes += _check_local_paths({**config, "tasks": []})
-    return [{"text": text} for text in notes] + untrusted_host_notes(
-        config.get("dir_backup_remote"))
+    hosts = untrusted_host_notes(config.get("dir_backup_remote")) if in_use else []
+    return [{"text": text} for text in notes] + hosts
 
 
 def _to_confirm(written: str) -> dict | None:

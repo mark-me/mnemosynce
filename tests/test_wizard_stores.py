@@ -25,6 +25,9 @@ dir_backup_remote: backup@nas:/volume1/backups
 email_sender: me@example.com
 email_report: you@example.com
 
+# When the backups run, for every task without a schedule of its own
+schedule:
+
 # What to back up: each task has a name and a source
 tasks: []
 """
@@ -70,7 +73,7 @@ def test_saving_writes_a_file_with_a_comment_per_part(client, config):
     assert response.headers["Location"] == "/setup/"
     assert config.read_text() == WRITTEN
     assert history.versions(config)[0]["source"] == "setup"
-    assert client.get("/setup/").headers["Location"] == "/setup/config"
+    assert client.get("/setup/").headers["Location"] == "/setup/tasks"
 
 
 def test_a_file_without_email(client, config):
@@ -159,7 +162,7 @@ def test_a_file_that_cannot_be_read_opens_in_the_editor(client, config, text, li
     assert config.read_text() == text
 
 
-# --- the tasks, in the editor ---------------------------------------------------
+# --- the YAML editor ---------------------------------------------------
 
 
 def test_the_editor_shows_an_example_of_a_task_that_is_not_saved(client, config):
@@ -209,7 +212,7 @@ def test_a_lost_configuration_starts_the_setup_again(app, client, config):
     _finished(config, True)
     client.post("/setup/stores", data=FORM)
     assert _finished(config) is False
-    assert client.get("/setup/").headers["Location"] == "/setup/config"
+    assert client.get("/setup/").headers["Location"] == "/setup/tasks"
 
 
 def test_a_finished_setup_stays_finished_without_its_last_task(app, client, config):

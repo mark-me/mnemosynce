@@ -598,6 +598,8 @@ def screens(app) -> list[Screen]:
         Screen("connections", "/connections/"),
         Screen("transfer", "/transfer/"),
         Screen("wizard-stores", "/setup/stores", setup=_new_server),
+        Screen("wizard-task", "/setup/tasks", setup=_no_task_yet),
+        Screen("wizard-tasks", "/setup/tasks", setup=_in_the_wizard),
         Screen("wizard-config", "/setup/config", setup=_no_task_yet),
         Screen("wizard-ssh-keys", "/setup/ssh-keys", setup=_in_the_wizard),
         Screen("wizard-connections", "/setup/connections", setup=_in_the_wizard),

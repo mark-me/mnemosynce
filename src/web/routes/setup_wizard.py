@@ -3,14 +3,13 @@
 Provides a five-step guided setup flow for first-time users:
 
     Step 1 — Stores and email  (/setup/stores)
-    Step 2 — Tasks             (/setup/config)
+    Step 2 — Tasks             (/setup/tasks)
     Step 3 — SSH Keys          (/setup/ssh-keys)   skipped when no remote sources
     Step 4 — Connections       (/setup/connections) skipped when no remote sources
     Step 5 — Schedule          (/setup/schedule)
 
-The first step is a form. The second is the YAML editor, which is also there
-for who wants to write the whole configuration, and for a configuration that
-the form cannot read.
+The first two steps are forms. The YAML editor (/setup/config) is there for
+who wants to write the configuration, and for one that the forms cannot read.
 
 The wizard is entered automatically when
 :func:`web.setup_state.is_setup_complete` returns ``False``.  Setup finishes
@@ -41,14 +40,16 @@ from flask import (
     request,
     url_for,
 )
+from markupsafe import escape
 
 from backup_server.config_file import email_addresses
-from web import settings_form
+from web import settings_form, task_form
 from web.auth import login_required
 from web.config_text import add_task
 from web.i18n import N_, _
 from web.mail import read_config, server_label
 from web.routes import general
+from web.routes import tasks as task_pages
 from web.routes.config_editor import _config_path, _read_raw, _validate, _write
 from web.routes.connections import notifications
 from web.routes.ssh_keys import _config_hosts, _list_keys, remote_store
@@ -87,7 +88,7 @@ WIZARD_STEPS: list[dict] = [
         "id": "tasks",
         "label": N_("Tasks"),
         "icon": "bi-list-check",
-        "route": "setup.step_config",
+        "route": "setup.step_tasks",
     },
     {
         "id": "ssh_key",
@@ -342,7 +343,115 @@ def check_stores():
 
 
 # ---------------------------------------------------------------------------
-# Step 2 — Tasks, in the editor
+# Step 2 — Tasks
+# ---------------------------------------------------------------------------
+
+
+def _not_for_the_task_form():
+    """Where to go when a task cannot be written yet: the stores come first,
+    and a mistake in the configuration is put right in the editor. None when
+    the form can be used."""
+    app = current_app._get_current_object()
+    if general._read()[2] or not get_setup_status(app)["stores"]:
+        return redirect(url_for("setup.step_stores"))
+    if _validate(_read_raw()):
+        return redirect(url_for("setup.step_config"))
+    return None
+
+
+def _render_task(values: dict, old_name: str | None = None, errors: list[str] | None = None):
+    status = get_setup_status(current_app._get_current_object())
+    config = general._read()[1]
+    return render_template(
+        "web/wizard_task_form.html",
+        **_step_context(status),
+        values=values,
+        old_name=old_name,
+        errors=errors or [],
+        logins=[location["target"] for location in remote_locations(config)],
+        has_tasks=status["tasks"],
+    ), 422 if errors else 200
+
+
+@bp.route("/tasks")
+@login_required
+def step_tasks():
+    """The tasks so far, to add another one or go on; the form of the first
+    one while there is none."""
+    if elsewhere := _not_for_the_task_form():
+        return elsewhere
+    status = get_setup_status(current_app._get_current_object())
+    if not status["tasks"]:
+        return _render_task(task_form.form_values(None))
+    return render_template("web/wizard_tasks.html", **_step_context(status),
+                           tasks=task_pages._tasks(general._read()[1]),
+                           next_url=_next_url(status, "tasks"))
+
+
+@bp.route("/tasks/new")
+@login_required
+def new_task():
+    """The form for another task."""
+    return _not_for_the_task_form() or _render_task(task_form.form_values(None))
+
+
+@bp.route("/tasks/<name>/edit")
+@login_required
+def edit_task(name: str):
+    """The form for a task that was added before."""
+    if elsewhere := _not_for_the_task_form():
+        return elsewhere
+    task = task_pages._task_or_404(general._read()[1], name)
+    return _render_task(task_form.form_values(task), name)
+
+
+def _missing_in_task(form) -> list[str]:
+    """What the task still needs, in the words of its form."""
+    empty = lambda key: not (form.get(key) or "").strip()  # noqa: E731
+    texts = []
+    if empty("name"):
+        texts.append(_("Fill in a name for the task."))
+    if form.get("source_kind") == "remote" and empty("source_login"):
+        texts.append(_("Fill in the login and the machine of the source."))
+    if empty("source_path"):
+        texts.append(_("Fill in the folder to back up."))
+    return texts
+
+
+@bp.route("/tasks/save", methods=["POST"])
+@login_required
+def save_task():
+    """Write the name, the source and what to leave out of a task, checked as
+    the task form does, and show the tasks."""
+    if elsewhere := _not_for_the_task_form():
+        return elsewhere
+    form = request.form
+    written, errors = None, _missing_in_task(form)
+    if not errors:
+        written, errors = task_pages._written(form, task_form.apply_setup)
+    if written is None or errors:
+        values = {key: form.get(key, "") for key in task_form.form_values(None)}
+        return _render_task(values, form.get("old_name") or None, errors)
+    return _write(written, "setup", _("Task '%(task)s' saved.", task=escape(form["name"].strip())),
+                  done="setup.step_tasks", test_next=False)
+
+
+@bp.route("/tasks/check", methods=["POST"])
+@login_required
+def check_task():
+    """The task as typed, checked. As in the first step, only a save says what
+    is missing."""
+    errors: list[str] = []
+    notes: list[dict] = []
+    if not _missing_in_task(request.form):
+        written, errors = task_pages._written(request.form, task_form.apply_setup)
+        if written and not errors:
+            notes = task_pages._missing_source(written, request.form["name"].strip())
+    return jsonify({"errors": errors, "notes": notes, "next_runs": []})
+
+
+# ---------------------------------------------------------------------------
+# The configuration as YAML, instead of the first two steps
 # ---------------------------------------------------------------------------
 
 # Shown in the editor while the configuration has no task; saved only by a save
