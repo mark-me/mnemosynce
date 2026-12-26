@@ -85,6 +85,106 @@ def test_a_form_that_is_right_gives_no_errors(client, config):
     assert client.post("/general/check", data=FORM).get_json()["errors"] == []
 
 
+# --- when reports are emailed --------------------------------------------------------
+
+REPORTS = {"email_when": "every_run", "email_summary_day": "monday", "email_summary_time": "08:00"}
+WEEKLY = {"email_when": "weekly", "email_summary_day": "friday", "email_summary_time": "18:30"}
+
+
+def test_when_reports_are_emailed_is_shown(client, config):
+    page = _page(client.get("/general/"))
+    assert re.search(r'value="every_run" checked', page)
+    assert '<option value="monday" selected>' in page and 'value="08:00"' in page
+    config.write_text(CONFIG + "email_when: weekly\nemail_summary_day: Friday\n"
+                               "email_summary_time: 18:30\n")       # YAML reads a number here
+    page = _page(client.get("/general/"))
+    chosen, = re.findall(r'name="email_when"[^>]*value="([^"]*)" checked', page)
+    assert chosen == "weekly"
+    assert '<option value="friday" selected>' in page and 'value="18:30"' in page
+
+
+def test_when_reports_are_emailed_is_saved_with_the_rest(client, config):
+    response = client.post("/general/save",
+                           data={**FORM, **WEEKLY, "email_report": "you@example.com"})
+    assert response.headers["Location"] == "/general/"
+    assert config.read_text() == CONFIG.replace("report: me@", "report: you@").replace(
+        "schedule:", "email_when: weekly\nemail_summary_day: friday\n"
+                     "email_summary_time: '18:30'\nschedule:")
+
+
+def test_a_default_is_not_written_and_a_choice_goes_back_to_it(client, config):
+    client.post("/general/save", data={**FORM, **REPORTS})
+    assert config.read_text() == CONFIG
+    client.post("/general/save", data={**FORM, **REPORTS, "email_when": "failures"})
+    assert config.read_text() == CONFIG.replace("schedule:", "email_when: failures\nschedule:")
+    client.post("/general/save", data={**FORM, **REPORTS})
+    assert yaml.safe_load(config.read_text())["email_when"] == "every_run"
+
+
+def test_what_means_the_same_stays_as_it_is_written(client, config):
+    config.write_text(text := CONFIG + "email_when: weekly   # on Fridays\n"
+                                       "email_summary_day: Friday\nemail_summary_time: 8:30\n")
+    client.post("/general/save", data={**FORM, **WEEKLY, "email_summary_time": "08:30",
+                                       "store_warning_days": "30"})
+    assert config.read_text().replace("store_warning_days: 30\n", "") == text
+    client.post("/general/save", data={**FORM, **WEEKLY, "email_summary_time": "09:15"})
+    assert config.read_text() == text.replace("8:30", "09:15")
+
+
+def test_a_form_without_the_reports_leaves_them(client, config):
+    config.write_text(text := CONFIG + "email_when: failures\n")
+    client.post("/general/save", data=FORM)
+    assert config.read_text() == text
+
+
+def test_the_choice_can_be_made_while_email_is_off(client, config):
+    page = _page(client.get("/general/"))
+    note = re.search(r'id="email-off" data-show-when="email=">(.*?)</p>', page, re.S)[1]
+    assert "Email is off: this choice counts once it is on." in note
+    client.post("/general/save", data={**FORM, **WEEKLY, "email": ""})
+    saved = yaml.safe_load(config.read_text())
+    assert saved["email_when"] == "weekly" and "email_sender" not in saved
+
+
+@pytest.mark.parametrize("changed, message", [
+    ({"email_when": "hourly"}, "email_when must be one of"),
+    ({"email_summary_day": "someday"}, "email_summary_day must be a day of the week"),
+    ({"email_summary_time": "25:00"}, 'email_summary_time must be a time such as "08:00"'),
+    ({"email_summary_time": ""}, "Fill in the time of the weekly summary."),
+])
+def test_a_wrong_choice_is_refused(client, config, changed, message):
+    form = {**FORM, **WEEKLY, **changed}
+    assert message in client.post("/general/check", data=form).get_json()["errors"][0]
+    response = client.post("/general/save", data=form)
+    assert response.status_code == 422 and message in _page(response)
+    assert config.read_text() == CONFIG
+
+
+def test_an_empty_time_that_is_not_in_use_is_no_mistake(client, config):
+    client.post("/general/save", data={**FORM, **WEEKLY, "email_when": "failures",
+                                       "email_summary_day": "monday", "email_summary_time": ""})
+    assert config.read_text() == CONFIG.replace("schedule:", "email_when: failures\nschedule:")
+
+
+def test_a_wrong_choice_in_the_file_can_be_put_right(client, config):
+    config.write_text(CONFIG + "email_when: daily\nemail_summary_time: soon\n")
+    page = _page(client.get("/general/"))
+    assert not re.search(r'name="email_when"[^>]*checked', page)       # none of the three
+    form = {**FORM, "email_summary_day": "monday", "email_summary_time": "08:00"}
+    assert client.post("/general/save", data=form).status_code == 422   # nothing was chosen
+    client.post("/general/save", data={**form, "email_when": "weekly"})
+    saved = yaml.safe_load(config.read_text())
+    assert (saved["email_when"], saved["email_summary_time"]) == ("weekly", "08:00")
+
+
+def test_the_schedule_page_says_where_they_went(client, config):
+    page = _page(client.get("/schedule/"))
+    note = re.search(r'<p[^>]*id="email-reports">(.*?)</p>', page, re.S)[1]
+    assert 'href="/general/#email-reports"' in note
+    assert 'name="email_when"' not in page
+    assert 'id="email-reports"' in _page(client.get("/general/"))
+
+
 # --- another store ------------------------------------------------------------------
 
 

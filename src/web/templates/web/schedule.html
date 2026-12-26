@@ -179,60 +179,11 @@
 </div>
 {% endif %}
 
-<!-- When reports are emailed -->
-<div class="card shadow-sm mt-4" id="email-reports">
-  <div class="card-header d-flex align-items-center gap-2">
-    <i class="bi bi-envelope" aria-hidden="true"></i>{{ _("Email reports") }}
-    <span class="ms-auto">{{ help.help_link("user/notifications", "email-reports", _("Email reports in the documentation")) }}</span>
-  </div>
-  <div class="card-body">
-    {% if email_off %}
-    <p class="small mb-3" id="email-off">
-      <i class="bi bi-info-circle me-1" aria-hidden="true"></i>{% trans url=url_for('config_editor.editor') %}No email is sent: <code>email_sender</code> and
-      <code>email_report</code> are not in the <a href="{{ url }}">configuration</a>.
-      The choice below counts once they are.{% endtrans %}
-    </p>
-    {% endif %}
-    <form method="post" action="{{ url_for('schedule.save_email') }}">
-      {{ csrf_field() }}
-      <fieldset class="mb-3">
-        <legend class="form-label small fw-semibold mb-2">{{ _("When to email") }}</legend>
-        {% for value, label, hint in [
-          ("every_run", _("After every run"), _("A report of each run, also when all went well.")),
-          ("failures", _("Only when something failed"), _("A task or step failed, or a run was interrupted or missed.")),
-          ("weekly", _("A weekly summary"), _("The runs of the week, plus a report right away when something failed.")),
-        ] %}
-        <div class="form-check">
-          <input class="form-check-input" type="radio" name="email_when" id="email-when-{{ value }}"
-                 value="{{ value }}" {% if email.when == value %}checked{% endif %}>
-          <label class="form-check-label small" for="email-when-{{ value }}">
-            {{ label }} <span class="text-body-secondary">— {{ hint }}</span>
-          </label>
-        </div>
-        {% endfor %}
-      </fieldset>
-      <div class="row g-2 align-items-end mb-3">
-        <div class="col-auto">
-          <label class="form-label small mb-1" for="email-summary-day">{{ _("Weekly summary on") }}</label>
-          <select class="form-select form-select-sm" name="email_summary_day" id="email-summary-day">
-            {% for day in weekdays %}
-            <option value="{{ day }}" {% if email.day == day %}selected{% endif %}>{{ weekday(loop.index0) }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="col-auto">
-          <label class="form-label small mb-1" for="email-summary-time">{{ _("at") }}</label>
-          <input type="time" class="form-control form-control-sm" name="email_summary_time"
-                 id="email-summary-time" value="{{ email.time }}" required>
-        </div>
-        <div class="col-auto small text-body-secondary">{{ time_zone }}</div>
-      </div>
-      <button type="submit" class="btn btn-primary btn-sm">
-        <i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ _("Save") }}
-      </button>
-    </form>
-  </div>
-</div>
+{# For who follows an old link to it; until v1.6.0 #}
+<p class="small text-body-secondary mt-4 mb-0" id="email-reports">
+  <i class="bi bi-envelope me-1" aria-hidden="true"></i>{% trans url=url_for('general.index', _anchor='email-reports') %}When reports are emailed is now set on the
+  <a href="{{ url }}">General page</a>, with the email addresses.{% endtrans %}
+</p>
 
 <!-- Cron reference -->
 <div class="card shadow-sm mt-4">

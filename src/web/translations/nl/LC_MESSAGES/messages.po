@@ -64,6 +64,10 @@ msgid "Fill in who the emails are from and who gets the reports, or switch email
 msgstr "Vul in van wie de e-mails komen en wie de rapporten krijgt, of zet e-mail uit."
 
 #: src/web/config_forms.py
+msgid "Fill in the time of the weekly summary."
+msgstr "Vul de tijd van de wekelijkse samenvatting in."
+
+#: src/web/config_forms.py
 msgid ""
 "The settings cannot be written into the configuration as it is. Change them in the configuration "
 "editor."
@@ -1479,20 +1483,6 @@ msgstr "Algemeen schema opgeslagen en actief: %(cron)s"
 #: src/web/routes/schedule.py
 msgid "Global schedule saved, but disabled."
 msgstr "Algemeen schema opgeslagen, maar uitgeschakeld."
-
-#: src/web/routes/schedule.py
-msgid "Saved: a report is emailed after every run."
-msgstr "Opgeslagen: je krijgt na elke backup een rapport per e-mail."
-
-#: src/web/routes/schedule.py
-msgid "Saved: a report is emailed only when something failed."
-msgstr "Opgeslagen: je krijgt alleen een rapport per e-mail als er iets is mislukt."
-
-#: src/web/routes/schedule.py
-msgid "Saved: a weekly summary is emailed, and a report when something failed."
-msgstr ""
-"Opgeslagen: je krijgt elke week een samenvatting per e-mail, en een rapport als er iets is "
-"mislukt."
 
 #: src/web/routes/schedule.py
 #, python-format
@@ -3798,6 +3788,54 @@ msgstr ""
 "configuratie staat."
 
 #: src/web/templates/web/general.html
+msgid "Email reports"
+msgstr "Rapporten per e-mail"
+
+#: src/web/templates/web/general.html
+msgid "Email reports in the documentation"
+msgstr "Rapporten per e-mail, in de documentatie"
+
+#: src/web/templates/web/general.html
+msgid "Email is off: this choice counts once it is on."
+msgstr "E-mail staat uit: deze keuze telt zodra e-mail aan staat."
+
+#: src/web/templates/web/general.html
+msgid "When to email"
+msgstr "Wanneer een e-mail"
+
+#: src/web/templates/web/general.html
+msgid "After every run"
+msgstr "Na elke backup"
+
+#: src/web/templates/web/general.html
+msgid "A report of each run, also when all went well."
+msgstr "Een rapport van elke backup, ook als alles goed ging."
+
+#: src/web/templates/web/general.html
+msgid "Only when something failed"
+msgstr "Alleen als er iets is mislukt"
+
+#: src/web/templates/web/general.html
+msgid "A task or step failed, or a run was interrupted or missed."
+msgstr "Een taak of stap is mislukt, of een backup is onderbroken of overgeslagen."
+
+#: src/web/templates/web/general.html
+msgid "A weekly summary"
+msgstr "Een wekelijkse samenvatting"
+
+#: src/web/templates/web/general.html
+msgid "The runs of the week, plus a report right away when something failed."
+msgstr "De backups van de week, en meteen een rapport als er iets is mislukt."
+
+#: src/web/templates/web/general.html
+msgid "Weekly summary on"
+msgstr "Wekelijkse samenvatting op"
+
+#: src/web/templates/web/general.html
+msgid "at"
+msgstr "om"
+
+#: src/web/templates/web/general.html
 msgid "Warn before the local store is full, in days"
 msgstr "Waarschuwen voordat de lokale opslag vol is, in dagen"
 
@@ -3839,8 +3877,8 @@ msgid "Set in another place"
 msgstr "Ergens anders ingesteld"
 
 #: src/web/templates/web/general.html
-msgid "When tasks run and reports are emailed"
-msgstr "Wanneer taken draaien en rapporten worden gemaild"
+msgid "When tasks run"
+msgstr "Wanneer taken draaien"
 
 #: src/web/templates/web/general.html
 msgid "Set it on the Schedule page"
@@ -4087,57 +4125,13 @@ msgid "Use the global schedule"
 msgstr "Algemeen schema gebruiken"
 
 #: src/web/templates/web/schedule.html
-msgid "Email reports"
-msgstr "Rapporten per e-mail"
-
-#: src/web/templates/web/schedule.html
-msgid "Email reports in the documentation"
-msgstr "Rapporten per e-mail, in de documentatie"
-
-#: src/web/templates/web/schedule.html
 #, python-format
 msgid ""
-"No email is sent: <code>email_sender</code> and <code>email_report</code> are not in the <a "
-"href=\"%(url)s\">configuration</a>. The choice below counts once they are."
+"When reports are emailed is now set on the <a href=\"%(url)s\">General page</a>, with the email "
+"addresses."
 msgstr ""
-"Er wordt geen e-mail verstuurd: <code>email_sender</code> en <code>email_report</code> staan niet"
-" in de <a href=\"%(url)s\">configuratie</a>. De keuze hieronder geldt zodra ze er staan."
-
-#: src/web/templates/web/schedule.html
-msgid "When to email"
-msgstr "Wanneer een e-mail"
-
-#: src/web/templates/web/schedule.html
-msgid "After every run"
-msgstr "Na elke backup"
-
-#: src/web/templates/web/schedule.html
-msgid "A report of each run, also when all went well."
-msgstr "Een rapport van elke backup, ook als alles goed ging."
-
-#: src/web/templates/web/schedule.html
-msgid "Only when something failed"
-msgstr "Alleen als er iets is mislukt"
-
-#: src/web/templates/web/schedule.html
-msgid "A task or step failed, or a run was interrupted or missed."
-msgstr "Een taak of stap is mislukt, of een backup is onderbroken of overgeslagen."
-
-#: src/web/templates/web/schedule.html
-msgid "A weekly summary"
-msgstr "Een wekelijkse samenvatting"
-
-#: src/web/templates/web/schedule.html
-msgid "The runs of the week, plus a report right away when something failed."
-msgstr "De backups van de week, en meteen een rapport als er iets is mislukt."
-
-#: src/web/templates/web/schedule.html
-msgid "Weekly summary on"
-msgstr "Wekelijkse samenvatting op"
-
-#: src/web/templates/web/schedule.html
-msgid "at"
-msgstr "om"
+"Wanneer rapporten worden gemaild, stel je nu in op de <a href=\"%(url)s\">pagina Algemeen</a>, "
+"bij de e-mailadressen."
 
 #: src/web/templates/web/schedule.html
 msgid "Cron expressions in short"

@@ -130,7 +130,7 @@ With `enabled: false` the schedule is kept but does not run. In a task, that swi
 
 ## :lucide-sliders-horizontal: The General page
 
-**Settings → :lucide-sliders-horizontal: General** has a form for the settings that concern every task: the local and the remote store, the email addresses, the days before the local store is full at which you are warned, the bandwidth limit of the sync and the monthly check. Each has a line on what it does and what counts when you leave it empty.
+**Settings → :lucide-sliders-horizontal: General** has a form for the settings that concern every task: the local and the remote store, the email addresses, when reports are emailed, the days before the local store is full at which you are warned, the bandwidth limit of the sync and the monthly check. Each has a line on what it does and what counts when you leave it empty.
 
 ![The General page, with the form for the settings of every task](../images/screens/general-light.webp#only-light){ .screenshot loading=lazy }
 ![The General page, with the form for the settings of every task](../images/screens/general-dark.webp#only-dark){ .screenshot loading=lazy }
@@ -139,7 +139,8 @@ With `enabled: false` the schedule is kept but does not run. In a task, that swi
 - **A field left empty** is taken out of the configuration, so its default counts.
 - **The remote store** is a folder on this server, or a login and a folder on another machine; the machines already in the configuration are offered. Another machine leads to the connection test after the save.
 - **A changed store** is written only after you confirm it, as [the snapshots do not move along](#another-store).
-- **When the tasks run and when reports are emailed** is set on the [Schedule page](scheduling.md).
+- **When reports are emailed** can be chosen while email is off too: the choice counts once email is on. The day and time are for the weekly summary. See [email reports](notifications.md#email-reports).
+- **When the tasks run** is set on the [Schedule page](scheduling.md).
 - **The mail server and the notifications** that are set are shown, each with a link to its test on the Connections page. You change them [where you start Mnemosynce](notifications.md#the-mail-server).
 
 The form is checked as you type, with the same checks and messages as a save in the YAML editor. It writes the same `backup_config.yml`, and only the lines of a setting you changed: the comments and everything else stay as they were. Every save is kept in [the history of the configuration](#the-history-of-the-configuration). A file that is not valid YAML cannot be changed here: the page then says so, and links to the line in the editor.

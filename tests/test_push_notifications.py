@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 import socket
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -404,11 +405,18 @@ def test_the_dashboard_warns_when_nobody_is_told(told, client):
 def test_the_pages_without_email(told, client, monkeypatch):
     from web.routes.schedule import _check_mail
 
+    def switched_on():      # the General page shows its note "Email is off" by this switch
+        page = client.get("/general/").data.decode()
+        assert 'id="email-off" data-show-when="email="' in page
+        return "checked" in re.search(r'<input[^>]*name="email"[^>]*>', page)[0]
+
+    monkeypatch.setattr("web.routes.general.is_setup_complete", lambda app: True)
     app = told()
     assert _check_mail(app) is None
-    assert b'id="email-off"' in client.get("/schedule/").data
+    assert client.get("/schedule/").status_code == 200
+    assert not switched_on()
     told(**ADDRESSES)
-    assert b'id="email-off"' not in client.get("/schedule/").data
+    assert switched_on()
 
 
 # --- the test button ----------------------------------------------------------------

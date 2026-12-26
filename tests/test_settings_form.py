@@ -65,7 +65,8 @@ def test_a_new_setting_goes_next_to_the_others():
 def test_every_setting_is_read_and_written():
     config = {"dir_backup_local": "/b", "dir_backup_remote": "u@h:/r", "email_sender": "a@b",
               "email_report": "c@d", "email_admin": "e@f", "store_warning_days": 3,
-              "sync_bandwidth_limit": 0, "monthly_check": False}
+              "sync_bandwidth_limit": 0, "monthly_check": False, "email_when": "weekly",
+              "email_summary_day": "friday", "email_summary_time": "18:30"}
     assert tuple(config) == FIELDS
     assert settings_values(form_values(config), config) == config
     assert yaml.safe_load(apply("", config)) == config

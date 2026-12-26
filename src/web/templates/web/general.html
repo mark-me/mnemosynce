@@ -26,6 +26,47 @@
 
   {% include "web/_stores_email_fields.html" %}
 
+  <div class="card shadow-sm mb-3" id="email-reports">
+    <div class="card-body">
+      <h2 class="h6">{{ _("Email reports") }} {{ help.help_link("user/notifications", "email-reports", _("Email reports in the documentation")) }}</h2>
+      <p class="small mb-3" id="email-off" data-show-when="email=">
+        <i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ _("Email is off: this choice counts once it is on.") }}
+      </p>
+      <fieldset>
+        <legend class="form-label fw-semibold fs-6">{{ _("When to email") }}</legend>
+        {% for value, label, hint in [
+          ("every_run", _("After every run"), _("A report of each run, also when all went well.")),
+          ("failures", _("Only when something failed"), _("A task or step failed, or a run was interrupted or missed.")),
+          ("weekly", _("A weekly summary"), _("The runs of the week, plus a report right away when something failed.")),
+        ] %}
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="email_when" id="email-when-{{ value }}"
+                 value="{{ value }}" {% if values.email_when == value %}checked{% endif %}>
+          <label class="form-check-label" for="email-when-{{ value }}">
+            {{ label }} <span class="text-body-secondary small">— {{ hint }}</span>
+          </label>
+        </div>
+        {% endfor %}
+      </fieldset>
+      <div class="row g-2 align-items-end mt-1" data-show-when="email_when=weekly">
+        <div class="col-auto">
+          <label class="form-label small mb-1" for="email-summary-day">{{ _("Weekly summary on") }}</label>
+          <select class="form-select" name="email_summary_day" id="email-summary-day">
+            {% for day in weekdays %}
+            <option value="{{ day }}" {% if values.email_summary_day == day %}selected{% endif %}>{{ weekday(loop.index0) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-auto">
+          <label class="form-label small mb-1" for="email-summary-time">{{ _("at") }}</label>
+          <input type="time" class="form-control" name="email_summary_time"
+                 id="email-summary-time" value="{{ values.email_summary_time }}">
+        </div>
+        <div class="col-auto small text-body-secondary">{{ time_zone }}</div>
+      </div>
+    </div>
+  </div>
+
   <div class="card shadow-sm mb-3">
     <div class="card-body row g-3">
       <div class="col-sm-6">
@@ -69,7 +110,7 @@
   <div class="card-body">
     <h2 class="h6">{{ _("Set in another place") }}</h2>
     <dl class="row small mb-0">
-      <dt class="col-sm-4">{{ _("When tasks run and reports are emailed") }}</dt>
+      <dt class="col-sm-4">{{ _("When tasks run") }}</dt>
       <dd class="col-sm-8"><a href="{{ url_for('schedule.index') }}">{{ _("Set it on the Schedule page") }}</a></dd>
       <dt class="col-sm-4">{{ _("Mail server") }}</dt>
       <dd class="col-sm-8 text-break">{{ mail_server or _("Not set, or not complete") }} ·

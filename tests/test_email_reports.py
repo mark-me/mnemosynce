@@ -281,33 +281,7 @@ def test_the_config_editor_refuses_a_wrong_choice(app, client):
     assert "email_when must be one of" in resp.get_data(as_text=True)
 
 
-# --- the schedule page --------------------------------------------------------------
-
-
-def test_the_schedule_page_shows_the_choice(app, client):
-    html = client.get("/schedule/").get_data(as_text=True)
-    assert 'value="every_run" checked' in html
-    assert 'value="08:00"' in html
-
-
-def test_the_choice_is_saved_in_the_configuration(app, client):
-    resp = client.post("/schedule/email", data={
-        "email_when": "weekly", "email_summary_day": "friday", "email_summary_time": "18:30"})
-    assert resp.status_code == 302
-    saved = yaml.safe_load(app.config["CONFIG_PATH"].read_text())
-    assert (saved["email_when"], saved["email_summary_day"], saved["email_summary_time"]) == \
-        ("weekly", "friday", "18:30")
-    assert len(saved["tasks"]) == 8
-    html = client.get("/schedule/").get_data(as_text=True)
-    assert 'value="weekly" checked' in html
-    assert '<option value="friday" selected>' in html
-
-
-def test_a_wrong_choice_is_not_saved(app, client):
-    before = app.config["CONFIG_PATH"].read_text()
-    client.post("/schedule/email", data={
-        "email_when": "hourly", "email_summary_day": "monday", "email_summary_time": "08:00"})
-    assert app.config["CONFIG_PATH"].read_text() == before
+# --- run now ----------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("email_when, checked", [("every_run", True), ("failures", False)])
