@@ -30,6 +30,22 @@ bp = Blueprint("connections", __name__, url_prefix="/connections")
 # host hold no slash, so a directory such as /data/a@b:c is not one
 _PASTED_SPEC_RE = re.compile(r"^[^@/\s]+@[^:/\s]+:(.*)$")
 
+# A user or a host, as the configuration takes them, and not with a dash in
+# front, which ssh, ssh-keyscan and ping would read as an option
+_LOGIN_PART_RE = re.compile(r"[^-@/\s][^@/\s]*")
+
+
+def _login_problem(host: str, user: str | None = None) -> str | None:
+    """Why *host*, or *user* when it is given, cannot be used in a command;
+    None when they can."""
+    if user is not None and not _LOGIN_PART_RE.fullmatch(user):
+        return _("'%(name)s' is not a user name: it cannot start with a dash, or have a "
+                 "space, / or @ in it.", name=user)
+    if not _LOGIN_PART_RE.fullmatch(host):
+        return _("'%(name)s' is not the name or address of a machine: it cannot start with a "
+                 "dash, or have a space, / or @ in it.", name=host)
+    return None
+
 
 def _test_ssh(user: str, host: str, path: str) -> dict:
     """Test SSH connectivity to a remote host and optionally a directory path.
@@ -295,6 +311,8 @@ def test_ssh():
     if not user or not host:
         return jsonify({"success": False, "steps": [],
                         "error": _("User and Host are required.")}), 400
+    if problem := _login_problem(host, user):
+        return jsonify({"success": False, "steps": [], "error": problem}), 400
     result = _test_ssh(user, host, path)
     if result.get("success"):
         try:
@@ -326,6 +344,8 @@ def trust_host_key():
     host = data.get("host", "").strip()
     if not host:
         return jsonify({"success": False, "detail": _("Host is required.")}), 400
+    if problem := _login_problem(host):
+        return jsonify({"success": False, "detail": problem}), 400
 
     ssh_dir = Path(current_app.config["DATA_ROOT"]) / "ssh"
     ssh_dir.mkdir(parents=True, exist_ok=True)
@@ -403,6 +423,8 @@ def copy_key():
     if not user or not host or not key_text:
         return jsonify({"success": False,
                         "detail": _("User, host and key are required.")}), 400
+    if problem := _login_problem(host, user):
+        return jsonify({"success": False, "detail": problem}), 400
     if not password:
         detail = _("Password is required to install the key for the first time.")
         return jsonify({"success": False, "detail": detail}), 400
@@ -487,6 +509,8 @@ def create_dir():
     if not user or not host or not path:
         return jsonify({"success": False,
                         "detail": _("User, host and folder are required.")}), 400
+    if problem := _login_problem(host, user):
+        return jsonify({"success": False, "detail": problem}), 400
 
     ssh_opts = [*_ssh_config_args(), "-o", "BatchMode=yes", "-o", "ConnectTimeout=5"]
 

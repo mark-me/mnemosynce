@@ -81,6 +81,31 @@ def test_what_is_missing_is_told_and_nothing_runs(ask, pc, action, sent):
     assert not any(pc.calls(program) for program in ("ping", "ssh", "ssh-keyscan", "sshpass"))
 
 
+BAD = ["-oProxyCommand=touch", "-F", "a b", "a\tb", "a/b", "me@pc"]
+
+
+@pytest.mark.parametrize("bad", BAD)
+@pytest.mark.parametrize("action, field", [
+    (action, field) for action in ACTIONS for field in ("user", "host")
+    if (action, field) != ("trust-host-key", "user")])
+def test_a_user_or_host_that_is_none_is_told_and_nothing_runs(ask, pc, action, field, bad):
+    """A dash in front would make it an option of ssh, ssh-keyscan or ping."""
+    sent = {**LOGIN, "path": "/srv", "key": KEY, "password": PASSWORD, field: bad}
+    code, answer = ask(action, **sent)
+    assert (code, answer["success"]) == (400, False)
+    assert f"'{bad}' is not" in (answer.get("detail") or answer["error"])
+    assert not any(pc.calls(program) for program in ("ping", "ssh", "ssh-keyscan", "sshpass"))
+
+
+@pytest.mark.parametrize("user, host", [
+    ("DOMAIN\\me", "pc"), ("me.too+x_1", "nas-2.example.com"), ("me", "192.168.1.5"),
+    ("me", "fe80::1%eth0"), ("mé", "my_nas")])
+def test_every_name_the_configuration_takes_can_be_used(ask, pc, user, host):
+    ask("ssh", user=user, host=host)
+    assert pc.calls("ssh")[0][-2] == f"{user}@{host}"
+    assert ask("trust-host-key", host=host)[1]["success"]
+
+
 @pytest.mark.parametrize("action", ACTIONS)
 def test_a_body_that_is_not_json_counts_as_empty(client, pc, action):
     response = client.post(f"/connections/{action}", data="{", content_type="application/json")

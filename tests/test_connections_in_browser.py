@@ -94,6 +94,10 @@ def test_the_ordinary_pages(page, pc, new_server, finished):  # noqa: F811
     page.click("#target-trust-1")
     page.wait_for_selector("#target-steps-1:has-text('is trusted already')")
 
+    page.fill("#ssh-user", "-you")
+    page.fill("#ssh-host", "pc")
+    page.click("#ssh-btn")
+    page.wait_for_selector("#ssh-steps:has-text('is not a user name')")
     page.fill("#ssh-user", "you")
     page.fill("#ssh-host", "pc")
     page.click("#ssh-btn")
@@ -105,6 +109,9 @@ def test_the_ordinary_pages(page, pc, new_server, finished):  # noqa: F811
     page.wait_for_selector("#ssh-steps:has-text('exists')")
     assert "Failed:" not in page.text_content("#ssh-steps")
 
+    page.fill("#trust-host", "me@nas")
+    page.click("#trust-btn")
+    page.wait_for_selector("#trust-steps:has-text('is not the name or address')")
     page.fill("#trust-host", "nas")
     page.click("#trust-btn")
     page.wait_for_selector("#trust-steps:has-text('is trusted from now on')")
