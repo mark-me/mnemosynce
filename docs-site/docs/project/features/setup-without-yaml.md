@@ -6,7 +6,7 @@ icon: lucide/wand-sparkles
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.4.0](../roadmap.md#v140) | Done | [#251](https://github.com/mark-me/mnemosynce/issues/251) | [A form for the general settings](settings-form.md), [Setup wizard](../../user/setup-wizard.md) |
+| [v1.4.0](../changelog.md#v140) | Released in v1.4.0: [#271](https://github.com/mark-me/mnemosynce/pull/271), [#272](https://github.com/mark-me/mnemosynce/pull/272), [#274](https://github.com/mark-me/mnemosynce/pull/274) | [#251](https://github.com/mark-me/mnemosynce/issues/251) | [A form for the general settings](settings-form.md), [Setup wizard](../../user/setup-wizard.md) |
 
 ## Why
 
