@@ -49,12 +49,14 @@ A task backs up one folder. Fill in the first one:
 - **Source**: the folder to back up, on this server or on another machine. In Docker, a folder of this server is the path in the container.
 - **Leave out**: what the backup skips, one pattern per line, such as `*.tmp` or `cache/`. You can leave it empty.
 
+When a folder on this server has a database or an app in it, the form names it below the source, as a copy of its files while it runs may not work after a restore. **Use this** fills in what to do, which you can still change; see [Let Mnemosynce find them](databases/index.md#found-in-the-source). A folder on another machine is looked in at [step 4](#step-4-connections), once Mnemosynce can log in there.
+
 **:lucide-save: Save task** shows the tasks so far. **Add another task** gives the form again, **Edit** changes one, and **Next** goes on.
 
 ![Step 2 of the setup wizard: the tasks so far, to add another or go on](../images/screens/wizard-tasks-light.webp#only-light){ .screenshot loading=lazy }
 ![Step 2 of the setup wizard: the tasks so far, to add another or go on](../images/screens/wizard-tasks-dark.webp#only-dark){ .screenshot loading=lazy }
 
-When the backups run is asked in the last step. The other settings of a task, such as a [database dump](databases/index.md), wait in [the task form](configuration.md#the-task-form) on the Tasks page.
+When the backups run is asked in the last step. The other settings of a task, and a [database dump](databases/index.md) that was not proposed, wait in [the task form](configuration.md#the-task-form) on the Tasks page.
 
 #### Write the YAML yourself
 
@@ -103,6 +105,15 @@ Each remote host in the configuration has a card of its own, with its login and 
 
 Then test every machine. When all of them pass, the step is done and you can click **Next**. The email test checks the mail server and does not count for this step, nor does the test of the [notifications](notifications.md#push-notifications), which is there when they are set; without addresses in the configuration there is no email test. If you cannot get a test to pass, click **Skip for now** and fix it later from **Settings → Connections**.
 
+#### Databases on another machine {#databases-on-another-machine}
+
+Once the test of a machine has passed, Mnemosynce looks in the sources of the tasks there. Its card names the databases and apps it finds:
+
+![The card of a machine that passed its test, with two databases in the source of a task](../images/screens/wizard-found-light.webp#only-light){ .screenshot loading=lazy }
+![The card of a machine that passed its test, with two databases in the source of a task](../images/screens/wizard-found-dark.webp#only-dark){ .screenshot loading=lazy }
+
+**See what to do in the task** opens the form of the task, where **Use this** fills in the dump and what to leave out. **Save task** brings you back to this step. You do not have to wait for the look, and you can do this later too: the [task form](configuration.md#the-task-form) looks again each time you open it.
+
 ---
 
 ### Step 5 — Schedule
@@ -140,7 +151,7 @@ A check that fails after setup, for example a schedule you switched off, shows i
 
 You do not have to wait for the schedule. On the dashboard, click **:lucide-play:** next to a task, or **Run now** on the **Progress** or **Schedule** page for all of them. The [Progress page](monitoring.md) shows what happens. The first backup copies everything, so it takes the longest; the ones after it copy only what changed.
 
-When it is done, open **Snapshots** and look for a file you know. Is a source a database or an app? Look at its [recipe](databases/index.md) first: copying the files of a running database is not enough.
+When it is done, open **Snapshots** and look for a file you know. Is a source a database or an app? Look at [what to do with it](databases/index.md) first: copying the files of a running database is not enough.
 
 ---
 

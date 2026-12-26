@@ -6,7 +6,8 @@
  * and "Remove". A new block is a copy of the one in <template id="another-before">,
  * whose names end in 0. After each change a "change" event has checked_form.js show
  * the fields that go with the choices, and check the form. An "add-before" event on the
- * form adds one that is filled in, for js/look_in_source.js. Without this script the
+ * form adds one that is filled in, for js/look_in_source.js, and shows the section when
+ * the setup wizard hid it. Without this script the
  * form changes the blocks there are, and leaves one out with "Nothing".
  */
 (function () {
@@ -74,6 +75,7 @@
       if (input.type === "radio") input.checked = input.value === value;
       else input.value = value;
     }));
+    blocks.closest(".card").hidden = false;
     changed();
     ((focus && named(focus)[0]) || block.querySelector("input:checked")).focus();
   });

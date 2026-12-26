@@ -584,6 +584,20 @@ def _databases_in_the_source() -> Callable[[], None]:
     return undo
 
 
+def _databases_on_a_machine() -> Callable[[], None]:
+    """In the setup wizard, with the laptop tested too: two databases in the source there."""
+    path = DATA / "setup_state.json"
+    in_the_wizard, databases = _in_the_wizard(), _databases_in_the_source()
+    path.write_text(json.dumps({"tested_hosts": ["backup@nas.example", "me@laptop.example"],
+                                "complete": False}))
+
+    def undo() -> None:
+        databases()
+        in_the_wizard()
+
+    return undo
+
+
 def _the_source(page) -> None:
     """The source and what was found in it, at the top of the window."""
     page.wait_for_selector("[data-found] li")
@@ -630,6 +644,8 @@ def screens(app) -> list[Screen]:
         Screen("wizard-config", "/setup/config", setup=_no_task_yet),
         Screen("wizard-ssh-keys", "/setup/ssh-keys", setup=_in_the_wizard),
         Screen("wizard-connections", "/setup/connections", setup=_in_the_wizard),
+        Screen("wizard-found", "/setup/connections", setup=_databases_on_a_machine,
+               wait="#found-2 a:visible", selector="#card-ssh-2"),
         Screen("wizard-schedule", "/setup/schedule", setup=_in_the_wizard),
     ]
 

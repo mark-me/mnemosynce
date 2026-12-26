@@ -2264,7 +2264,7 @@ msgid_plural "Found %(num)s databases and apps in the source."
 msgstr[0] "%(num)s database of app gevonden in de bron."
 msgstr[1] "%(num)s databases en apps gevonden in de bron."
 
-#: src/web/static/js/look_in_source.js
+#: src/web/static/js/look_in_source.js src/web/static/js/wizard_connections.js
 msgid "Could not look for databases in the source."
 msgstr "Kon niet naar databases in de bron zoeken."
 
@@ -2835,6 +2835,23 @@ msgid "Make the folder"
 msgstr "Map maken"
 
 #: src/web/static/js/wizard_connections.js
+msgid "Looking for databases in the tasks on this machine…"
+msgstr "Zoekt naar databases in de taken op deze machine…"
+
+#: src/web/static/js/wizard_connections.js
+#, python-format
+msgid "In the source of %(task)s"
+msgstr "In de bron van %(task)s"
+
+#: src/web/static/js/wizard_connections.js
+msgid "A copy of a database that is in use may not work after a restore."
+msgstr "Een kopie van een database die in gebruik is, werkt na terugzetten misschien niet."
+
+#: src/web/static/js/wizard_connections.js
+msgid "See what to do in the task"
+msgstr "Bekijk in de taak wat je kunt doen"
+
+#: src/web/static/js/wizard_connections.js
 msgid "Enter the password of that machine to install the key."
 msgstr "Vul het wachtwoord van die machine in om de sleutel te installeren."
 
@@ -2920,6 +2937,38 @@ msgstr "Verwijderen"
 #: src/web/templates/web/snapshot_list.html
 msgid "File"
 msgstr "Bestand"
+
+#: src/web/templates/web/_before_fields.html
+msgid "Before the backup"
+msgstr "Vóór de backup"
+
+#: src/web/templates/web/_before_fields.html
+msgid ""
+"Runs on the machine of the source, right before the backup copies: a dump makes a consistent copy"
+" of a database, which the backup then takes."
+msgstr ""
+"Loopt op de machine van de bron, vlak voordat de backup kopieert: een dump maakt een kloppende "
+"kopie van een database, en die gaat dan mee in de backup."
+
+#: src/web/templates/web/_before_fields.html
+msgid "Add another"
+msgstr "Nog een toevoegen"
+
+#: src/web/templates/web/_before_fields.html
+msgid ""
+"They run one after the other, within the time limit together. When one fails, the rest does not "
+"run and nothing is backed up."
+msgstr ""
+"Ze lopen na elkaar, samen binnen de tijdslimiet. Mislukt er een, dan loopt de rest niet en wordt "
+"er geen backup gemaakt."
+
+#: src/web/templates/web/_before_fields.html
+msgid "Time limit, in seconds"
+msgstr "Tijdslimiet, in seconden"
+
+#: src/web/templates/web/_before_fields.html src/web/templates/web/config_editor.html
+msgid "Database settings in the documentation"
+msgstr "Database-instellingen, in de documentatie"
 
 #: src/web/templates/web/_config_change.html
 msgid "removed"
@@ -3509,10 +3558,6 @@ msgstr ""
 #: src/web/templates/web/config_editor.html src/web/templates/web/config_version.html
 msgid "History"
 msgstr "Geschiedenis"
-
-#: src/web/templates/web/config_editor.html src/web/templates/web/task_form.html
-msgid "Database settings in the documentation"
-msgstr "Database-instellingen, in de documentatie"
 
 #: src/web/templates/web/config_editor.html src/web/templates/web/wizard_config.html
 msgid "Saved"
@@ -5054,34 +5099,6 @@ msgstr "De taak verwijderen"
 #, python-format
 msgid "Delete %(name)s"
 msgstr "%(name)s verwijderen"
-
-#: src/web/templates/web/task_form.html
-msgid "Before the backup"
-msgstr "Vóór de backup"
-
-#: src/web/templates/web/task_form.html
-msgid ""
-"Runs on the machine of the source, right before the backup copies: a dump makes a consistent copy"
-" of a database, which the backup then takes."
-msgstr ""
-"Loopt op de machine van de bron, vlak voordat de backup kopieert: een dump maakt een kloppende "
-"kopie van een database, en die gaat dan mee in de backup."
-
-#: src/web/templates/web/task_form.html
-msgid "Add another"
-msgstr "Nog een toevoegen"
-
-#: src/web/templates/web/task_form.html
-msgid ""
-"They run one after the other, within the time limit together. When one fails, the rest does not "
-"run and nothing is backed up."
-msgstr ""
-"Ze lopen na elkaar, samen binnen de tijdslimiet. Mislukt er een, dan loopt de rest niet en wordt "
-"er geen backup gemaakt."
-
-#: src/web/templates/web/task_form.html
-msgid "Time limit, in seconds"
-msgstr "Tijdslimiet, in seconden"
 
 #: src/web/templates/web/task_form.html
 msgid "When the task runs"

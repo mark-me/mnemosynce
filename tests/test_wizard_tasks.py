@@ -2,6 +2,7 @@
 
 import html
 import json
+import sqlite3
 
 import pytest
 import yaml
@@ -39,8 +40,9 @@ def test_the_step_starts_with_the_form_of_the_first_task(client, config):
     assert client.get("/setup/").headers["Location"] == "/setup/tasks"
     page = _page(client.get("/setup/tasks"))
     assert "The first task" in page and 'id="source-path"' in page and 'id="excludes"' in page
-    # Asked elsewhere, or later
-    assert "schedule_kind" not in page and "before_kind" not in page
+    # Asked elsewhere, or only for a database that was found
+    assert "schedule_kind" not in page
+    assert '<div class="card shadow-sm mb-3" hidden>' in page.split('id="before-blocks"')[0]
     assert 'href="/setup/config"' in page
 
 
@@ -129,6 +131,70 @@ def test_a_name_used_twice_is_refused(client, config):
 def test_a_folder_that_is_not_there_is_told(client, config):
     notes = client.post("/setup/tasks/check", data=FORM).json["notes"]
     assert "/data/photos" in notes[0]["text"]
+
+
+DUMP = {"before_kind": "dump", "dump_kind": "sqlite", "dump_file": "/data/photos/a.db"}
+
+
+def test_a_dump_that_was_filled_in_is_saved_and_shown_again(client, config):
+    client.post("/setup/tasks/save", data={**FORM, **DUMP})
+    assert _tasks(config)[0]["before_backup"] == {"sqlite": {"file": "/data/photos/a.db"}}
+    page = _page(client.get("/setup/tasks/photos/edit"))
+    assert 'value="/data/photos/a.db"' in page
+    assert '<div class="card shadow-sm mb-3" hidden>' not in page
+    refused = client.post("/setup/tasks/save", data={
+        **FORM, "source_path": "", "before_kind": "command", "before_command": "one",
+        **{f"{name}_2": value for name, value in DUMP.items()}})
+    assert refused.status_code == 422
+    assert ">one</textarea>" in _page(refused) and 'name="dump_file_2"' in _page(refused)
+    client.post("/setup/tasks/save", data={**FORM, "old_name": "photos", "before_kind": "none"})
+    assert "before_backup" not in _tasks(config)[0]
+
+
+def _look(client, **changed):
+    return client.post("/setup/tasks/look", data={**FORM, **changed}).json
+
+
+def test_only_a_find_is_shown(client, config, tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    assert _look(client, source_path=str(source)) is None
+    with sqlite3.connect(source / "a.db") as db:
+        db.execute("CREATE TABLE t (a)")
+    (found,) = _look(client, source_path=str(source))["found"]
+    assert found["use"]["before"]["dump_file"] == str(source / "a.db")
+    assert _look(client, source_path=str(tmp_path / "gone"))["says"]
+
+
+def test_a_machine_is_looked_at_after_its_test_passed(app, client, config, pc):
+    data = {"source_kind": "remote", "source_login": "me@pc", "source_path": f"{pc.home}/data"}
+    (pc.home / "data").mkdir()
+    with sqlite3.connect(pc.home / "data/a.db") as db:
+        db.execute("CREATE TABLE t (a)")
+    client.post("/setup/tasks/save", data={**FORM, **data})
+    assert _look(client, **data) is None
+    assert client.post("/setup/tasks/photos/look").json is None
+    assert not pc.calls("ssh")
+    with app.app_context():
+        setup_state.mark_connection_tested("me@pc")
+    assert len(_look(client, **data)["found"]) == 1
+    assert len(client.post("/setup/tasks/photos/look").json["found"]) == 1
+    assert client.post("/setup/tasks/nothing/look").status_code == 404
+
+
+def test_the_connections_step_leads_to_the_task_and_back(client, config):
+    client.post("/setup/tasks/save", data={**FORM, "source_kind": "remote",
+                                           "source_login": "me@pc", "source_path": "/data"})
+    page = _page(client.get("/setup/connections"))
+    assert page.count("data-tasks=") == 1, "the store has no task there"
+    edit = "/setup/tasks/photos/edit?next=setup.step_connections"
+    assert f'"edit": "{edit}"' in page
+    form = _page(client.get(edit))
+    assert 'href="/setup/connections" class="btn btn-outline-secondary"' in form
+    save = "/setup/tasks/save?next=setup.step_connections"
+    assert f'action="{save}"' in form
+    assert client.post(save, data={**FORM, "old_name": "photos"}).headers["Location"] \
+        == "/setup/connections"
 
 
 def test_a_task_that_is_not_there(client, config):

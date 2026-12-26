@@ -1,4 +1,4 @@
-/* The databases and apps in the source, below it on the task form.
+/* The databases and apps in the source, below it on the task form and in the setup wizard.
  *
  * It looks when the page opens, when the source changed and with "Look again", by posting the
  * form to data-look-url; web/found_in_source.py gives what is shown. The form can be used and

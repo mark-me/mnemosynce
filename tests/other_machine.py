@@ -70,9 +70,11 @@ def _run(name: str, args: list[str]) -> None:
     if name == "sshpass":
         os.execvp(args[1], args[1:])     # keeps SSHPASS, which ssh below looks at
     quiet, rest = "-q" in args, [a for a in args if a != "-q"]
-    while rest and rest[0] in ("-o", "-F"):
+    user = ""
+    while rest and rest[0] in ("-o", "-F", "-l"):
+        user = f"{rest[1]}@" if rest[0] == "-l" else user        # as rsync gives the login
         rest = rest[2:]
-    login, command = rest
+    login, command = user + rest[0], " ".join(rest[1:])
     if not now["on"]:
         _fail(255, "" if quiet else "ssh: connect to host pc port 22: Connection timed out")
     keys = Path(now["home"]) / ".ssh" / "authorized_keys"
