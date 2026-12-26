@@ -21,6 +21,7 @@ First the code, so no page is rebuilt twice; then the pages. What Mnemosynce doe
 - One place for each thing in the code, with tests on how it works now first · [Design](features/one-place-in-the-code.md) · [#276](https://github.com/mark-me/mnemosynce/issues/276)
 - A Schedule page with every task once; when reports are emailed goes to the General page · [Design](features/calmer-schedule.md) · [#277](https://github.com/mark-me/mnemosynce/issues/277)
 - A dashboard that says how things are now, with the last result of each task · [Design](features/dashboard-now.md) · [#278](https://github.com/mark-me/mnemosynce/issues/278)
+- Failures from long ago can be left out of the success rate: count the runs from a moment you choose · [Design](features/dashboard-now.md#counting-from-a-moment) · [#307](https://github.com/mark-me/mnemosynce/issues/307)
 - A Snapshots page with one menu per snapshot, and the list higher up · [Design](features/calmer-snapshots.md) · [#279](https://github.com/mark-me/mnemosynce/issues/279)
 - One main button per page, and colours that mean something · [Design](features/buttons-and-colours.md) · [#280](https://github.com/mark-me/mnemosynce/issues/280)
 - ✅ A local folder with an `@` and a `:` in its name is no longer taken for another machine · [#281](https://github.com/mark-me/mnemosynce/issues/281)

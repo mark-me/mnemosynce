@@ -26,7 +26,7 @@ You open the dashboard to see whether your backups are in order. The largest fig
 | ------------------- | ---------------------- |
 | See the setup checklist, a running backup and the warnings, and act on them | The same place |
 | See the number of runs, successful, failed and stopped | The history, at the top, for all tasks or one |
-| See the success rate of a task | The history of that task, at the top |
+| See the success rate of a task | The history of that task, at the top, over all runs or [from a moment you choose](#counting-from-a-moment) |
 | See the last run | Per task, in the table |
 | See how full the stores are | The same place |
 | See the usual duration and the space of a task | The same place |
@@ -45,8 +45,19 @@ You open the dashboard to see whether your backups are in order. The largest fig
 - **A step that was skipped** because an earlier one failed shows as skipped, not as failed.
 - **The state is told in words**, not by colour alone, and is also there on a phone.
 
+### Counting from a moment you choose {#counting-from-a-moment}
+
+Failures from long ago, such as those by a fault in Mnemosynce that is fixed, would stay in the success rate for good. **Count again from now**, above the history, starts it over ([#307](https://github.com/mark-me/mnemosynce/issues/307)):
+
+- **It is for the tasks you look at**: all of them, or one. For all tasks it takes the place of what was chosen for a task on its own.
+- **It asks first**, and the history then says since when it counts, with a button to count everything again.
+- **Only the counts change**: the number of runs, successful, failed and stopped, and the success rate. A run counts when it started after that moment.
+- **No run is deleted.** Every run stays in the history, with its steps and logs.
+- **Nothing else looks at that moment**: the line at the top of the dashboard, the warnings, the last good backup, the usual duration and the weekly summary stay as they are.
+
 ## Not included
 
+- Deleting runs from the history: the warnings about late backups and the usual duration need them too, and it could not be undone.
 - Choosing what the dashboard shows.
 - Charts of the runs over time.
 
@@ -56,4 +67,5 @@ You open the dashboard to see whether your backups are in order. The largest fig
 - [ ] Everything in the table above can be found in its new place, with a test for each
 - [ ] The last result of each task shows on a phone
 - [ ] A run that went well takes one line
+- [ ] The runs can be counted from a moment you choose, and all of them again, without deleting any
 - [ ] The monitoring guide and its screenshots are updated, in the app and in Dutch
