@@ -129,6 +129,8 @@ nav = [
         { "Buttons and colours"          = "project/features/buttons-and-colours.md" },
         { "More than one dump"           = "project/features/several-dumps.md" },
         { "Recognise a database or app"  = "project/features/recognise-databases.md" },
+        { "Set the retention policy"     = "project/features/set-the-retention.md" },
+        { "Pin a snapshot"               = "project/features/pin-a-snapshot.md" },
       ]},
       { "Not planned" = [
         { "More than one remote store"   = "project/features/more-remote-stores.md" },
