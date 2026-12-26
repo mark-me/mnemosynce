@@ -404,7 +404,7 @@ def _run(db, name, start, success=True, steps=None):
     db.add_task_run(status)
 
 
-def test_the_summary_counts_runs_per_task_and_lists_what_went_wrong(db):
+def test_the_summary_counts_runs_per_task_and_listswhat_went_wrong(db):
     week = 1_000_000.0
     _run(db, "photos", week + 10)
     _run(db, "photos", week + 20)

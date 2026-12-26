@@ -6,7 +6,7 @@ icon: lucide/scan-search
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.6.0](../roadmap.md#v160) | Planned | [#323](https://github.com/mark-me/mnemosynce/issues/323) | [Databases and apps](../../user/databases/index.md), [Ready-made dump settings](dump-settings.md), [More than one dump for a task](several-dumps.md) |
+| [v1.6.0](../roadmap.md#v160) | In progress | [#323](https://github.com/mark-me/mnemosynce/issues/323) | [Databases and apps](../../user/databases/index.md), [Ready-made dump settings](dump-settings.md), [More than one dump for a task](several-dumps.md) |
 
 ## Why
 
@@ -35,7 +35,7 @@ Below the source in the task form, once the source is filled in:
 | MySQL, MariaDB | `ibdata1` and a folder `mysql/`; MariaDB also has `aria_log_control` | A dump; leaves out the data folder |
 | MongoDB | `WiredTiger` and `storage.bson` | A dump; leaves out the data folder |
 | Redis | `dump.rdb` or `appendonlydir/` | A dump, and says that a Redis used as a cache needs none |
-| An SQLite file | The first 16 bytes of the file | A copy; the file is left out by itself |
+| An SQLite file | Its name, such as `.db` or `.sqlite`, and then the first bytes of the file | A copy; the file is left out by itself |
 | Home Assistant | `.HA_VERSION` and `.storage/` | The command and what to leave out, from the recipe |
 | Vaultwarden | `db.sqlite3` and `rsa_key.pem` | The command and what to leave out, from the recipe |
 | Immich | The `.immich` files in `upload/` and `backups/` | No dump, as Immich makes its own: what to leave out, and a time after Immich's |
@@ -54,7 +54,7 @@ Below the source in the task form, once the source is filled in:
 ### Looking
 
 - **It only reads.** Over SSH it uses the login of the task and what every Linux machine has, and installs nothing ([D2](../decisions.md#d2)). It does not open a database, and does not start, stop or change anything.
-- **It does not hold you up.** The form works while it looks, and a task can be saved before it is done. It stops after 10 seconds, and looks 4 folders deep. When it did not see everything it says so, with the reason: out of time, or folders it may not read.
+- **It does not hold you up.** The form works while it looks, and a task can be saved before it is done. It stops after 10 seconds, and looks 4 folders deep, so `/srv/apps` shows a database in `/srv/apps/shop/db/data`. When it did not see everything it says so, with the reason: out of time, or folders it may not read.
 - **What the task leaves out is not looked at**, and links are not followed: neither is in the backup.
 - **An app goes before its parts.** The SQLite file of Vaultwarden shows as Vaultwarden, not as an SQLite file too.
 - **What is arranged already is not proposed**: a database the task makes a dump of, or whose files it leaves out, and the dump itself.
@@ -83,10 +83,6 @@ Below the source in the task form, once the source is filled in:
 - A database that runs on the machine outside the source: only what a task copies is looked at.
 - A warning on the dashboard for a task that copies a database: Mnemosynce would look at every machine by itself, and it would need a way to say that you know.
 - Restoring a dump from the web UI, which is on the way to [version 2](../roadmap.md#v200).
-
-## Open questions
-
-- **Is 4 folders deep enough?** `/srv/apps/shop/db/data` is within it. To be settled with real folders while it is built.
 
 ## Done when
 

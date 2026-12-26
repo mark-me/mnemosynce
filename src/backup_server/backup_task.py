@@ -8,7 +8,7 @@ import shlex
 import subprocess
 import tempfile
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -43,7 +43,7 @@ Runner = Callable[..., subprocess.CompletedProcess]
 # connecting after this many seconds: a host that is off must not hold the
 # backup until the system's TCP timeout. The step scripts use the same.
 SSH_CONNECT_TIMEOUT = 10
-_SSH_OPTIONS = ("-o", "BatchMode=yes", "-o", f"ConnectTimeout={SSH_CONNECT_TIMEOUT}")
+SSH_OPTIONS = ("-o", "BatchMode=yes", "-o", f"ConnectTimeout={SSH_CONNECT_TIMEOUT}")
 
 # How much of the before_backup command's output goes into its log, per
 # stream: the end of it, where the error usually is. A command that writes a
@@ -89,6 +89,17 @@ def _all_before(task: dict) -> list[_Before]:
             name=f"{before_name(number)} ({dump_name(before)})" if in_list
             else None))
     return found
+
+
+def task_excludes(task: dict, stores: Iterable[str]) -> list[str]:
+    """What the backup of a task with valid dump settings leaves out: its ``excludes``, the
+    *stores* that lie in its source, and the SQLite files it makes a copy of."""
+    excludes = list(exclude_list(task.get("excludes")))
+    by_itself = store_excludes(task["dir_source"], list(stores))
+    for one in each_before(task):
+        if is_dump_settings(one["before_backup"]):
+            by_itself += dump_excludes(one)
+    return excludes + [e for e in dict.fromkeys(by_itself) if e not in excludes]
 
 
 class BackupTask:
@@ -182,19 +193,15 @@ class BackupTask:
         # Dump settings: the command is written from them, holds no password,
         # and so is logged; an SQLite file in the source is left out
         self._before_backup = _all_before(task)
-        excludes = list(exclude_list(task.get("excludes")))
-        excludes += [e for e in store_excludes(self._dir_source, [dir_local, dir_remote])
-                     if e not in excludes]
         self._dumps: list[str] = []
         self._accept_empty = False
         for one in each_before(task):
             if is_dump_settings(one["before_backup"]):
                 self._dumps.append(posixpath.relpath(dump_path(one), source_dir(self._dir_source)))
-                excludes += [e for e in dump_excludes(one) if e not in excludes]
         self._before_backup_timeout = task.get(
             "before_backup_timeout", DEFAULT_BEFORE_BACKUP_TIMEOUT
         )
-        self._write_excludes(excludes)
+        self._write_excludes(task_excludes(task, [dir_local, dir_remote]))
 
     def _write_excludes(self, excludes: list) -> None:
         """Write the task's rsync exclude patterns to the excludes list file.
@@ -687,7 +694,7 @@ class BackupTask:
                 stop; otherwise it finishes first.
             why_failed (Callable | None): Gives the reason that *cmd* failed,
                 or None when it knows none: then it is what the command said
-                (``_what_went_wrong``).
+                (``what_went_wrong``).
 
         Returns:
             bool: True if the step completed successfully, otherwise False.
@@ -709,7 +716,7 @@ class BackupTask:
             if reason := why_failed(result) if why_failed else None:
                 logger.error(reason)
             else:
-                reason = f"The step failed: {_what_went_wrong(result)}"
+                reason = f"The step failed: {what_went_wrong(result)}"
 
         self._end_step(self._ensure_dir_path(dir_from),
                        self._ensure_dir_path(dir_to) if dir_to else None,
@@ -1039,7 +1046,7 @@ class BackupTask:
         cmd = ["ssh"]
         if self._ssh_config_file:
             cmd += ["-F", str(self._ssh_config_file)]
-        cmd += [*_SSH_OPTIONS, *args]
+        cmd += [*SSH_OPTIONS, *args]
         return cmd
 
     def _ensure_dir_path(self, path: str) -> str:
@@ -1121,7 +1128,7 @@ def _last_line(output: str) -> str:
     return (output.strip().splitlines() or [""])[-1].strip()
 
 
-def _what_went_wrong(result: subprocess.CompletedProcess) -> str:
+def what_went_wrong(result: subprocess.CompletedProcess) -> str:
     """The line of a failed step's stderr that says most: the first error of
     rsync or ssh itself, as those after it often follow from it. Not rsync's
     summary, and not that the connection closed: what was said before that
