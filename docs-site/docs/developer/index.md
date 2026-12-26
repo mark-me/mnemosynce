@@ -59,6 +59,7 @@ mnemosynce/
 │       ├── snapshot_chart.py          # The chart of a task's snapshots
 │       ├── task_form.py               # A task as form fields
 │       ├── settings_form.py           # The general settings as form fields
+│       ├── config_file.py             # Reading backup_config.yml, and what is wrong with it
 │       ├── config_text.py             # Writing settings into the file, and what the forms share
 │       ├── i18n.py                    # The language of a page, dates and numbers
 │       ├── messages.py                # The engine's stored messages, in the language of the page

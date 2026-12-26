@@ -3,7 +3,8 @@
 import pytest
 import yaml
 
-from web.routes.config_editor import _syntax_error, _validate
+from web.config_file import problem_text
+from web.routes.config_editor import _validate
 from web.settings_form import FIELDS, apply, form_values, settings_values
 
 CONFIG = """\
@@ -104,7 +105,7 @@ def test_a_file_that_is_not_valid_yaml_is_refused_with_the_line(app):
         apply("dir_backup_local: /b\ntasks:\n  - name: [a\nx: 1\n", {"store_warning_days": 3})
     assert refused.value.problem_mark.line + 1 == 4
     with app.test_request_context():
-        assert "line 4" in _syntax_error(refused.value)
+        assert "line 4" in problem_text(refused.value)
 
 
 def test_a_file_without_settings_is_refused():

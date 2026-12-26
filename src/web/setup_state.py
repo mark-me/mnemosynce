@@ -47,11 +47,11 @@ import tempfile
 from pathlib import Path
 from urllib.parse import quote
 
-import yaml
 from flask import current_app
 
 from backup_server.config_file import EMAIL_KEYS, REQUIRED_KEYS, email_addresses, task_cron
 from backup_server.remote import remote
+from web.config_file import read_file, tasks_of
 
 logger = logging.getLogger(__name__)
 
@@ -69,22 +69,13 @@ _STORES = ("dir_backup_local", "dir_backup_remote")
 # ---------------------------------------------------------------------------
 
 
-def _read_config(app) -> dict | None:
-    """Parse ``backup_config.yml`` once, for all checks of one status request.
-
-    Returns:
-        dict | None: The parsed config, or None when it is missing, cannot be
-        parsed or is not a mapping.
-    """
-    config_path = Path(app.config["CONFIG_PATH"])
-    try:
-        parsed = yaml.safe_load(config_path.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        return None
-    except (OSError, yaml.YAMLError):
-        logger.warning("Cannot read %s", config_path, exc_info=True)
-        return None
-    return parsed if isinstance(parsed, dict) else None
+def _read_config(app) -> dict:
+    """The settings, read once for all checks of one status request. Why they cannot be used is
+    logged, as the wizard comes back for it."""
+    found = read_file(app)
+    if found.error:
+        logger.warning("Cannot use %s", app.config["CONFIG_PATH"], exc_info=found.error)
+    return found.settings
 
 
 def _check_config(parsed: dict | None) -> bool:
@@ -93,11 +84,6 @@ def _check_config(parsed: dict | None) -> bool:
         return False
     required = REQUIRED_KEYS + (EMAIL_KEYS if email_addresses(parsed) else [])
     return all(k in parsed for k in required)
-
-
-def _tasks(parsed: dict | None) -> list[dict]:
-    tasks = (parsed or {}).get("tasks")
-    return [t for t in tasks if isinstance(t, dict)] if isinstance(tasks, list) else []
 
 
 def _check_ssh_key(app) -> bool:
@@ -120,7 +106,7 @@ def _check_schedule(parsed: dict | None) -> bool:
     """Return True if at least one task runs by a schedule: its own, or the
     global one, as the scheduler reads them (``task_cron``)."""
     schedule = (parsed or {}).get("schedule")
-    return any(task_cron(task, schedule) for task in _tasks(parsed))
+    return any(task_cron(task, schedule) for task in tasks_of(parsed or {}))
 
 
 def _has_remote_hosts(parsed: dict | None) -> bool:
@@ -140,7 +126,7 @@ def remote_locations(parsed: dict | None) -> list[dict]:
         (``user@host``), in config order.
     """
     values = [(parsed or {}).get("dir_backup_remote", "")]
-    values += [task.get("dir_source", "") for task in _tasks(parsed)]
+    values += [task.get("dir_source", "") for task in tasks_of(parsed or {})]
     locations: dict[str, dict] = {}
     for value in values:
         there = remote(str(value or "").strip(), as_written=True)

@@ -21,6 +21,7 @@ from backup_server.database import LOCAL, REMOTE, LogDB
 from backup_server.space import retention
 from web.auth import login_required
 from web.clock import show_unix
+from web.config_file import read_config
 from web.dashboard_data import (
     format_bytes,
     format_duration,
@@ -30,7 +31,6 @@ from web.dashboard_data import (
     get_task_stats,
 )
 from web.i18n import _
-from web.mail import read_config
 from web.messages import run_shown, step_name
 from web.missed_runs import missed_run_warnings
 from web.run_state import state as run_state

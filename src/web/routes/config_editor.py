@@ -3,7 +3,6 @@
 import logging
 from pathlib import Path
 
-import yaml
 from flask import (
     Blueprint,
     abort,
@@ -31,6 +30,15 @@ from backup_server.remote import remote
 from web import config_history as history
 from web.auth import login_required
 from web.clock import show_unix
+from web.config_file import (
+    ConfigFile,
+    NoSettings,
+    parse,
+    problem_text,
+    read_config,
+    read_file,
+    tasks_of,
+)
 from web.i18n import _
 from web.messages import stored
 from web.redirects import next_url
@@ -54,17 +62,23 @@ def _config_path():
     return current_app.config["CONFIG_PATH"]
 
 
-def _read_raw() -> str:
-    """Read the current raw YAML configuration text from disk or a template.
+def _shown(file: ConfigFile) -> str:
+    """The text the editor starts with: the file, or an example while there is none."""
+    return file.text if file.exists else _empty_template()
 
-    This returns the saved config file contents when it exists, or a
-    starter template string when no configuration has been created yet.
 
-    Returns:
-        str: The raw YAML configuration text to display in the editor.
-    """
-    path = _config_path()
-    return path.read_text(encoding="utf-8") if path.exists() else _empty_template()
+def _errors(file: ConfigFile) -> list[str]:
+    """What is wrong with the file as it is; nothing while there is none."""
+    if not file.readable:
+        return [file.problem]
+    return _validate(file.text) if file.exists else []
+
+
+def _why_not_saved(raw: str) -> list[str]:
+    """What keeps *raw* from being saved: what is wrong with it, or a file that cannot be read,
+    which a save would replace while nobody has seen it."""
+    now = read_file(current_app)
+    return _validate(raw) or ([] if now.readable else [now.problem])
 
 
 def _empty_template() -> str:
@@ -148,12 +162,9 @@ def _validate(raw_yaml: str) -> list:
         list: A list of error message strings; empty when the configuration is valid.
     """
     errors = []
-    try:
-        parsed = yaml.safe_load(raw_yaml)
-    except yaml.YAMLError as exc:
-        return [_syntax_error(exc)]
-    if not isinstance(parsed, dict):
-        return [_("The configuration must be made of settings, each written as name: value.")]
+    parsed, error = parse(raw_yaml)
+    if not parsed:
+        return [problem_text(error or NoSettings())]
     missing = [k for k in REQUIRED_KEYS if k not in parsed]
     if missing:
         errors.append(_("These settings are missing: %(keys)s", keys=", ".join(missing)))
@@ -190,18 +201,6 @@ def _validate(raw_yaml: str) -> list:
     return errors
 
 
-def _syntax_error(exc: yaml.YAMLError) -> str:
-    """Where the YAML does not parse, in words of our own: the parser's text
-    goes to the log, not into a page or an answer."""
-    logger.debug("YAML refused: %s", exc)
-    mark = getattr(exc, "problem_mark", None)
-    if mark is None:
-        return _("YAML syntax error: the text is not valid YAML.")
-    return _("YAML syntax error on line %(line)s, column %(column)s: check the indentation, "
-             "a missing colon, or a quote that is not closed.",
-             line=int(mark.line) + 1, column=int(mark.column) + 1)
-
-
 def _schedule_errors(schedule, what: str) -> list[str]:
     """Check a ``schedule``: a mapping with a cron expression the scheduler
     can use, and ``enabled`` true or false: without it a schedule does not run
@@ -234,14 +233,9 @@ def _dump_commands(raw_yaml: str) -> list[dict]:
     """The commands written from the dump settings of the tasks in *raw_yaml*,
     for the editor to show what will run: ``{"task", "command"}`` per task
     whose settings are valid. Empty when the YAML does not parse."""
-    try:
-        parsed = yaml.safe_load(raw_yaml)
-    except yaml.YAMLError:
-        return []
-    tasks = parsed.get("tasks") if isinstance(parsed, dict) else None
     commands = []
-    for task in tasks if isinstance(tasks, list) else []:
-        if (isinstance(task, dict) and is_dump_settings(task.get("before_backup"))
+    for task in tasks_of(parse(raw_yaml)[0]):
+        if (is_dump_settings(task.get("before_backup"))
                 and isinstance(task.get("dir_source"), str) and not dump_errors(task)):
             commands.append({"task": task.get("name", "?"), "command": dump_command(task)})
     return commands
@@ -256,12 +250,13 @@ def editor():
     saved configuration file if it exists, or a starter template otherwise.
     """
     session.pop(_SESSION_KEY, None)
-    raw = _read_raw()
+    file = read_file(current_app)
+    raw = _shown(file)
     return render_template(
         "web/config_editor.html",
         raw_yaml=raw,
-        file_exists=_config_path().exists(),
-        errors=[],
+        file_exists=file.exists,
+        errors=[] if file.readable else [file.problem],
         dump_commands=_dump_commands(raw),
     )
 
@@ -280,7 +275,7 @@ def save():
         for invalid input, or a redirect response after a successful save.
     """
     raw = request.form.get("raw_yaml", "")
-    if errors := _validate(raw):
+    if errors := _why_not_saved(raw):
         session[_SESSION_KEY] = raw
         for error in errors:
             flash(escape(error), "danger")
@@ -306,25 +301,16 @@ def _write(raw: str, source: str, saved: str | None = None, done: str | None = N
     wizard goes to ``done`` for changed hosts too, as it tests them later."""
     # Snapshot remote hosts from the current config before overwriting it,
     # so we can detect whether the save changes which hosts need to be reached.
-    old_hosts: set[str] = set()
-    config_path = _config_path()
-    if config_path.exists():
-        try:
-            old_parsed = yaml.safe_load(config_path.read_text(encoding="utf-8"))
-            if isinstance(old_parsed, dict):
-                old_hosts = remote_hosts(old_parsed)
-        except Exception:
-            pass
+    old_hosts = remote_hosts(read_config(current_app))
 
-    history.write_config(config_path, raw, source)
+    history.write_config(_config_path(), raw, source)
     session.pop(_SESSION_KEY, None)
     refresh_jobs(current_app._get_current_object())
 
-    new_parsed = yaml.safe_load(raw)
-    new_hosts = remote_hosts(new_parsed) if isinstance(new_parsed, dict) else set()
-    hosts_changed = new_hosts != old_hosts
+    new_parsed = parse(raw)[0]
+    hosts_changed = remote_hosts(new_parsed) != old_hosts
 
-    path_warnings = _check_local_paths(new_parsed) if isinstance(new_parsed, dict) else []
+    path_warnings = _check_local_paths(new_parsed)
     if path_warnings:
         for w in path_warnings:
             flash(escape(w), "warning")
@@ -367,7 +353,8 @@ def history_list():
     """Every version of the configuration, newest first, each with its change
     against the version before."""
     config = _config_path()
-    history.keep_outside_change(config)
+    if read_file(current_app).readable:
+        history.keep_outside_change(config)
     found = history.versions(config)
     texts = {v["id"]: history.read_version(config, v["id"]) or "" for v in found}
     for index, version in enumerate(found):
@@ -393,7 +380,7 @@ def history_version(version_id: str):
     now, and whether it still passes the checks."""
     text = _version_or_404(version_id)
     config = _config_path()
-    now = config.read_text(encoding="utf-8") if config.exists() else ""
+    now = read_file(current_app).text
     version = next(v for v in history.versions(config) if v["id"] == version_id)
     version["shown"] = show_unix(version["time"], seconds=True)
     return render_template("web/config_version.html", version=version, raw_yaml=text,
@@ -405,7 +392,7 @@ def history_version(version_id: str):
 def history_restore(version_id: str):
     """Put a version back: a save like any other, checked first."""
     text = _version_or_404(version_id)
-    if errors := _validate(text):
+    if errors := _why_not_saved(text):
         for error in errors:
             flash(escape(error), "danger")
         return redirect(url_for("config_editor.history_version", version_id=version_id))

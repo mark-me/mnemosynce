@@ -16,7 +16,6 @@ import logging
 from datetime import date, datetime
 from pathlib import Path
 
-import yaml
 from flask import (
     Blueprint,
     Response,
@@ -33,6 +32,7 @@ from markupsafe import escape
 from web import scheduler, transfer
 from web.auth import login_required
 from web.clock import show
+from web.config_file import read_config
 from web.i18n import N_, _
 from web.routes.config_editor import _check_local_paths
 from web.setup_state import is_setup_complete
@@ -162,11 +162,7 @@ def import_apply(token: str):
     scheduler.refresh_jobs(app)
     logger.info("Import done: %s tasks, %s keys", len(payload.manifest.get("tasks", [])),
                 len(payload.manifest.get("keys", [])))
-    try:
-        parsed = yaml.safe_load(config.read_text(encoding="utf-8"))
-    except (OSError, yaml.YAMLError):
-        parsed = None
-    missing = _check_local_paths(parsed) if isinstance(parsed, dict) else []
+    missing = _check_local_paths(read_config(app))
     return render_template(
         "web/transfer_done.html", manifest=payload.manifest, missing=missing,
         not_in_the_file=[_(item) for item in _NOT_IN_THE_FILE],

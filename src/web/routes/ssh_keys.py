@@ -25,7 +25,6 @@ import re
 import subprocess
 from pathlib import Path
 
-import yaml
 from flask import (
     Blueprint,
     current_app,
@@ -40,6 +39,7 @@ from markupsafe import escape
 from backup_server.remote import remote
 from config import key_hosts
 from web.auth import login_required
+from web.config_file import read_config
 from web.i18n import _
 from web.redirects import next_url
 
@@ -75,13 +75,7 @@ def _config_hosts() -> list[str]:
     """The hosts of the configuration, to offer when a key is tied to hosts."""
     from web.setup_state import remote_locations
 
-    path = Path(current_app.config["CONFIG_PATH"])
-    try:
-        parsed = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None
-    except (OSError, yaml.YAMLError):
-        return []
-    return sorted({loc["host"] for loc in remote_locations(parsed if isinstance(parsed, dict)
-                                                           else None)})
+    return sorted({loc["host"] for loc in remote_locations(read_config(current_app))})
 
 
 def remote_store() -> dict:
@@ -94,13 +88,7 @@ def remote_store() -> dict:
     - ``key``: the key made here for it, as ``_list_keys`` gives one, or None;
     - ``tied``: whether that key is tied to the store's host as it is now.
     """
-    path = Path(current_app.config["CONFIG_PATH"])
-    try:
-        parsed = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None
-    except (OSError, yaml.YAMLError):
-        parsed = None
-    address = str((parsed or {}).get("dir_backup_remote") or "").strip() \
-        if isinstance(parsed, dict) else ""
+    address = str(read_config(current_app).get("dir_backup_remote") or "").strip()
     store: dict = {"kind": "none", "address": address,
                    "mounted": [str(p) for p in key_hosts.mounted_keys()],
                    "key": next((k for k in _list_keys()

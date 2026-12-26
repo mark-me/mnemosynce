@@ -41,6 +41,7 @@ from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
 from config import key_hosts
 from web import config_history
+from web.config_file import parse, tasks_of
 from web.i18n import _
 
 MAGIC = b"MNEMOSYNCE-EXPORT\n"
@@ -127,14 +128,7 @@ def _runs(db: bytes | None) -> int:
 
 
 def _tasks(config_text: str) -> list[str]:
-    import yaml
-
-    try:
-        parsed = yaml.safe_load(config_text)
-    except yaml.YAMLError:
-        return []
-    tasks = parsed.get("tasks") if isinstance(parsed, dict) else None
-    return [str(t.get("name")) for t in tasks or [] if isinstance(t, dict) and t.get("name")]
+    return [str(t["name"]) for t in tasks_of(parse(config_text)[0]) if t.get("name")]
 
 
 def collect(config_path: Path, ssh_dir: Path, db_path: Path, version: str) -> Payload:

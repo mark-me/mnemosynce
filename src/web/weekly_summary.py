@@ -28,7 +28,8 @@ from backup_server.mail_server import MailSettingsError
 from backup_server.notify import email_failed, notify
 from backup_server.weekly_summary import send_summary
 from web.clock import server_zone
-from web.mail import configured_server, notify_settings, read_config
+from web.config_file import read_config
+from web.mail import configured_server, notify_settings
 
 logger = logging.getLogger(__name__)
 

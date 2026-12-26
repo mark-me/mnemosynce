@@ -15,7 +15,8 @@ from backup_server.config_file import email_addresses
 from backup_server.email_report import send_message
 from backup_server.mail_server import MailSettingsError
 from backup_server.notify import Notification, find_notifier, notify
-from web.mail import configured_server, notify_settings, read_config
+from web.config_file import read_config
+from web.mail import configured_server, notify_settings
 from web.messages import stored
 
 logger = logging.getLogger(__name__)
