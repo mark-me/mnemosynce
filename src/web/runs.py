@@ -216,12 +216,13 @@ def close_open_restores(app) -> None:
         logger.warning("Cannot store the restores that were interrupted", exc_info=True)
 
 
-# What is running, so a person can stop it: the signal of a backup, or a check
-# and whether they asked to stop the whole run (the monthly check runs one check
-# per task)
+# What is running, so a person can stop it: the signal of a backup, or the check
+# that is going and whether more are to come (the monthly check runs one check per
+# task), with whether they asked to stop the whole run
 _stop_lock = threading.Lock()
 _current_backup: StopSignal | None = None
 _current_check = None
+_checks_left = False
 _stop_checks = threading.Event()
 
 
@@ -273,18 +274,18 @@ def stop_run(run: str | None = None) -> bool:
             state.stop_requested()
             _current_backup.stop()
             return True
-        check = _current_check
-        if check is None:
+        if _current_check is None and not _checks_left:
             return False
         _stop_checks.set()
         state.stop_requested()
-        check.stop()
+        if _current_check is not None:
+            _current_check.stop()
         return True
 
 
 def _run_checks_locked(app, checks: list, label: str | None) -> None:
     """Body of ``run_checks``; the caller holds the run slot."""
-    global _current_check
+    global _current_check, _checks_left
     from backup_server.backup_task import hold_task_lock
     from backup_server.check import REMOTE
     from backup_server.database import LogDB
@@ -295,11 +296,14 @@ def _run_checks_locked(app, checks: list, label: str | None) -> None:
     first = checks[0]
     other = "the remote store" if first.against == REMOTE else "the source"
     with app.app_context():
-        state.start(task_name=label or f"Check of {first.snapshot} of {first.task} against "
-                                       f"{other}",
-                    tasks=[c.task for c in checks] if len(checks) > 1 else None,
-                    kind="check")
-        _stop_checks.clear()
+        # It can be stopped from the moment it shows
+        with _stop_lock:
+            state.start(task_name=label or f"Check of {first.snapshot} of {first.task} against "
+                                           f"{other}",
+                        tasks=[c.task for c in checks] if len(checks) > 1 else None,
+                        kind="check")
+            _stop_checks.clear()
+            _checks_left = True
         handler = _create_state_handler()
         pkg_logger = _configure_backup_logger(handler)
         ended: list[dict] = []
@@ -307,15 +311,18 @@ def _run_checks_locked(app, checks: list, label: str | None) -> None:
             with LogDB(str(app.config["DB_PATH"])) as log_db:
                 log_db.close_open_checks()
                 for index, check in enumerate(checks, start=1):
-                    if _stop_checks.is_set():
-                        break
+                    # A stop comes before this, and ends the run here, or after it, and
+                    # ends this check
+                    with _stop_lock:
+                        if _stop_checks.is_set():
+                            break
+                        _current_check = check
+                        _checks_left = index < len(checks)
                     if len(checks) > 1:
                         state.task_started(check.task, index, len(checks))
                     check.on_progress = state.check_progress
                     id_check = log_db.start_check(check.task, check.now(), check.snapshot,
                                                   check.against, check.monthly)
-                    with _stop_lock:
-                        _current_check = check
                     try:
                         with hold_task_lock(check.task_dir) as locked:
                             if locked:
@@ -333,12 +340,14 @@ def _run_checks_locked(app, checks: list, label: str | None) -> None:
                     if len(checks) > 1:
                         state.task_ended(check.task, status["success"])
                     ended.append({**status, "id": id_check})
-            state.finish(success=bool(ended) and all(s["success"] for s in ended))
+            state.finish(success=len(ended) == len(checks) and all(s["success"] for s in ended))
         except Exception as exc:
             state.add_line(f"[ERROR] {exc}")
             state.finish(success=False)
             logger.error("The check failed: %s", exc, exc_info=True)
         finally:
+            with _stop_lock:
+                _current_check, _checks_left = None, False
             pkg_logger.removeHandler(handler)
         try:
             tell_checks(app, ended)

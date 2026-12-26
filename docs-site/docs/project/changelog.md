@@ -12,6 +12,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 - Planning the backups and running them are two modules in the code. You notice it only in the log, where a warning or error about a run names the module `runs` instead of `scheduler` ([#346](https://github.com/mark-me/mnemosynce/issues/346))
 
+### 🩹 Fixed
+
+- **Stop** ends the monthly check at any moment. When it came just between two tasks, the page said that the run had ended, and the check went on with the next task ([#361](https://github.com/mark-me/mnemosynce/issues/361))
+
 ## 📦 v1.6.0 {#v160}
 
 <span class="md-tag">Release</span>

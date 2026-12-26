@@ -19,7 +19,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 The settings ask for less: what belongs together is on one page, and what you rarely set is out of the way. It is what was left of the review for [v1.5.0](changelog.md#v150).
 
 - ✅ Planning the backups and running them in two modules, with nothing changed in what they do · [Design](features/planning-and-running.md) · [#346](https://github.com/mark-me/mnemosynce/issues/346)
-- A stop between two tasks of the monthly check that is not lost · [#361](https://github.com/mark-me/mnemosynce/issues/361)
+- ✅ A stop between two tasks of the monthly check that is not lost · [#361](https://github.com/mark-me/mnemosynce/issues/361)
 - One page for the machines, with the key, the host key and the test of each, instead of *SSH Keys* and *Connections* · [Design](features/one-page-for-the-machines.md) · [#347](https://github.com/mark-me/mnemosynce/issues/347)
 - One table on the space page, with a choice between the local and the remote store · [Design](features/one-space-table.md) · [#348](https://github.com/mark-me/mnemosynce/issues/348)
 - Shorter forms for a task and the general settings, with what you rarely set folded · [Design](features/shorter-forms.md) · [#349](https://github.com/mark-me/mnemosynce/issues/349)

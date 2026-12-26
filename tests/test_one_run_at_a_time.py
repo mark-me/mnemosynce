@@ -143,8 +143,9 @@ def bench(app, client, tmp_path, monkeypatch):
 
     def check(self, total=None, on_count=None):
         bench.body("monthly check" if self.monthly else "check", self._stop.is_set)
-        return {**self.refuse(REFUSED % "checked"), "success": True, "completed": True,
-                "stopped": self._stop.is_set(), "message": None}
+        stopped = self._stop.is_set()  # a check that was stopped did not succeed
+        return {**self.refuse(REFUSED % "checked"), "success": not stopped,
+                "completed": not stopped, "stopped": stopped, "message": None}
 
     def restore(self, total=None, on_count=None):
         bench.body("restore", lambda: False)
@@ -243,7 +244,9 @@ def test_a_run_gives_back_its_place_however_it_ends(bench, monkeypatch, kind, en
             bench.let_go.set()
         thread.join(10)
         assert not state.snapshot()["active"]
-        assert state.snapshot()["success"] is not (ending == "an error")
+        # A backup that was stopped is no failure; a check that was did not complete
+        assert state.snapshot()["success"] is (ending == "done"
+                                               or (kind, ending) == ("backup", "stopped"))
     assert not runs.is_run_active()
     assert not runs.stop_run()  # nothing is left to stop
     assert logging.getLogger("backup_server").handlers == handlers
@@ -312,6 +315,49 @@ def test_a_stop_asked_twice_is_one_stop(bench):
     assert bench.stopped == [True, False]
 
 
+@pytest.mark.parametrize("moment, checked", [
+    ("close_open_checks", 0),   # shown, and no task has begun
+    ("start_check", 1),         # the first task is about to begin: it ends at once
+    ("end_check", 1),           # between the first task and the second
+])
+def test_a_stop_at_any_moment_ends_the_monthly_check(bench, monkeypatch, moment, checked):
+    real, answers = getattr(LogDB, moment), []
+
+    def stopped_meanwhile(self, *args, **kwargs):
+        if not answers:
+            assert state.snapshot()["stoppable"]
+            answers.append(runs.stop_run(state.run))
+            assert state.snapshot()["stopping"]
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(LogDB, moment, stopped_meanwhile)
+    bench.let_go.set()
+    bench.run("monthly check")
+    assert answers == [True]
+    assert len(bench.begun) == checked
+    snap = state.snapshot()
+    assert not snap["active"] and snap["success"] is False  # not every task was checked
+    # The next one checks every task again
+    bench.begun.clear()
+    bench.run("monthly check")
+    assert len(bench.begun) == 2 and state.snapshot()["success"]
+
+
+def test_a_stop_after_the_last_task_was_checked_stops_nothing(bench, monkeypatch):
+    real, answers = LogDB.end_check, []
+
+    def stopped_meanwhile(self, *args):
+        if len(bench.begun) == 2:
+            answers.append(runs.stop_run(state.run))
+        return real(self, *args)
+
+    monkeypatch.setattr(LogDB, "end_check", stopped_meanwhile)
+    bench.let_go.set()
+    bench.run("monthly check")
+    assert answers == [False]
+    assert state.snapshot()["success"] and not state.snapshot()["stopping"]
+
+
 # --- a restart ---------------------------------------------------------------
 
 
@@ -363,7 +409,8 @@ def test_running_knows_nothing_of_planning():
 
 
 def test_the_locks_are_used_only_where_they_are():
-    private = {"runs.py": r"_run_lock|_stop_lock|_current_backup|_current_check|_stop_checks",
+    private = {"runs.py": r"_run_lock|_stop_lock|_current_backup|_current_check|_checks_left|"
+                          r"_stop_checks",
                "scheduler.py": r"_config_lock"}
     for home, names in private.items():
         users = {path.name for path in WEB.rglob("*.py")
