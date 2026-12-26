@@ -36,6 +36,17 @@
 </div>
 {% endif %}
 
+{% if summary.total_runs %}
+<!-- The backup runs counted; a restore or a check is no backup -->
+<p class="d-flex flex-wrap column-gap-3 row-gap-1 mb-3" id="run-counts">
+  <span>{% trans count=summary.total_runs %}<strong>{{ count }}</strong> backup{% pluralize %}<strong>{{ count }}</strong> backups{% endtrans %}</span>
+  <span><i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i>{% trans count=summary.successful_runs %}<strong>{{ count }}</strong> successful{% endtrans %}</span>
+  <span><i class="bi bi-x-circle-fill {{ "text-danger" if summary.failed_runs else "text-secondary" }} me-1" aria-hidden="true"></i>{% trans count=summary.failed_runs %}<strong>{{ count }}</strong> failed{% endtrans %}</span>
+  {% if summary.stopped_runs %}<span><i class="bi bi-stop-circle-fill text-secondary me-1" aria-hidden="true"></i>{% trans count=summary.stopped_runs %}<strong>{{ count }}</strong> stopped{% endtrans %}</span>{% endif %}
+  {% if summary.success_rate is not none %}<span class="text-body-secondary">{{ help.hint(_("Success rate: %(rate)s%%", rate=summary.success_rate), _("Without the runs that were stopped")) }}</span>{% endif %}
+</p>
+{% endif %}
+
 {% if runs %}
 <!-- Run list — each run is a collapsible accordion item -->
 <div class="accordion" id="run-accordion">

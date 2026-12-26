@@ -55,6 +55,7 @@ mnemosynce/
 │       ├── mail.py                    # The mail and notification settings of the app
 │       ├── health.py                  # /health and /health/backups
 │       ├── dashboard_data.py          # Read-only SQLite queries for the dashboard
+│       ├── dashboard_now.py           # The line at the top of the dashboard
 │       ├── snapshot_browser.py        # Browse, download and find in the snapshots
 │       ├── snapshot_compare.py        # What changed between two snapshots
 │       ├── snapshot_chart.py          # The chart of a task's snapshots

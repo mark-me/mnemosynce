@@ -321,6 +321,19 @@ def _long_words_on_the_schedule_page(page, demo) -> list[str]:
     return [f"schedule with long words: {wide} pixels wider than a phone"] if wide > 0 else []
 
 
+def _buttons_of_a_task(page, demo) -> list[str]:
+    """Whether the buttons of a task on the dashboard stay in sight, next to a long name: its
+    table scrolls, so the page itself does not get wider."""
+    demo.state("dashboard")
+    page.goto(demo.base + PAGES["dashboard"][0])
+    right = page.evaluate("""() => {
+      const row = document.querySelector('tr[data-task]');
+      row.querySelector('td').firstChild.textContent = 'a_long_name_for_a_task_without_a_space';
+      return row.querySelector('td:last-child a:last-child').getBoundingClientRect().right;
+    }""")
+    return [f"dashboard: the buttons of a task end at {right}"] if right > PHONE["width"] else []
+
+
 @pytest.mark.accessibility
 def test_every_page_in_dutch(chromium, demo):
     """In another language too a page fits a phone, where its longer words may not, and the
@@ -346,7 +359,7 @@ def test_every_page_in_dutch(chromium, demo):
         wide = page.evaluate("() => document.documentElement.scrollWidth - innerWidth")
         if wide > 0:
             wrong.append(f"{name}: {wide} pixels wider than a phone")
-    wrong += _long_words_on_the_schedule_page(page, demo)
+    wrong += _long_words_on_the_schedule_page(page, demo) + _buttons_of_a_task(page, demo)
     # The menu stays on one line of a small window, also with the dot of a running backup and
     # with a wide font, as each system has its own
     demo.state("progress")

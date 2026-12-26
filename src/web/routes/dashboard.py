@@ -5,8 +5,8 @@ setup (``setup_complete_required``).  Unauthenticated users are redirected
 to the login page; users who have not finished the wizard are redirected
 to ``/setup/``.
 
-GET /dashboard/              — summary cards + per-task stats table
-GET /dashboard/history       — paginated run history (all tasks or one task)
+GET /dashboard/              — how the backups are now, the last result per task, recent runs
+GET /dashboard/history       — the runs counted and listed, by page (all tasks or one task)
 GET /dashboard/history/<task> — history filtered to one task
 POST /dashboard/missed/dismiss — stop warning of a missed run
 POST /dashboard/store/accept — use a store that is not the one used before
@@ -14,6 +14,7 @@ POST /dashboard/source/accept — back up a source that has no files any more
 """
 
 import logging
+from datetime import datetime
 
 from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 
@@ -25,16 +26,17 @@ from web.config_file import read_config
 from web.dashboard_data import (
     format_bytes,
     format_duration,
+    get_last_results,
     get_summary,
     get_task_durations,
     get_task_history,
-    get_task_stats,
 )
+from web.dashboard_now import now_line
 from web.i18n import _
 from web.messages import run_shown, step_name
 from web.missed_runs import missed_run_warnings
 from web.run_state import state as run_state
-from web.scheduler import TaskConfigError, is_run_active, load_task_names
+from web.scheduler import TaskConfigError, get_job_status, is_run_active, load_task_names
 from web.setup_guard import setup_complete_required
 from web.stale import late_tasks
 from web.store import local_store, remote_store
@@ -54,7 +56,8 @@ def _db_path():
 @login_required
 @setup_complete_required
 def index():
-    """Render the main dashboard with summary cards, per-task stats, and recent runs.
+    """Render the main dashboard: how the backups are now, the warnings, the last result per
+    task, and the recent runs.
 
     Requires completed setup; redirects to the wizard otherwise.
 
@@ -62,30 +65,33 @@ def index():
         Rendered ``web/dashboard.html`` template.
     """
     db = _db_path()
-    summary = get_summary(db)
     try:
         configured = load_task_names(current_app)
         config_error = None
     except TaskConfigError as exc:
         configured, config_error = [], str(exc)
-    task_stats = _with_space(_with_durations(
-        _with_configured_tasks(get_task_stats(db), configured), get_task_durations(db)
-    ), _last_space(db))
-    # Show the 5 most recent runs inline on the dashboard
-    recent = get_task_history(db, limit=5)
+    results = get_last_results(db)
+    missed, late, stores = _missed_runs(db, configured), _late_tasks(), _stores()
+    refused_stores, empty_sources = _refused_stores(db), _empty_sources(db)
+    warned = {*late, *(source["task"] for source in empty_sources),
+              *(task for run in missed for task in run["tasks"])}
+    warned_stores = {store["which"] for store in refused_stores
+                     + [store for store in stores if store["warning"]]}
     return render_template(
         "web/dashboard.html",
-        summary=summary,
-        task_stats=task_stats,
-        recent=recent,
+        now=now_line(configured, results, warned, warned_stores, _planned()),
+        tasks=_with_space(_with_durations(
+            _task_rows(results, configured), get_task_durations(db)), _last_space(db)),
+        # The 5 most recent runs
+        recent=get_task_history(db, limit=5),
         running=is_run_active(),
         run=run_shown(run_state.snapshot()),
         config_error=config_error,
-        missed=_missed_runs(db, configured),
-        late=_late_tasks(),
-        stores=_stores(),
-        refused_stores=_refused_stores(db),
-        empty_sources=_empty_sources(db),
+        missed=missed,
+        late=late,
+        stores=stores,
+        refused_stores=refused_stores,
+        empty_sources=empty_sources,
         nobody_told=nobody_told(current_app._get_current_object()),
     )
 
@@ -221,43 +227,34 @@ def dismiss_missed():
     return redirect(url_for("dashboard.index"))
 
 
-def _with_configured_tasks(task_stats: list[dict], configured: list[str]) -> list[dict]:
-    """Merge run statistics with the tasks in the config.
+def _planned() -> list[tuple[datetime, str]]:
+    """The next run of each task that has one; empty when it cannot be read."""
+    try:
+        return [(datetime.fromisoformat(task["next_run_iso"]), task["name"])
+                for task in get_job_status(current_app._get_current_object())["tasks"]
+                if task["next_run_iso"]]
+    except Exception:
+        logger.warning("Cannot read when the next backups are", exc_info=True)
+        return []
 
-    Tasks in the config come first, in config order, each marked
-    ``configured`` so the dashboard offers a start button; a task that has
-    never run gets empty statistics.  Tasks found only in the history (removed
-    or renamed since) follow, without a start button.
 
-    Args:
-        task_stats: Per-task statistics from ``get_task_stats``.
-        configured: Task names from ``backup_config.yml``.
+def _task_rows(results: dict[str, dict], configured: list[str]) -> list[dict]:
+    """A row per task: its name, how its last backup went (``get_last_results``), and whether it
+    is ``configured``, so the dashboard offers a start button.
 
-    Returns:
-        One entry per task, with a ``configured`` flag added.
+    The tasks in the config come first, in its order, also those that never ran. Tasks found
+    only in the history, removed or renamed since, follow.
     """
-    by_name = {t["task"]: t for t in task_stats}
-    merged = []
-    for name in configured:
-        stats = by_name.pop(name, None) or {
-            "task": name,
-            "total_runs": 0,
-            "successful": 0,
-            "failed": 0,
-            "stopped": 0,
-            "success_rate": 0,
-            "last_run_ts": "—",
-        }
-        merged.append({**stats, "configured": True})
-    merged.extend({**t, "configured": False} for t in by_name.values())
-    return merged
+    names = configured + sorted(set(results) - set(configured))
+    return [{"task": name, "configured": name in configured,
+             **results.get(name, {"last": None, "counts": None})} for name in names]
 
 
-def _with_durations(task_stats: list[dict], durations: dict[str, dict]) -> list[dict]:
+def _with_durations(rows: list[dict], durations: dict[str, dict]) -> list[dict]:
     """Add how long each task usually takes: ``usual`` for the run as a whole
     and ``usual_steps`` per step, as display strings ("" without history)."""
     result = []
-    for t in task_stats:
+    for t in rows:
         d = durations.get(t["task"])
         steps = (d or {}).get("steps", {})
         result.append({
@@ -282,11 +279,11 @@ def _last_space(db) -> dict[str, dict]:
         return {}
 
 
-def _with_space(task_stats: list[dict], spaces: dict[str, dict]) -> list[dict]:
+def _with_space(rows: list[dict], spaces: dict[str, dict]) -> list[dict]:
     """Add the space a task's snapshots take, ``space`` and ``space_full``, as
     display strings ("" when it was not counted yet)."""
     result = []
-    for t in task_stats:
+    for t in rows:
         space = spaces.get(t["task"])
         result.append({
             **t,
@@ -370,7 +367,7 @@ def history(task_name: str = None):
         Rendered ``web/history.html`` template.
     """
     db = _db_path()
-    summary = get_summary(db)
+    summary = get_summary(db, task_name)
     page = max(1, request.args.get("page", 1, type=int))
     runs = get_task_history(db, task_name=task_name, limit=_PAGE_SIZE * page)
     # Simple pagination: re-slice — good enough for a personal tool
@@ -380,6 +377,7 @@ def history(task_name: str = None):
         "web/history.html",
         task_name=task_name,
         runs=page_runs,
+        summary=summary,
         tasks=summary["tasks"],
         page=page,
         has_more=has_more,

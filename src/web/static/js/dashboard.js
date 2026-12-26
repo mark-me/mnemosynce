@@ -134,13 +134,15 @@
     });
   }
 
-  // After a run, the summary, the task table and the recent runs, as the
+  // After a run, the line at the top, the warnings, the task table and the recent runs, as the
   // server shows them now, without reloading the page
   async function refreshHistory() {
     try {
       const resp = await fetch(window.location.href, { headers: { Accept: "text/html" } });
       if (!resp.ok) return;
       const doc = new DOMParser().parseFromString(await resp.text(), "text/html");
+      const now = doc.getElementById("dashboard-now");
+      if (now) $("dashboard-now").replaceChildren(...now.childNodes);
       const fresh = doc.getElementById("run-history");
       // The keyboard stays on the button it was on
       const at = $("run-history").contains(document.activeElement)

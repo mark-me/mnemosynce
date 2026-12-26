@@ -271,6 +271,61 @@ msgstr "%(mins)s min"
 msgid "%(hours)s h %(mins)s min"
 msgstr "%(hours)s u %(mins)s min"
 
+#: src/web/dashboard_now.py
+#, python-format
+msgid "%(num)s task needs a look: %(tasks)s."
+msgid_plural "%(num)s tasks need a look: %(tasks)s."
+msgstr[0] "%(num)s taak vraagt aandacht: %(tasks)s."
+msgstr[1] "%(num)s taken vragen aandacht: %(tasks)s."
+
+#: src/web/dashboard_now.py
+#, python-format
+msgid "%(num)s task has a good backup."
+msgid_plural "%(num)s tasks have a good backup."
+msgstr[0] "%(num)s taak heeft een goede backup."
+msgstr[1] "%(num)s taken hebben een goede backup."
+
+#: src/web/dashboard_now.py
+#, python-format
+msgid "All %(num)s tasks have a good backup."
+msgstr "Alle %(num)s taken hebben een goede backup."
+
+#: src/web/dashboard_now.py
+#, python-format
+msgid "The first backup is still to come: %(tasks)s."
+msgstr "De eerste backup moet nog komen: %(tasks)s."
+
+#: src/web/dashboard_now.py
+msgid "The local and the remote store need a look."
+msgstr "De lokale en de externe opslag vragen aandacht."
+
+#: src/web/dashboard_now.py
+msgid "The local store needs a look."
+msgstr "De lokale opslag vraagt aandacht."
+
+#: src/web/dashboard_now.py
+msgid "The remote store needs a look."
+msgstr "De externe opslag vraagt aandacht."
+
+#: src/web/dashboard_now.py
+msgid "No backup is planned."
+msgstr "Er is geen backup gepland."
+
+#: src/web/dashboard_now.py
+#, python-format
+msgid "Next: %(when)s (%(tasks)s)."
+msgstr "Volgende: %(when)s (%(tasks)s)."
+
+#: src/web/dashboard_now.py
+#, python-format
+msgid "today at %(time)s"
+msgstr "vandaag om %(time)s"
+
+#: src/web/dashboard_now.py
+#, python-format
+msgid "tomorrow at %(time)s"
+msgstr "morgen om %(time)s"
+
 #: src/web/messages.py
 msgid "Stopped during this step"
 msgstr "Gestopt tijdens deze stap"
@@ -1976,14 +2031,15 @@ msgid "Waiting"
 msgstr "Wacht"
 
 #: src/web/static/js/dashboard.js src/web/static/js/progress.js src/web/templates/web/dashboard.html
+#: src/web/templates/web/history.html src/web/templates/web/progress.html
+#: src/web/templates/web/snapshot_check.html
+msgid "Running"
+msgstr "Bezig"
+
+#: src/web/static/js/dashboard.js src/web/static/js/progress.js src/web/templates/web/dashboard.html
 #: src/web/templates/web/progress.html
 msgid "Stopping…"
 msgstr "Stoppen…"
-
-#: src/web/static/js/dashboard.js src/web/static/js/progress.js src/web/templates/web/history.html
-#: src/web/templates/web/progress.html src/web/templates/web/snapshot_check.html
-msgid "Running"
-msgstr "Bezig"
 
 #: src/web/static/js/dashboard.js src/web/templates/web/dashboard.html
 #: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
@@ -2107,14 +2163,15 @@ msgstr "De snapshot tellen"
 msgid "Checking the source"
 msgstr "De bron bekijken"
 
-#: src/web/static/js/progress.js src/web/templates/web/history.html
-msgid "Skipped"
-msgstr "Overgeslagen"
-
-#: src/web/static/js/progress.js src/web/templates/web/history.html src/web/templates/web/progress.html
+#: src/web/static/js/progress.js src/web/templates/web/dashboard.html
+#: src/web/templates/web/history.html src/web/templates/web/progress.html
 #: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
 msgid "Stopped"
 msgstr "Gestopt"
+
+#: src/web/static/js/progress.js src/web/templates/web/history.html
+msgid "Skipped"
+msgstr "Overgeslagen"
 
 #: src/web/static/js/progress.js src/web/templates/web/progress.html
 #, python-format
@@ -2360,6 +2417,11 @@ msgid "Backup running"
 msgstr "Er wordt een backup gemaakt"
 
 #: src/web/static/js/run_status.js src/web/templates/web/dashboard.html
+#: src/web/templates/web/history.html
+msgid "Succeeded"
+msgstr "Gelukt"
+
+#: src/web/static/js/run_status.js src/web/templates/web/dashboard.html
 #: src/web/templates/web/progress.html
 msgid "running"
 msgstr "bezig"
@@ -2383,10 +2445,6 @@ msgstr "gestopt"
 #: src/web/templates/web/progress.html
 msgid "skipped"
 msgstr "overgeslagen"
-
-#: src/web/static/js/run_status.js src/web/templates/web/history.html
-msgid "Succeeded"
-msgstr "Gelukt"
 
 #: src/web/static/js/run_status.js src/web/templates/web/progress.html
 msgid "pending"
@@ -3381,8 +3439,28 @@ msgid "Back to Mnemosynce"
 msgstr "Terug naar Mnemosynce"
 
 #: src/web/templates/web/dashboard.html
+msgid "Not run yet"
+msgstr "Nog geen backup"
+
+#: src/web/templates/web/dashboard.html
+msgid "Before it:"
+msgstr "Daarvoor:"
+
+#: src/web/templates/web/dashboard.html
 msgid "Full history"
 msgstr "Hele geschiedenis"
+
+#: src/web/templates/web/dashboard.html
+msgid "All is well"
+msgstr "Alles is in orde"
+
+#: src/web/templates/web/dashboard.html
+msgid "Something is wrong"
+msgstr "Er is iets mis"
+
+#: src/web/templates/web/dashboard.html
+msgid "Not complete yet"
+msgstr "Nog niet compleet"
 
 #: src/web/templates/web/dashboard.html
 msgid "Setup checklist"
@@ -3562,23 +3640,6 @@ msgstr "De externe opslag, in de documentatie"
 
 #: src/web/templates/web/dashboard.html
 #, python-format
-msgid "Total runs, %(count)s stopped"
-msgstr "Backups in totaal, %(count)s gestopt"
-
-#: src/web/templates/web/dashboard.html
-msgid "Total runs"
-msgstr "Backups in totaal"
-
-#: src/web/templates/web/dashboard.html
-msgid "Successful"
-msgstr "Gelukt"
-
-#: src/web/templates/web/dashboard.html
-msgid "Last run"
-msgstr "Laatste backup"
-
-#: src/web/templates/web/dashboard.html
-#, python-format
 msgid "of %(size)s, %(share)s%% used"
 msgstr "van %(size)s, %(share)s%% in gebruik"
 
@@ -3627,12 +3688,8 @@ msgstr ""
 "starten:"
 
 #: src/web/templates/web/dashboard.html
-msgid "Runs"
-msgstr "Aantal"
-
-#: src/web/templates/web/dashboard.html
-msgid "Success rate"
-msgstr "Percentage gelukt"
+msgid "Last result"
+msgstr "Laatste resultaat"
 
 #: src/web/templates/web/dashboard.html
 msgid "Usually takes"
@@ -3654,17 +3711,8 @@ msgstr[0] "De limiet is %(num)s dag"
 msgstr[1] "De limiet is %(num)s dagen"
 
 #: src/web/templates/web/dashboard.html
-msgid "Not run yet"
-msgstr "Nog geen backup"
-
-#: src/web/templates/web/dashboard.html
-#, python-format
-msgid "%(count)s stopped: not counted as failed, nor in the success rate"
-msgstr "%(count)s gestopt: telt niet als mislukt, en ook niet mee in het percentage"
-
-#: src/web/templates/web/dashboard.html
-msgid "Stopped each time"
-msgstr "Elke keer gestopt"
+msgid "Not in the configuration any more"
+msgstr "Staat niet meer in de configuratie"
 
 #: src/web/templates/web/dashboard.html
 #, python-format
@@ -3916,6 +3964,37 @@ msgstr "YAML-editor"
 #: src/web/templates/web/history.html
 msgid "Run History"
 msgstr "Geschiedenis"
+
+#: src/web/templates/web/history.html
+#, python-format
+msgid "<strong>%(count)s</strong> backup"
+msgid_plural "<strong>%(count)s</strong> backups"
+msgstr[0] "<strong>%(count)s</strong> backup"
+msgstr[1] "<strong>%(count)s</strong> backups"
+
+#: src/web/templates/web/history.html
+#, python-format
+msgid "<strong>%(count)s</strong> successful"
+msgstr "<strong>%(count)s</strong> gelukt"
+
+#: src/web/templates/web/history.html
+#, python-format
+msgid "<strong>%(count)s</strong> failed"
+msgstr "<strong>%(count)s</strong> mislukt"
+
+#: src/web/templates/web/history.html
+#, python-format
+msgid "<strong>%(count)s</strong> stopped"
+msgstr "<strong>%(count)s</strong> gestopt"
+
+#: src/web/templates/web/history.html
+#, python-format
+msgid "Success rate: %(rate)s%%"
+msgstr "Percentage gelukt: %(rate)s%%"
+
+#: src/web/templates/web/history.html
+msgid "Without the runs that were stopped"
+msgstr "Zonder de backups die zijn gestopt"
 
 #: src/web/templates/web/history.html
 msgid "A file or folder put back in the source."

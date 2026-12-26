@@ -63,9 +63,9 @@ Failures from long ago, such as those by a fault in Mnemosynce that is fixed, wo
 
 ## Done when
 
-- [ ] The first line is right for each case under Rules, with a test for each
-- [ ] Everything in the table above can be found in its new place, with a test for each
-- [ ] The last result of each task shows on a phone
-- [ ] A run that went well takes one line
+- [x] The first line is right for each case under Rules, with a test for each
+- [x] Everything in the table above can be found in its new place, with a test for each
+- [x] The last result of each task shows on a phone
+- [x] A run that went well takes one line
 - [ ] The runs can be counted from a moment you choose, and all of them again, without deleting any
 - [ ] The monitoring guide and its screenshots are updated, in the app and in Dutch

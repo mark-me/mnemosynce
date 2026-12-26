@@ -231,7 +231,7 @@ The dashboard's running card and the navbar's dot use the same snapshot, from `G
 - `base.html` loads the script in operations mode only, then a page's script, such as `dashboard.js`, subscribes with `RunStatus.subscribe(fn)`, and `base.html` starts the one poller with `RunStatus.start(url, initial)`. `initial` is the snapshot in a `<script type="application/json" id="run-state-initial">` element, which the dashboard renders, so the card is right on the first paint.
 - It polls every 2 s while a run is active and every 15 s otherwise, and not while the tab is hidden. An answer that is not JSON (the login page after the session ended) is ignored.
 - `stepProgress`, `taskLabel`, `taskStates`, `outcome`, `announcement` (what a screen reader is told) and `stopQuestion` (what the page asks before it stops a run) turn a snapshot into what is shown. Their texts go through `i18n.js`. They do not touch the page, and `tests/test_dashboard_running.py` and `tests/test_stop_backup.py` run them in Node.
-- When a run it saw running ends, the dashboard fetches itself and swaps the contents of `#run-history` (summary, task table, recent runs) for the fresh ones.
+- When a run it saw running ends, the dashboard fetches itself and swaps the contents of `#dashboard-now` (the line at the top) and `#run-history` (warnings, stores, task table, recent runs) for the fresh ones.
 
 The context processor `inject_run_active` gives every template `run_active` (`scheduler.is_run_active()`), so the dot is right before the first poll.
 
@@ -341,8 +341,8 @@ Key functions:
 
 | Function | Returns |
 |----------|---------|
-| `get_summary(db_path)` | Total/success/failed run counts, last run timestamp, task name list |
-| `get_task_stats(db_path)` | Per-task run counts, success rate, last run timestamp |
+| `get_summary(db_path, task_name=None)` | Of all tasks or of one: total, successful, failed and stopped runs, and the success rate; the name of every task that ran |
+| `get_last_results(db_path)` | Per task its last run, and the last one that nobody stopped: the result and when it started |
 | `get_task_history(db_path, task_name, limit)` | Paginated list of runs with step details, newest first, the restores of `restore_run` and the checks of `check_run` among them: `kind` is `backup`, `restore` or `check`; a restore has the one step `restore`, a check the one step `check` with `id_check` and `monthly`, and both `going` while they run |
 | `get_step_estimates(db_path, step, runs)` | Per task, the median duration in seconds of *step* over its last *runs* successful runs; for the progress bars |
 | `get_task_durations(db_path, runs)` | Per task, the median duration of its last *runs* successful runs as a whole, and of each step; for the dashboard's *Usually takes* column |
