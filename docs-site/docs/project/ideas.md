@@ -31,7 +31,7 @@ Where [version 2](roadmap.md#v200) is heading.
 
 ## 🧘 The web UI and the code {#web-ui-and-code}
 
-What is left of the review for [v1.5.0](roadmap.md#v150):
+What is left of the review for [v1.5.0](changelog.md#v150):
 
 - **One page for the machines**, instead of Connections and SSH keys: per machine its key, whether its host key is trusted, and its test
 - **The space page with one table**, and a choice between the local and the remote store, instead of the same table twice
