@@ -28,8 +28,8 @@ from config.config import TestConfig
 from web import scheduler
 from web.app import create_app
 from web.config_history import versions
+from web.config_save import config_errors
 from web.dashboard_data import get_task_history
-from web.routes.config_editor import _validate
 from web.setup_state import get_setup_status
 
 UPGRADE = Path(__file__).parent / "upgrade"
@@ -98,7 +98,7 @@ def _runs(cfg, kind: str) -> dict[str, int]:
 
 def test_the_configuration_still_passes(upgraded):
     _app, cfg, _root, expected = upgraded
-    assert _validate(cfg.CONFIG_PATH.read_text()) == []
+    assert config_errors(cfg.CONFIG_PATH.read_text()) == []
     tasks = ConfigFile(file_config=str(cfg.CONFIG_PATH)).read()["tasks"]
     assert [t["name"] for t in tasks] == expected["tasks"]
 

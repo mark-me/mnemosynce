@@ -29,7 +29,6 @@ from __future__ import annotations
 
 import logging
 
-import yaml
 from flask import (
     Blueprint,
     current_app,
@@ -45,15 +44,22 @@ from markupsafe import escape
 from backup_server.config_file import email_addresses
 from web import settings_form, task_form
 from web.auth import login_required
-from web.config_file import read_file, tasks_of
+from web.config_file import parse, read_config, read_file, tasks_of
+from web.config_forms import (
+    editor_text,
+    missing_source,
+    no_addresses,
+    settings_notes,
+    store_to_confirm,
+    task_or_404,
+    written_settings,
+    written_task,
+)
+from web.config_save import file_errors, save_config
 from web.config_text import add_task
 from web.i18n import N_, _
 from web.mail import server_label
-from web.routes import general
-from web.routes import tasks as task_pages
-from web.routes.config_editor import _config_path, _errors, _shown, _write
 from web.routes.connections import notifications
-from web.routes.ssh_keys import _config_hosts, _list_keys, remote_store
 from web.scheduler import get_job_status, load_schedule
 from web.setup_state import (
     connection_targets,
@@ -64,6 +70,7 @@ from web.setup_state import (
     remote_locations,
     was_finished,
 )
+from web.ssh_keys import config_hosts, list_keys, remote_store
 
 
 def _parse_remote_hosts() -> list[dict]:
@@ -268,7 +275,7 @@ def _missing(form) -> list[str]:
         texts.append(_("Fill in the folder of the remote store."))
     if form.get("remote_kind") == "remote" and empty("remote_login"):
         texts.append(_("Fill in the login and the machine of the remote store."))
-    return texts + general.no_addresses(form)
+    return texts + no_addresses(form)
 
 
 def _render_stores(values: dict | None = None, errors: list[str] | None = None,
@@ -276,9 +283,10 @@ def _render_stores(values: dict | None = None, errors: list[str] | None = None,
     """The form of the first step, or the editor when the configuration cannot
     be read: that shows what is wrong with it."""
     app = current_app._get_current_object()
-    _text, config, problem = general._read()
-    if problem:
-        return redirect(url_for("setup.step_config", line=problem["line"]))
+    file = read_file(app)
+    config = file.settings
+    if file.error:
+        return redirect(url_for("setup.step_config", line=file.line))
     status = get_setup_status(app)
     if values is None:
         values = settings_form.form_values(config)
@@ -290,7 +298,7 @@ def _render_stores(values: dict | None = None, errors: list[str] | None = None,
         values=values,
         errors=errors or [],
         confirm=confirm,
-        file_exists=_config_path().exists(),
+        file_exists=file.exists,
         logins=[location["target"] for location in remote_locations(config)],
         next_url=_next_url(status, "stores") if status["stores"] else None,
     ), 422 if errors or confirm else 200
@@ -313,18 +321,18 @@ def save_stores():
     values = {key: request.form.get(key, "") for key in settings_form.form_values(None)}
     if missing := _missing(request.form):
         return _render_stores(values, missing)
-    written, errors = general._written(request.form, settings_form.apply_setup)
+    written, errors = written_settings(request.form, settings_form.apply_setup)
     if written is None or errors:
         return _render_stores(values, errors)
-    if was_finished(app) and (confirm := general._to_confirm(written)):
+    if was_finished(app) and (confirm := store_to_confirm(written)):
         return _render_stores(values, confirm=confirm)
-    if not yaml.safe_load(written)["tasks"] and not is_setup_complete(app):
+    if not parse(written)[0]["tasks"] and not is_setup_complete(app):
         try:
             mark_setup_unfinished(app)
         except OSError:
             logger.exception("Cannot store that setup starts again")
-    return _write(written, "setup", _("The stores and the email addresses are saved."),
-                  done="setup.index", test_next=False)
+    return save_config(written, "setup", _("The stores and the email addresses are saved."),
+                       done="setup.index", test_next=False)
 
 
 @bp.route("/stores/check", methods=["POST"])
@@ -337,9 +345,9 @@ def check_stores():
     notes: list[dict] = []
     no_addresses = form.get("email") and not (form.get("email_sender") and form.get("email_report"))
     if not _missing(form) and not no_addresses:
-        written, errors = general._written(form, settings_form.apply_setup)
+        written, errors = written_settings(form, settings_form.apply_setup)
         if written and not errors:
-            notes = general._notes(written, was_finished(current_app._get_current_object()))
+            notes = settings_notes(written, was_finished(current_app._get_current_object()))
     return jsonify({"errors": errors, "notes": notes, "next_runs": []})
 
 
@@ -353,16 +361,17 @@ def _not_for_the_task_form():
     and a mistake in the configuration is put right in the editor. None when
     the form can be used."""
     app = current_app._get_current_object()
-    if general._read()[2] or not get_setup_status(app)["stores"]:
+    file = read_file(app)
+    if file.error or not get_setup_status(app)["stores"]:
         return redirect(url_for("setup.step_stores"))
-    if _errors(read_file(app)):
+    if file_errors(file):
         return redirect(url_for("setup.step_config"))
     return None
 
 
 def _render_task(values: dict, old_name: str | None = None, errors: list[str] | None = None):
     status = get_setup_status(current_app._get_current_object())
-    config = general._read()[1]
+    config = read_config(current_app)
     return render_template(
         "web/wizard_task_form.html",
         **_step_context(status),
@@ -385,7 +394,7 @@ def step_tasks():
     if not status["tasks"]:
         return _render_task(task_form.form_values(None))
     return render_template("web/wizard_tasks.html", **_step_context(status),
-                           tasks=tasks_of(general._read()[1]),
+                           tasks=tasks_of(read_config(current_app)),
                            next_url=_next_url(status, "tasks"))
 
 
@@ -402,7 +411,7 @@ def edit_task(name: str):
     """The form for a task that was added before."""
     if elsewhere := _not_for_the_task_form():
         return elsewhere
-    task = task_pages._task_or_404(general._read()[1], name)
+    task = task_or_404(read_config(current_app), name)
     return _render_task(task_form.form_values(task), name)
 
 
@@ -429,12 +438,13 @@ def save_task():
     form = request.form
     written, errors = None, _missing_in_task(form)
     if not errors:
-        written, errors = task_pages._written(form, task_form.apply_setup)
+        written, errors = written_task(form, task_form.apply_setup)
     if written is None or errors:
         values = {key: form.get(key, "") for key in task_form.form_values(None)}
         return _render_task(values, form.get("old_name") or None, errors)
-    return _write(written, "setup", _("Task '%(task)s' saved.", task=escape(form["name"].strip())),
-                  done="setup.step_tasks", test_next=False)
+    return save_config(written, "setup",
+                       _("Task '%(task)s' saved.", task=escape(form["name"].strip())),
+                       done="setup.step_tasks", test_next=False)
 
 
 @bp.route("/tasks/check", methods=["POST"])
@@ -445,9 +455,9 @@ def check_task():
     errors: list[str] = []
     notes: list[dict] = []
     if not _missing_in_task(request.form):
-        written, errors = task_pages._written(request.form, task_form.apply_setup)
+        written, errors = written_task(request.form, task_form.apply_setup)
         if written and not errors:
-            notes = task_pages._missing_source(written, request.form["name"].strip())
+            notes = missing_source(written, request.form["name"].strip())
     return jsonify({"errors": errors, "notes": notes, "next_runs": []})
 
 
@@ -475,7 +485,7 @@ def step_config():
     app = current_app._get_current_object()
     status = get_setup_status(app)
     file = read_file(app)
-    raw, errors = _shown(file), _errors(file)
+    raw, errors = editor_text(file), file_errors(file)
     example_task = file.exists and not errors and not file.settings.get("tasks")
     if example_task:
         raw = add_task(raw, _EXAMPLE_TASK)
@@ -515,9 +525,9 @@ def step_ssh_keys():
         return redirect(url_for("setup.step_schedule"))
 
     ctx = _step_context(status)
-    ctx["keys"] = _list_keys()
+    ctx["keys"] = list_keys()
     ctx["store"] = remote_store()
-    ctx["known_hosts"] = _config_hosts()
+    ctx["known_hosts"] = config_hosts()
     ctx["next_url"] = _next_url(status, "ssh_key")
     return render_template("web/wizard_ssh_keys.html", **ctx)
 
@@ -554,7 +564,7 @@ def step_connections():
     # Per host the public key to install, so the template can offer it
     # without the user having to navigate away: a key tied to the host, else
     # the first key for every host
-    keys = _list_keys()
+    keys = list_keys()
     for rh in ctx["remote_hosts"]:
         key = next((k for k in keys if rh["host"] in k["hosts"]), None) \
             or next((k for k in keys if not k["hosts"]), None)

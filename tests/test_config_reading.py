@@ -10,8 +10,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from web import config_file, config_history, scheduler
-from web.routes import ssh_keys
+from web import config_file, config_history, scheduler, ssh_keys
 from web.setup_state import connection_targets, get_setup_status, mark_setup_complete
 
 GOOD = yaml.dump({
@@ -116,7 +115,7 @@ def test_nothing_is_known_without_settings(app, config):
         status = get_setup_status(app)
         assert not any(status[key] for key in ("config", "stores", "tasks", "schedule",
                                                "complete", "has_remote_sources"))
-        assert connection_targets(app) == [] == ssh_keys._config_hosts()
+        assert connection_targets(app) == [] == ssh_keys.config_hosts()
         assert ssh_keys.remote_store()["kind"] == "none"
         assert scheduler.load_schedule(app) is None
         assert scheduler.load_task_schedule(app, "docs") is None

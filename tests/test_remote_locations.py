@@ -18,9 +18,9 @@ from backup_server.dumps import source_dir
 from backup_server.remote import why_not_used
 from backup_server.restore import Restore, target_of
 from tests.other_machine import PASSWORD
+from web import config_save, ssh_keys
 from web.config_text import join_location, split_location
 from web.messages import stored
-from web.routes import config_editor, ssh_keys
 from web.setup_state import remote_locations
 
 SCRIPTS = Path(locations.__file__).parent
@@ -220,7 +220,7 @@ def test_the_web_ui_shows_the_other_machine(app, location, user, host, path):
     there = {"user": user, "host": host, "path": path, "target": login}
     assert remote_locations({"dir_backup_remote": location}) == [there]
     assert remote_locations({"tasks": [{"dir_source": f" {location} "}]}) == [there]
-    assert config_editor._check_local_paths({"dir_backup_remote": location,
+    assert config_save.missing_folders({"dir_backup_remote": location,
                                              "tasks": [{"dir_source": location}]}) == []
     store = _store(app, location)
     assert (store["kind"], store["user"], store["host"], store["path"]) == \
@@ -233,7 +233,7 @@ def test_the_web_ui_shows_this_server(app, location):
     assert remote_locations({"dir_backup_remote": location,
                              "tasks": [{"dir_source": location}]}) == []
     with app.test_request_context():
-        assert len(config_editor._check_local_paths(
+        assert len(config_save.missing_folders(
             {"dir_backup_remote": location, "tasks": [{"dir_source": location}]})) == 2
     assert _store(app, location)["kind"] == "local"
 
@@ -244,7 +244,7 @@ def test_a_machine_without_a_folder_is_shown_as_not_complete(app):
         == ["me@pc"]
     assert _store(app, WITHOUT_FOLDER)["kind"] == "remote"
     with app.test_request_context():
-        assert config_editor._check_local_paths({"dir_backup_remote": WITHOUT_FOLDER})
+        assert config_save.missing_folders({"dir_backup_remote": WITHOUT_FOLDER})
 
 
 def _store(app, location) -> dict:

@@ -32,7 +32,7 @@ def config(app, tmp_path, monkeypatch):
     monkeypatch.setitem(app.config, "CONFIG_PATH", path)
     with app.app_context():
         monkeypatch.setattr("web.routes.general.is_setup_complete", lambda app: True)
-        monkeypatch.setattr("web.routes.config_editor.is_setup_complete", lambda app: True)
+        monkeypatch.setattr("web.config_save.is_setup_complete", lambda app: True)
         yield path
 
 

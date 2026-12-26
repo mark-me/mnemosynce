@@ -59,6 +59,62 @@ msgstr ""
 "Fout in de YAML op regel %(line)s, kolom %(column)s: let op het inspringen, een ontbrekende "
 "dubbele punt of een aanhalingsteken dat niet is gesloten."
 
+#: src/web/config_forms.py
+msgid "Fill in who the emails are from and who gets the reports, or switch email off."
+msgstr "Vul in van wie de e-mails komen en wie de rapporten krijgt, of zet e-mail uit."
+
+#: src/web/config_forms.py
+msgid ""
+"The settings cannot be written into the configuration as it is. Change them in the configuration "
+"editor."
+msgstr ""
+"De instellingen kunnen niet in de configuratie worden geschreven zoals die nu is. Wijzig ze in de"
+" configuratie-editor."
+
+#: src/web/config_forms.py
+#, python-format
+msgid ""
+"The snapshots stay in %(old)s: they are not moved, and Mnemosynce no longer shows or cleans them "
+"up. The next backup starts from nothing in %(new)s and copies every file again."
+msgstr ""
+"De snapshots blijven in %(old)s staan: ze worden niet verplaatst, en Mnemosynce toont ze niet "
+"meer en ruimt ze niet meer op. De volgende backup begint in %(new)s bij nul en kopieert elk "
+"bestand opnieuw."
+
+#: src/web/config_forms.py
+#, python-format
+msgid ""
+"The second copies stay in %(old)s: they are not moved, and no longer cleaned up. The next backup "
+"sends every snapshot of the local store to %(new)s, which can take long."
+msgstr ""
+"De tweede kopieën blijven in %(old)s staan: ze worden niet verplaatst en niet meer opgeruimd. De "
+"volgende backup stuurt elke snapshot van de lokale opslag naar %(new)s, en dat kan lang duren."
+
+#: src/web/config_forms.py
+msgid ""
+"The task cannot be written into the configuration as it is. Open the configuration editor to fix "
+"the file."
+msgstr ""
+"De taak kan niet in de configuratie worden gezet zoals die nu is. Open de configuratie-editor om "
+"het bestand te herstellen."
+
+#: src/web/config_forms.py
+#, python-format
+msgid "Mnemosynce has no trusted host key for %(host)s yet: trust it and test the connection."
+msgstr ""
+"Mnemosynce heeft nog geen vertrouwde hostsleutel voor %(host)s: vertrouw die en test de "
+"verbinding."
+
+#: src/web/config_forms.py src/web/routes/schedule.py
+#, python-format
+msgid "There is no task '%(task)s' in the configuration any more."
+msgstr "Taak '%(task)s' staat niet meer in de configuratie."
+
+#: src/web/config_forms.py src/web/routes/setup_wizard.py src/web/templates/web/base.html
+#: src/web/templates/web/index.html src/web/templates/web/wizard_connections.html
+msgid "Connections"
+msgstr "Verbindingen"
+
 #: src/web/config_history.py
 msgid "Configuration editor"
 msgstr "Configuratie-editor"
@@ -94,6 +150,93 @@ msgstr "Gewijzigd buiten Mnemosynce om"
 #: src/web/config_history.py
 msgid "As it was before the history began"
 msgstr "Zoals het was voordat de geschiedenis begon"
+
+#: src/web/config_save.py
+#, python-format
+msgid "These settings are missing: %(keys)s"
+msgstr "Deze instellingen ontbreken: %(keys)s"
+
+#: src/web/config_save.py
+#, python-format
+msgid "Each task needs a name of its own; used more than once: %(names)s."
+msgstr "Elke taak heeft een eigen naam nodig; vaker gebruikt: %(names)s."
+
+#: src/web/config_save.py
+#, python-format
+msgid "Task %(number)s must be made of settings, each written as name: value."
+msgstr "Taak %(number)s moet uit instellingen bestaan, elk geschreven als naam: waarde."
+
+#: src/web/config_save.py
+#, python-format
+msgid "Task '%(task)s' lacks the setting '%(key)s'."
+msgstr "In taak '%(task)s' ontbreekt de instelling '%(key)s'."
+
+#: src/web/config_save.py
+#, python-format
+msgid "Task '%(task)s': its schedule"
+msgstr "Taak '%(task)s': het eigen schema"
+
+#: src/web/config_save.py
+msgid "'tasks' must be a list, in which each task starts with a dash (-)."
+msgstr "'tasks' moet een lijst zijn, waarin elke taak met een streepje (-) begint."
+
+#: src/web/config_save.py
+#, python-format
+msgid "%(what)s needs a cron expression, such as cron: \"0 3 * * *\"."
+msgstr "%(what)s heeft een cron-expressie nodig, zoals cron: \"0 3 * * *\"."
+
+#: src/web/config_save.py
+#, python-format
+msgid "%(what)s: the cron expression '%(cron)s' needs exactly 5 fields: minute hour day month weekday."
+msgstr "%(what)s: de cron-expressie '%(cron)s' moet precies 5 velden hebben: minuut uur dag maand weekdag."
+
+#: src/web/config_save.py
+#, python-format
+msgid ""
+"%(what)s: the cron expression '%(cron)s' is not valid: each field takes a number in its range, a "
+"list, a range or *: minute 0-59, hour 0-23, day 1-31, month 1-12, weekday 0-6."
+msgstr ""
+"%(what)s: de cron-expressie '%(cron)s' klopt niet: in elk veld komt een getal binnen het bereik, "
+"een lijst, een reeks of *: minuut 0-59, uur 0-23, dag 1-31, maand 1-12, weekdag 0-6."
+
+#: src/web/config_save.py
+#, python-format
+msgid "%(what)s needs enabled: true to run, or enabled: false to keep it without running."
+msgstr ""
+"%(what)s heeft enabled: true nodig om te lopen, of enabled: false om het te bewaren zonder dat "
+"het loopt."
+
+#: src/web/config_save.py
+#, python-format
+msgid ""
+"Folder not found: \"%(path)s\" (%(field)s). Check the path, and in Docker that the folder is "
+"mounted in the container."
+msgstr ""
+"Map niet gevonden: \"%(path)s\" (%(field)s). Controleer het pad, en in Docker of de map aan de "
+"container is gekoppeld."
+
+#: src/web/config_save.py
+#, python-format
+msgid ""
+"Folder not found: \"%(path)s\" (task \"%(task)s\"). Check the path, and in Docker that the folder"
+" is mounted in the container."
+msgstr ""
+"Map niet gevonden: \"%(path)s\" (taak \"%(task)s\"). Controleer het pad, en in Docker of de map "
+"aan de container is gekoppeld."
+
+#: src/web/config_save.py
+msgid "Configuration saved. It names other machines than before: test the connections below again."
+msgstr ""
+"De configuratie is opgeslagen. Er staan andere machines in dan eerst: test hieronder de "
+"verbindingen opnieuw."
+
+#: src/web/config_save.py
+msgid "Configuration saved successfully."
+msgstr "De configuratie is opgeslagen."
+
+#: src/web/config_save.py src/web/templates/web/task_form.html
+msgid "The global schedule"
+msgstr "Het algemene schema"
 
 #: src/web/csrf.py
 msgid "The page was open too long or came from elsewhere. Reload it and try again."
@@ -1068,99 +1211,12 @@ msgid "the previous run of the task was still waiting for another task's run to 
 msgstr "de vorige backup van de taak wachtte nog tot die van een andere taak klaar was"
 
 #: src/web/routes/config_editor.py
-#, python-format
-msgid ""
-"Folder not found: \"%(path)s\" (%(field)s). Check the path, and in Docker that the folder is "
-"mounted in the container."
-msgstr ""
-"Map niet gevonden: \"%(path)s\" (%(field)s). Controleer het pad, en in Docker of de map aan de "
-"container is gekoppeld."
-
-#: src/web/routes/config_editor.py
-#, python-format
-msgid ""
-"Folder not found: \"%(path)s\" (task \"%(task)s\"). Check the path, and in Docker that the folder"
-" is mounted in the container."
-msgstr ""
-"Map niet gevonden: \"%(path)s\" (taak \"%(task)s\"). Controleer het pad, en in Docker of de map "
-"aan de container is gekoppeld."
-
-#: src/web/routes/config_editor.py
-#, python-format
-msgid "These settings are missing: %(keys)s"
-msgstr "Deze instellingen ontbreken: %(keys)s"
-
-#: src/web/routes/config_editor.py
-#, python-format
-msgid "Each task needs a name of its own; used more than once: %(names)s."
-msgstr "Elke taak heeft een eigen naam nodig; vaker gebruikt: %(names)s."
-
-#: src/web/routes/config_editor.py
-#, python-format
-msgid "Task %(number)s must be made of settings, each written as name: value."
-msgstr "Taak %(number)s moet uit instellingen bestaan, elk geschreven als naam: waarde."
-
-#: src/web/routes/config_editor.py
-#, python-format
-msgid "Task '%(task)s' lacks the setting '%(key)s'."
-msgstr "In taak '%(task)s' ontbreekt de instelling '%(key)s'."
-
-#: src/web/routes/config_editor.py
-#, python-format
-msgid "Task '%(task)s': its schedule"
-msgstr "Taak '%(task)s': het eigen schema"
-
-#: src/web/routes/config_editor.py
-msgid "'tasks' must be a list, in which each task starts with a dash (-)."
-msgstr "'tasks' moet een lijst zijn, waarin elke taak met een streepje (-) begint."
-
-#: src/web/routes/config_editor.py
-#, python-format
-msgid "%(what)s needs a cron expression, such as cron: \"0 3 * * *\"."
-msgstr "%(what)s heeft een cron-expressie nodig, zoals cron: \"0 3 * * *\"."
-
-#: src/web/routes/config_editor.py
-#, python-format
-msgid "%(what)s: the cron expression '%(cron)s' needs exactly 5 fields: minute hour day month weekday."
-msgstr "%(what)s: de cron-expressie '%(cron)s' moet precies 5 velden hebben: minuut uur dag maand weekdag."
-
-#: src/web/routes/config_editor.py
-#, python-format
-msgid ""
-"%(what)s: the cron expression '%(cron)s' is not valid: each field takes a number in its range, a "
-"list, a range or *: minute 0-59, hour 0-23, day 1-31, month 1-12, weekday 0-6."
-msgstr ""
-"%(what)s: de cron-expressie '%(cron)s' klopt niet: in elk veld komt een getal binnen het bereik, "
-"een lijst, een reeks of *: minuut 0-59, uur 0-23, dag 1-31, maand 1-12, weekdag 0-6."
-
-#: src/web/routes/config_editor.py
-#, python-format
-msgid "%(what)s needs enabled: true to run, or enabled: false to keep it without running."
-msgstr ""
-"%(what)s heeft enabled: true nodig om te lopen, of enabled: false om het te bewaren zonder dat "
-"het loopt."
-
-#: src/web/routes/config_editor.py
-msgid "Configuration saved. It names other machines than before: test the connections below again."
-msgstr ""
-"De configuratie is opgeslagen. Er staan andere machines in dan eerst: test hieronder de "
-"verbindingen opnieuw."
-
-#: src/web/routes/config_editor.py
-msgid "Configuration saved successfully."
-msgstr "De configuratie is opgeslagen."
-
-#: src/web/routes/config_editor.py
 msgid "Your changes are discarded: this is the saved version again."
 msgstr "Je wijzigingen zijn weggegooid; dit is weer de opgeslagen versie."
 
 #: src/web/routes/config_editor.py
 msgid "The earlier version is put back."
 msgstr "De eerdere versie is teruggezet."
-
-#: src/web/routes/config_editor.py src/web/templates/web/task_form.html
-msgid "The global schedule"
-msgstr "Het algemene schema"
 
 #: src/web/routes/connections.py
 #, python-format
@@ -1371,37 +1427,6 @@ msgid "The next backup of %(task)s makes a snapshot, also when the source has no
 msgstr "De volgende backup van %(task)s maakt een snapshot, ook als de bron geen bestanden bevat."
 
 #: src/web/routes/general.py
-msgid "Fill in who the emails are from and who gets the reports, or switch email off."
-msgstr "Vul in van wie de e-mails komen en wie de rapporten krijgt, of zet e-mail uit."
-
-#: src/web/routes/general.py
-msgid ""
-"The settings cannot be written into the configuration as it is. Change them in the configuration "
-"editor."
-msgstr ""
-"De instellingen kunnen niet in de configuratie worden geschreven zoals die nu is. Wijzig ze in de"
-" configuratie-editor."
-
-#: src/web/routes/general.py
-#, python-format
-msgid ""
-"The snapshots stay in %(old)s: they are not moved, and Mnemosynce no longer shows or cleans them "
-"up. The next backup starts from nothing in %(new)s and copies every file again."
-msgstr ""
-"De snapshots blijven in %(old)s staan: ze worden niet verplaatst, en Mnemosynce toont ze niet "
-"meer en ruimt ze niet meer op. De volgende backup begint in %(new)s bij nul en kopieert elk "
-"bestand opnieuw."
-
-#: src/web/routes/general.py
-#, python-format
-msgid ""
-"The second copies stay in %(old)s: they are not moved, and no longer cleaned up. The next backup "
-"sends every snapshot of the local store to %(new)s, which can take long."
-msgstr ""
-"De tweede kopieën blijven in %(old)s staan: ze worden niet verplaatst en niet meer opgeruimd. De "
-"volgende backup stuurt elke snapshot van de lokale opslag naar %(new)s, en dat kan lang duren."
-
-#: src/web/routes/general.py
 msgid "General settings saved."
 msgstr "Algemene instellingen opgeslagen."
 
@@ -1515,11 +1540,6 @@ msgstr ""
 "Herstel de mailinstellingen en test ze in <a href=\"%(url)s\" class=\"alert-link\">Instellingen →"
 " Verbindingen</a> voordat je een backup start."
 
-#: src/web/routes/schedule.py src/web/routes/tasks.py
-#, python-format
-msgid "There is no task '%(task)s' in the configuration any more."
-msgstr "Taak '%(task)s' staat niet meer in de configuratie."
-
 #: src/web/routes/schedule.py src/web/templates/web/general.html
 msgid "Open the configuration editor"
 msgstr "Open de configuratie-editor"
@@ -1568,11 +1588,6 @@ msgstr "Vul de map in waarvan je een backup wilt."
 #, python-format
 msgid "Task '%(task)s' saved."
 msgstr "Taak '%(task)s' is opgeslagen."
-
-#: src/web/routes/setup_wizard.py src/web/routes/tasks.py src/web/templates/web/base.html
-#: src/web/templates/web/index.html src/web/templates/web/wizard_connections.html
-msgid "Connections"
-msgstr "Verbindingen"
 
 #: src/web/routes/setup_wizard.py src/web/templates/web/base.html src/web/templates/web/dashboard.html
 #: src/web/templates/web/task_form.html src/web/templates/web/tasks.html
@@ -1720,21 +1735,6 @@ msgstr "Eigen: %(cron)s"
 #, python-format
 msgid "Global: %(cron)s"
 msgstr "Algemeen: %(cron)s"
-
-#: src/web/routes/tasks.py
-msgid ""
-"The task cannot be written into the configuration as it is. Open the configuration editor to fix "
-"the file."
-msgstr ""
-"De taak kan niet in de configuratie worden gezet zoals die nu is. Open de configuratie-editor om "
-"het bestand te herstellen."
-
-#: src/web/routes/tasks.py
-#, python-format
-msgid "Mnemosynce has no trusted host key for %(host)s yet: trust it and test the connection."
-msgstr ""
-"Mnemosynce heeft nog geen vertrouwde hostsleutel voor %(host)s: vertrouw die en test de "
-"verbinding."
 
 #: src/web/routes/tasks.py
 #, python-format
