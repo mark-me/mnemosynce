@@ -157,7 +157,7 @@ def monthly_checks(app, config: dict | None = None) -> list[Check]:
 def run_monthly_check(app) -> None:
     """Check the newest snapshot of each task against the remote store,
     waiting for the run slot as a scheduled backup does."""
-    from web import scheduler
+    from web import runs
 
     config = read_config(app)
     if not enabled(config):
@@ -167,7 +167,7 @@ def run_monthly_check(app) -> None:
         logger.info("The monthly check found no snapshots to check")
         return
     logger.info("The monthly check starts: %d task(s)", len(checks))
-    scheduler.run_checks(app, checks, reserved=False,
+    runs.run_checks(app, checks, reserved=False,
                          label=f"Monthly check of {len(checks)} task"
                                f"{'' if len(checks) == 1 else 's'} against the remote store")
 

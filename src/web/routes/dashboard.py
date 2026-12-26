@@ -38,7 +38,8 @@ from web.i18n import _
 from web.messages import run_shown, step_name
 from web.missed_runs import missed_run_warnings
 from web.run_state import state as run_state
-from web.scheduler import TaskConfigError, get_job_status, is_run_active, load_task_names
+from web.runs import is_run_active
+from web.scheduler import TaskConfigError, get_job_status, load_task_names
 from web.setup_guard import setup_complete_required
 from web.stale import late_tasks
 from web.store import local_store, remote_store

@@ -8,6 +8,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+### 🔄 Changed
+
+- Planning the backups and running them are two modules in the code. You notice it only in the log, where a warning or error about a run names the module `runs` instead of `scheduler` ([#346](https://github.com/mark-me/mnemosynce/issues/346))
+
 ## 📦 v1.6.0 {#v160}
 
 <span class="md-tag">Release</span>

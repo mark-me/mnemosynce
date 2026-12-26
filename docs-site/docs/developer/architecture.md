@@ -18,6 +18,7 @@ flowchart TD
         GUARD[setup_guard.py]
         STATE[setup_state.py]
         SCHED[scheduler.py\nAPScheduler]
+        RUNS[runs.py\none run at a time]
         RS[run_state.py\nRunState singleton]
         ROUTES[Blueprint routes]
     end
@@ -46,13 +47,14 @@ flowchart TD
     STATE -->|reads| KEYS
     STATE -->|reads/writes| SETUPJSON[setup_state.json]
 
-    SCHED -->|calls| MAIN
+    SCHED -->|starts| RUNS
+    RUNS -->|calls| MAIN
     MAIN --> CFG --> YML
     MAIN --> TASK --> SH
     MAIN --> DB --> SQLITE
     MAIN --> EMAIL
 
-    SCHED -->|pushes lines| RS
+    RUNS -->|pushes lines| RS
     RS -->|SSE stream| UI
 
     ROUTES -->|reads| SQLITE
@@ -82,7 +84,7 @@ Everything runs in one process: the Flask development server, or in production o
 
 Request threads run side by side, so the shared state has three more guards:
 
-- **One backup at a time.** `scheduler._run_lock` is held for the whole run, whoever started it. `POST /schedule/run-now` (all tasks, or the one named in its optional `task` field, which the dashboard's start buttons send) takes it without waiting before it starts the backup thread, and answers "already in progress" when it is taken. A scheduled job waits for it, so tasks whose schedules fire together run one after another. `/schedule/status` reports it as `running`.
+- **One backup at a time.** `runs._run_lock` is held for the whole run, whoever started it. `POST /schedule/run-now` (all tasks, or the one named in its optional `task` field, which the dashboard's start buttons send) takes it without waiting before it starts the backup thread, and answers "already in progress" when it is taken. A scheduled job waits for it, so tasks whose schedules fire together run one after another. `/schedule/status` reports it as `running`.
 - **Schedule edits.** `save_schedule` and `remove_schedule` hold `scheduler._config_lock` across reading `backup_config.yml`, writing it and re-registering the jobs, so two saves at once both land.
 - **Progress streams.** Each open `/progress/stream` holds a request thread for the whole run. At most `progress.MAX_STREAMS` (4 of the 8 threads) are open at once; past that the stream answers 503 with `Retry-After` and the page reconnects a few seconds later. The other threads stay free for the dashboard and controls.
 
@@ -91,25 +93,25 @@ Request threads run side by side, so the shared state has three more guards:
 ```mermaid
 sequenceDiagram
     participant APSched as APScheduler
-    participant Sched as scheduler.py
+    participant Runs as runs.py
     participant RS as RunState
     participant Engine as backup_server.main
     participant DB as log.db
     participant SSE as /progress/stream
     participant Browser
 
-    APSched->>Sched: trigger _run_backup(app)
-    Sched->>RS: state.start(task_name, estimates, progress_file)
-    Sched->>Engine: main(config, password, progress_file)
+    APSched->>Runs: trigger run_backup(app, task)
+    Runs->>RS: state.start(task_name, estimates, progress_file)
+    Runs->>Engine: main(config, password, progress_file)
     Engine->>DB: LogDB.open_run(status), as the run and each step start and end
     loop per log record
-        Engine-->>Sched: _StateHandler.emit(record)
-        Sched->>RS: state.add_line(msg)
-        Sched->>RS: state.task_started / step_running / step_done / step_skipped
+        Engine-->>Runs: _StateHandler.emit(record)
+        Runs->>RS: state.add_line(msg)
+        Runs->>RS: state.task_started / step_running / step_done / step_skipped
     end
     Engine->>DB: LogDB.add_task_run(status)
-    Engine-->>Sched: return
-    Sched->>RS: state.finish(success)
+    Engine-->>Runs: return
+    Runs->>RS: state.finish(success)
 
     loop SSE poll (300 ms)
         SSE->>RS: lines_from(seq)

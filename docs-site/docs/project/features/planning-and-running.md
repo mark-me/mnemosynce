@@ -6,7 +6,7 @@ icon: lucide/split
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.7.0](../roadmap.md#v170) | In progress | [#346](https://github.com/mark-me/mnemosynce/issues/346) | [One place for each thing in the code](one-place-in-the-code.md), [Stop a running backup](stop-backup.md) |
+| [v1.7.0](../roadmap.md#v170) | Done | [#346](https://github.com/mark-me/mnemosynce/issues/346) | [One place for each thing in the code](one-place-in-the-code.md), [Stop a running backup](stop-backup.md) |
 
 ## Why
 
@@ -42,8 +42,8 @@ Nothing changes in how you use Mnemosynce. In the code:
 
 ## Done when
 
-- [ ] Tests record that two runs never go at once, that a run gives back its place however it ends, and that stopping reaches the right run
-- [ ] `web/scheduler.py` plans and `web/runs.py` runs, and a test keeps the second from using the first
-- [ ] The tests written beforehand pass, changed only in where they find a function
-- [ ] A backup, a check and a restore were each run, stopped and interrupted by a restart, with the image
-- [ ] The developer guide describes the two modules
+- [x] Tests record that two runs never go at once, that a run gives back its place however it ends, and that stopping reaches the right run
+- [x] `web/scheduler.py` plans and `web/runs.py` runs, and a test keeps the second from using the first
+- [x] The tests written beforehand pass, changed only in where they find a function
+- [x] A backup, a check and a restore were each run, stopped and interrupted by a restart, with the image
+- [x] The developer guide describes the two modules

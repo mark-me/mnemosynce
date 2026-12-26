@@ -14,10 +14,13 @@ are stand-ins that wait until the test lets them go.
 
 from __future__ import annotations
 
+import ast
 import logging
+import re
 import threading
 import time
 from collections import Counter
+from pathlib import Path
 
 import pytest
 import yaml
@@ -27,12 +30,9 @@ import backup_server.main as engine
 from backup_server.check import REMOTE, SOURCE, Check
 from backup_server.database import LogDB
 from backup_server.restore import Restore
-from web import missed_runs, monthly_check, scheduler
+from web import missed_runs, monthly_check, runs, scheduler
 from web.dashboard_data import get_task_history
 from web.run_state import state
-
-# Where the running of backups, checks and restores is
-runs = scheduler
 
 SNAP = "2026-12-24"
 KINDS = ("backup", "check", "restore", "monthly check")
@@ -88,7 +88,7 @@ class Bench:
         """Run one of *kind* to its end, as its schedule does; a restore has none, and
         reserves its place first, as its button does."""
         if kind == "backup":
-            runs._run_backup(self.app, "docs")
+            runs.run_backup(self.app, "docs")
         elif kind == "monthly check":
             monthly_check.run_monthly_check(self.app)
         elif kind == "check":
@@ -344,3 +344,28 @@ def test_a_restart_closes_the_others_when_one_cannot_be(bench, app, monkeypatch)
     runs.close_open_checks(app)
     (run,) = get_task_history(app.config["DB_PATH"])
     assert run["interrupted"]
+
+
+# --- planning and running apart ----------------------------------------------
+
+WEB = Path(runs.__file__).parent
+
+
+def test_running_knows_nothing_of_planning():
+    used = set()
+    for node in ast.walk(ast.parse((WEB / "runs.py").read_text())):
+        if isinstance(node, ast.Import):
+            used |= {name.name for name in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            used |= {node.module} | {f"{node.module}.{name.name}" for name in node.names}
+    assert "web.run_state" in used and "web.scheduler" not in used
+    assert not any(name.startswith(("flask", "apscheduler")) for name in used)
+
+
+def test_the_locks_are_used_only_where_they_are():
+    private = {"runs.py": r"_run_lock|_stop_lock|_current_backup|_current_check|_stop_checks",
+               "scheduler.py": r"_config_lock"}
+    for home, names in private.items():
+        users = {path.name for path in WEB.rglob("*.py")
+                 if re.search(rf"\b({names})\b", path.read_text())}
+        assert users == {home}

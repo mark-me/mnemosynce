@@ -29,7 +29,7 @@ from flask import (
 )
 from markupsafe import escape
 
-from web import scheduler, transfer
+from web import runs, scheduler, transfer
 from web.auth import login_required
 from web.clock import show
 from web.config_file import read_config
@@ -144,7 +144,7 @@ def import_review(token: str):
     config = _paths()[1]
     return render_template("web/transfer_review.html", token=token, manifest=payload.manifest,
                            created=_made(payload.manifest),
-                           replaces=config.exists(), running=scheduler.is_run_active())
+                           replaces=config.exists(), running=runs.is_run_active())
 
 
 @bp.route("/import/<token>", methods=["POST"])
@@ -152,7 +152,7 @@ def import_review(token: str):
 def import_apply(token: str):
     """Put the held export in place, and say what comes next."""
     payload = _held_or_404(token)
-    if scheduler.is_run_active():
+    if runs.is_run_active():
         flash(_("A backup, a restore or a check is running: import when it is done."), "warning")
         return redirect(url_for("transfer.import_review", token=token))
     root, config, ssh_dir, db = _paths()

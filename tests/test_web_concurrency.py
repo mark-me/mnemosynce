@@ -17,20 +17,20 @@ import time
 
 import yaml
 
-from web import scheduler
+from web import runs, scheduler
 from web.routes import progress
 from web.run_state import state
 
 
 def test_run_backup_starts_run_state(app, monkeypatch):
     """A run reaches the backup itself and leaves run_state finished."""
-    monkeypatch.setattr(scheduler, "_run_with_live_output", lambda *a, **k: None)
-    scheduler._run_backup(app, "t0")
+    monkeypatch.setattr(runs, "_run_with_live_output", lambda *a, **k: None)
+    runs.run_backup(app, "t0")
     snap = state.snapshot()
     assert snap["task_name"] == "t0"
     assert snap["active"] is False
     assert snap["success"] is True
-    assert not scheduler.is_run_active()
+    assert not runs.is_run_active()
 
 
 def test_concurrent_run_now_starts_one_backup(app, client, slow_backup):
@@ -57,7 +57,7 @@ def test_concurrent_run_now_starts_one_backup(app, client, slow_backup):
 def test_run_now_refused_during_scheduled_run(app, client, slow_backup):
     """"Run now" during a scheduled run does not start a second backup."""
     started, release, calls = slow_backup
-    sched_thread = threading.Thread(target=scheduler._run_backup, args=(app, "t0"))
+    sched_thread = threading.Thread(target=runs.run_backup, args=(app, "t0"))
     sched_thread.start()
     assert started.wait(5)
 
@@ -77,7 +77,7 @@ def test_scheduled_run_waits_for_manual_run(app, client, slow_backup):
     client.post("/schedule/run-now")
     assert started.wait(5)
 
-    sched_thread = threading.Thread(target=scheduler._run_backup, args=(app, "t1"))
+    sched_thread = threading.Thread(target=runs.run_backup, args=(app, "t1"))
     sched_thread.start()
     time.sleep(0.1)
     assert calls == [None]  # still waiting for the slot

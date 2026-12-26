@@ -12,7 +12,7 @@ import pytest
 import yaml
 
 from config import key_hosts
-from web import config_history, scheduler, transfer
+from web import config_history, runs, transfer
 from web.transfer import ExportError
 
 PASSWORD = "correct horse battery"
@@ -235,7 +235,7 @@ def test_a_wrong_password_on_upload_says_so(client, server, tmp_path):
 
 def test_an_import_waits_for_a_run_and_can_be_cancelled(client, server, tmp_path, monkeypatch):
     review = _upload(client, _export(tmp_path / "old", version="0.1.0")).headers["Location"]
-    monkeypatch.setattr(scheduler, "is_run_active", lambda: True)
+    monkeypatch.setattr(runs, "is_run_active", lambda: True)
     client.post(review)
     assert not (server / "ssh" / "pc").exists()
     client.post(f"{review}/cancel")

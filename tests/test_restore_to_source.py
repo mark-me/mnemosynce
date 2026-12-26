@@ -15,7 +15,7 @@ from backup_server import restore as restoring
 from backup_server.backup_task import hold_task_lock
 from backup_server.database import INTERRUPTED_RESTORE, LogDB
 from backup_server.restore import Count, Restore, count, target_of
-from web import scheduler
+from web import runs
 from web.dashboard_data import get_task_history
 from web.run_state import state
 
@@ -313,9 +313,9 @@ def web(app, setup):
 
 def _wait_for_the_run():
     deadline = time.monotonic() + 10
-    while scheduler.is_run_active() and time.monotonic() < deadline:
+    while runs.is_run_active() and time.monotonic() < deadline:
         time.sleep(0.02)
-    assert not scheduler.is_run_active()
+    assert not runs.is_run_active()
 
 
 def test_the_page_says_what_will_happen(client, web):
@@ -384,12 +384,12 @@ def test_a_restore_does_not_count_as_a_backup(app, client, web):
 def test_a_choice_is_needed(client, web):
     response = client.post(f"/snapshots/docs/{SNAP}/restore", data={"path": "work"})
     assert response.headers["Location"] == f"/snapshots/docs/{SNAP}/restore?path=work"
-    assert not scheduler.is_run_active()
+    assert not runs.is_run_active()
 
 
 def test_no_restore_starts_while_a_backup_runs(client, web):
     _, source, _ = web
-    assert scheduler.try_reserve_run()
+    assert runs.try_reserve_run()
     try:
         page = client.get(f"/snapshots/docs/{SNAP}/restore?path=work").get_data(as_text=True)
         assert "restore-busy" in page
@@ -397,7 +397,7 @@ def test_no_restore_starts_while_a_backup_runs(client, web):
                                data={"path": "letter.txt", "mode": "replace"})
         assert response.headers["Location"].endswith("restore?path=letter.txt")
     finally:
-        scheduler.release_run()
+        runs.release_run()
     assert (source / "letter.txt").read_text() == "changed since"
 
 
@@ -411,7 +411,7 @@ def test_no_backup_starts_while_a_restore_runs(app, client, web, monkeypatch):
 
     monkeypatch.setattr(Restore, "run", slow_run)
     backups = []
-    monkeypatch.setattr(scheduler, "_run_with_live_output", lambda *a, **k: backups.append(a))
+    monkeypatch.setattr(runs, "_run_with_live_output", lambda *a, **k: backups.append(a))
     client.post(f"/snapshots/docs/{SNAP}/restore", data={"path": "work", "mode": "replace"})
     try:
         assert started.wait(5)
@@ -427,11 +427,11 @@ def test_a_backup_of_the_task_from_the_command_line_holds_it_off(app, web):
     store, source, snap = web
     restore = Restore(task="docs", snapshot=SNAP, path="letter.txt", place=snap / "letter.txt",
                       dir_source=str(source))
-    assert scheduler.try_reserve_run()
+    assert runs.try_reserve_run()
     with hold_task_lock(store / "docs") as locked:
         assert locked
-        scheduler.run_restore(app, restore, store / "docs")
-    assert not scheduler.is_run_active()
+        runs.run_restore(app, restore, store / "docs")
+    assert not runs.is_run_active()
     assert (source / "letter.txt").read_text() == "changed since"
     (run,) = get_task_history(app.config["DB_PATH"])
     assert not run["success"]
@@ -443,7 +443,7 @@ def test_a_restore_a_restart_interrupted_is_marked(app, client, web):
         db.start_restore("docs", time.time(), SNAP, "work", "/x", "replace")
     (run,) = get_task_history(app.config["DB_PATH"])
     assert run["going"]
-    scheduler.close_open_restores(app)
+    runs.close_open_restores(app)
     (run,) = get_task_history(app.config["DB_PATH"])
     assert (run["going"], run["interrupted"]) == (False, True)
     assert run["steps"][0]["skip_reason"] == INTERRUPTED_RESTORE
@@ -455,4 +455,4 @@ def test_restoring_needs_a_login(app, client, web):
     response = client.post(f"/snapshots/docs/{SNAP}/restore",
                            data={"path": "work", "mode": "replace"})
     assert response.status_code == 302
-    assert not scheduler.is_run_active()
+    assert not runs.is_run_active()

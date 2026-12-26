@@ -33,7 +33,7 @@ from backup_server.database import LogDB
 from backup_server.stop import NOT_RUN_STEP, STOPPED_SPACE, STOPPED_STEP, Stopped, StopSignal
 from backup_server.weekly_summary import compose, subject, summarise
 from tests.helpers import make_step, make_task_status
-from web import scheduler
+from web import runs
 from web.dashboard_data import get_summary, get_task_history
 from web.run_state import RunState, state
 
@@ -459,17 +459,17 @@ def stoppable_backup(app, monkeypatch):
     def fake(app, config_path, settings, task_name=None, progress_file=None, stop=None):
         _wait_for(lambda: stop.asked)
 
-    monkeypatch.setattr(scheduler, "_run_with_live_output", fake)
+    monkeypatch.setattr(runs, "_run_with_live_output", fake)
     threads = []
 
     def start():
-        threads.append(threading.Thread(target=scheduler._run_backup, args=(app, "t0")))
+        threads.append(threading.Thread(target=runs.run_backup, args=(app, "t0")))
         threads[-1].start()
-        _wait_for(lambda: scheduler._current_backup is not None)
+        _wait_for(lambda: runs._current_backup is not None)
         return threads[-1]
 
     yield start
-    scheduler.stop_run()
+    runs.stop_run()
     for thread in threads:
         thread.join(10)
 
@@ -500,7 +500,7 @@ def test_a_late_click_does_not_stop_the_next_run(client, stoppable_backup):
 
 
 def test_stopping_needs_a_login_and_a_run(app, client):
-    assert not scheduler.stop_run()
+    assert not runs.stop_run()
     page = client.post("/progress/stop", follow_redirects=True).get_data(as_text=True)
     assert "Nothing was stopped" in page
 

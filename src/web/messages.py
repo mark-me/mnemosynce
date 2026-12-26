@@ -110,7 +110,7 @@ _TEXTS = (
     N_("The restore stopped on an error: %(error)s"),
     N_("A run of task '%(task)s' is going, from the command line: nothing was restored. "
        "Try again when it has finished."),
-    # What the progress view calls a run (web.scheduler and web.monthly_check)
+    # What the progress view calls a run (web.runs and web.monthly_check)
     N_("all tasks"),
     N_("Restore of %(target)s (%(snapshot)s) to %(task)s"),
     N_("Check of %(snapshot)s of %(task)s against the remote store"),

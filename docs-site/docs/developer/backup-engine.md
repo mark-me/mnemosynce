@@ -20,7 +20,7 @@ main(file_config="config.yml", mail_settings=None)
 
 ### Stopping a run — `stop.py`
 
-`main(stop=StopSignal())` gives a run that another thread can end with `stop()`; the web app does ([Scheduler](web-app.md#scheduler-schedulerpy)). Without it, as from the command line, nothing changes.
+`main(stop=StopSignal())` gives a run that another thread can end with `stop()`; the web app does ([Running](web-app.md#running-runspy)). Without it, as from the command line, nothing changes.
 
 - `StopSignal.run()` takes the place of `subprocess.run()` for the commands of `BackupTask`. The command gets a session of its own; when the run is asked to stop, the whole process group gets SIGTERM, every half second until it ended, as a script can start a program just after the first. It never gets SIGKILL, so a script can clean up; only a `before_backup` command does, after 10 seconds.
 - **The retention** runs through the plain runner: it finishes first.
@@ -195,7 +195,7 @@ The files, bytes and speed come from rsync's `--info=progress2 --no-human-readab
 
 #### Progress events
 
-The engine logs a `progress` dict with the records the web app's progress view follows (see [Scheduler](web-app.md#scheduler-schedulerpy)): `task_start` and `task_end` from `main()`, and `step_start`, `step_end` and `step_skipped` from `BackupTask`, each with the task name.
+The engine logs a `progress` dict with the records the web app's progress view follows (see [Running](web-app.md#running-runspy)): `task_start` and `task_end` from `main()`, and `step_start`, `step_end` and `step_skipped` from `BackupTask`, each with the task name.
 
 ### One run per task
 
