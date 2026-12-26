@@ -509,14 +509,14 @@ def _in_the_wizard() -> Callable[[], None]:
 def _a_new_machine() -> Callable[[], None]:
     """The laptop has a key, and neither a trusted host key nor a test yet."""
     path, known = DATA / "setup_state.json", DATA / "ssh" / "known_hosts"
-    before, trusted = path.read_text(), known.read_text()
+    before, hosts = path.read_text(), known.read_text()
     path.write_text(json.dumps({"tested_hosts": ["backup@nas.example"], "complete": True}))
-    known.write_text("".join(line for line in trusted.splitlines(keepends=True)
+    known.write_text("".join(line for line in hosts.splitlines(keepends=True)
                              if not line.startswith("laptop")))
 
     def undo() -> None:
         path.write_text(before)
-        known.write_text(trusted)
+        known.write_text(hosts)
 
     return undo
 
