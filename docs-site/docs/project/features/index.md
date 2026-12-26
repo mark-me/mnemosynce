@@ -78,4 +78,6 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.6.0 | [Recognise a database or an app](recognise-databases.md) | Released | [#323](https://github.com/mark-me/mnemosynce/issues/323) |
 | v1.7.0 | [A retention policy you can set](set-the-retention.md) | Planned | [#334](https://github.com/mark-me/mnemosynce/issues/334) |
 | v1.7.0 | [Pin a snapshot](pin-a-snapshot.md) | Planned | [#335](https://github.com/mark-me/mnemosynce/issues/335) |
+| v1.8.0 | [Browse the remote store](browse-the-remote-store.md) | Planned | [#341](https://github.com/mark-me/mnemosynce/issues/341) |
+| v1.8.0 | [Restore from the remote store](restore-from-the-remote-store.md) | Planned | [#342](https://github.com/mark-me/mnemosynce/issues/342) |
 | None | [More than one remote store](more-remote-stores.md) | Not planned | [#195](https://github.com/mark-me/mnemosynce/issues/195) |

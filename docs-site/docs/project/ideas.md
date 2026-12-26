@@ -17,8 +17,8 @@ Things being considered, and not planned in a release yet. Some will happen, som
 
 Where [version 2](roadmap.md#v200) is heading.
 
-- **Browse and restore from the remote store** in the web UI, as from the local store now. When the local store is lost, that takes `rsync` on the command line today
 - **Recover the whole server from the remote store**: a new installation recognises the store, and takes over the tasks, the settings and the snapshots. For that the store needs a copy of the configuration. It can hold passwords, such as in a command before the backup, and the SSH keys give access to every machine, so what goes there, and how it is protected, is looked at first
+- **Every snapshot back on a new local drive**, with one click, when only the drive is lost. It is a part of recovering the server; the [guide](../user/restoring.md) has the command for now
 - **Put a database or an app back step by step**, as the opposite of its [recipe](../user/databases/index.md)
 - **A trial restore**: put something back in a place of its own now and then, and tell whether it worked. It goes further than the [check of a snapshot](../user/checking.md), which compares the files
 
