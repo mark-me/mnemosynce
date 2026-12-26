@@ -6,7 +6,7 @@ icon: lucide/monitor-smartphone
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.7.0](../roadmap.md#v170) | Done | [#347](https://github.com/mark-me/mnemosynce/issues/347) | [The remote store's key in the web UI](remote-store-key.md), [Setup without YAML](setup-without-yaml.md), [Shorter forms](shorter-forms.md) |
+| [v1.7.0](../changelog.md#v170) | Released in v1.7.0: [#366](https://github.com/mark-me/mnemosynce/pull/366), [#368](https://github.com/mark-me/mnemosynce/pull/368), [#369](https://github.com/mark-me/mnemosynce/pull/369) | [#347](https://github.com/mark-me/mnemosynce/issues/347) | [The remote store's key in the web UI](remote-store-key.md), [Setup without YAML](setup-without-yaml.md), [Shorter forms](shorter-forms.md) |
 
 ## Why
 

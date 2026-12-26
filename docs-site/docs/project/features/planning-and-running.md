@@ -6,7 +6,7 @@ icon: lucide/split
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.7.0](../roadmap.md#v170) | Done | [#346](https://github.com/mark-me/mnemosynce/issues/346) | [One place for each thing in the code](one-place-in-the-code.md), [Stop a running backup](stop-backup.md) |
+| [v1.7.0](../changelog.md#v170) | Released in v1.7.0: [#362](https://github.com/mark-me/mnemosynce/pull/362), [#363](https://github.com/mark-me/mnemosynce/pull/363) | [#346](https://github.com/mark-me/mnemosynce/issues/346) | [One place for each thing in the code](one-place-in-the-code.md), [Stop a running backup](stop-backup.md) |
 
 ## Why
 

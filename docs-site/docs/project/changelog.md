@@ -8,6 +8,14 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+## 📦 v1.7.0 {#v170}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-27
+
+Calmer settings. What belongs together is on one page, and what you rarely set is out of the way: each machine has one card for its key, its host key and its test, the forms are shorter, and the menu follows what you do. An update asks nothing of you: your settings and keys stay as they are, and old addresses lead to the new pages.
+
 ### 🔄 Changed
 
 - **Settings → Machines** takes the place of *SSH Keys* and *Connections*. Each machine has a card with its key, its host key and its test, that says which of them is still missing and lets you do it there; a machine that is ready is one line. **Make a key for it** makes a key for any machine, tied to it, as it did for the remote store. The keys, their hosts and the trusted host keys stay as they are, and the old addresses lead to the new page ([#354](https://github.com/mark-me/mnemosynce/issues/354))

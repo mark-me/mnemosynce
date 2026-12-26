@@ -6,7 +6,7 @@ icon: lucide/table-2
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.7.0](../roadmap.md#v170) | Done | [#348](https://github.com/mark-me/mnemosynce/issues/348) | [Where the space goes](storage-insight.md), [A calmer Snapshots page](calmer-snapshots.md), [Browse the remote store](browse-the-remote-store.md) |
+| [v1.7.0](../changelog.md#v170) | Released in v1.7.0: [#374](https://github.com/mark-me/mnemosynce/pull/374) | [#348](https://github.com/mark-me/mnemosynce/issues/348) | [Where the space goes](storage-insight.md), [A calmer Snapshots page](calmer-snapshots.md), [Browse the remote store](browse-the-remote-store.md) |
 
 ## Why
 

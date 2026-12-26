@@ -14,19 +14,6 @@ Mnemosynce orchestrates rsync for one home server, and stays that small: snapsho
 
 Each release has a theme. The order can change, and a feature may move to another release when that makes sense. ✅ marks what is on `main` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mnemosynce project](https://github.com/users/mark-me/projects/2) shows where each one stands. A known issue without a release is under [Not planned yet](#not-planned).
 
-### 🧘 v1.7.0 · Calmer settings {#v170}
-
-The settings ask for less: what belongs together is on one page, and what you rarely set is out of the way. It is what was left of the review for [v1.5.0](changelog.md#v150).
-
-- ✅ Planning the backups and running them in two modules, with nothing changed in what they do · [Design](features/planning-and-running.md) · [#346](https://github.com/mark-me/mnemosynce/issues/346)
-- ✅ A stop between two tasks of the monthly check that is not lost · [#361](https://github.com/mark-me/mnemosynce/issues/361)
-- ✅ A check you stopped that does not show as failed · [#365](https://github.com/mark-me/mnemosynce/issues/365)
-- ✅ A mounted key that counts as an SSH key on the dashboard · [#367](https://github.com/mark-me/mnemosynce/issues/367)
-- ✅ One page for the machines, with the key, the host key and the test of each, instead of *SSH Keys* and *Connections* · [Design](features/one-page-for-the-machines.md) · [#347](https://github.com/mark-me/mnemosynce/issues/347)
-- ✅ One table on the space page, with a choice between the local and the remote store · [Design](features/one-space-table.md) · [#348](https://github.com/mark-me/mnemosynce/issues/348)
-- ✅ Shorter forms for a task and the general settings, with what you rarely set folded · [Design](features/shorter-forms.md) · [#349](https://github.com/mark-me/mnemosynce/issues/349)
-- ✅ A menu with the history in it and the schedule under *Settings*, where the configuration file is apart, for advanced users · [Design](features/clearer-menu.md) · [#372](https://github.com/mark-me/mnemosynce/issues/372)
-
 ### 📬 v1.8.0 · In your language {#v180}
 
 What Mnemosynce sends is in the language you choose, as the web UI is already. What it is doing and what it did are on one page.

@@ -204,6 +204,12 @@ def _open(page, demo, name: str) -> None:
     if name == "found":
         page.wait_for_selector("#found tbody tr")
         page.wait_for_selector("#find-stop", state="hidden")
+    # The task form looks for databases when it opens, and shows "Look again" once it has: a
+    # button that comes while Tab goes through the page would be one it passed by
+    page.wait_for_function("""() => {
+      const box = document.getElementById('found-in-source');
+      return !box || box.hidden || !box.querySelector('[data-look-again]').hidden;
+    }""")
     page.add_style_tag(content=STILL)
     page.evaluate("""() => {
       document.querySelectorAll('details').forEach(d => { d.open = true; });
