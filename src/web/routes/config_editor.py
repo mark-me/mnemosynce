@@ -321,12 +321,14 @@ def save():
     return _write(raw, source)
 
 
-def _write(raw: str, source: str, saved: str | None = None, done: str | None = None):
+def _write(raw: str, source: str, saved: str | None = None, done: str | None = None,
+           test_next: bool = True):
     """Write a configuration that passed the checks, keep it in the history,
     register the backup jobs again, and go on: to the connection tests when
     the remote hosts changed, otherwise to the endpoint ``done``, or back to
     the editor or the page ``next`` names. ``saved`` is what it says then: a
-    flash message, which is shown unescaped."""
+    flash message, which is shown unescaped. Without ``test_next`` the setup
+    wizard goes to ``done`` for changed hosts too, as it tests them later."""
     # Snapshot remote hosts from the current config before overwriting it,
     # so we can detect whether the save changes which hosts need to be reached.
     old_hosts: set[str] = set()
@@ -352,13 +354,14 @@ def _write(raw: str, source: str, saved: str | None = None, done: str | None = N
         for w in path_warnings:
             flash(escape(w), "warning")
 
-    if hosts_changed:
+    complete = is_setup_complete(current_app)
+    if hosts_changed and (complete or test_next):
         # Remote hosts changed — the new hosts count as untested (see
         # setup_state), so go to the connection tests with a nudge: the
         # wizard's step during setup, the connections page once it is finished.
         flash(_("Configuration saved. It names other machines than before: test the "
                 "connections below again."), "warning")
-        if is_setup_complete(current_app):
+        if complete:
             return redirect(url_for("connections.index"))
         return redirect(url_for("setup.step_connections"))
 

@@ -506,6 +506,33 @@ def _in_the_wizard() -> Callable[[], None]:
     return lambda: path.write_text(finished)
 
 
+def _new_server(config: str | None = None) -> Callable[[], None]:
+    """Setup just started: no configuration yet, or this one."""
+    in_the_wizard = _in_the_wizard()
+    path = DATA / "backup_config.yml"
+    before = path.read_text()
+    if config is None:
+        path.unlink()
+    else:
+        path.write_text(config)
+
+    def undo() -> None:
+        path.write_text(before)
+        in_the_wizard()
+
+    return undo
+
+
+def _no_task_yet() -> Callable[[], None]:
+    """The first step of the wizard is done."""
+    from web import settings_form
+
+    return _new_server(settings_form.apply_setup("", {
+        "dir_backup_local": "/srv/backups",
+        "dir_backup_remote": "backup@nas.example:/volume1/backups",
+        "email_sender": "mnemosynce@example.com", "email_report": "you@example.com"}))
+
+
 def _refused_store() -> Callable[[], None]:
     """The drive of the local store is not mounted."""
     from backup_server.database import LogDB
@@ -570,7 +597,8 @@ def screens(app) -> list[Screen]:
         Screen("ssh-keys", "/ssh-keys/"),
         Screen("connections", "/connections/"),
         Screen("transfer", "/transfer/"),
-        Screen("wizard-config", "/setup/config", setup=_in_the_wizard),
+        Screen("wizard-stores", "/setup/stores", setup=_new_server),
+        Screen("wizard-config", "/setup/config", setup=_no_task_yet),
         Screen("wizard-ssh-keys", "/setup/ssh-keys", setup=_in_the_wizard),
         Screen("wizard-connections", "/setup/connections", setup=_in_the_wizard),
         Screen("wizard-schedule", "/setup/schedule", setup=_in_the_wizard),

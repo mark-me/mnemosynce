@@ -62,6 +62,7 @@ _LOCK_FILE = ".setup_state.lock"
 _TESTED_HOSTS_KEY = "tested_hosts"
 _COMPLETE_KEY = "complete"
 # user@host:path, as in a remote store or a remote task source
+_STORES = ("dir_backup_local", "dir_backup_remote")
 _REMOTE_RE = re.compile(r"^([^@]+)@([^:/]+):(.*)$")
 
 
@@ -245,6 +246,17 @@ def mark_setup_complete() -> None:
     _update_state(app, lambda state: state.update({_COMPLETE_KEY: True}))
 
 
+def mark_setup_unfinished(app) -> None:
+    """Record that setup starts again: the wizard writes a configuration that
+    has no task yet, after a finished setup whose configuration was lost.
+
+    Raises:
+        OSError: When it cannot be stored.
+    """
+    if was_finished(app):
+        _update_state(app, lambda state: state.update({_COMPLETE_KEY: False}))
+
+
 def _has_run_before(app) -> bool:
     """True when the run history holds at least one backup run.
 
@@ -363,7 +375,9 @@ def get_setup_status(app) -> dict:
         app: The Flask application instance.
 
     Returns:
-        dict: A mapping with boolean values for each step key plus
+        dict: A mapping with boolean values for each step key (``stores``: both
+        are filled in, ``tasks``: there is one that can run) plus ``config``
+        (bool: the file has what every configuration needs),
         ``complete`` (bool), ``has_remote_sources`` (bool: the config has a
         remote host, a remote store or a remote task source) and
         ``untested_hosts``: the ``user@host`` of each remote host that has not
@@ -373,6 +387,8 @@ def get_setup_status(app) -> dict:
 
             {
                 'config': True,
+                'stores': True,
+                'tasks': True,
                 'ssh_key': True,
                 'connection': False,
                 'schedule': False,
@@ -403,6 +419,8 @@ def get_setup_status(app) -> dict:
 
     return {
         "config": config_ok,
+        "stores": config_ok and all(str((parsed or {}).get(key) or "").strip() for key in _STORES),
+        "tasks": config_ok and _tasks_valid(parsed),
         "ssh_key": ssh_ok,
         "connection": connection_ok,
         "schedule": schedule_ok,

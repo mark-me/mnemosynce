@@ -11,6 +11,11 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### ✨ Added
 
 - **A form for the general settings.** The new **General** page under Settings has the local and the remote store, the email addresses, the warning for a store that fills up, the bandwidth limit for every task and the monthly check, so these no longer take YAML. It checks as you type, says what a changed store means for the snapshots before it is saved, keeps the comments in the file, and shows which mail server and notification service are set, with a link to their test. See [the General page](../user/configuration.md#the-general-page) ([#250](https://github.com/mark-me/mnemosynce/issues/250))
+- **The setup wizard starts with a form.** Its first step asks for the local and the remote store and the email addresses, instead of showing a file to change, and writes them into the configuration with a comment per part. The tasks are a step of their own, for now still in the YAML editor. Whoever has a configuration already, or prefers to write it, chooses *Write the YAML yourself*. See [first-time setup](../user/setup-wizard.md#step-1-stores-and-email) ([#256](https://github.com/mark-me/mnemosynce/issues/256))
+
+### 🔄 Changed
+
+- The setup can no longer be finished without a task: there would be nothing to back up. A setup that is finished already stays so ([#256](https://github.com/mark-me/mnemosynce/issues/256))
 
 ### 🩹 Fixed
 

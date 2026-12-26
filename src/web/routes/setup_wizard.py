@@ -1,22 +1,27 @@
 """Setup wizard routes.
 
-Provides a four-step guided setup flow for first-time users:
+Provides a five-step guided setup flow for first-time users:
 
-    Step 1 — Configuration  (/setup/config)
-    Step 2 — SSH Keys       (/setup/ssh-keys)   skipped when no remote sources
-    Step 3 — Connections    (/setup/connections) skipped when no remote sources
-    Step 4 — Schedule       (/setup/schedule)
+    Step 1 — Stores and email  (/setup/stores)
+    Step 2 — Tasks             (/setup/config)
+    Step 3 — SSH Keys          (/setup/ssh-keys)   skipped when no remote sources
+    Step 4 — Connections       (/setup/connections) skipped when no remote sources
+    Step 5 — Schedule          (/setup/schedule)
+
+The first step is a form. The second is the YAML editor, which is also there
+for who wants to write the whole configuration, and for a configuration that
+the form cannot read.
 
 The wizard is entered automatically when
 :func:`web.setup_state.is_setup_complete` returns ``False``.  Setup finishes
 via **either** path:
 
-- All four automatic checks pass simultaneously (detected on the next request
+- All automatic checks pass simultaneously (detected on the next request
   via :func:`web.setup_state.get_setup_status`), or
-- The user clicks "Finish setup" on the final step, which calls
+- The user clicks "Finish setup" on the final step, once there is a task, which calls
   :func:`web.setup_state.mark_setup_complete`, which stores it in the data folder.
 
-Each wizard step reuses the underlying route logic (config editor, SSH keys,
+Each wizard step reuses the underlying route logic (general, config editor, SSH keys,
 connections, schedule) but renders inside ``wizard_base.html`` which provides
 the stepper header and suppresses the standard operations navbar.
 """
@@ -26,13 +31,25 @@ from __future__ import annotations
 import logging
 
 import yaml
-from flask import Blueprint, current_app, flash, redirect, render_template, url_for
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 
 from backup_server.config_file import email_addresses
+from web import settings_form
 from web.auth import login_required
+from web.config_text import add_task
 from web.i18n import N_, _
 from web.mail import read_config, server_label
-from web.routes.config_editor import _config_path, _read_raw
+from web.routes import general
+from web.routes.config_editor import _config_path, _read_raw, _validate, _write
 from web.routes.connections import notifications
 from web.routes.ssh_keys import _config_hosts, _list_keys, remote_store
 from web.scheduler import get_job_status, load_schedule
@@ -41,6 +58,9 @@ from web.setup_state import (
     get_setup_status,
     is_setup_complete,
     mark_setup_complete,
+    mark_setup_unfinished,
+    remote_locations,
+    was_finished,
 )
 
 
@@ -58,9 +78,15 @@ bp = Blueprint("setup", __name__, url_prefix="/setup")
 # setup_status dict returned by :func:`web.setup_state.get_setup_status`.
 WIZARD_STEPS: list[dict] = [
     {
-        "id": "config",
-        "label": N_("Configuration"),
-        "icon": "bi-file-earmark-code",
+        "id": "stores",
+        "label": N_("Stores and email"),
+        "icon": "bi-hdd",
+        "route": "setup.step_stores",
+    },
+    {
+        "id": "tasks",
+        "label": N_("Tasks"),
+        "icon": "bi-list-check",
         "route": "setup.step_config",
     },
     {
@@ -202,15 +228,19 @@ def complete():
     """Mark setup as explicitly complete and redirect to the dashboard.
 
     This endpoint is called when the user clicks "Finish setup" on the final
-    wizard step.  It sets the ``setup_explicitly_complete`` session flag via
-    :func:`web.setup_state.mark_setup_complete` so that
+    wizard step.  It stores that via :func:`web.setup_state.mark_setup_complete` so that
     :func:`web.setup_state.is_setup_complete` returns ``True`` on all
     subsequent requests, regardless of whether the automatic checks are all
-    satisfied yet.
+    satisfied yet.  Without a task there is nothing to back up, so then it
+    goes to the first step that is not done.
 
     Returns:
-        A redirect response to the dashboard.
+        A redirect response to the dashboard, or to a step of the wizard.
     """
+    app = current_app._get_current_object()
+    if not get_setup_status(app)["tasks"] and not is_setup_complete(app):
+        flash(_("Setup is not finished yet: there is no task to back up."), "warning")
+        return redirect(url_for("setup.index"))
     try:
         mark_setup_complete()
     except OSError:
@@ -222,8 +252,101 @@ def complete():
 
 
 # ---------------------------------------------------------------------------
-# Step 1 — Configuration
+# Step 1 — Stores and email
 # ---------------------------------------------------------------------------
+
+
+def _missing(form) -> list[str]:
+    """What the first step still needs, in the words of its form."""
+    empty = lambda key: not (form.get(key) or "").strip()  # noqa: E731
+    texts = []
+    if empty("local_path"):
+        texts.append(_("Fill in the folder of the local store."))
+    if empty("remote_path"):
+        texts.append(_("Fill in the folder of the remote store."))
+    if form.get("remote_kind") == "remote" and empty("remote_login"):
+        texts.append(_("Fill in the login and the machine of the remote store."))
+    return texts + general.no_addresses(form)
+
+
+def _render_stores(values: dict | None = None, errors: list[str] | None = None,
+                   confirm: dict | None = None):
+    """The form of the first step, or the editor when the configuration cannot
+    be read: that shows what is wrong with it."""
+    app = current_app._get_current_object()
+    _text, config, problem = general._read()
+    if problem:
+        return redirect(url_for("setup.step_config", line=problem["line"]))
+    status = get_setup_status(app)
+    if values is None:
+        values = settings_form.form_values(config)
+        if not config:
+            values["email"] = "on"  # so that going without email is a choice
+    return render_template(
+        "web/wizard_stores.html",
+        **_step_context(status),
+        values=values,
+        errors=errors or [],
+        confirm=confirm,
+        file_exists=_config_path().exists(),
+        logins=[location["target"] for location in remote_locations(config)],
+        next_url=_next_url(status, "stores") if status["stores"] else None,
+    ), 422 if errors or confirm else 200
+
+
+@bp.route("/stores")
+@login_required
+def step_stores():
+    """The stores and the email addresses, as the form of the General page."""
+    return _render_stores()
+
+
+@bp.route("/stores", methods=["POST"])
+@login_required
+def save_stores():
+    """Write the stores and the email addresses, checked as the General page
+    does, and go on to the first step that is not done. After a setup that
+    was finished before, another store is confirmed first, as there."""
+    app = current_app._get_current_object()
+    values = {key: request.form.get(key, "") for key in settings_form.form_values(None)}
+    if missing := _missing(request.form):
+        return _render_stores(values, missing)
+    written, errors = general._written(request.form, settings_form.apply_setup)
+    if written is None or errors:
+        return _render_stores(values, errors)
+    if was_finished(app) and (confirm := general._to_confirm(written)):
+        return _render_stores(values, confirm=confirm)
+    if not yaml.safe_load(written)["tasks"] and not is_setup_complete(app):
+        try:
+            mark_setup_unfinished(app)
+        except OSError:
+            logger.exception("Cannot store that setup starts again")
+    return _write(written, "setup", _("The stores and the email addresses are saved."),
+                  done="setup.index", test_next=False)
+
+
+@bp.route("/stores/check", methods=["POST"])
+@login_required
+def check_stores():
+    """The form as typed, checked, as ``general.check`` does. A form that is
+    not filled in yet is no mistake: only a save says what is missing."""
+    form = request.form
+    errors: list[str] = []
+    notes: list[dict] = []
+    no_addresses = form.get("email") and not (form.get("email_sender") and form.get("email_report"))
+    if not _missing(form) and not no_addresses:
+        written, errors = general._written(form, settings_form.apply_setup)
+        if written and not errors:
+            notes = general._notes(written, was_finished(current_app._get_current_object()))
+    return jsonify({"errors": errors, "notes": notes, "next_runs": []})
+
+
+# ---------------------------------------------------------------------------
+# Step 2 — Tasks, in the editor
+# ---------------------------------------------------------------------------
+
+# Shown in the editor while the configuration has no task; saved only by a save
+_EXAMPLE_TASK = {"name": "MyBackup", "dir_source": "/data", "excludes": ["tmp", ".cache"]}
 
 
 @bp.route("/config")
@@ -231,26 +354,35 @@ def complete():
 def step_config():
     """Render the configuration editor inside the wizard shell.
 
-    The YAML editor is pre-populated with the saved config or the default
-    template.  Saving is handled by the existing ``POST /config/`` route,
-    which writes to disk and redirects back to this page via the
-    ``next`` query parameter set in the form action.
+    The YAML editor has the saved configuration, with an example of a task
+    when it has none yet, or else a whole example.  Saving is handled by the
+    existing ``POST /config/`` route, which writes to disk and redirects back
+    to this page via the ``next`` query parameter set in the form action.
 
     Returns:
         Rendered ``web/wizard_config.html`` template.
     """
     app = current_app._get_current_object()
     status = get_setup_status(app)
-    ctx = _step_context(status)
-    ctx["raw_yaml"] = _read_raw()
-    ctx["file_exists"] = _config_path().exists()
-    ctx["errors"] = []
-    ctx["next_url"] = _next_url(status, "config")
-    return render_template("web/wizard_config.html", **ctx)
+    file_exists = _config_path().exists()
+    raw = _read_raw()
+    errors = _validate(raw) if file_exists else []
+    example_task = file_exists and not errors and not (yaml.safe_load(raw).get("tasks"))
+    if example_task:
+        raw = add_task(raw, _EXAMPLE_TASK)
+    return render_template(
+        "web/wizard_config.html",
+        **_step_context(status),
+        raw_yaml=raw,
+        file_exists=file_exists,
+        example_task=example_task,
+        errors=errors,
+        next_url=_next_url(status, "tasks") if status["tasks"] else None,
+    )
 
 
 # ---------------------------------------------------------------------------
-# Step 2 — SSH Keys
+# Step 3 — SSH Keys
 # ---------------------------------------------------------------------------
 
 
@@ -282,7 +414,7 @@ def step_ssh_keys():
 
 
 # ---------------------------------------------------------------------------
-# Step 3 — Connections
+# Step 4 — Connections
 # ---------------------------------------------------------------------------
 
 
@@ -338,7 +470,7 @@ def step_connections():
 
 
 # ---------------------------------------------------------------------------
-# Step 4 — Schedule
+# Step 5 — Schedule
 # ---------------------------------------------------------------------------
 
 
@@ -364,6 +496,7 @@ def step_schedule():
     # banner vs the manual "Finish setup" button.
     all_checks = (
         status["config"]
+        and status["tasks"]
         and status["ssh_key"]
         and status["connection"]
         and status["schedule"]

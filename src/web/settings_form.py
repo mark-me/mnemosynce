@@ -12,12 +12,36 @@ configuration and leaves the rest as it was. When the tasks run and when
 reports are emailed is set on the Schedule page.
 """
 
+import yaml
+
 from backup_server.config_file import email_addresses
 from web.config_text import join_location, number, set_settings, split_location
 
 # The settings the form shows, in the order a file has them
-FIELDS = ("dir_backup_local", "dir_backup_remote", "email_sender", "email_report",
-          "email_admin", "store_warning_days", "sync_bandwidth_limit", "monthly_check")
+EMAIL_FIELDS = ("email_sender", "email_report", "email_admin")
+FIELDS = ("dir_backup_local", "dir_backup_remote", *EMAIL_FIELDS,
+          "store_warning_days", "sync_bandwidth_limit", "monthly_check")
+
+
+# The settings the first step of the setup wizard asks for
+SETUP_FIELDS = ("dir_backup_local", "dir_backup_remote", *EMAIL_FIELDS)
+
+# What the setup wizard starts a new configuration from
+_NEW = """\
+# Mnemosynce configuration
+
+# Where the snapshots go: on this server, and their second copy
+dir_backup_local: ""
+dir_backup_remote: ""
+
+# Who the emails are from (email_sender) and who gets the reports
+# (email_report). Without these addresses no email is sent
+email_sender: ""
+email_report: ""
+
+# What to back up: each task has a name and a source
+tasks: []
+"""
 
 
 def apply(text: str, values: dict) -> str:
@@ -29,6 +53,21 @@ def apply(text: str, values: dict) -> str:
         values: The settings, as ``settings_values()`` gives them.
     """
     return set_settings(text, values, FIELDS)
+
+
+def apply_setup(text: str, values: dict) -> str:
+    """The configuration with the stores and the email addresses written into
+    it, and nothing else of *values*. One that has no settings yet gets a
+    comment per part, and one without tasks an empty list, as the setup
+    wizard asks for the tasks after this. It raises what ``apply()`` does.
+    """
+    if all(not line.strip() or line.lstrip().startswith("#") for line in text.splitlines()):
+        text = f"{text.rstrip()}\n\n{_NEW}" if text.strip() else _NEW
+    values = {key: values[key] for key in SETUP_FIELDS if key in values}
+    config = yaml.safe_load(text)
+    if isinstance(config, dict) and config.get("tasks") is None:
+        values["tasks"] = []
+    return set_settings(text, values, (*FIELDS, "tasks"))
 
 
 def settings_values(form, current: dict | None = None) -> dict:
@@ -53,7 +92,7 @@ def settings_values(form, current: dict | None = None) -> dict:
             get("remote_kind"), get("remote_login"), get("remote_path")) or None
 
     email = bool(get("email"))
-    for key in ("email_sender", "email_report", "email_admin"):
+    for key in EMAIL_FIELDS:
         values[key] = (get(key) or None) if email else None
 
     values["store_warning_days"] = number(get("store_warning_days"))

@@ -1486,6 +1486,10 @@ msgid "Open the configuration editor"
 msgstr "Open de configuratie-editor"
 
 #: src/web/routes/setup_wizard.py
+msgid "Setup is not finished yet: there is no task to back up."
+msgstr "De installatie is nog niet klaar: er is nog geen taak."
+
+#: src/web/routes/setup_wizard.py
 msgid ""
 "Setup could not be saved as finished: the data folder is not writable. The server log has the "
 "details."
@@ -1493,17 +1497,32 @@ msgstr ""
 "Kon niet bewaren dat de installatie klaar is: in de gegevensmap kan niet worden geschreven. In "
 "het log van de server staat meer."
 
+#: src/web/routes/setup_wizard.py
+msgid "Fill in the folder of the local store."
+msgstr "Vul de map van de lokale opslag in."
+
+#: src/web/routes/setup_wizard.py
+msgid "Fill in the folder of the remote store."
+msgstr "Vul de map van de externe opslag in."
+
+#: src/web/routes/setup_wizard.py
+msgid "Fill in the login and the machine of the remote store."
+msgstr "Vul de login en de machine van de externe opslag in."
+
+#: src/web/routes/setup_wizard.py
+msgid "The stores and the email addresses are saved."
+msgstr "De opslag en de e-mailadressen zijn opgeslagen."
+
 #: src/web/routes/setup_wizard.py src/web/routes/tasks.py src/web/templates/web/base.html
 #: src/web/templates/web/index.html src/web/templates/web/wizard_connections.html
 msgid "Connections"
 msgstr "Verbindingen"
 
-#: src/web/routes/setup_wizard.py src/web/templates/web/base.html
-#: src/web/templates/web/config_editor.html src/web/templates/web/config_history.html
-#: src/web/templates/web/dashboard.html src/web/templates/web/index.html
-#: src/web/templates/web/wizard_config.html
-msgid "Configuration"
-msgstr "Configuratie"
+#: src/web/routes/setup_wizard.py src/web/templates/web/base.html src/web/templates/web/dashboard.html
+#: src/web/templates/web/task_form.html src/web/templates/web/tasks.html
+#: src/web/templates/web/transfer_review.html src/web/templates/web/wizard_config.html
+msgid "Tasks"
+msgstr "Taken"
 
 #: src/web/routes/setup_wizard.py src/web/templates/web/base.html src/web/templates/web/index.html
 #: src/web/templates/web/schedule.html src/web/templates/web/task_form.html
@@ -1515,6 +1534,11 @@ msgstr "Schema"
 #: src/web/templates/web/ssh_keys.html src/web/templates/web/wizard_ssh_keys.html
 msgid "SSH Keys"
 msgstr "SSH-sleutels"
+
+#: src/web/routes/setup_wizard.py src/web/templates/web/base.html
+#: src/web/templates/web/wizard_stores.html
+msgid "Stores and email"
+msgstr "Opslag en e-mail"
 
 #: src/web/routes/snapshots.py
 #, python-format
@@ -2523,6 +2547,7 @@ msgstr "Installeren…"
 
 #: src/web/static/js/wizard_connections.js src/web/templates/web/wizard_config.html
 #: src/web/templates/web/wizard_connections.html src/web/templates/web/wizard_ssh_keys.html
+#: src/web/templates/web/wizard_stores.html
 msgid "Next"
 msgstr "Volgende"
 
@@ -2565,6 +2590,26 @@ msgstr "toegevoegd"
 #: src/web/templates/web/_config_change.html
 msgid "No change."
 msgstr "Geen wijziging."
+
+#: src/web/templates/web/_form_checks.html
+msgid "Not saved yet: you change where the snapshots go. Above is what that means for the ones you have."
+msgstr ""
+"Nog niet opgeslagen: je wijzigt waar de snapshots naartoe gaan. Hierboven staat wat dat betekent "
+"voor de snapshots die je al hebt."
+
+#: src/web/templates/web/_form_checks.html
+msgid "Save with the changed store"
+msgstr "Opslaan met de gewijzigde opslag"
+
+#: src/web/templates/web/_form_checks.html src/web/templates/web/_stores_email_fields.html
+msgid "Changing a store in the documentation"
+msgstr "De opslag wijzigen, in de documentatie"
+
+#: src/web/templates/web/_form_checks.html src/web/templates/web/config_editor.html
+#: src/web/templates/web/task_delete.html src/web/templates/web/task_form.html
+#: src/web/templates/web/transfer_review.html
+msgid "Cancel"
+msgstr "Annuleren"
 
 #: src/web/templates/web/_help.html
 #, python-format
@@ -2783,6 +2828,85 @@ msgstr "Kant-en-klare schema's"
 msgid "Weekly Sun 03:00"
 msgstr "Wekelijks zo 03:00"
 
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Stores"
+msgstr "Opslag"
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "The folder on this server where the snapshots are kept, best on a drive of its own."
+msgstr "De map op deze server waar de snapshots worden bewaard, het liefst op een eigen schijf."
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Fields for all tasks in the documentation"
+msgstr "Velden voor alle taken, in de documentatie"
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Where the remote store is"
+msgstr "Waar de externe opslag is"
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid ""
+"Where the second copy of the snapshots goes: another machine, over SSH, or another drive in this "
+"server."
+msgstr ""
+"Waar de tweede kopie van de snapshots naartoe gaat: een andere machine, via SSH, of een andere "
+"schijf in deze server."
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Send reports and warnings by email"
+msgstr "Rapporten en waarschuwingen per e-mail sturen"
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Switched off, no email is sent, and saving takes the addresses out of the configuration."
+msgstr ""
+"Staat dit uit, dan wordt er geen e-mail gestuurd, en haalt opslaan de adressen uit de "
+"configuratie."
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Working without email in the documentation"
+msgstr "Werken zonder e-mail, in de documentatie"
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Emails come from"
+msgstr "E-mails komen van"
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "The address the emails are from. It is also the login of the mail server, unless SMTP_USER is set."
+msgstr ""
+"Het adres waar de e-mails vandaan komen. Het is ook de login van de mailserver, tenzij SMTP_USER "
+"is ingesteld."
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Reports go to"
+msgstr "Rapporten gaan naar"
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Who gets the reports and warnings."
+msgstr "Wie de rapporten en waarschuwingen krijgt."
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Copy when something failed (optional)"
+msgstr "Kopie als er iets is mislukt (optioneel)"
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Gets a copy of a report when something failed, and of a warning."
+msgstr "Krijgt een kopie van een rapport als er iets is mislukt, en van een waarschuwing."
+
+#: src/web/templates/web/_stores_email_fields.html src/web/templates/web/connections.html
+#: src/web/templates/web/wizard_connections.html
+msgid "Email"
+msgstr "E-mail"
+
+#: src/web/templates/web/_stores_email_fields.html src/web/templates/web/dashboard.html
+#: src/web/templates/web/task_space.html
+msgid "Local store"
+msgstr "Lokale opslag"
+
+#: src/web/templates/web/_stores_email_fields.html src/web/templates/web/dashboard.html
+#: src/web/templates/web/task_space.html
+msgid "Remote store"
+msgstr "Externe opslag"
+
 #: src/web/templates/web/base.html
 msgid "Skip to the content"
 msgstr "Naar de inhoud"
@@ -2819,6 +2943,12 @@ msgstr "Wat er nieuw is in deze versie"
 msgid "Version"
 msgstr "Versie"
 
+#: src/web/templates/web/base.html src/web/templates/web/config_editor.html
+#: src/web/templates/web/config_history.html src/web/templates/web/dashboard.html
+#: src/web/templates/web/index.html src/web/templates/web/wizard_config.html
+msgid "Configuration"
+msgstr "Configuratie"
+
 #: src/web/templates/web/base.html src/web/templates/web/dashboard.html
 msgid "Close"
 msgstr "Sluiten"
@@ -2828,12 +2958,6 @@ msgstr "Sluiten"
 #: src/web/templates/web/task_space.html
 msgid "Dashboard"
 msgstr "Dashboard"
-
-#: src/web/templates/web/base.html src/web/templates/web/dashboard.html
-#: src/web/templates/web/task_form.html src/web/templates/web/tasks.html
-#: src/web/templates/web/transfer_review.html
-msgid "Tasks"
-msgstr "Taken"
 
 #: src/web/templates/web/base.html src/web/templates/web/general.html
 msgid "General"
@@ -2885,12 +3009,6 @@ msgstr ""
 #: src/web/templates/web/config_editor.html src/web/templates/web/config_version.html
 msgid "History"
 msgstr "Geschiedenis"
-
-#: src/web/templates/web/config_editor.html src/web/templates/web/general.html
-#: src/web/templates/web/task_delete.html src/web/templates/web/task_form.html
-#: src/web/templates/web/transfer_review.html
-msgid "Cancel"
-msgstr "Annuleren"
 
 #: src/web/templates/web/config_editor.html src/web/templates/web/task_form.html
 msgid "Database settings in the documentation"
@@ -3067,11 +3185,6 @@ msgstr "Pushmeldingen, in de documentatie"
 #: src/web/templates/web/connections.html src/web/templates/web/general.html
 msgid "The mail server in the documentation"
 msgstr "De mailserver, in de documentatie"
-
-#: src/web/templates/web/connections.html src/web/templates/web/general.html
-#: src/web/templates/web/wizard_connections.html
-msgid "Email"
-msgstr "E-mail"
 
 #: src/web/templates/web/connections.html src/web/templates/web/general.html
 #: src/web/templates/web/wizard_connections.html
@@ -3468,16 +3581,6 @@ msgstr "Er zijn nog geen backups gemaakt."
 msgid "The local store in the documentation"
 msgstr "De lokale opslag, in de documentatie"
 
-#: src/web/templates/web/dashboard.html src/web/templates/web/general.html
-#: src/web/templates/web/task_space.html
-msgid "Local store"
-msgstr "Lokale opslag"
-
-#: src/web/templates/web/dashboard.html src/web/templates/web/general.html
-#: src/web/templates/web/task_space.html
-msgid "Remote store"
-msgstr "Externe opslag"
-
 #: src/web/templates/web/dashboard.html src/web/templates/web/history.html
 #: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
 msgid "Interrupted"
@@ -3540,74 +3643,6 @@ msgstr ""
 "configuratie staat."
 
 #: src/web/templates/web/general.html
-msgid "Stores"
-msgstr "Opslag"
-
-#: src/web/templates/web/general.html
-msgid "The folder on this server where the snapshots are kept, best on a drive of its own."
-msgstr "De map op deze server waar de snapshots worden bewaard, het liefst op een eigen schijf."
-
-#: src/web/templates/web/general.html
-msgid "Fields for all tasks in the documentation"
-msgstr "Velden voor alle taken, in de documentatie"
-
-#: src/web/templates/web/general.html
-msgid "Where the remote store is"
-msgstr "Waar de externe opslag is"
-
-#: src/web/templates/web/general.html
-msgid ""
-"Where the second copy of the snapshots goes: another machine, over SSH, or another drive in this "
-"server."
-msgstr ""
-"Waar de tweede kopie van de snapshots naartoe gaat: een andere machine, via SSH, of een andere "
-"schijf in deze server."
-
-#: src/web/templates/web/general.html
-msgid "Changing a store in the documentation"
-msgstr "De opslag wijzigen, in de documentatie"
-
-#: src/web/templates/web/general.html
-msgid "Send reports and warnings by email"
-msgstr "Rapporten en waarschuwingen per e-mail sturen"
-
-#: src/web/templates/web/general.html
-msgid "Switched off, no email is sent, and saving takes the addresses out of the configuration."
-msgstr ""
-"Staat dit uit, dan wordt er geen e-mail gestuurd, en haalt opslaan de adressen uit de "
-"configuratie."
-
-#: src/web/templates/web/general.html
-msgid "Working without email in the documentation"
-msgstr "Werken zonder e-mail, in de documentatie"
-
-#: src/web/templates/web/general.html
-msgid "Emails come from"
-msgstr "E-mails komen van"
-
-#: src/web/templates/web/general.html
-msgid "The address the emails are from. It is also the login of the mail server, unless SMTP_USER is set."
-msgstr ""
-"Het adres waar de e-mails vandaan komen. Het is ook de login van de mailserver, tenzij SMTP_USER "
-"is ingesteld."
-
-#: src/web/templates/web/general.html
-msgid "Reports go to"
-msgstr "Rapporten gaan naar"
-
-#: src/web/templates/web/general.html
-msgid "Who gets the reports and warnings."
-msgstr "Wie de rapporten en waarschuwingen krijgt."
-
-#: src/web/templates/web/general.html
-msgid "Copy when something failed (optional)"
-msgstr "Kopie als er iets is mislukt (optioneel)"
-
-#: src/web/templates/web/general.html
-msgid "Gets a copy of a report when something failed, and of a warning."
-msgstr "Krijgt een kopie van een rapport als er iets is mislukt, en van een waarschuwing."
-
-#: src/web/templates/web/general.html
 msgid "Warn before the local store is full, in days"
 msgstr "Waarschuwen voordat de lokale opslag vol is, in dagen"
 
@@ -3643,16 +3678,6 @@ msgstr ""
 #: src/web/templates/web/general.html
 msgid "The monthly check in the documentation"
 msgstr "De maandelijkse controle, in de documentatie"
-
-#: src/web/templates/web/general.html
-msgid "Not saved yet: you change where the snapshots go. Above is what that means for the ones you have."
-msgstr ""
-"Nog niet opgeslagen: je wijzigt waar de snapshots naartoe gaan. Hierboven staat wat dat betekent "
-"voor de snapshots die je al hebt."
-
-#: src/web/templates/web/general.html
-msgid "Save with the changed store"
-msgstr "Opslaan met de gewijzigde opslag"
 
 #: src/web/templates/web/general.html
 msgid "Set in another place"
@@ -4848,12 +4873,13 @@ msgid ""
 msgstr "Waarschuw als er langer dan dit geen backup van de taak is gelukt. Leeg: berekend uit het schema."
 
 #: src/web/templates/web/task_form.html src/web/templates/web/tasks.html
-msgid "Add a task"
-msgstr "Taak toevoegen"
-
-#: src/web/templates/web/task_form.html src/web/templates/web/tasks.html
 msgid "Source"
 msgstr "Bron"
+
+#: src/web/templates/web/task_form.html src/web/templates/web/tasks.html
+#: src/web/templates/web/wizard_schedule.html
+msgid "Add a task"
+msgstr "Taak toevoegen"
 
 #: src/web/templates/web/task_space.html
 #, python-format
@@ -4998,7 +5024,7 @@ msgstr "Exportbestand"
 msgid "Open the export"
 msgstr "De export openen"
 
-#: src/web/templates/web/transfer.html src/web/templates/web/wizard_config.html
+#: src/web/templates/web/transfer.html src/web/templates/web/wizard_stores.html
 msgid "Import from another server"
 msgstr "Importeren van een andere server"
 
@@ -5112,16 +5138,15 @@ msgid "done"
 msgstr "klaar"
 
 #: src/web/templates/web/wizard_config.html
-msgid "Start fresh"
-msgstr "Nieuw beginnen"
-
-#: src/web/templates/web/wizard_config.html
-msgid "Write the configuration below: the stores, the email addresses and the tasks."
-msgstr "Schrijf hieronder de configuratie: de opslag, de e-mailadressen en de taken."
-
-#: src/web/templates/web/wizard_config.html
-msgid "The export of a Mnemosynce you move from: its configuration, keys and history."
-msgstr "De export van de Mnemosynce waar je vandaan komt: met configuratie, sleutels en geschiedenis."
+#, python-format
+msgid ""
+"Write under <code>tasks</code> below which folders to back up, and click <strong>Save "
+"configuration</strong>. There is an example of a task to change. It is the file "
+"<code>%(path)s</code>."
+msgstr ""
+"Schrijf hieronder onder <code>tasks</code> van welke mappen je een backup wilt, en klik op "
+"<strong>Configuratie opslaan</strong>. Er staat een voorbeeld van een taak om aan te passen. Het "
+"is het bestand <code>%(path)s</code>."
 
 #: src/web/templates/web/wizard_config.html
 #, python-format
@@ -5134,11 +5159,21 @@ msgstr ""
 "<code>%(path)s</code>."
 
 #: src/web/templates/web/wizard_config.html
+msgid "The fields of a task in the documentation"
+msgstr "De velden van een taak, in de documentatie"
+
+#: src/web/templates/web/wizard_config.html
 msgid "Save configuration"
 msgstr "Configuratie opslaan"
 
 #: src/web/templates/web/wizard_config.html src/web/templates/web/wizard_connections.html
 #: src/web/templates/web/wizard_schedule.html src/web/templates/web/wizard_ssh_keys.html
+msgid "Back"
+msgstr "Terug"
+
+#: src/web/templates/web/wizard_config.html src/web/templates/web/wizard_connections.html
+#: src/web/templates/web/wizard_schedule.html src/web/templates/web/wizard_ssh_keys.html
+#: src/web/templates/web/wizard_stores.html
 msgid "Setup"
 msgstr "Installatie"
 
@@ -5201,11 +5236,6 @@ msgstr "De omgevingsvariabelen van de meldingen kloppen niet: de test zegt wat e
 #: src/web/templates/web/wizard_connections.html
 msgid "A test passed earlier. Test all connections above again before you continue."
 msgstr "Er is eerder al een test gelukt. Test hierboven alle verbindingen opnieuw voordat je verdergaat."
-
-#: src/web/templates/web/wizard_connections.html src/web/templates/web/wizard_schedule.html
-#: src/web/templates/web/wizard_ssh_keys.html
-msgid "Back"
-msgstr "Terug"
 
 #: src/web/templates/web/wizard_connections.html src/web/templates/web/wizard_ssh_keys.html
 msgid "Skip for now"
@@ -5270,6 +5300,10 @@ msgid "Finish setup"
 msgstr "Installatie afronden"
 
 #: src/web/templates/web/wizard_schedule.html
+msgid "There is no task yet, so there is nothing to back up. Add one first."
+msgstr "Er is nog geen taak, dus er is niets om een backup van te maken. Voeg er eerst een toe."
+
+#: src/web/templates/web/wizard_schedule.html
 msgid "Everything looks good. Go to the dashboard to monitor your backups."
 msgstr "Alles ziet er goed uit. Ga naar het dashboard om je backups te volgen."
 
@@ -5299,6 +5333,34 @@ msgstr "Sleutels komen in <code>%(folder)s</code>."
 #: src/web/templates/web/wizard_ssh_keys.html
 msgid "No keys yet: generate one above."
 msgstr "Nog geen sleutels: maak er hierboven een."
+
+#: src/web/templates/web/wizard_stores.html
+msgid "Start fresh"
+msgstr "Nieuw beginnen"
+
+#: src/web/templates/web/wizard_stores.html
+msgid "Fill in the form below, and go on with what to back up."
+msgstr "Vul het formulier hieronder in, en ga verder met waar je een backup van wilt."
+
+#: src/web/templates/web/wizard_stores.html
+msgid "The export of a Mnemosynce you move from: its configuration, keys and history."
+msgstr "De export van de Mnemosynce waar je vandaan komt: met configuratie, sleutels en geschiedenis."
+
+#: src/web/templates/web/wizard_stores.html
+msgid "Write the YAML yourself"
+msgstr "Zelf de YAML schrijven"
+
+#: src/web/templates/web/wizard_stores.html
+msgid ""
+"Where the backups go, and who gets the emails about them. You can change it later, on the General"
+" page."
+msgstr ""
+"Waar de backups naartoe gaan, en wie de e-mails erover krijgt. Je kunt het later aanpassen, op de"
+" pagina Algemeen."
+
+#: src/web/templates/web/wizard_stores.html
+msgid "Save and go on"
+msgstr "Opslaan en verder"
 
 #: src/web/transfer.py
 #, python-format

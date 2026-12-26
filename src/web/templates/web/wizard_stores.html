@@ -1,0 +1,59 @@
+{% extends "web/wizard_base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/setup-wizard" %}
+{% set help_anchor = "step-1-stores-and-email" %}
+{% block title %}{{ _("Setup") }} - {{ _("Stores and email") }} - Mnemosynce{% endblock %}
+
+{% block wizard_content %}
+{% if not file_exists %}
+<div class="row g-2 mb-3" id="start-choice">
+  <div class="col-sm-6">
+    <div class="card h-100 border-primary">
+      <div class="card-body small">
+        <div class="fw-semibold mb-1"><i class="bi bi-stars me-1" aria-hidden="true"></i>{{ _("Start fresh") }}</div>
+        {{ _("Fill in the form below, and go on with what to back up.") }}
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6">
+    <a href="{{ url_for('transfer.index', _anchor='import') }}" class="card h-100 text-decoration-none" id="import-choice">
+      <div class="card-body small">
+        <div class="fw-semibold mb-1"><i class="bi bi-truck me-1" aria-hidden="true"></i>{{ _("Import from another server") }}</div>
+        <span class="text-body-secondary">{{ _("The export of a Mnemosynce you move from: its configuration, keys and history.") }}</span>
+      </div>
+    </a>
+  </div>
+</div>
+{% endif %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+  <h1 class="h5 mb-0"><i class="bi bi-hdd me-2 text-primary" aria-hidden="true"></i>{{ _("Stores and email") }} {{ help.page_help(help_page, help_anchor) }}</h1>
+  <a href="{{ url_for('setup.step_config') }}" class="btn btn-sm btn-outline-secondary ms-auto" id="write-yaml">
+    <i class="bi bi-file-earmark-code me-1" aria-hidden="true"></i>{{ _("Write the YAML yourself") }}
+  </a>
+</div>
+<p class="text-body-secondary small mb-3">{{ _("Where the backups go, and who gets the emails about them. You can change it later, on the General page.") }}</p>
+
+{# What a save refused stays on the page until something is typed: data-check-later #}
+<form method="post" action="{{ url_for('setup.save_stores') }}" id="stores-form"
+      data-check-url="{{ url_for('setup.check_stores') }}" {% if errors or confirm %}data-check-later{% endif %} novalidate>
+  {{ csrf_field() }}
+  {% include "web/_stores_email_fields.html" %}
+
+  {% set cancel_url = url_for("setup.step_stores") %}
+  {% include "web/_form_checks.html" %}
+  {% if not confirm %}
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ _("Save and go on") }}</button>
+    {% if next_url %}
+    <a href="{{ next_url }}" class="btn btn-outline-secondary ms-auto">
+      {{ _("Next") }} <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+</form>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/checked_form.js') }}"></script>
+{% endblock %}

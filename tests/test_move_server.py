@@ -249,7 +249,7 @@ def test_an_unknown_import_is_not_found(client, server):
 
 def test_the_wizard_offers_an_import_on_a_new_server(app, client):
     app.config["CONFIG_PATH"].unlink()
-    page = client.get("/setup/config").get_data(as_text=True)
+    page = client.get("/setup/stores").get_data(as_text=True)
     assert 'id="import-choice"' in page and 'href="/transfer/#import"' in page
 
 
