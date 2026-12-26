@@ -6,7 +6,7 @@ icon: lucide/split
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.7.0](../roadmap.md#v170) | Planned | [#346](https://github.com/mark-me/mnemosynce/issues/346) | [One place for each thing in the code](one-place-in-the-code.md), [Stop a running backup](stop-backup.md) |
+| [v1.7.0](../roadmap.md#v170) | In progress | [#346](https://github.com/mark-me/mnemosynce/issues/346) | [One place for each thing in the code](one-place-in-the-code.md), [Stop a running backup](stop-backup.md) |
 
 ## Why
 

@@ -31,7 +31,9 @@ None at the moment.
 
 ## 🌐 Web UI {#web-ui}
 
-None at the moment.
+| Issue | Risk | Impact | More |
+| ----- | ---- | ------ | ---- |
+| **Stop** does nothing when it comes just between two tasks of the monthly check: the page says that the run has ended, and the check goes on. | Low | None for the backups: a check only reads, and a second click stops it. | [#361](https://github.com/mark-me/mnemosynce/issues/361) |
 
 ## 🐳 Docker image {#docker}
 
