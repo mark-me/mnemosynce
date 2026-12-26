@@ -1,5 +1,6 @@
 {% extends "web/wizard_base.html" %}
 {% import "web/_help.html" as help %}
+{% import "web/_connection_tests.html" as tests %}
 {% set help_page = "user/setup-wizard" %}
 {% set help_anchor = "step-4-connections" %}
 {% block title %}{{ _("Setup") }} - {{ _("Connections") }} - Mnemosynce{% endblock %}
@@ -13,8 +14,6 @@
   test of every machine must pass before you can continue.{% endtrans %}
 </p>
 
-{# Overall status banner — hidden until JS updates it #}
-
 <div class="row g-3" id="connection-tests"
      data-ssh-url="{{ url_for('connections.test_ssh') }}"
      data-create-dir-url="{{ url_for('connections.create_dir') }}"
@@ -22,191 +21,70 @@
      data-email-url="{{ url_for('connections.test_email') }}"
      data-notify-url="{{ url_for('connections.test_notification') }}">
 
-  {# ------------------------------------------------------------------ #}
-  {# One SSH card per remote host found in the config                   #}
-  {# ------------------------------------------------------------------ #}
-  {% if remote_hosts %}
-    {% for rh in remote_hosts %}
-    <div class="col-12 col-lg-6">
-      <div class="card shadow-sm h-100" id="card-ssh-{{ loop.index }}">
-        <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
-          <i class="bi bi-terminal" aria-hidden="true"></i>SSH — {{ rh.user }}@{{ rh.host }}
-          {% if rh.tested %}
-          <span class="ms-auto badge bg-success" id="badge-ssh-{{ loop.index }}">{{ _("Passed") }}</span>
-          {% else %}
-          <span class="ms-auto badge bg-secondary" id="badge-ssh-{{ loop.index }}">{{ _("Not tested") }}</span>
-          {% endif %}
-        </div>
-        <div class="card-body">
-          <p class="text-body-secondary small mb-3">
-            {% trans %}Tests a ping, logging in over SSH, and whether the folder exists
-            there. SSH decides: a machine that does not answer the ping passes when SSH
-            works.{% endtrans %}
-          </p>
-          <div class="row g-2 mb-2">
-            <div class="col-5">
-              <label class="form-label small mb-1" for="ssh-user-{{ loop.index }}">{{ _("User") }}</label>
-              <input type="text" id="ssh-user-{{ loop.index }}" class="form-control form-control-sm ssh-user-{{ loop.index }}"
-                     value="{{ rh.user }}">
-            </div>
-            <div class="col-7">
-              <label class="form-label small mb-1" for="ssh-host-{{ loop.index }}">{{ _("Host") }}</label>
-              <input type="text" id="ssh-host-{{ loop.index }}" class="form-control form-control-sm ssh-host-{{ loop.index }}"
-                     value="{{ rh.host }}">
-            </div>
-            <div class="col-12">
-              <label class="form-label small mb-1" for="ssh-path-{{ loop.index }}">
-                {{ _("Folder") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
-              </label>
-              <input type="text" id="ssh-path-{{ loop.index }}" class="form-control form-control-sm ssh-path-{{ loop.index }}"
-                     value="{{ rh.path }}">
-            </div>
-          </div>
-          <div class="d-flex gap-2">
-            <button class="btn btn-success btn-sm flex-fill"
-                    id="ssh-btn-{{ loop.index }}"
-                    onclick="runSshTest({{ loop.index }})">
-              <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run test") }}
-            </button>
-            {% if rh.public_key %}
-            <button class="btn btn-outline-secondary btn-sm"
-                    id="copy-btn-{{ loop.index }}"
-                    title="{{ _('Trust the host key first, then copy the public key to this machine') }}"
-                    data-bs-toggle="collapse" aria-expanded="false"
-                    aria-controls="copy-form-{{ loop.index }}"
-                    data-bs-target="#copy-form-{{ loop.index }}">
-              <i class="bi bi-key me-1" aria-hidden="true"></i>{{ _("Copy key") }}
-            </button>
-            {% endif %}
-          </div>
-          {% if rh.public_key %}
-          <div class="collapse mt-2" id="copy-form-{{ loop.index }}"
-               data-key="{{ rh.public_key }}">
-            <div class="input-group input-group-sm">
-              <input type="password"
-                     class="form-control form-control-sm copy-password-{{ loop.index }}"
-                     placeholder="{{ _('Password on that machine') }}" autocomplete="off"
-                     aria-label="{{ _('The password of %(login)s', login=rh.user ~ '@' ~ rh.host) }}">
-              <button class="btn btn-warning btn-sm"
-                      id="copy-submit-{{ loop.index }}"
-                      onclick="copyKey({{ loop.index }})">
-                {{ _("Install") }}
-              </button>
-            </div>
-            <div class="form-text small text-body-secondary">
-              {% trans key=rh.key_name %}Installs the key <code>{{ key }}</code>. The password is used once, never stored.{% endtrans %}
-            </div>
-          </div>
-          {% endif %}
-        </div>
-        <div class="card-footer bg-transparent" id="ssh-results-{{ loop.index }}" style="display:none">
-          <div id="ssh-steps-{{ loop.index }}"></div>
-        </div>
+  {# A card for each machine in the configuration: without one this step is skipped #}
+  {% for rh in remote_hosts %}
+  {% set number = loop.index %}
+  <div class="col-12 col-lg-6">
+    {% call tests.card("ssh", "terminal", "SSH — " ~ rh.user ~ "@" ~ rh.host, wizard=true, number=number, passed=rh.tested) %}
+      <p class="text-body-secondary small">
+        {% trans %}Tests a ping, logging in over SSH, and whether the folder exists
+        there. SSH decides: a machine that does not answer the ping passes when SSH
+        works.{% endtrans %}
+      </p>
+      {{ tests.ssh_fields(number, rh) }}
+      <div class="d-flex gap-2">
+        {{ tests.run_button("ssh", "runSshTest(" ~ number ~ ")", wizard=true, number=number, width="flex-fill") }}
+        {% if rh.public_key %}
+        <button class="btn btn-outline-secondary btn-sm"
+                id="copy-btn-{{ number }}"
+                title="{{ _('Trust the host key first, then copy the public key to this machine') }}"
+                data-bs-toggle="collapse" aria-expanded="false"
+                aria-controls="copy-form-{{ number }}"
+                data-bs-target="#copy-form-{{ number }}">
+          <i class="bi bi-key me-1" aria-hidden="true"></i>{{ _("Copy key") }}
+        </button>
+        {% endif %}
       </div>
-    </div>
-    {% endfor %}
-  {% else %}
-    <div class="col-12 col-lg-6">
-      <div class="card shadow-sm h-100" id="card-ssh-1">
-        <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
-          <i class="bi bi-terminal" aria-hidden="true"></i>{{ _("SSH Connection") }}
-          <span class="ms-auto badge bg-secondary" id="badge-ssh-1">{{ _("Not tested") }}</span>
-        </div>
-        <div class="card-body">
-          <p class="text-body-secondary small mb-3">
-            {% trans %}Tests a ping, logging in over SSH and, if you like, a folder there.
-            SSH decides: a machine that does not answer the ping passes when SSH works.{% endtrans %}
-          </p>
-          <div class="row g-2 mb-3">
-            <div class="col-5">
-              <label class="form-label small mb-1" for="ssh-user-1">{{ _("User") }}</label>
-              <input type="text" id="ssh-user-1" class="form-control form-control-sm ssh-user-1" placeholder="me">
-            </div>
-            <div class="col-7">
-              <label class="form-label small mb-1" for="ssh-host-1">{{ _("Host") }}</label>
-              <input type="text" id="ssh-host-1" class="form-control form-control-sm ssh-host-1" placeholder="laptop">
-            </div>
-            <div class="col-12">
-              <label class="form-label small mb-1" for="ssh-path-1">
-                {{ _("Folder") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
-              </label>
-              <input type="text" id="ssh-path-1" class="form-control form-control-sm ssh-path-1" placeholder="/home/me">
-            </div>
-          </div>
-          <button class="btn btn-success btn-sm w-100" id="ssh-btn-1" onclick="runSshTest(1)">
-            <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run test") }}
+      {% if rh.public_key %}
+      <div class="collapse mt-2" id="copy-form-{{ number }}"
+           data-key="{{ rh.public_key }}">
+        <div class="input-group input-group-sm">
+          <input type="password"
+                 class="form-control form-control-sm copy-password-{{ number }}"
+                 placeholder="{{ _('Password on that machine') }}" autocomplete="off"
+                 aria-label="{{ _('The password of %(login)s', login=rh.user ~ '@' ~ rh.host) }}">
+          <button class="btn btn-warning btn-sm"
+                  id="copy-submit-{{ number }}"
+                  onclick="copyKey({{ number }})">
+            {{ _("Install") }}
           </button>
         </div>
-        <div class="card-footer bg-transparent" id="ssh-results-1" style="display:none">
-          <div id="ssh-steps-1"></div>
+        <div class="form-text small text-body-secondary">
+          {% trans key=rh.key_name %}Installs the key <code>{{ key }}</code>. The password is used once, never stored.{% endtrans %}
         </div>
       </div>
-    </div>
-  {% endif %}
+      {% endif %}
+    {% endcall %}
+  </div>
+  {% endfor %}
 
   {% if not email_off %}
-  {# ------------------------------------------------------------------ #}
-  {# Email test                                                          #}
-  {# ------------------------------------------------------------------ #}
   <div class="col-12 col-lg-6">
-    <div class="card shadow-sm h-100" id="card-email">
-      <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
-        <i class="bi bi-envelope" aria-hidden="true"></i>{{ _("Email") }}
-        <span class="ms-auto badge bg-secondary" id="badge-email">{{ _("Not tested") }}</span>
-      </div>
-      <div class="card-body">
-        <p class="text-body-secondary small mb-3">
-          {% if mail_server %}{% trans server=mail_server %}Sends a test email through
-          {{ server }}, the mail server set in the environment variables.{% endtrans %}{% else %}{% trans %}Sends a test
-          email through the mail server set in the environment variables. Its settings are
-          not complete yet: the test says which one is missing.{% endtrans %}{% endif %} {% trans %}The login
-          and password come from there: you fill in nothing here.{% endtrans %}
-        </p>
-        <div class="mb-3">
-          <label class="form-label small mb-1" for="email-recipient">
-            {{ _("Send to") }} <span class="text-body-secondary">{{ _("(leave blank to use sender)") }}</span>
-          </label>
-          <input type="email" class="form-control form-control-sm"
-                 id="email-recipient"
-                 value="{{ email_report }}"
-                 placeholder="you@example.com">
-        </div>
-        <button class="btn btn-success btn-sm w-100" id="email-btn" onclick="runEmailTest()">
-          <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run test") }}
-        </button>
-      </div>
-      <div class="card-footer bg-transparent" id="email-results" style="display:none">
-        <div id="email-steps"></div>
-      </div>
-    </div>
+    {{ tests.email_card(mail_server, "runEmailTest()", wizard=true, recipient=email_report) }}
   </div>
-
   {% endif %}
+
   {% if notifier or notifier_problem %}
-  {# ------------------------------------------------------------------ #}
-  {# Notification test, when notifications are set                       #}
-  {# ------------------------------------------------------------------ #}
   <div class="col-12 col-lg-6">
-    <div class="card shadow-sm h-100" id="card-notify">
-      <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
-        <i class="bi bi-bell" aria-hidden="true"></i>{{ _("Notifications") }}
-        <span class="ms-auto badge bg-secondary" id="badge-notify">{{ _("Not tested") }}</span>
-      </div>
-      <div class="card-body">
-        <p class="text-body-secondary small mb-3">
-          {% if notifier %}{% trans service=notifier %}Sends a test notification through
-          {{ service }}, the service set in the environment variables.{% endtrans %}{% else %}{% trans %}The
-          environment variables of the notifications are not right: the test says what is
-          wrong.{% endtrans %}{% endif %}
-        </p>
-        <button class="btn btn-success btn-sm w-100" id="notify-btn" onclick="runNotifyTest()">
-          <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run test") }}
-        </button>
-      </div>
-      <div class="card-footer bg-transparent" id="notify-results" style="display:none">
-        <div id="notify-steps"></div>
-      </div>
-    </div>
+    {% call tests.card("notify", "bell", _("Notifications"), wizard=true) %}
+      <p class="text-body-secondary small">
+        {% if notifier %}{% trans service=notifier %}Sends a test notification through
+        {{ service }}, the service set in the environment variables.{% endtrans %}{% else %}{% trans %}The
+        environment variables of the notifications are not right: the test says what is
+        wrong.{% endtrans %}{% endif %}
+      </p>
+      {{ tests.run_button("notify", "runNotifyTest()", wizard=true) }}
+    {% endcall %}
   </div>
   {% endif %}
 
