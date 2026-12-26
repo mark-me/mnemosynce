@@ -8,6 +8,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+### 🩹 Fixed
+
+- The Connections page and the setup wizard check the user and the host before they use them to test a connection, trust a host key, install a key or make a folder. A value that started with a dash could be read as an option of the SSH command; a mistyped one now gets a message that says what is wrong ([#282](https://github.com/mark-me/mnemosynce/issues/282))
+
 ## 📦 v1.4.0 {#v140}
 
 <span class="md-tag">Release</span>
