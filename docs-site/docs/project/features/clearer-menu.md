@@ -6,7 +6,7 @@ icon: lucide/menu
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.7.0](../roadmap.md#v170) | Done | [#372](https://github.com/mark-me/mnemosynce/issues/372) | [A calmer Schedule page](calmer-schedule.md), [One page for what runs and what ran](activity-page.md) |
+| [v1.7.0](../changelog.md#v170) | Released in v1.7.0: [#376](https://github.com/mark-me/mnemosynce/pull/376) | [#372](https://github.com/mark-me/mnemosynce/issues/372) | [A calmer Schedule page](calmer-schedule.md), [One page for what runs and what ran](activity-page.md) |
 
 ## Why
 

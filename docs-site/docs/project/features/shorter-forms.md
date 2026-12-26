@@ -6,7 +6,7 @@ icon: lucide/list-collapse
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.7.0](../roadmap.md#v170) | Done | [#349](https://github.com/mark-me/mnemosynce/issues/349) | [A form to edit tasks](task-form.md), [A form for the general settings](settings-form.md), [A retention policy you can set](set-the-retention.md) |
+| [v1.7.0](../changelog.md#v170) | Released in v1.7.0: [#375](https://github.com/mark-me/mnemosynce/pull/375) | [#349](https://github.com/mark-me/mnemosynce/issues/349) | [A form to edit tasks](task-form.md), [A form for the general settings](settings-form.md), [A retention policy you can set](set-the-retention.md) |
 
 ## Why
 
