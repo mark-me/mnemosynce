@@ -562,6 +562,29 @@ def _refused_store() -> Callable[[], None]:
     return undo
 
 
+def _missing_figure() -> Callable[[], None]:
+    """The last count of nextcloud on the remote store missed what deleting would free."""
+    from backup_server.database import LogDB
+
+    last = ("WHERE id_task = 'nextcloud' AND dt_counted = "
+            "(SELECT MAX(dt_counted) FROM remote_space_count WHERE id_task = 'nextcloud')")
+    freed = ("UPDATE remote_snapshot_space SET freed = ? "
+             "WHERE id_task = 'nextcloud' AND snapshot = ?")
+    with LogDB(str(DATA / "log.db")) as log_db, log_db.db:
+        before = log_db.db.execute("SELECT freed, snapshot FROM remote_snapshot_space "
+                                   "WHERE id_task = 'nextcloud'").fetchall()
+        log_db.db.execute(f"UPDATE remote_space_count SET errors = ? {last}", (json.dumps(
+            ["Could not count what deleting a snapshot would free: find: not found"]),))
+        log_db.db.executemany(freed, [(None, name) for _, name in before])
+
+    def undo() -> None:
+        with LogDB(str(DATA / "log.db")) as log_db, log_db.db:
+            log_db.db.execute(f"UPDATE remote_space_count SET errors = '[]' {last}")
+            log_db.db.executemany(freed, before)
+
+    return undo
+
+
 def _empty_source() -> Callable[[], None]:
     """The drive of the source of a task is not mounted."""
     import yaml
@@ -659,6 +682,7 @@ def screens(app) -> list[Screen]:
                wait="#progress-card:visible"),
         Screen("history", "/dashboard/history"),
         Screen("space", "/dashboard/space/nextcloud"),
+        Screen("space-remote", "/dashboard/space/nextcloud?store=remote", setup=_missing_figure),
         Screen("snapshots", "/snapshots/documents/"),
         Screen("find", "/snapshots/photos/", prepare=_find, wait="#found:not([hidden])"),
         # After the other pages with the chart: the browser remembers that it is open

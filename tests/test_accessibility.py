@@ -50,6 +50,7 @@ PAGES = {
     "history": ("/dashboard/history", "dashboard.history"),
     "history-of-a-task": ("/dashboard/history/documents", "dashboard.history"),
     "space": ("/dashboard/space/nextcloud", "dashboard.space"),
+    "space-remote": ("/dashboard/space/nextcloud?store=remote", "dashboard.space"),
     "snapshot-tasks": ("/snapshots/", "snapshots.index"),
     "snapshots": (DOCS, "snapshots.task"),
     "found": ("/snapshots/photos/?q=garden", "snapshots.task"),
@@ -522,6 +523,28 @@ def test_start_a_backup_with_the_keyboard(page, demo):
     page.wait_for_selector("h1:text('Caught')")
     assert len(sent) == 1 and "task=photos" in sent[0]
     page.unroute_all()
+
+
+@pytest.mark.accessibility
+def test_choose_the_remote_store_on_the_space_page_with_the_keyboard(page, demo):
+    demo.state("space-remote")                       # with a figure that could not be counted
+    try:
+        page.set_viewport_size(DESKTOP)
+        page.goto(demo.base + "/dashboard/space/nextcloud")
+        page.add_style_tag(content=STILL)            # the colours, not those of a transition
+        assert page.locator("#remote-incomplete").is_visible()
+        page.set_viewport_size(PHONE)
+        assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
+        assert _axe(page) == []
+        _tab_to(page, "#store-choice a:not([aria-current])")
+        page.keyboard.press("Enter")
+        page.wait_for_url("**/dashboard/space/nextcloud?store=remote")
+        assert page.locator("#count-errors").is_visible()
+        page.go_back()
+        page.wait_for_selector("#remote-incomplete")
+    finally:
+        demo.state("")
+        page.set_viewport_size(DESKTOP)
 
 
 @pytest.mark.accessibility

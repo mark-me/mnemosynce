@@ -2,6 +2,7 @@
 
 import email
 import email.policy
+import re
 import shutil
 import subprocess
 import sys
@@ -244,7 +245,7 @@ def test_the_dashboard_shows_the_remote_store(app, client, monkeypatch):
     assert "Remote store" in html
     assert 'id="remote-store-warning"' in html
     assert "The remote store is full in about 9 days" in html
-    assert "Not all could be counted for" in html and "/dashboard/space/photos" in html
+    assert "Not all could be counted for" in html and "/dashboard/space/photos?store=remote" in html
 
 
 @pytest.fixture
@@ -274,14 +275,49 @@ def test_the_remote_store_warns_on_its_own(app, mail):
 # --- the task page ------------------------------------------------------------------
 
 
-def test_the_space_page_shows_the_remote_store_and_what_it_could_not_count(app, client):
+def _space_page(client, store=None) -> str:
+    return client.get("/dashboard/space/t" + (f"?store={store}" if store else "")).get_data(
+        as_text=True)
+
+
+def _chosen(html: str) -> str:
+    """The store the choice at the top says is shown."""
+    choice = html[html.index('id="store-choice"'):]
+    (shown,) = re.findall(r'<a [^>]*aria-current="page"[^>]*>(.*?)</a>',
+                          choice[:choice.index("</nav>")], re.S)
+    return "remote" if "Remote store" in shown else "local"
+
+
+def test_the_space_page_shows_the_store_that_is_chosen(app, client):
     with LogDB(str(app.config["DB_PATH"])) as db:
-        _counted(db, errors=["Could not count what deleting a snapshot would free: find: bad"])
-    html = client.get("/dashboard/space/t").get_data(as_text=True)
-    assert 'id="remote-space-summary"' in html and 'id="remote-snapshots"' in html
-    assert 'id="remote-errors"' in html
-    assert "Could not count what deleting a snapshot would free: find: bad" in html
-    assert "Remote store" in html
+        _counted(db)
+        db.db.execute("UPDATE remote_space_count SET used = 7000000000")
+        db.db.commit()
+    for store, chosen in ((None, "local"), ("local", "local"), ("other", "local"),
+                          ("remote", "remote")):
+        html = _space_page(client, store)
+        assert _chosen(html) == chosen
+        assert html.count('id="space-summary"') == html.count('<table') == 1
+        assert ("7.0 GB" in html) is (chosen == "remote")
+        assert ("of t on the remote store" in html) is (chosen == "remote")  # the title
+
+
+def test_what_could_not_be_counted_shows_with_the_remote_store_and_a_mark_on_the_choice(
+        app, client):
+    error = "Could not count what deleting a snapshot would free: find: bad"
+    with LogDB(str(app.config["DB_PATH"])) as db:
+        _counted(db, errors=[error])
+    remote, local = _space_page(client, "remote"), _space_page(client)
+    assert 'id="count-errors"' in remote and error in remote
+    assert 'id="remote-incomplete"' not in remote
+    assert 'id="count-errors"' not in local and error not in local
+    assert 'id="remote-incomplete"' in local and "Not everything could be counted" in local
+
+
+def test_a_complete_count_has_no_mark(app, client):
+    with LogDB(str(app.config["DB_PATH"])) as db:
+        _counted(db)
+    assert 'id="remote-incomplete"' not in _space_page(client)
 
 
 def test_the_space_page_before_a_remote_count(app, client):
@@ -290,14 +326,14 @@ def test_the_space_page_before_a_remote_count(app, client):
         status["space"] = {"used": 1, "full_copies": 1, "store_size": 1, "store_free": 1,
                            "dt_counted": 1000.0, "snapshots": []}
         db.add_task_run(status)
-    html = client.get("/dashboard/space/t").get_data(as_text=True)
-    assert 'id="space-summary"' in html
-    assert 'id="remote-not-counted"' in html
+    assert 'id="space-summary"' in _space_page(client)
+    html = _space_page(client, "remote")
+    assert _chosen(html) == "remote" and 'id="space-summary"' not in html
+    assert "It is counted after each sync that succeeds." in html
 
 
 def test_nothing_saved_is_shown_when_a_figure_is_missing(app, client):
     with LogDB(str(app.config["DB_PATH"])) as db:
         _counted(db, full_copies=None)
-    html = client.get("/dashboard/space/t").get_data(as_text=True)
-    remote = html[html.index('id="remote-space-summary"'):]
-    assert "% of the full copies" not in remote
+    html = _space_page(client, "remote")
+    assert 'id="space-summary"' in html and "% of the full copies" not in html
