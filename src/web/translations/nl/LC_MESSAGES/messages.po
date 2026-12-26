@@ -1513,6 +1513,23 @@ msgstr "Vul de login en de machine van de externe opslag in."
 msgid "The stores and the email addresses are saved."
 msgstr "De opslag en de e-mailadressen zijn opgeslagen."
 
+#: src/web/routes/setup_wizard.py
+msgid "Fill in a name for the task."
+msgstr "Vul een naam voor de taak in."
+
+#: src/web/routes/setup_wizard.py
+msgid "Fill in the login and the machine of the source."
+msgstr "Vul de login en de machine van de bron in."
+
+#: src/web/routes/setup_wizard.py
+msgid "Fill in the folder to back up."
+msgstr "Vul de map in waarvan je een backup wilt."
+
+#: src/web/routes/setup_wizard.py src/web/routes/tasks.py
+#, python-format
+msgid "Task '%(task)s' saved."
+msgstr "Taak '%(task)s' is opgeslagen."
+
 #: src/web/routes/setup_wizard.py src/web/routes/tasks.py src/web/templates/web/base.html
 #: src/web/templates/web/index.html src/web/templates/web/wizard_connections.html
 msgid "Connections"
@@ -1520,7 +1537,7 @@ msgstr "Verbindingen"
 
 #: src/web/routes/setup_wizard.py src/web/templates/web/base.html src/web/templates/web/dashboard.html
 #: src/web/templates/web/task_form.html src/web/templates/web/tasks.html
-#: src/web/templates/web/transfer_review.html src/web/templates/web/wizard_config.html
+#: src/web/templates/web/transfer_review.html src/web/templates/web/wizard_tasks.html
 msgid "Tasks"
 msgstr "Taken"
 
@@ -1672,11 +1689,6 @@ msgid ""
 msgstr ""
 "De taak kan niet in de configuratie worden gezet zoals die nu is. Open de configuratie-editor om "
 "het bestand te herstellen."
-
-#: src/web/routes/tasks.py
-#, python-format
-msgid "Task '%(task)s' saved."
-msgstr "Taak '%(task)s' is opgeslagen."
 
 #: src/web/routes/tasks.py
 #, python-format
@@ -2547,7 +2559,7 @@ msgstr "Installeren…"
 
 #: src/web/static/js/wizard_connections.js src/web/templates/web/wizard_config.html
 #: src/web/templates/web/wizard_connections.html src/web/templates/web/wizard_ssh_keys.html
-#: src/web/templates/web/wizard_stores.html
+#: src/web/templates/web/wizard_stores.html src/web/templates/web/wizard_tasks.html
 msgid "Next"
 msgstr "Volgende"
 
@@ -2906,6 +2918,58 @@ msgstr "Lokale opslag"
 #: src/web/templates/web/task_space.html
 msgid "Remote store"
 msgstr "Externe opslag"
+
+#: src/web/templates/web/_task_fields.html
+msgid ""
+"Names the task everywhere: its folder in the stores, its run history, reports and the dashboard. "
+"Each task needs a name of its own."
+msgstr ""
+"Zo heet de taak overal: de map in de opslag, de geschiedenis, de rapporten en het dashboard. Elke"
+" taak heeft een eigen naam nodig."
+
+#: src/web/templates/web/_task_fields.html
+msgid "Task fields in the documentation"
+msgstr "De velden van een taak, in de documentatie"
+
+#: src/web/templates/web/_task_fields.html
+msgid "Where the source is"
+msgstr "Waar de bron staat"
+
+#: src/web/templates/web/_task_fields.html
+msgid ""
+"What is backed up. A folder on another machine is copied over SSH, with the key of this server; "
+"the machines already in the configuration are offered."
+msgstr ""
+"Waarvan een backup wordt gemaakt. Een map op een andere machine wordt via SSH gekopieerd, met de "
+"sleutel van deze server; je kunt kiezen uit de machines die al in de configuratie staan."
+
+#: src/web/templates/web/_task_fields.html
+msgid "Source paths in the documentation"
+msgstr "Paden van bronnen, in de documentatie"
+
+#: src/web/templates/web/_task_fields.html
+msgid "Leave out"
+msgstr "Overslaan"
+
+#: src/web/templates/web/_task_fields.html
+msgid "Nothing left out"
+msgstr "Niets wordt overgeslagen"
+
+#: src/web/templates/web/_task_fields.html
+msgid ""
+"What the backup leaves out, one pattern per line, as rsync reads them: *.tmp leaves out every "
+".tmp file, cache/ every folder named cache."
+msgstr ""
+"Wat de backup overslaat, één patroon per regel, zoals rsync ze leest: *.tmp slaat elk .tmp-"
+"bestand over, cache/ elke map die cache heet."
+
+#: src/web/templates/web/_task_fields.html src/web/templates/web/snapshot_browse.html
+msgid "Name"
+msgstr "Naam"
+
+#: src/web/templates/web/_task_fields.html src/web/templates/web/tasks.html
+msgid "Source"
+msgstr "Bron"
 
 #: src/web/templates/web/base.html
 msgid "Skip to the content"
@@ -3846,6 +3910,7 @@ msgid "Watch a backup run live as it happens."
 msgstr "Volg een backup terwijl die wordt gemaakt."
 
 #: src/web/templates/web/index.html src/web/templates/web/tasks.html
+#: src/web/templates/web/wizard_tasks.html
 msgid "Edit"
 msgstr "Bewerken"
 
@@ -4180,10 +4245,6 @@ msgstr "%(name)s downloaden als zip"
 #: src/web/templates/web/task_space.html
 msgid "Snapshot"
 msgstr "Snapshot"
-
-#: src/web/templates/web/snapshot_browse.html src/web/templates/web/task_form.html
-msgid "Name"
-msgstr "Naam"
 
 #: src/web/templates/web/snapshot_check.html
 #, python-format
@@ -4732,55 +4793,6 @@ msgid "Delete %(name)s"
 msgstr "%(name)s verwijderen"
 
 #: src/web/templates/web/task_form.html
-#, python-format
-msgid "Edit %(task)s"
-msgstr "%(task)s bewerken"
-
-#: src/web/templates/web/task_form.html
-msgid ""
-"Names the task everywhere: its folder in the stores, its run history, reports and the dashboard. "
-"Each task needs a name of its own."
-msgstr ""
-"Zo heet de taak overal: de map in de opslag, de geschiedenis, de rapporten en het dashboard. Elke"
-" taak heeft een eigen naam nodig."
-
-#: src/web/templates/web/task_form.html
-msgid "Task fields in the documentation"
-msgstr "De velden van een taak, in de documentatie"
-
-#: src/web/templates/web/task_form.html
-msgid "Where the source is"
-msgstr "Waar de bron staat"
-
-#: src/web/templates/web/task_form.html
-msgid ""
-"What is backed up. A folder on another machine is copied over SSH, with the key of this server; "
-"the machines already in the configuration are offered."
-msgstr ""
-"Waarvan een backup wordt gemaakt. Een map op een andere machine wordt via SSH gekopieerd, met de "
-"sleutel van deze server; je kunt kiezen uit de machines die al in de configuratie staan."
-
-#: src/web/templates/web/task_form.html
-msgid "Source paths in the documentation"
-msgstr "Paden van bronnen, in de documentatie"
-
-#: src/web/templates/web/task_form.html
-msgid "Leave out"
-msgstr "Overslaan"
-
-#: src/web/templates/web/task_form.html
-msgid "Nothing left out"
-msgstr "Niets wordt overgeslagen"
-
-#: src/web/templates/web/task_form.html
-msgid ""
-"What the backup leaves out, one pattern per line, as rsync reads them: *.tmp leaves out every "
-".tmp file, cache/ every folder named cache."
-msgstr ""
-"Wat de backup overslaat, één patroon per regel, zoals rsync ze leest: *.tmp slaat elk .tmp-"
-"bestand over, cache/ elke map die cache heet."
-
-#: src/web/templates/web/task_form.html
 msgid "Before the backup"
 msgstr "Vóór de backup"
 
@@ -4873,13 +4885,14 @@ msgid ""
 msgstr "Waarschuw als er langer dan dit geen backup van de taak is gelukt. Leeg: berekend uit het schema."
 
 #: src/web/templates/web/task_form.html src/web/templates/web/tasks.html
-msgid "Source"
-msgstr "Bron"
-
-#: src/web/templates/web/task_form.html src/web/templates/web/tasks.html
-#: src/web/templates/web/wizard_schedule.html
+#: src/web/templates/web/wizard_schedule.html src/web/templates/web/wizard_task_form.html
 msgid "Add a task"
 msgstr "Taak toevoegen"
+
+#: src/web/templates/web/task_form.html src/web/templates/web/wizard_task_form.html
+#, python-format
+msgid "Edit %(task)s"
+msgstr "%(task)s bewerken"
 
 #: src/web/templates/web/task_space.html
 #, python-format
@@ -5168,14 +5181,16 @@ msgstr "Configuratie opslaan"
 
 #: src/web/templates/web/wizard_config.html src/web/templates/web/wizard_connections.html
 #: src/web/templates/web/wizard_schedule.html src/web/templates/web/wizard_ssh_keys.html
-msgid "Back"
-msgstr "Terug"
+#: src/web/templates/web/wizard_stores.html src/web/templates/web/wizard_task_form.html
+#: src/web/templates/web/wizard_tasks.html
+msgid "Setup"
+msgstr "Installatie"
 
 #: src/web/templates/web/wizard_config.html src/web/templates/web/wizard_connections.html
 #: src/web/templates/web/wizard_schedule.html src/web/templates/web/wizard_ssh_keys.html
-#: src/web/templates/web/wizard_stores.html
-msgid "Setup"
-msgstr "Installatie"
+#: src/web/templates/web/wizard_task_form.html src/web/templates/web/wizard_tasks.html
+msgid "Back"
+msgstr "Terug"
 
 #: src/web/templates/web/wizard_connections.html
 msgid ""
@@ -5347,10 +5362,6 @@ msgid "The export of a Mnemosynce you move from: its configuration, keys and his
 msgstr "De export van de Mnemosynce waar je vandaan komt: met configuratie, sleutels en geschiedenis."
 
 #: src/web/templates/web/wizard_stores.html
-msgid "Write the YAML yourself"
-msgstr "Zelf de YAML schrijven"
-
-#: src/web/templates/web/wizard_stores.html
 msgid ""
 "Where the backups go, and who gets the emails about them. You can change it later, on the General"
 " page."
@@ -5361,6 +5372,37 @@ msgstr ""
 #: src/web/templates/web/wizard_stores.html
 msgid "Save and go on"
 msgstr "Opslaan en verder"
+
+#: src/web/templates/web/wizard_stores.html src/web/templates/web/wizard_task_form.html
+#: src/web/templates/web/wizard_tasks.html
+msgid "Write the YAML yourself"
+msgstr "Zelf de YAML schrijven"
+
+#: src/web/templates/web/wizard_task_form.html
+msgid "The first task"
+msgstr "De eerste taak"
+
+#: src/web/templates/web/wizard_task_form.html
+msgid ""
+"A task backs up one folder. A database dump and the other settings of a task can be added later, "
+"on the Tasks page."
+msgstr ""
+"Een taak maakt een backup van één map. Een databasedump en de andere instellingen van een taak "
+"kun je later toevoegen, op de pagina Taken."
+
+#: src/web/templates/web/wizard_task_form.html
+msgid "Save task"
+msgstr "Taak opslaan"
+
+#: src/web/templates/web/wizard_tasks.html
+msgid "What is backed up. Add another task, or go on: more tasks can be added later too."
+msgstr ""
+"Waarvan een backup wordt gemaakt. Voeg nog een taak toe, of ga verder: later kan er ook nog een "
+"taak bij."
+
+#: src/web/templates/web/wizard_tasks.html
+msgid "Add another task"
+msgstr "Nog een taak toevoegen"
 
 #: src/web/transfer.py
 #, python-format

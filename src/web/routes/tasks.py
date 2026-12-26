@@ -142,9 +142,10 @@ def edit(name: str):
     return _render_form(task_form.form_values(task), name, [])
 
 
-def _written(form) -> tuple[str | None, list[str]]:
+def _written(form, apply=task_form.apply) -> tuple[str | None, list[str]]:
     """The configuration with the posted task in it, and the errors of the
-    editor's checks; no text when it cannot be written at all."""
+    editor's checks; no text when it cannot be written at all. ``apply``
+    writes it: ``task_form.apply_setup`` for the setup wizard."""
     text = _text()
     parsed = _parsed(text)
     old_name = form.get("old_name") or None
@@ -152,7 +153,7 @@ def _written(form) -> tuple[str | None, list[str]]:
     glob = _global_schedule(parsed)
     values = task_form.task_values(form, current, glob.get("cron") if glob else None)
     try:
-        written = task_form.apply(text, old_name, values)
+        written = apply(text, old_name, values)
     except TaskNotFound:
         return None, [_("There is no task '%(task)s' in the configuration any more.",
                         task=old_name)]

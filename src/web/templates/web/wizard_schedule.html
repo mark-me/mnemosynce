@@ -133,7 +133,7 @@
       <div class="card-body">
         {% if not setup_status.tasks and not setup_status.complete %}
         <p class="small text-body-secondary mb-3">{{ _("There is no task yet, so there is nothing to back up. Add one first.") }}</p>
-        <a href="{{ url_for('setup.step_config') }}" class="btn btn-primary btn-sm w-100">{{ _("Add a task") }}</a>
+        <a href="{{ url_for('setup.step_tasks') }}" class="btn btn-primary btn-sm w-100">{{ _("Add a task") }}</a>
         {% else %}
         <p class="small text-body-secondary mb-3">
           {% if all_checks_pass %}
@@ -157,7 +157,7 @@
 </div>
 
 <div class="mt-3">
-  <a href="{{ url_for('setup.step_connections') if setup_status.has_remote_sources else url_for('setup.step_config') }}"
+  <a href="{{ url_for('setup.step_connections') if setup_status.has_remote_sources else url_for('setup.step_tasks') }}"
      class="btn btn-outline-secondary btn-sm">
     <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Back") }}
   </a>

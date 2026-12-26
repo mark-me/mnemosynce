@@ -167,8 +167,8 @@
           </li>
           <li class="nav-item">
             <a class="nav-link
-               {% if request.endpoint == 'setup.step_config' %}active{% endif %}" {% if request.endpoint == 'setup.step_config' %}aria-current="page"{% endif %}
-               href="{{ url_for('setup.step_config') }}">
+               {% if request.endpoint in ('setup.step_tasks', 'setup.new_task', 'setup.edit_task', 'setup.save_task') %}active{% endif %}" {% if request.endpoint in ('setup.step_tasks', 'setup.new_task', 'setup.edit_task', 'setup.save_task') %}aria-current="page"{% endif %}
+               href="{{ url_for('setup.step_tasks') }}">
               <i class="bi bi-list-check me-1" aria-hidden="true"></i>
               <span class="{% if not setup_status.tasks %}text-warning{% endif %}">{{ _("Tasks") }}</span>
             </a>

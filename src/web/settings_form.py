@@ -39,6 +39,9 @@ dir_backup_remote: ""
 email_sender: ""
 email_report: ""
 
+# When the backups run, for every task without a schedule of its own
+schedule:
+
 # What to back up: each task has a name and a source
 tasks: []
 """

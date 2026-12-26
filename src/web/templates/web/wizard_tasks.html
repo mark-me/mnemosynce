@@ -1,0 +1,44 @@
+{% extends "web/wizard_base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/setup-wizard" %}
+{% set help_anchor = "step-2-tasks" %}
+{% block title %}{{ _("Setup") }} - {{ _("Tasks") }} - Mnemosynce{% endblock %}
+
+{% block wizard_content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+  <h1 class="h5 mb-0"><i class="bi bi-list-check me-2 text-primary" aria-hidden="true"></i>{{ _("Tasks") }} {{ help.page_help(help_page, help_anchor) }}</h1>
+  <a href="{{ url_for('setup.step_config') }}" class="btn btn-sm btn-outline-secondary ms-auto" id="write-yaml">
+    <i class="bi bi-file-earmark-code me-1" aria-hidden="true"></i>{{ _("Write the YAML yourself") }}
+  </a>
+</div>
+<p class="text-body-secondary small mb-3">{{ _("What is backed up. Add another task, or go on: more tasks can be added later too.") }}</p>
+
+<div class="card shadow-sm mb-3">
+  <ul class="list-group list-group-flush" id="task-list">
+    {% for task in tasks %}
+    <li class="list-group-item d-flex align-items-center gap-3">
+      <div class="flex-grow-1" style="min-width: 0">
+        <div class="fw-semibold text-break">{{ task.name }}</div>
+        <div class="font-monospace small text-break">{{ task.dir_source }}</div>
+      </div>
+      <a href="{{ url_for('setup.edit_task', name=task.name) }}" class="btn btn-sm btn-outline-secondary text-nowrap">
+        <i class="bi bi-pencil me-1" aria-hidden="true"></i>{{ _("Edit") }}<span class="visually-hidden"> {{ task.name }}</span></a>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+
+<div class="d-flex flex-wrap gap-2 align-items-center">
+  <a href="{{ url_for('setup.step_stores') }}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Back") }}
+  </a>
+  <a href="{{ url_for('setup.new_task') }}" class="btn btn-outline-secondary" id="add-task">
+    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ _("Add another task") }}
+  </a>
+  {% if next_url %}
+  <a href="{{ next_url }}" class="btn btn-primary ms-auto" id="next-btn">
+    {{ _("Next") }} <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+  </a>
+  {% endif %}
+</div>
+{% endblock %}

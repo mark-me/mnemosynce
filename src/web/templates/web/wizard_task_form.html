@@ -1,0 +1,36 @@
+{% extends "web/wizard_base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/setup-wizard" %}
+{% set help_anchor = "step-2-tasks" %}
+{% set heading = _("Edit %(task)s", task=old_name) if old_name else (_("Add a task") if has_tasks else _("The first task")) %}
+{% block title %}{{ _("Setup") }} - {{ heading }} - Mnemosynce{% endblock %}
+
+{% block wizard_content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+  <h1 class="h5 mb-0"><i class="bi bi-list-check me-2 text-primary" aria-hidden="true"></i>{{ heading }} {{ help.page_help(help_page, help_anchor) }}</h1>
+  <a href="{{ url_for('setup.step_config') }}" class="btn btn-sm btn-outline-secondary ms-auto" id="write-yaml">
+    <i class="bi bi-file-earmark-code me-1" aria-hidden="true"></i>{{ _("Write the YAML yourself") }}
+  </a>
+</div>
+<p class="text-body-secondary small mb-3">{{ _("A task backs up one folder. A database dump and the other settings of a task can be added later, on the Tasks page.") }}</p>
+
+<form method="post" action="{{ url_for('setup.save_task') }}" id="task-form"
+      data-check-url="{{ url_for('setup.check_task') }}" {% if errors %}data-check-later{% endif %} novalidate>
+  {{ csrf_field() }}
+  <input type="hidden" name="old_name" value="{{ old_name or '' }}">
+  {% include "web/_task_fields.html" %}
+
+  {% set confirm = none %}
+  {% include "web/_form_checks.html" %}
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <a href="{{ url_for('setup.step_tasks') if has_tasks else url_for('setup.step_stores') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Back") }}
+    </a>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ _("Save task") }}</button>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/checked_form.js') }}"></script>
+{% endblock %}

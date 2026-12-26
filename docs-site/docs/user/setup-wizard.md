@@ -34,22 +34,38 @@ Otherwise, fill in the form:
 
 **:lucide-save: Save and go on** checks the form, saves it and goes to the next step. The other settings have a default; you find them later on [the General page](configuration.md#the-general-page), with these.
 
-You have a configuration already, or rather write it? Choose **:lucide-file-code: Write the YAML yourself**: it opens the editor of the next step with a whole example, or with your configuration.
+You have a configuration already, or rather write it? See [write the YAML yourself](#write-the-yaml-yourself).
 
 ---
 
 ### Step 2 — Tasks
 
-Write down what to back up, in the text box. It shows the configuration with your stores in it, and an example of a task to change.
+A task backs up one folder. Fill in the first one:
 
-![Step 2 of the setup wizard: the tasks in the configuration](../images/screens/wizard-config-light.webp#only-light){ .screenshot loading=lazy }
-![Step 2 of the setup wizard: the tasks in the configuration](../images/screens/wizard-config-dark.webp#only-dark){ .screenshot loading=lazy }
+![Step 2 of the setup wizard: the form for the first task](../images/screens/wizard-task-light.webp#only-light){ .screenshot loading=lazy }
+![Step 2 of the setup wizard: the form for the first task](../images/screens/wizard-task-dark.webp#only-dark){ .screenshot loading=lazy }
 
-The format is YAML: a name, a colon and a value on each line, where the spaces at the start of a line matter. Each task needs a `name` and a `dir_source`, the folder to back up; [Configuration](configuration.md#task-fields) explains every field.
+- **Name**: names the task everywhere, such as `photos`. Its folder in the stores gets this name too.
+- **Source**: the folder to back up, on this server or on another machine. In Docker, a folder of this server is the path in the container.
+- **Leave out**: what the backup skips, one pattern per line, such as `*.tmp` or `cache/`. You can leave it empty.
 
-Click **:lucide-save: Save configuration** to check the file and save it. The **Next** button appears once there is a task, saved without mistakes.
+**:lucide-save: Save task** shows the tasks so far. **Add another task** gives the form again, **Edit** changes one, and **Next** goes on.
 
-When the file cannot be read, the wizard opens this step, with what is wrong and on which line.
+![Step 2 of the setup wizard: the tasks so far, to add another or go on](../images/screens/wizard-tasks-light.webp#only-light){ .screenshot loading=lazy }
+![Step 2 of the setup wizard: the tasks so far, to add another or go on](../images/screens/wizard-tasks-dark.webp#only-dark){ .screenshot loading=lazy }
+
+When the backups run is asked in the last step. The other settings of a task, such as a [database dump](databases/index.md), wait in [the task form](configuration.md#the-task-form) on the Tasks page.
+
+#### Write the YAML yourself
+
+**:lucide-file-code: Write the YAML yourself**, on the first two steps, opens an editor with the configuration file instead of the forms: with a whole example to change, or with what you saved so far. Paste a configuration you have already, or write one; [Configuration](configuration.md) explains every field.
+
+![The editor of the setup wizard, with an example of a task](../images/screens/wizard-config-light.webp#only-light){ .screenshot loading=lazy }
+![The editor of the setup wizard, with an example of a task](../images/screens/wizard-config-dark.webp#only-dark){ .screenshot loading=lazy }
+
+**:lucide-save: Save configuration** checks the file and saves it. The **Next** button appears once there is a task, saved without mistakes. What you write here shows in the forms too.
+
+When the forms cannot use the file, the wizard opens this editor by itself, with what is wrong and on which line.
 
 ---
 
