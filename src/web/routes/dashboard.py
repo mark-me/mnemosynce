@@ -303,8 +303,10 @@ def space(task_name: str):
     """The space a task's snapshots take, as counted after its last backup:
     what the task takes, what it would take as full copies, and per snapshot
     what it added, what deleting it would free, and the retention rules that
-    keep it and until when."""
+    keep it and until when. Of the local store, or with ``?store=remote`` of
+    the remote one."""
     db = _db_path()
+    chosen = REMOTE if request.args.get("store") == REMOTE else LOCAL
     stores = {}
     for which in (LOCAL, REMOTE):
         totals, snapshots = None, []
@@ -314,8 +316,9 @@ def space(task_name: str):
                 snapshots = log_db.snapshot_space(task_name, which)
         stores[which] = _store_space(totals, snapshots)
     return render_template("web/task_space.html", task_name=task_name,
-                           summary=stores[LOCAL]["summary"], snapshots=stores[LOCAL]["rows"],
-                           remote=stores[REMOTE])
+                           which=chosen, summary=stores[chosen]["summary"],
+                           snapshots=stores[chosen]["rows"], errors=stores[chosen]["errors"],
+                           remote_incomplete=bool(stores[REMOTE]["errors"]))
 
 
 def _store_space(totals: dict | None, snapshots: list[dict]) -> dict:

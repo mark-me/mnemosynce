@@ -5109,6 +5109,37 @@ msgid "Space of %(task_name)s"
 msgstr "Ruimte van %(task_name)s"
 
 #: src/web/templates/web/task_space.html
+#, python-format
+msgid "Space of %(task_name)s on the remote store"
+msgstr "Ruimte van %(task_name)s in de externe opslag"
+
+#: src/web/templates/web/task_space.html
+msgid "Store"
+msgstr "Opslag"
+
+#: src/web/templates/web/task_space.html
+msgid "Not everything could be counted"
+msgstr "Niet alles kon worden geteld"
+
+#: src/web/templates/web/task_space.html
+#, python-format
+msgid "The space of %(task_name)s has not been counted yet. It is counted after each backup."
+msgstr "De ruimte van %(task_name)s is nog niet geteld. Dat gebeurt na elke backup."
+
+#: src/web/templates/web/task_space.html
+#, python-format
+msgid ""
+"The space of %(task_name)s on the remote store has not been counted yet. It is counted after each"
+" sync that succeeds."
+msgstr ""
+"De ruimte van %(task_name)s in de externe opslag is nog niet geteld. Dat gebeurt telkens als het "
+"versturen is gelukt."
+
+#: src/web/templates/web/task_space.html
+msgid "Not everything could be counted on the remote store; a dash marks what is missing."
+msgstr "In de externe opslag kon niet alles worden geteld; een streepje geeft aan wat ontbreekt."
+
+#: src/web/templates/web/task_space.html
 msgid "On the disk"
 msgstr "Op de schijf"
 
@@ -5149,28 +5180,6 @@ msgstr "De bestanden die in geen andere snapshot zitten"
 #: src/web/templates/web/task_space.html
 msgid "No snapshots yet."
 msgstr "Nog geen snapshots."
-
-#: src/web/templates/web/task_space.html
-#, python-format
-msgid "The space of %(task_name)s has not been counted yet. It is counted after each backup."
-msgstr "De ruimte van %(task_name)s is nog niet geteld. Dat gebeurt na elke backup."
-
-#: src/web/templates/web/task_space.html
-msgid "On the remote store"
-msgstr "In de externe opslag"
-
-#: src/web/templates/web/task_space.html
-#, python-format
-msgid ""
-"The space of %(task_name)s on the remote store has not been counted yet. It is counted after each"
-" sync that succeeds."
-msgstr ""
-"De ruimte van %(task_name)s in de externe opslag is nog niet geteld. Dat gebeurt telkens als het "
-"versturen is gelukt."
-
-#: src/web/templates/web/task_space.html
-msgid "Not everything could be counted on the remote store; a dash marks what is missing."
-msgstr "In de externe opslag kon niet alles worden geteld; een streepje geeft aan wat ontbreekt."
 
 #: src/web/templates/web/tasks.html
 msgid "Look for databases"

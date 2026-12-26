@@ -6,7 +6,7 @@ icon: lucide/table-2
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.7.0](../roadmap.md#v170) | Planned | [#348](https://github.com/mark-me/mnemosynce/issues/348) | [Where the space goes](storage-insight.md), [A calmer Snapshots page](calmer-snapshots.md), [Browse the remote store](browse-the-remote-store.md) |
+| [v1.7.0](../roadmap.md#v170) | Done | [#348](https://github.com/mark-me/mnemosynce/issues/348) | [Where the space goes](storage-insight.md), [A calmer Snapshots page](calmer-snapshots.md), [Browse the remote store](browse-the-remote-store.md) |
 
 ## Why
 
@@ -32,8 +32,8 @@ icon: lucide/table-2
 
 ## Done when
 
-- [ ] The page has one set of figures and one table, for the store that is chosen
-- [ ] The links to the space of the remote store open it with that store
-- [ ] A count that failed on the remote store is noticed from the local one too
-- [ ] It works with the keyboard, a screen reader and on a phone
-- [ ] The guide describes it, with new screenshots, and the web UI has it in Dutch
+- [x] The page has one set of figures and one table, for the store that is chosen
+- [x] The links to the space of the remote store open it with that store
+- [x] A count that failed on the remote store is noticed from the local one too
+- [x] It works with the keyboard, a screen reader and on a phone
+- [x] The guide describes it, with new screenshots, and the web UI has it in Dutch

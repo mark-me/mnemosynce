@@ -285,7 +285,7 @@
     {% if store.uncounted %}
     <div class="small text-warning-emphasis mt-2">
       <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ _("Not all could be counted for") }}
-      {% for task in store.uncounted %}<a href="{{ url_for('dashboard.space', task_name=task) }}">{{ task }}</a>{{ ", " if not loop.last }}{% endfor %}
+      {% for task in store.uncounted %}<a href="{{ url_for('dashboard.space', task_name=task, store='remote' if store.which == 'remote' else none) }}">{{ task }}</a>{{ ", " if not loop.last }}{% endfor %}
     </div>
     {% endif %}
   </div>

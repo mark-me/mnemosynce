@@ -3,7 +3,7 @@
 {% import "web/_kept.html" as retention %}
 {% set help_page = "user/space" %}
 {% set help_anchor = "where-the-space-goes" %}
-{% block title %}{% trans %}Space of {{ task_name }}{% endtrans %} - Mnemosynce{% endblock %}
+{% block title %}{% if which == "local" %}{% trans %}Space of {{ task_name }}{% endtrans %}{% else %}{% trans %}Space of {{ task_name }} on the remote store{% endtrans %}{% endif %} - Mnemosynce{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
@@ -17,8 +17,38 @@
   </a>
 </div>
 
-{% macro store_space(which, summary, snapshots, id_prefix) %}
-<div class="row g-3 mb-4" id="{{ id_prefix }}space-summary">
+<!-- Which store: a link each, so the address keeps the choice -->
+<nav class="d-flex flex-wrap gap-1 mb-3" id="store-choice" aria-label="{{ _('Store') }}">
+  <a href="{{ url_for('dashboard.space', task_name=task_name) }}"
+     class="btn btn-sm btn-outline-secondary{% if which == 'local' %} active{% endif %}"
+     {% if which == "local" %}aria-current="page"{% endif %}>
+    <i class="bi bi-hdd me-1" aria-hidden="true"></i>{{ _("Local store") }}
+  </a>
+  <a href="{{ url_for('dashboard.space', task_name=task_name, store='remote') }}"
+     class="btn btn-sm btn-outline-secondary{% if which == 'remote' %} active{% endif %}"
+     {% if which == "remote" %}aria-current="page"{% elif remote_incomplete %}title="{{ _('Not everything could be counted') }}"{% endif %}>
+    <i class="bi bi-hdd-network me-1" aria-hidden="true"></i>{{ _("Remote store") }}
+    {% if remote_incomplete and which == "local" %}
+    <span id="remote-incomplete"><i class="bi bi-exclamation-triangle ms-1" aria-hidden="true"></i><span class="visually-hidden">({{ _("Not everything could be counted") }})</span></span>
+    {% endif %}
+  </a>
+</nav>
+
+{% if not summary %}
+<div class="alert alert-secondary" id="not-counted">
+  {% if which == "local" %}{% trans %}The space of {{ task_name }} has not been counted yet. It is counted after each backup.{% endtrans %}
+  {% else %}{% trans %}The space of {{ task_name }} on the remote store has not been counted yet. It is counted after each sync that succeeds.{% endtrans %}{% endif %}
+</div>
+{% else %}
+{% if errors %}
+<div class="alert alert-warning small" id="count-errors">
+  <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ _("Not everything could be counted on the remote store; a dash marks what is missing.") }}
+  <ul class="mb-0 mt-1">
+    {% for error in errors %}<li>{{ error | stored }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+<div class="row g-3 mb-4" id="space-summary">
   <div class="col-6 col-lg-3">
     <div class="card shadow-sm h-100">
       <div class="card-body">
@@ -71,7 +101,7 @@
     <span class="ms-auto fw-normal text-body-secondary">{% trans when=summary.counted %}Counted {{ when }}{% endtrans %}</span>
   </div>
   <div class="table-responsive">
-    <table class="table table-sm table-hover align-middle mb-0" id="{{ id_prefix }}snapshots">
+    <table class="table table-sm table-hover align-middle mb-0" id="snapshots">
       <thead class="table-secondary">
         <tr>
           <th>{{ _("Snapshot") }}</th>
@@ -100,32 +130,5 @@
   </div>
   {% if snapshots %}{{ retention.legend() }}{% endif %}
 </div>
-{% endmacro %}
-
-{% if not summary %}
-<div class="alert alert-secondary" id="not-counted">
-  {% trans %}The space of {{ task_name }} has not been counted yet. It is counted after each backup.{% endtrans %}
-</div>
-{% else %}
-{{ store_space("local", summary, snapshots, "") }}
-{% endif %}
-
-<h2 class="h5 mt-4 mb-3" id="remote">
-  <i class="bi bi-hdd-network me-2" aria-hidden="true"></i>{{ _("On the remote store") }}
-</h2>
-{% if not remote.summary %}
-<div class="alert alert-secondary" id="remote-not-counted">
-  {% trans %}The space of {{ task_name }} on the remote store has not been counted yet. It is counted after each sync that succeeds.{% endtrans %}
-</div>
-{% else %}
-{% if remote.errors %}
-<div class="alert alert-warning small" id="remote-errors">
-  <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ _("Not everything could be counted on the remote store; a dash marks what is missing.") }}
-  <ul class="mb-0 mt-1">
-    {% for error in remote.errors %}<li>{{ error | stored }}</li>{% endfor %}
-  </ul>
-</div>
-{% endif %}
-{{ store_space("remote", remote.summary, remote.rows, "remote-") }}
 {% endif %}
 {% endblock %}
