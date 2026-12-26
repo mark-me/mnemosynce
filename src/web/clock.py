@@ -59,9 +59,9 @@ def show(moment: datetime, seconds: bool = False, weekday: bool = False) -> str:
     return f"{day}{i18n.moment(local, seconds)} {local.strftime('%Z')}"
 
 
-def show_time(moment: datetime) -> str:
+def show_time(moment: datetime, seconds: bool = True) -> str:
     """The time of day in the server's time zone, with the zone: ``21:40:05 CET``."""
-    return moment.astimezone(server_zone()).strftime("%H:%M:%S %Z")
+    return moment.astimezone(server_zone()).strftime("%H:%M:%S %Z" if seconds else "%H:%M %Z")
 
 
 def show_unix(unix: float, seconds: bool = False) -> str:

@@ -10,20 +10,33 @@ Mnemosynce gives you two live views and a full history log to keep tabs on your 
 
 **Navigation → :lucide-gauge: Dashboard**
 
-![The dashboard: the runs, the local and the remote store, and the tasks](../images/screens/dashboard-light.webp#only-light){ .screenshot loading=lazy }
-![The dashboard: the runs, the local and the remote store, and the tasks](../images/screens/dashboard-dark.webp#only-dark){ .screenshot loading=lazy }
+![The dashboard: how the backups are now, the local and the remote store, and the last result of each task](../images/screens/dashboard-light.webp#only-light){ .screenshot loading=lazy }
+![The dashboard: how the backups are now, the local and the remote store, and the last result of each task](../images/screens/dashboard-dark.webp#only-dark){ .screenshot loading=lazy }
 
 The dashboard is the default home after setup. It shows:
 
+- **How things are now** — one line at the top: whether every task has a good backup, or which ones need a look, and when the next backup is (see [how things are now](#how-things-are-now))
 - **A running backup** — while a backup runs, a card at the top (see below)
 - **Nobody is told** — a warning when neither email nor notifications are set (see [How you hear that something is wrong](notifications.md#how-you-hear-that-something-is-wrong))
 - **Missed runs** — a warning for each scheduled backup that did not run (see [Runs that did not happen](#runs-that-did-not-happen))
 - **A store that is not the one used before** — a warning when the drive of a store may not be mounted (see [A drive that is not mounted](#drive-not-mounted))
 - **A source without files** — a warning when the drive of a task's source may not be mounted (see [A source without files](#source-empty))
-- **Summary cards** — total runs, with how many of them you [stopped](#stopping-a-backup), successful runs, failed runs, time of last run
 - **Local and remote store** — for each, its free space, what backups and other data take, and how fast it fills (see [the local store](space.md#the-local-store) and [the remote store](space.md#the-remote-store))
-- **Per-task table** — every task in your configuration with its run counts, success rate progress bar, last run timestamp, how long a run usually takes (the middle value of its last five successful runs; its hint shows each step), the space its snapshots take (see [Where the space goes](space.md)), a start button and a history button. A task that has not run yet shows *Not run yet*
-- **Recent runs** — the five most recent task runs with a badge per step, which says whether it went well. A step that did not run because an earlier one failed is grey, so the red one is where it went wrong
+- **Per-task table** — every task in your configuration with the result of its last backup and when that was, how long a run usually takes (the middle value of its last five successful runs; its hint shows each step), the space its snapshots take (see [Where the space goes](space.md)), and buttons to start it and to open its snapshots and its history. A task that has not run yet shows *Not run yet*. A task that is only in the history, as you removed or renamed it, is at the end
+- **Recent runs** — the five most recent task runs, one line each. When a run did not go well, a badge per step says where: the red one is where it went wrong, and a step that did not run because of it is grey
+
+How many runs there were, and how many of them succeeded, is at the top of the [history](#full-history).
+
+### How things are now {#how-things-are-now}
+
+The line at the top is about the last backup of each task in your configuration, not about the runs before it:
+
+- **All is well** when the last backup of every task succeeded, its sync included, and there is no warning about a task, a source or a store.
+- **A task needs a look** when its last backup failed or was interrupted, or when there is a warning about it: it is [late](#a-backup-that-stopped), a [run was missed](#runs-that-did-not-happen), or its [source has no files](#source-empty). The line names the tasks; what to do is in the warning, or in the history of the task.
+- **A store needs a look** when it fills up, or is [not the one used before](#drive-not-mounted).
+- **A task without a backup yet** is named, and is no fault: its first backup is still to come.
+- **A backup you [stopped](#stopping-a-backup)** does not count: the one before it does. The table shows both.
+- **While a backup runs**, the line says how things were before it.
 
 ### A running backup
 
@@ -35,7 +48,7 @@ While a backup runs, whether scheduled or started by hand, a card at the top of 
 
 In the task table the task that runs is marked *Running* with its step, and the tasks after it in the run *Waiting*. **Details** opens the Progress view with the log, and **:lucide-square: Stop** [stops the run](#stopping-a-backup).
 
-When the run ends, the card says how it went, *Backup finished*, *Backup stopped* or *Backup failed* with the tasks that failed, and the summary, the task table and the recent runs show the new runs without reloading the page. Close the card with ×.
+When the run ends, the card says how it went, *Backup finished*, *Backup stopped* or *Backup failed* with the tasks that failed, and the line at the top, the task table and the recent runs show how it went without reloading the page. Close the card with ×.
 
 A [restore](restoring.md#putting-a-file-back-where-it-came-from) shows in the same card, as *Restore running*, with the files it has done of how many, and a [check of a snapshot](checking.md) as *Check running*, with the files it has read.
 
@@ -150,7 +163,7 @@ When the configuration, the SSH key, the connection test or the schedule is not 
 
 ### Full history
 
-Click **:lucide-history: Full history** (top right of the dashboard) or the clock icon next to any task to see every run, which you can filter. Click a run to see its steps: how long each took, and from where to where it copied. Below a step that failed is why: the error as rsync or SSH gave it. A run that was [interrupted](#runs-that-did-not-happen) is marked *Interrupted*, and one that was [stopped](#stopping-a-backup) *Stopped*.
+Click **:lucide-history: Full history** (top right of the dashboard) or the clock icon next to any task to see every run, which you can filter by task. At the top is how many backups there were, of all tasks or of the one you chose: successful, failed and [stopped](#stopping-a-backup), and the success rate, without the ones that were stopped. Click a run to see its steps: how long each took, and from where to where it copied. Below a step that failed is why: the error as rsync or SSH gave it. A run that was [interrupted](#runs-that-did-not-happen) is marked *Interrupted*, and one that was [stopped](#stopping-a-backup) *Stopped*.
 
 ![The run history of all tasks, a restore among the backups](../images/screens/history-light.webp#only-light){ .screenshot loading=lazy }
 ![The run history of all tasks, a restore among the backups](../images/screens/history-dark.webp#only-dark){ .screenshot loading=lazy }

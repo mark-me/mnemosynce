@@ -4,6 +4,18 @@
 {% set help_anchor = "dashboard" %}
 {% block title %}{{ _("Dashboard") }} - Mnemosynce{% endblock %}
 
+{# How the last backup of a task went, and when; of one that was stopped, also the one before
+   it that counts #}
+{% macro how_it_went(run) -%}
+{% set look = {"succeeded": ("check-circle-fill", "success", _("Succeeded")), "failed": ("x-circle-fill", "danger", _("Failed")), "interrupted": ("exclamation-circle-fill", "warning", _("Interrupted")), "stopped": ("stop-circle-fill", "secondary", _("Stopped"))}[run.result] -%}
+<i class="bi bi-{{ look[0] }} text-{{ look[1] }} me-1" aria-hidden="true"></i>{{ look[2] }} <span class="text-body-secondary">{{ run.started }}</span>
+{%- endmacro %}
+{% macro last_result(t) -%}
+{% if not t.last %}<span class="text-body-secondary">{{ _("Not run yet") }}</span>
+{%- else %}<div>{{ how_it_went(t.last) }}</div>
+{%- if t.last.result == "stopped" and t.counts %}<div class="text-body-secondary">{{ _("Before it:") }} {{ how_it_went(t.counts) }}</div>{% endif %}{% endif %}
+{%- endmacro %}
+
 {% block content %}
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
   <h1 class="h4 mb-0"><i class="bi bi-speedometer2 me-2" aria-hidden="true"></i>{{ _("Dashboard") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
@@ -11,6 +23,19 @@
     <i class="bi bi-clock-history me-1" aria-hidden="true"></i>{{ _("Full history") }}
   </a>
 </div>
+
+{# ── How things are now: refreshed in place when a run ends ───────────── #}
+<div id="dashboard-now">
+{% if now %}
+{% set look = {"good": ("check-circle-fill", "success", _("All is well")), "wrong": ("exclamation-triangle-fill", "danger", _("Something is wrong")), "new": ("hourglass-split", "secondary", _("Not complete yet"))}[now.tone] %}
+<p class="d-flex align-items-baseline gap-2 mb-4" data-tone="{{ now.tone }}">
+  <i class="bi bi-{{ look[0] }} fs-5 text-{{ look[1] }}" aria-hidden="true"></i>
+  <span><strong class="text-break"><span class="visually-hidden">{{ look[2] }}: </span>{{ now.text }}</strong>
+  <span class="text-body-secondary">{{ now.next }}</span></span>
+</p>
+{% endif %}
+</div>
+
 {# ── Readiness strip — shown when any check is still incomplete ─────────── #}
 {% set all_ok = setup_status.config and setup_status.ssh_key and setup_status.connection and setup_status.schedule %}
 {% if not all_ok %}
@@ -114,7 +139,7 @@
 </div>
 <script type="application/json" id="run-state-initial">{{ run | tojson }}</script>
 
-{# Summary, tasks and recent runs: refreshed in place when a run ends #}
+{# Warnings, stores, tasks and recent runs: refreshed in place when a run ends #}
 <div id="run-history">
 
 {# ── Scheduled runs that did not happen ───────────────────────────────────
@@ -230,49 +255,6 @@
 </div>
 {% endfor %}
 
-<!-- Summary cards -->
-<div class="row g-3 mb-4">
-
-  <div class="col-6 col-lg-3">
-    <div class="card shadow-sm text-center h-100">
-      <div class="card-body py-3">
-        <div class="display-6 fw-bold">{{ summary.total_runs }}</div>
-        <div class="small text-body-secondary mt-1">{% if summary.stopped_runs %}{% trans count=summary.stopped_runs %}Total runs, {{ count }} stopped{% endtrans %}{% else %}{{ _("Total runs") }}{% endif %}</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-6 col-lg-3">
-    <div class="card shadow-sm text-center h-100 border-success">
-      <div class="card-body py-3">
-        <div class="display-6 fw-bold text-success">{{ summary.successful_runs }}</div>
-        <div class="small text-body-secondary mt-1">{{ _("Successful") }}</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-6 col-lg-3">
-    <div class="card shadow-sm text-center h-100 {% if summary.failed_runs > 0 %}border-danger{% endif %}">
-      <div class="card-body py-3">
-        <div class="display-6 fw-bold {% if summary.failed_runs > 0 %}text-danger{% endif %}">
-          {{ summary.failed_runs }}
-        </div>
-        <div class="small text-body-secondary mt-1">{{ _("Failed") }}</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-6 col-lg-3">
-    <div class="card shadow-sm text-center h-100">
-      <div class="card-body py-3">
-        <div class="small fw-semibold">{{ summary.last_run_ts }}</div>
-        <div class="small text-body-secondary mt-1">{{ _("Last run") }}</div>
-      </div>
-    </div>
-  </div>
-
-</div>
-
 <!-- The stores, local and remote -->
 {% if stores %}
 <div class="row g-3 mb-4">
@@ -318,7 +300,7 @@
 </div>
 {% endif %}
 
-<!-- Per-task stats -->
+<!-- Per task its last result -->
 {% if config_error %}
 <div class="alert alert-danger small" role="alert">
   <i class="bi bi-exclamation-octagon me-1" aria-hidden="true"></i>
@@ -326,7 +308,7 @@
   {{ config_error }}
 </div>
 {% endif %}
-{% if task_stats %}
+{% if tasks %}
 <div class="card shadow-sm mb-4">
   <div class="card-header small fw-semibold">
     <i class="bi bi-list-check me-1" aria-hidden="true"></i>{{ _("Tasks") }}
@@ -335,53 +317,26 @@
     <table class="table table-sm table-hover mb-0 align-middle">
       <thead class="table-secondary">
         <tr>
-          <th>{{ _("Task") }}</th>
-          <th class="text-end">{{ _("Runs") }}</th>
-          <th class="text-end d-none d-md-table-cell">{{ _("Successful") }}</th>
-          <th class="text-end d-none d-md-table-cell">{{ _("Failed") }}</th>
-          <th class="d-none d-sm-table-cell">{{ _("Success rate") }}</th>
-          <th class="d-none d-lg-table-cell">{{ _("Last run") }}</th>
+          <th class="ps-3">{{ _("Task") }}</th>
+          <th class="d-none d-sm-table-cell">{{ _("Last result") }}</th>
           <th class="text-end d-none d-md-table-cell">{{ help.hint(_("Usually takes"), _("The middle one of the last five successful runs")) }}</th>
           <th class="text-end d-none d-lg-table-cell">{{ help.hint(_("Space"), _("What its snapshots take on the disk, each file counted once")) }}</th>
           <th><span class="visually-hidden">{{ _("Actions") }}</span></th>
         </tr>
       </thead>
       <tbody>
-        {% for t in task_stats %}
+        {% for t in tasks %}
         <tr data-task="{{ t.task }}">
-          <td class="fw-semibold">
+          <td class="ps-3 fw-semibold text-break">
             {{ t.task }}
             <span class="badge ms-1 fw-normal" data-run-badge hidden></span>
             {% if t.task in late %}
             {{ help.hint(late[t.task].text, ngettext("The limit is %(num)s day", "The limit is %(num)s days", late[t.task].limit), "badge text-bg-danger ms-1 fw-normal") }}
             {% endif %}
-            {% if t.total_runs == 0 %}
-            <div class="small fw-normal text-body-secondary d-sm-none">{{ _("Not run yet") }}</div>
-            {% endif %}
+            {% if not t.configured %}<div class="small fw-normal text-body-secondary">{{ _("Not in the configuration any more") }}</div>{% endif %}
+            <div class="small fw-normal d-sm-none">{{ last_result(t) }}</div>
           </td>
-          <td class="text-end">{% if t.stopped %}{{ help.hint(t.total_runs, _("%(count)s stopped: not counted as failed, nor in the success rate", count=t.stopped)) }}{% else %}{{ t.total_runs }}{% endif %}</td>
-          <td class="text-end text-success d-none d-md-table-cell">{{ t.successful }}</td>
-          <td class="text-end {% if t.failed > 0 %}text-danger{% endif %} d-none d-md-table-cell">
-            {{ t.failed }}
-          </td>
-          <td class="d-none d-sm-table-cell" style="min-width:120px">
-            {% if t.total_runs == 0 %}
-            <span class="small text-body-secondary">{{ _("Not run yet") }}</span>
-            {% elif t.success_rate is none %}
-            <span class="small text-body-secondary">{{ _("Stopped each time") }}</span>
-            {% else %}
-            <div class="d-flex align-items-center gap-2">
-              <div class="progress flex-grow-1" style="height:6px" aria-hidden="true">
-                <div class="progress-bar {% if t.success_rate == 100 %}bg-success{% elif t.success_rate >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
-                     style="width:{{ t.success_rate }}%"></div>
-              </div>
-              <span class="small text-body-secondary" style="min-width:2.5rem">
-                {{ t.success_rate }}%
-              </span>
-            </div>
-            {% endif %}
-          </td>
-          <td class="small text-body-secondary d-none d-lg-table-cell">{{ t.last_run_ts }}</td>
+          <td class="small d-none d-sm-table-cell">{{ last_result(t) }}</td>
           <td class="small text-body-secondary text-end text-nowrap d-none d-md-table-cell">
             {% if t.usual_steps %}{{ help.hint(t.usual, t.usual_steps) }}{% else %}{{ t.usual or "—" }}{% endif %}
           </td>
@@ -391,7 +346,7 @@
                title="{{ _('As full copies: %(size)s', size=t.space_full) }}">{{ t.space }}</a>
             {% else %}<span class="text-body-secondary">—</span>{% endif %}
           </td>
-          <td>
+          <td class="pe-3">
             <div class="d-flex gap-1 justify-content-end">
               {% if t.configured %}
               <form method="post" action="{{ url_for('schedule.run_now') }}" class="m-0">
@@ -449,18 +404,18 @@
     {% else %}
       {% set icon = "bi-x-circle-fill text-danger" %}
     {% endif %}
-    <div class="list-group-item px-3 py-2">
-      <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-1">
+    <div class="list-group-item px-3 py-2 small">
+      <div class="d-flex align-items-center gap-2" data-run>
         <i class="bi {{ icon }} flex-shrink-0" aria-hidden="true"></i>
-        <div class="flex-grow-1 min-width-0">
-          <div class="fw-semibold small text-truncate">{{ run.task }}{% if run.kind != "backup" %} <span class="badge text-bg-info fw-normal">{{ run.kind | step_name | capitalize }}</span>{% endif %}</div>
-          <div class="text-body-secondary" style="font-size:0.75rem">
-            {{ run.started }} &nbsp;·&nbsp;
-            {% if run.interrupted %}{{ _("Interrupted") }}{% elif run.stopped %}{% trans time=run.elapsed %}Stopped after {{ time }}{% endtrans %}{% else %}{{ run.elapsed }}{% endif %}
-          </div>
-        </div>
-        <!-- Step pills -->
-        <div class="d-flex flex-wrap gap-1">
+        <span class="visually-hidden">{{ _("Succeeded") if run.success else _("Running") if run.going else _("Interrupted") if run.interrupted else _("Stopped") if run.stopped else _("Failed") }}:</span>
+        <span class="fw-semibold text-truncate">{{ run.task }}</span>
+        {% if run.kind != "backup" %}<span class="badge text-bg-info fw-normal">{{ run.kind | step_name | capitalize }}</span>{% endif %}
+        <span class="text-body-secondary text-nowrap ms-auto">{{ run.started }}</span>
+        <span class="text-body-secondary text-nowrap d-none d-sm-inline">{% if run.interrupted %}{{ _("Interrupted") }}{% elif run.stopped %}{% trans time=run.elapsed %}Stopped after {{ time }}{% endtrans %}{% else %}{{ run.elapsed }}{% endif %}</span>
+      </div>
+      {% if not run.success and not run.going %}
+      <!-- Step pills -->
+      <div class="d-flex flex-wrap gap-1 mt-1">
           {% for step in run.steps %}
           {% set result = "ok" if step.success else "running" if step.going else "interrupted" if step.interrupted
              else "stopped" if step.stopped else "not run" if step.not_run or step.not_reached else "skipped" if step.after_failure else "failed" %}
@@ -469,8 +424,8 @@
             {{ step.step | step_name }}<span class="visually-hidden">: {{ {"ok": _("succeeded"), "running": _("running"), "interrupted": _("interrupted"), "stopped": _("stopped"), "not run": _("not run"), "skipped": _("skipped"), "failed": _("failed")}[result] }}</span>
           </span>
           {% endfor %}
-        </div>
       </div>
+      {% endif %}
     </div>
     {% endfor %}
   </div>

@@ -34,7 +34,7 @@ from backup_server.stop import NOT_RUN_STEP, STOPPED_SPACE, STOPPED_STEP, Stoppe
 from backup_server.weekly_summary import compose, subject, summarise
 from tests.helpers import make_step, make_task_status
 from web import scheduler
-from web.dashboard_data import get_summary, get_task_history, get_task_stats
+from web.dashboard_data import get_summary, get_task_history
 from web.run_state import RunState, state
 
 needs_rsync = pytest.mark.skipif(shutil.which("rsync") is None, reason="rsync is not installed")
@@ -398,13 +398,12 @@ def test_a_stopped_run_is_neither_a_success_nor_a_failure(tmp_path):
     with LogDB(str(path)) as db:
         db.add_task_run(_stopped())
         assert db.get_tasks_last_success() == {}
-        assert get_task_stats(path)[0]["success_rate"] is None
+        assert get_summary(path, "t0")["success_rate"] is None
         db.add_task_run(make_task_status("t0"))
         assert "t0" in db.get_tasks_last_success()
     assert {k: v for k, v in get_summary(path).items() if k.endswith("_runs")} == {
         "total_runs": 2, "successful_runs": 1, "failed_runs": 0, "stopped_runs": 1}
-    stats = get_task_stats(path)[0]
-    assert (stats["failed"], stats["stopped"], stats["success_rate"]) == (0, 1, 100)
+    assert get_summary(path, "t0")["success_rate"] == 100
 
 
 def test_a_database_from_before_this_is_read_and_gets_the_column(tmp_path):
@@ -414,7 +413,6 @@ def test_a_database_from_before_this_is_read_and_gets_the_column(tmp_path):
     with sqlite3.connect(path) as conn:
         conn.execute("ALTER TABLE task_run DROP COLUMN stopped")
     assert get_summary(path)["stopped_runs"] == 0
-    assert get_task_stats(path)[0]["stopped"] == 0
     assert get_task_history(path)[0]["stopped"] is False
     with LogDB(str(path)) as db:
         db.add_task_run(_stopped())
@@ -514,8 +512,8 @@ def test_the_history_and_dashboard_show_a_stopped_run(app, client):
     assert STOPPED_STEP in history and NOT_RUN_STEP in history
     assert "table-danger" not in history and "Interrupted" not in history
     dashboard = client.get("/dashboard/").get_data(as_text=True)
-    assert "Total runs, 1 stopped" in dashboard
-    assert "Stopped after" in dashboard and "Stopped each time" in dashboard
+    assert "Stopped after" in dashboard and "Before it:" not in dashboard
+    assert "<strong>1</strong> stopped" in history and "Success rate" not in history
 
 
 # --- run_status.js -----------------------------------------------------------

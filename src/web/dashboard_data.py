@@ -86,54 +86,79 @@ def _ts(unix: float | None) -> str:
     return show_unix(unix)
 
 
-def get_summary(db_path: Path) -> dict:
-    """Summarise overall backup run history across all tasks.
+def _runs(conn: sqlite3.Connection) -> list[sqlite3.Row]:
+    """Every backup run, the oldest first: its task, its start, whether it succeeded, and
+    whether it was stopped or interrupted."""
+    return conn.execute(f"""
+        SELECT
+            id_task,
+            dt_task_start,
+            MIN(success_task) AS success_task,
+            {_flag(conn, "stopped")} AS stopped,
+            {_flag(conn, "interrupted")} AS interrupted
+        FROM task_run
+        GROUP BY id_task, dt_task_start
+        ORDER BY dt_task_start
+    """).fetchall()
 
-    This reports how many runs have been recorded, how many succeeded
-    or failed, which tasks have run, and when the most recent run started.
+
+def get_summary(db_path: Path, task_name: str | None = None) -> dict:
+    """The number of backup runs, of all tasks or of one, for the top of the history.
+
+    Runs that a person stopped are neither successful nor failed, and are left out of the
+    success rate.
 
     Args:
         db_path (Path): Filesystem path to the SQLite dashboard database.
+        task_name (str | None): The task to count; None for all.
 
     Returns:
-        dict: A summary dictionary with keys ``total_runs``, ``successful_runs``,
-        ``failed_runs``, ``stopped_runs``, ``tasks``, and ``last_run_ts``.
+        dict: ``total_runs``, ``successful_runs``, ``failed_runs``, ``stopped_runs`` and
+        ``success_rate`` (None when no run is left to work it out from), and ``tasks``, the
+        name of every task that ever ran.
+    """
+    rows = []
+    if db_path.exists():
+        with _connect(db_path) as conn:
+            rows = _runs(conn)
+    counted = [r for r in rows if task_name in (None, r["id_task"])]
+    successful = sum(bool(r["success_task"]) for r in counted)
+    stopped = sum(bool(r["stopped"]) for r in counted)
+    ended = len(counted) - stopped
+    return {
+        "total_runs": len(counted),
+        "successful_runs": successful,
+        "failed_runs": ended - successful,
+        "stopped_runs": stopped,
+        "success_rate": round(100 * successful / ended) if ended else None,
+        "tasks": sorted({r["id_task"] for r in rows}),
+    }
+
+
+def get_last_results(db_path: Path) -> dict[str, dict]:
+    """How the last backup of each task went, for the dashboard. A restore or a check is not a
+    backup.
+
+    Returns:
+        dict[str, dict]: Per task that ever ran ``last``, its last run, and ``counts``, the last
+        one that nobody stopped, which tells how the task is doing; None when each was stopped.
+        A run has ``result`` (``succeeded``, ``failed``, ``interrupted`` or ``stopped``) and
+        ``started``, for display.
     """
     if not db_path.exists():
-        return {
-            "total_runs": 0,
-            "successful_runs": 0,
-            "failed_runs": 0,
-            "stopped_runs": 0,
-            "tasks": [],
-            "last_run_ts": "—",
-        }
-
+        return {}
     with _connect(db_path) as conn:
-        rows = conn.execute(f"""
-            SELECT
-                id_task,
-                dt_task_start,
-                MIN(success_task)   AS success_task,
-                {_flag(conn, "stopped")} AS stopped
-            FROM task_run
-            GROUP BY id_task, dt_task_start
-        """).fetchall()
-
-    total = len(rows)
-    successful = sum(bool(r["success_task"]) for r in rows)
-    stopped = sum(bool(r["stopped"]) for r in rows)
-    tasks = sorted({r["id_task"] for r in rows})
-    last_ts = max((r["dt_task_start"] for r in rows), default=None)
-
-    return {
-        "total_runs": total,
-        "successful_runs": successful,
-        "failed_runs": total - successful - stopped,
-        "stopped_runs": stopped,
-        "tasks": tasks,
-        "last_run_ts": _ts(last_ts),
-    }
+        rows = _runs(conn)
+    results: dict[str, dict] = {}
+    for r in rows:
+        result = ("succeeded" if r["success_task"] else "stopped" if r["stopped"]
+                  else "interrupted" if r["interrupted"] else "failed")
+        run = {"result": result, "started": _ts(r["dt_task_start"])}
+        task = results.setdefault(r["id_task"], {"last": None, "counts": None})
+        task["last"] = run
+        if result != "stopped":
+            task["counts"] = run
+    return results
 
 
 def get_task_history(db_path: Path, task_name: str | None = None, limit: int = 50) -> list[dict]:
@@ -405,63 +430,6 @@ def _index_steps_by_run(step_rows: list[sqlite3.Row]) -> dict[tuple[object, obje
             }
         )
     return steps_by_run
-
-
-def get_task_stats(db_path: Path) -> list[dict]:
-    """Return per-task aggregate statistics derived from the run history.
-
-    This reports how many times each task has run, how many runs succeeded
-    or failed, the success rate, and when the task last executed. Runs that a
-    person stopped count as neither, and are left out of the success rate,
-    which is None when no other run is left.
-
-    Args:
-        db_path (Path): Filesystem path to the SQLite dashboard database.
-
-    Returns:
-        list[dict]: A list of task summary dictionaries with counts and timing.
-    """
-    if not db_path.exists():
-        return []
-
-    with _connect(db_path) as conn:
-        rows = conn.execute(f"""
-            SELECT
-                id_task,
-                COUNT(DISTINCT dt_task_start)   AS total_runs,
-                MAX(dt_task_start)              AS last_run,
-                SUM(CASE WHEN success_task = 1 THEN 1 ELSE 0 END) AS successes,
-                SUM(stopped)                    AS stopped
-            FROM (
-                SELECT
-                    id_task,
-                    dt_task_start,
-                    MIN(success_task) AS success_task,
-                    {_flag(conn, "stopped")} AS stopped
-                FROM task_run
-                GROUP BY id_task, dt_task_start
-            )
-            GROUP BY id_task
-            ORDER BY id_task
-        """).fetchall()
-
-    stats = []
-    for r in rows:
-        total = r["total_runs"]
-        succ = r["successes"]
-        ended = total - r["stopped"]
-        stats.append(
-            {
-                "task": r["id_task"],
-                "total_runs": total,
-                "successful": succ,
-                "failed": ended - succ,
-                "stopped": r["stopped"],
-                "success_rate": round(100 * succ / ended) if ended else None,
-                "last_run_ts": _ts(r["last_run"]),
-            }
-        )
-    return stats
 
 
 def get_step_estimates(db_path: Path, step: str = "backup", runs: int = 5) -> dict[str, float]:
