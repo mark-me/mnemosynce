@@ -82,7 +82,7 @@ Below the source in the task form, once the source is filled in:
 - A script on the machine that is backed up, as Nextcloud's recipe needs: Mnemosynce puts nothing there.
 - A database that runs on the machine outside the source: only what a task copies is looked at.
 - A warning on the dashboard for a task that copies a database: Mnemosynce would look at every machine by itself, and it would need a way to say that you know.
-- Restoring a dump from the web UI, which is on the way to [version 2](../roadmap.md#v200).
+- Restoring a dump from the web UI, which is an [idea](../ideas.md#restoring) for later.
 
 ## Done when
 
