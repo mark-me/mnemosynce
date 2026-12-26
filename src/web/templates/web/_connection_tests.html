@@ -1,7 +1,7 @@
-{# The cards that test a connection, on the connections page and in the setup wizard. What a card
+{# The cards that test a connection, on the Connections and General pages and in the setup wizard. What a card
    has is named after its test: ssh-btn, ssh-results and ssh-steps, with -1, -2 and so on for a
    machine of the configuration, as the scripts look for them (connection_steps.js,
-   connections.js and wizard_connections.js). The wizard shows on a badge whether a test passed. #}
+   connections.js, message_tests.js and wizard_connections.js). The wizard shows on a badge whether a test passed. #}
 {% import "web/_help.html" as help %}
 
 {# The card, with what is called for in it. link is the help of a card on the page itself;
@@ -70,7 +70,8 @@
     {{ server }}, the mail server set in the environment variables.{% endtrans %}{% else %}{% trans %}Sends a test
     email through the mail server set in the environment variables. Its settings are
     not complete yet: the test says which one is missing.{% endtrans %}{% endif %} {% trans %}The login
-    and password come from there: you fill in nothing here.{% endtrans %}
+    and password come from there: you fill in nothing here.{% endtrans %}{% if not wizard %}
+    {{ _("It uses the addresses as they were saved.") }}{% endif %}
   </p>
   <div class="mb-3">
     <label class="form-label small mb-1" for="email-recipient">

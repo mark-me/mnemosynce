@@ -100,7 +100,7 @@ Mnemosynce encrypts the connection, and checks the certificate of the server; a 
 
 **Gmail** is used when `SMTP_HOST` is not set: `smtp.gmail.com` on port 465 with SSL, `email_sender` as the login, and `GMAIL_PASSWORD` (or `GMAIL_PASSWORD_FILE`) as its password. That password is an app password, not the password of the Google account; [Gmail app password](gmail-app-password.md) says how to make one.
 
-Test the settings on **:lucide-settings: Settings → :lucide-wifi: Connections**: the **Email** card names the server that is set, or says that its settings are not complete, and **Run test** sends a test email through it, saying which step failed if one does. When the mail server cannot be used, a backup still runs and is stored; the report is not sent, and the application log says why.
+Test the settings on **Settings → :lucide-sliders-horizontal: General**, below the form: the **Email** card names the server that is set, or says that its settings are not complete, and **Run test** sends a test email through it, saying which step failed if one does. When the mail server cannot be used, a backup still runs and is stored; the report is not sent, and the application log says why.
 
 ### A mail server without a login
 
@@ -116,7 +116,7 @@ SMTP_SECURITY=none
 - **`SMTP_SECURITY=none`** sends without encryption, on port 25 unless `SMTP_PORT` says otherwise. It works only with `SMTP_LOGIN=none`, so a password never goes over the network in the clear. Leave it out when the relay offers STARTTLS with a certificate that can be checked; one with a certificate of its own needs `none`.
 - **The reports can then be read on the network** between Mnemosynce and the relay: they name your tasks, paths and errors. Use it only for a relay in a network you trust.
 
-The **Email** card on the Connections page then shows *no login*, and *not encrypted* where that is set. When the test says that the server refused the message, the relay may need a login after all, or not take mail from this machine: allow its address in the settings of the relay.
+The **Email** card on the General page then shows *no login*, and *not encrypted* where that is set. When the test says that the server refused the message, the relay may need a login after all, or not take mail from this machine: allow its address in the settings of the relay.
 
 ### Without email
 
@@ -182,4 +182,4 @@ Mnemosynce can send a short message to your phone or another service when someth
 
     A notification names your tasks and what is wrong with them. With a server of someone else, such as `ntfy.sh`, that goes to them, and on `ntfy.sh` anyone who knows the topic can read it. Run [ntfy](https://docs.ntfy.sh/install/) or [Gotify](https://gotify.net/docs/install) yourself, for example in a container next to Mnemosynce, or at least choose a topic that nobody can guess. An address that starts with `http://` is not encrypted: use it only in a network you trust.
 
-Test the settings on **:lucide-settings: Settings → :lucide-wifi: Connections**: the **Notifications** card names the service and its server, or says what is wrong with the settings, and **Run test** sends a notification, saying why when it does not arrive at the service. When the address sends on to another one, set that other address.
+Test the settings on **Settings → :lucide-sliders-horizontal: General**, below the form: the **Notifications** card names the service and its server, or says what is wrong with the settings, and **Run test** sends a notification, saying why when it does not arrive at the service. When the address sends on to another one, set that other address.

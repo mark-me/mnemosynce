@@ -141,7 +141,7 @@ With `enabled: false` the schedule is kept but does not run. In a task, that swi
 - **A changed store** is written only after you confirm it, as [the snapshots do not move along](#another-store).
 - **When reports are emailed** can be chosen while email is off too: the choice counts once email is on. The day and time are for the weekly summary. See [email reports](notifications.md#email-reports).
 - **When the tasks run** is set on the [Schedule page](scheduling.md).
-- **The mail server and the notifications** that are set are shown, each with a link to its test on the Connections page. You change them [where you start Mnemosynce](notifications.md#the-mail-server).
+- **The mail server and the notifications** have a card below the form, which names what is set and tests it. The test email uses the addresses as they were saved, so save a changed address first. You change the server and the service [where you start Mnemosynce](notifications.md#the-mail-server).
 
 The form is checked as you type, with the same checks and messages as a save in the YAML editor. It writes the same `backup_config.yml`, and only the lines of a setting you changed: the comments and everything else stay as they were. Every save is kept in [the history of the configuration](#the-history-of-the-configuration). A file that is not valid YAML cannot be changed here: the page then says so, and links to the line in the editor.
 

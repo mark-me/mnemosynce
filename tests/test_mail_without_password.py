@@ -132,8 +132,9 @@ def test_a_refused_test_email_says_a_login_may_be_needed(relay_app, client, rela
     assert "secret-host" not in answer.get_data(as_text=True)
 
 
-def test_the_connections_page_says_it_is_used_without_a_login(relay_app, client):
-    assert "(not encrypted, no login)" in client.get("/connections/").get_data(as_text=True)
+def test_the_general_page_says_it_is_used_without_a_login(relay_app, client, monkeypatch):
+    monkeypatch.setattr("web.routes.general.is_setup_complete", lambda app: True)
+    assert "(not encrypted, no login)" in client.get("/general/").get_data(as_text=True)
 
 
 def test_run_now_checks_the_connection_only(relay_app, relay):

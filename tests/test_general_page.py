@@ -240,10 +240,11 @@ def test_a_form_without_a_store_is_refused(client, config):
 def test_the_mail_server_and_notifications_are_shown_with_their_test(
         app, client, config, monkeypatch):
     page = _page(client.get("/general/"))
-    assert 'href="/connections/#email-test"' in page
-    assert 'href="/connections/#notification-test"' in page
+    assert 'id="email-test"' in page and 'id="notification-test"' in page
+    assert "Notifications are off" in page and "It uses the addresses as they were saved." in page
+    # They have nothing to do with a machine
     tests = client.get("/connections/").get_data(as_text=True)
-    assert 'id="email-test"' in tests and 'id="notification-test"' in tests
+    assert "email-btn" not in tests and "notify-btn" not in tests
     monkeypatch.setitem(app.config, "SMTP_HOST", "mailhost")
     monkeypatch.setitem(app.config, "NOTIFY_SERVICE", "ntfy")
     monkeypatch.setitem(app.config, "NOTIFY_URL", "https://ntfy.example.com/backups")
@@ -257,6 +258,7 @@ def test_a_file_that_is_not_yaml_is_told_with_a_link_to_the_line(client, config)
     page = _page(client.get("/general/"))
     assert "YAML syntax error on line 4" in page and 'href="/config/?line=4"' in page
     assert "<form method=\"post\" action=\"/general/save\"" not in page
+    assert 'id="email-btn"' in page and 'id="notify-btn"' in page  # these need no form
     assert client.post("/general/save", data=FORM).status_code == 422
     assert config.read_text() == broken
 
@@ -279,3 +281,10 @@ def test_the_page_waits_for_setup_but_opens_when_the_file_broke_afterwards(
     assert client.get("/general/").headers["Location"] == "/setup/"
     monkeypatch.setattr("web.routes.general.was_finished", lambda app: True)
     assert "YAML syntax error on line" in _page(client.get("/general/"))
+
+
+def test_a_run_that_the_mail_server_holds_off_leads_to_the_test(client, monkeypatch):
+    monkeypatch.setattr("web.routes.schedule._check_mail", lambda app: "no login")
+    client.post("/schedule/run-now")
+    page = _page(client.get("/schedule/"))
+    assert 'href="/general/#email-test"' in page and "Settings → General" in page

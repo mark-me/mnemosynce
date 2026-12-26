@@ -14,7 +14,7 @@ from backup_server.notify import Notification, Notifier, find_notifier
 from backup_server.remote import from_home, is_host, is_user, remote
 from web.auth import login_required
 from web.i18n import _
-from web.mail import email_sender, find_configured_server, notify_settings, server_label
+from web.mail import email_sender, find_configured_server, notify_settings
 from web.messages import stored
 from web.setup_state import connection_targets, mark_connection_tested, tested_hosts
 
@@ -257,25 +257,20 @@ def _failed(steps: list[dict], label: str) -> dict:
 @bp.route("/")
 @login_required
 def index():
-    """Render the connections test page for SSH and email checks.
-
-    This view serves the HTML UI where users can trigger connection tests
-    and see step-by-step results for SSH and SMTP connectivity. The remote
-    hosts in the config are listed, each with whether it passed its test.
-    """
+    """The Connections page: the other machines in the configuration, each with whether it
+    passed its test, and the test of any other machine. The tests of the email and the
+    notifications are on the General page."""
     app = current_app._get_current_object()
     return render_template(
         "web/connections.html",
         targets=connection_targets(app),
-        mail_server=server_label(app),
-        **notifications(app),
     )
 
 
 def notifications(app) -> dict:
-    """What the Notifications card shows: ``notifier``, the service as a person
-    reads it, and ``notifier_problem``, what is wrong with its settings; both
-    None when notifications are off."""
+    """What the Notifications card shows, on the General page and in the wizard:
+    ``notifier``, the service as a person reads it, and ``notifier_problem``, what is
+    wrong with its settings; both None when notifications are off."""
     notifier, problem = find_notifier(notify_settings(app))
     return {"notifier": notifier.label if notifier else None,
             "notifier_problem": stored(problem) or None}

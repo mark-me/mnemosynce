@@ -358,11 +358,12 @@ def test_a_refused_login_says_what_to_check(app, client, monkeypatch):
     assert steps[-1]["detail"] == "Logging in failed: check SMTP_USER and SMTP_PASSWORD."
 
 
-_PAGES = ["/connections/", "/setup/connections"]
+_PAGES = ["/general/", "/setup/connections"]
 
 
-def _email_card(app, client, **settings):
-    """The email test card of the Connections page and the wizard's step (#122)."""
+def _email_card(app, client, monkeypatch, **settings):
+    """The email test card of the General page and the wizard's step (#122)."""
+    monkeypatch.setattr("web.routes.general.is_setup_complete", lambda app: True)
     app.config["CONFIG_PATH"].write_text(yaml.dump({
         "email_sender": "me@example.com",
         "tasks": [{"name": "t", "dir_source": "me@host:/src"}],  # the wizard's step needs a host
@@ -377,19 +378,20 @@ def _email_card(app, client, **settings):
     return cards
 
 
-def test_the_email_card_names_the_server_that_is_set(app, client):
-    for card in _email_card(app, client, SMTP_HOST="mail.example.com", SMTP_SECURITY="ssl",
-                            SMTP_PASSWORD="pw"):
+def test_the_email_card_names_the_server_that_is_set(app, client, monkeypatch):
+    for card in _email_card(app, client, monkeypatch, SMTP_HOST="mail.example.com",
+                            SMTP_SECURITY="ssl", SMTP_PASSWORD="pw"):
         assert "Sends a test email through mail.example.com:465 (SSL)" in card
 
 
-def test_the_email_card_names_gmail_without_smtp_host(app, client):
-    for card in _email_card(app, client, SMTP_HOST="", GMAIL_PASSWORD="pw"):
+def test_the_email_card_names_gmail_without_smtp_host(app, client, monkeypatch):
+    for card in _email_card(app, client, monkeypatch, SMTP_HOST="", GMAIL_PASSWORD="pw"):
         assert "Sends a test email through smtp.gmail.com:465 (SSL)" in card
 
 
-def test_the_email_card_says_when_the_settings_are_not_complete(app, client):
-    for card in _email_card(app, client, SMTP_HOST="mail.example.com", SMTP_PASSWORD=""):
+def test_the_email_card_says_when_the_settings_are_not_complete(app, client, monkeypatch):
+    for card in _email_card(app, client, monkeypatch, SMTP_HOST="mail.example.com",
+                            SMTP_PASSWORD=""):
         assert "Its settings are not complete yet" in " ".join(card.split())
 
 
