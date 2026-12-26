@@ -1,0 +1,81 @@
+{# The cards that test a connection, on the connections page and in the setup wizard. What a card
+   has is named after its test: ssh-btn, ssh-results and ssh-steps, with -1, -2 and so on for a
+   machine of the configuration, as the scripts look for them (connection_steps.js,
+   connections.js and wizard_connections.js). The wizard shows on a badge whether a test passed. #}
+{% import "web/_help.html" as help %}
+
+{# The card, with what is called for in it. link is the help of a card on the page itself;
+   passed says of a machine in the wizard that it was tested before. #}
+{% macro card(test, icon, title, wizard=false, link="", number=none, passed=false) -%}
+{% set nr = "-" ~ number if number else "" %}
+<div class="card shadow-sm h-100"{% if wizard %} id="card-{{ test }}{{ nr }}"{% endif %}>
+  <div class="card-header d-flex align-items-center gap-2{% if wizard %} small fw-semibold{% endif %}">
+    <i class="bi bi-{{ icon }}" aria-hidden="true"></i>{{ title }}
+    {% if wizard %}
+    <span class="ms-auto badge {{ 'bg-success' if passed else 'bg-secondary' }}" id="badge-{{ test }}{{ nr }}">{{ _("Passed") if passed else _("Not tested") }}</span>
+    {% elif link %}
+    <span class="ms-auto">{{ link }}</span>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    {{ caller() }}
+  </div>
+  <div class="card-footer bg-transparent" id="{{ test }}-results{{ nr }}" style="display:none">
+    <div id="{{ test }}-steps{{ nr }}"></div>
+  </div>
+</div>
+{%- endmacro %}
+
+{# The button that runs a test, with the function of the page's script #}
+{% macro run_button(test, run, wizard=false, number=none, width="w-100", disabled=false) -%}
+<button class="btn {{ 'btn-success' if wizard else 'btn-primary' }} btn-sm {{ width }}"
+        id="{{ test }}-btn{{ '-' ~ number if number }}" onclick="{{ run }}"{% if disabled %} disabled{% endif %}>
+  <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run test") }}
+</button>
+{%- endmacro %}
+
+{# The user, the host and a folder there: of a machine in the configuration, or empty #}
+{% macro ssh_fields(number=none, machine=none) -%}
+{% set nr = "-" ~ number if number else "" %}
+<div class="row g-2 mb-3">
+  <div class="col-5">
+    <label class="form-label small mb-1" for="ssh-user{{ nr }}">{{ _("User") }}</label>
+    <input type="text" class="form-control form-control-sm" id="ssh-user{{ nr }}"
+           {% if machine %}value="{{ machine.user }}"{% else %}placeholder="me"{% endif %}>
+  </div>
+  <div class="col-7">
+    <label class="form-label small mb-1" for="ssh-host{{ nr }}">{{ _("Host") }}</label>
+    <input type="text" class="form-control form-control-sm" id="ssh-host{{ nr }}"
+           {% if machine %}value="{{ machine.host }}"{% else %}placeholder="laptop"{% endif %}>
+  </div>
+  <div class="col-12">
+    <label class="form-label small mb-1" for="ssh-path{{ nr }}">
+      {{ _("Folder") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
+    </label>
+    <input type="text" class="form-control form-control-sm" id="ssh-path{{ nr }}"
+           {% if machine %}value="{{ machine.path }}"{% else %}placeholder="/home/me"{% endif %}>
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro email_card(mail_server, run, wizard=false, recipient="") -%}
+{% call card("email", "envelope", _("Email"), wizard,
+             help.help_link("user/notifications", "the-mail-server", _("The mail server in the documentation"))) %}
+  <p class="text-body-secondary small">
+    {% if mail_server %}{% trans server=mail_server %}Sends a test email through
+    {{ server }}, the mail server set in the environment variables.{% endtrans %}{% else %}{% trans %}Sends a test
+    email through the mail server set in the environment variables. Its settings are
+    not complete yet: the test says which one is missing.{% endtrans %}{% endif %} {% trans %}The login
+    and password come from there: you fill in nothing here.{% endtrans %}
+  </p>
+  <div class="mb-3">
+    <label class="form-label small mb-1" for="email-recipient">
+      {{ _("Send test email to") }}
+      <span class="text-body-secondary">{{ _("(leave blank to use sender)") }}</span>
+    </label>
+    <input type="email" class="form-control form-control-sm"
+           id="email-recipient" value="{{ recipient }}" placeholder="you@example.com">
+  </div>
+  {{ run_button("email", run, wizard) }}
+{% endcall %}
+{%- endmacro %}

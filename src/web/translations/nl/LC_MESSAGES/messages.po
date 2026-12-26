@@ -1970,7 +1970,7 @@ msgid "Testing…"
 msgstr "Testen…"
 
 #: src/web/static/js/connections.js src/web/static/js/wizard_connections.js
-#: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
+#: src/web/templates/web/_connection_tests.html
 msgid "Run test"
 msgstr "Testen"
 
@@ -2586,15 +2586,15 @@ msgstr "Vul het wachtwoord van die machine in om de sleutel te installeren."
 msgid "Installing…"
 msgstr "Installeren…"
 
+#: src/web/static/js/wizard_connections.js src/web/templates/web/_connection_tests.html
+msgid "Passed"
+msgstr "Gelukt"
+
 #: src/web/static/js/wizard_connections.js src/web/templates/web/wizard_config.html
 #: src/web/templates/web/wizard_connections.html src/web/templates/web/wizard_ssh_keys.html
 #: src/web/templates/web/wizard_stores.html src/web/templates/web/wizard_tasks.html
 msgid "Next"
 msgstr "Volgende"
-
-#: src/web/static/js/wizard_connections.js src/web/templates/web/wizard_connections.html
-msgid "Passed"
-msgstr "Gelukt"
 
 #: src/web/static/js/wizard_connections.js src/web/templates/web/wizard_connections.html
 msgid "Install"
@@ -2631,6 +2631,61 @@ msgstr "toegevoegd"
 #: src/web/templates/web/_config_change.html
 msgid "No change."
 msgstr "Geen wijziging."
+
+#: src/web/templates/web/_connection_tests.html
+#, python-format
+msgid "Sends a test email through %(server)s, the mail server set in the environment variables."
+msgstr "Verstuurt een testmail via %(server)s, de mailserver die in de omgevingsvariabelen is ingesteld."
+
+#: src/web/templates/web/_connection_tests.html
+msgid ""
+"Sends a test email through the mail server set in the environment variables. Its settings are not"
+" complete yet: the test says which one is missing."
+msgstr ""
+"Verstuurt een testmail via de mailserver die in de omgevingsvariabelen is ingesteld. De "
+"instellingen zijn nog niet compleet: de test zegt welke ontbreekt."
+
+#: src/web/templates/web/_connection_tests.html
+msgid "The login and password come from there: you fill in nothing here."
+msgstr "De aanmeldgegevens komen daarvandaan: je hoeft hier niets in te vullen."
+
+#: src/web/templates/web/_connection_tests.html
+msgid "Send test email to"
+msgstr "Testmail versturen naar"
+
+#: src/web/templates/web/_connection_tests.html
+msgid "(leave blank to use sender)"
+msgstr "(leeg: naar de afzender)"
+
+#: src/web/templates/web/_connection_tests.html src/web/templates/web/_location_fields.html
+#: src/web/templates/web/snapshot_compare.html
+msgid "Folder"
+msgstr "Map"
+
+#: src/web/templates/web/_connection_tests.html src/web/templates/web/_ssh_keys.html
+#: src/web/templates/web/task_form.html
+msgid "(optional)"
+msgstr "(optioneel)"
+
+#: src/web/templates/web/_connection_tests.html src/web/templates/web/_stores_email_fields.html
+msgid "Email"
+msgstr "E-mail"
+
+#: src/web/templates/web/_connection_tests.html src/web/templates/web/connections.html
+msgid "Not tested"
+msgstr "Niet getest"
+
+#: src/web/templates/web/_connection_tests.html src/web/templates/web/connections.html
+msgid "Host"
+msgstr "Host"
+
+#: src/web/templates/web/_connection_tests.html src/web/templates/web/general.html
+msgid "The mail server in the documentation"
+msgstr "De mailserver, in de documentatie"
+
+#: src/web/templates/web/_connection_tests.html src/web/templates/web/task_form.html
+msgid "User"
+msgstr "Gebruiker"
 
 #: src/web/templates/web/_form_checks.html
 msgid "Not saved yet: you change where the snapshots go. Above is what that means for the ones you have."
@@ -2702,16 +2757,15 @@ msgstr "Aan welke hosts een sleutel wordt aangeboden, in de documentatie"
 msgid "The hosts this key is for, separated by spaces; empty: every host."
 msgstr "De hosts waar deze sleutel voor is, met spaties ertussen; leeg: elke host."
 
+#: src/web/templates/web/_key_hosts.html src/web/templates/web/_ssh_keys.html
+msgid "Every host"
+msgstr "Elke host"
+
 #: src/web/templates/web/_key_hosts.html src/web/templates/web/config_editor.html
 #: src/web/templates/web/general.html src/web/templates/web/schedule.html
 #: src/web/templates/web/task_form.html
 msgid "Save"
 msgstr "Opslaan"
-
-#: src/web/templates/web/_key_hosts.html src/web/templates/web/ssh_keys.html
-#: src/web/templates/web/wizard_ssh_keys.html
-msgid "Every host"
-msgstr "Elke host"
 
 #: src/web/templates/web/_location_fields.html
 msgid "A folder on this server"
@@ -2724,11 +2778,6 @@ msgstr "Een map op een andere machine"
 #: src/web/templates/web/_location_fields.html
 msgid "Login and machine"
 msgstr "Gebruiker en machine"
-
-#: src/web/templates/web/_location_fields.html src/web/templates/web/connections.html
-#: src/web/templates/web/snapshot_compare.html src/web/templates/web/wizard_connections.html
-msgid "Folder"
-msgstr "Map"
 
 #: src/web/templates/web/_remote_store_key.html
 msgid "The remote store"
@@ -2869,6 +2918,74 @@ msgstr "Kant-en-klare schema's"
 msgid "Weekly Sun 03:00"
 msgstr "Wekelijks zo 03:00"
 
+#: src/web/templates/web/_ssh_keys.html
+msgid "Generate new key"
+msgstr "Nieuwe sleutel maken"
+
+#: src/web/templates/web/_ssh_keys.html
+msgid "Key name"
+msgstr "Naam van de sleutel"
+
+#: src/web/templates/web/_ssh_keys.html
+msgid "Letters, numbers, hyphens and underscores only"
+msgstr "Alleen letters, cijfers, streepjes en lage streepjes"
+
+#: src/web/templates/web/_ssh_keys.html
+msgid "For"
+msgstr "Voor"
+
+#: src/web/templates/web/_ssh_keys.html
+msgid "Comment"
+msgstr "Opmerking"
+
+#: src/web/templates/web/_ssh_keys.html
+msgid "Generate"
+msgstr "Maken"
+
+#: src/web/templates/web/_ssh_keys.html
+#, python-format
+msgid ""
+"Keys are saved to <code>%(folder)s</code>. Name must contain only letters, numbers, hyphens and "
+"underscores."
+msgstr ""
+"Sleutels komen in <code>%(folder)s</code>. In de naam mogen alleen letters, cijfers, streepjes en"
+" lage streepjes."
+
+#: src/web/templates/web/_ssh_keys.html
+#, python-format
+msgid "Delete key '%(name)s'? This cannot be undone."
+msgstr "Sleutel '%(name)s' verwijderen? Dit kan niet ongedaan worden gemaakt."
+
+#: src/web/templates/web/_ssh_keys.html
+msgid "Public key: copy this to <code>~/.ssh/authorized_keys</code> on the other machine:"
+msgstr "Publieke sleutel: kopieer deze naar <code>~/.ssh/authorized_keys</code> op de andere machine:"
+
+#: src/web/templates/web/_ssh_keys.html
+msgid "Copying the key in the documentation"
+msgstr "De sleutel kopiëren, in de documentatie"
+
+#: src/web/templates/web/_ssh_keys.html
+#, python-format
+msgid "The public key %(name)s"
+msgstr "De publieke sleutel %(name)s"
+
+#: src/web/templates/web/_ssh_keys.html
+msgid "Copy to clipboard"
+msgstr "Kopiëren naar het klembord"
+
+#: src/web/templates/web/_ssh_keys.html
+#, python-format
+msgid "Copy the public key %(name)s"
+msgstr "Kopieer de publieke sleutel %(name)s"
+
+#: src/web/templates/web/_ssh_keys.html
+msgid "The file of the private key was not found: this key may not work."
+msgstr "Het bestand van de privésleutel is niet gevonden: deze sleutel werkt misschien niet."
+
+#: src/web/templates/web/_ssh_keys.html src/web/templates/web/task_form.html
+msgid "Delete"
+msgstr "Verwijderen"
+
 #: src/web/templates/web/_stores_email_fields.html
 msgid "Stores"
 msgstr "Opslag"
@@ -2933,11 +3050,6 @@ msgstr "Kopie als er iets is mislukt (optioneel)"
 msgid "Gets a copy of a report when something failed, and of a warning."
 msgstr "Krijgt een kopie van een rapport als er iets is mislukt, en van een waarschuwing."
 
-#: src/web/templates/web/_stores_email_fields.html src/web/templates/web/connections.html
-#: src/web/templates/web/wizard_connections.html
-msgid "Email"
-msgstr "E-mail"
-
 #: src/web/templates/web/_stores_email_fields.html src/web/templates/web/dashboard.html
 #: src/web/templates/web/task_space.html
 msgid "Local store"
@@ -2999,6 +3111,18 @@ msgstr "Naam"
 #: src/web/templates/web/_task_fields.html src/web/templates/web/tasks.html
 msgid "Source"
 msgstr "Bron"
+
+#: src/web/templates/web/_yaml_editor.html
+msgid "This is not right yet:"
+msgstr "Dit klopt nog niet:"
+
+#: src/web/templates/web/_yaml_editor.html
+msgid "The configuration, as YAML"
+msgstr "De configuratie, als YAML"
+
+#: src/web/templates/web/_yaml_editor.html
+msgid "Tab indents. To leave the editor with the keyboard: <kbd>Esc</kbd>, then <kbd>Tab</kbd>."
+msgstr "Tab springt in. De editor uit met het toetsenbord: <kbd>Esc</kbd>, dan <kbd>Tab</kbd>."
 
 #: src/web/templates/web/base.html
 msgid "Skip to the content"
@@ -3115,18 +3239,6 @@ msgstr "Opgeslagen"
 msgid "Not saved yet"
 msgstr "Nog niet opgeslagen"
 
-#: src/web/templates/web/config_editor.html src/web/templates/web/wizard_config.html
-msgid "This is not right yet:"
-msgstr "Dit klopt nog niet:"
-
-#: src/web/templates/web/config_editor.html src/web/templates/web/wizard_config.html
-msgid "The configuration, as YAML"
-msgstr "De configuratie, als YAML"
-
-#: src/web/templates/web/config_editor.html src/web/templates/web/wizard_config.html
-msgid "Tab indents. To leave the editor with the keyboard: <kbd>Esc</kbd>, then <kbd>Tab</kbd>."
-msgstr "Tab springt in. De editor uit met het toetsenbord: <kbd>Esc</kbd>, dan <kbd>Tab</kbd>."
-
 #: src/web/templates/web/config_history.html
 msgid "History of the configuration"
 msgstr "Geschiedenis van de configuratie"
@@ -3212,6 +3324,10 @@ msgid "Other SSH Connection"
 msgstr "Andere SSH-verbinding"
 
 #: src/web/templates/web/connections.html
+msgid "SSH Connection"
+msgstr "SSH-verbinding"
+
+#: src/web/templates/web/connections.html
 msgid ""
 "Tests in three steps whether this server can reach a machine: a ping, logging in over SSH and (if"
 " you like) whether a folder exists there. SSH decides: a machine that does not answer the ping "
@@ -3246,10 +3362,6 @@ msgstr ""
 "voortaan. Doe dit één keer per machine, voordat je de SSH-verbinding test."
 
 #: src/web/templates/web/connections.html
-msgid "Send test email to"
-msgstr "Testmail versturen naar"
-
-#: src/web/templates/web/connections.html
 #, python-format
 msgid ""
 "Sends a test notification through %(service)s, the service set in the environment variables. You "
@@ -3276,61 +3388,13 @@ msgid "Push notifications in the documentation"
 msgstr "Pushmeldingen, in de documentatie"
 
 #: src/web/templates/web/connections.html src/web/templates/web/general.html
-msgid "The mail server in the documentation"
-msgstr "De mailserver, in de documentatie"
-
-#: src/web/templates/web/connections.html src/web/templates/web/general.html
 #: src/web/templates/web/wizard_connections.html
 msgid "Notifications"
 msgstr "Meldingen"
 
-#: src/web/templates/web/connections.html src/web/templates/web/ssh_keys.html
-#: src/web/templates/web/task_form.html src/web/templates/web/wizard_connections.html
-#: src/web/templates/web/wizard_ssh_keys.html
-msgid "(optional)"
-msgstr "(optioneel)"
-
-#: src/web/templates/web/connections.html src/web/templates/web/task_form.html
-#: src/web/templates/web/wizard_connections.html
-msgid "User"
-msgstr "Gebruiker"
-
 #: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
 msgid "Test Connections"
 msgstr "Verbindingen testen"
-
-#: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
-msgid "Not tested"
-msgstr "Niet getest"
-
-#: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
-msgid "SSH Connection"
-msgstr "SSH-verbinding"
-
-#: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
-msgid "Host"
-msgstr "Host"
-
-#: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
-#, python-format
-msgid "Sends a test email through %(server)s, the mail server set in the environment variables."
-msgstr "Verstuurt een testmail via %(server)s, de mailserver die in de omgevingsvariabelen is ingesteld."
-
-#: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
-msgid ""
-"Sends a test email through the mail server set in the environment variables. Its settings are not"
-" complete yet: the test says which one is missing."
-msgstr ""
-"Verstuurt een testmail via de mailserver die in de omgevingsvariabelen is ingesteld. De "
-"instellingen zijn nog niet compleet: de test zegt welke ontbreekt."
-
-#: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
-msgid "The login and password come from there: you fill in nothing here."
-msgstr "De aanmeldgegevens komen daarvandaan: je hoeft hier niets in te vullen."
-
-#: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
-msgid "(leave blank to use sender)"
-msgstr "(leeg: naar de afzender)"
 
 #: src/web/templates/web/csrf_error.html
 msgid ""
@@ -4719,77 +4783,8 @@ msgstr ""
 " de publieke sleutel komt in <code>~/.ssh/authorized_keys</code> op elke andere machine."
 
 #: src/web/templates/web/ssh_keys.html
-#, python-format
-msgid ""
-"Keys are saved to <code>%(folder)s</code>. Name must contain only letters, numbers, hyphens and "
-"underscores."
-msgstr ""
-"Sleutels komen in <code>%(folder)s</code>. In de naam mogen alleen letters, cijfers, streepjes en"
-" lage streepjes."
-
-#: src/web/templates/web/ssh_keys.html
-msgid "Copying the key in the documentation"
-msgstr "De sleutel kopiëren, in de documentatie"
-
-#: src/web/templates/web/ssh_keys.html
 msgid "No SSH keys yet. Generate one above."
 msgstr "Nog geen SSH-sleutels. Maak er hierboven een."
-
-#: src/web/templates/web/ssh_keys.html src/web/templates/web/task_form.html
-#: src/web/templates/web/wizard_ssh_keys.html
-msgid "Delete"
-msgstr "Verwijderen"
-
-#: src/web/templates/web/ssh_keys.html src/web/templates/web/wizard_ssh_keys.html
-msgid "Generate new key"
-msgstr "Nieuwe sleutel maken"
-
-#: src/web/templates/web/ssh_keys.html src/web/templates/web/wizard_ssh_keys.html
-msgid "Key name"
-msgstr "Naam van de sleutel"
-
-#: src/web/templates/web/ssh_keys.html src/web/templates/web/wizard_ssh_keys.html
-msgid "Letters, numbers, hyphens and underscores only"
-msgstr "Alleen letters, cijfers, streepjes en lage streepjes"
-
-#: src/web/templates/web/ssh_keys.html src/web/templates/web/wizard_ssh_keys.html
-msgid "For"
-msgstr "Voor"
-
-#: src/web/templates/web/ssh_keys.html src/web/templates/web/wizard_ssh_keys.html
-msgid "Comment"
-msgstr "Opmerking"
-
-#: src/web/templates/web/ssh_keys.html src/web/templates/web/wizard_ssh_keys.html
-msgid "Generate"
-msgstr "Maken"
-
-#: src/web/templates/web/ssh_keys.html src/web/templates/web/wizard_ssh_keys.html
-#, python-format
-msgid "Delete key '%(name)s'? This cannot be undone."
-msgstr "Sleutel '%(name)s' verwijderen? Dit kan niet ongedaan worden gemaakt."
-
-#: src/web/templates/web/ssh_keys.html src/web/templates/web/wizard_ssh_keys.html
-msgid "Public key: copy this to <code>~/.ssh/authorized_keys</code> on the other machine:"
-msgstr "Publieke sleutel: kopieer deze naar <code>~/.ssh/authorized_keys</code> op de andere machine:"
-
-#: src/web/templates/web/ssh_keys.html src/web/templates/web/wizard_ssh_keys.html
-#, python-format
-msgid "The public key %(name)s"
-msgstr "De publieke sleutel %(name)s"
-
-#: src/web/templates/web/ssh_keys.html src/web/templates/web/wizard_ssh_keys.html
-msgid "Copy to clipboard"
-msgstr "Kopiëren naar het klembord"
-
-#: src/web/templates/web/ssh_keys.html src/web/templates/web/wizard_ssh_keys.html
-#, python-format
-msgid "Copy the public key %(name)s"
-msgstr "Kopieer de publieke sleutel %(name)s"
-
-#: src/web/templates/web/ssh_keys.html src/web/templates/web/wizard_ssh_keys.html
-msgid "The file of the private key was not found: this key may not work."
-msgstr "Het bestand van de privésleutel is niet gevonden: deze sleutel werkt misschien niet."
 
 #: src/web/templates/web/task_delete.html
 #, python-format
@@ -5257,18 +5252,6 @@ msgstr ""
 "bewaard."
 
 #: src/web/templates/web/wizard_connections.html
-msgid ""
-"Tests a ping, logging in over SSH and, if you like, a folder there. SSH decides: a machine that "
-"does not answer the ping passes when SSH works."
-msgstr ""
-"Test een ping, aanmelden via SSH en, als je wilt, een map daar. SSH beslist: een machine die niet"
-" op de ping antwoordt, slaagt als SSH het doet."
-
-#: src/web/templates/web/wizard_connections.html
-msgid "Send to"
-msgstr "Versturen naar"
-
-#: src/web/templates/web/wizard_connections.html
 #, python-format
 msgid "Sends a test notification through %(service)s, the service set in the environment variables."
 msgstr "Verstuurt een testmelding via %(service)s, de dienst die in de omgevingsvariabelen is ingesteld."
@@ -5368,11 +5351,6 @@ msgstr ""
 "Met een SSH-sleutel meldt deze server zich zonder wachtwoord aan bij een andere machine. Maak er "
 "een voor elke andere machine en kopieer daarna de publieke sleutel naar "
 "<code>~/.ssh/authorized_keys</code> daar. De privésleutel verlaat deze server nooit."
-
-#: src/web/templates/web/wizard_ssh_keys.html
-#, python-format
-msgid "Keys saved to <code>%(folder)s</code>."
-msgstr "Sleutels komen in <code>%(folder)s</code>."
 
 #: src/web/templates/web/wizard_ssh_keys.html
 msgid "No keys yet: generate one above."

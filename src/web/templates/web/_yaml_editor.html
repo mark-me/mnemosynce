@@ -1,0 +1,66 @@
+{# The editor of the configuration as YAML, on its own page and in the setup wizard: what goes in
+   the head, what is wrong, the field with the file, and the scripts (config_editor.js). #}
+{% macro head(height) -%}
+<link rel="stylesheet" href="{{ vendor('codemirror', 'codemirror.min.css') }}">
+<link rel="stylesheet" href="{{ vendor('codemirror', 'theme/material-darker.min.css') }}">
+<style>
+  .CodeMirror {
+    height: {{ height }};
+    font-size: 0.875rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0 0 var(--bs-border-radius) var(--bs-border-radius);
+  }
+  .editor-toolbar {
+    background: #1e1e2e;
+    border: 1px solid var(--bs-border-color);
+    border-bottom: none;
+    border-radius: var(--bs-border-radius) var(--bs-border-radius) 0 0;
+    padding: 0.35rem 0.75rem;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+  }
+</style>
+{%- endmacro %}
+
+{% macro problems(errors) -%}
+{% if errors %}
+<div class="alert alert-danger py-2">
+  <strong><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ _("This is not right yet:") }}</strong>
+  <ul class="mb-0 mt-1 ps-3">
+    {% for error in errors %}<li class="small">{{ error }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro field(raw_yaml) -%}
+<div class="card shadow-sm mb-3">
+  <div class="card-body p-0">
+    <div class="editor-toolbar">
+      <span class="text-secondary small">
+        <i class="bi bi-filetype-yml me-1" aria-hidden="true"></i>backup_config.yml
+      </span>
+      <span class="ms-auto text-secondary small" id="lint-status"></span>
+    </div>
+    <textarea name="raw_yaml" id="raw-yaml-input" rows="24" spellcheck="false"
+              aria-label="{{ _('The configuration, as YAML') }}"
+              class="form-control font-monospace border-0 rounded-0">{{ raw_yaml }}</textarea>
+    <div id="codemirror-host"></div>
+    <div class="small text-body-secondary px-3 py-2" id="editor-keys" hidden>
+      {% trans %}Tab indents. To leave the editor with the keyboard: <kbd>Esc</kbd>, then <kbd>Tab</kbd>.{% endtrans %}
+    </div>
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro scripts() -%}
+<script src="{{ vendor('codemirror', 'codemirror.min.js') }}"></script>
+<script src="{{ vendor('codemirror', 'mode/yaml/yaml.min.js') }}"></script>
+<script src="{{ vendor('codemirror', 'addon/edit/matchbrackets.min.js') }}"></script>
+<script src="{{ vendor('codemirror', 'addon/edit/closebrackets.min.js') }}"></script>
+<script src="{{ vendor('codemirror', 'addon/selection/active-line.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/config_editor.js') }}"></script>
+{%- endmacro %}

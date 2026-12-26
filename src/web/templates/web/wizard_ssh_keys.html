@@ -1,7 +1,5 @@
 {% extends "web/wizard_base.html" %}
 {% import "web/_help.html" as help %}
-{% import "web/_remote_store_key.html" as remote %}
-{% import "web/_key_hosts.html" as ties %}
 {% set help_page = "user/setup-wizard" %}
 {% set help_anchor = "step-3-ssh-keys" %}
 {% block title %}{{ _("Setup") }} - {{ _("SSH Keys") }} - Mnemosynce{% endblock %}
@@ -16,107 +14,9 @@
   <code>~/.ssh/authorized_keys</code> there. The private key never leaves this server.{% endtrans %}
 </p>
 
-{{ remote.section(store, "setup.step_ssh_keys") }}
-{{ ties.datalist(known_hosts) }}
-
-<!-- Generate new key -->
-<div class="card shadow-sm mb-3">
-  <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
-    <i class="bi bi-plus-circle" aria-hidden="true"></i>{{ _("Generate new key") }}
-  </div>
-  <div class="card-body">
-    {#
-      Generate posts to the existing ssh_keys.generate endpoint.
-      The `next` param tells that route to redirect back here.
-    #}
-    <form method="post"
-          action="{{ url_for('ssh_keys.generate') }}?next=setup.step_ssh_keys">
-      {{ csrf_field() }}
-      <div class="row g-2 align-items-end">
-        <div class="col-12 col-sm-3">
-          <label class="form-label small mb-1" for="key-name">
-            {{ _("Key name") }} <span class="text-danger">*</span>
-          </label>
-          <input type="text" class="form-control form-control-sm"
-                 id="key-name" name="name"
-                 placeholder="laptop" required
-                 pattern="[A-Za-z0-9_\-]+"
-                 title="{{ _('Letters, numbers, hyphens and underscores only') }}">
-        </div>
-        <div class="col-12 col-sm-3">
-          <label class="form-label small mb-1" for="key-hosts">
-            {{ _("For") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
-          </label>
-          <input type="text" class="form-control form-control-sm font-monospace"
-                 id="key-hosts" name="hosts" placeholder="{{ _('Every host') }}" list="config-hosts"
-                 autocomplete="off">
-        </div>
-        <div class="col-12 col-sm-3">
-          <label class="form-label small mb-1" for="key-comment">
-            {{ _("Comment") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
-          </label>
-          <input type="text" class="form-control form-control-sm"
-                 id="key-comment" name="comment"
-                 placeholder="backup-server/laptop">
-        </div>
-        <div class="col-12 col-sm-3">
-          <button type="submit" class="btn btn-warning btn-sm w-100">
-            <i class="bi bi-key me-1" aria-hidden="true"></i>{{ _("Generate") }}
-          </button>
-        </div>
-      </div>
-      <div class="form-text mt-1">
-        {% trans folder=config.SSH_KEY_DIR %}Keys saved to <code>{{ folder }}</code>.{% endtrans %}
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- Existing keys -->
-{% if keys %}
-  {% for key in keys %}
-  <div class="card shadow-sm mb-2">
-    <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
-      <span class="fw-semibold small">
-        <i class="bi bi-key-fill text-warning me-2" aria-hidden="true"></i>{{ key.name }}
-      </span>
-      <form method="post"
-            action="{{ url_for('ssh_keys.delete') }}?next=setup.step_ssh_keys"
-            data-confirm="{{ _("Delete key '%(name)s'? This cannot be undone.", name=key.name) }}">
-        {{ csrf_field() }}
-        <input type="hidden" name="name" value="{{ key.name }}">
-        <button type="submit" class="btn btn-outline-danger btn-sm">
-          <i class="bi bi-trash me-1" aria-hidden="true"></i>{{ _("Delete") }}
-        </button>
-      </form>
-    </div>
-    <div class="card-body">
-      <p class="small text-body-secondary mb-2">
-        {% trans %}Public key: copy this to <code>~/.ssh/authorized_keys</code> on the other
-        machine:{% endtrans %}
-      </p>
-      <div class="input-group input-group-sm">
-        <input type="text" class="form-control font-monospace small"
-               id="pubkey-{{ loop.index }}"
-               value="{{ key.public_key }}" readonly
-               aria-label="{{ _('The public key %(name)s', name=key.name) }}">
-        <button class="btn btn-outline-secondary" type="button"
-                data-copy="pubkey-{{ loop.index }}"
-                title="{{ _('Copy to clipboard') }}" aria-label="{{ _('Copy the public key %(name)s', name=key.name) }}">
-          <i class="bi bi-clipboard" aria-hidden="true"></i>
-        </button>
-      </div>
-      {% if not key.has_private %}
-      <div class="alert alert-warning py-1 px-2 mt-2 small mb-0">
-        <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
-        {{ _("The file of the private key was not found: this key may not work.") }}
-      </div>
-      {% endif %}
-      {{ ties.offered(key, known_hosts, "setup.step_ssh_keys") }}
-    </div>
-  </div>
-  {% endfor %}
-{% else %}
+{% set next_step = "setup.step_ssh_keys" %}
+{% include "web/_ssh_keys.html" %}
+{% if not keys %}
   <div class="text-body-secondary small mb-3">
     <i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ _("No keys yet: generate one above.") }}
   </div>

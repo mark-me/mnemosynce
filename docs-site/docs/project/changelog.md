@@ -8,6 +8,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+### 🔄 Changed
+
+- The SSH keys step of the setup wizard says what a key's name can have, and links to how to copy a key to another machine, as the SSH keys page does ([#288](https://github.com/mark-me/mnemosynce/issues/288))
+
 ### 🩹 Fixed
 
 - A folder on this server with an `@` and later a `:` in its path, such as `/srv/me@home: photos`, is backed up again as what it is. The backup took it for a folder on another machine, and failed ([#281](https://github.com/mark-me/mnemosynce/issues/281))

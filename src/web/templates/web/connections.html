@@ -1,5 +1,6 @@
 {% extends "web/base.html" %}
 {% import "web/_help.html" as help %}
+{% import "web/_connection_tests.html" as tests %}
 {% set help_page = "user/setup-wizard" %}
 {% set help_anchor = "step-4-connections" %}
 {% block title %}{{ _("Test Connections") }} - Mnemosynce{% endblock %}
@@ -61,139 +62,58 @@
      data-email-url="{{ url_for('connections.test_email') }}"
      data-notify-url="{{ url_for('connections.test_notification') }}">
 
-  <!-- SSH test -->
   <div class="col-12 col-lg-6">
-    <div class="card shadow-sm h-100">
-      <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-terminal" aria-hidden="true"></i>{{ _("Other SSH Connection") if targets else _("SSH Connection") }}
-      </div>
-      <div class="card-body">
-        <p class="text-body-secondary small">
-          {% trans %}Tests in three steps whether this server can reach a machine: a ping,
-          logging in over SSH and (if you like) whether a folder exists there. SSH decides:
-          a machine that does not answer the ping passes when SSH works.{% endtrans %}
-          {% if targets %}{% trans %}A test here counts for the dashboard only when user and
-          host are exactly those of a machine in the configuration.{% endtrans %}{% endif %}
-        </p>
-        <div class="row g-2 mb-3">
-          <div class="col-5">
-            <label class="form-label small mb-1" for="ssh-user">{{ _("User") }}</label>
-            <input type="text" class="form-control form-control-sm"
-                   id="ssh-user" placeholder="me">
-          </div>
-          <div class="col-7">
-            <label class="form-label small mb-1" for="ssh-host">{{ _("Host") }}</label>
-            <input type="text" class="form-control form-control-sm"
-                   id="ssh-host" placeholder="laptop">
-          </div>
-          <div class="col-12">
-            <label class="form-label small mb-1" for="ssh-path">
-              {{ _("Folder") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
-            </label>
-            <input type="text" class="form-control form-control-sm"
-                   id="ssh-path" placeholder="/home/me">
-          </div>
-        </div>
-        <button class="btn btn-primary btn-sm w-100" id="ssh-btn"
-                onclick="runTest('ssh')">
-          <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run test") }}
-        </button>
-      </div>
-      <div class="card-footer bg-transparent" id="ssh-results" style="display:none">
-        <div id="ssh-steps"></div>
-      </div>
-    </div>
+    {% call tests.card("ssh", "terminal", _("Other SSH Connection") if targets else _("SSH Connection")) %}
+      <p class="text-body-secondary small">
+        {% trans %}Tests in three steps whether this server can reach a machine: a ping,
+        logging in over SSH and (if you like) whether a folder exists there. SSH decides:
+        a machine that does not answer the ping passes when SSH works.{% endtrans %}
+        {% if targets %}{% trans %}A test here counts for the dashboard only when user and
+        host are exactly those of a machine in the configuration.{% endtrans %}{% endif %}
+      </p>
+      {{ tests.ssh_fields() }}
+      {{ tests.run_button("ssh", "runTest('ssh')") }}
+    {% endcall %}
   </div>
 
-  <!-- Trust host key -->
   <div class="col-12 col-lg-6">
-    <div class="card shadow-sm h-100">
-      <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-shield-check" aria-hidden="true"></i>{{ _("Trust Host Key") }}
-        <span class="ms-auto">{{ help.help_link("user/ssh-keys", "trusting-remote-host-keys", _("Trusting host keys in the documentation")) }}</span>
+    {% call tests.card("trust", "shield-check", _("Trust Host Key"),
+                       link=help.help_link("user/ssh-keys", "trusting-remote-host-keys", _("Trusting host keys in the documentation"))) %}
+      <p class="text-body-secondary small">
+        {% trans %}Fetches the host key, by which this server recognizes the other
+        machine, and trusts it from then on. Do this once for each machine, before you
+        test the SSH connection.{% endtrans %}
+      </p>
+      <div class="mb-3">
+        <label class="form-label small mb-1" for="trust-host">{{ _("Host") }}</label>
+        <input type="text" class="form-control form-control-sm"
+               id="trust-host" placeholder="nas">
       </div>
-      <div class="card-body">
-        <p class="text-body-secondary small">
-          {% trans %}Fetches the host key, by which this server recognizes the other
-          machine, and trusts it from then on. Do this once for each machine, before you
-          test the SSH connection.{% endtrans %}
-        </p>
-        <div class="mb-3">
-          <label class="form-label small mb-1" for="trust-host">{{ _("Host") }}</label>
-          <input type="text" class="form-control form-control-sm"
-                 id="trust-host" placeholder="nas">
-        </div>
-        <button class="btn btn-warning btn-sm w-100" id="trust-btn"
-                onclick="runTrust()">
-          <i class="bi bi-shield-plus me-1" aria-hidden="true"></i>{{ _("Trust host key") }}
-        </button>
-      </div>
-      <div class="card-footer bg-transparent" id="trust-results" style="display:none">
-        <div id="trust-steps"></div>
-      </div>
-    </div>
+      <button class="btn btn-warning btn-sm w-100" id="trust-btn"
+              onclick="runTrust()">
+        <i class="bi bi-shield-plus me-1" aria-hidden="true"></i>{{ _("Trust host key") }}
+      </button>
+    {% endcall %}
   </div>
 
-  <!-- Email test -->
   <div class="col-12 col-lg-6" id="email-test">
-    <div class="card shadow-sm h-100">
-      <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-envelope" aria-hidden="true"></i>{{ _("Email") }}
-        <span class="ms-auto">{{ help.help_link("user/notifications", "the-mail-server", _("The mail server in the documentation")) }}</span>
-      </div>
-      <div class="card-body">
-        <p class="text-body-secondary small">
-          {% if mail_server %}{% trans server=mail_server %}Sends a test email through
-          {{ server }}, the mail server set in the environment variables.{% endtrans %}{% else %}{% trans %}Sends a test
-          email through the mail server set in the environment variables. Its settings are
-          not complete yet: the test says which one is missing.{% endtrans %}{% endif %} {% trans %}The login
-          and password come from there: you fill in nothing here.{% endtrans %}
-        </p>
-        <div class="mb-3">
-          <label class="form-label small mb-1" for="email-recipient">
-            {{ _("Send test email to") }}
-            <span class="text-body-secondary">{{ _("(leave blank to use sender)") }}</span>
-          </label>
-          <input type="email" class="form-control form-control-sm"
-                 id="email-recipient" placeholder="you@example.com">
-        </div>
-        <button class="btn btn-primary btn-sm w-100" id="email-btn"
-                onclick="runTest('email')">
-          <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run test") }}
-        </button>
-      </div>
-      <div class="card-footer bg-transparent" id="email-results" style="display:none">
-        <div id="email-steps"></div>
-      </div>
-    </div>
+    {{ tests.email_card(mail_server, "runTest('email')") }}
   </div>
 
-  <!-- Notification test -->
   <div class="col-12 col-lg-6" id="notification-test">
-    <div class="card shadow-sm h-100">
-      <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-bell" aria-hidden="true"></i>{{ _("Notifications") }}
-        <span class="ms-auto">{{ help.help_link("user/notifications", "push-notifications", _("Push notifications in the documentation")) }}</span>
-      </div>
-      <div class="card-body">
-        <p class="text-body-secondary small">
-          {% if notifier %}{% trans service=notifier %}Sends a test notification through
-          {{ service }}, the service set in the environment variables. You get one when a
-          backup failed or something else needs a look.{% endtrans %}{% elif notifier_problem %}{% trans problem=notifier_problem %}No
-          notifications are sent, as their environment variables are not right:
-          {{ problem }}{% endtrans %}{% else %}{% trans %}Notifications are off. With ntfy,
-          Gotify or a webhook set in the environment variables you get a message when a
-          backup failed or something else needs a look.{% endtrans %}{% endif %}
-        </p>
-        <button class="btn btn-primary btn-sm w-100" id="notify-btn"
-                onclick="runTest('notify')" {% if not notifier %}disabled{% endif %}>
-          <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run test") }}
-        </button>
-      </div>
-      <div class="card-footer bg-transparent" id="notify-results" style="display:none">
-        <div id="notify-steps"></div>
-      </div>
-    </div>
+    {% call tests.card("notify", "bell", _("Notifications"),
+                       link=help.help_link("user/notifications", "push-notifications", _("Push notifications in the documentation"))) %}
+      <p class="text-body-secondary small">
+        {% if notifier %}{% trans service=notifier %}Sends a test notification through
+        {{ service }}, the service set in the environment variables. You get one when a
+        backup failed or something else needs a look.{% endtrans %}{% elif notifier_problem %}{% trans problem=notifier_problem %}No
+        notifications are sent, as their environment variables are not right:
+        {{ problem }}{% endtrans %}{% else %}{% trans %}Notifications are off. With ntfy,
+        Gotify or a webhook set in the environment variables you get a message when a
+        backup failed or something else needs a look.{% endtrans %}{% endif %}
+      </p>
+      {{ tests.run_button("notify", "runTest('notify')", disabled=not notifier) }}
+    {% endcall %}
   </div>
 
 </div>
