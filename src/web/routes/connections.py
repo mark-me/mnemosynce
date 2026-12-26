@@ -2,6 +2,7 @@
 
 import logging
 import re
+import shlex
 import smtplib
 import subprocess
 from email.message import EmailMessage
@@ -137,7 +138,6 @@ def _add_remote_dir_step(steps: list[dict], user: str, host: str, path: str) -> 
     This runs a remote ``test -d`` command over SSH and records whether the
     target directory is present, adding a human-readable step entry.
     """
-    import shlex
     result = subprocess.run(
         [
             "ssh",
@@ -404,6 +404,17 @@ def trust_host_key():
     })
 
 
+# Adds the key in $1 to those that may log in, once, on a line of its own: a last line without
+# a line end gets one first, or the key would become part of the one before it. Run with sh, as
+# the login's own shell can be another; as one line, which csh needs between quotes.
+_ADD_KEY = (
+    'f=~/.ssh/authorized_keys; mkdir -p ~/.ssh && chmod 700 ~/.ssh && '
+    '{ grep -qxF -e "$1" "$f" 2>/dev/null || '
+    '{ { [ -z "$(tail -c 1 "$f" 2>/dev/null)" ] || echo >> "$f"; } && '
+    'printf "%s\\n" "$1" >> "$f"; }; } && chmod 600 "$f"'
+)
+
+
 @bp.route("/copy-key", methods=["POST"])
 @login_required
 def copy_key():
@@ -454,13 +465,7 @@ def copy_key():
         "-o", "StrictHostKeyChecking=yes",
         "-o", "BatchMode=no",
     ]
-    safe_key = key_text.replace("'", "'\\''")
-    remote_cmd = (
-        "mkdir -p ~/.ssh && chmod 700 ~/.ssh && "
-        f"grep -qxF '{safe_key}' ~/.ssh/authorized_keys 2>/dev/null || "
-        f"echo '{safe_key}' >> ~/.ssh/authorized_keys && "
-        "chmod 600 ~/.ssh/authorized_keys"
-    )
+    remote_cmd = f"sh -c {shlex.quote(_ADD_KEY)} sh {shlex.quote(key_text)}"
 
     import os
     env = {**os.environ, "SSHPASS": password}
@@ -500,7 +505,6 @@ def create_dir():
     Expects JSON with ``user``, ``host``, and ``path``.
     Returns JSON with ``success`` (bool) and ``detail`` (str).
     """
-    import shlex
     data = request.get_json(silent=True) or {}
     user = data.get("user", "").strip()
     host = data.get("host", "").strip()

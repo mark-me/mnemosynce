@@ -27,7 +27,6 @@ None at the moment.
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| Installing a key puts it on the same line as the key before it when `~/.ssh/authorized_keys` on the other machine has no line end after its last line. | Low | The page says the key was added, and logging in with it is refused; the connection test shows that. The other keys keep working. Until it is fixed, put the key on a line of its own there. | [SSH keys](../user/ssh-keys.md#copying-the-public-key-to-a-remote-host), [#293](https://github.com/mark-me/mnemosynce/issues/293) |
 | The connection test does not find a folder that starts with `~`, such as `me@pc:~/photos`, while its backup works. **Make the folder** in the setup wizard then makes a folder that is really named `~`. | Low | A test that fails, or passes on the wrong folder. The backups are right. Until it is fixed, write the full path. | [Source paths](../user/configuration.md#source-path-formats), [#294](https://github.com/mark-me/mnemosynce/issues/294) |
 
 ## 📧 Email reports {#email}

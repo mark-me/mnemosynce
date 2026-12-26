@@ -11,6 +11,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### 🩹 Fixed
 
 - The Connections page and the setup wizard check the user and the host before they use them to test a connection, trust a host key, install a key or make a folder. A value that started with a dash could be read as an option of the SSH command; a mistyped one now gets a message that says what is wrong ([#282](https://github.com/mark-me/mnemosynce/issues/282))
+- Installing a key on another machine puts it on a line of its own, also when the last line of `~/.ssh/authorized_keys` there has no line end. It became part of the key before it, so the page said the key was added while a login with it was refused. If that happened to you, install the key again ([#293](https://github.com/mark-me/mnemosynce/issues/293))
 
 ## 📦 v1.4.0 {#v140}
 
