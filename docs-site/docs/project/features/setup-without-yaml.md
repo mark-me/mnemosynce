@@ -6,7 +6,7 @@ icon: lucide/wand-sparkles
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.4.0](../roadmap.md#v140) | In progress | [#251](https://github.com/mark-me/mnemosynce/issues/251) | [A form for the general settings](settings-form.md), [Setup wizard](../../user/setup-wizard.md) |
+| [v1.4.0](../roadmap.md#v140) | Done | [#251](https://github.com/mark-me/mnemosynce/issues/251) | [A form for the general settings](settings-form.md), [Setup wizard](../../user/setup-wizard.md) |
 
 ## Why
 
@@ -40,7 +40,7 @@ The steps for the SSH keys, the connections and the schedule follow as they do n
 
 ## Done when
 
-- [ ] A new installation can be set up from the first page to the first backup without seeing YAML
-- [ ] A configuration written by hand can still be used from the first step
-- [ ] Leaving and coming back loses nothing that was saved
-- [ ] The setup guide and its screenshots show the forms
+- [x] A new installation can be set up from the first page to the first backup without seeing YAML
+- [x] A configuration written by hand can still be used from the first step
+- [x] Leaving and coming back loses nothing that was saved
+- [x] The setup guide and its screenshots show the forms

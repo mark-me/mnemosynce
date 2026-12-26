@@ -136,6 +136,14 @@ A check that fails after setup, for example a schedule you switched off, shows i
 
 ---
 
+## :lucide-play: The first backup {#the-first-backup}
+
+You do not have to wait for the schedule. On the dashboard, click **:lucide-play:** next to a task, or **Run now** on the **Progress** or **Schedule** page for all of them. The [Progress page](monitoring.md) shows what happens. The first backup copies everything, so it takes the longest; the ones after it copy only what changed.
+
+When it is done, open **Snapshots** and look for a file you know. Is a source a database or an app? Look at its [recipe](databases/index.md) first: copying the files of a running database is not enough.
+
+---
+
 ## :lucide-arrow-right: After setup
 
 Once setup is complete, the menu at the top changes:

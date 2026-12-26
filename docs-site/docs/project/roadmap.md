@@ -17,7 +17,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 ### 📝 v1.4.0 · Settings without YAML {#v140}
 
 - ✅ A form for the settings that concern every task, next to the form for the tasks · [Design](features/settings-form.md) · [#250](https://github.com/mark-me/mnemosynce/issues/250)
-- The setup wizard asks for the stores and the first task with forms · [Design](features/setup-without-yaml.md) · [#251](https://github.com/mark-me/mnemosynce/issues/251)
+- ✅ The setup wizard asks for the stores and the first task with forms · [Design](features/setup-without-yaml.md) · [#251](https://github.com/mark-me/mnemosynce/issues/251)
 - ✅ Saving on the Schedule page keeps the rest of the configuration file as it was · [#261](https://github.com/mark-me/mnemosynce/issues/261)
 - ✅ The task form keeps the comment above the next task · [#262](https://github.com/mark-me/mnemosynce/issues/262)
 - ✅ The task form takes a name such as `no` or `1:30` · [#263](https://github.com/mark-me/mnemosynce/issues/263)
