@@ -313,12 +313,41 @@ def test_a_key_that_cannot_be_sent(ask, run_fails, error, told):
 
 @needs_ssh_keygen
 @pytest.mark.usefixtures("trusted")
-@pytest.mark.xfail(strict=True, reason="known issue #293")
 def test_a_key_after_a_file_without_a_last_line_end(ask, pc):
     pc.keys.parent.mkdir()
     pc.keys.write_text("ssh-ed25519 AAAAOLD other@pc")
     assert _install(ask)[1]["success"]
-    assert pc.keys.read_text().splitlines() == ["ssh-ed25519 AAAAOLD other@pc", KEY]
+    assert pc.keys.read_text() == f"ssh-ed25519 AAAAOLD other@pc\n{KEY}\n"
+
+
+@needs_ssh_keygen
+@pytest.mark.usefixtures("trusted")
+@pytest.mark.parametrize("there, after", [
+    ("", KEY + "\n"),                       # an empty file gets no empty line
+    (KEY, KEY),                             # there already, on the last line
+    (f"old other@pc{KEY}", f"old other@pc{KEY}\n{KEY}\n"),    # what went wrong before is put right
+    (r"ssh-ed25519 AAAAOLD a\nb" + "\n", r"ssh-ed25519 AAAAOLD a\nb" + f"\n{KEY}\n"),
+])
+def test_what_is_in_the_file_stays(ask, pc, there, after):
+    pc.keys.parent.mkdir()
+    pc.keys.write_text(there)
+    assert _install(ask)[1]["success"]
+    assert pc.keys.read_text() == after
+
+
+@needs_ssh_keygen
+@pytest.mark.usefixtures("trusted")
+def test_the_command_is_one_line(ask, pc):
+    """The login's own shell reads it first, and csh takes no line end between quotes."""
+    assert _install(ask)[1]["success"]
+    assert "\n" not in pc.calls("ssh")[-1][-1]
+
+
+@needs_ssh_keygen
+@pytest.mark.usefixtures("trusted")
+def test_a_file_that_cannot_be_written_is_told(ask, pc):
+    pc.keys.mkdir(parents=True)
+    assert not _install(ask)[1]["success"]
 
 
 # ---------------------------------------------------------------------------
