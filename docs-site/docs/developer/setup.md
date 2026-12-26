@@ -83,6 +83,8 @@ The site is at [http://127.0.0.1:8000](http://127.0.0.1:8000). To build it once,
 uv run --extra docs python -m zensical build --clean --strict
 ```
 
+The README shows the drawing of the home page as a picture, as GitHub cannot show it otherwise. After a change of the drawing, run `uv run python docs-site/readme_drawing.py`; `tests/test_docs.py` fails until it fits.
+
 ## Project dependencies
 
 Core runtime dependencies (from `pyproject.toml`):
