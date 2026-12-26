@@ -6,7 +6,7 @@ icon: lucide/cloud-download
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.8.0](../roadmap.md#v180) | Planned | [#342](https://github.com/mark-me/mnemosynce/issues/342) | [Restore to the source](restore-to-source.md), [Browse the remote store](browse-the-remote-store.md), [Restoring files](../../user/restoring.md) |
+| [v1.10.0](../roadmap.md#v1100) | Planned | [#342](https://github.com/mark-me/mnemosynce/issues/342) | [Restore to the source](restore-to-source.md), [Browse the remote store](browse-the-remote-store.md), [Restoring files](../../user/restoring.md) |
 
 ## Why
 

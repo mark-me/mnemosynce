@@ -17,24 +17,14 @@ Things being considered, and not planned in a release yet. Some will happen, som
 
 Where [version 2](roadmap.md#v200) is heading.
 
-- **Recover the whole server from the remote store**: a new installation recognises the store, and takes over the tasks, the settings and the snapshots. For that the store needs a copy of the configuration. It can hold passwords, such as in a command before the backup, and the SSH keys give access to every machine, so what goes there, and how it is protected, is looked at first
+- **Recover the whole server from the remote store**: a new installation recognises the store, and takes over the tasks, the settings and the snapshots. It uses the encrypted copy that [v1.11.0](roadmap.md#v1110) puts there
 - **Every snapshot back on a new local drive**, with one click, when only the drive is lost. It is a part of recovering the server; the [guide](../user/restoring.md) has the command for now
 - **Put a database or an app back step by step**, as the opposite of its [recipe](../user/databases/index.md)
-- **A trial restore**: put something back in a place of its own now and then, and tell whether it worked. It goes further than the [check of a snapshot](../user/checking.md), which compares the files
+- **A trial that goes further than files**: load a database dump into an empty database, and tell whether it worked
 
-## 📬 Being told
+## 📬 Being told {#being-told}
 
 - **Metrics** for Prometheus: run times, sizes and results per task
-- **Emails and push notifications in your language**, with a setting for it in the configuration, after [the web UI in your language](features/translations.md)
-
-## 🧘 The web UI and the code {#web-ui-and-code}
-
-What is left of the review for [v1.5.0](changelog.md#v150):
-
-- **One page for the machines**, instead of Connections and SSH keys: per machine its key, whether its host key is trusted, and its test
-- **The space page with one table**, and a choice between the local and the remote store, instead of the same table twice
-- **Shorter forms** for a task and the general settings: what you rarely set folded, and shorter hints
-- **Splitting `scheduler.py`** into planning and running. It holds the locks and the stopping of a run, so it needs the most care
 
 ## 🗑️ Considered and dropped
 

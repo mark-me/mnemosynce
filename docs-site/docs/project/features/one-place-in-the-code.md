@@ -33,7 +33,7 @@ Nothing changes in how you use Mnemosynce, apart from the known issues that are 
 
 ## Not included
 
-- Splitting `scheduler.py`: it holds the locks and the stopping of a run, where a mistake costs most. It is an [idea](../ideas.md#web-ui-and-code) for later.
+- Splitting `scheduler.py`: it holds the locks and the stopping of a run, where a mistake costs most. It is [planned](planning-and-running.md) by itself for v1.7.0.
 - Splitting `backup_task.py` and `database.py`: they are large, and their parts belong together.
 - New settings or features.
 
