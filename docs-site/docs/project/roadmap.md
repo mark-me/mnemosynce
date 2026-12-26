@@ -31,6 +31,7 @@ First the code, so no page is rebuilt twice; then the pages. What Mnemosynce doe
 - ✅ A folder on another machine can start with `~`, for the home folder there · [#294](https://github.com/mark-me/mnemosynce/issues/294)
 - ✅ A login with a dash in front in the configuration is refused · [#298](https://github.com/mark-me/mnemosynce/issues/298)
 - ✅ The setup wizard's editor keeps you in the wizard when it refuses what you save · [#304](https://github.com/mark-me/mnemosynce/issues/304)
+- The setup wizard shows the schedule you saved, instead of saying there is none · [#311](https://github.com/mark-me/mnemosynce/issues/311)
 
 ### 📌 Not planned yet {#not-planned}
 

@@ -42,7 +42,6 @@ PAGES = {
 }
 SAVES = [
     ("/schedule/save", {"cron": "0 5 * * *", "enabled": "on"}),
-    ("/schedule/save", {"cron": "0 5 * * *", "enabled": "on", "task_name": "docs"}),
     ("/schedule/remove", {}),
     ("/tasks/save", {"name": "new", "source_kind": "local", "source_path": "/data"}),
     ("/tasks/docs/delete", {}),
@@ -118,7 +117,7 @@ def test_nothing_is_known_without_settings(app, config):
         assert connection_targets(app) == [] == ssh_keys.config_hosts()
         assert ssh_keys.remote_store()["kind"] == "none"
         assert scheduler.load_schedule(app) is None
-        assert scheduler.load_task_schedule(app, "docs") is None
+        assert scheduler.get_job_status(app)["tasks"] == []
 
 
 @kinds(NOTHING)

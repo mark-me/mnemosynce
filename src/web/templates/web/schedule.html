@@ -4,7 +4,22 @@
 {% block title %}{{ _("Schedule") }} — Mnemosynce{% endblock %}
 
 {% block content %}
-<h1 class="h4 mb-1"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>{{ _("Schedule") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+  <h1 class="h4 mb-0"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>{{ _("Schedule") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
+  <form method="post" action="{{ url_for('schedule.run_now') }}" id="run-now-form" class="ms-auto">
+    {{ csrf_field() }}
+    <button type="submit" class="btn btn-success btn-sm" id="run-now-btn"
+            title="{{ _('Start all tasks right away, whatever the schedule.') }}">
+      <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run now") }}
+    </button>
+  </form>
+</div>
+<div id="run-status" class="mb-2" role="status" style="display:none">
+  <div class="alert alert-info py-2 small mb-0">
+    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+    {{ _("Backup is running…") }}
+  </div>
+</div>
 <p class="text-body-secondary small mb-4">
   {% trans %}Set a global schedule for all tasks, and give a task a schedule of its own
   where it needs one. All times are in the server's time zone,
@@ -14,7 +29,7 @@
 <div class="row g-4">
 
   <!-- Global schedule -->
-  <div class="col-12 col-lg-6">
+  <div class="col-12 col-lg-5">
     <div class="card shadow-sm">
       <div class="card-header d-flex align-items-center gap-2">
         <i class="bi bi-globe" aria-hidden="true"></i>{{ _("Global schedule") }}
@@ -30,7 +45,6 @@
         </p>
         <form method="post" action="{{ url_for('schedule.save') }}">
           {{ csrf_field() }}
-          <input type="hidden" name="task_name" value="">
           {% include "web/_schedule_form_fields.html" with context %}
           <div class="d-flex gap-2 mt-3">
             <button type="submit" class="btn btn-primary btn-sm">
@@ -48,164 +62,52 @@
         <form method="post" action="{{ url_for('schedule.remove') }}"
               id="remove-global-form" class="d-none">
           {{ csrf_field() }}
-          <input type="hidden" name="task_name" value="">
         </form>
       </div>
     </div>
   </div>
 
-  <!-- Run now + next runs -->
-  <div class="col-12 col-lg-6">
-    <div class="card shadow-sm mb-3">
-      <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-play-circle" aria-hidden="true"></i>{{ _("Run backup now") }}
-      </div>
-      <div class="card-body">
-        <p class="small text-body-secondary mb-3">
-          {{ _("Start all tasks right away, whatever the schedule.") }}
-        </p>
-        <div id="run-status" class="mb-2" role="status" style="display:none">
-          <div class="alert alert-info py-2 small mb-0">
-            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-            {{ _("Backup is running…") }}
-          </div>
-        </div>
-        <form method="post" action="{{ url_for('schedule.run_now') }}" id="run-now-form">
-          {{ csrf_field() }}
-          <button type="submit" class="btn btn-success btn-sm w-100" id="run-now-btn">
-            <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run now") }}
-          </button>
-        </form>
-      </div>
-    </div>
-
-    {% if status.tasks %}
+  <!-- Every task, with the schedule it follows -->
+  <div class="col-12 col-lg-7">
     <div class="card shadow-sm">
-      <div class="card-header small"><i class="bi bi-list-check me-1" aria-hidden="true"></i>{{ _("Upcoming runs") }}</div>
-      <div class="table-responsive">
-        <table class="table table-sm mb-0 small align-middle">
-          <thead class="table-secondary">
-            <tr><th>{{ _("Task") }}</th><th>{{ _("Schedule") }}</th><th>{{ _("Next run") }}</th></tr>
-          </thead>
-          <tbody>
-            {% for t in status.tasks %}
-            <tr>
-              <td>
-                {{ t.name }}
-                {% if t.has_override %}
-                  <span class="badge bg-primary ms-1">{{ _("own schedule") }}</span>
-                {% endif %}
-              </td>
-              <td><code>{{ t.cron }}</code></td>
-              <td class="text-body-secondary">{{ t.next_run_display }}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
+      <div class="card-header"><i class="bi bi-list-check me-2" aria-hidden="true"></i>{{ _("Tasks") }} {{ help.help_link("user/scheduling", "per-task-schedule-overrides", _("A schedule for one task in the documentation")) }}</div>
+      <table class="table mb-0 small align-middle" id="task-schedules">
+        <thead class="table-secondary">
+          <tr><th class="ps-3" style="width: 36%">{{ _("Task") }}</th><th>{{ _("Schedule") }}</th><th class="d-none d-sm-table-cell">{{ _("Next run") }}</th><th><span class="visually-hidden">{{ _("Actions") }}</span></th></tr>
+        </thead>
+        <tbody>
+          {% for t in status.tasks %}
+          <tr>
+            <td class="ps-3 fw-semibold text-break">{{ t.name }}</td>
+            <td>
+              {% if t.follows == "none" %}<span class="text-body-secondary">{{ _("Not scheduled") }}</span>
+              {% else %}<code>{{ t.cron }}</code>
+              <span class="d-block text-body-secondary">{{ _("own schedule") if t.follows == "own" else _("global schedule") }}</span>{% endif %}
+              {# On a phone, instead of the column #}
+              {% if t.next_run_iso %}<span class="d-block d-sm-none text-body-secondary">{{ _("Next run") }}: {{ t.next_run_display }}</span>{% endif %}
+            </td>
+            <td class="d-none d-sm-table-cell text-body-secondary">{{ t.next_run_display }}</td>
+            <td class="pe-3 text-end">
+              <a href="{{ url_for('tasks.edit', name=t.name, next='schedule.index', _anchor='schedule') }}"
+                 class="btn btn-sm btn-outline-secondary text-nowrap" aria-label="{{ _('Edit the schedule of %(task)s', task=t.name) }}">
+                <i class="bi bi-pencil" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">{{ _("Edit") }}</span></a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="px-3 text-body-secondary">{{ _("No tasks yet: add the first one.") }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
-    {% endif %}
   </div>
 
 </div>
-
-<!-- Per-task overrides -->
-{% if status.tasks %}
-<h2 class="h5 mt-4 mb-3"><i class="bi bi-sliders me-2" aria-hidden="true"></i>{{ _("A schedule for one task") }} {{ help.help_link("user/scheduling", "per-task-schedule-overrides", _("A schedule for one task in the documentation")) }}</h2>
-<div class="row g-3">
-  {% for t in status.tasks %}
-  <div class="col-12 col-md-6 col-xl-4">
-    <div class="card shadow-sm h-100">
-      <div class="card-header d-flex align-items-center gap-2 small">
-        <i class="bi bi-hdd me-1" aria-hidden="true"></i><strong>{{ t.name }}</strong>
-        {% if t.has_override %}
-          <span class="badge bg-primary ms-auto">{{ _("own schedule") }}</span>
-        {% else %}
-          <span class="badge bg-secondary ms-auto">{{ _("global schedule") }}</span>
-        {% endif %}
-      </div>
-      <div class="card-body">
-        <form method="post" action="{{ url_for('schedule.save') }}">
-          {{ csrf_field() }}
-          <input type="hidden" name="task_name" value="{{ t.name }}">
-          <div class="mb-2">
-            <div class="mb-1">
-              <label class="form-label small mb-0" for="cron-{{ loop.index }}">{{ _("When, as a cron expression") }}</label>
-              {{ help.help_link("user/scheduling", "cron-expression-reference", _("Cron expressions in the documentation")) }}
-              <a href="https://crontab.guru" target="_blank" rel="noopener"
-                 class="ms-1 text-body-secondary small">
-                crontab.guru <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-              </a>
-            </div>
-            <input type="text" class="form-control form-control-sm font-monospace"
-                   id="cron-{{ loop.index }}" name="cron"
-                   value="{{ t.override.cron if t.override else (status.global_schedule.cron if status.global_schedule else '') }}"
-                   placeholder="0 22 * * *" autocomplete="off">
-          </div>
-          <div class="form-check mb-3">
-            <input class="form-check-input" type="checkbox"
-                   id="enabled-{{ loop.index }}" name="enabled"
-                   {% if t.override and t.override.enabled %}checked
-                   {% elif not t.override and status.global_schedule and status.global_schedule.enabled %}checked
-                   {% endif %}>
-            <label class="form-check-label small" for="enabled-{{ loop.index }}">
-              {{ _("Make backups by this schedule") }}
-            </label>
-          </div>
-          <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary btn-sm">
-              <i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ _("Save schedule") }}
-            </button>
-            {% if t.has_override %}
-            <button type="submit" form="remove-task-{{ loop.index }}"
-                    class="btn btn-outline-secondary btn-sm"
-                    data-confirm="{{ _('Remove the schedule of %(task)s? It then follows the global schedule.', task=t.name) }}">
-              <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>{{ _("Use the global schedule") }}
-            </button>
-            {% endif %}
-          </div>
-        </form>
-        {% if t.has_override %}
-        <form method="post" action="{{ url_for('schedule.remove') }}"
-              id="remove-task-{{ loop.index }}" class="d-none">
-          {{ csrf_field() }}
-          <input type="hidden" name="task_name" value="{{ t.name }}">
-        </form>
-        {% endif %}
-      </div>
-    </div>
-  </div>
-  {% endfor %}
-</div>
-{% endif %}
 
 {# For who follows an old link to it; until v1.6.0 #}
 <p class="small text-body-secondary mt-4 mb-0" id="email-reports">
   <i class="bi bi-envelope me-1" aria-hidden="true"></i>{% trans url=url_for('general.index', _anchor='email-reports') %}When reports are emailed is now set on the
   <a href="{{ url }}">General page</a>, with the email addresses.{% endtrans %}
 </p>
-
-<!-- Cron reference -->
-<div class="card shadow-sm mt-4">
-  <div class="card-header small"><i class="bi bi-table me-1" aria-hidden="true"></i>{{ _("Cron expressions in short") }}</div>
-  <div class="card-body p-0">
-    <div class="table-responsive">
-      <table class="table table-sm table-bordered mb-0 small">
-        <thead class="table-secondary">
-          <tr><th>{{ _("Field") }}</th><th>{{ _("Values") }}</th><th>{{ _("Special characters") }}</th></tr>
-        </thead>
-        <tbody>
-          {% for field, vals in [(_("Minute"), "0–59"), (_("Hour"), "0–23"), (_("Day of month"), "1–31"), (_("Month"), "1–12"), (_("Day of week"), _("0–6 (0 is Sunday)"))] %}
-          <tr>
-            <td>{{ field }}</td><td>{{ vals }}</td>
-            <td>{% if loop.first %}<code>*</code> {{ _("any") }} &nbsp;<code>,</code> {{ _("list") }} &nbsp;<code>-</code> {{ _("range") }} &nbsp;<code>/</code> {{ _("step") }}{% endif %}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div>
 {% endblock %}
 
 {% block extra_scripts %}

@@ -1,12 +1,10 @@
 """The Schedule page changes only the schedule in backup_config.yml (#261)."""
 
-import html
-
 import pytest
 import yaml
 
 from web import config_history as history
-from web.config_text import TaskNotFound, set_settings
+from web.config_text import set_settings
 from web.scheduler import remove_schedule, save_schedule
 from web.task_form import FIELDS
 
@@ -67,26 +65,8 @@ def test_the_global_schedule_is_removed_and_set_again(app, config):
         "# upstairs\n", "# upstairs\nschedule:\n  cron: 30 2 * * 1,3\n  enabled: true\n")
 
 
-def test_the_schedule_of_a_task(app, config):
-    save_schedule(app, NIGHT, task_name="photos")
-    save_schedule(app, NIGHT, task_name="docs")
-    changed = CONFIG.replace("""leftovers
-""", """leftovers
-        schedule:
-          cron: 30 2 * * 1,3
-          enabled: true
-""")
-    assert config.read_text() == changed.replace(
-        '{cron: "0 5 * * *", enabled: true}', "{cron: '30 2 * * 1,3', enabled: true}")
-    remove_schedule(app, task_name="photos")
-    remove_schedule(app, task_name="docs")
-    assert config.read_text() == CONFIG.replace(
-        '        schedule: {cron: "0 5 * * *", enabled: true}   # when it is on\n', "")
-
-
 @pytest.mark.parametrize("address, form", [
     ("/schedule/save", {"cron": "0 3 * * *", "enabled": "on"}),
-    ("/schedule/save", {"cron": "0 3 * * *", "task_name": "photos"}),
     ("/schedule/remove", {}),
 ])
 def test_a_file_that_is_not_yaml_stays_as_it_is_and_the_page_says_so(
@@ -98,18 +78,6 @@ def test_a_file_that_is_not_yaml_stays_as_it_is_and_the_page_says_so(
         (kind, message), = session["_flashes"]
     assert kind == "danger"
     assert "YAML syntax error on line 4" in message and 'href="/config/?line=4"' in message
-
-
-def test_a_task_that_is_gone_is_told(app, client, config):
-    with pytest.raises(TaskNotFound):
-        save_schedule(app, NIGHT, task_name="music")
-    client.post("/schedule/save", data={"cron": "0 3 * * *", "task_name": "<b>music"})
-    client.post("/schedule/remove", data={"task_name": "music"})
-    with client.session_transaction() as session:
-        messages = [str(message) for _kind, message in session["_flashes"]]
-    assert "<b>" not in messages[0] and "There is no task '<b>music'" in html.unescape(messages[0])
-    assert messages[1].startswith("There is no task")
-    assert config.read_text() == CONFIG
 
 
 @pytest.mark.parametrize("text", [

@@ -7,6 +7,7 @@ import threading
 import yaml
 from flask import (
     Blueprint,
+    abort,
     current_app,
     flash,
     jsonify,
@@ -20,7 +21,6 @@ from markupsafe import Markup, escape
 from backup_server.config_file import DEFAULT_EMAIL_WHEN, email_addresses
 from web.auth import login_required
 from web.config_file import problem_text, read_config
-from web.config_text import TaskNotFound
 from web.i18n import _
 from web.mail import email_sender, find_configured_server
 from web.messages import stored
@@ -86,29 +86,36 @@ def index():
 @bp.route("/save", methods=["POST"])
 @login_required
 def save():
+    """Save the global schedule."""
+    _refuse_a_task()
     app = current_app._get_current_object()
     cron = request.form.get("cron", "").strip()
     enabled = request.form.get("enabled") == "on"
-    task_name = request.form.get("task_name") or None  # None = global schedule
     error = _validate_cron(cron)
     if error:
         flash(error, "danger")
         return redirect(url_for("schedule.index"))
     cfg = {"cron": cron, "enabled": enabled}
     try:
-        save_schedule(app, cfg, task_name=task_name)
-        flash(_saved(task_name, cron, enabled), "success" if enabled else "info")
+        save_schedule(app, cfg)
+        flash(_("Global schedule saved and active: %(cron)s", cron=cron) if enabled
+              else _("Global schedule saved, but disabled."), "success" if enabled else "info")
     except (yaml.YAMLError, LookupError, ValueError, OSError) as exc:
         flash(_not_saved(exc), "danger")
     return redirect(next_url("schedule.index"))
+
+
+def _refuse_a_task() -> None:
+    """Refuse the form of one task, which this page had before v1.5.0: in a tab that was still
+    open, it would change the global schedule instead."""
+    if request.form.get("task_name"):
+        abort(400)
 
 
 def _not_saved(exc: Exception) -> str:
     """Why the configuration could not be written, as a flash message, with a
     link to the editor where that is the place to put it right."""
     logger.warning("Nothing was written into the configuration: %s", exc)
-    if isinstance(exc, TaskNotFound):
-        return escape(_("There is no task '%(task)s' in the configuration any more.", task=exc))
     if isinstance(exc, OSError):
         return escape(_("Not saved: the configuration could not be read or written. The server "
                         "log has the details."))
@@ -122,29 +129,17 @@ def _not_saved(exc: Exception) -> str:
         text, url_for("config_editor.editor", line=line), _("Open the configuration editor"))
 
 
-def _saved(task_name: str | None, cron: str, enabled: bool) -> str:
-    """What a saved schedule does, as a flash message, which is shown unescaped."""
-    task = escape(task_name or "")
-    if task_name and enabled:
-        return _("Schedule of task '%(task)s' saved and active: %(cron)s", task=task, cron=cron)
-    if task_name:
-        return _("Schedule of task '%(task)s' saved, but disabled.", task=task)
-    if enabled:
-        return _("Global schedule saved and active: %(cron)s", cron=cron)
-    return _("Global schedule saved, but disabled.")
-
-
 @bp.route("/remove", methods=["POST"])
 @login_required
 def remove():
-    task_name = request.form.get("task_name") or None
+    """Remove the global schedule."""
+    _refuse_a_task()
     try:
-        remove_schedule(current_app._get_current_object(), task_name=task_name)
+        remove_schedule(current_app._get_current_object())
     except (yaml.YAMLError, LookupError, ValueError, OSError) as exc:
         flash(_not_saved(exc), "danger")
         return redirect(next_url("schedule.index"))
-    flash(_("Schedule of task '%(task)s' removed.", task=escape(task_name)) if task_name
-          else _("Global schedule removed."), "info")
+    flash(_("Global schedule removed."), "info")
     return redirect(next_url("schedule.index"))
 
 

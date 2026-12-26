@@ -18,8 +18,9 @@ from apscheduler.triggers.base import BaseTrigger
 from apscheduler.triggers.combining import OrTrigger
 from apscheduler.triggers.cron import CronTrigger
 
+from backup_server.config_file import task_cron
 from backup_server.stop import StopSignal
-from web import settings_form, task_form
+from web import settings_form
 from web.clock import server_zone, show
 from web.config_file import read_config, read_file, tasks_of
 from web.config_history import write_config
@@ -157,8 +158,6 @@ def load_task_schedules(app) -> dict[str, str]:
     Returns:
         Ordered dict of task_name → cron expression for all scheduled tasks.
     """
-    from backup_server.config_file import task_cron
-
     file = read_file(app)
     if file.error:
         logger.warning("Could not read config for schedules: %s", file.error)
@@ -227,55 +226,47 @@ def load_schedule(app) -> dict | None:
     return None
 
 
-def load_task_schedule(app, task_name: str) -> dict | None:
-    """Return the schedule dict for a specific task, or None if not set.
-
-    Args:
-        app: The Flask application instance.
-        task_name: The task name to look up.
-    """
-    return next((task.get("schedule") for task in tasks_of(read_config(app))
-                 if task.get("name") == task_name), None)
+def schedule_of(task: dict, global_schedule) -> tuple[str, str | None]:
+    """Which schedule *task* follows, for the pages that show it: ``own`` or ``global`` with its
+    cron expression, or ``none`` when the task runs only by hand (``task_cron``)."""
+    cron = task_cron(task, global_schedule)
+    if not cron:
+        return "none", None
+    return ("own" if task.get("schedule") else "global"), cron
 
 
 # The settings before the global schedule in the file, for a schedule that is new there
 _ORDER = (*settings_form.FIELDS, "schedule")
 
 
-def _change_config(app, values: dict, task_name: str | None = None) -> None:
-    """Write settings into backup_config.yml, at the top or in a task, and
-    leave the rest of it as it was; for what it raises, see
-    ``web.config_text.set_settings()``: nothing is written then."""
-    with _config_lock:
-        config, file = _config_path(app), read_file(app)
-        if not file.readable:
-            raise file.error
-        text = file.text
-        order = _ORDER if task_name is None else task_form.FIELDS
-        written = set_settings(text, values, order, task_name)
-        if written != text:
-            write_config(config, written, "schedule")
-
-
-def save_schedule(app, cfg: dict, task_name: str | None = None) -> None:
-    """Write a schedule to backup_config.yml and (re)register the APScheduler job.
-
-    When *task_name* is given the schedule is written into that task's entry.
-    Otherwise the global top-level schedule is updated.
-
-    Args:
-        app: The Flask application instance.
-        cfg: Dict with ``cron`` (str) and ``enabled`` (bool) keys.
-        task_name: If set, save as a per-task schedule override.
+def _change_schedule(app, entry: dict | None) -> None:
+    """Write the global schedule into backup_config.yml, or take it out with None, leave the
+    rest of the file as it was, and register the jobs again.
 
     Raises:
-        yaml.YAMLError, TaskNotFound, ValueError, OSError: It could not be
-            written (``_change_config``).
+        yaml.YAMLError, ValueError, OSError: It could not be written; the file stays as it was
+            (``web.config_text.set_settings()``).
     """
-    entry = {"cron": cfg["cron"], "enabled": bool(cfg.get("enabled", False))}
     with _config_lock:
-        _change_config(app, {"schedule": entry}, task_name)
+        file = read_file(app)
+        if not file.readable:
+            raise file.error
+        written = set_settings(file.text, {"schedule": entry}, _ORDER)
+        if written != file.text:
+            write_config(_config_path(app), written, "schedule")
         refresh_jobs(app)
+
+
+def save_schedule(app, cfg: dict) -> None:
+    """Write the global schedule: *cfg* has ``cron`` (str) and ``enabled`` (bool). A task's own
+    schedule is set in the task form. For what it raises, see ``_change_schedule``."""
+    _change_schedule(app, {"cron": cfg["cron"], "enabled": bool(cfg.get("enabled", False))})
+
+
+def remove_schedule(app) -> None:
+    """Take the global schedule out, so only the tasks with an enabled schedule of their own
+    keep a job. For what it raises, see ``_change_schedule``."""
+    _change_schedule(app, None)
 
 
 def refresh_jobs(app) -> None:
@@ -294,27 +285,6 @@ def refresh_jobs(app) -> None:
                 _register_task_job(app, sched, task_name, cron)
             except ValueError as exc:
                 logger.error("Cannot schedule task '%s' with '%s': %s", task_name, cron, exc)
-
-
-def remove_schedule(app, task_name: str | None = None) -> None:
-    """Remove a schedule from backup_config.yml and register the jobs again.
-
-    When *task_name* is given only that task's schedule override is removed,
-    so the task follows the global schedule again. Otherwise the global
-    schedule is cleared, and only the tasks with an enabled schedule of their
-    own keep a job.
-
-    Args:
-        app: The Flask application instance.
-        task_name: If set, remove only this task's schedule override.
-
-    Raises:
-        yaml.YAMLError, TaskNotFound, ValueError, OSError: It could not be
-            written (``_change_config``).
-    """
-    with _config_lock:
-        _change_config(app, {"schedule": None}, task_name)
-        refresh_jobs(app)
 
 
 def _register_task_job(app, sched: BackgroundScheduler, task_name: str, cron: str) -> None:
@@ -866,42 +836,32 @@ def _configure_backup_logger(handler: logging.Handler) -> logging.Logger:
 
 
 def get_job_status(app) -> dict:
-    """Retrieve scheduled job status for all tasks.
-
-    Returns the global schedule config plus a per-task list with each task's
-    effective cron and next run time.
-
-    Args:
-        app: The Flask application providing configuration and scheduler context.
+    """The schedule of every task and its next run.
 
     Returns:
-        A dict with ``global_schedule``, ``tasks`` (list of per-task status
-        dicts), ``any_scheduled`` (bool) and ``running`` (bool, true while any
-        backup is running).
+        A dict with ``global_schedule``, ``tasks`` and ``running`` (true while any backup is
+        running). ``tasks`` has every task in the order of the configuration: its ``name``, which
+        schedule it follows and the cron expression (``schedule_of``) as ``follows`` and
+        ``cron``, and its next run.
     """
     sched = get_scheduler()
-    global_cfg = load_schedule(app)
-    task_schedules = load_task_schedules(app)
-
+    settings = read_config(app)
     tasks = []
-    for task_name, cron in task_schedules.items():
-        job_id = f"backup_task_{task_name}"
-        job = sched.get_job(job_id)
+    for task in tasks_of(settings):
+        if not task.get("name"):
+            continue
+        follows, cron = schedule_of(task, settings.get("schedule"))
+        job = sched.get_job(f"backup_task_{task['name']}")
         next_run = job.next_run_time if job else None
-        task_override = load_task_schedule(app, task_name)
         tasks.append({
-            "name": task_name,
+            "name": task["name"],
+            "follows": follows,
             "cron": cron,
-            "has_override": bool(task_override),
-            "override": task_override,
-            "scheduled": job is not None,
             "next_run_iso": next_run.isoformat() if next_run else None,
             "next_run_display": show(next_run) if next_run else "—",
         })
-
     return {
-        "global_schedule": global_cfg,
+        "global_schedule": load_schedule(app),
         "tasks": tasks,
-        "any_scheduled": bool(tasks),
         "running": is_run_active(),
     }

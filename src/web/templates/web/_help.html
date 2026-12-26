@@ -26,3 +26,9 @@
 {% macro page_help(page, anchor=None) -%}
 {{ help_link(page, anchor, _("Documentation about this page")) }}
 {%- endmacro %}
+
+{# The links next to a field for a cron expression: the explanation, and a page to try one #}
+{% macro cron_links() -%}
+{{ help_link("user/scheduling", "cron-expression-reference", _("Cron expressions in the documentation")) }}
+<a href="https://crontab.guru" target="_blank" rel="noopener" class="ms-1 text-body-secondary small">crontab.guru <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+{%- endmacro %}

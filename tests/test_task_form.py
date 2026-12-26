@@ -326,7 +326,9 @@ def test_a_task_whose_own_schedule_is_removed_follows_the_global_one(app, client
     raw["tasks"][1]["schedule"] = {"cron": "0 22 * * *", "enabled": True}
     config.write_text(yaml.dump(raw))
     scheduler.refresh_jobs(app)
-    scheduler.remove_schedule(app, task_name="docs")
+    client.post("/tasks/save", data=_form(
+        old_name="docs", name="docs", source_kind="remote", source_login="jan@pc",
+        source_path="/home/jan/docs", schedule_kind="global"))
     job = scheduler.get_scheduler().get_job("backup_task_docs")
     assert job is not None and "hour='4'" in str(job.trigger)
 
