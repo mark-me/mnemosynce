@@ -6,7 +6,7 @@ icon: lucide/blocks
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.5.0](../roadmap.md#v150) | Planned | [#276](https://github.com/mark-me/mnemosynce/issues/276) | [Architecture](../../developer/architecture.md), [Web application](../../developer/web-app.md) |
+| [v1.5.0](../roadmap.md#v150) | In progress | [#276](https://github.com/mark-me/mnemosynce/issues/276) | [Architecture](../../developer/architecture.md), [Web application](../../developer/web-app.md) |
 
 ## Why
 

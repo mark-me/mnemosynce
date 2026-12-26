@@ -18,6 +18,7 @@ from backup_server.check import Check
 from backup_server.database import LogDB
 from backup_server.restore import Restore
 from config.config import TestConfig
+from tests.other_machine import OtherMachine
 from web import scheduler
 from web.app import create_app
 from web.messages import recognized
@@ -163,6 +164,15 @@ def fake_runner_sequence():
             )
         return runner
     return make
+
+
+@pytest.fixture
+def pc(tmp_path, monkeypatch):
+    """The machine ``me@pc``, which the app reaches with ping and ssh (``other_machine``)."""
+    machine = OtherMachine(tmp_path / "other-machine")
+    monkeypatch.setenv("PATH", f"{machine.bin}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.delenv("SSHPASS", raising=False)
+    return machine
 
 
 # ---------------------------------------------------------------------------

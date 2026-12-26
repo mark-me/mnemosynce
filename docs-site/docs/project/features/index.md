@@ -69,7 +69,7 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.2.0 | [The web UI in your language](translations.md) | Released | [#194](https://github.com/mark-me/mnemosynce/issues/194) |
 | v1.4.0 | [A form for the general settings](settings-form.md) | Released | [#250](https://github.com/mark-me/mnemosynce/issues/250) |
 | v1.4.0 | [Setup without YAML](setup-without-yaml.md) | Released | [#251](https://github.com/mark-me/mnemosynce/issues/251) |
-| v1.5.0 | [One place for each thing in the code](one-place-in-the-code.md) | Planned | [#276](https://github.com/mark-me/mnemosynce/issues/276) |
+| v1.5.0 | [One place for each thing in the code](one-place-in-the-code.md) | In progress | [#276](https://github.com/mark-me/mnemosynce/issues/276) |
 | v1.5.0 | [A calmer Schedule page](calmer-schedule.md) | Planned | [#277](https://github.com/mark-me/mnemosynce/issues/277) |
 | v1.5.0 | [A dashboard that says how things are now](dashboard-now.md) | Planned | [#278](https://github.com/mark-me/mnemosynce/issues/278) |
 | v1.5.0 | [A calmer Snapshots page](calmer-snapshots.md) | Planned | [#279](https://github.com/mark-me/mnemosynce/issues/279) |
