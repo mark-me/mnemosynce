@@ -46,7 +46,7 @@ Without Playwright, its Chromium or `unshare` these tests are skipped; with `MNE
 
 Then they start a backup, find a file and restore it, and go through the setup wizard with the keyboard alone, check what a screen reader is told while a backup runs, and check each colour of badge, text, message and button, also those the demo data does not show. A new page goes on the list `PAGES`; `test_every_page_is_on_the_list` runs with the ordinary tests and fails until it does.
 
-`test_first_setup.py` runs with them, as it needs the same Chromium, but not the demo data: it starts on an empty data folder, logs in, fills in the forms of the setup wizard and starts the first backup, with the real rsync into two local stores. It does so in English and in Dutch, and checks the copies in both stores and that no page with the YAML editor was needed. The steps for the SSH keys and the connections are not in it, as they are skipped for local stores.
+`test_connections_in_browser.py` and `test_first_setup.py` run with them, as they need the same Chromium, but not the demo data: the second starts on an empty data folder, logs in, fills in the forms of the setup wizard and starts the first backup, with the real rsync into two local stores. It does so in English and in Dutch, and checks the copies in both stores and that no page with the YAML editor was needed. The steps for the SSH keys and the connections are not in it, as they are skipped for local stores.
 
 A program finds only part of the problems. **After a change to how a page works**, try it by hand:
 
@@ -147,6 +147,8 @@ A secret that was pushed has to be revoked and replaced: removing it in a later 
 | `test_settings_form.py` | The form for the general settings, without its page: the values from the configuration and back, writing only the lines of a setting that changed, taking an empty one out, and refusing a file that is not valid YAML, with the line |
 | `test_wizard_stores.py` | The first step of the setup wizard: the file it writes, coming back, what is missing, a file that cannot be read, and no finished setup, backup or warning without a task |
 | `test_first_setup.py` | From the first page of an empty installation to its first backup, in a browser, in English and Dutch |
+| `test_connections.py` | The four SSH actions of the Connections page and the setup wizard: testing a connection, trusting a host key, installing a key and making a folder; what each does on the machine, and what it says when it is refused, off, too slow or something is missing. The machine is `other_machine.py`, the fixture `pc`: stand-ins for `ping`, `ssh`, `ssh-keyscan` and `sshpass` that really run what is asked there |
+| `test_connections_in_browser.py` | The buttons for these actions on the Connections page, the SSH keys page and in the setup wizard, in a browser (marked `accessibility`) |
 | `test_wizard_tasks.py` | The tasks step of the setup wizard: the first task and another, editing one, what is missing, when the form cannot be used, and the comments in the file when the wizard is done |
 | `test_general_page.py` | The General page: the settings and defaults shown, a save, what is refused and told as you type, the links to the tests, and a file that is not valid YAML |
 | `test_schedule_keeps_the_file.py` | The Schedule page and the configuration file: only the lines of a schedule or the email settings change, at the top and in a task, however the task is written; a file that is not valid YAML and a task that is gone stay as they are and are told |
