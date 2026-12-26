@@ -615,7 +615,9 @@ def step_schedule():
     status = get_setup_status(app)
     ctx = _step_context(status)
     ctx["cfg"] = load_schedule(app)
-    ctx["job_status"] = get_job_status(app)
+    # The next run of the tasks that follow this schedule, for the status card
+    ctx["next_run"] = next((task["next_run_display"] for task in get_job_status(app)["tasks"]
+                            if task["follows"] == "global" and task["next_run_iso"]), None)
     # all_checks_pass tells the template whether to show the auto-complete
     # banner vs the manual "Finish setup" button.
     all_checks = (

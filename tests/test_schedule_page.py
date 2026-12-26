@@ -161,3 +161,36 @@ def test_an_old_form_of_a_task_does_not_change_the_global_schedule(client, confi
     before = config.read_text()
     response = client.post(address, data={"cron": "0 3 * * *", "task_name": "docs"})
     assert response.status_code == 400 and config.read_text() == before
+
+
+# --- the schedule step of the setup wizard ------------------------------------------
+
+
+def _status_card(client) -> str:
+    page = _page(client, "/setup/schedule")
+    return _words(page[page.index("Status\n"):page.index("Finish setup\n")])
+
+
+def test_the_wizard_shows_the_schedule_that_was_saved(client, config):
+    """It said that there was none (#311)."""
+    client.post("/schedule/save", data={"cron": "0 2 * * *", "enabled": "on"})
+    card = _status_card(client)
+    assert re.search(r"Active 0 2 \* \* \* Next run: [\d-]{10} 02:00", card)
+    assert "No schedule set yet" not in card
+
+
+def test_the_wizard_shows_a_schedule_that_is_off_and_none(client, config):
+    client.post("/schedule/save", data={"cron": "0 2 * * *"})
+    card = _status_card(client)
+    assert "Disabled 0 2 * * * Schedule saved but not active." in card and "Next run" not in card
+    client.post("/schedule/remove")
+    assert "No schedule set yet." in _status_card(client)
+
+
+def test_the_wizard_names_no_next_run_without_a_task_that_follows_it(app, client, config):
+    """A task with a schedule of its own runs at another time."""
+    raw = yaml.safe_load(config.read_text())
+    config.write_text(yaml.dump({**raw, "tasks": raw["tasks"][1:]}))
+    scheduler.refresh_jobs(app)
+    card = _status_card(client)
+    assert "Active 0 4 * * *" in card and "Next run" not in card
