@@ -105,7 +105,7 @@ def test_the_configuration_still_passes(upgraded):
 
 def test_the_schedule_still_runs(upgraded):
     app, _cfg, _root, expected = upgraded
-    assert scheduler._load_task_schedules(app) == expected["schedules"]
+    assert scheduler.load_task_schedules(app) == expected["schedules"]
 
 
 def test_setup_is_still_finished(upgraded):

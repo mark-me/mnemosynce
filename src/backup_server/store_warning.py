@@ -4,10 +4,8 @@
 """
 
 from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
-from pathlib import Path
 
-from jinja2 import Environment, FileSystemLoader, select_autoescape
+from .email_message import make_message
 
 
 def subject(which: str, store: dict | None) -> str:
@@ -28,15 +26,5 @@ def compose(which: str, store: dict | None, sender: str,
             texts, when it fills up; None when it has room again.
         recipients: The To address, then the copy for the admin, if any.
     """
-    env = Environment(loader=FileSystemLoader(str(Path(__file__).parent / "templates")),
-                      autoescape=select_autoescape(["html"]), trim_blocks=True)
-    message = MIMEMultipart("alternative")
-    message["From"] = sender
-    message["To"] = recipients[0]
-    if len(recipients) > 1:
-        message["CC"] = ", ".join(recipients[1:])
-    message["Subject"] = subject(which, store)
-    for mime_subtype, name in (("plain", "store_template.txt"), ("html", "store_template.html")):
-        text = env.get_template(name).render(which=which, store=store)
-        message.attach(MIMEText(text, mime_subtype))
-    return message
+    return make_message("store", subject(which, store), sender, recipients,
+                        which=which, store=store)

@@ -63,7 +63,7 @@ def test_the_scheduler_and_the_monthly_check_agree_on_which_tasks_run(app):
         {"name": "off", "dir_source": "/c", "schedule": {"cron": "0 5 * * *", "enabled": False}},
         {"name": "no-enabled", "dir_source": "/d", "schedule": {"cron": "0 4 * * *"}},
     ])
-    schedules = scheduler._load_task_schedules(app)
+    schedules = scheduler.load_task_schedules(app)
     assert schedules == {"inherits": GLOBAL, "own": DAILY}
     config = yaml.safe_load(app.config["CONFIG_PATH"].read_text())
     assert sorted(monthly_check._crons(config)) == sorted(schedules.values())

@@ -187,7 +187,7 @@ def test_the_pages_say_why_it_cannot_be_read(web, config, said, dutch):
 def test_jobs_go_on_without_settings(app, config):
     with app.test_request_context():
         scheduler.refresh_jobs(app)
-        assert scheduler._load_task_schedules(app) == {}
+        assert scheduler.load_task_schedules(app) == {}
         with pytest.raises(scheduler.TaskConfigError):
             scheduler.load_task_names(app)
 

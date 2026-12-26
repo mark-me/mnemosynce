@@ -18,7 +18,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 First the code, so no page is rebuilt twice; then the pages. What Mnemosynce does stays the same.
 
-- One place for each thing in the code, with tests on how it works now first · [Design](features/one-place-in-the-code.md) · [#276](https://github.com/mark-me/mnemosynce/issues/276)
+- ✅ One place for each thing in the code, with tests on how it works now first · [Design](features/one-place-in-the-code.md) · [#276](https://github.com/mark-me/mnemosynce/issues/276)
 - A Schedule page with every task once; when reports are emailed goes to the General page · [Design](features/calmer-schedule.md) · [#277](https://github.com/mark-me/mnemosynce/issues/277)
 - A dashboard that says how things are now, with the last result of each task · [Design](features/dashboard-now.md) · [#278](https://github.com/mark-me/mnemosynce/issues/278)
 - Failures from long ago can be left out of the success rate: count the runs from a moment you choose · [Design](features/dashboard-now.md#counting-from-a-moment) · [#307](https://github.com/mark-me/mnemosynce/issues/307)

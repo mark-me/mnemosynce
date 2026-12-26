@@ -16,7 +16,7 @@ from .database import REMOTE, STEPS, LogDB
 from .dumps import dump_command, dump_excludes, dump_path, is_dump_settings, source_dir
 from .locations import store_excludes
 from .remote import remote, why_not_used
-from .space import REMOTE_SCRIPT, SPACE_STEP, count_task, doubtful_dates, parse_remote
+from .space import NO_SNAPSHOT, REMOTE_SCRIPT, SPACE_STEP, count_task, doubtful_dates, parse_remote
 from .stop import NOT_RUN_STEP, PREVIOUS_FAILED, STOPPED_SPACE, STOPPED_STEP, Stopped, StopSignal
 from .store_marker import open_store
 
@@ -199,7 +199,7 @@ class BackupTask:
                 self._status["success"] = False
                 self._status["dt_task_end"] = time.time()
                 for step in ("backup", "retention", "sync", SPACE_STEP):
-                    self._status["steps"].append(self._make_skipped_step(step, reason=reason))
+                    self._skip_step(step, reason=reason)
                 return self._status
             self._status["step"] = None
             self._changed()
@@ -217,12 +217,10 @@ class BackupTask:
         run, so the failure appears in the run history."""
         self._status["success"] = False
         self._status["dt_task_end"] = time.time()
-        self._status["steps"] += [
-            self._make_skipped_step("backup", reason=reason),
-            self._make_skipped_step("retention"),
-            self._make_skipped_step("sync"),
-            self._make_skipped_step(SPACE_STEP, reason="No new snapshot to count"),
-        ]
+        self._skip_step("backup", reason)
+        self._skip_step("retention")
+        self._skip_step("sync")
+        self._skip_step(SPACE_STEP, NO_SNAPSHOT)
         return self._status
 
     def _changed(self) -> None:
@@ -278,21 +276,19 @@ class BackupTask:
             if success:
                 success = run()
             elif self._status.get("stopped"):
-                self._status["steps"].append(self._make_skipped_step(step_name, NOT_RUN_STEP))
+                self._skip_step(step_name, NOT_RUN_STEP)
             else:
-                self._status["steps"].append(self._make_skipped_step(step_name))
+                self._skip_step(step_name)
 
         # Whether the task succeeded is settled: counting the space does not
         # change it, and only follows a backup that made a snapshot
         self._status["success"] = success
         if self._status.get("stopped"):
-            self._status["steps"].append(self._make_skipped_step(SPACE_STEP, NOT_RUN_STEP))
+            self._skip_step(SPACE_STEP, NOT_RUN_STEP)
         elif self._status["steps"][0].get("success"):
             self._count_space()
         else:
-            self._status["steps"].append(
-                self._make_skipped_step(SPACE_STEP, reason="No new snapshot to count")
-            )
+            self._skip_step(SPACE_STEP, NO_SNAPSHOT)
         self._status["dt_task_end"] = time.time()
         return self._status
 
@@ -461,7 +457,7 @@ class BackupTask:
         names = [p.name for p in task_dir.iterdir()] if task_dir.is_dir() else []
         if reason := doubtful_dates(names):
             logger.error(f"Task '{self._name}': {reason}")
-            self._status["steps"].append(self._make_skipped_step("retention", reason=reason))
+            self._skip_step("retention", reason=reason)
             return False
         script = self._scripts_dir / "delete_old_backups.sh"
         log_file = self._step_log_path("_remove_old.log")
@@ -487,7 +483,7 @@ class BackupTask:
         else:
             reason = (self._unreachable
                       or f"Remote destination not reachable: {self._dir_remote}")
-        self._status["steps"].append(self._make_skipped_step("sync", reason=reason))
+        self._skip_step("sync", reason=reason)
         return False
 
     def _sync_remote(self) -> bool:
@@ -527,14 +523,11 @@ class BackupTask:
         """
         step_name = SPACE_STEP
         if self._asked_to_stop():
-            self._status["steps"].append(self._make_skipped_step(step_name, STOPPED_SPACE))
+            self._skip_step(step_name, STOPPED_SPACE)
             return
         task_dir = Path(self._ensure_dir_path(self._dir_local)) / self._name
         file_log = self._prepare_step_log("_space.log")
-        self._event(f"Task '{self._name}' step '{step_name}' started", "step_start", step=step_name)
-        start_time = time.time()
-        self._status["step"] = {"step": step_name, "dt_start": start_time}
-        self._changed()
+        self._begin_step(step_name)
         stopped, reason = False, None
         try:
             space = count_task(task_dir, check=self._stop.check if self._stop else None)
@@ -560,21 +553,7 @@ class BackupTask:
             except OSError:
                 logger.warning("Cannot write %s", file_log, exc_info=True)
         self._log_step_result(step_name, success, None, stopped)
-        self._status["steps"].append(
-            {
-                "step": step_name,
-                "dir_from": str(task_dir),
-                "dir_to": None,
-                "success": success,
-                "dt_start": start_time,
-                "dt_end": time.time(),
-                "time_elapsed": time.strftime("%H:%M:%S", time.gmtime(time.time() - start_time)),
-                "file_log": file_log,
-                **({"skip_reason": reason} if reason else {}),
-            }
-        )
-        self._status["step"] = None
-        self._changed()
+        self._end_step(str(task_dir), None, success, file_log, reason)
 
     def _step_succeeded(self, step_name: str) -> bool:
         """Whether the step of this run with *step_name* ran and succeeded."""
@@ -662,10 +641,7 @@ class BackupTask:
         """
         file_log = self._prepare_step_log(log_suffix)
 
-        self._event(f"Task '{self._name}' step '{step_name}' started", "step_start", step=step_name)
-        start_time = time.time()
-        self._status["step"] = {"step": step_name, "dt_start": start_time}
-        self._changed()
+        self._begin_step(step_name)
         reason, before_log = before() if before else (None, None)
         if reason is None:
             success, result = self._execute_step_command(cmd, stoppable)
@@ -682,22 +658,34 @@ class BackupTask:
             else:
                 reason = f"The step failed: {_what_went_wrong(result)}"
 
-        self._status["steps"].append(
-            {
-                "step": step_name,
-                "dir_from": self._ensure_dir_path(dir_from),
-                "dir_to": self._ensure_dir_path(dir_to) if dir_to else None,
-                "success": success,
-                "dt_start": start_time,
-                "dt_end": time.time(),
-                "time_elapsed": time.strftime("%H:%M:%S", time.gmtime(time.time() - start_time)),
-                "file_log": file_log,
-                **({"skip_reason": reason} if reason else {}),
-            }
-        )
+        self._end_step(self._ensure_dir_path(dir_from),
+                       self._ensure_dir_path(dir_to) if dir_to else None,
+                       success, file_log, reason)
+        return success
+
+    def _begin_step(self, step_name: str) -> None:
+        """Say that a step started: it is the one the run is on, until ``_end_step``."""
+        self._event(f"Task '{self._name}' step '{step_name}' started", "step_start", step=step_name)
+        self._status["step"] = {"step": step_name, "dt_start": time.time()}
+        self._changed()
+
+    def _end_step(self, dir_from: str, dir_to: str | None, success: bool, file_log: Path,
+                  reason: str | None) -> None:
+        """Record the step the run was on, with *reason* when it did not succeed."""
+        step, now = self._status["step"], time.time()
+        self._status["steps"].append({
+            "step": step["step"],
+            "dir_from": dir_from,
+            "dir_to": dir_to,
+            "success": success,
+            "dt_start": step["dt_start"],
+            "dt_end": now,
+            "time_elapsed": time.strftime("%H:%M:%S", time.gmtime(now - step["dt_start"])),
+            "file_log": file_log,
+            **({"skip_reason": reason} if reason else {}),
+        })
         self._status["step"] = None
         self._changed()
-        return success
 
     def _prepare_step_log(self, log_suffix: str) -> Path:
         """Create or reset the log file path for a step and return it.
@@ -925,22 +913,14 @@ class BackupTask:
             )
         return f"Host '{host}' answers ping, but SSH as '{user}' failed{detail}"
 
-    def _make_skipped_step(self, step_name: str, reason: str = PREVIOUS_FAILED) -> dict:
-        """Build a synthetic step record for a step that was skipped due to a prior failure.
-
-        Args:
-            step_name (str): The name of the step that was skipped.
-            reason (str): Human-readable explanation of why it was skipped.
-
-        Returns:
-            dict: A step status dict compatible with the database schema and dashboard.
-        """
+    def _skip_step(self, step_name: str, reason: str = PREVIOUS_FAILED) -> None:
+        """Record a step that did not run, with *reason*."""
         self._event(
             f"Task '{self._name}' step '{step_name}' skipped: {reason}",
             "step_skipped", step=step_name,
         )
         now = time.time()
-        return {
+        self._status["steps"].append({
             "step": step_name,
             "dir_from": self._dir_source,
             "dir_to": self._dir_local,
@@ -951,7 +931,7 @@ class BackupTask:
             "file_log": self._work_dir / f"{self._name}_{step_name}.log",
             "skipped": True,
             "skip_reason": reason,
-        }
+        })
 
     def _script_env(self) -> dict | None:
         """Return the environment for the step scripts.

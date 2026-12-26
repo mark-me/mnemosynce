@@ -8,13 +8,10 @@ as well, by the engine.
 
 from datetime import datetime
 from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
-from pathlib import Path
-
-from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from .check_report import describe_checks
 from .database import LogDB
+from .email_message import make_message
 from .email_report import Send, describe_notices, send_message
 
 
@@ -109,16 +106,7 @@ def subject(summary: dict) -> str:
 
 def compose(summary: dict, sender: str, recipient: str) -> MIMEMultipart:
     """The summary as an email, in HTML and plain text."""
-    env = Environment(loader=FileSystemLoader(str(Path(__file__).parent / "templates")),
-                      autoescape=select_autoescape(["html"]), trim_blocks=True)
-    message = MIMEMultipart("alternative")
-    message["From"] = sender
-    message["To"] = recipient
-    message["Subject"] = subject(summary)
-    for mime_subtype, name in (("plain", "summary_template.txt"),
-                               ("html", "summary_template.html")):
-        message.attach(MIMEText(env.get_template(name).render(**summary), mime_subtype))
-    return message
+    return make_message("summary", subject(summary), sender, [recipient], **summary)
 
 
 def send_summary(

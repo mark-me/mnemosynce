@@ -36,6 +36,8 @@ from pathlib import Path
 # The step after sync that counts the space; it does not change whether the
 # task succeeded
 SPACE_STEP = "space"
+# Why it did not run after a backup that made nothing
+NO_SNAPSHOT = "No new snapshot to count"
 
 # A snapshot folder is named after its date; anything else in the task folder,
 # such as a backup in progress, is not a snapshot (see backup.sh)

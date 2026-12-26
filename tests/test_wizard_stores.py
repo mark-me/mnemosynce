@@ -199,7 +199,7 @@ def test_no_backup_runs_and_nobody_is_warned_without_a_task(app, client, config,
     client.post("/setup/stores", data=FORM)
     client.post("/schedule/save", data={"cron": "0 4 * * *", "enabled": "on"})
     assert yaml.safe_load(config.read_text())["schedule"]["enabled"] is True
-    assert scheduler._load_task_schedules(app) == {}
+    assert scheduler.load_task_schedules(app) == {}
     told = []
     monkeypatch.setattr("backup_server.config_problem.read_and_tell", lambda *a: told.append(a))
     scheduler.tell_config_problem(app)

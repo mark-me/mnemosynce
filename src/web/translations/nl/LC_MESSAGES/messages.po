@@ -111,7 +111,7 @@ msgid "There is no task '%(task)s' in the configuration any more."
 msgstr "Taak '%(task)s' staat niet meer in de configuratie."
 
 #: src/web/config_forms.py src/web/routes/setup_wizard.py src/web/templates/web/base.html
-#: src/web/templates/web/index.html src/web/templates/web/wizard_connections.html
+#: src/web/templates/web/wizard_connections.html
 msgid "Connections"
 msgstr "Verbindingen"
 
@@ -1595,14 +1595,14 @@ msgstr "Taak '%(task)s' is opgeslagen."
 msgid "Tasks"
 msgstr "Taken"
 
-#: src/web/routes/setup_wizard.py src/web/templates/web/base.html src/web/templates/web/index.html
-#: src/web/templates/web/schedule.html src/web/templates/web/task_form.html
-#: src/web/templates/web/tasks.html src/web/templates/web/wizard_schedule.html
+#: src/web/routes/setup_wizard.py src/web/templates/web/base.html src/web/templates/web/schedule.html
+#: src/web/templates/web/task_form.html src/web/templates/web/tasks.html
+#: src/web/templates/web/wizard_schedule.html
 msgid "Schedule"
 msgstr "Schema"
 
-#: src/web/routes/setup_wizard.py src/web/templates/web/base.html src/web/templates/web/index.html
-#: src/web/templates/web/ssh_keys.html src/web/templates/web/wizard_ssh_keys.html
+#: src/web/routes/setup_wizard.py src/web/templates/web/base.html src/web/templates/web/ssh_keys.html
+#: src/web/templates/web/wizard_ssh_keys.html
 msgid "SSH Keys"
 msgstr "SSH-sleutels"
 
@@ -1961,7 +1961,6 @@ msgstr "Hostsleutel vertrouwen"
 
 #: src/web/static/js/connections.js src/web/static/js/remote_store_key.js
 #: src/web/templates/web/_remote_store_key.html src/web/templates/web/connections.html
-#: src/web/templates/web/index.html
 msgid "Test"
 msgstr "Testen"
 
@@ -3162,7 +3161,7 @@ msgstr "Versie"
 
 #: src/web/templates/web/base.html src/web/templates/web/config_editor.html
 #: src/web/templates/web/config_history.html src/web/templates/web/dashboard.html
-#: src/web/templates/web/index.html src/web/templates/web/wizard_config.html
+#: src/web/templates/web/wizard_config.html
 msgid "Configuration"
 msgstr "Configuratie"
 
@@ -3171,8 +3170,7 @@ msgid "Close"
 msgstr "Sluiten"
 
 #: src/web/templates/web/base.html src/web/templates/web/dashboard.html
-#: src/web/templates/web/history.html src/web/templates/web/index.html
-#: src/web/templates/web/task_space.html
+#: src/web/templates/web/history.html src/web/templates/web/task_space.html
 msgid "Dashboard"
 msgstr "Dashboard"
 
@@ -3180,7 +3178,7 @@ msgstr "Dashboard"
 msgid "General"
 msgstr "Algemeen"
 
-#: src/web/templates/web/base.html src/web/templates/web/index.html src/web/templates/web/progress.html
+#: src/web/templates/web/base.html src/web/templates/web/progress.html
 msgid "Progress"
 msgstr "Voortgang"
 
@@ -3965,47 +3963,6 @@ msgstr "Naar"
 #: src/web/templates/web/history.html src/web/templates/web/snapshot_list.html
 msgid "All tasks"
 msgstr "Alle taken"
-
-#: src/web/templates/web/index.html
-msgid "Home"
-msgstr "Begin"
-
-#: src/web/templates/web/index.html
-msgid "Manage your backup configuration, test connections, and schedule runs."
-msgstr "Beheer de configuratie van je backups, test verbindingen en stel schema's in."
-
-#: src/web/templates/web/index.html
-msgid "Edit your backup YAML configuration."
-msgstr "Bewerk de YAML-configuratie van je backups."
-
-#: src/web/templates/web/index.html
-msgid "Verify SSH and email connectivity."
-msgstr "Controleer of SSH en e-mail werken."
-
-#: src/web/templates/web/index.html
-msgid "Generate and manage SSH keys."
-msgstr "Maak en beheer SSH-sleutels."
-
-#: src/web/templates/web/index.html
-msgid "Manage"
-msgstr "Beheren"
-
-#: src/web/templates/web/index.html
-msgid "Configure when backups run automatically."
-msgstr "Stel in wanneer er vanzelf backups worden gemaakt."
-
-#: src/web/templates/web/index.html
-msgid "Review backup run history and statistics."
-msgstr "Bekijk de geschiedenis en de cijfers van je backups."
-
-#: src/web/templates/web/index.html
-msgid "Watch a backup run live as it happens."
-msgstr "Volg een backup terwijl die wordt gemaakt."
-
-#: src/web/templates/web/index.html src/web/templates/web/tasks.html
-#: src/web/templates/web/wizard_tasks.html
-msgid "Edit"
-msgstr "Bewerken"
 
 #: src/web/templates/web/login.html
 msgid "Log in"
@@ -5003,6 +4960,10 @@ msgstr "Voert vóór de backup een opdracht uit"
 #: src/web/templates/web/tasks.html
 msgid "No tasks yet: add the first one."
 msgstr "Nog geen taken: voeg de eerste toe."
+
+#: src/web/templates/web/tasks.html src/web/templates/web/wizard_tasks.html
+msgid "Edit"
+msgstr "Bewerken"
 
 #: src/web/templates/web/transfer.html
 msgid ""

@@ -119,6 +119,8 @@ A secret that was pushed has to be revoked and replaced: removing it in a later 
 | `test_config_saves.py` | Every way to save the configuration: the file afterwards, the version in the history, the message, the next page and the jobs; what is refused; and that no page uses the inner functions of another |
 | `test_config_file.py` | `ConfigFile` — valid config, missing keys, optional fields |
 | `test_database.py` | `LogDB` — table creation, inserting runs, last-success query |
+| `test_recorded_steps.py` | What a run writes down of each step, for every way it can end: the record, the events for the progress view, and when `on_change` hears of it |
+| `test_warning_emails.py` | What the emails that are sent on their own have in common: who gets them, escaping, and the layout |
 | `test_email_report.py` | `enrich_task_status`, `EmailReport._compose_mail`, SMTP send, attachments |
 | `test_email_reports.py` | The mail server's settings, SSL and STARTTLS, `email_when` in the engine and on the Schedule page, the email test and the card that names the server, and the weekly summary and when it goes out |
 | `test_mail_without_password.py` | A mail server without a login: the settings and those that clash, sending through a small SMTP server without encryption, the test email, the Connections page and **Run now** |

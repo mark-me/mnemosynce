@@ -2,7 +2,6 @@
    Mnemosynce — custom styles
    Bootstrap handles the heavy lifting; this file adds:
      - CSS custom properties for theming
-     - Home page background image layout
      - Dark mode overrides
      - Mobile-first refinements
    ============================================================ */
@@ -13,7 +12,6 @@
   --app-navbar-bg: #212529;
   --app-footer-bg: #212529;
   --app-card-bg: #ffffff;
-  --app-bg-image-opacity: 0.18;
   /* Colours of text: Bootstrap's own are for a white page, and miss the
      contrast of WCAG AA (4.5) on ours */
   --ink-primary: #0a58ca;
@@ -39,7 +37,6 @@
   --app-navbar-bg: #0d0f11;
   --app-footer-bg: #0d0f11;
   --app-card-bg: #2b2f32;
-  --app-bg-image-opacity: 0.08;
   --bs-code-color: #e685b5;
 }
 /* The dark theme, and the bars that are dark in both */
@@ -120,22 +117,6 @@ body {
   flex-direction: column;
   background-color: var(--bs-body-bg);
   transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-/* ---- Home page background image --------------------------- */
-body.page-home {
-  background-image: url("../images/background.jpg");
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  background-size: auto 90vh;
-  background-position: left center;
-}
-
-/* On small screens the image would cover the content, so hide it */
-@media (max-width: 767.98px) {
-  body.page-home {
-    background-image: none;
-  }
 }
 
 /* ---- Navbar ----------------------------------------------- */

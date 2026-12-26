@@ -7,12 +7,9 @@ that ended is in the next report of a run, or in the weekly summary
 
 from datetime import datetime
 from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
-from pathlib import Path
-
-from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from .check import REMOTE
+from .email_message import make_message
 
 # How many differences an email lists by path, per check; the history has them all
 LISTED_IN_EMAIL = 50
@@ -73,20 +70,10 @@ def compose(checks: list[dict], sender: str, recipients: list[str]) -> MIMEMulti
     Args:
         recipients: The To address, then the copy for the admin, if any.
     """
-    env = Environment(loader=FileSystemLoader(str(Path(__file__).parent / "templates")),
-                      autoescape=select_autoescape(["html"]), trim_blocks=True)
     lines = []
     for check, line in zip(checks, describe_checks(checks), strict=True):
         differences = check.get("differences") or []
         lines.append({**line, "differences": differences[:LISTED_IN_EMAIL],
                       "unlisted": max(0, len(differences) - LISTED_IN_EMAIL)
                       + (check.get("more") or 0)})
-    message = MIMEMultipart("alternative")
-    message["From"] = sender
-    message["To"] = recipients[0]
-    if len(recipients) > 1:
-        message["CC"] = ", ".join(recipients[1:])
-    message["Subject"] = subject(checks)
-    for mime_subtype, name in (("plain", "check_template.txt"), ("html", "check_template.html")):
-        message.attach(MIMEText(env.get_template(name).render(checks=lines), mime_subtype))
-    return message
+    return make_message("check", subject(checks), sender, recipients, checks=lines)

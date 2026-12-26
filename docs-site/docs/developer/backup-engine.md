@@ -290,6 +290,10 @@ The table `check_run` holds the [checks of snapshots](#checking-a-snapshot-check
 
 `main._report()` makes `failed_run()` from the statuses when `run_failed()` says so, before the email report adds the steps that did not run to them. When the email could not be sent, the notification says so (`without_email()`), or is about that alone when nothing failed (`email_failed()`). The notices are marked as reported when either got through, or when neither is set; the checks only when the email went out or email is off, as the notification does not name them.
 
+## How an email is made — `email_message.py`
+
+`make_message(template, subject, sender, recipients, **values)` makes an email from `<template>_template.txt` and `<template>_template.html`, with HTML escaped only in the HTML part; a second recipient gets a copy. The weekly summary, the two warnings and the email of a check use it. The report of a run is made in `email_report.py`, as it has attachments. Every HTML template extends `_layout.html`, which has the header, the greeting and the footer.
+
 ## The weekly summary — `weekly_summary.py`
 
 `summarise(db, tasks, start, end)` collects a summary from `LogDB.runs_between()` and `LogDB.notices_between()`: per task the runs, how many succeeded and the last success, and the runs that went wrong. A run a person stopped is counted apart (`stopped`), and is no problem. A failed run is listed by its first failed step; an interrupted run is stored as a run and as a notice, and listed once, by its notice. The checks of snapshots of the week come from `LogDB.checks_between()`. `compose()` renders `summary_template.html` and `.txt`, with HTML escaped only in the HTML part. `send_summary()` sends it to `email_report`. When it is due is up to the web app ([weekly summary](web-app.md#weekly-summary-weekly_summarypy)); `LogDB.last_summary()` and `set_last_summary()` keep when the last one went out, in the table `summary`.

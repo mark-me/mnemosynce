@@ -8,7 +8,6 @@ This module also drives run_state updates so the progress view has live data.
 """
 
 import logging
-import logging as _logging
 import shutil
 import tempfile
 import threading
@@ -33,7 +32,6 @@ from web.run_state import CHECK_STEPS, RESTORE_STEPS, STEP_NAMES, state
 logger = logging.getLogger(__name__)
 
 _scheduler: BackgroundScheduler | None = None
-_job_id = "backup_run"
 _lock = threading.Lock()
 
 # Held for the whole of a backup run, whoever started it (scheduler or the
@@ -116,7 +114,7 @@ def init_scheduler(app) -> None:
     start_stale_check(app, sched)
     start_store_check(app, sched)
     start_monthly_check(app, sched)
-    task_schedules = _load_task_schedules(app)
+    task_schedules = load_task_schedules(app)
     for task_name, cron in task_schedules.items():
         _register_task_job(app, sched, task_name, cron)
         logger.info("Restored scheduled job for task '%s': %s", task_name, cron)
@@ -145,7 +143,7 @@ def _config_path(app) -> Path:
     return Path(app.config["CONFIG_PATH"])
 
 
-def _load_task_schedules(app) -> dict[str, str]:
+def load_task_schedules(app) -> dict[str, str]:
     """Read backup_config.yml and return {task_name: cron} for enabled tasks.
 
     A task runs at its own schedule when it has one, otherwise at the global
@@ -292,7 +290,7 @@ def refresh_jobs(app) -> None:
         for job in sched.get_jobs():
             if job.id.startswith("backup_task_"):
                 sched.remove_job(job.id)
-        for task_name, cron in _load_task_schedules(app).items():
+        for task_name, cron in load_task_schedules(app).items():
             try:
                 _register_task_job(app, sched, task_name, cron)
             except ValueError as exc:
@@ -838,7 +836,7 @@ def _run_with_live_output(
         pkg_logger.removeHandler(handler)
 
 
-def _create_state_handler() -> _logging.Handler:
+def _create_state_handler() -> logging.Handler:
     """Create a logging handler that mirrors backup progress into run_state.
 
     Every record is added to the log in run_state. Records that carry a
@@ -846,10 +844,10 @@ def _create_state_handler() -> _logging.Handler:
     progress view along: a task starts, a step starts, ends or is skipped.
     """
 
-    class _StateHandler(_logging.Handler):
+    class _StateHandler(logging.Handler):
         """Forwards log records to run_state and updates task and step status."""
 
-        def emit(self, record: _logging.LogRecord) -> None:
+        def emit(self, record: logging.LogRecord) -> None:
             """Add the record to the log and apply its progress event, if any.
 
             Args:
@@ -859,8 +857,8 @@ def _create_state_handler() -> _logging.Handler:
             _apply_progress_event(getattr(record, "progress", None))
 
     handler = _StateHandler()
-    handler.setFormatter(_logging.Formatter("%(levelname)s %(name)s — %(message)s"))
-    handler.setLevel(_logging.DEBUG)
+    handler.setFormatter(logging.Formatter("%(levelname)s %(name)s — %(message)s"))
+    handler.setLevel(logging.DEBUG)
     return handler
 
 
@@ -890,7 +888,7 @@ def _apply_progress_event(event) -> None:
         state.step_skipped(step)
 
 
-def _configure_backup_logger(handler: _logging.Handler) -> _logging.Logger:
+def _configure_backup_logger(handler: logging.Handler) -> logging.Logger:
     """Attach the run_state handler to the backup logger and set its log level.
 
     This configures the ``backup_server`` logger to emit detailed debug output and
@@ -902,9 +900,9 @@ def _configure_backup_logger(handler: _logging.Handler) -> _logging.Logger:
     Returns:
         The configured backup logger so callers can later remove the handler.
     """
-    pkg_logger = _logging.getLogger("backup_server")
+    pkg_logger = logging.getLogger("backup_server")
     pkg_logger.addHandler(handler)
-    pkg_logger.setLevel(_logging.DEBUG)
+    pkg_logger.setLevel(logging.DEBUG)
     return pkg_logger
 
 
@@ -924,7 +922,7 @@ def get_job_status(app) -> dict:
     """
     sched = get_scheduler()
     global_cfg = load_schedule(app)
-    task_schedules = _load_task_schedules(app)
+    task_schedules = load_task_schedules(app)
 
     tasks = []
     for task_name, cron in task_schedules.items():
