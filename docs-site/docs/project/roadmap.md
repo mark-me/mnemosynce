@@ -21,6 +21,13 @@ A copy of a running database looks like a backup, and may not be one. Mnemosynce
 - ✅ A task can make more than one dump before its backup · [Design](features/several-dumps.md) · [#322](https://github.com/mark-me/mnemosynce/issues/322)
 - ✅ The task form and the setup wizard recognise a database or an app in a source, and propose its dump or recipe · [Design](features/recognise-databases.md) · [#323](https://github.com/mark-me/mnemosynce/issues/323)
 
+### 🗓️ v1.7.0 · Choose what is kept {#v170}
+
+How long a snapshot stays is fixed, and the same for everything. You decide it, per task when you want to, and set the ones that matter apart.
+
+- A retention policy you can set, for all tasks and per task, which says what would be removed before you save it · [Design](features/set-the-retention.md) · [#334](https://github.com/mark-me/mnemosynce/issues/334)
+- Pin a snapshot, and it stays until you let it go · [Design](features/pin-a-snapshot.md) · [#335](https://github.com/mark-me/mnemosynce/issues/335)
+
 ### 📌 Not planned yet {#not-planned}
 
 The [known issues](known-issues.md) without a release:
@@ -40,7 +47,7 @@ This is a point on the horizon, not a plan with a date. Releases with other thin
 | Release | Direction |
 | ------- | --------- |
 | v1.6.0 | [No database forgotten](#v160), planned above |
-| v1.7.0 | Choose what is kept: [a retention policy you can set, and a snapshot you can pin](ideas.md#backups) |
+| v1.7.0 | [Choose what is kept](#v170), planned above |
 | v1.8.0 | [Browse and restore from the remote store](ideas.md#restoring) in the web UI |
 | **v2.0.0** | [Recover the whole server](ideas.md#restoring), with a trial restore |
 

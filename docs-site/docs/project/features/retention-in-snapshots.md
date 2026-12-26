@@ -36,8 +36,8 @@ The same badges and date replace the names of the rules in the *Kept by* column 
 
 ## Not included
 
-- Setting the retention policy, per task or at all: it stays fixed; see the [ideas](../ideas.md#backups). When it can be set some day, this column follows the setting.
-- Keeping a snapshot longer by hand, such as a pin; see the [ideas](../ideas.md#backups).
+- Setting the retention policy, per task or at all: it stays fixed. That is [a feature of its own](set-the-retention.md), and this column then follows it.
+- Keeping a snapshot longer by hand, such as with [a pin](pin-a-snapshot.md).
 
 ## Done when
 
