@@ -31,9 +31,7 @@ None at the moment.
 
 ## 🌐 Web UI {#web-ui}
 
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| When a backup fails, the recent runs on the dashboard show the steps after it, which were skipped, as failed too. | Low | It looks as if more went wrong than did. The history shows them as *Skipped*. | [Monitoring](../user/monitoring.md#dashboard), [#283](https://github.com/mark-me/mnemosynce/issues/283) |
+None at the moment.
 
 ## 🐳 Docker image {#docker}
 

@@ -462,10 +462,11 @@
         <!-- Step pills -->
         <div class="d-flex flex-wrap gap-1">
           {% for step in run.steps %}
-          {% set result = "ok" if step.success else ("running" if step.going else ("interrupted" if step.interrupted else ("stopped" if step.stopped else ("not run" if step.not_run else "failed")))) %}
-          <span class="badge {% if step.success %}bg-success{% elif step.going %}bg-primary{% elif step.interrupted %}bg-warning text-dark{% elif step.stopped or step.not_run %}bg-secondary{% else %}bg-danger{% endif %}">
-            <i class="bi bi-{{ {"ok": "check-lg", "running": "arrow-repeat", "interrupted": "exclamation-lg", "stopped": "stop-fill", "not run": "dash-lg", "failed": "x-lg"}[result] }}" aria-hidden="true"></i>
-            {{ step.step | step_name }}<span class="visually-hidden">: {{ {"ok": _("succeeded"), "running": _("running"), "interrupted": _("interrupted"), "stopped": _("stopped"), "not run": _("not run"), "failed": _("failed")}[result] }}</span>
+          {% set result = "ok" if step.success else "running" if step.going else "interrupted" if step.interrupted
+             else "stopped" if step.stopped else "not run" if step.not_run or step.not_reached else "skipped" if step.after_failure else "failed" %}
+          <span class="badge {{ {"ok": "bg-success", "running": "bg-primary", "interrupted": "bg-warning text-dark", "failed": "bg-danger"}.get(result, "bg-secondary") }}">
+            <i class="bi bi-{{ {"ok": "check-lg", "running": "arrow-repeat", "interrupted": "exclamation-lg", "stopped": "stop-fill", "not run": "dash-lg", "skipped": "dash-lg", "failed": "x-lg"}[result] }}" aria-hidden="true"></i>
+            {{ step.step | step_name }}<span class="visually-hidden">: {{ {"ok": _("succeeded"), "running": _("running"), "interrupted": _("interrupted"), "stopped": _("stopped"), "not run": _("not run"), "skipped": _("skipped"), "failed": _("failed")}[result] }}</span>
           </span>
           {% endfor %}
         </div>
