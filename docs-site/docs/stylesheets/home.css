@@ -94,6 +94,10 @@
   stroke-width: 2.5;
   marker-end: url(#d-arrow);
 }
+/* A message, and not a copy of the files */
+.d-message {
+  stroke-dasharray: 5 6;
+}
 .d-head,
 .d-good {
   fill: #1fb8a6;
@@ -150,7 +154,7 @@
   line-height: 1.4;
 }
 .md-typeset .t-column {
-  grid-row: 1 / 11;
+  grid-row: 1 / 12;
   border: 1px solid var(--md-default-fg-color--lightest);
   border-top: 0.2rem solid #1fb8a6;
   border-radius: 0.4rem;
@@ -162,6 +166,11 @@
   padding: 0.5rem 0 0.1rem;
   font-weight: 700;
   text-align: center;
+}
+.md-typeset .t-day svg {
+  display: block;
+  width: 1.5rem;
+  margin: 0 auto 0.2rem;
 }
 .md-typeset .t-file {
   z-index: 1;
@@ -185,11 +194,16 @@
   background: var(--md-default-bg-color);
   color: var(--md-default-fg-color--light);
 }
-.md-typeset .t-new {
+.md-typeset .t-label {
   z-index: 1;
   margin-top: 0.6rem;
-  padding: 0.3rem 0 0.4rem;
+  padding: 0.3rem 0.5rem 0;
   border-top: 1px solid var(--md-default-fg-color--lighter);
+  font-weight: 700;
+}
+.md-typeset .t-new {
+  z-index: 1;
+  padding: 0 0 0.4rem;
   text-align: center;
 }
 
