@@ -73,10 +73,8 @@ This guide, the emails, the notifications and the log are in English only. The f
 ## :lucide-footprints: Steps at a glance
 
 1. [Install](installation.md) Mnemosynce on your backup server
-2. Complete the [first-time setup wizard](setup-wizard.md) in the web UI
-3. Write your [backup configuration](configuration.md), with a [recipe](databases/index.md) for each database or app
-4. Make [SSH keys](ssh-keys.md), so Mnemosynce can log in to your other machines without a password
-5. Test the connections and [set a schedule](scheduling.md)
-6. Watch your first run in the [dashboard and progress view](monitoring.md)
-7. Know how to [restore files](restoring.md) when you need them
-8. [Update](updating.md) without losing what you have
+2. Go through the [first-time setup](setup-wizard.md) in the web UI: where the backups go, what to back up, [SSH keys](ssh-keys.md) and connection tests for your other machines, and [the schedule](scheduling.md)
+3. Start your first backup, and watch it in the [dashboard and progress view](monitoring.md)
+4. Add the [recipe](databases/index.md) for each database or app, and change the [other settings](configuration.md) you want different
+5. Know how to [restore files](restoring.md) when you need them
+6. [Update](updating.md) without losing what you have
