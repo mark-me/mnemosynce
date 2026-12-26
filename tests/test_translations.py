@@ -101,7 +101,6 @@ class _Texts(HTMLParser):
 def _plain_texts(source: str) -> list[str]:
     """What of a template cannot be translated: text outside ``{{ _() }}`` and
     ``{% trans %}``, and text in quotes that a ``{{ }}`` puts on the page as it is."""
-    source = re.sub(r"{% block body_class %}.*?{% endblock %}", "", source)
     html = re.sub(r"{#.*?#}|{%-?\s*trans\b.*?endtrans\s*-?%}", "", source, flags=re.S)
     html = re.sub(r"{%.*?%}|{{.*?}}", "", html, flags=re.S)
     found = [" ".join(t.split()) for t in _Texts(html).found if re.search(r"[^\W\d_]{2}", t)]

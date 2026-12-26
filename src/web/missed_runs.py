@@ -159,10 +159,10 @@ def find_missed_runs(app, went_down: float, now: float) -> list[str]:
     Returns:
         The tasks that missed a run.
     """
-    from web.scheduler import _load_task_schedules
+    from web.scheduler import load_task_schedules
 
     missed = []
-    schedules = _load_task_schedules(app)
+    schedules = load_task_schedules(app)
     if not schedules:
         return missed
     with LogDB(Path(app.config["DB_PATH"])) as log_db:

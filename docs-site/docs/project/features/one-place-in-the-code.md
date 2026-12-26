@@ -6,7 +6,7 @@ icon: lucide/blocks
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.5.0](../roadmap.md#v150) | In progress | [#276](https://github.com/mark-me/mnemosynce/issues/276) | [Architecture](../../developer/architecture.md), [Web application](../../developer/web-app.md) |
+| [v1.5.0](../roadmap.md#v150) | Done | [#276](https://github.com/mark-me/mnemosynce/issues/276) | [Architecture](../../developer/architecture.md), [Web application](../../developer/web-app.md) |
 
 ## Why
 
@@ -39,10 +39,10 @@ Nothing changes in how you use Mnemosynce, apart from the known issues that are 
 
 ## Done when
 
-- [ ] The actions on the Connections page have tests: testing, trusting a host key, installing a key and making a folder
-- [ ] One module decides what is on another machine, and the engine and the web UI both use it
-- [ ] The web UI reads the configuration through one function
-- [ ] No page uses the inner functions of another page
-- [ ] The setup wizard and the SSH keys, connections and configuration pages share the HTML they have in common
-- [ ] The tests written beforehand pass unchanged, and the functional tests pass
-- [ ] The developer guide describes the new modules
+- [x] The actions on the Connections page have tests: testing, trusting a host key, installing a key and making a folder
+- [x] One module decides what is on another machine, and the engine and the web UI both use it
+- [x] The web UI reads the configuration through one function
+- [x] No page uses the inner functions of another page
+- [x] The setup wizard and the SSH keys, connections and configuration pages share the HTML they have in common
+- [x] The tests written beforehand pass unchanged, and the functional tests pass
+- [x] The developer guide describes the new modules

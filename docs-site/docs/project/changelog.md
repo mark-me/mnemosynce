@@ -11,6 +11,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### 🔄 Changed
 
 - The SSH keys step of the setup wizard says what a key's name can have, and links to how to copy a key to another machine, as the SSH keys page does ([#288](https://github.com/mark-me/mnemosynce/issues/288))
+- The code has one place for each thing it does, such as reading and saving the configuration, or telling whether a folder is on another machine. You notice it only in the fixes below ([#276](https://github.com/mark-me/mnemosynce/issues/276))
 
 ### 🩹 Fixed
 

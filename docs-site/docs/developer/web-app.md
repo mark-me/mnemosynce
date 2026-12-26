@@ -259,9 +259,9 @@ The context processor `inject_run_active` gives every template `run_active` (`sc
 | `event` | Logged by | Action |
 |---------|-----------|--------|
 | `task_start` (`task`, `index`, `total`) | `main()` | `state.task_started(...)`: the steps start over as pending |
-| `step_start` (`step`) | `BackupTask._run_step()` | `state.step_running(step)` |
+| `step_start` (`step`) | `BackupTask._begin_step()` | `state.step_running(step)` |
 | `step_end` (`step`, `success`) | `BackupTask._log_step_result()` | `state.step_done(step, success)` |
-| `step_skipped` (`step`) | `BackupTask._make_skipped_step()` | `state.step_skipped(step)` |
+| `step_skipped` (`step`) | `BackupTask._skip_step()` | `state.step_skipped(step)` |
 | `step_start`, `step_end` with step `restore` | `Restore` | the same, for the restore's one step |
 | `step_start`, `step_end` with step `check` | `Check` | the same, for the check's one step |
 | `task_end` (`success`) | `main()` | — |

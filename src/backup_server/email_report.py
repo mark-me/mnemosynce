@@ -13,6 +13,7 @@ from jinja2 import Environment, FileSystemLoader
 
 from .check_report import describe_checks
 from .database import LogDB
+from .email_message import TEMPLATES
 from .space import SPACE_STEP
 from .stop import PREVIOUS_FAILED
 
@@ -168,8 +169,7 @@ class EmailReport:
         self._db_log = db_log
         self._send = send
         self._app_log = app_log or Path("log.json").resolve()
-        template_dir = Path(__file__).parent / "templates"
-        env = Environment(loader=FileSystemLoader(str(template_dir)))
+        env = Environment(loader=FileSystemLoader(str(TEMPLATES)))
         self._templates = {
             "html": env.get_template("status_template.html"),
             "plain": env.get_template("status_template.txt"),

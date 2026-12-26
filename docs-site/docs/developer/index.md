@@ -22,6 +22,7 @@ mnemosynce/
 │   │   ├── stop.py                    # Stops a run that is going, from the web UI
 │   │   ├── mail_server.py             # Gmail or any SMTP server, from the environment
 │   │   ├── notify.py                  # Push notifications: ntfy, Gotify or a webhook
+│   │   ├── email_message.py           # Makes an email from its two templates
 │   │   ├── email_report.py            # Composes and sends the HTML status email
 │   │   ├── weekly_summary.py          # Composes the weekly summary email
 │   │   ├── stale_warning.py           # Composes the email when backups stopped
