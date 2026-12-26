@@ -68,8 +68,7 @@ PAGES = {
     "task-found": ("/tasks/photos/edit", "tasks.edit"),
     "task-delete": ("/tasks/photos/delete", "tasks.delete"),
     "schedule": ("/schedule/", "schedule.index"),
-    "ssh-keys": ("/ssh-keys/", "ssh_keys.index"),
-    "connections": ("/connections/", "connections.index"),
+    "machines": ("/machines/", "machines.index"),
     "transfer": ("/transfer/", "transfer.index"),
     "import": (None, "transfer.import_review"),
     "wizard-stores": ("/setup/stores", "setup.step_stores"),
@@ -89,6 +88,7 @@ NO_PAGE = {
     "static", "health.health", "health.backups", "help.home", "help.page",
     "progress.state_json", "progress.stream", "schedule.status", "snapshots.download",
     "snapshots.find", "snapshots.compare_changes", "config_editor.history_open", "setup.index",
+    "ssh_keys.index", "connections.index",
 }
 
 try:

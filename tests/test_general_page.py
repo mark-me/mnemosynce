@@ -215,7 +215,7 @@ def test_another_machine_for_the_remote_store_leads_to_the_connection_test(clien
     assert any("no trusted host key for vault" in note for note in notes)
     saved = client.post("/general/save", data={
         **form, "confirmed": _confirmed(client.post("/general/save", data=form))})
-    assert saved.headers["Location"] == "/connections/"
+    assert saved.headers["Location"] == "/machines/"
     assert "dir_backup_remote: backup@vault:/volume1/backups\n" in config.read_text()
 
 
@@ -243,7 +243,7 @@ def test_the_mail_server_and_notifications_are_shown_with_their_test(
     assert 'id="email-test"' in page and 'id="notification-test"' in page
     assert "Notifications are off" in page and "It uses the addresses as they were saved." in page
     # They have nothing to do with a machine
-    tests = client.get("/connections/").get_data(as_text=True)
+    tests = client.get("/machines/").get_data(as_text=True)
     assert "email-btn" not in tests and "notify-btn" not in tests
     monkeypatch.setitem(app.config, "SMTP_HOST", "mailhost")
     monkeypatch.setitem(app.config, "NOTIFY_SERVICE", "ntfy")

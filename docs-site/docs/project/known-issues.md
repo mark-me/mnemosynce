@@ -23,7 +23,9 @@ None at the moment.
 
 ## 🔌 Connections and setup {#connections}
 
-None at the moment.
+| Issue | Risk | Impact | More |
+| ----- | ---- | ------ | ---- |
+| With only a key that is mounted into the container, the setup checklist on the dashboard says that the **SSH Key** is missing. | Low | None: the backups and the sync use the key. | [#367](https://github.com/mark-me/mnemosynce/issues/367) |
 
 ## 📧 Email reports {#email}
 

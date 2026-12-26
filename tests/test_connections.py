@@ -1,4 +1,4 @@
-"""What the four SSH actions of the Connections page and the setup wizard do (#284).
+"""What the four SSH actions of the Machines page and the setup wizard do (#284).
 
 Testing a connection, trusting a host key, installing a key and making a folder, against a
 machine that really runs what it is asked to (``other_machine.py``). They look at the answer

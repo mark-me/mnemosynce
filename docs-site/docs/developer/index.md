@@ -71,7 +71,8 @@ mnemosynce/
 │       ├── translations/              # A messages.po per language, and update.py
 │       ├── config_history.py          # Every version of backup_config.yml, kept on each write
 │       ├── transfer.py                # The encrypted export of the data folder, and its import
-│       ├── ssh_keys.py                # The SSH keys there are, and the machines they are for
+│       ├── ssh_keys.py                # The SSH keys there are, and the host keys that are trusted
+│       ├── machines.py                # The other machines, and how far each is, for the Machines page
 │       ├── setup_guard.py             # setup_complete_required decorator
 │       ├── setup_state.py             # The setup checks, and setup_state.json
 │       ├── docs.py                    # The help links, and the help under /help/

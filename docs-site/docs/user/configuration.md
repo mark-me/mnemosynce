@@ -172,7 +172,7 @@ sudo rsync -aH --numeric-ids /old/store/ /new/store/
 - **Before the backup**: nothing, a [ready-made database dump](databases/index.md#ready-made-dump-settings), with only the names that database takes, or a command of your own, with a time limit. **Add another** is for [more than one](databases/index.md#more-than-one), and **Remove** takes one out; they run in the order they are in, and the time limit is for all of them.
 - **The schedule**: the global one, one of its own, or none, so the task runs only when you start it. The next runs show below it.
 
-**Checked as you type**, with the same checks and messages as a save in the YAML editor: a name another task has, a value that is not valid. The form also says when a local folder is not there, and when Mnemosynce has no trusted host key for the machine yet, with a link to the Connections page. A save is refused for the same reasons as in the editor.
+**Checked as you type**, with the same checks and messages as a save in the YAML editor: a name another task has, a value that is not valid. The form also says when a local folder is not there, and when Mnemosynce has no trusted host key for the machine yet, with a link to the Machines page. A save is refused for the same reasons as in the editor.
 
 **The rest of the file stays as it was**: its comments, the order of the tasks and fields, and fields the form does not show, also within the task. Only what you changed is written again, in a list only the items you changed. Going from one command or database before the backup to more, or back to one, writes that field again, without the comments within it. A comment on a line of its own stays when you delete the task below it.
 

@@ -124,7 +124,7 @@ def test_docs_url(app, page, anchor, url):
 @pytest.mark.parametrize("path, href", [
     ("/dashboard/", "user/monitoring/#dashboard"),
     ("/schedule/", "user/scheduling/"),
-    ("/connections/", "user/setup-wizard/#step-4-connections"),
+    ("/machines/", "user/ssh-keys/"),
 ])
 def test_navbar_help_opens_the_page_section(app, client, path, href):
     html = client.get(path).get_data(as_text=True)

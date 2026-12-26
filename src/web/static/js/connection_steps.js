@@ -1,4 +1,4 @@
-/* What the pages with a test share, which are Connections, General and the wizard's connections
+/* What the pages with a test share, which are Machines, General and the wizard's connections
  * step: asking the server for a test, and showing its steps. */
 
 const TESTS = document.getElementById("connection-tests").dataset;

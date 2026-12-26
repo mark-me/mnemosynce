@@ -94,7 +94,7 @@ Then open [http://your-server:5000](http://your-server:5000) and follow the setu
 > For another mail server, set `SMTP_HOST`, `SMTP_USER` and `SMTP_PASSWORD` instead; see [the mail server](https://mark-me.github.io/mnemosynce/user/notifications/#the-mail-server).
 
 > [!TIP]
-> Before running your first backup, go to **Settings → Connections** and use the **Trust host key** panel for each remote host. SSH refuses to connect non-interactively to unknown hosts, so this step is required before connection tests or backup runs will succeed.
+> Before running your first backup, go to **Settings → Machines** and click **Trust host key** for each remote host. SSH refuses to connect non-interactively to unknown hosts, so this step is required before connection tests or backup runs will succeed.
 
 ### Without Docker
 

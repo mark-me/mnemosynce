@@ -23,9 +23,9 @@ CONFIG = {
 NTFY = {"NOTIFY_SERVICE": "ntfy", "NOTIFY_URL": "https://ntfy.example.com/backups"}
 # The address, what its forms add to come back to it
 KEYS = pytest.mark.parametrize("url, back", [
-    ("/ssh-keys/", ""), ("/setup/ssh-keys", "?next=setup.step_ssh_keys")])
+    ("/machines/", ""), ("/setup/ssh-keys", "?next=setup.step_ssh_keys")])
 CONNECTIONS = pytest.mark.parametrize("url, script", [
-    ("/connections/", "connections.js"), ("/setup/connections", "wizard_connections.js")])
+    ("/machines/", "machines.js"), ("/setup/connections", "wizard_connections.js")])
 MESSAGES = pytest.mark.parametrize("url", ["/general/", "/setup/connections"])
 EDITORS = pytest.mark.parametrize("url, back", [
     ("/config/", ""), ("/setup/config", "?next=setup.step_config")])
@@ -135,18 +135,20 @@ def test_each_key_can_be_copied_tied_and_deleted(show, add_key, url, back):
     add_key("laptop", ["laptop"])
     add_key("spare")
     page = show(url)
-    for number, name in enumerate(("laptop", "spare"), 1):
-        tag, field, _ = page.one(f"pubkey-{number}")
-        assert (field["value"], "readonly" in field) == (f"ssh-ed25519 AAAA{name} test", True)
-        assert field["aria-label"] == f"The public key {name}"
-        copy, = page.all("button", **{"data-copy": f"pubkey-{number}"})
+    for name in ("laptop", "spare"):
+        (field, _), = page.all("input", **{"aria-label": f"The public key {name}"})
+        assert field["value"] == f"ssh-ed25519 AAAA{name} test"
+        copy, = page.all("button", **{"data-copy": field["id"]})
         assert copy[0]["aria-label"] == f"Copy the public key {name}"
     delete, hosts = f"/ssh-keys/delete{back}", f"/ssh-keys/hosts{back}"
-    assert [form["data-confirm"] for form, _ in page.all("form", action=delete)] \
+    assert sorted(form["data-confirm"] for form, _ in page.all("form", action=delete)) \
         == [f"Delete key '{name}'? This cannot be undone." for name in ("laptop", "spare")]
-    assert [a["value"] for a, _ in page.all("input", around=delete, name="name")] \
+    assert sorted(a["value"] for a, _ in page.all("input", around=delete, name="name")) \
         == ["laptop", "spare"]
-    assert [a["value"] for a, _ in page.all("input", around=hosts, name="hosts")] == ["laptop", ""]
+    tied = zip(page.all("input", around=hosts, name="name"),
+               page.all("input", around=hosts, name="hosts"), strict=True)
+    assert {name["value"]: field["value"] for (name, _), (field, _) in tied} \
+        == {"laptop": "laptop", "spare": ""}
     assert "private key was not found" not in page.html
 
 
@@ -163,9 +165,9 @@ def test_without_keys_the_page_says_so(show, add_key, url, back):
     assert not re.search(r"No (SSH )?keys yet", show(url).html)
 
 
-@KEYS
-def test_the_remote_store_comes_back_to_the_same_page(show, url, back):
-    assert show(url).all("form", action=f"/ssh-keys/remote-store/generate{back}")
+def test_the_remote_store_comes_back_to_the_wizard(show):
+    assert show("/setup/ssh-keys").all(
+        "form", action="/ssh-keys/remote-store/generate?next=setup.step_ssh_keys")
 
 
 @KEYS
@@ -193,7 +195,7 @@ def _wanted_ids(*tests: str) -> set[str]:
 
 
 @pytest.mark.parametrize("url, script, tests", [
-    ("/connections/", "connections.js", {"ssh"}),
+    ("/machines/", "machines.js", {"ssh"}),
     ("/general/", "message_tests.js", {"email", "notify"}),
     ("/setup/connections", "wizard_connections.js", {"ssh", "email", "notify"})])
 def test_each_button_has_its_script(show, config, app, url, script, tests):
@@ -209,9 +211,9 @@ def test_each_button_has_its_script(show, config, app, url, script, tests):
 
 
 def test_the_page_tests_any_machine(show, app):
-    page = show("/connections/")
+    page = show("/machines/")
     assert page.one("connection-tests")[1]["data-trust-url"] == "/connections/trust-host-key"
-    assert _wanted_ids("ssh") | {"trust-btn", "trust-results", "trust-steps"} <= page.ids()
+    assert _wanted_ids("ssh") | {"trust-btn"} <= page.ids()
     assert [page.one(f"ssh-{field}")[1].get("value") for field in ("user", "host", "path")] \
         == [None] * 3
     assert [page.one(f"{name}-btn")[1]["onclick"] for name in ("ssh", "trust")] \
@@ -252,7 +254,7 @@ def test_every_field_has_its_label(show, url, script):
     labelled = {a["for"]: text for a, text in page.all("label")}
     fields = [a["id"] for a, _ in page.all("input") if a.get("type") in ("text", "email")]
     assert fields and set(fields) == set(labelled)
-    ssh = "" if url == "/connections/" else "-1"
+    ssh = "" if url == "/machines/" else "-1"
     assert [labelled[f"ssh-{field}{ssh}"] for field in ("user", "host", "path")] \
         == ["User", "Host", "Folder (optional)"]
 
@@ -402,7 +404,7 @@ def test_a_better_save_goes_on_in_the_wizard(app, config):
 # --- one place for what they share ----------------------------------------------------
 
 @pytest.mark.parametrize("page, step", [
-    ("ssh_keys", "wizard_ssh_keys"), ("connections", "wizard_connections"),
+    ("machines", "wizard_ssh_keys"), ("machines", "wizard_connections"),
     ("config_editor", "wizard_config")])
 def test_what_both_have_is_in_a_template_of_its_own(page, step):
     """An element both versions name is in a template they share. The form of the editor and

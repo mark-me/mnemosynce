@@ -102,7 +102,7 @@
           <!-- Settings dropdown -->
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle
-               {% if request.endpoint and request.endpoint.startswith(('config_editor','connections','general','ssh_keys','tasks','transfer')) %}active{% endif %}"
+               {% if request.endpoint and request.endpoint.startswith(('config_editor','general','machines','tasks','transfer')) %}active{% endif %}"
                href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
               <i class="bi bi-gear me-1" aria-hidden="true"></i>{{ _("Settings") }}
             </a>
@@ -130,16 +130,9 @@
               </li>
               <li>
                 <a class="dropdown-item
-                   {% if request.endpoint and request.endpoint.startswith('ssh_keys') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('ssh_keys') %}aria-current="page"{% endif %}
-                   href="{{ url_for('ssh_keys.index') }}">
-                  <i class="bi bi-key me-2" aria-hidden="true"></i>{{ _("SSH Keys") }}
-                </a>
-              </li>
-              <li>
-                <a class="dropdown-item
-                   {% if request.endpoint and request.endpoint.startswith('connections') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('connections') %}aria-current="page"{% endif %}
-                   href="{{ url_for('connections.index') }}">
-                  <i class="bi bi-wifi me-2" aria-hidden="true"></i>{{ _("Connections") }}
+                   {% if request.endpoint and request.endpoint.startswith('machines') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('machines') %}aria-current="page"{% endif %}
+                   href="{{ url_for('machines.index') }}">
+                  <i class="bi bi-hdd-network me-2" aria-hidden="true"></i>{{ _("Machines") }}
                 </a>
               </li>
               <li><hr class="dropdown-divider"></li>

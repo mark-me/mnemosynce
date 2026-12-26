@@ -549,10 +549,10 @@ def _config_with_source(source: str) -> str:
 
 
 @pytest.mark.parametrize(
-    "finished, target", [(True, "/connections/"), (False, "/setup/connections")]
+    "finished, target", [(True, "/machines/"), (False, "/setup/connections")]
 )
 def test_changed_hosts_ask_for_a_new_connection_test(app, client, finished, target):
-    """New remote hosts are tested again: on the connections page once setup is
+    """New remote hosts are tested again: on the Machines page once setup is
     finished, which it stays, and in the wizard before that."""
     _write_config(app, remote=True)
     with app.app_context():
@@ -747,7 +747,7 @@ def test_status_names_the_untested_hosts(app):
     assert status["untested_hosts"] == ["other@newhost"]
 
 
-def test_connections_page_lists_the_configured_hosts(app, client):
+def test_the_machines_page_lists_the_configured_hosts(app, client):
     """The page the dashboard links to shows each configured host with its
     test status, so it is clear which host keeps the check open."""
     Path(app.config["CONFIG_PATH"]).write_text(
@@ -757,10 +757,11 @@ def test_connections_page_lists_the_configured_hosts(app, client):
         from web.setup_state import mark_connection_tested, mark_setup_complete
         mark_connection_tested("user@host")
         mark_setup_complete()
-    html = client.get("/connections/").get_data(as_text=True)
-    assert 'data-user="other" data-host="newhost" data-path="/data"' in html
-    assert 'id="target-badge-1">Tested<' in html  # user@host, the remote store
-    assert 'id="target-badge-2">Not tested<' in html
+    html = client.get("/machines/").get_data(as_text=True)
+    store, source = html.split('id="machine-host"')[1].split('id="machine-newhost"')
+    assert 'data-user="other" data-path="/data"' in source
+    assert "data-badge data-tested>Tested<" in store
+    assert "data-badge>Not tested<" in source
 
 
 def test_dashboard_names_the_untested_hosts(app, client):

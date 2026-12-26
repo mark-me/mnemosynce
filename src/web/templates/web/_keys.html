@@ -1,0 +1,102 @@
+{#- A key and the form for a new one, on the Machines page and in the setup wizard. ``next`` is the
+    step of the wizard that a form comes back to, or none on the page itself. -#}
+{% import "web/_help.html" as help %}
+{% import "web/_key_hosts.html" as ties %}
+
+{# The form that makes a key with a name of your own; main says that it is the main action #}
+{% macro new_key(next=none, main=false) -%}
+<form method="post" action="{{ url_for('ssh_keys.generate') }}{{ '?next=' ~ next if next else '' }}">
+  {{ csrf_field() }}
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-sm-3">
+      <label class="form-label small mb-1" for="key-name">
+        {{ _("Key name") }} <span class="text-danger">*</span>
+      </label>
+      <input type="text" class="form-control form-control-sm"
+             id="key-name" name="name"
+             placeholder="laptop" required
+             pattern="[A-Za-z0-9_\-]+"
+             title="{{ _('Letters, numbers, hyphens and underscores only') }}">
+    </div>
+    <div class="col-12 col-sm-3">
+      <label class="form-label small mb-1" for="key-hosts">
+        {{ _("For") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
+      </label>
+      <input type="text" class="form-control form-control-sm font-monospace"
+             id="key-hosts" name="hosts" placeholder="{{ _('Every host') }}" list="config-hosts"
+             autocomplete="off">
+    </div>
+    <div class="col-12 col-sm-3">
+      <label class="form-label small mb-1" for="key-comment">
+        {{ _("Comment") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
+      </label>
+      <input type="text" class="form-control form-control-sm"
+             id="key-comment" name="comment"
+             placeholder="backup-server/laptop">
+    </div>
+    <div class="col-12 col-sm-3">
+      <button type="submit" class="btn {{ 'btn-primary' if main else 'btn-outline-secondary' }} btn-sm w-100">
+        <i class="bi bi-key me-1" aria-hidden="true"></i>{{ _("Generate") }}
+      </button>
+    </div>
+  </div>
+  <div class="form-text mt-1">
+    {% trans folder=config.SSH_KEY_DIR %}Keys are saved to <code>{{ folder }}</code>.
+    Name must contain only letters, numbers, hyphens and underscores.{% endtrans %}
+  </div>
+</form>
+{%- endmacro %}
+
+{% macro delete(key, next=none) -%}
+<form method="post" action="{{ url_for('ssh_keys.delete') }}{{ '?next=' ~ next if next else '' }}"
+      data-confirm="{{ _("Delete key '%(name)s'? This cannot be undone.", name=key.name) }}">
+  {{ csrf_field() }}
+  <input type="hidden" name="name" value="{{ key.name }}">
+  <button type="submit" class="btn btn-outline-danger btn-sm">
+    <i class="bi bi-trash me-1" aria-hidden="true"></i>{{ _("Delete") }}
+  </button>
+</form>
+{%- endmacro %}
+
+{# The public key to copy, and the hosts the key is offered to. number makes the ids of this one
+   its own, as a key can be on the page more than once. #}
+{% macro details(key, number, next=none) -%}
+<p class="small text-body-secondary mb-2">
+  {% trans %}Public key: copy this to <code>~/.ssh/authorized_keys</code> on the other
+  machine:{% endtrans %}
+  {{ help.help_link("user/ssh-keys", "copying-the-public-key-to-a-remote-host", _("Copying the key in the documentation")) }}
+</p>
+<div class="input-group input-group-sm">
+  <input type="text" class="form-control font-monospace small"
+         id="pubkey-{{ number }}"
+         value="{{ key.public_key }}" readonly
+         aria-label="{{ _('The public key %(name)s', name=key.name) }}">
+  <button class="btn btn-outline-secondary" type="button"
+          data-copy="pubkey-{{ number }}"
+          title="{{ _('Copy to clipboard') }}" aria-label="{{ _('Copy the public key %(name)s', name=key.name) }}">
+    <i class="bi bi-clipboard" aria-hidden="true"></i>
+  </button>
+</div>
+{% if not key.has_private %}
+<div class="alert alert-warning py-1 px-2 mt-2 small mb-0">
+  <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
+  {{ _("The file of the private key was not found: this key may not work.") }}
+</div>
+{% endif %}
+{{ ties.offered(key, number, next) }}
+{%- endmacro %}
+
+{# A card with a key #}
+{% macro card(key, number, next=none) -%}
+<div class="card shadow-sm {{ 'mb-2' if next else 'mb-3' }}">
+  <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <span class="fw-semibold small">
+      <i class="bi bi-key-fill me-2" aria-hidden="true"></i>{{ key.name }}
+    </span>
+    {{ delete(key, next) }}
+  </div>
+  <div class="card-body">
+    {{ details(key, number, next) }}
+  </div>
+</div>
+{%- endmacro %}

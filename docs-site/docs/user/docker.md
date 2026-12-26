@@ -188,7 +188,7 @@ services:
 
 ### Trusting remote host keys over Tailscale
 
-In both cases, trust the host key of each machine once before the first backup, in the **Trust host key** panel on **Settings → Connections**. See [trusting remote host keys](ssh-keys.md#trusting-remote-host-keys).
+In both cases, trust the host key of each machine once before the first backup, with **Trust host key** on **Settings → Machines**. See [trusting remote host keys](ssh-keys.md#trusting-remote-host-keys).
 
 ## :lucide-globe: Reverse proxy (nginx)
 
