@@ -26,6 +26,7 @@ KEYS = pytest.mark.parametrize("url, back", [
     ("/ssh-keys/", ""), ("/setup/ssh-keys", "?next=setup.step_ssh_keys")])
 CONNECTIONS = pytest.mark.parametrize("url, script", [
     ("/connections/", "connections.js"), ("/setup/connections", "wizard_connections.js")])
+MESSAGES = pytest.mark.parametrize("url", ["/general/", "/setup/connections"])
 EDITORS = pytest.mark.parametrize("url, back", [
     ("/config/", ""), ("/setup/config", "?next=setup.step_config")])
 
@@ -185,34 +186,43 @@ def test_the_wizard_goes_on_with_a_key_and_skips_without(show, add_key):
 
 # --- the connections -----------------------------------------------------------------
 
-def _wanted_ids(page: Page) -> set[str]:
+def _wanted_ids(*tests: str) -> set[str]:
     """What a test needs on the page: its button, its results and the steps in there."""
-    return {f"{name}{part}" for name in ("ssh", "email", "notify")
+    return {f"{name}{part}" for name in tests
             for part in ("-btn", "-results", "-steps")}
 
 
-@CONNECTIONS
-def test_each_button_has_its_script(show, config, app, url, script):
+@pytest.mark.parametrize("url, script, tests", [
+    ("/connections/", "connections.js", {"ssh"}),
+    ("/general/", "message_tests.js", {"email", "notify"}),
+    ("/setup/connections", "wizard_connections.js", {"ssh", "email", "notify"})])
+def test_each_button_has_its_script(show, config, app, url, script, tests):
     app.config.update(NTFY)
     page = show(url)
     code = (STATIC / script).read_text()
     called = {a["onclick"].split("(")[0] for a, _ in page.all("button") if "onclick" in a}
     assert called and all(f"function {name}(" in code for name in called)
     addresses = page.one("connection-tests")[1]
-    assert (addresses["data-ssh-url"], addresses["data-email-url"], addresses["data-notify-url"]) \
-        == ("/connections/ssh", "/connections/email", "/connections/notification")
+    assert {name: addresses.get(f"data-{name}-url") for name in ("ssh", "email", "notify")} == {
+        name: f"/connections/{address}" if name in tests else None
+        for name, address in (("ssh", "ssh"), ("email", "email"), ("notify", "notification"))}
 
 
 def test_the_page_tests_any_machine(show, app):
-    app.config.update(NTFY)
     page = show("/connections/")
     assert page.one("connection-tests")[1]["data-trust-url"] == "/connections/trust-host-key"
-    assert _wanted_ids(page) | {"trust-btn", "trust-results", "trust-steps"} <= page.ids()
+    assert _wanted_ids("ssh") | {"trust-btn", "trust-results", "trust-steps"} <= page.ids()
     assert [page.one(f"ssh-{field}")[1].get("value") for field in ("user", "host", "path")] \
         == [None] * 3
-    assert [page.one(f"{name}-btn")[1]["onclick"] for name in ("ssh", "trust", "email", "notify")] \
-        == ["runTest('ssh')", "runTrust()", "runTest('email')", "runTest('notify')"]
-    assert {"email-test", "notification-test"} <= page.ids()    # other pages link to them
+    assert [page.one(f"{name}-btn")[1]["onclick"] for name in ("ssh", "trust")] \
+        == ["runTest()", "runTrust()"]
+
+
+def test_the_general_page_tests_the_email_and_the_notifications(show, app):
+    app.config.update(NTFY)
+    page = show("/general/")
+    assert _wanted_ids("email", "notify") | {"email-test", "notification-test"} <= page.ids()
+    assert "disabled" not in page.one("notify-btn")[1]
 
 
 def test_the_wizard_tests_each_machine_of_the_configuration(show, app):
@@ -258,8 +268,8 @@ def test_the_wizard_offers_to_install_a_key(show, add_key):
     assert "copy-btn-2" not in page.ids()       # that key is for the other machine
 
 
-@CONNECTIONS
-def test_the_mail_server_is_named(show, app, url, script):
+@MESSAGES
+def test_the_mail_server_is_named(show, app, url):
     missing = "Its settings are not complete yet: the test says which one is missing."
     app.config.update(GMAIL_PASSWORD="")
     assert missing in " ".join(show(url).html.split())
@@ -270,19 +280,19 @@ def test_the_mail_server_is_named(show, app, url, script):
 
 def test_only_the_wizard_fills_in_the_recipient(show):
     assert show("/setup/connections").one("email-recipient")[1]["value"] == "you@example.com"
-    assert not show("/connections/").one("email-recipient")[1].get("value")
+    assert not show("/general/").one("email-recipient")[1].get("value")
 
 
 def test_only_the_wizard_leaves_out_what_is_off(show, config):
     config(email_sender=None, email_report=None)
     assert not {"card-email", "email-btn", "card-notify"} & show("/setup/connections").ids()
-    page = show("/connections/")
+    page = show("/general/")
     assert "email-btn" in page.ids() and "disabled" in page.one("notify-btn")[1]
     assert "Notifications are off." in page.html
 
 
-@CONNECTIONS
-def test_the_notifications(show, app, url, script):
+@MESSAGES
+def test_the_notifications(show, app, url):
     app.config.update(NTFY)
     page = show(url)
     assert "Sends a test notification through ntfy" in " ".join(page.html.split())
@@ -291,7 +301,7 @@ def test_the_notifications(show, app, url, script):
     page = show(url)
     assert "environment variables" in page.html and "not right" in page.html
     # The page says what is wrong itself, the wizard lets its test say it
-    assert ("disabled" in page.one("notify-btn")[1]) == (url == "/connections/")
+    assert ("disabled" in page.one("notify-btn")[1]) == (url == "/general/")
 
 
 # --- the configuration editor --------------------------------------------------------

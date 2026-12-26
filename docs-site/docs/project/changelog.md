@@ -11,6 +11,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### 🔄 Changed
 
 - Planning the backups and running them are two modules in the code. You notice it only in the log, where a warning or error about a run names the module `runs` instead of `scheduler` ([#346](https://github.com/mark-me/mnemosynce/issues/346))
+- The test email and the test notification are on the **General** page, next to the settings they test, instead of on the Connections page. They also work while the configuration has a mistake ([#353](https://github.com/mark-me/mnemosynce/issues/353))
 
 ### 🩹 Fixed
 

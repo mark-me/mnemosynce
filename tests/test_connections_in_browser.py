@@ -1,6 +1,6 @@
 """The SSH actions of the Connections page, the SSH keys page and the setup wizard, in a browser
 (#284): that each button does its action, on the machine and on the page, and what the page says
-when it is refused.
+when it is refused. And the tests of the email and the notifications on the General page (#353).
 
 ``test_connections.py`` has what the actions do. These run with the accessibility tests, which
 have Chromium, and are skipped or fail without it as they do.
@@ -145,3 +145,28 @@ def test_the_setup_wizard(page, pc, new_server):  # noqa: F811
     page.click("#ssh-steps-1 .js-create-dir")
     page.wait_for_selector("#badge-ssh-1:has-text('Passed')")     # it tests again by itself
     assert (pc.home / "store").is_dir()
+
+
+def test_the_general_page_tests_the_email_and_the_notifications(page, finished, monkeypatch):
+    monkeypatch.setattr("web.routes.general.is_setup_complete", lambda app: True)
+    asked = []
+
+    def answer(route):
+        asked.append((route.request.url.rsplit("/", 1)[1], route.request.post_data_json))
+        route.fulfill(json={"success": False, "steps": [
+            {"label": "Connect", "ok": True}, {"label": "Send", "ok": False, "detail": "refused"}]})
+
+    page.route("**/connections/email", answer)
+    page.route("**/connections/notification", answer)
+    page.goto("/general/")
+    assert page.is_disabled("#notify-btn")      # none are set in this server
+    page.fill("#email-recipient", "you@example.com")
+    page.click("#email-btn")
+    page.wait_for_selector("#email-steps :text('refused')")
+    assert "Run test" in page.inner_text("#email-btn") and page.is_enabled("#email-btn")
+    page.eval_on_selector("#notify-btn", "button => button.disabled = false")
+    page.click("#notify-btn")
+    page.wait_for_selector("#notify-steps :text('refused')")
+    assert asked == [("email", {"recipient": "you@example.com"}), ("notification", {})]
+    # The tests are no part of the form, and the page did not leave
+    assert page.url.endswith("/general/")

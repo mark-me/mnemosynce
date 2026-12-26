@@ -180,10 +180,11 @@ def test_every_problem_with_the_dump_settings(dutch):
 DUTCH = {"Accept-Language": "nl"}
 
 
-def test_the_pages_say_what_is_wrong_with_a_setting(app, client):
+def test_the_pages_say_what_is_wrong_with_a_setting(app, client, monkeypatch):
+    monkeypatch.setattr("web.routes.general.is_setup_complete", lambda app: True)
     app.config.update(NOTIFY_SERVICE="ntfy", NOTIFY_URL="")
     wrong = "NOTIFY_SERVICE is ingesteld zonder NOTIFY_URL of NOTIFY_URL_FILE."
-    for page in ("/dashboard/", "/connections/"):
+    for page in ("/dashboard/", "/general/"):
         assert wrong in client.get(page, headers=DUTCH).get_data(as_text=True)
     answer = client.post("/connections/notification", json={}, headers=DUTCH)
     assert answer.get_json()["error"] == wrong

@@ -227,8 +227,8 @@ def run_now():
         flash(escape(mail_error), "danger")
         flash(
             _("Fix the mail settings, and test them in "
-              '<a href="%(url)s" class="alert-link">Settings → Connections</a> '
-              "before running a backup.", url=url_for("connections.index")),
+              '<a href="%(url)s" class="alert-link">Settings → General</a> '
+              "before running a backup.", url=url_for("general.index", _anchor="email-test")),
             "warning",
         )
         return redirect(back)

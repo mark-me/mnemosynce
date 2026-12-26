@@ -77,7 +77,7 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.6.0 | [More than one dump for a task](several-dumps.md) | Released | [#322](https://github.com/mark-me/mnemosynce/issues/322) |
 | v1.6.0 | [Recognise a database or an app](recognise-databases.md) | Released | [#323](https://github.com/mark-me/mnemosynce/issues/323) |
 | v1.7.0 | [Planning and running apart](planning-and-running.md) | Done | [#346](https://github.com/mark-me/mnemosynce/issues/346) |
-| v1.7.0 | [One page for the machines](one-page-for-the-machines.md) | Planned | [#347](https://github.com/mark-me/mnemosynce/issues/347) |
+| v1.7.0 | [One page for the machines](one-page-for-the-machines.md) | In progress | [#347](https://github.com/mark-me/mnemosynce/issues/347) |
 | v1.7.0 | [One table for the space](one-space-table.md) | Planned | [#348](https://github.com/mark-me/mnemosynce/issues/348) |
 | v1.7.0 | [Shorter forms](shorter-forms.md) | Planned | [#349](https://github.com/mark-me/mnemosynce/issues/349) |
 | v1.8.0 | [Emails and notifications in your language](emails-in-your-language.md) | Planned | [#350](https://github.com/mark-me/mnemosynce/issues/350) |

@@ -31,7 +31,9 @@ None at the moment.
 
 ## 🌐 Web UI {#web-ui}
 
-None at the moment.
+| Issue | Risk | Impact | More |
+| ----- | ---- | ------ | ---- |
+| A check that you stop yourself shows as **Failed** on the progress view and the dashboard, where a backup that you stop shows as *Stopped*. | Low | None: the history says that it was stopped, and nothing is emailed. | [#365](https://github.com/mark-me/mnemosynce/issues/365) |
 
 ## 🐳 Docker image {#docker}
 

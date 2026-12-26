@@ -81,7 +81,7 @@ export GMAIL_PASSWORD_FILE=/etc/mnemosynce/gmail-password
 
 ## :lucide-circle-check: Verifying the password
 
-Once Mnemosynce is running, go to **:lucide-settings: Settings → :lucide-wifi: Connections** and use the
+Once Mnemosynce is running, go to **Settings → :lucide-sliders-horizontal: General** and use the
 **Email** card, which names `smtp.gmail.com:465 (SSL)` while no `SMTP_HOST` is set. Enter a recipient address and click **Run test**.
 When the test email arrives, the app password is right.
 

@@ -422,9 +422,10 @@ def test_the_pages_without_email(told, client, monkeypatch):
 # --- the test button ----------------------------------------------------------------
 
 
-def test_the_test_button(told, client, service):
+def test_the_test_button(told, client, service, monkeypatch):
+    monkeypatch.setattr("web.routes.general.is_setup_complete", lambda app: True)
     app = told()
-    page = client.get("/connections/").data.decode()
+    page = client.get("/general/").data.decode()
     assert "webhook (127.0.0.1:" in page and "/hook" not in page
     answer = client.post("/connections/notification", json={}).get_json()
     assert answer["success"] and _titles(service) == ["Mnemosynce: test notification"]
@@ -434,5 +435,5 @@ def test_the_test_button(told, client, service):
     app.config.update(NOTIFY_SERVICE="", NOTIFY_URL="")
     response = client.post("/connections/notification", json={})
     assert response.status_code == 400 and "Notifications are off" in response.get_json()["error"]
-    assert b"Notifications are off" in client.get("/connections/").data
+    assert b"Notifications are off" in client.get("/general/").data
 

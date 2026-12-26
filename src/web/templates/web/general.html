@@ -1,5 +1,6 @@
 {% extends "web/base.html" %}
 {% import "web/_help.html" as help %}
+{% import "web/_connection_tests.html" as tests %}
 {% set help_page = "user/configuration" %}
 {% set help_anchor = "the-general-page" %}
 {% block title %}{{ _("General") }} — Mnemosynce{% endblock %}
@@ -106,26 +107,42 @@
   {% endif %}
 </form>
 
-<div class="card shadow-sm mb-4" style="max-width: 52rem" id="elsewhere">
-  <div class="card-body">
-    <h2 class="h6">{{ _("Set in another place") }}</h2>
-    <dl class="row small mb-0">
-      <dt class="col-sm-4">{{ _("When tasks run") }}</dt>
-      <dd class="col-sm-8"><a href="{{ url_for('schedule.index') }}">{{ _("Set it on the Schedule page") }}</a></dd>
-      <dt class="col-sm-4">{{ _("Mail server") }}</dt>
-      <dd class="col-sm-8 text-break">{{ mail_server or _("Not set, or not complete") }} ·
-        <a href="{{ url_for('connections.index', _anchor='email-test') }}">{{ _("Test the mail server") }}</a></dd>
-      <dt class="col-sm-4">{{ _("Notifications") }}</dt>
-      <dd class="col-sm-8 text-break">{{ notifier or notifier_problem or _("Off") }} ·
-        <a href="{{ url_for('connections.index', _anchor='notification-test') }}">{{ _("Test the notifications") }}</a></dd>
-    </dl>
-    <div class="form-text">{{ _("The mail server and the notifications are set in the environment variables of Mnemosynce, as they hold passwords.") }}
-      {{ help.help_link("user/notifications", "the-mail-server", _("The mail server in the documentation")) }}</div>
+<p class="small mb-4" style="max-width: 52rem">
+  {{ _("When tasks run") }}: <a href="{{ url_for('schedule.index') }}">{{ _("Set it on the Schedule page") }}</a>
+</p>
+{% endif %}
+
+{# What needs no configuration to test, so it stays when the file has a mistake #}
+<div style="max-width: 52rem">
+  <h2 class="h6 mb-1">{{ _("Mail server and notifications") }}</h2>
+  <p class="form-text mt-0 mb-3">{{ _("The mail server and the notifications are set in the environment variables of Mnemosynce, as they hold passwords.") }}</p>
+  <div class="row g-3 mb-4" id="connection-tests"
+       data-email-url="{{ url_for('connections.test_email') }}"
+       data-notify-url="{{ url_for('connections.test_notification') }}">
+    <div class="col-12 col-md-6" id="email-test">
+      {{ tests.email_card(mail_server, "runEmailTest()") }}
+    </div>
+    <div class="col-12 col-md-6" id="notification-test">
+      {% call tests.card("notify", "bell", _("Notifications"),
+                         link=help.help_link("user/notifications", "push-notifications", _("Push notifications in the documentation"))) %}
+        <p class="text-body-secondary small">
+          {% if notifier %}{% trans service=notifier %}Sends a test notification through
+          {{ service }}, the service set in the environment variables. You get one when a
+          backup failed or something else needs a look.{% endtrans %}{% elif notifier_problem %}{% trans problem=notifier_problem %}No
+          notifications are sent, as their environment variables are not right:
+          {{ problem }}{% endtrans %}{% else %}{% trans %}Notifications are off. With ntfy,
+          Gotify or a webhook set in the environment variables you get a message when a
+          backup failed or something else needs a look.{% endtrans %}{% endif %}
+        </p>
+        {{ tests.run_button("notify", "runNotifyTest()", disabled=not notifier) }}
+      {% endcall %}
+    </div>
   </div>
 </div>
-{% endif %}
 {% endblock %}
 
 {% block extra_scripts %}
 <script src="{{ url_for('static', filename='js/checked_form.js') }}"></script>
+<script src="{{ url_for('static', filename='js/connection_steps.js') }}"></script>
+<script src="{{ url_for('static', filename='js/message_tests.js') }}"></script>
 {% endblock %}

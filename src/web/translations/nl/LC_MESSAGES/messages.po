@@ -1764,10 +1764,10 @@ msgstr "Er is geen taak '%(task)s' in de configuratie."
 #, python-format
 msgid ""
 "Fix the mail settings, and test them in <a href=\"%(url)s\" class=\"alert-link\">Settings → "
-"Connections</a> before running a backup."
+"General</a> before running a backup."
 msgstr ""
 "Herstel de mailinstellingen en test ze in <a href=\"%(url)s\" class=\"alert-link\">Instellingen →"
-" Verbindingen</a> voordat je een backup start."
+" Algemeen</a> voordat je een backup start."
 
 #: src/web/routes/schedule.py src/web/templates/web/general.html
 msgid "Open the configuration editor"
@@ -2166,6 +2166,11 @@ msgstr "De aanvraag is mislukt: %(error)s"
 msgid "Warning:"
 msgstr "Let op:"
 
+#: src/web/static/js/connection_steps.js src/web/static/js/connections.js
+#: src/web/static/js/wizard_connections.js
+msgid "Testing…"
+msgstr "Testen…"
+
 #: src/web/static/js/connection_steps.js src/web/static/js/remote_store_key.js
 msgid "Passed:"
 msgstr "Gelukt:"
@@ -2173,6 +2178,11 @@ msgstr "Gelukt:"
 #: src/web/static/js/connection_steps.js src/web/static/js/remote_store_key.js
 msgid "Failed:"
 msgstr "Mislukt:"
+
+#: src/web/static/js/connection_steps.js src/web/static/js/wizard_connections.js
+#: src/web/templates/web/_connection_tests.html
+msgid "Run test"
+msgstr "Testen"
 
 #: src/web/static/js/connections.js
 msgid "Scanning…"
@@ -2192,15 +2202,6 @@ msgstr "Hostsleutel vertrouwen"
 #: src/web/static/js/connections.js src/web/static/js/remote_store_key.js
 #: src/web/templates/web/_remote_store_key.html src/web/templates/web/connections.html
 msgid "Test"
-msgstr "Testen"
-
-#: src/web/static/js/connections.js src/web/static/js/wizard_connections.js
-msgid "Testing…"
-msgstr "Testen…"
-
-#: src/web/static/js/connections.js src/web/static/js/wizard_connections.js
-#: src/web/templates/web/_connection_tests.html
-msgid "Run test"
 msgstr "Testen"
 
 #: src/web/static/js/connections.js src/web/templates/web/connections.html
@@ -3008,6 +3009,10 @@ msgid "No change."
 msgstr "Geen wijziging."
 
 #: src/web/templates/web/_connection_tests.html
+msgid "The mail server in the documentation"
+msgstr "De mailserver, in de documentatie"
+
+#: src/web/templates/web/_connection_tests.html
 #, python-format
 msgid "Sends a test email through %(server)s, the mail server set in the environment variables."
 msgstr "Verstuurt een testmail via %(server)s, de mailserver die in de omgevingsvariabelen is ingesteld."
@@ -3023,6 +3028,10 @@ msgstr ""
 #: src/web/templates/web/_connection_tests.html
 msgid "The login and password come from there: you fill in nothing here."
 msgstr "De aanmeldgegevens komen daarvandaan: je hoeft hier niets in te vullen."
+
+#: src/web/templates/web/_connection_tests.html
+msgid "It uses the addresses as they were saved."
+msgstr "De test gebruikt de adressen zoals ze zijn opgeslagen."
 
 #: src/web/templates/web/_connection_tests.html
 msgid "Send test email to"
@@ -3048,10 +3057,6 @@ msgstr "Niet getest"
 #: src/web/templates/web/_connection_tests.html src/web/templates/web/connections.html
 msgid "Host"
 msgstr "Host"
-
-#: src/web/templates/web/_connection_tests.html src/web/templates/web/general.html
-msgid "The mail server in the documentation"
-msgstr "De mailserver, in de documentatie"
 
 #: src/web/templates/web/_form_checks.html
 msgid "Not saved yet: you change where the snapshots go. Above is what that means for the ones you have."
@@ -3648,12 +3653,8 @@ msgid "Open in the editor"
 msgstr "Openen in de editor"
 
 #: src/web/templates/web/connections.html
-msgid ""
-"Check that this server can reach the sources, the stores, the mail server and the notification "
-"service, before you make a backup."
-msgstr ""
-"Controleer of deze server bij de bronnen, de opslag, de mailserver en de meldingendienst kan, "
-"voordat je een backup maakt."
+msgid "Check that this server can reach the sources and the stores, before you make a backup."
+msgstr "Controleer of deze server bij de bronnen en de opslag kan, voordat je een backup maakt."
 
 #: src/web/templates/web/connections.html
 msgid "Machines in your configuration"
@@ -3713,37 +3714,6 @@ msgid ""
 msgstr ""
 "Haalt de hostsleutel op, waaraan deze server de andere machine herkent, en vertrouwt die "
 "voortaan. Doe dit één keer per machine, voordat je de SSH-verbinding test."
-
-#: src/web/templates/web/connections.html
-#, python-format
-msgid ""
-"Sends a test notification through %(service)s, the service set in the environment variables. You "
-"get one when a backup failed or something else needs a look."
-msgstr ""
-"Verstuurt een testmelding via %(service)s, de dienst die in de omgevingsvariabelen is ingesteld. "
-"Je krijgt een melding als een backup is mislukt of iets anders aandacht nodig heeft."
-
-#: src/web/templates/web/connections.html
-#, python-format
-msgid "No notifications are sent, as their environment variables are not right: %(problem)s"
-msgstr "Er worden geen meldingen verstuurd, want de omgevingsvariabelen ervan kloppen niet: %(problem)s"
-
-#: src/web/templates/web/connections.html
-msgid ""
-"Notifications are off. With ntfy, Gotify or a webhook set in the environment variables you get a "
-"message when a backup failed or something else needs a look."
-msgstr ""
-"Meldingen staan uit. Stel je in de omgevingsvariabelen ntfy, Gotify of een webhook in, dan krijg "
-"je een bericht als een backup is mislukt of iets anders aandacht nodig heeft."
-
-#: src/web/templates/web/connections.html src/web/templates/web/dashboard.html
-msgid "Push notifications in the documentation"
-msgstr "Pushmeldingen, in de documentatie"
-
-#: src/web/templates/web/connections.html src/web/templates/web/general.html
-#: src/web/templates/web/wizard_connections.html
-msgid "Notifications"
-msgstr "Meldingen"
 
 #: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
 msgid "Test Connections"
@@ -4078,6 +4048,10 @@ msgid "No backup runs recorded yet."
 msgstr "Er zijn nog geen backups gemaakt."
 
 #: src/web/templates/web/dashboard.html src/web/templates/web/general.html
+msgid "Push notifications in the documentation"
+msgstr "Pushmeldingen, in de documentatie"
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/general.html
 msgid "The local store in the documentation"
 msgstr "De lokale opslag, in de documentatie"
 
@@ -4229,10 +4203,6 @@ msgid "The monthly check in the documentation"
 msgstr "De maandelijkse controle, in de documentatie"
 
 #: src/web/templates/web/general.html
-msgid "Set in another place"
-msgstr "Ergens anders ingesteld"
-
-#: src/web/templates/web/general.html
 msgid "When tasks run"
 msgstr "Wanneer taken draaien"
 
@@ -4241,24 +4211,8 @@ msgid "Set it on the Schedule page"
 msgstr "Stel het in op de pagina Schema"
 
 #: src/web/templates/web/general.html
-msgid "Mail server"
-msgstr "Mailserver"
-
-#: src/web/templates/web/general.html
-msgid "Not set, or not complete"
-msgstr "Niet ingesteld, of niet volledig"
-
-#: src/web/templates/web/general.html
-msgid "Test the mail server"
-msgstr "Test de mailserver"
-
-#: src/web/templates/web/general.html
-msgid "Off"
-msgstr "Uit"
-
-#: src/web/templates/web/general.html
-msgid "Test the notifications"
-msgstr "Test de meldingen"
+msgid "Mail server and notifications"
+msgstr "Mailserver en meldingen"
 
 #: src/web/templates/web/general.html
 msgid ""
@@ -4267,6 +4221,28 @@ msgid ""
 msgstr ""
 "De mailserver en de meldingen worden ingesteld in de omgevingsvariabelen van Mnemosynce, omdat er"
 " wachtwoorden bij horen."
+
+#: src/web/templates/web/general.html
+#, python-format
+msgid ""
+"Sends a test notification through %(service)s, the service set in the environment variables. You "
+"get one when a backup failed or something else needs a look."
+msgstr ""
+"Verstuurt een testmelding via %(service)s, de dienst die in de omgevingsvariabelen is ingesteld. "
+"Je krijgt een melding als een backup is mislukt of iets anders aandacht nodig heeft."
+
+#: src/web/templates/web/general.html
+#, python-format
+msgid "No notifications are sent, as their environment variables are not right: %(problem)s"
+msgstr "Er worden geen meldingen verstuurd, want de omgevingsvariabelen ervan kloppen niet: %(problem)s"
+
+#: src/web/templates/web/general.html
+msgid ""
+"Notifications are off. With ntfy, Gotify or a webhook set in the environment variables you get a "
+"message when a backup failed or something else needs a look."
+msgstr ""
+"Meldingen staan uit. Stel je in de omgevingsvariabelen ntfy, Gotify of een webhook in, dan krijg "
+"je een bericht als een backup is mislukt of iets anders aandacht nodig heeft."
 
 #: src/web/templates/web/general.html src/web/templates/web/history.html
 msgid "Monthly check"
@@ -4283,6 +4259,10 @@ msgstr "De snelheid van het versturen, in de documentatie"
 #: src/web/templates/web/general.html src/web/templates/web/tasks.html
 msgid "YAML editor"
 msgstr "YAML-editor"
+
+#: src/web/templates/web/general.html src/web/templates/web/wizard_connections.html
+msgid "Notifications"
+msgstr "Meldingen"
 
 #: src/web/templates/web/history.html
 msgid "Run History"

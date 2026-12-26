@@ -8,8 +8,8 @@
 {% block content %}
 <h1 class="h4 mb-1"><i class="bi bi-wifi me-2" aria-hidden="true"></i>{{ _("Test Connections") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
 <p class="text-body-secondary small mb-4">
-  {% trans %}Check that this server can reach the sources, the stores, the mail server and
-  the notification service, before you make a backup.{% endtrans %}
+  {% trans %}Check that this server can reach the sources and the stores, before you make a
+  backup.{% endtrans %}
 </p>
 
 {% if targets %}
@@ -58,9 +58,7 @@
 
 <div class="row g-4" id="connection-tests"
      data-ssh-url="{{ url_for('connections.test_ssh') }}"
-     data-trust-url="{{ url_for('connections.trust_host_key') }}"
-     data-email-url="{{ url_for('connections.test_email') }}"
-     data-notify-url="{{ url_for('connections.test_notification') }}">
+     data-trust-url="{{ url_for('connections.trust_host_key') }}">
 
   <div class="col-12 col-lg-6">
     {% call tests.card("ssh", "terminal", _("Other SSH Connection") if targets else _("SSH Connection")) %}
@@ -72,7 +70,7 @@
         host are exactly those of a machine in the configuration.{% endtrans %}{% endif %}
       </p>
       {{ tests.ssh_fields() }}
-      {{ tests.run_button("ssh", "runTest('ssh')") }}
+      {{ tests.run_button("ssh", "runTest()") }}
     {% endcall %}
   </div>
 
@@ -93,26 +91,6 @@
               onclick="runTrust()">
         <i class="bi bi-shield-plus me-1" aria-hidden="true"></i>{{ _("Trust host key") }}
       </button>
-    {% endcall %}
-  </div>
-
-  <div class="col-12 col-lg-6" id="email-test">
-    {{ tests.email_card(mail_server, "runTest('email')") }}
-  </div>
-
-  <div class="col-12 col-lg-6" id="notification-test">
-    {% call tests.card("notify", "bell", _("Notifications"),
-                       link=help.help_link("user/notifications", "push-notifications", _("Push notifications in the documentation"))) %}
-      <p class="text-body-secondary small">
-        {% if notifier %}{% trans service=notifier %}Sends a test notification through
-        {{ service }}, the service set in the environment variables. You get one when a
-        backup failed or something else needs a look.{% endtrans %}{% elif notifier_problem %}{% trans problem=notifier_problem %}No
-        notifications are sent, as their environment variables are not right:
-        {{ problem }}{% endtrans %}{% else %}{% trans %}Notifications are off. With ntfy,
-        Gotify or a webhook set in the environment variables you get a message when a
-        backup failed or something else needs a look.{% endtrans %}{% endif %}
-      </p>
-      {{ tests.run_button("notify", "runTest('notify')", disabled=not notifier) }}
     {% endcall %}
   </div>
 

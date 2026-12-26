@@ -1,5 +1,5 @@
-/* What the connections page and the wizard's connections step share: asking the server for a
- * test, and showing its steps. */
+/* What the pages with a test share, which are Connections, General and the wizard's connections
+ * step: asking the server for a test, and showing its steps. */
 
 const TESTS = document.getElementById("connection-tests").dataset;
 
@@ -62,4 +62,22 @@ function renderSteps(stepsEl, resultsEl, steps, errorMsg, after) {
   }
   resultsEl.style.display = "block";
   announce(stepsEl.textContent);
+}
+
+/* Run the test of a card on an ordinary page, and show its steps in the card */
+async function runCard(test, url, body) {
+  const btn = document.getElementById(`${test}-btn`);
+  btn.disabled = true;
+  showBusy(btn, _("Testing…"));
+  try {
+    const data = await postJson(url, body);
+    renderSteps(document.getElementById(`${test}-steps`),
+                document.getElementById(`${test}-results`), data.steps || [], data.error || null);
+  } catch (err) {
+    requestFailed(err);
+  } finally {
+    btn.disabled = false;
+    refocus(btn);
+    showLabel(btn, "bi-play", _("Run test"));
+  }
 }
