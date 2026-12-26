@@ -1,5 +1,6 @@
 {% extends "web/base.html" %}
 {% import "web/_help.html" as help %}
+{% import "web/_before_block.html" as before %}
 {% set help_page = "user/configuration" %}
 {% set help_anchor = "the-task-form" %}
 {% block title %}{{ _("Edit %(task)s", task=old_name) if old_name else _("Add a task") }} — Mnemosynce{% endblock %}
@@ -28,40 +29,22 @@
     <div class="card-body">
       <fieldset class="mb-3">
         <legend class="form-label fw-semibold fs-6">{{ _("Before the backup") }}</legend>
-        <div class="btn-group btn-group-sm mb-2" role="group" aria-label="{{ _('What runs before the backup') }}">
-          {% for kind, label in [("none", _("Nothing")), ("dump", _("A database dump")), ("command", _("A command"))] %}
-          <input type="radio" class="btn-check" name="before_kind" id="before-{{ kind }}" value="{{ kind }}"
-                 {% if values.before_kind == kind %}checked{% endif %}>
-          <label class="btn btn-outline-secondary" for="before-{{ kind }}">{{ label }}</label>
-          {% endfor %}
-        </div>
         {{ hint(_("Runs on the machine of the source, right before the backup copies: a dump makes a consistent copy of a database, which the backup then takes."),
                 "user/databases/index", "ready-made-dump-settings", _("Database settings in the documentation")) }}
 
-        <div class="row g-2 mt-1" data-show-when="before_kind=dump">
-          <div class="col-sm-4">
-            <label class="form-label small mb-1" for="dump-kind">{{ _("Database") }}</label>
-            <select class="form-select" id="dump-kind" name="dump_kind">
-              {% for kind in databases %}<option value="{{ kind }}" {% if values.dump_kind == kind %}selected{% endif %}
-                data-required="{{ databases[kind][0] | join(' ') }}" data-optional="{{ databases[kind][1] | join(' ') }}">{{ kind }}</option>{% endfor %}
-            </select>
-          </div>
-          {% for field in dump_fields %}
-          <div class="col-sm-4" data-dump-field="{{ field }}">
-            <label class="form-label small mb-1" for="dump-{{ field }}">{{ {"container": _("Container"), "database": _("Database"), "user": _("User"), "file": _("File"), "to": _("To")}[field] }}
-              <span class="text-body-secondary" data-optional-mark>{{ _("(optional)") }}</span></label>
-            <input type="text" class="form-control font-monospace" id="dump-{{ field }}" name="dump_{{ field }}"
-                   value="{{ values['dump_' ~ field] }}" autocomplete="off">
-          </div>
+        <div id="before-blocks">
+          {% for end in before_blocks %}
+          {{ before.block(end, values, databases, dump_fields, loop.index, before_blocks | length > 1) }}
           {% endfor %}
         </div>
-
-        <div class="mt-2" data-show-when="before_kind=command">
-          <label class="form-label small mb-1" for="before-command">{{ _("Command") }}</label>
-          <textarea class="form-control font-monospace" id="before-command" name="before_command" rows="2">{{ values.before_command }}</textarea>
+        <template id="another-before">{{ before.block("_0", another, databases, dump_fields, 0, true) }}</template>
+        <div class="mt-2" id="add-before" hidden>
+          <button type="button" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ _("Add another") }}</button>
+          <div class="form-text" id="before-order">{{ _("They run one after the other, within the time limit together. When one fails, the rest does not run and nothing is backed up.") }}</div>
         </div>
 
-        <div class="mt-2" data-show-when="before_kind=dump,command" style="max-width: 14rem">
+        <div class="mt-2" data-show-when="before_kind^=dump,command" style="max-width: 14rem">
           <label class="form-label small mb-1" for="before-timeout">{{ _("Time limit, in seconds") }}</label>
           <input type="text" inputmode="numeric" class="form-control" id="before-timeout" name="before_timeout"
                  value="{{ values.before_timeout }}" placeholder="3600" autocomplete="off">
@@ -138,4 +121,5 @@
 
 {% block extra_scripts %}
 <script src="{{ url_for('static', filename='js/checked_form.js') }}"></script>
+<script src="{{ url_for('static', filename='js/before_blocks.js') }}"></script>
 {% endblock %}

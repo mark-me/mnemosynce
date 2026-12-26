@@ -3,7 +3,8 @@
  * with data-check-url, and shows what it finds in the element with data-checks.
  *
  * An element with data-show-when="field=value[,value]" shows only while that
- * radio button or switch has one of the values; of a ready-made dump, only the
+ * radio button or switch has one of the values, or with "field^=" while one of
+ * those whose name starts with field has. Of each ready-made dump, only the
  * names its database takes, each marked optional or not. The check posts the
  * form to the server, a moment after the last key, and shows what a save
  * would refuse, the notes, such as a host without a trusted key, and the
@@ -18,26 +19,29 @@
   if (!form) return;
   const checks = form.querySelector("[data-checks]");
   const nextRuns = document.getElementById("next-runs");
-  const dumpKind = document.getElementById("dump-kind");
   let timer = null;
   let controller = null;
   let shown = null;
 
-  function chosen(name) {
-    const input = form.querySelector(`input[name="${name}"]:checked`);
-    return input ? input.value : "";
+  function chosen(field) {
+    const [name, match] = field.endsWith("^") ? [field.slice(0, -1), "^="] : [field, "="];
+    const inputs = [...form.querySelectorAll(`input[name${match}"${name}"]:checked`)];
+    return inputs.length ? inputs.map((input) => input.value) : [""];
   }
 
   function showChoices() {
     form.querySelectorAll("[data-show-when]").forEach((el) => {
       const [name, values] = el.dataset.showWhen.split("=");
-      el.hidden = !values.split(",").includes(chosen(name));
+      el.hidden = !chosen(name).some((value) => values.split(",").includes(value));
     });
-    if (!dumpKind) return;
+    form.querySelectorAll("[data-dump-kind]").forEach(showNames);
+  }
+
+  function showNames(dumpKind) {
     const option = dumpKind.selectedOptions[0];
     const required = option.dataset.required.split(" ").filter(Boolean);
     const optional = option.dataset.optional.split(" ").filter(Boolean);
-    form.querySelectorAll("[data-dump-field]").forEach((el) => {
+    dumpKind.closest("[data-before]").querySelectorAll("[data-dump-field]").forEach((el) => {
       const field = el.dataset.dumpField;
       el.hidden = !required.includes(field) && !optional.includes(field);
       el.querySelector("[data-optional-mark]").hidden = required.includes(field);

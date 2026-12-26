@@ -9,11 +9,21 @@ import subprocess
 import tempfile
 import time
 from collections.abc import Callable, Iterator
+from dataclasses import dataclass
 from pathlib import Path
 
 from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT, exclude_list
 from .database import REMOTE, STEPS, LogDB
-from .dumps import dump_command, dump_excludes, dump_path, is_dump_settings, source_dir
+from .dumps import (
+    before_name,
+    dump_command,
+    dump_excludes,
+    dump_name,
+    dump_path,
+    each_before,
+    is_dump_settings,
+    source_dir,
+)
 from .locations import store_excludes
 from .remote import remote, why_not_used
 from .space import NO_SNAPSHOT, REMOTE_SCRIPT, SPACE_STEP, count_task, doubtful_dates, parse_remote
@@ -52,6 +62,33 @@ _REASON_LIMIT = 500
 # The exit code of backup.sh when the source has no files while the newest
 # snapshot has them
 EMPTY_SOURCE = 3
+
+
+@dataclass(frozen=True)
+class _Before:
+    """One command that runs before the backup copies."""
+
+    command: str
+    #: Written from dump settings, so it holds no password and is logged
+    written: bool
+    #: Which one of a list it is, for the log and the history; None without a list
+    name: str | None
+
+
+def _all_before(task: dict) -> list[_Before]:
+    """What a task's ``before_backup`` runs, in order."""
+    in_list = isinstance(task.get("before_backup"), list)
+    found = []
+    for number, one in enumerate(each_before(task), 1):
+        before = one["before_backup"]
+        if not before:
+            continue
+        written = is_dump_settings(before)
+        found.append(_Before(
+            command=dump_command(one) if written else before, written=written,
+            name=f"{before_name(number)} ({dump_name(before)})" if in_list
+            else None))
+    return found
 
 
 class BackupTask:
@@ -123,7 +160,8 @@ class BackupTask:
         for making a consistent copy of data that changes while it is copied,
         such as a database dump. When it fails or runs longer than
         ``before_backup_timeout`` seconds, the backup step fails without
-        copying anything.
+        copying anything. A list runs one after the other within that time,
+        up to the first that fails.
         """
         self._name = task["name"]
         self._dir_source = task["dir_source"]
@@ -141,19 +179,18 @@ class BackupTask:
         self._log_db = log_db
         # Why the last remote location could not be reached, for the history
         self._unreachable: str | None = None
-        self._before_backup = task.get("before_backup")
+        # Dump settings: the command is written from them, holds no password,
+        # and so is logged; an SQLite file in the source is left out
+        self._before_backup = _all_before(task)
         excludes = list(exclude_list(task.get("excludes")))
         excludes += [e for e in store_excludes(self._dir_source, [dir_local, dir_remote])
                      if e not in excludes]
-        # Dump settings: the command is written from them, holds no password,
-        # and so is logged; an SQLite file in the source is left out
-        self._before_backup_written = is_dump_settings(self._before_backup)
-        self._dump: str | None = None
+        self._dumps: list[str] = []
         self._accept_empty = False
-        if self._before_backup_written:
-            self._before_backup = dump_command(task)
-            self._dump = posixpath.relpath(dump_path(task), source_dir(self._dir_source))
-            excludes += [e for e in dump_excludes(task) if e not in excludes]
+        for one in each_before(task):
+            if is_dump_settings(one["before_backup"]):
+                self._dumps.append(posixpath.relpath(dump_path(one), source_dir(self._dir_source)))
+                excludes += [e for e in dump_excludes(one) if e not in excludes]
         self._before_backup_timeout = task.get(
             "before_backup_timeout", DEFAULT_BEFORE_BACKUP_TIMEOUT
         )
@@ -358,30 +395,50 @@ class BackupTask:
                 "yourself, accept it on the dashboard.")
 
     def _run_before_backup(self) -> tuple[str | None, Path]:
-        """Run the task's ``before_backup`` command on the source's machine.
+        """Run the task's ``before_backup`` on the source's machine: its command, or
+        each of a list in turn, up to the first that fails.
 
-        The command's exit status, and the end of its output, go into
+        A command's exit status, and the end of its output, go into
         ``<task>_before_backup.log`` in the working directory. A command
         written by hand is not written there or to the log: it may hold a
         password, and the report email attaches the log when the step fails.
         A command written from dump settings holds none, and is.
 
         Returns:
-            A pair: why the command failed, or None when it succeeded, and the
-            path of its log.
+            A pair: why a command failed, or None when all succeeded, and the
+            path of their log.
         """
         log_path = self._prepare_step_log("_before_backup.log")
+        ends = time.monotonic() + self._before_backup_timeout
+        log = []
+        for number, before in enumerate(self._before_backup):
+            # What the ones before it left of the time for all
+            left = max(ends - time.monotonic(), 0.001) if number else self._before_backup_timeout
+            if number and self._asked_to_stop():
+                return STOPPED_STEP, log_path
+            failed, said = self._run_one_before(before, left)
+            log.append(said)
+            try:
+                log_path.write_text("\n\n".join(log), encoding="utf-8")
+            except OSError:
+                logger.warning("Cannot write %s", log_path, exc_info=True)
+            if failed:
+                return failed, log_path
+        return None, log_path
+
+    def _run_one_before(self, before: _Before, timeout: float) -> tuple[str | None, str]:
+        """Run one command of ``before_backup``: why it failed, or None when it
+        succeeded, and what the log says about it."""
         if there := remote(self._dir_source):
             where = there.host
-            cmd = self._ssh_cmd(there.login, self._before_backup)
+            cmd = self._ssh_cmd(there.login, before.command)
         else:
             where = "this machine"
-            cmd = ["sh", "-c", self._before_backup]
-        logger.info(
-            "Task '%s': running the before_backup command on %s", self._name, where
-        )
-        if self._before_backup_written:
-            logger.info("Task '%s': %s", self._name, self._before_backup)
+            cmd = ["sh", "-c", before.command]
+        called = before.name or "the before_backup command"
+        logger.info("Task '%s': running %s on %s", self._name, called, where)
+        if before.written:
+            logger.info("Task '%s': %s", self._name, before.command)
 
         stdout = stderr = ""
         try:
@@ -390,7 +447,7 @@ class BackupTask:
                 kill_after=_BEFORE_STOP_SECONDS,
                 capture_output=True,
                 text=True,
-                timeout=self._before_backup_timeout,
+                timeout=timeout,
                 env=self._script_env(),
             )
             success = result.returncode == 0
@@ -398,7 +455,9 @@ class BackupTask:
             stdout, stderr = result.stdout or "", result.stderr or ""
         except subprocess.TimeoutExpired as exc:
             success = False
-            outcome = f"timed out after {self._before_backup_timeout} s"
+            limit = f"{self._before_backup_timeout} s"
+            outcome = (f"timed out after {limit}" if before.name is None
+                       else f"timed out: all of before_backup may take {limit} together")
             stdout, stderr = _text(exc.stdout), _text(exc.stderr)
         except (subprocess.SubprocessError, OSError) as exc:
             success = False
@@ -409,40 +468,34 @@ class BackupTask:
             outcome = "ended, as the run was stopped"
             if there:
                 outcome += f"; it may still finish on {where}"
-        self._write_before_log(log_path, where, outcome, stdout, stderr)
+        said = self._before_log(before, where, outcome, stdout, stderr)
         if success:
-            logger.info("Task '%s': the before_backup command succeeded", self._name)
+            logger.info("Task '%s': %s succeeded", self._name, called)
         elif stopped:
-            logger.info("Task '%s': the before_backup command was %s", self._name, outcome)
+            logger.info("Task '%s': %s was %s", self._name, called, outcome)
         else:
-            logger.error(
-                "Task '%s': the before_backup command on %s failed (%s); nothing is backed up",
-                self._name, where, outcome,
-            )
+            logger.error("Task '%s': %s on %s failed (%s); nothing is backed up",
+                         self._name, called, where, outcome)
             if tail := stderr.strip()[-2000:]:
                 logger.error(tail)
             error = _last_line(stderr) if outcome.startswith("exit code") else ""
-            return (f"The before_backup command on {where} failed: {error or outcome}",
-                    log_path)
-        return (None if success else STOPPED_STEP), log_path
+            begin = before.name or "The before_backup command"
+            return f"{begin} on {where} failed: {error or outcome}", said
+        return (None if success else STOPPED_STEP), said
 
-    def _write_before_log(
-        self, log_path: Path, where: str, outcome: str, stdout: str, stderr: str
-    ) -> None:
-        """Write the before_backup command's outcome and the end of its output."""
-        parts = [
-            f"before_backup of task '{self._name}' on {where}: {outcome}",
-            *([f"command: {self._before_backup}"] if self._before_backup_written else []),
+    def _before_log(
+        self, before: _Before, where: str, outcome: str, stdout: str, stderr: str
+    ) -> str:
+        """What the log says of a before_backup command: its outcome and the end of its output."""
+        return "\n".join([
+            f"{before.name or 'before_backup'} of task '{self._name}' on {where}: {outcome}",
+            *([f"command: {before.command}"] if before.written else []),
             "",
             "--- stderr (end) ---",
             stderr[-_BEFORE_OUTPUT_LIMIT:],
             "--- stdout (end) ---",
             stdout[-_BEFORE_OUTPUT_LIMIT:],
-        ]
-        try:
-            log_path.write_text("\n".join(parts), encoding="utf-8")
-        except OSError:
-            logger.warning("Cannot write %s", log_path, exc_info=True)
+        ])
 
     def _apply_retention_policy(self) -> bool:
         """Apply the configured retention policy to this task's local backups.
@@ -945,8 +998,8 @@ class BackupTask:
             no SSH config file or progress file is configured. With a progress
             file, ``MNEMOSYNCE_TASK`` names the task the progress belongs to.
             ``MNEMOSYNCE_SYNC_BWLIMIT`` holds the sync's bandwidth limit, if any,
-            ``MNEMOSYNCE_DUMP`` where in the source the dump of the task's dump
-            settings is, and ``MNEMOSYNCE_EMPTY_SOURCE`` is ``accept`` when a
+            ``MNEMOSYNCE_DUMP`` where in the source the dumps of the task's dump
+            settings are, a line each, and ``MNEMOSYNCE_EMPTY_SOURCE`` is ``accept`` when a
             source without files is backed up as it is.
         """
         extra = {}
@@ -957,8 +1010,8 @@ class BackupTask:
             extra["MNEMOSYNCE_TASK"] = self._name
         if self._bandwidth_limit:
             extra["MNEMOSYNCE_SYNC_BWLIMIT"] = self._bandwidth_limit
-        if self._dump:
-            extra["MNEMOSYNCE_DUMP"] = self._dump
+        if self._dumps:
+            extra["MNEMOSYNCE_DUMP"] = "\n".join(self._dumps)
         if self._accept_empty:
             extra["MNEMOSYNCE_EMPTY_SOURCE"] = "accept"
         if not extra:

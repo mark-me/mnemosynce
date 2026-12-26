@@ -471,6 +471,11 @@ msgstr "Het commando van before_backup op %(where)s is mislukt: %(error)s"
 
 #: src/web/messages.py
 #, python-format
+msgid "%(before)s (%(dump)s) on %(where)s failed: %(error)s"
+msgstr "%(before)s (%(dump)s) op %(where)s is mislukt: %(error)s"
+
+#: src/web/messages.py
+#, python-format
 msgid "Could not count the space of %(folder)s: %(error)s"
 msgstr "Kon de ruimte van %(folder)s niet tellen: %(error)s"
 
@@ -990,10 +995,15 @@ msgstr ""
 
 #: src/web/messages.py
 #, python-format
-msgid "Task '%(task)s': before_backup must be a command (text), or a database with its settings."
+msgid "Task '%(task)s': before_backup is an empty list; leave it out to run nothing."
+msgstr "Taak '%(task)s': before_backup is een lege lijst; laat het weg om niets uit te voeren."
+
+#: src/web/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s must be a command (text), or a database with its settings."
 msgstr ""
-"Taak '%(task)s': before_backup moet een opdracht (tekst) zijn, of een database met de "
-"instellingen ervan."
+"Taak '%(task)s': %(before)s moet een opdracht (tekst) zijn, of een database met de instellingen "
+"ervan."
 
 #: src/web/messages.py
 #, python-format
@@ -1007,73 +1017,89 @@ msgstr "Taak '%(task)s': before_backup_timeout is ingevuld zonder before_backup.
 
 #: src/web/messages.py
 #, python-format
-msgid "Task '%(task)s': before_backup must be a command, or one of %(allowed)s with its settings."
+msgid ""
+"Task '%(task)s': %(before)s would write over the dump of number %(count)s, %(dest)s; set 'to' to "
+"another name or folder."
 msgstr ""
-"Taak '%(task)s': before_backup moet een opdracht zijn, of een van deze met de instellingen ervan:"
-" %(allowed)s."
-
-#: src/web/messages.py
-#, python-format
-msgid "Task '%(task)s': before_backup: %(kind)s takes settings such as %(example)s."
-msgstr "Taak '%(task)s': before_backup: %(kind)s verwacht instellingen zoals %(example)s."
-
-#: src/web/messages.py
-#, python-format
-msgid "Task '%(task)s': before_backup: %(kind)s has no setting '%(name)s'; it takes %(allowed)s."
-msgstr "Taak '%(task)s': before_backup: %(kind)s heeft geen instelling '%(name)s'; wel %(allowed)s."
-
-#: src/web/messages.py
-#, python-format
-msgid "Task '%(task)s': before_backup: %(kind)s needs '%(name)s'."
-msgstr "Taak '%(task)s': before_backup: %(kind)s heeft '%(name)s' nodig."
+"Taak '%(task)s': %(before)s zou de dump van nummer %(count)s, %(dest)s, overschrijven; geef met "
+"'to' een andere naam of map op."
 
 #: src/web/messages.py
 #, python-format
 msgid ""
-"Task '%(task)s': before_backup: %(kind)s needs 'container' for a database in Docker, or "
-"'database' for one on the host, not both."
+"Task '%(task)s': %(before)s would write over the database file of number %(count)s; set 'to' to "
+"another name or folder."
 msgstr ""
-"Taak '%(task)s': before_backup: %(kind)s heeft 'container' nodig voor een database in Docker, of "
+"Taak '%(task)s': %(before)s zou het databasebestand van nummer %(count)s overschrijven; geef met "
+"'to' een andere naam of map op."
+
+#: src/web/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s must be a command, or one of %(allowed)s with its settings."
+msgstr ""
+"Taak '%(task)s': %(before)s moet een opdracht zijn, of een van deze met de instellingen ervan: "
+"%(allowed)s."
+
+#: src/web/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s: %(kind)s takes settings such as %(example)s."
+msgstr "Taak '%(task)s': %(before)s: %(kind)s verwacht instellingen zoals %(example)s."
+
+#: src/web/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s: %(kind)s has no setting '%(name)s'; it takes %(allowed)s."
+msgstr "Taak '%(task)s': %(before)s: %(kind)s heeft geen instelling '%(name)s'; wel %(allowed)s."
+
+#: src/web/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s: %(kind)s needs '%(name)s'."
+msgstr "Taak '%(task)s': %(before)s: %(kind)s heeft '%(name)s' nodig."
+
+#: src/web/messages.py
+#, python-format
+msgid ""
+"Task '%(task)s': %(before)s: %(kind)s needs 'container' for a database in Docker, or 'database' "
+"for one on the host, not both."
+msgstr ""
+"Taak '%(task)s': %(before)s: %(kind)s heeft 'container' nodig voor een database in Docker, of "
 "'database' voor een op de machine zelf, niet allebei."
 
 #: src/web/messages.py
 #, python-format
 msgid ""
-"Task '%(task)s': before_backup: %(kind)s %(name)s must be a name of letters, digits, '_', '.' and"
-" '-', not '%(value)s'."
+"Task '%(task)s': %(before)s: %(kind)s %(name)s must be a name of letters, digits, '_', '.' and "
+"'-', not '%(value)s'."
 msgstr ""
-"Taak '%(task)s': before_backup: %(kind)s: %(name)s moet een naam zijn van letters, cijfers, '_', "
-"'.' en '-', niet '%(value)s'."
+"Taak '%(task)s': %(before)s: %(kind)s: %(name)s moet een naam zijn van letters, cijfers, '_', '.'"
+" en '-', niet '%(value)s'."
 
 #: src/web/messages.py
 #, python-format
 msgid ""
-"Task '%(task)s': before_backup: sqlite file must be the database file's full path, such as "
+"Task '%(task)s': %(before)s: sqlite file must be the database file's full path, such as "
 "/srv/app/app.db, without quotes."
 msgstr ""
-"Taak '%(task)s': before_backup: sqlite: file moet het volledige pad van het databasebestand zijn,"
-" zoals /srv/app/app.db, zonder aanhalingstekens."
+"Taak '%(task)s': %(before)s: sqlite: file moet het volledige pad van het databasebestand zijn, "
+"zoals /srv/app/app.db, zonder aanhalingstekens."
 
 #: src/web/messages.py
 #, python-format
 msgid ""
-"Task '%(task)s': before_backup: %(kind)s to must be a name or folder within dir_source, such as "
+"Task '%(task)s': %(before)s: %(kind)s to must be a name or folder within dir_source, such as "
 "app.dump or dumps/, not '%(value)s'."
 msgstr ""
-"Taak '%(task)s': before_backup: %(kind)s: to moet een naam of map binnen dir_source zijn, zoals "
+"Taak '%(task)s': %(before)s: %(kind)s: to moet een naam of map binnen dir_source zijn, zoals "
 "app.dump of dumps/, niet '%(value)s'."
 
 #: src/web/messages.py
 #, python-format
-msgid "Task '%(task)s': before_backup: sqlite needs a dir_source without quotes."
-msgstr "Taak '%(task)s': before_backup: sqlite heeft een dir_source zonder aanhalingstekens nodig."
+msgid "Task '%(task)s': %(before)s: sqlite needs a dir_source without quotes."
+msgstr "Taak '%(task)s': %(before)s: sqlite heeft een dir_source zonder aanhalingstekens nodig."
 
 #: src/web/messages.py
 #, python-format
-msgid "Task '%(task)s': before_backup: sqlite to would write the copy over the database file itself."
-msgstr ""
-"Taak '%(task)s': before_backup: sqlite: met deze to komt de kopie over het databasebestand zelf "
-"heen."
+msgid "Task '%(task)s': %(before)s: sqlite to would write the copy over the database file itself."
+msgstr "Taak '%(task)s': %(before)s: sqlite: met deze to komt de kopie over het databasebestand zelf heen."
 
 #: src/web/messages.py
 #, python-format
@@ -1224,6 +1250,15 @@ msgstr "het is niet als tekst te lezen"
 #: src/web/messages.py
 msgid "and"
 msgstr "en"
+
+#: src/web/messages.py
+#, python-format
+msgid "%(name)s number %(count)s"
+msgstr "%(name)s nummer %(count)s"
+
+#: src/web/messages.py
+msgid "a command"
+msgstr "een opdracht"
 
 #: src/web/messages.py
 msgid "no reason given"
@@ -2662,6 +2697,63 @@ msgstr "Elke 6 uur"
 msgid "Custom schedule"
 msgstr "Aangepast schema"
 
+#: src/web/templates/web/_before_block.html
+msgid "Number"
+msgstr "Nummer"
+
+#: src/web/templates/web/_before_block.html
+msgid "What runs before the backup"
+msgstr "Wat er vóór de backup loopt"
+
+#: src/web/templates/web/_before_block.html
+msgid "Nothing"
+msgstr "Niets"
+
+#: src/web/templates/web/_before_block.html
+msgid "A database dump"
+msgstr "Een databasedump"
+
+#: src/web/templates/web/_before_block.html
+msgid "A command"
+msgstr "Een opdracht"
+
+#: src/web/templates/web/_before_block.html
+msgid "Database"
+msgstr "Database"
+
+#: src/web/templates/web/_before_block.html
+msgid "Container"
+msgstr "Container"
+
+#: src/web/templates/web/_before_block.html
+msgid "Command"
+msgstr "Opdracht"
+
+#: src/web/templates/web/_before_block.html src/web/templates/web/_connection_tests.html
+msgid "User"
+msgstr "Gebruiker"
+
+#: src/web/templates/web/_before_block.html src/web/templates/web/_connection_tests.html
+#: src/web/templates/web/_ssh_keys.html
+msgid "(optional)"
+msgstr "(optioneel)"
+
+#: src/web/templates/web/_before_block.html src/web/templates/web/history.html
+#: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_restore.html
+msgid "To"
+msgstr "Naar"
+
+#: src/web/templates/web/_before_block.html src/web/templates/web/schedule.html
+#: src/web/templates/web/wizard_schedule.html
+msgid "Remove"
+msgstr "Verwijderen"
+
+#: src/web/templates/web/_before_block.html src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_list.html
+msgid "File"
+msgstr "Bestand"
+
 #: src/web/templates/web/_config_change.html
 msgid "removed"
 msgstr "weggehaald"
@@ -2704,11 +2796,6 @@ msgstr "(leeg: naar de afzender)"
 msgid "Folder"
 msgstr "Map"
 
-#: src/web/templates/web/_connection_tests.html src/web/templates/web/_ssh_keys.html
-#: src/web/templates/web/task_form.html
-msgid "(optional)"
-msgstr "(optioneel)"
-
 #: src/web/templates/web/_connection_tests.html src/web/templates/web/_stores_email_fields.html
 msgid "Email"
 msgstr "E-mail"
@@ -2724,10 +2811,6 @@ msgstr "Host"
 #: src/web/templates/web/_connection_tests.html src/web/templates/web/general.html
 msgid "The mail server in the documentation"
 msgstr "De mailserver, in de documentatie"
-
-#: src/web/templates/web/_connection_tests.html src/web/templates/web/task_form.html
-msgid "User"
-msgstr "Gebruiker"
 
 #: src/web/templates/web/_form_checks.html
 msgid "Not saved yet: you change where the snapshots go. Above is what that means for the ones you have."
@@ -4108,12 +4191,6 @@ msgstr "OK"
 msgid "From"
 msgstr "Van"
 
-#: src/web/templates/web/history.html src/web/templates/web/snapshot_compare.html
-#: src/web/templates/web/snapshot_list.html src/web/templates/web/snapshot_restore.html
-#: src/web/templates/web/task_form.html
-msgid "To"
-msgstr "Naar"
-
 #: src/web/templates/web/history.html src/web/templates/web/snapshot_list.html
 msgid "All tasks"
 msgstr "Alle taken"
@@ -4253,10 +4330,6 @@ msgstr "Actief"
 #: src/web/templates/web/schedule.html src/web/templates/web/wizard_schedule.html
 msgid "Disabled"
 msgstr "Uitgeschakeld"
-
-#: src/web/templates/web/schedule.html src/web/templates/web/wizard_schedule.html
-msgid "Remove"
-msgstr "Verwijderen"
 
 #: src/web/templates/web/snapshot_browse.html
 msgid "This folder in another snapshot"
@@ -4496,11 +4569,6 @@ msgstr "Waar het te vinden is"
 #: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
 msgid "Compare"
 msgstr "Vergelijken"
-
-#: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
-#: src/web/templates/web/task_form.html
-msgid "File"
-msgstr "Bestand"
 
 #: src/web/templates/web/snapshot_list.html
 msgid "Find a file in all snapshots"
@@ -4830,22 +4898,6 @@ msgid "Before the backup"
 msgstr "Vóór de backup"
 
 #: src/web/templates/web/task_form.html
-msgid "What runs before the backup"
-msgstr "Wat er vóór de backup loopt"
-
-#: src/web/templates/web/task_form.html
-msgid "Nothing"
-msgstr "Niets"
-
-#: src/web/templates/web/task_form.html
-msgid "A database dump"
-msgstr "Een databasedump"
-
-#: src/web/templates/web/task_form.html
-msgid "A command"
-msgstr "Een opdracht"
-
-#: src/web/templates/web/task_form.html
 msgid ""
 "Runs on the machine of the source, right before the backup copies: a dump makes a consistent copy"
 " of a database, which the backup then takes."
@@ -4854,16 +4906,16 @@ msgstr ""
 "kopie van een database, en die gaat dan mee in de backup."
 
 #: src/web/templates/web/task_form.html
-msgid "Database"
-msgstr "Database"
+msgid "Add another"
+msgstr "Nog een toevoegen"
 
 #: src/web/templates/web/task_form.html
-msgid "Container"
-msgstr "Container"
-
-#: src/web/templates/web/task_form.html
-msgid "Command"
-msgstr "Opdracht"
+msgid ""
+"They run one after the other, within the time limit together. When one fails, the rest does not "
+"run and nothing is backed up."
+msgstr ""
+"Ze lopen na elkaar, samen binnen de tijdslimiet. Mislukt er een, dan loopt de rest niet en wordt "
+"er geen backup gemaakt."
 
 #: src/web/templates/web/task_form.html
 msgid "Time limit, in seconds"

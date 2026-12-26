@@ -1,0 +1,6 @@
+===== Backup documents za 26 dec 2026 17:10:59 UTC =====
+2026-12-26 17:10:59 : Unchanged files are linked to the snapshot of 2026-12-26
+2026-12-26 17:11:00 : Starting backup for 2026-12-26 in .in-progress-2026-12-26
+Running rsync from '@ROOT@/sources/documents/' to '@ROOT@/store/documents/.in-progress-2026-12-26'
+2026-12-26 17:11:00 : Replaced the snapshot of 2026-12-26 made earlier today
+2026-12-26 17:11:00 : Backup completed successfully

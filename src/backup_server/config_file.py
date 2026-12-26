@@ -4,7 +4,7 @@ from pathlib import Path
 
 import yaml
 
-from .dumps import dump_errors, is_dump_settings
+from .dumps import before_name, dump_errors, each_before, is_dump_settings, list_errors
 from .locations import own_snapshots
 
 logger = logging.getLogger(__name__)
@@ -236,9 +236,9 @@ def before_backup_errors(task: dict) -> list[str]:
     """Check a task's ``before_backup`` command and its timeout.
 
     Both are optional. ``before_backup`` is a shell command, run before the
-    backup step on the machine of the task's source, or dump settings that
-    write one (see ``dumps``); ``before_backup_timeout`` is how long it may
-    run, in whole seconds.
+    backup step on the machine of the task's source, dump settings that
+    write one (see ``dumps``), or a list of these; ``before_backup_timeout``
+    is how long it may run, a list as a whole, in whole seconds.
 
     Args:
         task: One task from the configuration.
@@ -248,15 +248,21 @@ def before_backup_errors(task: dict) -> list[str]:
     """
     name = task.get("name", "?")
     errors = []
-    if "before_backup" in task:
-        command = task["before_backup"]
+    in_list = isinstance(task.get("before_backup"), list)
+    if in_list and not task["before_backup"]:
+        errors.append(f"Task '{name}': before_backup is an empty list; leave it out to run "
+                      f"nothing.")
+    for number, one in enumerate(each_before(task), 1):
+        command = one["before_backup"]
         if is_dump_settings(command):
-            errors.extend(dump_errors(task))
+            errors.extend(dump_errors(one, number if in_list else None))
         elif not isinstance(command, str) or not command.strip():
             errors.append(
-                f"Task '{name}': before_backup must be a command (text), "
-                f"or a database with its settings."
+                f"Task '{name}': {before_name(number if in_list else None)} must be a command "
+                f"(text), or a database with its settings."
             )
+    if in_list and not errors and isinstance(task.get("dir_source"), str):
+        errors.extend(list_errors(task))
     if "before_backup_timeout" in task:
         timeout = task["before_backup_timeout"]
         if isinstance(timeout, bool) or not isinstance(timeout, int) or timeout <= 0:

@@ -83,13 +83,16 @@ discard() {  # <folder>
 EXIT_EMPTY_SOURCE=3
 
 # Whether a snapshot has a file, or anything else that is not a folder: the
-# folders alone can be mount points. The dump that Mnemosynce itself wrote in
-# the source just before (its path there in MNEMOSYNCE_DUMP) does not count, as
-# it is also written under a mount point.
+# folders alone can be mount points. The dumps that Mnemosynce itself wrote in
+# the source just before (their paths there in MNEMOSYNCE_DUMP, a line each) do
+# not count, as they are also written under a mount point.
 holds_files() {  # <snapshot>
     local dump found
-    dump=$(printf '%s' "${MNEMOSYNCE_DUMP:-}" | sed 's/[][*?\\]/\\&/g')
-    found=$(cd -- "$1" && find . ! -type d ! -path "./$dump" -print -quit) || true
+    local -a files=(! -type d)
+    while IFS= read -r dump; do
+        [[ -z "$dump" ]] || files+=(! -path "./$dump")
+    done < <(printf '%s\n' "${MNEMOSYNCE_DUMP:-}" | sed 's/[][*?\\]/\\&/g')
+    found=$(cd -- "$1" && find . "${files[@]}" -print -quit) || true
     [[ -n "$found" ]]
 }
 

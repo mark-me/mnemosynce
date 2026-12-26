@@ -63,7 +63,7 @@
       {{ help.help_link("user/databases/index", "ready-made-dump-settings", _("Database settings in the documentation")) }}
     </p>
     {% for item in dump_commands %}
-    <div class="small fw-semibold mt-2">{{ item.task }}</div>
+    <div class="small fw-semibold mt-2">{{ item.task }}{% if item.number %} · {{ item.number }}. {{ item.name }}{% endif %}</div>
     <pre class="small bg-body-tertiary p-2 mb-0 text-wrap"><code>{{ item.command }}</code></pre>
     {% endfor %}
   </div>
