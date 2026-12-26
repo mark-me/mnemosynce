@@ -21,7 +21,6 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-import yaml
 from flask import (
     Blueprint,
     abort,
@@ -39,9 +38,10 @@ from backup_server.dumps import DATABASES
 from web import task_form
 from web.auth import login_required
 from web.clock import server_zone, show
+from web.config_file import parse, read_config, read_file, tasks_of
 from web.config_text import TaskNotFound, split_location
 from web.i18n import _
-from web.routes.config_editor import _check_local_paths, _config_path, _validate, _write
+from web.routes.config_editor import _check_local_paths, _validate, _write
 from web.scheduler import cron_trigger
 from web.setup_guard import setup_complete_required
 from web.setup_state import remote_locations
@@ -50,26 +50,8 @@ logger = logging.getLogger(__name__)
 bp = Blueprint("tasks", __name__, url_prefix="/tasks")
 
 
-def _text() -> str:
-    path = _config_path()
-    return path.read_text(encoding="utf-8") if path.exists() else ""
-
-
-def _parsed(text: str) -> dict:
-    try:
-        parsed = yaml.safe_load(text)
-    except yaml.YAMLError:
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
-
-
-def _tasks(parsed: dict) -> list[dict]:
-    tasks = parsed.get("tasks")
-    return [t for t in tasks if isinstance(t, dict)] if isinstance(tasks, list) else []
-
-
 def _task_or_404(parsed: dict, name: str) -> dict:
-    task = next((t for t in _tasks(parsed) if t.get("name") == name), None)
+    task = next((t for t in tasks_of(parsed) if t.get("name") == name), None)
     if task is None:
         abort(404)
     return task
@@ -100,17 +82,17 @@ def _schedule_text(task: dict, parsed: dict) -> str:
 @setup_complete_required
 def index():
     """The tasks, in the order of the configuration."""
-    text = _text()
-    parsed = _parsed(text)
+    file = read_file(current_app)
+    parsed = file.settings
     tasks = [{"name": t.get("name"), "source": t.get("dir_source"),
               "schedule": _schedule_text(t, parsed),
-              "before": "before_backup" in t} for t in _tasks(parsed)]
+              "before": "before_backup" in t} for t in tasks_of(parsed)]
     return render_template("web/tasks.html", tasks=tasks,
-                           broken=bool(text.strip()) and not parsed)
+                           broken=bool(file.error or file.text.strip()) and not parsed)
 
 
 def _render_form(values: dict, old_name: str | None, errors: list[str], status: int = 200):
-    parsed = _parsed(_text())
+    parsed = read_config(current_app)
     glob = _global_schedule(parsed)
     return render_template(
         "web/task_form.html",
@@ -138,7 +120,7 @@ def new():
 @setup_complete_required
 def edit(name: str):
     """The form for the task ``name``."""
-    task = _task_or_404(_parsed(_text()), name)
+    task = _task_or_404(read_config(current_app), name)
     return _render_form(task_form.form_values(task), name, [])
 
 
@@ -146,14 +128,16 @@ def _written(form, apply=task_form.apply) -> tuple[str | None, list[str]]:
     """The configuration with the posted task in it, and the errors of the
     editor's checks; no text when it cannot be written at all. ``apply``
     writes it: ``task_form.apply_setup`` for the setup wizard."""
-    text = _text()
-    parsed = _parsed(text)
+    file = read_file(current_app)
+    parsed = file.settings
     old_name = form.get("old_name") or None
     current = _task_or_404(parsed, old_name) if old_name else None
     glob = _global_schedule(parsed)
     values = task_form.task_values(form, current, glob.get("cron") if glob else None)
     try:
-        written = apply(text, old_name, values)
+        if not file.readable:
+            raise file.error
+        written = apply(file.text, old_name, values)
     except TaskNotFound:
         return None, [_("There is no task '%(task)s' in the configuration any more.",
                         task=old_name)]
@@ -244,7 +228,7 @@ def _missing_source(written: str, name: str) -> list[dict]:
     """The editor's warning for the task's local folder, when it is not
     there: checked on the configuration as it would be written, as a save in
     the editor checks it."""
-    task = next((t for t in _tasks(_parsed(written)) if t.get("name") == name), None)
+    task = next((t for t in tasks_of(parse(written)[0]) if t.get("name") == name), None)
     return [{"text": w} for w in _check_local_paths({"tasks": [task]})] if task else []
 
 
@@ -259,7 +243,7 @@ def check():
     schedule = form.get("schedule_kind")
     cron = (form.get("cron") or "").strip()
     if schedule == "global":
-        glob = _global_schedule(_parsed(_text()))
+        glob = _global_schedule(read_config(current_app))
         cron = glob.get("cron") if glob and glob.get("enabled") else ""
     return jsonify({
         "errors": errors,
@@ -279,14 +263,14 @@ def check():
 def delete(name: str):
     """What deleting the task means, and on POST deleting it. Its snapshots
     stay where they are."""
-    text = _text()
-    parsed = _parsed(text)
+    file = read_file(current_app)
+    parsed = file.settings
     _task_or_404(parsed, name)
     if request.method == "GET":
         stores = [f"{store}/{name}" for store in (parsed.get("dir_backup_local"),
                                                   parsed.get("dir_backup_remote")) if store]
         return render_template("web/task_delete.html", name=name, stores=stores)
-    written = task_form.delete(text, name)
+    written = task_form.delete(file.text, name)
     if errors := _validate(written):
         for error in errors:
             flash(escape(error), "danger")

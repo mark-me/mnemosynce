@@ -19,12 +19,12 @@ from markupsafe import Markup, escape
 
 from backup_server.config_file import DEFAULT_EMAIL_WHEN, WEEKDAYS, email_addresses
 from web.auth import login_required
+from web.config_file import problem_text, read_config
 from web.config_text import TaskNotFound
 from web.i18n import _
-from web.mail import email_sender, find_configured_server, read_config
+from web.mail import email_sender, find_configured_server
 from web.messages import stored
 from web.redirects import next_url
-from web.routes.config_editor import _syntax_error
 from web.scheduler import (
     TaskConfigError,
     _run_backup,
@@ -120,7 +120,7 @@ def _not_saved(exc: Exception) -> str:
     line = None
     text = _("Not saved: the configuration cannot be changed as it is.")
     if isinstance(exc, yaml.YAMLError):
-        text = _("Not saved, as the configuration has a mistake.") + " " + _syntax_error(exc)
+        text = _("Not saved, as the configuration has a mistake.") + " " + problem_text(exc)
         mark = getattr(exc, "problem_mark", None)
         line = mark.line + 1 if mark else None
     return Markup('{} <a href="{}" class="alert-link">{}</a>').format(

@@ -31,12 +31,11 @@ from flask import (
 from backup_server.config_file import DEFAULT_STORE_WARNING_DAYS
 from web import settings_form
 from web.auth import login_required
+from web.config_file import read_file
 from web.i18n import _
 from web.mail import server_label
 from web.routes.config_editor import (
     _check_local_paths,
-    _config_path,
-    _syntax_error,
     _validate,
     _write,
 )
@@ -60,18 +59,11 @@ def _finished_once(view):
 
 
 def _read() -> tuple[str, dict, dict | None]:
-    """The configuration's text, its settings, and what is wrong when it has
-    none: ``text``, and ``line`` when it is not valid YAML."""
-    path = _config_path()
-    text = path.read_text(encoding="utf-8") if path.exists() else ""
-    try:
-        config = yaml.safe_load(text)
-    except yaml.YAMLError as exc:
-        mark = getattr(exc, "problem_mark", None)
-        return text, {}, {"text": _syntax_error(exc), "line": mark.line + 1 if mark else None}
-    if config is not None and not isinstance(config, dict):
-        return text, {}, {"text": _validate(text)[0], "line": None}
-    return text, config or {}, None
+    """The configuration's text, its settings, and what is wrong when it
+    cannot be used: ``text``, and ``line`` when it is not valid YAML."""
+    file = read_file(current_app)
+    problem = {"text": file.problem, "line": file.line} if file.error else None
+    return file.text, file.settings, problem
 
 
 def _render(values: dict | None, errors: list[str], status: int = 200,

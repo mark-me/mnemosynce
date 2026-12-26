@@ -22,6 +22,7 @@ from apscheduler.triggers.cron import CronTrigger
 from backup_server.stop import StopSignal
 from web import settings_form, task_form
 from web.clock import server_zone, show
+from web.config_file import read_config, read_file, tasks_of
 from web.config_history import write_config
 from web.config_text import set_settings
 from web.dashboard_data import get_step_estimates
@@ -158,24 +159,17 @@ def _load_task_schedules(app) -> dict[str, str]:
     Returns:
         Ordered dict of task_name → cron expression for all scheduled tasks.
     """
-    import yaml as _yaml
-
-    config = _config_path(app)
-    if not config.exists():
-        return {}
-    try:
-        raw = _yaml.safe_load(config.read_text(encoding="utf-8")) or {}
-    except Exception as exc:
-        logger.warning("Could not read config for schedules: %s", exc)
-        return {}
-
     from backup_server.config_file import task_cron
 
+    file = read_file(app)
+    if file.error:
+        logger.warning("Could not read config for schedules: %s", file.error)
+
     result = {}
-    for task in raw.get("tasks") or []:
-        if not isinstance(task, dict) or not task.get("name"):
+    for task in tasks_of(file.settings):
+        if not task.get("name"):
             continue
-        if cron := task_cron(task, raw.get("schedule")):
+        if cron := task_cron(task, file.settings.get("schedule")):
             result[task["name"]] = cron
     return result
 
@@ -200,22 +194,10 @@ def load_task_names(app) -> list[str]:
     Raises:
         TaskConfigError: When the config or its task list is not valid.
     """
-    import yaml as _yaml
-
-    config = _config_path(app)
-    if not config.exists():
-        return []
-    try:
-        raw = _yaml.safe_load(config.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, _yaml.YAMLError) as exc:
-        raise TaskConfigError(
-            _("Could not read %(file)s: %(error)s", file=config.name, error=exc)) from exc
-    if raw is None:
-        return []
-    if not isinstance(raw, dict):
-        raise TaskConfigError(
-            _("%(file)s is not made of settings, each written as name: value", file=config.name))
-    tasks = raw.get("tasks") or []
+    config, file = _config_path(app), read_file(app)
+    if file.error:
+        raise TaskConfigError(file.problem) from file.error
+    tasks = file.settings.get("tasks") or []
     if not isinstance(tasks, list):
         raise TaskConfigError(_("'tasks' in %(file)s is not a list", file=config.name))
     names = []
@@ -238,21 +220,13 @@ def load_schedule(app) -> dict | None:
     Args:
         app: The Flask application instance.
     """
-    import yaml as _yaml
-
-    config = _config_path(app)
-    if not config.exists():
-        return None
-    try:
-        raw = _yaml.safe_load(config.read_text(encoding="utf-8")) or {}
-        sched = raw.get("schedule")
-        if isinstance(sched, dict) and sched.get("cron"):
-            sched.setdefault("enabled", False)
-            return sched
-        return None
-    except Exception as exc:
-        logger.warning("Could not read schedule from config: %s", exc)
-        return None
+    file = read_file(app)
+    if file.error:
+        logger.warning("Could not read schedule from config: %s", file.error)
+    sched = file.settings.get("schedule")
+    if isinstance(sched, dict) and sched.get("cron"):
+        return {"enabled": False, **sched}
+    return None
 
 
 def load_task_schedule(app, task_name: str) -> dict | None:
@@ -262,19 +236,8 @@ def load_task_schedule(app, task_name: str) -> dict | None:
         app: The Flask application instance.
         task_name: The task name to look up.
     """
-    import yaml as _yaml
-
-    config = _config_path(app)
-    if not config.exists():
-        return None
-    try:
-        raw = _yaml.safe_load(config.read_text(encoding="utf-8")) or {}
-        for task in raw.get("tasks", []):
-            if task.get("name") == task_name:
-                return task.get("schedule")
-        return None
-    except Exception:
-        return None
+    return next((task.get("schedule") for task in tasks_of(read_config(app))
+                 if task.get("name") == task_name), None)
 
 
 # The settings before the global schedule in the file, for a schedule that is new there
@@ -287,8 +250,10 @@ def _change_config(app, values: dict, task_name: str | None = None) -> None:
     leave the rest of it as it was; for what it raises, see
     ``web.config_text.set_settings()``: nothing is written then."""
     with _config_lock:
-        config = _config_path(app)
-        text = config.read_text(encoding="utf-8") if config.exists() else ""
+        config, file = _config_path(app), read_file(app)
+        if not file.readable:
+            raise file.error
+        text = file.text
         order = _ORDER if task_name is None else task_form.FIELDS
         written = set_settings(text, values, order, task_name)
         if written != text:
@@ -343,7 +308,6 @@ def load_email_settings(app) -> dict:
         DEFAULT_SUMMARY_TIME,
         summary_time,
     )
-    from web.mail import read_config
 
     raw = read_config(app)
     at = summary_time(raw.get("email_summary_time", DEFAULT_SUMMARY_TIME))
@@ -550,16 +514,15 @@ def _run_backup_locked(app, task_name: str | list[str] | None) -> None:
         logger.info("Scheduled backup starting — %s", label)
 
         # Read task names for the progress view, in the order they will run
-        try:
-            import yaml as _yaml
-            raw = _yaml.safe_load(Path(config_path).read_text(encoding="utf-8")) or {}
+        file = read_file(app)
+        if file.error or not file.exists:
+            task_names = list(wanted or [])
+        else:
             # Tasks that share a name are one, which is refused
-            task_names = list(dict.fromkeys(t["name"] for t in raw.get("tasks") or []
-                                            if isinstance(t, dict) and t.get("name")))
+            task_names = list(dict.fromkeys(t["name"] for t in tasks_of(file.settings)
+                                            if t.get("name") and isinstance(t["name"], str)))
             if wanted:
                 task_names = [name for name in task_names if name in wanted]
-        except Exception:
-            task_names = list(wanted or [])
 
         # The sync script reports its progress in a file in a private folder.
         # Without one (temporary storage full or read-only) the backup still

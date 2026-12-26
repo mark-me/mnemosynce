@@ -26,6 +26,39 @@ msgstr[1] "Te veel mislukte aanmeldingen. Probeer het over %(num)s minuten opnie
 msgid "Invalid username or password."
 msgstr "De gebruikersnaam of het wachtwoord klopt niet."
 
+#: src/web/config_file.py
+msgid "The configuration must be made of settings, each written as name: value."
+msgstr "De configuratie moet uit instellingen bestaan, elk geschreven als naam: waarde."
+
+#: src/web/config_file.py
+msgid "The configuration file is not text in UTF-8: save it as UTF-8 on the server."
+msgstr "Het configuratiebestand is geen tekst in UTF-8: sla het op de server op als UTF-8."
+
+#: src/web/config_file.py
+msgid ""
+"The configuration file cannot be read: check on the server that it is a file, and that Mnemosynce"
+" may read it."
+msgstr ""
+"Het configuratiebestand is niet te lezen: controleer op de server of het een bestand is, en of "
+"Mnemosynce het mag lezen."
+
+#: src/web/config_file.py
+msgid "The configuration has a value that cannot be read, such as a date that does not exist."
+msgstr "In de configuratie staat een waarde die niet te lezen is, zoals een datum die niet bestaat."
+
+#: src/web/config_file.py
+msgid "YAML syntax error: the text is not valid YAML."
+msgstr "Fout in de YAML: de tekst is geen geldige YAML."
+
+#: src/web/config_file.py
+#, python-format
+msgid ""
+"YAML syntax error on line %(line)s, column %(column)s: check the indentation, a missing colon, or"
+" a quote that is not closed."
+msgstr ""
+"Fout in de YAML op regel %(line)s, kolom %(column)s: let op het inspringen, een ontbrekende "
+"dubbele punt of een aanhalingsteken dat niet is gesloten."
+
 #: src/web/config_history.py
 msgid "Configuration editor"
 msgstr "Configuratie-editor"
@@ -1053,10 +1086,6 @@ msgstr ""
 "aan de container is gekoppeld."
 
 #: src/web/routes/config_editor.py
-msgid "The configuration must be made of settings, each written as name: value."
-msgstr "De configuratie moet uit instellingen bestaan, elk geschreven als naam: waarde."
-
-#: src/web/routes/config_editor.py
 #, python-format
 msgid "These settings are missing: %(keys)s"
 msgstr "Deze instellingen ontbreken: %(keys)s"
@@ -1084,19 +1113,6 @@ msgstr "Taak '%(task)s': het eigen schema"
 #: src/web/routes/config_editor.py
 msgid "'tasks' must be a list, in which each task starts with a dash (-)."
 msgstr "'tasks' moet een lijst zijn, waarin elke taak met een streepje (-) begint."
-
-#: src/web/routes/config_editor.py
-msgid "YAML syntax error: the text is not valid YAML."
-msgstr "Fout in de YAML: de tekst is geen geldige YAML."
-
-#: src/web/routes/config_editor.py
-#, python-format
-msgid ""
-"YAML syntax error on line %(line)s, column %(column)s: check the indentation, a missing colon, or"
-" a quote that is not closed."
-msgstr ""
-"Fout in de YAML op regel %(line)s, kolom %(column)s: let op het inspringen, een ontbrekende "
-"dubbele punt of een aanhalingsteken dat niet is gesloten."
 
 #: src/web/routes/config_editor.py
 #, python-format
@@ -1790,16 +1806,6 @@ msgstr "Er wordt een backup gemaakt, iets teruggezet of gecontroleerd: importeer
 #: src/web/routes/transfer.py
 msgid "The import is cancelled; nothing was changed."
 msgstr "Het importeren is geannuleerd; er is niets veranderd."
-
-#: src/web/scheduler.py
-#, python-format
-msgid "Could not read %(file)s: %(error)s"
-msgstr "Kon %(file)s niet lezen: %(error)s"
-
-#: src/web/scheduler.py
-#, python-format
-msgid "%(file)s is not made of settings, each written as name: value"
-msgstr "%(file)s bestaat niet uit instellingen, elk geschreven als naam: waarde"
 
 #: src/web/scheduler.py
 #, python-format

@@ -24,8 +24,8 @@ from backup_server.database import LogDB
 from backup_server.notify import Notification
 from backup_server.stale_warning import compose, subject
 from web.clock import server_zone
+from web.config_file import read_config
 from web.i18n import ngettext
-from web.mail import read_config
 from web.tell import tell
 
 logger = logging.getLogger(__name__)

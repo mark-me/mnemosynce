@@ -48,9 +48,9 @@ from web import scheduler, snapshot_chart, snapshot_compare
 from web import snapshot_browser as browser
 from web.auth import login_required
 from web.clock import show_unix
+from web.config_file import read_config
 from web.dashboard_data import format_bytes
 from web.i18n import _
-from web.mail import read_config
 from web.setup_guard import setup_complete_required
 
 bp = Blueprint("snapshots", __name__, url_prefix="/snapshots")

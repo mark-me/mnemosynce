@@ -23,7 +23,7 @@ from backup_server.database import LogDB
 from backup_server.notify import Notification
 from web import snapshot_browser as browser
 from web.clock import server_zone
-from web.mail import read_config
+from web.config_file import read_config
 from web.tell import tell
 
 logger = logging.getLogger(__name__)

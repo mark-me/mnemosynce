@@ -45,12 +45,13 @@ from markupsafe import escape
 from backup_server.config_file import email_addresses
 from web import settings_form, task_form
 from web.auth import login_required
+from web.config_file import read_file, tasks_of
 from web.config_text import add_task
 from web.i18n import N_, _
-from web.mail import read_config, server_label
+from web.mail import server_label
 from web.routes import general
 from web.routes import tasks as task_pages
-from web.routes.config_editor import _config_path, _read_raw, _validate, _write
+from web.routes.config_editor import _config_path, _errors, _shown, _write
 from web.routes.connections import notifications
 from web.routes.ssh_keys import _config_hosts, _list_keys, remote_store
 from web.scheduler import get_job_status, load_schedule
@@ -354,7 +355,7 @@ def _not_for_the_task_form():
     app = current_app._get_current_object()
     if general._read()[2] or not get_setup_status(app)["stores"]:
         return redirect(url_for("setup.step_stores"))
-    if _validate(_read_raw()):
+    if _errors(read_file(app)):
         return redirect(url_for("setup.step_config"))
     return None
 
@@ -384,7 +385,7 @@ def step_tasks():
     if not status["tasks"]:
         return _render_task(task_form.form_values(None))
     return render_template("web/wizard_tasks.html", **_step_context(status),
-                           tasks=task_pages._tasks(general._read()[1]),
+                           tasks=tasks_of(general._read()[1]),
                            next_url=_next_url(status, "tasks"))
 
 
@@ -473,17 +474,16 @@ def step_config():
     """
     app = current_app._get_current_object()
     status = get_setup_status(app)
-    file_exists = _config_path().exists()
-    raw = _read_raw()
-    errors = _validate(raw) if file_exists else []
-    example_task = file_exists and not errors and not (yaml.safe_load(raw).get("tasks"))
+    file = read_file(app)
+    raw, errors = _shown(file), _errors(file)
+    example_task = file.exists and not errors and not file.settings.get("tasks")
     if example_task:
         raw = add_task(raw, _EXAMPLE_TASK)
     return render_template(
         "web/wizard_config.html",
         **_step_context(status),
         raw_yaml=raw,
-        file_exists=file_exists,
+        file_exists=file.exists,
         example_task=example_task,
         errors=errors,
         next_url=_next_url(status, "tasks") if status["tasks"] else None,
@@ -561,19 +561,11 @@ def step_connections():
         rh["key_name"] = key["name"] if key else None
         rh["public_key"] = key["public_key"] if key else None
     # Pre-fill the email test field with the report recipient from config.
-    try:
-        config_path = _config_path()
-        if config_path.exists():
-            parsed = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
-            ctx["email_report"] = parsed.get("email_report", "")
-        else:
-            ctx["email_report"] = ""
-    except Exception:
-        ctx["email_report"] = ""
+    config = read_file(app).settings
+    ctx["email_report"] = config.get("email_report", "")
     ctx["mail_server"] = server_label(app)
     ctx.update(notifications(app))
     # Without addresses in the configuration no email is sent: nothing to test
-    config = read_config(app)
     ctx["email_off"] = bool(config) and email_addresses(config) is None
     return render_template("web/wizard_connections.html", **ctx)
 
