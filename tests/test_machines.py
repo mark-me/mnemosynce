@@ -12,7 +12,7 @@ import yaml
 from config import key_hosts
 from tests.other_machine import HOST_KEY
 from web.machines import machines, other_keys
-from web.setup_state import mark_connection_tested
+from web.setup_state import get_setup_status, mark_connection_tested, mark_setup_complete
 
 needs_ssh_keygen = pytest.mark.skipif(not shutil.which("ssh-keygen"), reason="needs ssh-keygen")
 STORE = "backup@nas:/volume1"
@@ -306,3 +306,39 @@ def test_an_installation_halfway_goes_on_where_it_was(server, client, key, teste
     for login in tested:
         server.tested(login)
     assert client.get("/setup/").location == f"/setup/{step}"
+
+
+# --- in the setup checklist (#367) -----------------------------------------------------------
+
+
+@needs_ssh_keygen
+def test_a_mounted_key_counts_in_the_checklist_and_the_wizard(app, server, client, tmp_path):
+    server.config(photos="/srv/photos")
+    server.trust("nas")
+    server.tested("backup@nas")
+    # Without any key it is missing
+    assert client.get("/setup/").location == "/setup/machines"
+    with app.app_context():
+        assert not get_setup_status(app)["ssh_key"]
+        mark_setup_complete()
+    page = client.get("/dashboard/").get_data(as_text=True)
+    assert "Go to the machines" in page and _badge(page) == "bg-warning text-dark"
+
+    server.mount(tmp_path)
+    with app.app_context():
+        assert get_setup_status(app)["ssh_key"] and get_setup_status(app)["machines"]
+    page = client.get("/dashboard/").get_data(as_text=True)      # the schedule is still missing
+    assert "Go to the machines" not in page and _badge(page) == "bg-success"
+    assert server.machines()["nas"]["ready"]
+
+
+def _badge(page) -> str:
+    """The colour of the SSH key in the checklist on the dashboard."""
+    return re.search(r'<span class="badge ([^"]+)">(?:(?!</span>).)*SSH Key', page, re.S)[1]
+
+
+def test_a_setup_with_a_mounted_key_goes_past_the_machines(server, client, tmp_path):
+    server.mount(tmp_path)
+    server.config(photos="/srv/photos")
+    server.tested("backup@nas")
+    assert client.get("/setup/").location == "/setup/schedule"

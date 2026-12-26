@@ -9,7 +9,8 @@ survive logging in again and restarting the server.
 The four checks are:
 
 1. **config** — ``backup_config.yml`` exists and passes structural validation.
-2. **ssh_key** — at least one ed25519 keypair exists in ``SSH_KEY_DIR``.
+2. **ssh_key** — at least one ed25519 keypair exists in ``SSH_KEY_DIR``, or a
+   key is mounted into the container.
    Automatically satisfied when the config has no remote sources.
 3. **connection** — every remote host in the config (the remote store and
    remote sources) has passed an SSH connection test. A host that is new in
@@ -51,6 +52,7 @@ from flask import current_app
 
 from backup_server.config_file import EMAIL_KEYS, REQUIRED_KEYS, email_addresses, task_cron
 from backup_server.remote import remote
+from config import key_hosts
 from web.config_file import read_file, tasks_of
 
 logger = logging.getLogger(__name__)
@@ -87,19 +89,22 @@ def _check_config(parsed: dict | None) -> bool:
 
 
 def _check_ssh_key(app) -> bool:
-    """Return True if at least one complete SSH keypair exists in SSH_KEY_DIR.
+    """Return True if there is an SSH key to log in with: a complete keypair
+    in SSH_KEY_DIR, or a key that is mounted into the container.
 
     A complete keypair has both a private key file and a corresponding
-    ``.pub`` file.
+    ``.pub`` file. A mounted key is offered to every host
+    (``config.key_hosts``), and needs no ``.pub`` file.
 
     Args:
         app: The Flask application instance.
 
     Returns:
-        bool: ``True`` when at least one valid keypair is found.
+        bool: ``True`` when there is at least one key.
     """
     ssh_dir = Path(app.config["SSH_KEY_DIR"])
-    return any(pub.with_suffix("").exists() for pub in ssh_dir.glob("*.pub"))
+    return bool(key_hosts.mounted_keys()) or any(
+        pub.with_suffix("").exists() for pub in ssh_dir.glob("*.pub"))
 
 
 def _check_schedule(parsed: dict | None) -> bool:

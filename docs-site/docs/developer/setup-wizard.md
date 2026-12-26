@@ -36,7 +36,7 @@ Two steps of the wizard look further into a valid config: `stores` is `True` whe
 
 #### 2. `ssh_key`
 
-`_check_ssh_key(app)` returns `True` when at least one `*.pub` file in `SSH_KEY_DIR` has a matching private key file alongside it.
+`_check_ssh_key(app)` returns `True` when at least one `*.pub` file in `SSH_KEY_DIR` has a matching private key file alongside it, or a key is mounted into the container (`key_hosts.mounted_keys()`), as that one is offered to every host too.
 
 **Auto-satisfied** when `has_remote_sources` is `False` (the store and all task sources are local paths).
 

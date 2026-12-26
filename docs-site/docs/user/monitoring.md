@@ -159,7 +159,7 @@ Mnemosynce only notices a source without any file:
 
 ### When setup is not complete {#readiness-strip}
 
-When the configuration, the SSH key, the connection test or the schedule is not in order, a bar at the top of the dashboard says which, with a link to the page to fix it. For the connection test, it names the machines that have not passed yet; the **:lucide-wifi: Test connections** page lists every host in the configuration with a button to test it.
+When the configuration, the SSH key, the connection test or the schedule is not in order, a bar at the top of the dashboard says which, with a link to the page to fix it. For the connection test, it names the machines that have not passed yet; the [Machines page](ssh-keys.md#the-machines-page) says for each what is still to do.
 
 ### Full history
 
