@@ -6,9 +6,9 @@ icon: lucide/history
 
 Backups run by themselves on a schedule, and you can start one yourself at any time. All tasks follow one schedule, unless you give a task its own.
 
-## :lucide-history: Global schedule {#global-default-schedule}
+## :lucide-calendar-clock: Global schedule {#global-default-schedule}
 
-Go to **:lucide-history: Schedule** in the menu (or the Schedule step of the setup wizard) and fill in **Global schedule**. It is for every task without a schedule of its own.
+Go to **Settings → :lucide-calendar-clock: Schedule** (or the Schedule step of the setup wizard) and fill in **Global schedule**. It is for every task without a schedule of its own.
 
 ![The Schedule page: the global schedule, and every task with its schedule and next run](../images/screens/schedule-light.webp#only-light){ .screenshot loading=lazy }
 ![The Schedule page: the global schedule, and every task with its schedule and next run](../images/screens/schedule-dark.webp#only-dark){ .screenshot loading=lazy }

@@ -8,9 +8,6 @@
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
   <h1 class="h4 mb-0"><i class="bi bi-list-check me-2" aria-hidden="true"></i>{{ _("Tasks") }} {{ help.page_help(help_page, help_anchor) }}</h1>
   <div class="ms-auto d-flex flex-wrap gap-2">
-    <a href="{{ url_for('config_editor.editor') }}" class="btn btn-sm btn-outline-secondary">
-      <i class="bi bi-file-earmark-code me-1" aria-hidden="true"></i>{{ _("YAML editor") }}
-    </a>
     {% if tasks and not broken %}
     <button type="button" class="btn btn-sm btn-outline-secondary" id="look-start">
       <i class="bi bi-search me-1" aria-hidden="true"></i>{{ _("Look for databases") }}

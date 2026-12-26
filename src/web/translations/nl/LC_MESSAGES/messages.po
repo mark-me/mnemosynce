@@ -3493,8 +3493,16 @@ msgid "Open or close the menu"
 msgstr "Menu openen of sluiten"
 
 #: src/web/templates/web/base.html
+msgid "History"
+msgstr "Geschiedenis"
+
+#: src/web/templates/web/base.html
 msgid "Settings"
 msgstr "Instellingen"
+
+#: src/web/templates/web/base.html
+msgid "For advanced users"
+msgstr "Voor gevorderden"
 
 #: src/web/templates/web/base.html
 msgid "Language"
@@ -3517,10 +3525,14 @@ msgid "Version"
 msgstr "Versie"
 
 #: src/web/templates/web/base.html src/web/templates/web/config_editor.html
-#: src/web/templates/web/config_history.html src/web/templates/web/dashboard.html
-#: src/web/templates/web/wizard_config.html
-msgid "Configuration"
-msgstr "Configuratie"
+msgid "Configuration file (YAML)"
+msgstr "Configuratiebestand (YAML)"
+
+#: src/web/templates/web/base.html src/web/templates/web/config_editor.html
+#: src/web/templates/web/config_history.html src/web/templates/web/config_version.html
+#: src/web/templates/web/transfer_review.html
+msgid "Earlier settings"
+msgstr "Eerdere instellingen"
 
 #: src/web/templates/web/base.html src/web/templates/web/dashboard.html
 msgid "Close"
@@ -3552,11 +3564,13 @@ msgstr "Verhuizen naar een andere server"
 #: src/web/templates/web/config_editor.html
 #, python-format
 msgid ""
-"Change the configuration below and click <strong>Save</strong>. It is the file "
-"<code>%(path)s</code>."
+"This is the file behind <a href=\"%(general)s\">General</a>, <a href=\"%(tasks)s\">Tasks</a> and "
+"<a href=\"%(schedule)s\">Schedule</a>. You do not need to edit it: those pages write it for you. "
+"It is <code>%(path)s</code>."
 msgstr ""
-"Pas hieronder de configuratie aan en klik op <strong>Opslaan</strong>. Het is het bestand "
-"<code>%(path)s</code>."
+"Dit is het bestand achter <a href=\"%(general)s\">Algemeen</a>, <a href=\"%(tasks)s\">Taken</a> "
+"en <a href=\"%(schedule)s\">Schema</a>. Je hoeft het niet te bewerken: die pagina's schrijven het"
+" voor je. Het is <code>%(path)s</code>."
 
 #: src/web/templates/web/config_editor.html
 msgid "Discard all unsaved edits?"
@@ -3578,10 +3592,6 @@ msgstr ""
 "Gemaakt van de database-instellingen van deze taken: elke opdracht loopt op de machine van de "
 "bron, vlak voor de backup van de taak."
 
-#: src/web/templates/web/config_editor.html src/web/templates/web/config_version.html
-msgid "History"
-msgstr "Geschiedenis"
-
 #: src/web/templates/web/config_editor.html src/web/templates/web/wizard_config.html
 msgid "Saved"
 msgstr "Opgeslagen"
@@ -3591,18 +3601,15 @@ msgid "Not saved yet"
 msgstr "Nog niet opgeslagen"
 
 #: src/web/templates/web/config_history.html
-msgid "History of the configuration"
-msgstr "Geschiedenis van de configuratie"
-
-#: src/web/templates/web/config_history.html
 #, python-format
 msgid ""
-"Every version of <code>backup_config.yml</code>, newest first, with what changed against the "
-"version before. They are kept in <code>%(folder)s/config_history</code>."
+"The settings after each save, newest first, with what changed in the file. When a change turns "
+"out wrong, go back to a version before it. They are kept in "
+"<code>%(folder)s/config_history</code>."
 msgstr ""
-"Nog niet opgeslagen: je wijzigt waar de snapshots naartoe gaan.Elke versie van "
-"<code>backup_config.yml</code>, de nieuwste eerst, met wat er is gewijzigd ten opzichte van de "
-"versie ervoor. Ze worden bewaard in <code>%(folder)s/config_history</code>."
+"De instellingen na elke keer opslaan, de nieuwste eerst, met wat er in het bestand veranderde. "
+"Blijkt een wijziging verkeerd, ga dan terug naar een versie van daarvoor. Ze worden bewaard in "
+"<code>%(folder)s/config_history</code>."
 
 #: src/web/templates/web/config_history.html
 msgid "Current"
@@ -4029,6 +4036,10 @@ msgstr "%(size)s vrij"
 msgid "Space"
 msgstr "Ruimte"
 
+#: src/web/templates/web/dashboard.html src/web/templates/web/wizard_config.html
+msgid "Configuration"
+msgstr "Configuratie"
+
 #: src/web/templates/web/general.html
 msgid "The settings that concern every task."
 msgstr "De instellingen die voor elke taak gelden."
@@ -4161,10 +4172,6 @@ msgstr "Snelheidslimiet bij het versturen"
 #: src/web/templates/web/general.html src/web/templates/web/task_form.html
 msgid "The speed of the sync in the documentation"
 msgstr "De snelheid van het versturen, in de documentatie"
-
-#: src/web/templates/web/general.html src/web/templates/web/tasks.html
-msgid "YAML editor"
-msgstr "YAML-editor"
 
 #: src/web/templates/web/general.html src/web/templates/web/wizard_machines.html
 msgid "Notifications"
@@ -5320,10 +5327,6 @@ msgstr[0] "%(num)s uitgevoerde taak"
 msgstr[1] "%(num)s uitgevoerde taken"
 
 #: src/web/templates/web/transfer_review.html
-msgid "Configuration history"
-msgstr "Geschiedenis van de configuratie"
-
-#: src/web/templates/web/transfer_review.html
 #, python-format
 msgid "%(num)s version"
 msgid_plural "%(num)s versions"
@@ -5343,13 +5346,13 @@ msgstr ""
 #, python-format
 msgid ""
 "<strong>This server has a configuration.</strong> The import replaces it, and its run history; "
-"the configuration it replaces stays in the <a href=\"%(url)s\" class=\"alert-link\">history of "
-"the configuration</a>. Keys of the same name are replaced; other keys stay."
+"the configuration it replaces stays in the <a href=\"%(url)s\" class=\"alert-link\">earlier "
+"settings</a>. Keys of the same name are replaced; other keys stay."
 msgstr ""
 "<strong>Deze server heeft al een configuratie.</strong> Het importeren vervangt die, en ook de "
-"geschiedenis van de backups; de vervangen configuratie blijft in de <a href=\"%(url)s\" class"
-"=\"alert-link\">geschiedenis van de configuratie</a>. Sleutels met dezelfde naam worden "
-"vervangen; andere sleutels blijven."
+"geschiedenis van de backups; de vervangen configuratie blijft bij de <a href=\"%(url)s\" class"
+"=\"alert-link\">eerdere instellingen</a>. Sleutels met dezelfde naam worden vervangen; andere "
+"sleutels blijven."
 
 #: src/web/templates/web/transfer_review.html
 msgid "A run is going on: import when it is done."

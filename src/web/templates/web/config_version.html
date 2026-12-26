@@ -7,11 +7,11 @@
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h1 class="h4 mb-0"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>{% trans when=version.shown %}Version of {{ when }}{% endtrans %}
+  <h1 class="h4 mb-0"><i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>{% trans when=version.shown %}Version of {{ when }}{% endtrans %}
     <span class="badge bg-secondary fw-normal ms-1">{{ version.label }}</span>
     {{ help.page_help(help_page, help_anchor) }}</h1>
   <a href="{{ url_for('config_editor.history_list') }}" class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("History") }}
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Earlier settings") }}
   </a>
 </div>
 

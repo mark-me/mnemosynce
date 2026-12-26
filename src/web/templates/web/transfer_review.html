@@ -19,7 +19,7 @@
       <dd class="col-sm-8">{{ manifest.host_keys }}</dd>
       <dt class="col-sm-4">{{ _("Run history") }}</dt>
       <dd class="col-sm-8">{{ ngettext("%(num)s task run", "%(num)s task runs", manifest.runs) }}</dd>
-      <dt class="col-sm-4">{{ _("Configuration history") }}</dt>
+      <dt class="col-sm-4">{{ _("Earlier settings") }}</dt>
       <dd class="col-sm-8">{{ ngettext("%(num)s version", "%(num)s versions", manifest.config_versions) }}</dd>
     </dl>
     {% if manifest.mounted_keys %}
@@ -32,8 +32,8 @@
 {% if replaces %}
 <div class="alert alert-warning" style="max-width: 48rem" id="replaces">
   {% trans url=url_for('config_editor.history_list') %}<strong>This server has a configuration.</strong> The import replaces it, and its run history; the
-  configuration it replaces stays in the <a href="{{ url }}" class="alert-link">history
-  of the configuration</a>. Keys of the same name are replaced; other keys stay.{% endtrans %}
+  configuration it replaces stays in the <a href="{{ url }}" class="alert-link">earlier
+  settings</a>. Keys of the same name are replaced; other keys stay.{% endtrans %}
 </div>
 {% endif %}
 

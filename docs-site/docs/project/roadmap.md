@@ -25,12 +25,14 @@ The settings ask for less: what belongs together is on one page, and what you ra
 - ✅ One page for the machines, with the key, the host key and the test of each, instead of *SSH Keys* and *Connections* · [Design](features/one-page-for-the-machines.md) · [#347](https://github.com/mark-me/mnemosynce/issues/347)
 - ✅ One table on the space page, with a choice between the local and the remote store · [Design](features/one-space-table.md) · [#348](https://github.com/mark-me/mnemosynce/issues/348)
 - ✅ Shorter forms for a task and the general settings, with what you rarely set folded · [Design](features/shorter-forms.md) · [#349](https://github.com/mark-me/mnemosynce/issues/349)
+- ✅ A menu with the history in it and the schedule under *Settings*, where the configuration file is apart, for advanced users · [Design](features/clearer-menu.md) · [#372](https://github.com/mark-me/mnemosynce/issues/372)
 
 ### 📬 v1.8.0 · In your language {#v180}
 
-What Mnemosynce sends is in the language you choose, as the web UI is already.
+What Mnemosynce sends is in the language you choose, as the web UI is already. What it is doing and what it did are on one page.
 
 - Emails and notifications in Dutch or English, with a setting for it · [Design](features/emails-in-your-language.md) · [#350](https://github.com/mark-me/mnemosynce/issues/350)
+- One page, *Activity*, for the run that is going and the history · [Design](features/activity-page.md) · [#373](https://github.com/mark-me/mnemosynce/issues/373)
 
 ### 🗓️ v1.9.0 · Choose what is kept {#v190}
 

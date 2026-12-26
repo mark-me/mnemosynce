@@ -338,10 +338,10 @@ def _buttons(page: Page) -> list[str]:
 
 
 def test_the_buttons_of_the_editor(show, app):
-    assert _buttons(show("/config/")) == ["History", "Save", "Discard changes", "Cancel"]
+    assert _buttons(show("/config/")) == ["Earlier settings", "Save", "Discard changes", "Cancel"]
     assert _buttons(show("/setup/config")) == ["Back", "Save configuration", "Next"]
     app.config["CONFIG_PATH"].unlink()
-    assert _buttons(show("/config/")) == ["History", "Save", "Cancel"]
+    assert _buttons(show("/config/")) == ["Earlier settings", "Save", "Cancel"]
     assert _buttons(show("/setup/config")) == ["Back", "Save configuration"]
 
 

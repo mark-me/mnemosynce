@@ -137,9 +137,11 @@ nav = [
         { "One page for the machines"    = "project/features/one-page-for-the-machines.md" },
         { "One table for the space"      = "project/features/one-space-table.md" },
         { "Shorter forms"                = "project/features/shorter-forms.md" },
+        { "A menu that follows what you do" = "project/features/clearer-menu.md" },
       ]},
       { "v1.8.0 · In your language" = [
         { "Emails and notifications in your language"= "project/features/emails-in-your-language.md" },
+        { "One page for what runs and what ran" = "project/features/activity-page.md" },
       ]},
       { "v1.9.0 · Choose what is kept" = [
         { "Set the retention policy"     = "project/features/set-the-retention.md" },
