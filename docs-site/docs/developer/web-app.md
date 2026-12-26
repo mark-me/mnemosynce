@@ -244,7 +244,7 @@ Besides the steps and the log, a snapshot carries what the progress bars need:
 | `kind` | `backup`, `restore` or `check`: `state.start(kind="restore")` gives the one step `restore` (`RESTORE_STEPS`), `kind="check"` the one step `check` (`CHECK_STEPS`); a check of several tasks has `tasks`, and starts the step over for each |
 | `restore` | `{files, bytes, files_total, bytes_total, at}` of a restore, once it counted what it puts back: what it did so far, and the path rsync is at |
 | `check` | The same for a check (`kind` `check`, the one step `check` of `CHECK_STEPS`): the files and bytes of the snapshot read, of all it holds |
-| `stoppable`, `stopping`, `stopped` | Whether the pages offer **Stop**: while a backup or a check runs, not a restore; whether it was asked; and whether the backup that ended was stopped |
+| `stoppable`, `stopping`, `stopped` | Whether the pages offer **Stop**: while a backup or a check runs, not a restore; whether it was asked; and whether the backup or the check that ended was stopped. A stop leaves `success` true, unless something failed, or a check found a fault, before it |
 | `now` | The server's time, so the page computes elapsed time on the server's clock |
 
 The page redraws the bars every second between events, so the backup bar moves without new data.

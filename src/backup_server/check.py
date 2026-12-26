@@ -168,8 +168,10 @@ class Check:
         s["dt_end"] = self.now()
         s["message"] = message or self._done_text()
         s["success"] = s["completed"] and not s["faults"]
-        level = logging.INFO if s["success"] else logging.ERROR
-        self._event(s["message"], "step_end", success=s["success"], level=level)
+        # A stop is no failure, unless a fault was found by then
+        stopped = s["stopped"] and not s["faults"]
+        level = logging.INFO if s["success"] or stopped else logging.ERROR
+        self._event(s["message"], "step_end", success=s["success"], stopped=stopped, level=level)
         return s
 
     # ------------------------------------------------------------------

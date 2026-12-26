@@ -338,9 +338,13 @@ def _run_checks_locked(app, checks: list, label: str | None) -> None:
                             _current_check = None
                     log_db.end_check(id_check, status)
                     if len(checks) > 1:
-                        state.task_ended(check.task, status["success"])
+                        state.task_ended(check.task, status["success"],
+                                         stopped=status["stopped"] and not status["faults"])
                     ended.append({**status, "id": id_check})
-            state.finish(success=len(ended) == len(checks) and all(s["success"] for s in ended))
+            # As for a backup: a stop is no failure, but what failed before it is
+            state.finish(
+                success=all(s["success"] or (s["stopped"] and not s["faults"]) for s in ended),
+                stopped=len(ended) < len(checks) or any(s["stopped"] for s in ended))
         except Exception as exc:
             state.add_line(f"[ERROR] {exc}")
             state.finish(success=False)

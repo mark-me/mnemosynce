@@ -2536,6 +2536,15 @@ msgid "The restore failed: see Details"
 msgstr "Het terugzetten is mislukt: zie Details"
 
 #: src/web/static/js/run_status.js
+#, python-format
+msgid "Stopped: %(done)s of %(total)s tasks checked, no fault found so far"
+msgstr "Gestopt: %(done)s van %(total)s taken gecontroleerd, tot dan toe geen fout gevonden"
+
+#: src/web/static/js/run_status.js
+msgid "Stopped: no fault found so far"
+msgstr "Gestopt: tot dan toe geen fout gevonden"
+
+#: src/web/static/js/run_status.js
 msgid "No faults found"
 msgstr "Geen fouten gevonden"
 

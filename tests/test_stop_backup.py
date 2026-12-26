@@ -551,6 +551,16 @@ def test_the_page_says_what_a_stop_does_and_did():
     failed = _js("R.outcome(snap)", {**ended, "results": {"a": False, "b": None}})
     assert not failed.get("stopped") and "a" in failed["text"]
 
+    # A check: of one snapshot, and the monthly one
+    check = {**ended, "kind": "check"}
+    assert _js("R.outcome(snap)", {**check, "tasks": [], "results": {}}) == {
+        "ok": False, "stopped": True, "text": "Stopped: no fault found so far"}
+    assert _js("R.outcome(snap)", {**check, "results": {"a": True, "b": None}}) == {
+        "ok": False, "stopped": True,
+        "text": "Stopped: 1 of 3 tasks checked, no fault found so far"}
+    fault = _js("R.outcome(snap)", {**check, "success": False, "results": {"a": False, "b": None}})
+    assert not fault.get("stopped") and fault["text"].startswith("Faults found")
+
 
 # --- A removal that is cut short, by a restart rather than by Stop -----------
 
