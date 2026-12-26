@@ -20,7 +20,7 @@ The settings ask for less: what belongs together is on one page, and what you ra
 
 - ✅ Planning the backups and running them in two modules, with nothing changed in what they do · [Design](features/planning-and-running.md) · [#346](https://github.com/mark-me/mnemosynce/issues/346)
 - ✅ A stop between two tasks of the monthly check that is not lost · [#361](https://github.com/mark-me/mnemosynce/issues/361)
-- A check you stopped that does not show as failed · [#365](https://github.com/mark-me/mnemosynce/issues/365)
+- ✅ A check you stopped that does not show as failed · [#365](https://github.com/mark-me/mnemosynce/issues/365)
 - ✅ A mounted key that counts as an SSH key on the dashboard · [#367](https://github.com/mark-me/mnemosynce/issues/367)
 - ✅ One page for the machines, with the key, the host key and the test of each, instead of *SSH Keys* and *Connections* · [Design](features/one-page-for-the-machines.md) · [#347](https://github.com/mark-me/mnemosynce/issues/347)
 - One table on the space page, with a choice between the local and the remote store · [Design](features/one-space-table.md) · [#348](https://github.com/mark-me/mnemosynce/issues/348)

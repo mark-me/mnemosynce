@@ -17,6 +17,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ### 🩹 Fixed
 
+- A check that you stop shows as *Stopped* on the progress view and the dashboard, as a backup does, and the monthly check says how many tasks it checked. It showed as *Failed*. A check that found a fault before you stopped it still does ([#365](https://github.com/mark-me/mnemosynce/issues/365))
 - A key that is mounted into the container, such as one from sops-nix, counts as an SSH key in the setup checklist on the dashboard and in the setup wizard. With only such a key, the checklist kept saying that the key was missing ([#367](https://github.com/mark-me/mnemosynce/issues/367))
 - **Stop** ends the monthly check at any moment. When it came just between two tasks, the page said that the run had ended, and the check went on with the next task ([#361](https://github.com/mark-me/mnemosynce/issues/361))
 

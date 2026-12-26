@@ -481,6 +481,30 @@ def test_a_running_check_can_be_stopped_from_the_progress_view(app, client, web,
     _wait_for_the_run()
     (found,) = LogDB(str(app.config["DB_PATH"])).checks()
     assert found["stopped"] and not found["success"]
+    snap = state.snapshot()
+    assert snap["success"] and snap["stopped"]
+    assert [step["state"] for step in snap["steps"]] == ["stopped"]
+    page = client.get("/progress/").get_data(as_text=True)
+    badge = page.split('id="status-badge"')[1].split("</span>")[0]
+    assert "Stopped" in badge and "bg-secondary" in badge
+
+
+@pytest.mark.parametrize("damaged, ended, level", [(False, "stopped", "INFO"),
+                                                   (True, "failed", "ERROR")])
+def test_the_step_of_a_stopped_check_failed_only_with_a_fault(store, caplog, damaged, ended,
+                                                              level):
+    if damaged:
+        _write(store[1] / "docs" / SNAP / "letter.txt", "other")
+    check = _check(store, REMOTE)
+    check.on_progress = lambda files, size, at: at == "letter.txt" and check.stop()
+    with caplog.at_level("INFO", logger="backup_server"):
+        assert check.run()["stopped"]
+    record = [r for r in caplog.records if getattr(r, "progress", None)][-1]
+    assert record.levelname == level
+    state.start(task_name="check", kind="check")
+    runs._apply_progress_event(record.progress)
+    assert state.snapshot()["steps"][0]["state"] == ended
+    state.finish(success=False)
 
 
 def test_stopping_without_a_check_does_nothing(client, web):

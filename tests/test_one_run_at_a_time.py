@@ -244,9 +244,10 @@ def test_a_run_gives_back_its_place_however_it_ends(bench, monkeypatch, kind, en
             bench.let_go.set()
         thread.join(10)
         assert not state.snapshot()["active"]
-        # A backup that was stopped is no failure; a check that was did not complete
-        assert state.snapshot()["success"] is (ending == "done"
-                                               or (kind, ending) == ("backup", "stopped"))
+        # A run that was stopped is no failure
+        snap = state.snapshot()
+        assert snap["success"] is (ending in ("done", "stopped"))
+        assert snap["stopped"] is (ending == "stopped")
     assert not runs.is_run_active()
     assert not runs.stop_run()  # nothing is left to stop
     assert logging.getLogger("backup_server").handlers == handlers
@@ -336,11 +337,42 @@ def test_a_stop_at_any_moment_ends_the_monthly_check(bench, monkeypatch, moment,
     assert answers == [True]
     assert len(bench.begun) == checked
     snap = state.snapshot()
-    assert not snap["active"] and snap["success"] is False  # not every task was checked
+    # Not every task was checked, and none has a fault
+    assert not snap["active"] and snap["success"] and snap["stopped"]
+    assert snap["results"] == ({"docs": moment == "end_check" or None} if checked else {})
     # The next one checks every task again
     bench.begun.clear()
     bench.run("monthly check")
-    assert len(bench.begun) == 2 and state.snapshot()["success"]
+    assert len(bench.begun) == 2
+    snap = state.snapshot()
+    assert snap["success"] and not snap["stopped"]
+
+
+@pytest.mark.parametrize("first, second, success, stopped, results", [
+    # The first task had a fault, or was not checked, before the stop
+    ({"faults": 1, "completed": True}, {"stopped": True}, False, True,
+     {"docs": False, "photos": None}),
+    ({}, {"stopped": True}, False, True, {"docs": False, "photos": None}),
+    # The check that was stopped had found a fault by then
+    ({"success": True}, {"stopped": True, "faults": 2}, False, True,
+     {"docs": True, "photos": False}),
+    ({"success": True}, {"stopped": True}, True, True, {"docs": True, "photos": None}),
+    # Stop came when the last one was as good as done
+    ({"success": True}, {"success": True}, True, False, {"docs": True, "photos": True}),
+])
+def test_a_fault_before_the_stop_still_counts(bench, monkeypatch, first, second, success, stopped,
+                                              results):
+    answers = [first, second]
+
+    def check(self, total=None, on_count=None):
+        if len(answers) == 1:
+            assert runs.stop_run()
+        return {**self.refuse(REFUSED % "checked"), **answers.pop(0)}
+
+    monkeypatch.setattr(Check, "run", check)
+    bench.run("monthly check")
+    snap = state.snapshot()
+    assert (snap["success"], snap["stopped"], snap["results"]) == (success, stopped, results)
 
 
 def test_a_stop_after_the_last_task_was_checked_stops_nothing(bench, monkeypatch):

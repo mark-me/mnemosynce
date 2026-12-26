@@ -108,7 +108,7 @@ class RunState:
     # many, and the path rsync is at
     _restore: dict | None = None
     # Whether a person asked to stop the run (a restore cannot be stopped), and
-    # whether the backup that ended was
+    # whether the backup or the check that ended was
     stopping: bool = False
     stopped: bool = False
     _lines: list = field(default_factory=list)

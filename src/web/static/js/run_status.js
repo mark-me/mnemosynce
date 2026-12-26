@@ -155,6 +155,14 @@
                           : { ok: false, text: _("The restore failed: see Details") };
     }
     if (snap.kind === "check") {
+      if (snap.success && snap.stopped) {
+        const all = (snap.tasks || []).length;
+        const done = Object.values(snap.results || {}).filter(ok => ok).length;
+        return { ok: false, stopped: true,
+                 text: all > 1
+                   ? _("Stopped: %(done)s of %(total)s tasks checked, no fault found so far", { done, total: all })
+                   : _("Stopped: no fault found so far") };
+      }
       return snap.success ? { ok: true, text: _("No faults found") }
                           : { ok: false, text: _("Faults found, or the check did not complete: see the history") };
     }
