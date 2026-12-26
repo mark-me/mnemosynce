@@ -115,7 +115,7 @@ tasks:
 
 ## :lucide-history: Schedule
 
-The easiest way to set a schedule is the [Schedule page](scheduling.md), which writes these fields for you. There are two places for one:
+The easiest way to set a schedule is the [Schedule page](scheduling.md), and the [task form](#the-task-form) for a task's own: they write these fields for you. There are two places for one:
 
 **The global schedule** — `schedule` at the top of the file, for every task without one of its own.
 

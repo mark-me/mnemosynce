@@ -2,11 +2,7 @@
 <div class="mb-3">
   <div class="mb-1">
     <label class="form-label small mb-0" for="cron-global">{{ _("When, as a cron expression") }}</label>
-    {{ help.help_link("user/scheduling", "cron-expression-reference", _("Cron expressions in the documentation")) }}
-    <a href="https://crontab.guru" target="_blank" rel="noopener"
-       class="ms-1 text-body-secondary small">
-      crontab.guru <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-    </a>
+    {{ help.cron_links() }}
   </div>
   <input type="text" class="form-control form-control-sm font-monospace"
          id="cron-global" name="cron"

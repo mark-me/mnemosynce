@@ -45,7 +45,8 @@ from web.config_forms import (
 )
 from web.config_save import config_errors, save_config
 from web.i18n import _
-from web.scheduler import cron_trigger
+from web.redirects import next_endpoint
+from web.scheduler import cron_trigger, schedule_of
 from web.setup_guard import setup_complete_required
 from web.setup_state import remote_locations
 
@@ -54,14 +55,10 @@ bp = Blueprint("tasks", __name__, url_prefix="/tasks")
 
 
 def _schedule_text(task: dict, parsed: dict) -> str:
-    own = task.get("schedule") if isinstance(task.get("schedule"), dict) else None
-    if own:
-        return _("Own: %(cron)s", cron=own.get("cron")) if own.get("enabled") \
-            else _("Not scheduled")
-    glob = global_schedule(parsed)
-    if glob and glob.get("enabled"):
-        return _("Global: %(cron)s", cron=glob.get("cron"))
-    return _("Not scheduled")
+    follows, cron = schedule_of(task, parsed.get("schedule"))
+    if follows == "none":
+        return _("Not scheduled")
+    return _("Own: %(cron)s", cron=cron) if follows == "own" else _("Global: %(cron)s", cron=cron)
 
 
 # ----------------------------------------------------------------------------
@@ -95,6 +92,7 @@ def _render_form(values: dict, old_name: str | None, errors: list[str], status: 
         logins=[loc["target"] for loc in remote_locations(parsed)],
         global_schedule=glob,
         store=parsed.get("dir_backup_local"),
+        back=next_endpoint("tasks.index"),
     ), status
 
 
@@ -119,7 +117,8 @@ def edit(name: str):
 @login_required
 @setup_complete_required
 def save():
-    """Write the task, checked as a save in the editor is."""
+    """Write the task, checked as a save in the editor is, and go back to the page the form was
+    opened from: the tasks, or the Schedule page with ``?next=``."""
     written, errors = written_task(request.form)
     if written is None or errors:
         old_name = request.form.get("old_name") or None
@@ -127,7 +126,7 @@ def save():
         return _render_form(values, old_name, errors, 422)
     name = request.form.get("name", "").strip()
     return save_config(written, "task_form", _("Task '%(task)s' saved.", task=escape(name)),
-                       done="tasks.index")
+                       done=next_endpoint("tasks.index"))
 
 
 # ----------------------------------------------------------------------------

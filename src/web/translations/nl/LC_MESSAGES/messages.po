@@ -95,6 +95,11 @@ msgstr ""
 "volgende backup stuurt elke snapshot van de lokale opslag naar %(new)s, en dat kan lang duren."
 
 #: src/web/config_forms.py
+#, python-format
+msgid "There is no task '%(task)s' in the configuration any more."
+msgstr "Taak '%(task)s' staat niet meer in de configuratie."
+
+#: src/web/config_forms.py
 msgid ""
 "The task cannot be written into the configuration as it is. Open the configuration editor to fix "
 "the file."
@@ -108,11 +113,6 @@ msgid "Mnemosynce has no trusted host key for %(host)s yet: trust it and test th
 msgstr ""
 "Mnemosynce heeft nog geen vertrouwde hostsleutel voor %(host)s: vertrouw die en test de "
 "verbinding."
-
-#: src/web/config_forms.py src/web/routes/schedule.py
-#, python-format
-msgid "There is no task '%(task)s' in the configuration any more."
-msgstr "Taak '%(task)s' staat niet meer in de configuratie."
 
 #: src/web/config_forms.py src/web/routes/setup_wizard.py src/web/templates/web/base.html
 #: src/web/templates/web/wizard_connections.html
@@ -1452,6 +1452,15 @@ msgid "Invalid cron expression: %(error)s"
 msgstr "Deze cron-expressie klopt niet: %(error)s"
 
 #: src/web/routes/schedule.py
+#, python-format
+msgid "Global schedule saved and active: %(cron)s"
+msgstr "Algemeen schema opgeslagen en actief: %(cron)s"
+
+#: src/web/routes/schedule.py
+msgid "Global schedule saved, but disabled."
+msgstr "Algemeen schema opgeslagen, maar uitgeschakeld."
+
+#: src/web/routes/schedule.py
 msgid "Not saved: the configuration could not be read or written. The server log has the details."
 msgstr ""
 "Niet opgeslagen: de configuratie kon niet worden gelezen of geschreven. In het logboek van de "
@@ -1464,30 +1473,6 @@ msgstr "Niet opgeslagen: de configuratie kan niet worden gewijzigd zoals die nu 
 #: src/web/routes/schedule.py
 msgid "Not saved, as the configuration has a mistake."
 msgstr "Niet opgeslagen, omdat er een fout in de configuratie staat."
-
-#: src/web/routes/schedule.py
-#, python-format
-msgid "Schedule of task '%(task)s' saved and active: %(cron)s"
-msgstr "Schema van taak '%(task)s' opgeslagen en actief: %(cron)s"
-
-#: src/web/routes/schedule.py
-#, python-format
-msgid "Schedule of task '%(task)s' saved, but disabled."
-msgstr "Schema van taak '%(task)s' opgeslagen, maar uitgeschakeld."
-
-#: src/web/routes/schedule.py
-#, python-format
-msgid "Global schedule saved and active: %(cron)s"
-msgstr "Algemeen schema opgeslagen en actief: %(cron)s"
-
-#: src/web/routes/schedule.py
-msgid "Global schedule saved, but disabled."
-msgstr "Algemeen schema opgeslagen, maar uitgeschakeld."
-
-#: src/web/routes/schedule.py
-#, python-format
-msgid "Schedule of task '%(task)s' removed."
-msgstr "Schema van taak '%(task)s' verwijderd."
 
 #: src/web/routes/schedule.py
 msgid "Global schedule removed."
@@ -1580,8 +1565,9 @@ msgid "Task '%(task)s' saved."
 msgstr "Taak '%(task)s' is opgeslagen."
 
 #: src/web/routes/setup_wizard.py src/web/templates/web/base.html src/web/templates/web/dashboard.html
-#: src/web/templates/web/task_form.html src/web/templates/web/tasks.html
-#: src/web/templates/web/transfer_review.html src/web/templates/web/wizard_tasks.html
+#: src/web/templates/web/schedule.html src/web/templates/web/task_form.html
+#: src/web/templates/web/tasks.html src/web/templates/web/transfer_review.html
+#: src/web/templates/web/wizard_tasks.html
 msgid "Tasks"
 msgstr "Taken"
 
@@ -1741,7 +1727,7 @@ msgstr ""
 msgid "Task '%(task)s' deleted; its snapshots are kept."
 msgstr "Taak '%(task)s' is verwijderd; de snapshots blijven bewaard."
 
-#: src/web/routes/tasks.py src/web/templates/web/task_form.html
+#: src/web/routes/tasks.py src/web/templates/web/schedule.html src/web/templates/web/task_form.html
 msgid "Not scheduled"
 msgstr "Niet gepland"
 
@@ -2701,6 +2687,10 @@ msgstr "Annuleren"
 msgid "%(title)s (in English)"
 msgstr "%(title)s (in het Engels)"
 
+#: src/web/templates/web/_help.html
+msgid "Cron expressions in the documentation"
+msgstr "Cron-expressies, in de documentatie"
+
 #: src/web/templates/web/_help.html src/web/templates/web/base.html
 msgid "Help"
 msgstr "Help"
@@ -2884,20 +2874,9 @@ msgstr "Dagelijks 22:00"
 msgid "Monthly 1st"
 msgstr "Maandelijks de 1e"
 
-#: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/schedule.html
-#: src/web/templates/web/wizard_schedule.html
+#: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/wizard_schedule.html
 msgid "When, as a cron expression"
 msgstr "Wanneer, als cron-expressie"
-
-#: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/schedule.html
-#: src/web/templates/web/wizard_schedule.html
-msgid "Cron expressions in the documentation"
-msgstr "Cron-expressies, in de documentatie"
-
-#: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/schedule.html
-#: src/web/templates/web/wizard_schedule.html
-msgid "Make backups by this schedule"
-msgstr "Backups maken volgens dit schema"
 
 #: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/wizard_schedule.html
 msgid "Ready-made schedules"
@@ -2906,6 +2885,10 @@ msgstr "Kant-en-klare schema's"
 #: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/wizard_schedule.html
 msgid "Weekly Sun 03:00"
 msgstr "Wekelijks zo 03:00"
+
+#: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/wizard_schedule.html
+msgid "Make backups by this schedule"
+msgstr "Backups maken volgens dit schema"
 
 #: src/web/templates/web/_ssh_keys.html
 msgid "Generate new key"
@@ -3745,14 +3728,15 @@ msgid "Run now"
 msgstr "Nu starten"
 
 #: src/web/templates/web/dashboard.html src/web/templates/web/schedule.html
+#: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/tasks.html
+msgid "Actions"
+msgstr "Acties"
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/schedule.html
 #: src/web/templates/web/tasks.html
 msgid "Task"
 msgstr "Taak"
-
-#: src/web/templates/web/dashboard.html src/web/templates/web/snapshot_browse.html
-#: src/web/templates/web/snapshot_list.html src/web/templates/web/tasks.html
-msgid "Actions"
-msgstr "Acties"
 
 #: src/web/templates/web/dashboard.html src/web/templates/web/snapshot_list.html
 #, python-format
@@ -4063,6 +4047,14 @@ msgid "Restore"
 msgstr "Terugzetten"
 
 #: src/web/templates/web/schedule.html
+msgid "Start all tasks right away, whatever the schedule."
+msgstr "Start alle taken meteen, los van het schema."
+
+#: src/web/templates/web/schedule.html
+msgid "Backup is running…"
+msgstr "Er wordt een backup gemaakt…"
+
+#: src/web/templates/web/schedule.html
 #, python-format
 msgid ""
 "Set a global schedule for all tasks, and give a task a schedule of its own where it needs one. "
@@ -4084,22 +4076,6 @@ msgid "Remove the global schedule?"
 msgstr "Het algemene schema verwijderen?"
 
 #: src/web/templates/web/schedule.html
-msgid "Run backup now"
-msgstr "Nu een backup maken"
-
-#: src/web/templates/web/schedule.html
-msgid "Start all tasks right away, whatever the schedule."
-msgstr "Start alle taken meteen, los van het schema."
-
-#: src/web/templates/web/schedule.html
-msgid "Backup is running…"
-msgstr "Er wordt een backup gemaakt…"
-
-#: src/web/templates/web/schedule.html
-msgid "Upcoming runs"
-msgstr "Volgende backups"
-
-#: src/web/templates/web/schedule.html
 msgid "Next run"
 msgstr "Volgende backup"
 
@@ -4108,21 +4084,13 @@ msgid "own schedule"
 msgstr "eigen schema"
 
 #: src/web/templates/web/schedule.html
-msgid "A schedule for one task"
-msgstr "Een eigen schema voor een taak"
-
-#: src/web/templates/web/schedule.html
 msgid "global schedule"
 msgstr "algemeen schema"
 
 #: src/web/templates/web/schedule.html
 #, python-format
-msgid "Remove the schedule of %(task)s? It then follows the global schedule."
-msgstr "Het eigen schema van %(task)s verwijderen? Dan geldt het algemene schema."
-
-#: src/web/templates/web/schedule.html
-msgid "Use the global schedule"
-msgstr "Algemeen schema gebruiken"
+msgid "Edit the schedule of %(task)s"
+msgstr "Schema van %(task)s bewerken"
 
 #: src/web/templates/web/schedule.html
 #, python-format
@@ -4133,65 +4101,18 @@ msgstr ""
 "Wanneer rapporten worden gemaild, stel je nu in op de <a href=\"%(url)s\">pagina Algemeen</a>, "
 "bij de e-mailadressen."
 
-#: src/web/templates/web/schedule.html
-msgid "Cron expressions in short"
-msgstr "Cron-expressies in het kort"
-
-#: src/web/templates/web/schedule.html
-msgid "Field"
-msgstr "Veld"
-
-#: src/web/templates/web/schedule.html
-msgid "Values"
-msgstr "Waarden"
-
-#: src/web/templates/web/schedule.html
-msgid "Special characters"
-msgstr "Speciale tekens"
-
-#: src/web/templates/web/schedule.html
-msgid "Minute"
-msgstr "Minuut"
-
-#: src/web/templates/web/schedule.html
-msgid "Hour"
-msgstr "Uur"
-
-#: src/web/templates/web/schedule.html
-msgid "Day of month"
-msgstr "Dag van de maand"
-
-#: src/web/templates/web/schedule.html
-msgid "Month"
-msgstr "Maand"
-
-#: src/web/templates/web/schedule.html
-msgid "Day of week"
-msgstr "Dag van de week"
-
-#: src/web/templates/web/schedule.html
-msgid "0–6 (0 is Sunday)"
-msgstr "0–6 (0 is zondag)"
-
-#: src/web/templates/web/schedule.html
-msgid "any"
-msgstr "elke"
-
-#: src/web/templates/web/schedule.html
-msgid "list"
-msgstr "lijst"
-
-#: src/web/templates/web/schedule.html
-msgid "range"
-msgstr "reeks"
-
-#: src/web/templates/web/schedule.html
-msgid "step"
-msgstr "stap"
-
 #: src/web/templates/web/schedule.html src/web/templates/web/task_form.html
 msgid "A schedule for one task in the documentation"
 msgstr "Een eigen schema per taak, in de documentatie"
+
+#: src/web/templates/web/schedule.html src/web/templates/web/tasks.html
+msgid "No tasks yet: add the first one."
+msgstr "Nog geen taken: voeg de eerste toe."
+
+#: src/web/templates/web/schedule.html src/web/templates/web/tasks.html
+#: src/web/templates/web/wizard_tasks.html
+msgid "Edit"
+msgstr "Bewerken"
 
 #: src/web/templates/web/schedule.html src/web/templates/web/wizard_schedule.html
 msgid "Active"
@@ -4204,10 +4125,6 @@ msgstr "Uitgeschakeld"
 #: src/web/templates/web/schedule.html src/web/templates/web/wizard_schedule.html
 msgid "Remove"
 msgstr "Verwijderen"
-
-#: src/web/templates/web/schedule.html src/web/templates/web/wizard_schedule.html
-msgid "Save schedule"
-msgstr "Schema opslaan"
 
 #: src/web/templates/web/snapshot_browse.html
 msgid "This folder in another snapshot"
@@ -4951,14 +4868,6 @@ msgstr ""
 msgid "Runs a command before the backup"
 msgstr "Voert vóór de backup een opdracht uit"
 
-#: src/web/templates/web/tasks.html
-msgid "No tasks yet: add the first one."
-msgstr "Nog geen taken: voeg de eerste toe."
-
-#: src/web/templates/web/tasks.html src/web/templates/web/wizard_tasks.html
-msgid "Edit"
-msgstr "Bewerken"
-
 #: src/web/templates/web/transfer.html
 msgid ""
 "An export holds the configuration and its history, the SSH keys made here with the hosts they are"
@@ -5255,6 +5164,10 @@ msgstr "Maandelijks de 1e 04:00"
 #: src/web/templates/web/wizard_schedule.html
 msgid "Every 6 h"
 msgstr "Elke 6 uur"
+
+#: src/web/templates/web/wizard_schedule.html
+msgid "Save schedule"
+msgstr "Schema opslaan"
 
 #: src/web/templates/web/wizard_schedule.html
 msgid "Remove the schedule?"

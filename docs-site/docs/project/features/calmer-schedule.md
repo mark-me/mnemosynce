@@ -53,8 +53,8 @@ The Schedule page is about five things at once: the global schedule, the next ru
 
 ## Done when
 
-- [ ] Everything in the table above can be done in its new place, with a test for each
-- [ ] A task is on the page once
-- [ ] Saving the email reports on the General page keeps the comments, order and unknown fields of the file
-- [ ] The page fits a phone without a table that scrolls sideways
-- [ ] The guides and screenshots of scheduling, the General page and email reports are updated, in the app and in Dutch
+- [x] Everything in the table above can be done in its new place, with a test for each
+- [x] A task is on the page once
+- [x] Saving the email reports on the General page keeps the comments, order and unknown fields of the file
+- [x] The page fits a phone without a table that scrolls sideways
+- [x] The guides and screenshots of scheduling, the General page and email reports are updated, in the app and in Dutch

@@ -5,7 +5,7 @@ Covers:
 - One backup at a time: "Run now" reserves the run slot atomically and is
   refused while any run (scheduled or manual) holds it; scheduled runs wait
   for the slot instead of overlapping.
-- ``save_schedule`` keeps every change when called from several threads.
+- ``save_schedule`` from several threads leaves the file and the jobs the same.
 - The progress stream cap: streams past ``MAX_STREAMS`` get a 503 and closing
   a stream frees its slot.
 """
@@ -87,25 +87,25 @@ def test_scheduled_run_waits_for_manual_run(app, client, slow_backup):
     assert calls == [None, "t1"]
 
 
-def test_concurrent_save_schedule_keeps_every_change(app):
-    """Saves for different tasks from many threads all land in the config."""
-    names = [f"t{i}" for i in range(8)]
-    barrier = threading.Barrier(len(names))
+def test_concurrent_saves_leave_the_file_and_the_jobs_the_same(app):
+    """Saves from many threads: the file is whole, and the jobs run by what it says."""
+    hours = range(8)
+    barrier = threading.Barrier(len(hours))
 
-    def save(name):
+    def save(hour):
         barrier.wait()
-        scheduler.save_schedule(app, {"cron": "0 3 * * *", "enabled": True}, task_name=name)
+        scheduler.save_schedule(app, {"cron": f"0 {hour} * * *", "enabled": True})
 
-    threads = [threading.Thread(target=save, args=(n,)) for n in names]
+    threads = [threading.Thread(target=save, args=(hour,)) for hour in hours]
     for t in threads:
         t.start()
     for t in threads:
         t.join(10)
 
     raw = yaml.safe_load(app.config["CONFIG_PATH"].read_text(encoding="utf-8"))
-    assert all(t.get("schedule", {}).get("enabled") for t in raw["tasks"])
-    jobs = {j.id for j in scheduler.get_scheduler().get_jobs()}
-    assert {f"backup_task_{n}" for n in names} <= jobs
+    hour = raw["schedule"]["cron"].split()[1]
+    jobs = [scheduler.get_scheduler().get_job(f"backup_task_{t['name']}") for t in raw["tasks"]]
+    assert len(jobs) == 8 and all(f"hour='{hour}'" in str(job.trigger) for job in jobs)
 
 
 def test_stream_cap_returns_503_and_frees_slots(app, client):

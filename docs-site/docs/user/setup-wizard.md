@@ -107,7 +107,7 @@ Then test every machine. When all of them pass, the step is done and you can cli
 
 ### Step 5 — Schedule
 
-Choose when backups run by themselves. This is the **global schedule**, for all tasks. Click one of the ready-made schedules, or type your own as a [cron expression](scheduling.md#cron-expression-reference): five fields that say when. Times are in the server's [time zone](scheduling.md#the-time-zone), which the step names. A task can get a schedule of its own later, on the Schedule page.
+Choose when backups run by themselves. This is the **global schedule**, for all tasks. Click one of the ready-made schedules, or type your own as a [cron expression](scheduling.md#cron-expression-reference): five fields that say when. Times are in the server's [time zone](scheduling.md#the-time-zone), which the step names. A task can get a schedule of its own later, in the [task form](configuration.md#the-task-form).
 
 ![Step 5 of the setup wizard: the schedule](../images/screens/wizard-schedule-light.webp#only-light){ .screenshot loading=lazy }
 ![Step 5 of the setup wizard: the schedule](../images/screens/wizard-schedule-dark.webp#only-dark){ .screenshot loading=lazy }

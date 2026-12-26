@@ -308,6 +308,19 @@ def test_page(page, demo, name):
         demo.state("")
 
 
+def _long_words_on_the_schedule_page(page, demo) -> list[str]:
+    """Whether a long name and a long cron expression make the table wider than a phone."""
+    demo.state("schedule")
+    page.goto(demo.base + PAGES["schedule"][0])
+    wide = page.evaluate("""() => {
+      const row = document.querySelector('#task-schedules tbody tr');
+      row.querySelector('td').textContent = 'a_long_name_for_a_task_without_a_space';
+      row.querySelector('code').textContent = '30 2,14 1-7,15-21 * mon-fri';
+      return document.documentElement.scrollWidth - innerWidth;
+    }""")
+    return [f"schedule with long words: {wide} pixels wider than a phone"] if wide > 0 else []
+
+
 @pytest.mark.accessibility
 def test_every_page_in_dutch(chromium, demo):
     """In another language too a page fits a phone, where its longer words may not, and the
@@ -333,6 +346,7 @@ def test_every_page_in_dutch(chromium, demo):
         wide = page.evaluate("() => document.documentElement.scrollWidth - innerWidth")
         if wide > 0:
             wrong.append(f"{name}: {wide} pixels wider than a phone")
+    wrong += _long_words_on_the_schedule_page(page, demo)
     # The menu stays on one line of a small window, also with the dot of a running backup and
     # with a wide font, as each system has its own
     demo.state("progress")

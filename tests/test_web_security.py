@@ -186,7 +186,7 @@ def test_wrong_password_does_not_log_in(prod_client):
 )
 def test_form_next_only_selects_allowed_pages(client, next_value, expected):
     query = {"next": next_value} if next_value else {}
-    resp = client.post("/schedule/remove", query_string=query, data={"task_name": "t0"})
+    resp = client.post("/schedule/remove", query_string=query)
     assert resp.status_code == 302
     assert resp.headers["Location"] == expected
 

@@ -12,12 +12,12 @@
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
   <h1 class="h4 mb-0"><i class="bi bi-list-check me-2" aria-hidden="true"></i>{{ _("Edit %(task)s", task=old_name) if old_name else _("Add a task") }}
     {{ help.page_help(help_page, help_anchor) }}</h1>
-  <a href="{{ url_for('tasks.index') }}" class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Tasks") }}
+  <a href="{{ url_for(back) }}" class="btn btn-sm btn-outline-secondary ms-auto">
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Schedule") if back == "schedule.index" else _("Tasks") }}
   </a>
 </div>
 
-<form method="post" action="{{ url_for('tasks.save') }}" id="task-form" style="max-width: 52rem"
+<form method="post" action="{{ url_for('tasks.save', next=back if back != 'tasks.index' else none) }}" id="task-form" style="max-width: 52rem"
       data-check-url="{{ url_for('tasks.check') }}" novalidate>
   {{ csrf_field() }}
   <input type="hidden" name="old_name" value="{{ old_name or '' }}">
@@ -70,7 +70,7 @@
     </div>
   </div>
 
-  <div class="card shadow-sm mb-3">
+  <div class="card shadow-sm mb-3" id="schedule">
     <div class="card-body">
       <fieldset class="mb-3">
         <legend class="form-label fw-semibold fs-6">{{ _("Schedule") }}</legend>
@@ -85,10 +85,11 @@
           {% if global_schedule and global_schedule.enabled %}{{ _("The global schedule") }}: <code>{{ global_schedule.cron }}</code>
           {% else %}{{ _("No global schedule is enabled: the task runs only when you start it.") }}{% endif %}
         </div>
-        <div data-show-when="schedule_kind=own" style="max-width: 20rem">
+        <div data-show-when="schedule_kind=own">
           <label class="form-label small mb-1" for="cron">{{ _("When, as a cron expression in the server's time zone") }}</label>
+          {{ help.cron_links() }}
           <input type="text" class="form-control font-monospace" id="cron" name="cron" value="{{ values.cron }}"
-                 placeholder="0 3 * * *" autocomplete="off">
+                 placeholder="0 3 * * *" autocomplete="off" style="max-width: 20rem">
         </div>
         <div class="small mt-2" id="next-runs" hidden></div>
         {{ hint(_("A schedule of its own goes before the global one; with Not scheduled, the task runs only when you start it."),
@@ -126,7 +127,7 @@
 
   <div class="d-flex flex-wrap gap-2 mb-4">
     <button type="submit" class="btn btn-primary"><i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ _("Save") }}</button>
-    <a href="{{ url_for('tasks.index') }}" class="btn btn-outline-secondary">{{ _("Cancel") }}</a>
+    <a href="{{ url_for(back) }}" class="btn btn-outline-secondary">{{ _("Cancel") }}</a>
     {% if old_name %}
     <a href="{{ url_for('tasks.delete', name=old_name) }}" class="btn btn-outline-danger ms-auto">
       <i class="bi bi-trash me-1" aria-hidden="true"></i>{{ _("Delete") }}</a>

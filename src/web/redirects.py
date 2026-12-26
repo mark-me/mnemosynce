@@ -3,8 +3,9 @@
 Nothing a client sends is used as a redirect URL as such:
 
 - Forms that return to another page (the setup wizard reuses the forms of the
-  operational pages) send ``?next=<endpoint>``; only endpoints listed in
-  ``_NEXT_ENDPOINTS`` are accepted, and the URL is built with ``url_for``.
+  operational pages, and the Schedule page opens the task form) send
+  ``?next=<endpoint>``; only endpoints listed in ``_NEXT_ENDPOINTS`` are
+  accepted, and the URL is built with ``url_for``.
 - The page someone asked for before logging in is kept on the server under a
   random token, which the login URL carries; only paths on this site are kept.
 """
@@ -22,7 +23,14 @@ _NEXT_ENDPOINTS = {
     "setup.step_config": "setup.step_config",
     "setup.step_ssh_keys": "setup.step_ssh_keys",
     "setup.step_schedule": "setup.step_schedule",
+    "schedule.index": "schedule.index",
 }
+
+
+def next_endpoint(default: str) -> str:
+    """The endpoint ``?next=`` names, or *default* when it is absent or not one of the allowed
+    pages."""
+    return _NEXT_ENDPOINTS.get(request.args.get("next", ""), default)
 
 
 def next_url(default_endpoint: str) -> str:
@@ -35,8 +43,7 @@ def next_url(default_endpoint: str) -> str:
     Returns:
         A URL on this site, built with ``url_for``.
     """
-    endpoint = _NEXT_ENDPOINTS.get(request.args.get("next", ""), default_endpoint)
-    return url_for(endpoint)
+    return url_for(next_endpoint(default_endpoint))
 
 
 def local_path(path: str | None) -> str | None:

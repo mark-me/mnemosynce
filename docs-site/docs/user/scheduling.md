@@ -10,8 +10,8 @@ Backups run by themselves on a schedule, and you can start one yourself at any t
 
 Go to **:lucide-history: Schedule** in the menu (or the Schedule step of the setup wizard) and fill in **Global schedule**. It is for every task without a schedule of its own.
 
-![The Schedule page: the global schedule, the upcoming runs, and the tasks' own schedules](../images/screens/schedule-light.webp#only-light){ .screenshot loading=lazy }
-![The Schedule page: the global schedule, the upcoming runs, and the tasks' own schedules](../images/screens/schedule-dark.webp#only-dark){ .screenshot loading=lazy }
+![The Schedule page: the global schedule, and every task with its schedule and next run](../images/screens/schedule-light.webp#only-light){ .screenshot loading=lazy }
+![The Schedule page: the global schedule, and every task with its schedule and next run](../images/screens/schedule-dark.webp#only-dark){ .screenshot loading=lazy }
 
 Pick one of the ready-made schedules, or type your own as a [cron expression](#cron-expression-reference), five fields that say when:
 
@@ -22,22 +22,22 @@ Pick one of the ready-made schedules, or type your own as a [cron expression](#c
 | Weekly Sun 03:00 | `0 3 * * 0` | Sunday nights |
 | Monthly 1st | `0 4 1 * *` | First day of each month, at 04:00 |
 
-Tick **Make backups by this schedule** and click **:lucide-save: Save**. The upcoming runs table updates immediately to show the next scheduled time for each task.
+Tick **Make backups by this schedule** and click **:lucide-save: Save**. The table with the tasks then shows the next run of each.
 
 !!! note "Times are in the server's time zone"
     A schedule runs at the time it says on the server's clock, in summer and in winter. The Schedule page names the time zone. See [the time zone](#the-time-zone).
 
 ## :lucide-list-checks: A schedule for one task {#per-task-schedule-overrides}
 
-Below the global schedule, the section **A schedule for one task** shows a card for each task. A task that follows the global schedule is labelled **global schedule**. To give a task its own schedule:
+The table on the Schedule page has every task, with its schedule, whether that is the **global schedule** or its **own schedule**, and its next run. A task that runs only when you start it is **Not scheduled**.
 
-1. Enter a cron expression in that task's card.
-2. Tick **Make backups by this schedule**.
-3. Click **:lucide-save: Save schedule**.
+To change the schedule of a task, click **:lucide-pencil: Edit** in its row. The [task form](configuration.md#the-task-form) opens at the schedule, with three choices:
 
-The task card is then labelled **own schedule** and its row in the upcoming runs table shows its own schedule.
+- **The global schedule**: the task runs with the others.
+- **A schedule of its own**: type a cron expression. The next runs show below it.
+- **Not scheduled**: the task runs only when you start it.
 
-To let a task follow the global schedule again, click **Use the global schedule** on its card. The [task form](configuration.md#the-task-form) sets the same: the global schedule, one of its own, or none.
+Click **:lucide-save: Save**, and you are back on the Schedule page.
 
 !!! example "Example — different times for different tasks"
     A server backup runs at 04:00 while a desktop backup runs at 22:00 (when the desktop is most likely to be on):
@@ -59,7 +59,7 @@ To let a task follow the global schedule again, click **Use the global schedule*
           enabled: true
     ```
 
-    You can set this directly in `backup_config.yml` or through the Schedule page — both have the same effect.
+    You can set this directly in `backup_config.yml` or in the task form — both have the same effect.
 
 ## :lucide-asterisk: Cron expression reference
 
@@ -100,7 +100,7 @@ A schedule outside that hour is not affected.
 
 ## :lucide-play: Triggering a manual run
 
-Click **:lucide-play: Run now** on the Schedule page or the Progress page. All tasks start right away, and you go to the Progress view to watch them. You can close the page; the backup goes on.
+Click **:lucide-play: Run now** at the top of the Schedule page or the Progress page. All tasks start right away, and you go to the Progress view to watch them. You can close the page; the backup goes on.
 
 To run a single task, click the play button next to it in the task table on the [Dashboard](monitoring.md#starting-one-task).
 
@@ -111,9 +111,9 @@ When every run is emailed (`email_when: every_run`, the default, with the addres
 
 ## :lucide-circle-pause: Disabling a schedule
 
-Untick **Make backups by this schedule**, for the global schedule or on the card of a task, and save. The schedule itself is kept, so you can switch it on again later.
+Untick **Make backups by this schedule** and save, to switch off the global schedule. For one task, choose **Not scheduled** in its [form](#per-task-schedule-overrides). The cron expression is kept, so you can switch the schedule on again later.
 
-Click **Remove** to delete the global schedule entirely, or **Use the global schedule** on a task card to let it follow the global schedule again.
+Click **Remove** to delete the global schedule entirely. Tasks with a schedule of their own keep running by it.
 
 ## :lucide-mail: Email reports
 
