@@ -6,66 +6,185 @@ icon: lucide/hard-drive
 
 ![Mnemosynce: ancient memory meets modern sync](images/banner.png){ .home-banner width="1200" height="300" }
 
-Mnemosynce is a **backup orchestrator for Linux home servers**. It runs a set of rsync tasks defined in a YAML config file, applies a tiered retention policy, syncs everything to a remote machine, and emails you a status report after every run — all from a self-hosted web interface.
+**Backups of everything at home, in folders you can simply open.** Mnemosynce runs on your home server. It copies the folders you choose, from the server itself and from the other machines in the house, keeps earlier versions for years, and puts a second copy somewhere else. You set it up and follow it in your browser.
+{ .home-lead }
+
+[Install it :octicons-arrow-right-24:](user/installation.md){ .md-button .md-button--primary }
+[See how a backup works](#how-a-backup-works){ .md-button }
+
+![The dashboard: how the backups are now, the local and the remote store, and the last result of each task](images/screens/dashboard-light.webp#only-light){ .screenshot }
+![The dashboard: how the backups are now, the local and the remote store, and the last result of each task](images/screens/dashboard-dark.webp#only-dark){ .screenshot }
+
+## Is it for you? {#for-you}
+
+Mnemosynce is made for the person who looks after a server at home:
+
+- :lucide-images: **You have things you cannot lose**: photos, documents, and apps you host yourself, such as Nextcloud or Immich.
+- :lucide-monitor-smartphone: **They are on more than one machine**, such as a server, a desktop and a Raspberry Pi, and you want one place that backs them all up.
+- :lucide-hard-drive: **You have room for two copies**: a drive in the server, and another machine or a second drive.
+- :lucide-coffee: **You want to forget about it**, and hear it when something needs a look.
+
+## What makes it different {#different}
+
+Many backup tools keep your files in a format of their own, and you need the tool to get them back. Mnemosynce keeps files as files.
 
 <div class="grid cards" markdown>
 
--   :material-book-open-variant: **User guide**
+-   :lucide-folder-open: **A backup is a folder**
 
     ---
 
-    Install, configure, and operate Mnemosynce from the web UI. No prior Python knowledge needed.
+    Each day has a folder with all your files in it, as they were. Getting one back is copying it, also when Mnemosynce is gone. In the browser you can look through the days, find a file and put it back.
+
+    [:octicons-arrow-right-24: Restoring](user/restoring.md)
+
+-   :lucide-plug: **Nothing to install on your other machines**
+
+    ---
+
+    Mnemosynce fetches the files itself. A machine needs only an SSH server and rsync, and stays as it was.
+
+    [:octicons-arrow-right-24: Machines and keys](user/ssh-keys.md)
+
+-   :lucide-house: **On your own machines, all of it**
+
+    ---
+
+    There is no account and no cloud service in between. Both copies are on drives of yours, and the web UI works without internet.
+
+    [:octicons-arrow-right-24: Why it is so](project/decisions.md#d4)
+
+-   :lucide-database: **It knows a database is not just a file**
+
+    ---
+
+    A copy of a running database may not work after a restore. Mnemosynce recognises the common ones and proposes how to back them up well.
+
+    [:octicons-arrow-right-24: Databases and apps](user/databases/index.md)
+
+-   :lucide-bell-ring: **It tells you when backups stop**
+
+    ---
+
+    You get an email or a message on your phone when a backup fails, and also when there has been none for too long.
+
+    [:octicons-arrow-right-24: Emails and notifications](user/notifications.md)
+
+-   :lucide-shield-check: **It checks what it kept**
+
+    ---
+
+    Each month it reads the newest snapshots again and compares them with the second copy, so that you find a damaged file before you need it.
+
+    [:octicons-arrow-right-24: Checking a snapshot](user/checking.md)
+
+</div>
+
+### When another tool fits better {#another-tool}
+
+Plain folders have a price, and a tool such as [restic](https://restic.net/) or [BorgBackup](https://www.borgbackup.org/) suits you better when:
+
+- **The second copy is somewhere you do not trust.** Mnemosynce does not encrypt the files it keeps; these two do.
+- **You want to back up to cloud storage.** restic can; Mnemosynce needs a machine you reach over SSH, or a drive.
+- **You have very large files that change a little each day**, such as the disk of a virtual machine. Mnemosynce keeps the whole file again for each change; these two keep only the parts that changed.
+
+## How a backup works {#how-a-backup-works}
+
+On the schedule you choose, such as every night, each of your tasks goes through the same steps. A task is one folder to back up.
+
+<div class="backup-flow" markdown>
+
+<div class="backup-step" markdown>
+:lucide-folder-down:{ .backup-icon }
+
+**Copy**{ .backup-name }
+
+The files that are new or changed go into a folder with today's date: a *snapshot*.
+</div>
+
+<div class="backup-step" markdown>
+:lucide-calendar-days:{ .backup-icon }
+
+**Tidy up**{ .backup-name }
+
+Old snapshots go. The last 7 days stay, then one per week, per month and per year.
+</div>
+
+<div class="backup-step" markdown>
+:lucide-hard-drive-upload:{ .backup-icon }
+
+**Second copy**{ .backup-name }
+
+The snapshots go to the other machine or drive, the *remote store*.
+</div>
+
+<div class="backup-step" markdown>
+:lucide-mail-check:{ .backup-icon }
+
+**Report**{ .backup-name }
+
+When all tasks are done, you hear how it went, every time or only when it failed.
+</div>
+
+</div>
+
+How long each snapshot stays is in [the retention policy](user/retention.md), and when it runs in [the schedule](user/scheduling.md).
+
+### Every day complete, without filling the drive {#every-day-complete}
+
+Each folder holds all your files, and only what is new or changed takes space. A file that stayed the same is stored once, and shows in every folder.
+
+<div class="snapshot-days">
+  <div class="snapshot-day">
+    <p class="snapshot-date">2027-03-01</p>
+    <ul>
+      <li class="is-stored">beach.jpg <span>new</span></li>
+      <li class="is-stored">letter.odt <span>new</span></li>
+      <li class="is-stored">taxes.ods <span>new</span></li>
+    </ul>
+    <p class="snapshot-space">Takes the space of 3 files</p>
+  </div>
+  <div class="snapshot-day">
+    <p class="snapshot-date">2027-03-02</p>
+    <ul>
+      <li>beach.jpg <span>same</span></li>
+      <li>letter.odt <span>same</span></li>
+      <li class="is-stored">taxes.ods <span>changed</span></li>
+    </ul>
+    <p class="snapshot-space">Takes the space of 1 file</p>
+  </div>
+  <div class="snapshot-day">
+    <p class="snapshot-date">2027-03-03</p>
+    <ul>
+      <li>beach.jpg <span>same</span></li>
+      <li class="is-stored">forest.jpg <span>new</span></li>
+      <li>letter.odt <span>same</span></li>
+      <li>taxes.ods <span>same</span></li>
+    </ul>
+    <p class="snapshot-space">Takes the space of 1 file</p>
+  </div>
+</div>
+
+Removing one day never harms another: a file stays as long as one folder still has it. [Where the space goes](user/space.md) shows what each snapshot really takes.
+
+## Where to go from here {#next}
+
+<div class="grid cards" markdown>
+
+-   :lucide-user: **User guide**
+
+    ---
+
+    Install Mnemosynce, let the setup wizard take you to your first backup, and get files back.
 
     [:octicons-arrow-right-24: Get started](user/index.md)
 
--   :material-code-braces: **Developer guide**
+-   :lucide-code: **Developer guide**
 
     ---
 
-    Understand the architecture, extend the code, and contribute. Covers every module, the test suite, and deployment.
+    How it is built, how to run it from the source, and how to work on it.
 
     [:octicons-arrow-right-24: Architecture overview](developer/index.md)
 
 </div>
-
-## How a backup run works
-
-Each run executes three steps per configured task, in order, and then counts the space its snapshots take:
-
-```mermaid
-flowchart LR
-    A([Source]) -->|rsync| B[Backup\nsnapshot]
-    B -->|retention\npolicy| C[Prune old\nsnapshots]
-    C -->|rsync over SSH| D([Remote\nstore])
-    D --> S[Count\nspace]
-    S --> E{All tasks\ndone?}
-    E -->|yes| F[Email\nreport]
-    E -->|no| A
-```
-
-| Step | What happens |
-|------|-------------|
-| **Backup** | `rsync` from source to a dated snapshot directory, using hard links so unchanged files cost no extra space |
-| **Retention** | Removes the snapshots no [retention rule](user/retention.md) keeps: the last 7 days, and the first of each of the last 5 weeks, 13 months and 6 years |
-| **Sync** | `rsync` the local backup directory to a remote machine over SSH |
-| **Space** | Counts what the task's snapshots really take on the disk, each file once, and what each snapshot added and would free; see [Where the space goes](user/space.md) |
-
-After all tasks finish, an HTML email report summarises what succeeded and what failed, with log files attached for any failed steps. A push notification through ntfy, Gotify or a webhook can tell you too, or instead.
-
-## Serving the docs locally
-
-Install the `docs` extra from the project root, then start the live-reload server:
-
-```bash
-uv sync --extra docs
-cd docs-site
-python -m zensical serve
-```
-
-The site is served at [http://127.0.0.1:8000](http://127.0.0.1:8000) and reloads automatically whenever you save a Markdown file. To produce a static build instead:
-
-```bash
-python -m zensical build --clean
-```
-
-Output goes to `docs-site/site/`.
