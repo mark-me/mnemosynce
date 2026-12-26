@@ -33,7 +33,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .backup_task import _SSH_OPTIONS
-from .remote import remote
+from .remote import remote, why_not_used
 
 logger = logging.getLogger(__name__)
 
@@ -268,6 +268,8 @@ class Restore:
     def _restore(self, total: Count | None,
                  on_count: Callable[[Count], None] | None) -> str | None:
         """The restore itself; returns why it failed, or None."""
+        if reason := why_not_used(self.dir_source):
+            return reason
         found, error = self._check()
         if error:
             return error

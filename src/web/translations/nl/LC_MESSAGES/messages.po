@@ -144,6 +144,15 @@ msgstr "De externe opslag is niet bereikbaar: %(dest)s"
 
 #: src/web/messages.py
 #, python-format
+msgid ""
+"%(location)s cannot be used: it starts with a dash, or its host does. Correct it in the "
+"configuration."
+msgstr ""
+"%(location)s kan niet gebruikt worden: het begint met een streepje, of de host erin. Verbeter het"
+" in de configuratie."
+
+#: src/web/messages.py
+#, python-format
 msgid "Cannot reach host '%(host)s': no answer to ping and no SSH connection as '%(user)s'"
 msgstr "Kan '%(host)s' niet bereiken: geen antwoord op een ping en geen SSH-verbinding als '%(user)s'"
 

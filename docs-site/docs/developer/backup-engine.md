@@ -86,6 +86,8 @@ Every `ssh` of the engine, in Python (`_ssh_cmd`) and in the scripts (`SSH_OPTIO
 
 Before the backup of a remote source, and before the sync to a remote store, `_host_reachable` logs in over SSH (`ssh … user@host exit`), then checks the folder with `test -d`, and for the store creates it with `mkdir -p`. SSH decides: there is no ping first, so a host that drops ping, such as Windows with its default firewall, costs no wait. Only when the login fails does `_unreachable_message` ping the host (`ping -c 1 -W 3`), to say which case it is: *no answer to ping and no SSH connection* (off, or not on the network) or *answers ping, but SSH failed*, each with SSH's own error. That message is logged and becomes the `skip_reason` of the step that did not run.
 
+Before that, `why_not_used()` of `remote.py` refuses a location that starts with a dash, or whose host does, such as `-x@pc:/folder`: `ssh` and rsync could read it as an option. Its message becomes the `skip_reason` too: of the backup for a source, so the task stops, and of the sync alone for the remote store. `Restore` and `Check` ask it first as well. The configuration stays valid with such a location; it is refused where it would be used.
+
 ### Whether a store is the one used before — `store_marker.py`
 
 A store on a drive that is not mounted is an empty folder, or none, and the engine would make it and write to the system drive. `open_store(log_db, which, store, shell)` looks first. It runs a small POSIX `sh` script on the machine of the store, over SSH for a remote one, that says whether the marker `.mnemosynce-store` is there, or else whether there are snapshots:

@@ -15,7 +15,7 @@ from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT, exclude_list
 from .database import REMOTE, STEPS, LogDB
 from .dumps import dump_command, dump_excludes, dump_path, is_dump_settings, source_dir
 from .locations import store_excludes
-from .remote import remote
+from .remote import remote, why_not_used
 from .space import REMOTE_SCRIPT, SPACE_STEP, count_task, doubtful_dates, parse_remote
 from .stop import NOT_RUN_STEP, PREVIOUS_FAILED, STOPPED_SPACE, STOPPED_STEP, Stopped, StopSignal
 from .store_marker import open_store
@@ -825,6 +825,10 @@ class BackupTask:
         Returns:
             bool: True if the remote destination is reachable, otherwise False.
         """
+        if reason := why_not_used(dir_location):
+            self._unreachable = reason
+            logger.error(reason)
+            return False
         if there := remote(dir_location):
             return self._host_reachable(
                 host=there.host,

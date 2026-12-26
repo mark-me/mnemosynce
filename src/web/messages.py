@@ -30,6 +30,9 @@ _TEXTS = (
     N_("Another run of task '%(task)s' is in progress"),
     N_("Source or local destination not reachable (source: %(source)s, dest: %(dest)s)"),
     N_("Remote destination not reachable: %(dest)s"),
+    # Also of a restore and a check (backup_server.remote)
+    N_("%(location)s cannot be used: it starts with a dash, or its host does. Correct it in the "
+       "configuration."),
     N_("Cannot reach host '%(host)s': no answer to ping and no SSH connection as '%(user)s'"),
     N_("Cannot reach host '%(host)s': no answer to ping and no SSH connection as '%(user)s': "
        "%(error)s"),
