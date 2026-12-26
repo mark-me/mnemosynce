@@ -26,6 +26,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 - A configuration file that is not UTF-8, or has a date that does not exist, no longer makes nearly every page of the web UI fail with a server error. The same goes for a file that Mnemosynce may not read, on the pages that show or change it. The wizard and the General page say what is wrong, and nothing is written over a file that cannot be read ([#286](https://github.com/mark-me/mnemosynce/issues/286))
 - A configuration that the editor refuses is no longer put in the session cookie of the browser, where nothing used it. It can hold a password, and that cookie is signed, not encrypted ([#287](https://github.com/mark-me/mnemosynce/issues/287))
 - When the setup wizard's editor refuses what you save, you stay in the wizard, with what you typed and what is wrong. You got the ordinary Configuration page, and a save from there did not lead back to the wizard ([#304](https://github.com/mark-me/mnemosynce/issues/304))
+- The Schedule step of the setup wizard shows the schedule you saved, whether it is on, and its next run. It said that no schedule was set, also right after you saved one ([#311](https://github.com/mark-me/mnemosynce/issues/311))
 
 ## 📦 v1.4.0 {#v140}
 

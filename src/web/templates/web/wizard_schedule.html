@@ -99,18 +99,20 @@
         <i class="bi bi-info-circle" aria-hidden="true"></i>{{ _("Status") }}
       </div>
       <div class="card-body">
-        {% if job_status.scheduled and job_status.enabled %}
+        {% if cfg and cfg.enabled %}
           <div class="d-flex align-items-center gap-2 mb-1">
             <span class="badge bg-success">{{ _("Active") }}</span>
-            <code class="small">{{ job_status.cron }}</code>
+            <code class="small">{{ cfg.cron }}</code>
           </div>
+          {% if next_run %}
           <div class="small text-body-secondary">
-            {% trans when=job_status.next_run_display %}Next run: <strong>{{ when }}</strong>{% endtrans %}
+            {% trans when=next_run %}Next run: <strong>{{ when }}</strong>{% endtrans %}
           </div>
-        {% elif job_status.scheduled and not job_status.enabled %}
+          {% endif %}
+        {% elif cfg %}
           <div class="d-flex align-items-center gap-2 mb-1">
             <span class="badge bg-secondary">{{ _("Disabled") }}</span>
-            <code class="small">{{ job_status.cron }}</code>
+            <code class="small">{{ cfg.cron }}</code>
           </div>
           <div class="small text-body-secondary">{{ _("Schedule saved but not active.") }}</div>
         {% else %}

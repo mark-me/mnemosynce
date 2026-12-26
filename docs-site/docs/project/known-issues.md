@@ -23,9 +23,7 @@ None at the moment.
 
 ## 🔌 Connections and setup {#connections}
 
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| The *Status* card in the Schedule step of the setup wizard says that no schedule is set, also after you saved one. | Low | It looks as if the save did not work. The message at the top of the page is right, and the backups run by the schedule. | [Setup wizard](../user/setup-wizard.md#step-5-schedule), [#311](https://github.com/mark-me/mnemosynce/issues/311) |
+None at the moment.
 
 ## 📧 Email reports {#email}
 
