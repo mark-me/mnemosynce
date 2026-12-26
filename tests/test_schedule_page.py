@@ -92,7 +92,8 @@ def test_the_page_has_one_form_for_a_schedule_and_the_button_to_run(client, conf
     assert re.findall(r'action="(/schedule/[^"]*)"', page) == [
         "/schedule/run-now", "/schedule/save", "/schedule/remove"]
     assert "Special characters" not in page
-    assert "/user/scheduling/#cron-expression-reference" in page and "https://crontab.guru" in page
+    assert "/user/scheduling/#cron-expression-reference" in page
+    assert page.count('href="https://crontab.guru"') == 1
 
 
 # --- what the cards did, in the task form -------------------------------------------
@@ -103,7 +104,8 @@ def test_the_form_opens_at_the_schedule_and_leads_back(client, config):
     assert 'id="schedule"' in page
     assert 'action="/tasks/save?next=schedule.index"' in page
     assert page.count('href="/schedule/" class="btn') == 2      # back, and Cancel
-    assert "#cron-expression-reference" in page and "https://crontab.guru" in page
+    assert "#cron-expression-reference" in page
+    assert page.count('href="https://crontab.guru"') == 1
 
 
 def test_the_form_from_the_tasks_page_leads_back_there(client, config):
