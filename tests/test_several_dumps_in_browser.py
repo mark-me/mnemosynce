@@ -24,7 +24,9 @@ def form(new_server, chromium, finished):  # noqa: F811
     (data / "apps").mkdir()
     config.write_text(f"dir_backup_local: {data}/local\ndir_backup_remote: {data}/remote\n"
                       f"tasks:\n  - name: Apps\n    dir_source: {data}/apps\n")
-    page = chromium.new_context(base_url=base, locale="en-GB").new_page()
+    # Without Bootstrap's transitions: axe would measure a colour that is still changing
+    page = chromium.new_context(base_url=base, locale="en-GB",
+                                reduced_motion="reduce").new_page()
     page.set_default_timeout(15_000)
     problems = []
     page.on("pageerror", lambda exc: problems.append(str(exc)))
