@@ -182,11 +182,10 @@ Each step template extends `wizard_base.html`, which renders the horizontal step
 
 | Variable | Type | Source |
 |----------|------|--------|
-| `wizard_steps` | `list[dict]` | `_visible_steps(has_remote_sources)` |
-| `wizard_current` | `int` | `_current_step_index(status, steps)` |
+| `wizard_steps` | `list[dict]` | `_visible_steps(has_remote_sources)`, each with `done`, from the setup status, and `here`, whether the page belongs to it |
 | `setup_status` | `dict` | `get_setup_status(app)` |
 
-Steps before `wizard_current` render with a green check bubble; the active step renders with a blue outlined bubble; future steps render grey.
+The step on the page renders with a blue outlined bubble, whatever is done; the other steps with a green one when they are done, else grey. A step that is done has a check, also the one on the page. The configuration editor belongs to Tasks once the stores are set, else to Stores and email.
 
 ---
 

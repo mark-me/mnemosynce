@@ -163,6 +163,7 @@ A secret that was pushed has to be revoked and replaced: removing it in a later 
 | `test_count_from_now.py` | Counting the runs in the history from a moment: for one task and for all, counting every run again, and that nothing else changes and no run is gone |
 | `test_dashboard_steps.py` | The badges of the steps in the recent runs: the step that failed, those that were skipped after it, and those of a run that was interrupted or stopped |
 | `test_wizard_and_pages.py` | The SSH keys, the connections and the configuration editor, on their own page and in the setup wizard: the forms, fields, buttons and messages of both in every state, and that what they share is in one template |
+| `test_wizard_bar.py` | The bar with the steps of the setup wizard: the step on the page is marked, whatever is done, and each step that is done says so |
 | `test_forms.py` | No template has a form inside a form, which a browser leaves out; *Discard changes* in the configuration editor and *Remove* in the setup wizard submit their own form |
 | `test_translations.py` | Every text of the web UI can be translated and has its translation, with the same values and markup; the language of the browser and the choice, dates, sizes and numbers, and `i18n.js` run with node |
 | `test_empty_source.py` | A source without files, with real runs: the snapshots of the day and of earlier days stay on both stores, folders and the task's own dump are no files, a source accepted once, one that never had files, and the warning on the dashboard with its button |

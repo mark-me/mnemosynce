@@ -136,40 +136,21 @@ def _visible_steps(has_remote: bool) -> list[dict]:
     return [s for s in WIZARD_STEPS if s["id"] not in ("ssh_key", "connection")]
 
 
-def _current_step_index(status: dict, steps: list[dict]) -> int:
-    """Return the index of the first incomplete step in the visible list.
-
-    If all steps are satisfied the index of the last step is returned so the
-    user sees the final page with the "Finish setup" button.
-
-    Args:
-        status (dict): Output of :func:`web.setup_state.get_setup_status`.
-        steps (list[dict]): The ordered visible steps for this session.
-
-    Returns:
-        int: Zero-based index of the first incomplete step, or the last step
-        index when all steps are done.
-    """
-    for i, step in enumerate(steps):
-        if not status.get(step["id"], False):
-            return i
-    return len(steps) - 1
-
-
-def _step_context(status: dict) -> dict:
+def _step_context(status: dict, here: str) -> dict:
     """Build the template context shared by all wizard step pages.
 
     Args:
         status (dict): Output of :func:`web.setup_state.get_setup_status`.
+        here (str): The ``id`` of the step the page belongs to.
 
     Returns:
-        dict: Template variables for the stepper header and step navigation.
+        dict: Template variables for the stepper header and step navigation. Each step says
+        whether it is ``done`` and whether it is the one on the page, ``here``.
     """
-    steps = _visible_steps(status["has_remote_sources"])
-    current_idx = _current_step_index(status, steps)
     return {
-        "wizard_steps": steps,
-        "wizard_current": current_idx,
+        "wizard_steps": [
+            {**step, "done": bool(status.get(step["id"])), "here": step["id"] == here}
+            for step in _visible_steps(status["has_remote_sources"])],
         "setup_status": status,
     }
 
@@ -294,7 +275,7 @@ def _render_stores(values: dict | None = None, errors: list[str] | None = None,
             values["email"] = "on"  # so that going without email is a choice
     return render_template(
         "web/wizard_stores.html",
-        **_step_context(status),
+        **_step_context(status, "stores"),
         values=values,
         errors=errors or [],
         confirm=confirm,
@@ -374,7 +355,7 @@ def _render_task(values: dict, old_name: str | None = None, errors: list[str] | 
     config = read_config(current_app)
     return render_template(
         "web/wizard_task_form.html",
-        **_step_context(status),
+        **_step_context(status, "tasks"),
         values=values,
         old_name=old_name,
         errors=errors or [],
@@ -393,7 +374,7 @@ def step_tasks():
     status = get_setup_status(current_app._get_current_object())
     if not status["tasks"]:
         return _render_task(task_form.form_values(None))
-    return render_template("web/wizard_tasks.html", **_step_context(status),
+    return render_template("web/wizard_tasks.html", **_step_context(status, "tasks"),
                            tasks=tasks_of(read_config(current_app)),
                            next_url=_next_url(status, "tasks"))
 
@@ -502,7 +483,8 @@ def _render_editor(raw: str, errors: list[str], example_task: bool = False,
     file = read_file(app)
     return render_template(
         "web/wizard_config.html",
-        **_step_context(status),
+        # The YAML in place of the forms of the first two steps
+        **_step_context(status, "tasks" if status["stores"] else "stores"),
         raw_yaml=raw,
         file_exists=file.exists,
         example_task=example_task,
@@ -537,7 +519,7 @@ def step_ssh_keys():
     if not status["has_remote_sources"]:
         return redirect(url_for("setup.step_schedule"))
 
-    ctx = _step_context(status)
+    ctx = _step_context(status, "ssh_key")
     ctx["keys"] = list_keys()
     ctx["store"] = remote_store()
     ctx["known_hosts"] = config_hosts()
@@ -571,7 +553,7 @@ def step_connections():
     if not status["has_remote_sources"]:
         return redirect(url_for("setup.step_schedule"))
 
-    ctx = _step_context(status)
+    ctx = _step_context(status, "connection")
     ctx["next_url"] = _next_url(status, "connection")
     ctx["remote_hosts"] = _parse_remote_hosts()
     # Per host the public key to install, so the template can offer it
@@ -613,7 +595,7 @@ def step_schedule():
     """
     app = current_app._get_current_object()
     status = get_setup_status(app)
-    ctx = _step_context(status)
+    ctx = _step_context(status, "schedule")
     ctx["cfg"] = load_schedule(app)
     # The next run of the tasks that follow this schedule, for the status card
     ctx["next_run"] = next((task["next_run_display"] for task in get_job_status(app)["tasks"]

@@ -4,8 +4,8 @@
   page content.  All four setup step templates extend this file.
 
   Expected context variables:
-    wizard_steps   list[dict]  ordered visible steps (id, label, icon, route)
-    wizard_current int         zero-based index of the active step
+    wizard_steps   list[dict]  ordered visible steps (id, label, icon, route), and of each
+                               whether it is done and whether the page is it (here)
     setup_status   dict        output of get_setup_status()
 #}
 
@@ -78,22 +78,21 @@
 <!-- Stepper -->
 <ol class="wizard-stepper mb-4" aria-label="{{ _('Setup steps') }}">
   {% for step in wizard_steps %}
-    {% set idx = loop.index0 %}
-    {% set state = "done" if idx < wizard_current else ("active" if idx == wizard_current else "pending") %}
+    {% set state = "active" if step.here else ("done" if step.done else "pending") %}
 
-    <li class="wz-step" {% if state == "active" %}aria-current="step"{% endif %}>
+    <li class="wz-step" {% if step.here %}aria-current="step"{% endif %}>
       <div class="wz-bubble {{ state }}">
-        {% if idx < wizard_current %}
+        {% if step.done %}
           <i class="bi bi-check-lg" aria-hidden="true"></i>
         {% else %}
           {{ loop.index }}
         {% endif %}
       </div>
-      <span class="wz-label {{ state }}">{{ _(step.label) }}{% if state == "done" %}<span class="visually-hidden">, {{ _("done") }}</span>{% endif %}</span>
+      <span class="wz-label {{ state }}">{{ _(step.label) }}{% if step.done %}<span class="visually-hidden">, {{ _("done") }}</span>{% endif %}</span>
     </li>
 
     {% if not loop.last %}
-      <li class="wz-connector {{ 'done' if idx < wizard_current else '' }}" role="presentation" aria-hidden="true"></li>
+      <li class="wz-connector {{ 'done' if step.done else '' }}" role="presentation" aria-hidden="true"></li>
     {% endif %}
   {% endfor %}
 </ol>
