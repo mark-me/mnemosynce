@@ -160,7 +160,7 @@ The config editor shows the command of each database with valid settings (`_dump
 
 ### Looking for databases and apps {#recognise}
 
-`recognise.look(task, stores, ssh_config, stop)` looks in the source of a task for databases and apps whose files cannot just be copied. It only reads, and gives a `Look`: what it `found`, whether it was `in_time`, what it could not read (`unread`), what Docker said, or the `error` why it could not look at all. No page uses it yet.
+`recognise.look(task, stores, ssh_config, stop)` looks in the source of a task for databases and apps whose files cannot just be copied. It only reads, and gives a `Look`: what it `found`, whether it was `in_time`, what it could not read (`unread`), what Docker said, or the `error` why it could not look at all. The task form shows it.
 
 1. **The list.** `rsync -r --list-only` lists the source, on this machine or over SSH, with `task_excludes()`: what the backup of the task leaves out, from the same function. So rsync itself decides what is in the backup, and it does not follow links. The rules after those (`_rules()`) keep the list short: `DEPTH` folders deep, and only the files that tell something.
 2. **The machine.** `SCRIPT`, run with `sh`, reads the first 15 bytes of the files whose names fit an SQLite database, and asks `docker inspect` for the containers that run. Its format prints of a container's settings only those named in `_SETTINGS`, so a password does not leave the machine. A container is that of a folder when its image fits, the closest mount first, or when it is the only one with exactly that folder.
@@ -168,7 +168,9 @@ The config editor shows the command of each database with valid settings (`_dump
 
 A look takes at most `TIME_LIMIT` seconds, of which a few are kept for the second step. The list that came by then counts. `StopSignal.run()` runs both, so a look can be stopped.
 
-To add a database or an app, give it a line in `KINDS` and one in `LAYOUTS` of `tests/test_recognise.py`, from the files it really writes.
+`proposals.propose(look, task)` says what to do about each: a `Proposal` with what goes `before` the backup, the `excludes`, what is `missing`, and a `note` for why not or what to know. It has the commands and patterns of the recipes for the apps (`COMMANDS`, `LEAVE_OUT`); `tests/test_proposals.py` compares them with the guide, so change both. Each dump gets a name that no other dump of the task has.
+
+To add a database or an app, give it a line in `KINDS` and one in `LAYOUTS` of `tests/test_recognise.py`, from the files it really writes, a recipe in `RECIPES`, and a name in `web/found_in_source.py`.
 
 ### Remote sync
 

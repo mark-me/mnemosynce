@@ -1,5 +1,5 @@
 {# The name, the source and what to leave out of a task: in the task form and in the setup
-   wizard. It needs values and logins. #}
+   wizard. It needs values and logins, and look_url to look for databases in the source. #}
 {% import "web/_help.html" as help %}
 {% from "web/_location_fields.html" import location_fields %}
 <div class="card shadow-sm mb-3">
@@ -17,6 +17,16 @@
       {{ location_fields("source", values, logins, _("Where the source is"), "/data/photos") }}
       {{ help.field_hint("source-hint", _("What is backed up. A folder on another machine is copied over SSH, with the key of this server; the machines already in the configuration are offered."),
               "user/configuration", "source-path-formats", _("Source paths in the documentation")) }}
+      {% if look_url %}
+      <div id="found-in-source" class="mt-2" data-look-url="{{ look_url }}" hidden>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="small" role="status" tabindex="-1" data-status></span>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-look-again hidden>
+            <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>{{ _("Look again") }}</button>
+        </div>
+        <ul class="list-unstyled mb-0" data-found></ul>
+      </div>
+      {% endif %}
     </fieldset>
 
     <div class="mb-3">

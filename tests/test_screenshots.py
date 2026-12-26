@@ -14,7 +14,7 @@ from pathlib import Path
 DOCS = Path(__file__).parent.parent / "docs-site"
 SCREENS = DOCS / "docs" / "images" / "screens"
 SCRIPT = DOCS / "screenshots.py"
-SHOWN = re.compile(r"!\[[^\]]+\]\(\.\./images/screens/([a-z-]+)-(light|dark)\.webp"
+SHOWN = re.compile(r"!\[[^\]]+\]\((?:\.\./)+images/screens/([a-z-]+)-(light|dark)\.webp"
                    r"#only-(light|dark)\)\{ \.screenshot loading=lazy \}")
 
 

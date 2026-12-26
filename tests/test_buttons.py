@@ -29,6 +29,7 @@ FILLED = {
     "changes": "Compare", "restore": "Restore", "check": None,
     "editor": "Save", "config-history": None, "config-version": "Put this version back",
     "general": "Save", "tasks": "Add a task", "task-new": "Save", "task-form": "Save",
+    "task-found": "Save",
     "task-delete": "Delete the task", "schedule": "Save",
     "ssh-keys": "Generate", "connections": None, "transfer": None, "import": "Import",
     "wizard-stores": "Save and go on", "wizard-task": "Save task", "wizard-tasks": "Next",

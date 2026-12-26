@@ -23,6 +23,7 @@
   {{ csrf_field() }}
   <input type="hidden" name="old_name" value="{{ old_name or '' }}">
 
+  {% set look_url = url_for("tasks.look") %}
   {% include "web/_task_fields.html" %}
 
   <div class="card shadow-sm mb-3">
@@ -122,4 +123,5 @@
 {% block extra_scripts %}
 <script src="{{ url_for('static', filename='js/checked_form.js') }}"></script>
 <script src="{{ url_for('static', filename='js/before_blocks.js') }}"></script>
+<script src="{{ url_for('static', filename='js/look_in_source.js') }}"></script>
 {% endblock %}

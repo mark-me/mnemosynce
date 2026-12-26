@@ -24,6 +24,7 @@ and commands: ``each_before(task)`` gives the task once for each, and
 import posixpath
 import re
 import shlex
+from collections.abc import Callable
 
 from .remote import remote
 
@@ -229,11 +230,11 @@ def _postgres(names: dict) -> str:
     return f"pg_dump -h localhost -U {user} -Fc {database}"
 
 
-def _mysql_family(tool: str, prefix: str, extra: str):
+def _mysql_family(tool: str, extra: str, of_container: Callable[[str], str]):
     def command(names: dict) -> str:
         if container := names.get("container"):
-            inner = (f'MYSQL_PWD="${prefix}_PASSWORD" {tool} --single-transaction{extra} '
-                     f'-u"${prefix}_USER" "${prefix}_DATABASE"')
+            inner = (f'MYSQL_PWD="{of_container("PASSWORD")}" {tool} --single-transaction{extra} '
+                     f'-u"{of_container("USER")}" "{of_container("DATABASE")}"')
             return f"docker exec {shlex.quote(container)} sh -c {shlex.quote(inner)}"
         return (f"{tool} -h 127.0.0.1 --single-transaction --no-tablespaces "
                 f"{shlex.quote(names['database'])}")
@@ -255,8 +256,10 @@ def _redis(names: dict) -> str:
 
 _DUMPS = {
     "postgres": _postgres,
-    "mariadb": _mysql_family("mariadb-dump", "MARIADB", ""),
-    "mysql": _mysql_family("mysqldump", "MYSQL", " --no-tablespaces"),
+    # MariaDB's image takes the names of MySQL's too
+    "mariadb": _mysql_family("mariadb-dump", "",
+                             lambda name: f"${{MARIADB_{name}:-$MYSQL_{name}}}"),
+    "mysql": _mysql_family("mysqldump", " --no-tablespaces", lambda name: f"$MYSQL_{name}"),
     "mongodb": _mongodb,
     "redis": _redis,
 }

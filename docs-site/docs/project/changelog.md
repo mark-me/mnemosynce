@@ -11,9 +11,11 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### ✨ Added
 
 - A task can make more than one dump before its backup: `before_backup` takes a list of databases and commands, and the task form has **Add another** and **Remove**. They run one after the other, and the first that fails stops the backup and is named in the history, the report and the log. Two dumps that would get the same file are refused. One command or database works as before; a version before this one refuses a list ([#322](https://github.com/mark-me/mnemosynce/issues/322))
+- The task form looks for databases and apps in the source, as a copy of their files while they run may not work after a restore. It names each one, with its container, and **Use this** fills in the dump and what to leave out. Nothing is saved until you save the task ([#325](https://github.com/mark-me/mnemosynce/issues/325))
 
 ### 🔄 Changed
 
+- The dump settings for `mariadb` also take a container that has its user, password and database as `MYSQL_USER` and so on, as MariaDB's image does. The dump of such a container failed ([#325](https://github.com/mark-me/mnemosynce/issues/325))
 - A list that changes in the task form, such as the excludes, keeps the comments at the items you did not change ([#322](https://github.com/mark-me/mnemosynce/issues/322))
 
 ### 🩹 Fixed

@@ -22,13 +22,14 @@ The dump is `app-db.sql`, after the container; `to: app.sql` names it otherwise.
 
 ```yaml
   before_backup: >-
-    docker exec app-db sh -c 'MYSQL_PWD="$MARIADB_PASSWORD"
-    mariadb-dump --single-transaction -u"$MARIADB_USER" "$MARIADB_DATABASE"'
+    docker exec app-db sh -c 'MYSQL_PWD="${MARIADB_PASSWORD:-$MYSQL_PASSWORD}"
+    mariadb-dump --single-transaction -u"${MARIADB_USER:-$MYSQL_USER}"
+    "${MARIADB_DATABASE:-$MYSQL_DATABASE}"'
     > /srv/dumps/app/app-db.sql.tmp
     && mv /srv/dumps/app/app-db.sql.tmp /srv/dumps/app/app-db.sql
 ```
 
-**Needs**: the SSH user may run `docker`. The dump runs as the app's own user, with the password from the container's environment (`MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_DATABASE`), so it is not in the command and no root password is needed.
+**Needs**: the SSH user may run `docker`. The dump runs as the app's own user, with the password from the container's environment (`MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_DATABASE`, or the same with `MYSQL_`), so it is not in the command and no root password is needed.
 
 **Restore** into the empty database of a new container with the same environment:
 

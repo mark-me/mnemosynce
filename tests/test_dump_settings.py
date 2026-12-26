@@ -111,8 +111,9 @@ def test_the_timeout_applies_to_settings_too():
      "pg_dump -h localhost -U backup -Fc app > /srv/dumps/app/app.dump.tmp "
      "&& mv /srv/dumps/app/app.dump.tmp /srv/dumps/app/app.dump"),
     ({"mariadb": {"container": "app-db"}},
-     "docker exec app-db sh -c 'MYSQL_PWD=\"$MARIADB_PASSWORD\" mariadb-dump --single-transaction "
-     "-u\"$MARIADB_USER\" \"$MARIADB_DATABASE\"' > /srv/dumps/app/app-db.sql.tmp "
+     "docker exec app-db sh -c 'MYSQL_PWD=\"${MARIADB_PASSWORD:-$MYSQL_PASSWORD}\" "
+     "mariadb-dump --single-transaction -u\"${MARIADB_USER:-$MYSQL_USER}\" "
+     "\"${MARIADB_DATABASE:-$MYSQL_DATABASE}\"' > /srv/dumps/app/app-db.sql.tmp "
      "&& mv /srv/dumps/app/app-db.sql.tmp /srv/dumps/app/app-db.sql"),
     ({"mysql": {"container": "app-db"}},
      "docker exec app-db sh -c 'MYSQL_PWD=\"$MYSQL_PASSWORD\" mysqldump --single-transaction "
