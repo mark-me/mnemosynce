@@ -62,6 +62,7 @@ PAGES = {
     "config-version": (None, "config_editor.history_version"),
     "general": ("/general/", "general.index"),
     "tasks": ("/tasks/", "tasks.index"),
+    "tasks-found": ("/tasks/", "tasks.index"),
     "task-new": ("/tasks/new", "tasks.new"),
     "task-form": ("/tasks/nextcloud/edit", "tasks.edit"),
     "task-found": ("/tasks/photos/edit", "tasks.edit"),

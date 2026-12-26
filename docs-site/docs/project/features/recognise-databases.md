@@ -6,7 +6,7 @@ icon: lucide/scan-search
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.6.0](../roadmap.md#v160) | In progress | [#323](https://github.com/mark-me/mnemosynce/issues/323) | [Databases and apps](../../user/databases/index.md), [Ready-made dump settings](dump-settings.md), [More than one dump for a task](several-dumps.md) |
+| [v1.6.0](../roadmap.md#v160) | Done | [#323](https://github.com/mark-me/mnemosynce/issues/323) | [Databases and apps](../../user/databases/index.md), [Ready-made dump settings](dump-settings.md), [More than one dump for a task](several-dumps.md) |
 
 ## Why
 
@@ -86,10 +86,10 @@ Below the source in the task form, once the source is filled in:
 
 ## Done when
 
-- [ ] Each line of the table is recognised from the files the real app or database makes, over SSH and on this server
-- [ ] A look at a large or slow source ends in time, and says what it did not see
-- [ ] No password of a container is asked for, shown or logged, with a test
-- [ ] *Use this* gives a task whose backup and dump work, tested with a real database and a real app
-- [ ] The task form and the setup wizard show what was found, with a keyboard and a screen reader too
-- [ ] The Tasks page looks in every task with one click, also when a machine cannot be reached
-- [ ] The guide describes it, with screenshots, and the web UI has it in Dutch
+- [x] Each line of the table is recognised from the files the real app or database makes, over SSH and on this server
+- [x] A look at a large or slow source ends in time, and says what it did not see
+- [x] No password of a container is asked for, shown or logged, with a test
+- [x] *Use this* gives a task whose backup and dump work, tested with a real database and a real app
+- [x] The task form and the setup wizard show what was found, with a keyboard and a screen reader too
+- [x] The Tasks page looks in every task with one click, also when a machine cannot be reached
+- [x] The guide describes it, with screenshots, and the web UI has it in Dutch

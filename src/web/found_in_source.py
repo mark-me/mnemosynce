@@ -41,7 +41,8 @@ def look_in(task: dict) -> dict | None:
     Returns:
         ``found``, a list for the page (see ``_shown``); ``more``, how many it does not show, as
         a text or ""; ``says``, a line about the look as a whole; ``unseen``, the lines about
-        what it did not see; and ``nothing``, whether it saw everything and found nothing.
+        what it did not see; ``nothing``, whether it saw everything and found nothing; and
+        ``failed``, whether it could not look at all, which ``says`` then has.
     """
     source = task.get("dir_source") or ""
     if not (remote(source) or source.startswith("/")):
@@ -51,7 +52,7 @@ def look_in(task: dict) -> dict | None:
     result = look(task, [str(config[store]) for store in ("dir_backup_local", "dir_backup_remote")
                          if config.get(store)], ssh_config if ssh_config.exists() else None)
     if result.error:
-        return {"found": [], "more": "", "unseen": [], "nothing": False, "says": _(
+        return {"found": [], "more": "", "unseen": [], "nothing": False, "failed": True, "says": _(
             "Could not look for databases in the source: %(error)s", error=stored(result.error))}
     found = propose(result, {**task, "excludes": exclude_list(task.get("excludes"))})
     more = len(found) - SHOWN
@@ -62,6 +63,7 @@ def look_in(task: dict) -> dict | None:
         "says": "" if found else _("No database or app found that needs something."),
         "unseen": unseen,
         "nothing": not found and not unseen,
+        "failed": False,
     }
 
 

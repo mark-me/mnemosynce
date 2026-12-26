@@ -584,6 +584,24 @@ def _databases_in_the_source() -> Callable[[], None]:
     return undo
 
 
+def _databases_in_the_tasks() -> Callable[[], None]:
+    """The same in the task of the laptop only; the others have none."""
+    from backup_server.recognise import Look
+    from web import found_in_source
+
+    undo = _databases_in_the_source()
+    databases = found_in_source.look
+    found_in_source.look = lambda task, *args: databases(task, *args) \
+        if "me@laptop" in task["dir_source"] else Look([])
+    return undo
+
+
+def _look_in_every_task(page) -> None:
+    page.click("#look-start")
+    page.wait_for_selector("#look-stop", state="hidden")
+    page.mouse.move(0, 0)
+
+
 def _databases_on_a_machine() -> Callable[[], None]:
     """In the setup wizard, with the laptop tested too: two databases in the source there."""
     path = DATA / "setup_state.json"
@@ -633,6 +651,8 @@ def screens(app) -> list[Screen]:
         Screen("task-form", "/tasks/nextcloud/edit", wait="[data-look-again]:visible"),
         Screen("task-found", "/tasks/photos/edit", setup=_databases_in_the_source,
                wait="[data-found] li:visible", prepare=_the_source, height=760),
+        Screen("tasks-found", "/tasks/", setup=_databases_in_the_tasks,
+               prepare=_look_in_every_task, wait="#look-list li:visible", height=880),
         Screen("config-history", "/config/history/"),
         Screen("schedule", "/schedule/"),
         Screen("ssh-keys", "/ssh-keys/"),

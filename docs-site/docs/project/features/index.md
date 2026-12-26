@@ -75,5 +75,5 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.5.0 | [A calmer Snapshots page](calmer-snapshots.md) | Released | [#279](https://github.com/mark-me/mnemosynce/issues/279) |
 | v1.5.0 | [Buttons and colours that mean something](buttons-and-colours.md) | Released | [#280](https://github.com/mark-me/mnemosynce/issues/280) |
 | v1.6.0 | [More than one dump for a task](several-dumps.md) | Done | [#322](https://github.com/mark-me/mnemosynce/issues/322) |
-| v1.6.0 | [Recognise a database or an app](recognise-databases.md) | In progress | [#323](https://github.com/mark-me/mnemosynce/issues/323) |
+| v1.6.0 | [Recognise a database or an app](recognise-databases.md) | Done | [#323](https://github.com/mark-me/mnemosynce/issues/323) |
 | None | [More than one remote store](more-remote-stores.md) | Not planned | [#195](https://github.com/mark-me/mnemosynce/issues/195) |

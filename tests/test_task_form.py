@@ -339,3 +339,15 @@ def test_a_yaml_error_says_where_without_the_parsers_text(client, config):
     assert response.status_code == 422
     assert "YAML syntax error on line 3, column 1" in page
     assert "while parsing" not in page
+
+
+def test_the_tasks_page_offers_to_look_in_every_task(client, config):
+    names = [t["name"] for t in yaml.safe_load(config.read_text())["tasks"]]
+    html = client.get("/tasks/").get_data(as_text=True)
+    assert 'id="look-start"' in html
+    assert all(f"/tasks/{name}/look" in html for name in names)
+    assert client.post("/tasks/nothing/look").status_code == 404
+    assert client.post(f"/tasks/{names[0]}/look").json["failed"], "its folder is not there"
+    raw = yaml.safe_load(config.read_text())
+    config.write_text(yaml.dump({**raw, "tasks": []}))
+    assert 'id="look-start"' not in client.get("/tasks/").get_data(as_text=True)

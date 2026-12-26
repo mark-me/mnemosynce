@@ -339,10 +339,6 @@ msgstr[0] "En nog %(num)s."
 msgstr[1] "En nog %(num)s."
 
 #: src/web/found_in_source.py
-msgid "No database or app found that needs something."
-msgstr "Geen database of app gevonden waar iets voor nodig is."
-
-#: src/web/found_in_source.py
 msgid "It did not look everywhere: the time was up."
 msgstr "Er is niet overal gekeken: de tijd was om."
 
@@ -459,6 +455,10 @@ msgstr "Er is geen draaiende container gevonden die deze map gebruikt."
 #: src/web/found_in_source.py
 msgid "Dump to"
 msgstr "Dump naar"
+
+#: src/web/found_in_source.py src/web/static/js/tasks_look.js
+msgid "No database or app found that needs something."
+msgstr "Geen database of app gevonden waar iets voor nodig is."
 
 #: src/web/found_in_source.py src/web/templates/web/_before_block.html
 msgid "Container"
@@ -2242,8 +2242,27 @@ msgstr "Stoppen…"
 
 #: src/web/static/js/dashboard.js src/web/templates/web/dashboard.html
 #: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/tasks.html
 msgid "Stop"
 msgstr "Stoppen"
+
+#: src/web/static/js/found_in_tasks.js
+#, python-format
+msgid "In the source of %(task)s"
+msgstr "In de bron van %(task)s"
+
+#: src/web/static/js/found_in_tasks.js
+msgid "A copy of a database that is in use may not work after a restore."
+msgstr "Een kopie van een database die in gebruik is, werkt na terugzetten misschien niet."
+
+#: src/web/static/js/found_in_tasks.js
+msgid "See what to do in the task"
+msgstr "Bekijk in de taak wat je kunt doen"
+
+#: src/web/static/js/found_in_tasks.js src/web/static/js/look_in_source.js
+#: src/web/static/js/tasks_look.js
+msgid "Could not look for databases in the source."
+msgstr "Kon niet naar databases in de bron zoeken."
 
 #: src/web/static/js/look_in_source.js
 msgid "Filled in below. Look at it, and save the task to keep it."
@@ -2263,10 +2282,6 @@ msgid "Found %(num)s database or app in the source."
 msgid_plural "Found %(num)s databases and apps in the source."
 msgstr[0] "%(num)s database of app gevonden in de bron."
 msgstr[1] "%(num)s databases en apps gevonden in de bron."
-
-#: src/web/static/js/look_in_source.js src/web/static/js/wizard_connections.js
-msgid "Could not look for databases in the source."
-msgstr "Kon niet naar databases in de bron zoeken."
 
 #: src/web/static/js/progress.js
 msgid "The mail server refused the login: fix the mail settings and try again."
@@ -2731,12 +2746,12 @@ msgid "Comparing: %(count)s files and folders…"
 msgstr "Vergelijken: %(count)s bestanden en mappen…"
 
 #: src/web/static/js/snapshot_compare.js
-msgid "Stopped."
-msgstr "Gestopt."
-
-#: src/web/static/js/snapshot_compare.js
 msgid "The comparison broke off; try again."
 msgstr "De vergelijking is afgebroken; probeer het opnieuw."
+
+#: src/web/static/js/snapshot_compare.js src/web/static/js/tasks_look.js
+msgid "Stopped."
+msgstr "Gestopt."
 
 #: src/web/static/js/snapshot_find.js
 #, python-format
@@ -2811,6 +2826,29 @@ msgid_plural "%(num)s snapshots"
 msgstr[0] "%(num)s snapshot"
 msgstr[1] "%(num)s snapshots"
 
+#: src/web/static/js/tasks_look.js
+msgid "Done."
+msgstr "Klaar."
+
+#: src/web/static/js/tasks_look.js
+#, python-format
+msgid "Found something in %(num)s task."
+msgid_plural "Found something in %(num)s tasks."
+msgstr[0] "In %(num)s taak iets gevonden."
+msgstr[1] "In %(num)s taken iets gevonden."
+
+#: src/web/static/js/tasks_look.js
+#, python-format
+msgid "Could not look in %(num)s task."
+msgid_plural "Could not look in %(num)s tasks."
+msgstr[0] "In %(num)s taak kon niet worden gezocht."
+msgstr[1] "In %(num)s taken kon niet worden gezocht."
+
+#: src/web/static/js/tasks_look.js
+#, python-format
+msgid "Looking in %(task)s, task %(at)s of %(total)s…"
+msgstr "Zoekt in %(task)s, taak %(at)s van %(total)s…"
+
 #: src/web/static/js/wizard_connections.js
 msgid "Not all connection tests passed."
 msgstr "Niet alle verbindingstests zijn gelukt."
@@ -2837,19 +2875,6 @@ msgstr "Map maken"
 #: src/web/static/js/wizard_connections.js
 msgid "Looking for databases in the tasks on this machine…"
 msgstr "Zoekt naar databases in de taken op deze machine…"
-
-#: src/web/static/js/wizard_connections.js
-#, python-format
-msgid "In the source of %(task)s"
-msgstr "In de bron van %(task)s"
-
-#: src/web/static/js/wizard_connections.js
-msgid "A copy of a database that is in use may not work after a restore."
-msgstr "Een kopie van een database die in gebruik is, werkt na terugzetten misschien niet."
-
-#: src/web/static/js/wizard_connections.js
-msgid "See what to do in the task"
-msgstr "Bekijk in de taak wat je kunt doen"
 
 #: src/web/static/js/wizard_connections.js
 msgid "Enter the password of that machine to install the key."
@@ -5228,6 +5253,10 @@ msgid "Not everything could be counted on the remote store; a dash marks what is
 msgstr "In de externe opslag kon niet alles worden geteld; een streepje geeft aan wat ontbreekt."
 
 #: src/web/templates/web/tasks.html
+msgid "Look for databases"
+msgstr "Databases zoeken"
+
+#: src/web/templates/web/tasks.html
 #, python-format
 msgid ""
 "The configuration is not valid YAML, so its tasks cannot be shown. <a href=\"%(url)s\" class"
@@ -5239,6 +5268,14 @@ msgstr ""
 #: src/web/templates/web/tasks.html
 msgid "Runs a command before the backup"
 msgstr "Voert vóór de backup een opdracht uit"
+
+#: src/web/templates/web/tasks.html
+msgid "Databases and apps in the sources"
+msgstr "Databases en apps in de bronnen"
+
+#: src/web/templates/web/tasks.html
+msgid "Databases and apps in the documentation"
+msgstr "Databases en apps, in de documentatie"
 
 #: src/web/templates/web/transfer.html
 msgid ""
