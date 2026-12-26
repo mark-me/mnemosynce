@@ -14,6 +14,13 @@ Mnemosynce orchestrates rsync for one home server, and stays that small: snapsho
 
 Each release has a theme. The order can change, and a feature may move to another release when that makes sense. ✅ marks what is on `main` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mnemosynce project](https://github.com/users/mark-me/projects/2) shows where each one stands. A known issue without a release is under [Not planned yet](#not-planned).
 
+### 🔎 v1.6.0 · No database forgotten {#v160}
+
+A copy of a running database looks like a backup, and may not be one. Mnemosynce sees that it is there, and proposes what to do.
+
+- A task can make more than one dump before its backup · [Design](features/several-dumps.md) · [#322](https://github.com/mark-me/mnemosynce/issues/322)
+- The task form and the setup wizard recognise a database or an app in a source, and propose its dump or recipe · [Design](features/recognise-databases.md) · [#323](https://github.com/mark-me/mnemosynce/issues/323)
+
 ### 📌 Not planned yet {#not-planned}
 
 The [known issues](known-issues.md) without a release:
@@ -32,7 +39,7 @@ This is a point on the horizon, not a plan with a date. Releases with other thin
 
 | Release | Direction |
 | ------- | --------- |
-| v1.6.0 | [Recognise a database or app](ideas.md#backups) in a source, and propose how to back it up |
+| v1.6.0 | [No database forgotten](#v160), planned above |
 | v1.7.0 | Choose what is kept: [a retention policy you can set, and a snapshot you can pin](ideas.md#backups) |
 | v1.8.0 | [Browse and restore from the remote store](ideas.md#restoring) in the web UI |
 | **v2.0.0** | [Recover the whole server](ideas.md#restoring), with a trial restore |
