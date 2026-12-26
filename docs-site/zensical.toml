@@ -136,6 +136,10 @@ nav = [
         { "Set the retention policy"     = "project/features/set-the-retention.md" },
         { "Pin a snapshot"               = "project/features/pin-a-snapshot.md" },
       ]},
+      { "v1.8.0 · Back from the second copy" = [
+        { "Browse the remote store"      = "project/features/browse-the-remote-store.md" },
+        { "Restore from the remote store" = "project/features/restore-from-the-remote-store.md" },
+      ]},
       { "Not planned" = [
         { "More than one remote store"   = "project/features/more-remote-stores.md" },
       ]},

@@ -21,6 +21,13 @@ How long a snapshot stays is fixed, and the same for everything. You decide it, 
 - A retention policy you can set, for all tasks and per task, which says what would be removed before you save it · [Design](features/set-the-retention.md) · [#334](https://github.com/mark-me/mnemosynce/issues/334)
 - Pin a snapshot, and it stays until you let it go · [Design](features/pin-a-snapshot.md) · [#335](https://github.com/mark-me/mnemosynce/issues/335)
 
+### 🛟 v1.8.0 · Back from the second copy {#v180}
+
+The remote store is there for the day the local one is gone. You can then look in it and take things back in the web UI, without a command line.
+
+- Browse the snapshots on the remote store, and download from them · [Design](features/browse-the-remote-store.md) · [#341](https://github.com/mark-me/mnemosynce/issues/341)
+- Put a file or folder of the remote store back where it came from · [Design](features/restore-from-the-remote-store.md) · [#342](https://github.com/mark-me/mnemosynce/issues/342)
+
 ### 📌 Not planned yet {#not-planned}
 
 The [known issues](known-issues.md) without a release:
@@ -31,7 +38,7 @@ The [known issues](known-issues.md) without a release:
 
 **Everything comes back, also when the server is gone.** Version 1 is about making backups you can rely on. Version 2 is about coming back from them: you install Mnemosynce on a new machine, point it to the remote store, and are led from there.
 
-- **A new server finds its way back**: Mnemosynce recognises the remote store of another installation, and takes over its tasks, settings and snapshots, without an export made in time.
+- **A new server finds its way back**: Mnemosynce recognises the remote store of another installation, and takes over its tasks, settings and snapshots, without an export made in time. A new local drive gets every snapshot back the same way.
 - **Apps come back too**: a database or an app is put back step by step, not only its files.
 - **A trial restore**: now and then Mnemosynce puts something back as a test, and shows that it works.
 
@@ -40,7 +47,7 @@ This is a point on the horizon, not a plan with a date. Releases with other thin
 | Release | Direction |
 | ------- | --------- |
 | v1.7.0 | [Choose what is kept](#v170), planned above |
-| v1.8.0 | [Browse and restore from the remote store](ideas.md#restoring) in the web UI |
+| v1.8.0 | [Back from the second copy](#v180), planned above |
 | **v2.0.0** | [Recover the whole server](ideas.md#restoring), with a trial restore |
 
 A direction gets its design and its issues when its release comes near. The snapshots stay [plain folders](decisions.md#d1), and a configuration and snapshots of version 1 keep working in version 2. Should something that [stays stable](../user/updating.md#what-stays-stable) have to change after all, version 2 is the place for it.
