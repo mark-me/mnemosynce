@@ -2379,6 +2379,11 @@ msgstr "mislukt"
 msgid "stopped"
 msgstr "gestopt"
 
+#: src/web/static/js/run_status.js src/web/templates/web/dashboard.html
+#: src/web/templates/web/progress.html
+msgid "skipped"
+msgstr "overgeslagen"
+
 #: src/web/static/js/run_status.js src/web/templates/web/history.html
 msgid "Succeeded"
 msgstr "Gelukt"
@@ -2386,10 +2391,6 @@ msgstr "Gelukt"
 #: src/web/static/js/run_status.js src/web/templates/web/progress.html
 msgid "pending"
 msgstr "wacht"
-
-#: src/web/static/js/run_status.js src/web/templates/web/progress.html
-msgid "skipped"
-msgstr "overgeslagen"
 
 #: src/web/static/js/snapshot_compare.js
 msgid "before"

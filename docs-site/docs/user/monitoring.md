@@ -23,7 +23,7 @@ The dashboard is the default home after setup. It shows:
 - **Summary cards** — total runs, with how many of them you [stopped](#stopping-a-backup), successful runs, failed runs, time of last run
 - **Local and remote store** — for each, its free space, what backups and other data take, and how fast it fills (see [the local store](space.md#the-local-store) and [the remote store](space.md#the-remote-store))
 - **Per-task table** — every task in your configuration with its run counts, success rate progress bar, last run timestamp, how long a run usually takes (the middle value of its last five successful runs; its hint shows each step), the space its snapshots take (see [Where the space goes](space.md)), a start button and a history button. A task that has not run yet shows *Not run yet*
-- **Recent runs** — the five most recent task runs with a badge per step, which says whether it went well
+- **Recent runs** — the five most recent task runs with a badge per step, which says whether it went well. A step that did not run because an earlier one failed is grey, so the red one is where it went wrong
 
 ### A running backup
 

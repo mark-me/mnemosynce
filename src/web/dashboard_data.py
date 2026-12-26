@@ -24,13 +24,23 @@ import sqlite3
 import statistics
 from pathlib import Path
 
-from backup_server.database import INTERRUPTED_CHECK, INTERRUPTED_RESTORE, INTERRUPTED_STEP
-from backup_server.stop import NOT_RUN_STEP, STOPPED_SPACE, STOPPED_STEP
+from backup_server.database import (
+    INTERRUPTED_CHECK,
+    INTERRUPTED_RESTORE,
+    INTERRUPTED_STEP,
+    NOT_REACHED_STEP,
+)
+from backup_server.space import NO_SNAPSHOT
+from backup_server.stop import NOT_RUN_STEP, PREVIOUS_FAILED, STOPPED_SPACE, STOPPED_STEP
 from web.clock import show_unix
 from web.i18n import _, number
 
 # The steps the task table shows how long they usually take
 STEP_ESTIMATES = ("backup", "retention", "sync", "space")
+
+# Why a step did not run because an earlier one failed. With another reason, such as a host that
+# is off, the step itself is what went wrong
+_AFTER_A_FAILURE = (PREVIOUS_FAILED, NO_SNAPSHOT)
 
 
 def _connect(db_path: Path) -> sqlite3.Connection:
@@ -390,6 +400,8 @@ def _index_steps_by_run(step_rows: list[sqlite3.Row]) -> dict[tuple[object, obje
                 "interrupted": row["skip_reason"] == INTERRUPTED_STEP,
                 "stopped": row["skip_reason"] in (STOPPED_STEP, STOPPED_SPACE),
                 "not_run": row["skip_reason"] == NOT_RUN_STEP,
+                "not_reached": row["skip_reason"] == NOT_REACHED_STEP,
+                "after_failure": row["skip_reason"] in _AFTER_A_FAILURE,
             }
         )
     return steps_by_run
