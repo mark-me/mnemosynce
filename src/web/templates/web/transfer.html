@@ -32,7 +32,7 @@
                  minlength="{{ min_password }}" required autocomplete="new-password">
           <div class="form-text">{% trans count=min_password %}At least {{ count }} characters.{% endtrans %}</div>
         </div>
-        <button type="submit" class="btn btn-primary"><i class="bi bi-download me-1" aria-hidden="true"></i>{{ _("Download the export") }}</button>
+        <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-download me-1" aria-hidden="true"></i>{{ _("Download the export") }}</button>
       </div>
     </form>
   </div>
@@ -56,7 +56,7 @@
           <input type="password" class="form-control" id="import-password" name="password" required
                  autocomplete="off">
         </div>
-        <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1" aria-hidden="true"></i>{{ _("Open the export") }}</button>
+        <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-search me-1" aria-hidden="true"></i>{{ _("Open the export") }}</button>
       </div>
     </form>
   </div>

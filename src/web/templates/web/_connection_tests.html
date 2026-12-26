@@ -28,7 +28,7 @@
 
 {# The button that runs a test, with the function of the page's script #}
 {% macro run_button(test, run, wizard=false, number=none, width="w-100", disabled=false) -%}
-<button class="btn {{ 'btn-success' if wizard else 'btn-primary' }} btn-sm {{ width }}"
+<button class="btn btn-outline-secondary btn-sm {{ width }}"
         id="{{ test }}-btn{{ '-' ~ number if number }}" onclick="{{ run }}"{% if disabled %} disabled{% endif %}>
   <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run test") }}
 </button>

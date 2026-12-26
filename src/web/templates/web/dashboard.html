@@ -75,22 +75,22 @@
     {% endif %}
     <div class="mt-2 d-flex flex-wrap gap-2">
       {% if not setup_status.config %}
-      <a href="{{ url_for('config_editor.editor') }}" class="btn btn-sm btn-warning">
+      <a href="{{ url_for('config_editor.editor') }}" class="btn btn-sm btn-primary">
         <i class="bi bi-file-earmark-code me-1" aria-hidden="true"></i>{{ _("Edit configuration") }}
       </a>
       {% endif %}
       {% if setup_status.has_remote_sources and not setup_status.ssh_key %}
-      <a href="{{ url_for('ssh_keys.index') }}" class="btn btn-sm btn-outline-warning">
+      <a href="{{ url_for('ssh_keys.index') }}" class="btn btn-sm btn-outline-secondary">
         <i class="bi bi-key me-1" aria-hidden="true"></i>{{ _("Manage SSH keys") }}
       </a>
       {% endif %}
       {% if setup_status.has_remote_sources and not setup_status.connection %}
-      <a href="{{ url_for('connections.index') }}" class="btn btn-sm btn-outline-warning">
+      <a href="{{ url_for('connections.index') }}" class="btn btn-sm btn-outline-secondary">
         <i class="bi bi-wifi me-1" aria-hidden="true"></i>{{ _("Test connections") }}
       </a>
       {% endif %}
       {% if not setup_status.schedule %}
-      <a href="{{ url_for('schedule.index') }}" class="btn btn-sm btn-outline-warning">
+      <a href="{{ url_for('schedule.index') }}" class="btn btn-sm btn-outline-secondary">
         <i class="bi bi-clock-history me-1" aria-hidden="true"></i>{{ _("Set schedule") }}
       </a>
       {% endif %}
@@ -159,7 +159,7 @@
   <form method="post" action="{{ url_for('schedule.run_now') }}" class="m-0">
     {{ csrf_field() }}
     {% for task in m.tasks %}<input type="hidden" name="task" value="{{ task }}">{% endfor %}
-    <button type="submit" class="btn btn-warning btn-sm" data-start-button
+    <button type="submit" class="btn btn-outline-secondary btn-sm" data-start-button
             {% if running %}disabled title="{{ _('A backup is already running') }}"
             {% else %}title="{{ _('Run the backup of %(when)s now', when=m.when) }}"{% endif %}
             aria-label="{{ _('Run the backup of %(when)s now', when=m.when) }}">
@@ -215,7 +215,7 @@
     <form method="post" action="{{ url_for('dashboard.accept_store') }}" class="mt-2">
       {{ csrf_field() }}
       <input type="hidden" name="store" value="{{ store.path }}">
-      <button type="submit" class="btn btn-outline-danger btn-sm">
+      <button type="submit" class="btn btn-warning btn-sm">
         {% if store.which == "local" %}{{ _("Use the local store as it is") }}{% else %}{{ _("Use the remote store as it is") }}{% endif %}
       </button>
     </form>
@@ -236,7 +236,7 @@
       {{ csrf_field() }}
       <input type="hidden" name="task" value="{{ source.task }}">
       <input type="hidden" name="source" value="{{ source.path }}">
-      <button type="submit" class="btn btn-outline-danger btn-sm">{{ _("Back up %(task)s without files", task=source.task) }}</button>
+      <button type="submit" class="btn btn-warning btn-sm">{{ _("Back up %(task)s without files", task=source.task) }}</button>
     </form>
   </div>
 </div>
@@ -352,7 +352,7 @@
               <form method="post" action="{{ url_for('schedule.run_now') }}" class="m-0">
                 {{ csrf_field() }}
                 <input type="hidden" name="task" value="{{ t.task }}">
-                <button type="submit" class="btn btn-outline-success btn-sm" data-start-button
+                <button type="submit" class="btn btn-outline-secondary btn-sm" data-start-button
                         {% if running %}disabled title="{{ _('A backup is already running') }}"
                         {% else %}title="{{ _('Start %(task)s now', task=t.task) }}"{% endif %}
                         aria-label="{{ _('Start %(task)s now', task=t.task) }}">

@@ -40,7 +40,7 @@ function updateOverallBanner() {
   const alert = showBanner(banner, "alert-success", "bi-check-circle-fill",
                            _("All connection tests passed: you can continue."));
   if (nextBtn) {
-    const next = el("a", "btn btn-sm btn-success ms-auto", ...nextLabel());
+    const next = el("a", "btn btn-sm btn-outline-secondary ms-auto", ...nextLabel());
     next.href = nextBtn.href;
     alert.append(next);
     nextBtn.replaceChildren(...nextLabel());
@@ -96,7 +96,7 @@ async function runSshTest(idx) {
                  { ...login, path: sshField(idx, "path") },
                  step => {
                    if (!step.missing_dir) return null;
-                   const button = el("button", "btn btn-outline-warning btn-sm ms-4 mt-1 js-create-dir");
+                   const button = el("button", "btn btn-outline-secondary btn-sm ms-4 mt-1 js-create-dir");
                    button.type = "button";
                    showLabel(button, "bi-folder-plus", _("Make the folder"));
                    button.addEventListener("click", () => createDir(idx, step.missing_dir));

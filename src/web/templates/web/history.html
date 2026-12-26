@@ -22,13 +22,13 @@
 {% if tasks %}
 <div class="d-flex flex-wrap gap-1 mb-3">
   <a href="{{ url_for('dashboard.history') }}"
-     class="btn btn-sm {% if not task_name %}btn-secondary{% else %}btn-outline-secondary{% endif %}"
+     class="btn btn-sm btn-outline-secondary{% if not task_name %} active{% endif %}"
      {% if not task_name %}aria-current="page"{% endif %}>
     {{ _("All tasks") }}
   </a>
   {% for t in tasks %}
   <a href="{{ url_for('dashboard.history', task_name=t) }}"
-     class="btn btn-sm {% if task_name == t %}btn-secondary{% else %}btn-outline-secondary{% endif %}"
+     class="btn btn-sm btn-outline-secondary{% if task_name == t %} active{% endif %}"
      {% if task_name == t %}aria-current="page"{% endif %}>
     {{ t }}
   </a>

@@ -6,7 +6,7 @@ icon: lucide/palette
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.5.0](../roadmap.md#v150) | Planned | [#280](https://github.com/mark-me/mnemosynce/issues/280) | [A web UI everyone can use](accessibility.md) |
+| [v1.5.0](../roadmap.md#v150) | Done | [#280](https://github.com/mark-me/mnemosynce/issues/280) | [A web UI everyone can use](accessibility.md) |
 
 ## Why
 
@@ -16,16 +16,16 @@ Buttons are blue, green, yellow and light blue without a rule behind it. A green
 
 - **One filled button per page**: what you most likely came to do, such as saving a form or going to the next step.
 - **The other buttons are outlined in grey.**
-- **Red is for what removes or replaces something**, such as deleting a task.
-- **Yellow is for going on after a warning**, such as saving a changed store.
+- **Red is for what removes or replaces something**, such as deleting a task, or an import over the configuration there is, and for stopping a backup.
+- **Yellow is for going on after a warning**, such as saving a changed store, or using a store as it is.
 - **Green, yellow and red elsewhere say how something is**: succeeded, needs a look, failed.
 
 ## Rules
 
 - **What a button does, its text and its place stay the same**, on the pages that do not get a design of their own in this release.
-- **A page with several equal actions**, such as the tests on the Connections page, has no filled button.
+- **A page with several equal actions**, such as the tests on the Connections page, or an export and an import, has no filled button. Nor has a page that only shows something, such as the dashboard.
 - **A window or a warning that asks for confirmation** has a main button of its own.
-- **The setup wizard follows the same rule**: the filled button goes to the next step, once that is possible.
+- **The setup wizard follows the same rule**: the filled button goes to the next step, once that is possible. In its configuration editor it saves first, while there is something to save.
 - **Colour is never the only sign**, and the contrast stays at [WCAG 2.2, level AA](accessibility.md#rules).
 - **The rule is in the developer guide**, for new pages.
 
@@ -36,7 +36,7 @@ Buttons are blue, green, yellow and light blue without a rule behind it. A green
 
 ## Done when
 
-- [ ] Every page follows the rules, with a test that counts the filled buttons of each page
-- [ ] Every page passes the accessibility test in the light and the dark theme
-- [ ] The developer guide has the rule
-- [ ] The screenshots are made again
+- [x] Every page follows the rules, with a test that counts the filled buttons of each page
+- [x] Every page passes the accessibility test in the light and the dark theme
+- [x] The developer guide has the rule
+- [x] The screenshots are made again
