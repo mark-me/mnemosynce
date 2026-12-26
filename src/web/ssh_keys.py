@@ -95,14 +95,13 @@ def config_hosts() -> list[str]:
 
 
 def remote_store() -> dict:
-    """The remote store and the key that reaches it, for its section:
+    """The remote store and the key that reaches it:
 
     - ``kind``: ``none`` (not in the configuration yet), ``local`` (a path,
       which needs no key) or ``remote`` (``user@host:path``);
     - ``address``, and for a remote store ``user``, ``host`` and ``path``;
     - ``mounted``: the mounted keys there are, offered to the store first;
-    - ``key``: the key made here for it, as ``list_keys`` gives one, or None;
-    - ``tied``: whether that key is tied to the store's host as it is now.
+    - ``key``: the key made here for it, as ``list_keys`` gives one, or None.
     """
     address = str(read_config(current_app).get("dir_backup_remote") or "").strip()
     store: dict = {"kind": "none", "address": address,
@@ -116,5 +115,4 @@ def remote_store() -> dict:
         store["kind"] = "local"
         return store
     store.update(kind="remote", **there._asdict())
-    store["tied"] = bool(store["key"]) and there.host in store["key"]["hosts"]
     return store

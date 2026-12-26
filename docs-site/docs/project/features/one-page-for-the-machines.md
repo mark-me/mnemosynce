@@ -6,7 +6,7 @@ icon: lucide/monitor-smartphone
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.7.0](../roadmap.md#v170) | In progress | [#347](https://github.com/mark-me/mnemosynce/issues/347) | [The remote store's key in the web UI](remote-store-key.md), [Setup without YAML](setup-without-yaml.md), [Shorter forms](shorter-forms.md) |
+| [v1.7.0](../roadmap.md#v170) | Done | [#347](https://github.com/mark-me/mnemosynce/issues/347) | [The remote store's key in the web UI](remote-store-key.md), [Setup without YAML](setup-without-yaml.md), [Shorter forms](shorter-forms.md) |
 
 ## Why
 
@@ -47,10 +47,10 @@ To let this server reach another machine, you go back and forth between two page
 
 ## Done when
 
-- [ ] A machine that is new gets its key, its host key and its test from one card, without leaving the page
-- [ ] The page tells per machine which step is missing, and contacts none until asked
-- [ ] Everything the pages *SSH Keys* and *Connections* could do has a place, with the tests they had
-- [ ] The old addresses lead to the new page
-- [ ] The setup wizard has one step for the machines, and an installation halfway through it goes on where it was
-- [ ] It works with the keyboard, a screen reader and on a phone
-- [ ] The guide describes it, with new screenshots, and the web UI has it in Dutch
+- [x] A machine that is new gets its key, its host key and its test from one card, without leaving the page
+- [x] The page tells per machine which step is missing, and contacts none until asked
+- [x] Everything the pages *SSH Keys* and *Connections* could do has a place, with the tests they had
+- [x] The old addresses lead to the new page
+- [x] The setup wizard has one step for the machines, and an installation halfway through it goes on where it was
+- [x] It works with the keyboard, a screen reader and on a phone
+- [x] The guide describes it, with new screenshots, and the web UI has it in Dutch

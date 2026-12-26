@@ -193,7 +193,7 @@ def save_config(raw: str, source: str, saved: str | None = None, done: str | Non
                 "connections below again."), "warning")
         if complete:
             return redirect(url_for("machines.index"))
-        return redirect(url_for("setup.step_connections"))
+        return redirect(url_for("setup.step_machines"))
 
     flash(saved or _("Configuration saved successfully."), "success")
     return redirect(url_for(done) if done else next_url("config_editor.editor"))

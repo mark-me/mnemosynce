@@ -51,7 +51,7 @@ def test_a_task_is_added_and_then_another(client, config):
     assert response.headers["Location"] == "/setup/tasks"
     page = _page(client.get("/setup/tasks"))
     assert "Task 'photos' saved." in page and "Add another task" in page
-    assert 'href="/setup/ssh-keys" class="btn btn-primary' in page          # Next
+    assert 'href="/setup/machines" class="btn btn-primary' in page          # Next
     assert "Add a task" in _page(client.get("/setup/tasks/new"))
     client.post("/setup/tasks/save", data={**FORM, "name": "docs", "source_kind": "remote",
                                            "source_login": "jan@pc", "source_path": "/home/jan",
@@ -182,19 +182,19 @@ def test_a_machine_is_looked_at_after_its_test_passed(app, client, config, pc):
     assert client.post("/setup/tasks/nothing/look").status_code == 404
 
 
-def test_the_connections_step_leads_to_the_task_and_back(client, config):
+def test_the_machines_step_leads_to_the_task_and_back(client, config):
     client.post("/setup/tasks/save", data={**FORM, "source_kind": "remote",
                                            "source_login": "me@pc", "source_path": "/data"})
-    page = _page(client.get("/setup/connections"))
+    page = _page(client.get("/setup/machines"))
     assert page.count("data-tasks=") == 1, "the store has no task there"
-    edit = "/setup/tasks/photos/edit?next=setup.step_connections"
+    edit = "/setup/tasks/photos/edit?next=setup.step_machines"
     assert f'"edit": "{edit}"' in page
     form = _page(client.get(edit))
-    assert 'href="/setup/connections" class="btn btn-outline-secondary"' in form
-    save = "/setup/tasks/save?next=setup.step_connections"
+    assert 'href="/setup/machines" class="btn btn-outline-secondary"' in form
+    save = "/setup/tasks/save?next=setup.step_machines"
     assert f'action="{save}"' in form
     assert client.post(save, data={**FORM, "old_name": "photos"}).headers["Location"] \
-        == "/setup/connections"
+        == "/setup/machines"
 
 
 def test_a_task_that_is_not_there(client, config):

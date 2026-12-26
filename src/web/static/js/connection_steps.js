@@ -1,4 +1,4 @@
-/* What the pages with a test share, which are Machines, General and the wizard's connections
+/* What the pages with a test share, which are Machines, General and the wizard's machines
  * step: asking the server for a test, and showing its steps. */
 
 const TESTS = document.getElementById("connection-tests").dataset;
@@ -64,7 +64,8 @@ function renderSteps(stepsEl, resultsEl, steps, errorMsg, after) {
   announce(stepsEl.textContent);
 }
 
-/* Run the test of a card on an ordinary page, and show its steps in the card */
+/* Run the test of a card that is not a machine's, and show its steps in the card. Whether it
+ * passed. */
 async function runCard(test, url, body) {
   const btn = document.getElementById(`${test}-btn`);
   btn.disabled = true;
@@ -73,8 +74,10 @@ async function runCard(test, url, body) {
     const data = await postJson(url, body);
     renderSteps(document.getElementById(`${test}-steps`),
                 document.getElementById(`${test}-results`), data.steps || [], data.error || null);
+    return Boolean(data.success);
   } catch (err) {
     requestFailed(err);
+    return false;
   } finally {
     btn.disabled = false;
     refocus(btn);

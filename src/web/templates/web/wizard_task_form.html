@@ -14,7 +14,7 @@
 </div>
 <p class="text-body-secondary small mb-3">{{ _("A task backs up one folder. A database dump and the other settings of a task can be added later, on the Tasks page.") }}</p>
 
-<form method="post" action="{{ url_for('setup.save_task', next=back if back == 'setup.step_connections' else none) }}" id="task-form"
+<form method="post" action="{{ url_for('setup.save_task', next=back if back == 'setup.step_machines' else none) }}" id="task-form"
       data-check-url="{{ url_for('setup.check_task') }}" {% if errors %}data-check-later{% endif %} novalidate>
   {{ csrf_field() }}
   <input type="hidden" name="old_name" value="{{ old_name or '' }}">

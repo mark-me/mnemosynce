@@ -1,6 +1,6 @@
 """The databases and apps in the source, on the task form in a browser (#325): "Use this" with the
 keyboard, what it fills in and what it leaves as it is, and looking again; and in the setup
-wizard (#326), at the Tasks step and at the Connections step. "Look for databases" on the Tasks
+wizard (#326), at the Tasks step and at the Machines step. "Look for databases" on the Tasks
 page (#327) looks in every task, also when a machine is off, and stops when asked.
 
 These run with the accessibility tests, which have Chromium, and are skipped or fail without it
@@ -163,7 +163,7 @@ def test_the_tasks_step_of_the_wizard(wizard, tmp_path):
          "before_backup": {"sqlite": {"file": str(data / "apps/notes.db")}}}]
 
 
-def test_the_connections_step_of_the_wizard(wizard, pc):
+def test_the_machines_step_of_the_wizard(wizard, pc):
     (pc.home / "store").mkdir()
     (pc.home / "photos").mkdir()
     _database(pc.home / "apps/notes.db")
@@ -172,12 +172,12 @@ def test_the_connections_step_of_the_wizard(wizard, pc):
     dir_source: me@pc:{pc.home}/photos
   - name: apps
     dir_source: me@pc:{pc.home}/apps""")
-    page.goto("/setup/connections")
-    assert not page.is_visible("#found-1")
-    page.click("#ssh-btn-1")
-    link = page.wait_for_selector("#found-1 a")
-    page.wait_for_function("!document.querySelector('#found-1').textContent.includes('Looking')")
-    text = page.inner_text("#found-1")
+    page.goto("/setup/machines")
+    assert not page.is_visible("[data-tasks]")
+    page.click("[data-action=test]")
+    link = page.wait_for_selector("[data-tasks] a")
+    page.wait_for_function("!document.querySelector('[data-tasks]').textContent.includes('Looking')")
+    text = page.inner_text("[data-tasks]")
     assert "SQLite in notes.db" in text and "photos" not in text
     assert "SQLite in notes.db" in page.text_content("#announcer")
     assert _axe(page) == []
@@ -190,9 +190,9 @@ def test_the_connections_step_of_the_wizard(wizard, pc):
     with page.expect_response("**/setup/tasks/photos/look"), \
             page.expect_response("**/setup/tasks/apps/look") as last:
         page.click("#task-form button[type=submit]")
-        page.wait_for_url("**/setup/connections")
+        page.wait_for_url("**/setup/machines")
     assert last.value.json() is None, "it is arranged now"
-    page.wait_for_selector("#found-1", state="hidden")
+    page.wait_for_selector("[data-tasks]", state="hidden")
     task = yaml.safe_load(config.read_text())["tasks"][1]
     assert task["before_backup"] == {"sqlite": {"file": f"{pc.home}/apps/notes.db"}}
 

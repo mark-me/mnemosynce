@@ -4,8 +4,7 @@
     POST /ssh-keys/generate  — generate a new ed25519 keypair
     POST /ssh-keys/delete    — delete an existing keypair
     POST /ssh-keys/hosts     — tie a key to hosts, or to every host
-    POST /ssh-keys/remote-store/generate — make the remote store's key, for its host
-    POST /ssh-keys/remote-store/tie      — tie that key to the store's host as it is now
+    POST /ssh-keys/remote-store/tie      — tie the remote store's key to its host as it is now
 
 Keys are stored in DATA_ROOT/ssh/. Each keypair is stored as:
     <name>          (private key, chmod 600)
@@ -15,10 +14,9 @@ The private key never leaves the server. The public key is displayed
 so the user can copy it to the remote host's authorized_keys.
 
 A key can be tied to hosts (``config.key_hosts``): it is then offered only
-to them, and a key tied to no host to every host. The remote store has a
-section of its own in the setup wizard: its key, ``remote-store``, made here
-and tied to the store's host, or a mounted key, which is offered to the store
-first. The Machines page makes a key for any host (``routes/machines.py``).
+to them, and a key tied to no host to every host. The Machines page makes a
+key for a host (``routes/machines.py``): that of the remote store is called
+``remote-store``.
 """
 
 import logging
@@ -150,32 +148,6 @@ def hosts():
                 name=escape(name), hosts=escape(", ".join(given))), "success")
     else:
         flash(_("Key '%(name)s' is now offered to every host.", name=escape(name)), "success")
-    return redirect(next_url("machines.index"))
-
-
-@bp.route("/remote-store/generate", methods=["POST"])
-@login_required
-def remote_store_generate():
-    """Make the remote store's key, tied to the store's host."""
-    store = remote_store()
-    if store["kind"] != "remote":
-        flash(_("The remote store is not on another machine: it needs no key."), "warning")
-        return redirect(next_url("machines.index"))
-    if store["mounted"]:
-        flash(_("A mounted key reaches the remote store; it is not replaced here."), "warning")
-        return redirect(next_url("machines.index"))
-    name = key_hosts.REMOTE_STORE_KEY
-    if (key_dir() / name).exists() or (key_dir() / f"{name}.pub").exists():
-        flash(_("A key named '%(name)s' already exists. Delete it first.", name=escape(name)),
-              "warning")
-        return redirect(next_url("machines.index"))
-    if error := make_key(name, f"mnemosynce/remote-store/{store['host']}"):
-        flash(error, "danger")
-        return redirect(next_url("machines.index"))
-    key_hosts.tie(key_dir(), name, [store["host"]])
-    key_hosts.write_ssh_config(key_dir())
-    flash(_("Key made for the remote store %(host)s: install it with the store's "
-            "password, then test it.", host=escape(store["host"])), "success")
     return redirect(next_url("machines.index"))
 
 

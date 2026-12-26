@@ -167,7 +167,7 @@ def import_apply(token: str):
         "web/transfer_done.html", manifest=payload.manifest, missing=missing,
         not_in_the_file=[_(item) for item in _NOT_IN_THE_FILE],
         next_url=url_for("machines.index") if is_setup_complete(app)
-        else url_for("setup.step_connections"))
+        else url_for("setup.step_machines"))
 
 
 @bp.route("/import/<token>/cancel", methods=["POST"])

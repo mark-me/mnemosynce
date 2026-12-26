@@ -637,6 +637,12 @@ def _the_source(page) -> None:
     page.evaluate("document.getElementById('source-local').closest('fieldset').scrollIntoView()")
 
 
+def _the_test(page) -> None:
+    """The test of a machine and what was found in its tasks, at the end of the window."""
+    page.wait_for_selector("[data-tasks] a")
+    page.evaluate("document.querySelector('[data-machine][open]').scrollIntoView({block: 'end'})")
+
+
 def screens(app) -> list[Screen]:
     docs = sorted(p.name for p in (STORE / "documents").iterdir() if p.is_dir())
     from backup_server.database import LogDB
@@ -676,10 +682,9 @@ def screens(app) -> list[Screen]:
         Screen("wizard-task", "/setup/tasks", setup=_no_task_yet),
         Screen("wizard-tasks", "/setup/tasks", setup=_in_the_wizard),
         Screen("wizard-config", "/setup/config", setup=_no_task_yet),
-        Screen("wizard-ssh-keys", "/setup/ssh-keys", setup=_in_the_wizard),
-        Screen("wizard-connections", "/setup/connections", setup=_in_the_wizard),
-        Screen("wizard-found", "/setup/connections", setup=_databases_on_a_machine,
-               wait="#found-2 a:visible", selector="#card-ssh-2"),
+        Screen("wizard-machines", "/setup/machines", setup=_in_the_wizard),
+        Screen("wizard-found", "/setup/machines", setup=_databases_on_a_machine,
+               wait="[data-tasks] a:visible", prepare=_the_test),
         Screen("wizard-schedule", "/setup/schedule", setup=_in_the_wizard),
     ]
 

@@ -219,7 +219,7 @@ def test_an_import_shows_what_it_holds_then_puts_it_in_place(app, client, server
 
     done = html.unescape(client.post(review).get_data(as_text=True))
     assert "Imported" in done and "SECRET_KEY" in done
-    assert 'href="/machines/"' in done or 'href="/setup/connections"' in done
+    assert 'href="/machines/"' in done or 'href="/setup/machines"' in done
     assert (app.config["SSH_KEY_DIR"] / "pc").exists()
     assert list((server / ".import").iterdir()) == []
     assert client.get(review).status_code == 404                     # not twice

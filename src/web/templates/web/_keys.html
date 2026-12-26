@@ -3,9 +3,9 @@
 {% import "web/_help.html" as help %}
 {% import "web/_key_hosts.html" as ties %}
 
-{# The form that makes a key with a name of your own; main says that it is the main action #}
-{% macro new_key(next=none, main=false) -%}
-<form method="post" action="{{ url_for('ssh_keys.generate') }}{{ '?next=' ~ next if next else '' }}">
+{# The form that makes a key with a name of your own #}
+{% macro new_key() -%}
+<form method="post" action="{{ url_for('ssh_keys.generate') }}">
   {{ csrf_field() }}
   <div class="row g-2 align-items-end">
     <div class="col-12 col-sm-3">
@@ -35,7 +35,7 @@
              placeholder="backup-server/laptop">
     </div>
     <div class="col-12 col-sm-3">
-      <button type="submit" class="btn {{ 'btn-primary' if main else 'btn-outline-secondary' }} btn-sm w-100">
+      <button type="submit" class="btn btn-outline-secondary btn-sm w-100">
         <i class="bi bi-key me-1" aria-hidden="true"></i>{{ _("Generate") }}
       </button>
     </div>
@@ -87,16 +87,16 @@
 {%- endmacro %}
 
 {# A card with a key #}
-{% macro card(key, number, next=none) -%}
-<div class="card shadow-sm {{ 'mb-2' if next else 'mb-3' }}">
+{% macro card(key, number) -%}
+<div class="card shadow-sm mb-3">
   <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
     <span class="fw-semibold small">
       <i class="bi bi-key-fill me-2" aria-hidden="true"></i>{{ key.name }}
     </span>
-    {{ delete(key, next) }}
+    {{ delete(key) }}
   </div>
   <div class="card-body">
-    {{ details(key, number, next) }}
+    {{ details(key, number) }}
   </div>
 </div>
 {%- endmacro %}

@@ -78,7 +78,7 @@ def _pages() -> list[str]:
 
 def test_every_page_is_found():
     assert {"dashboard.html", "history.html", "progress.html",
-            "wizard_ssh_keys.html", "wizard_connections.html"} <= set(_pages())
+            "machines.html", "wizard_machines.html"} <= set(_pages())
 
 
 @pytest.mark.parametrize("template", _pages())

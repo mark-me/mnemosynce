@@ -449,34 +449,18 @@ class TestWizardRoutes:
         assert response.status_code == 200
         assert b"backup_config.yml" in response.data
 
-    def test_step_ssh_keys_skipped_for_local_only_config(self, app, client):
-        """SSH key step redirects to schedule when no remote sources are configured."""
+    def test_step_machines_skipped_for_local_only_config(self, app, client):
+        """The machines step redirects to schedule when no remote sources are configured."""
         _write_config(app, remote=False)
-        response = client.get("/setup/ssh-keys", follow_redirects=False)
+        response = client.get("/setup/machines", follow_redirects=False)
         assert response.status_code == 302
         assert "schedule" in response.headers["Location"]
 
-    def test_step_connections_skipped_for_local_only_config(self, app, client):
-        """Connections step redirects to schedule when no remote sources are configured."""
-        _write_config(app, remote=False)
-        response = client.get("/setup/connections", follow_redirects=False)
-        assert response.status_code == 302
-        assert "schedule" in response.headers["Location"]
-
-    def test_step_ssh_keys_shown_for_remote_config(self, app, client):
-        """SSH key step renders normally when config has a remote source."""
+    def test_step_machines_shown_for_remote_config(self, app, client):
+        """The machines step renders normally when config has a remote source."""
         _write_config(app, remote=True)
-        response = client.get("/setup/ssh-keys")
+        response = client.get("/setup/machines")
         assert response.status_code == 200
-        assert b"Generate" in response.data
-
-    def test_step_connections_shown_for_remote_config(self, app, client):
-        """Connections step renders normally when config has a remote source."""
-        _write_config(app, remote=True)
-        response = client.get("/setup/connections")
-        assert response.status_code == 200
-        # The header always contains "SSH" when remote sources are configured
-        assert b"SSH" in response.data
         # Verify the dynamic host details are present
         assert b"user@host" in response.data
 
@@ -549,7 +533,7 @@ def _config_with_source(source: str) -> str:
 
 
 @pytest.mark.parametrize(
-    "finished, target", [(True, "/machines/"), (False, "/setup/connections")]
+    "finished, target", [(True, "/machines/"), (False, "/setup/machines")]
 )
 def test_changed_hosts_ask_for_a_new_connection_test(app, client, finished, target):
     """New remote hosts are tested again: on the Machines page once setup is

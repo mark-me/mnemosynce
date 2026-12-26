@@ -1,12 +1,11 @@
 """Setup wizard routes.
 
-Provides a five-step guided setup flow for first-time users:
+Provides a four-step guided setup flow for first-time users:
 
     Step 1 — Stores and email  (/setup/stores)
     Step 2 — Tasks             (/setup/tasks)
-    Step 3 — SSH Keys          (/setup/ssh-keys)   skipped when no remote sources
-    Step 4 — Connections       (/setup/connections) skipped when no remote sources
-    Step 5 — Schedule          (/setup/schedule)
+    Step 3 — Machines          (/setup/machines)   skipped when no remote sources
+    Step 4 — Schedule          (/setup/schedule)
 
 The first two steps are forms. The YAML editor (/setup/config) is there for
 who wants to write the configuration, and for one that the forms cannot read.
@@ -20,8 +19,8 @@ via **either** path:
 - The user clicks "Finish setup" on the final step, once there is a task, which calls
   :func:`web.setup_state.mark_setup_complete`, which stores it in the data folder.
 
-Each wizard step reuses the underlying route logic (general, config editor, SSH keys,
-connections, schedule) but renders inside ``wizard_base.html`` which provides
+Each wizard step reuses the underlying route logic (general, config editor,
+machines, schedule) but renders inside ``wizard_base.html`` which provides
 the stepper header and suppresses the standard operations navbar.
 """
 
@@ -60,12 +59,12 @@ from web.config_save import file_errors, save_config
 from web.config_text import add_task
 from web.found_in_source import look_in
 from web.i18n import N_, _
+from web.machines import machines
 from web.mail import server_label
 from web.redirects import next_endpoint
 from web.routes.connections import notifications
 from web.scheduler import get_job_status, load_schedule
 from web.setup_state import (
-    connection_targets,
     get_setup_status,
     is_setup_complete,
     mark_setup_complete,
@@ -74,14 +73,7 @@ from web.setup_state import (
     tested_hosts,
     was_finished,
 )
-from web.ssh_keys import config_hosts, key_for, list_keys, remote_store
-
-
-def _parse_remote_hosts() -> list[dict]:
-    """The remote hosts in the current config, each with ``user``, ``host``,
-    ``path``, ``target`` (``user@host``) and ``tested``: the same hosts the
-    connection check of the setup status asks for."""
-    return connection_targets(current_app._get_current_object())
+from web.ssh_keys import config_hosts
 
 logger = logging.getLogger(__name__)
 
@@ -103,16 +95,10 @@ WIZARD_STEPS: list[dict] = [
         "route": "setup.step_tasks",
     },
     {
-        "id": "ssh_key",
-        "label": N_("SSH Keys"),
-        "icon": "bi-key",
-        "route": "setup.step_ssh_keys",
-    },
-    {
-        "id": "connection",
-        "label": N_("Connections"),
-        "icon": "bi-wifi",
-        "route": "setup.step_connections",
+        "id": "machines",
+        "label": N_("Machines"),
+        "icon": "bi-hdd-network",
+        "route": "setup.step_machines",
     },
     {
         "id": "schedule",
@@ -126,8 +112,8 @@ WIZARD_STEPS: list[dict] = [
 def _visible_steps(has_remote: bool) -> list[dict]:
     """Return the wizard steps that apply given the current config.
 
-    SSH Keys and Connections are omitted when the backup configuration
-    contains only local source paths — there is no remote host to key into.
+    Machines is left out when the backup configuration has only folders on
+    this server: there is no other machine to log in to.
 
     Args:
         has_remote (bool): Whether the current config has any remote sources.
@@ -137,7 +123,7 @@ def _visible_steps(has_remote: bool) -> list[dict]:
     """
     if has_remote:
         return WIZARD_STEPS
-    return [s for s in WIZARD_STEPS if s["id"] not in ("ssh_key", "connection")]
+    return [s for s in WIZARD_STEPS if s["id"] != "machines"]
 
 
 def _step_context(status: dict, here: str) -> dict:
@@ -365,7 +351,7 @@ def _render_task(values: dict, old_name: str | None = None, errors: list[str] | 
         errors=errors or [],
         logins=[location["target"] for location in remote_locations(config)],
         has_tasks=status["tasks"],
-        # The Connections step opens the form of a task too, and gets the user back
+        # The Machines step opens the form of a task too, and gets the user back
         back=next_endpoint("setup.step_tasks" if status["tasks"] else "setup.step_stores"),
         **task_form.before_context(values),
     ), 422 if errors else 200
@@ -420,7 +406,7 @@ def _missing_in_task(form) -> list[str]:
 @login_required
 def save_task():
     """Write what the step asks of a task, checked as the task form does, and
-    show the tasks, or the Connections step with ``?next=``."""
+    show the tasks, or the Machines step with ``?next=``."""
     if elsewhere := _not_for_the_task_form():
         return elsewhere
     form = request.form
@@ -471,7 +457,7 @@ def look_in_task():
 @bp.route("/tasks/<name>/look", methods=["POST"])
 @login_required
 def look_in_saved_task(name: str):
-    """The same for a task in the configuration, for the Connections step."""
+    """The same for a task in the configuration, for the Machines step."""
     return jsonify(_found_in(task_or_404(read_config(current_app), name)))
 
 
@@ -529,98 +515,68 @@ def _render_editor(raw: str, errors: list[str], example_task: bool = False,
 
 
 # ---------------------------------------------------------------------------
-# Step 3 — SSH Keys
+# Step 3 — Machines
 # ---------------------------------------------------------------------------
+
+
+def _tasks_on(config: dict) -> dict[str, list[dict]]:
+    """Per login the tasks with their source there, each with where to look in it and its form."""
+    tasks: dict[str, list[dict]] = {}
+    for task in tasks_of(config):
+        there = remote(str(task.get("dir_source") or "").strip())
+        if there and task.get("name"):
+            tasks.setdefault(there.login, []).append({
+                "name": task["name"],
+                "look": url_for("setup.look_in_saved_task", name=task["name"]),
+                "edit": url_for("setup.edit_task", name=task["name"],
+                                next="setup.step_machines")})
+    return tasks
+
+
+@bp.route("/machines")
+@login_required
+def step_machines():
+    """The machines of the configuration with their key, host key and tests, as the cards of the
+    Machines page, and the tests of the email and the notifications.
+
+    What the cards do goes to the routes of that page, which come back here after a form. The
+    step is skipped when nothing is on another machine.
+    """
+    app = current_app._get_current_object()
+    status = get_setup_status(app)
+    if not status["has_remote_sources"]:
+        return redirect(url_for("setup.step_schedule"))
+
+    config = read_config(app)
+    # Without a login it is not in the configuration: that is for the page itself
+    found = [machine for machine in machines(app) if machine["logins"]]
+    return render_template(
+        "web/wizard_machines.html",
+        **_step_context(status, "machines"),
+        machines=found,
+        ready=all(machine["ready"] for machine in found),
+        tasks_on=_tasks_on(config),
+        known_hosts=config_hosts(),
+        next_url=_next_url(status, "machines"),
+        # The email test starts with the address of the reports
+        email_report=config.get("email_report", ""),
+        mail_server=server_label(app),
+        # Without addresses in the configuration no email is sent: nothing to test
+        email_off=email_addresses(config) is None,
+        **notifications(app))
 
 
 @bp.route("/ssh-keys")
-@login_required
-def step_ssh_keys():
-    """Render the SSH key manager inside the wizard shell.
-
-    Generating and deleting keys is handled by the existing SSH key routes,
-    which redirect back here after each action so the stepper stays visible.
-    If the config has no remote sources this step is skipped automatically.
-
-    Returns:
-        Rendered ``web/wizard_ssh_keys.html`` template, or a redirect to the
-        connections step if no remote sources are configured.
-    """
-    app = current_app._get_current_object()
-    status = get_setup_status(app)
-
-    if not status["has_remote_sources"]:
-        return redirect(url_for("setup.step_schedule"))
-
-    ctx = _step_context(status, "ssh_key")
-    ctx["keys"] = list_keys()
-    ctx["store"] = remote_store()
-    ctx["known_hosts"] = config_hosts()
-    ctx["next_url"] = _next_url(status, "ssh_key")
-    return render_template("web/wizard_ssh_keys.html", **ctx)
-
-
-# ---------------------------------------------------------------------------
-# Step 4 — Connections
-# ---------------------------------------------------------------------------
-
-
-def _tasks_on(login: str, config: dict) -> list[dict]:
-    """The tasks with their source on a machine, each with where to look in it and its form."""
-    return [{"name": task["name"],
-             "look": url_for("setup.look_in_saved_task", name=task["name"]),
-             "edit": url_for("setup.edit_task", name=task["name"],
-                             next="setup.step_connections")}
-            for task in tasks_of(config)
-            if (there := remote(str(task.get("dir_source") or "").strip()))
-            and there.login == login and task.get("name")]
-
-
 @bp.route("/connections")
 @login_required
-def step_connections():
-    """Render the connection tester inside the wizard shell.
-
-    SSH and email tests call the same JSON endpoints as the Machines and
-    General pages.  A successful test records the result via
-    :func:`web.setup_state.mark_connection_tested` and the step badge
-    updates on the next page load.  If the config has no remote sources
-    this step is skipped automatically.
-
-    Returns:
-        Rendered ``web/wizard_connections.html`` template, or a redirect to
-        the schedule step if no remote sources are configured.
-    """
-    app = current_app._get_current_object()
-    status = get_setup_status(app)
-
-    if not status["has_remote_sources"]:
-        return redirect(url_for("setup.step_schedule"))
-
-    ctx = _step_context(status, "connection")
-    ctx["next_url"] = _next_url(status, "connection")
-    ctx["remote_hosts"] = _parse_remote_hosts()
-    # Per host the public key to install, so the template can offer it
-    # without the user having to navigate away
-    keys = list_keys()
-    for rh in ctx["remote_hosts"]:
-        key = key_for(keys, rh["host"])
-        rh["key_name"] = key["name"] if key else None
-        rh["public_key"] = key["public_key"] if key else None
-    # Pre-fill the email test field with the report recipient from config.
-    config = read_file(app).settings
-    for rh in ctx["remote_hosts"]:
-        rh["tasks"] = _tasks_on(rh["target"], config)
-    ctx["email_report"] = config.get("email_report", "")
-    ctx["mail_server"] = server_label(app)
-    ctx.update(notifications(app))
-    # Without addresses in the configuration no email is sent: nothing to test
-    ctx["email_off"] = bool(config) and email_addresses(config) is None
-    return render_template("web/wizard_connections.html", **ctx)
+def old_steps():
+    """The two steps that the machines had before v1.7.0: for a bookmark, and for a page that was
+    open during the update."""
+    return redirect(url_for("setup.step_machines"))
 
 
 # ---------------------------------------------------------------------------
-# Step 5 — Schedule
+# Step 4 — Schedule
 # ---------------------------------------------------------------------------
 
 
@@ -649,8 +605,7 @@ def step_schedule():
     all_checks = (
         status["config"]
         and status["tasks"]
-        and status["ssh_key"]
-        and status["connection"]
+        and status["machines"]
         and status["schedule"]
     )
     ctx["all_checks_pass"] = all_checks

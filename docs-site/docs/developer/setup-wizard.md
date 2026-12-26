@@ -12,7 +12,7 @@ The setup wizard is implemented across three modules that together answer one qu
 |--------|---------------|
 | `setup_state.py` | Derives readiness from disk and `setup_state.json`; exposes `get_setup_status()` and `is_setup_complete()` |
 | `setup_guard.py` | `setup_complete_required` decorator — redirects to `/setup/` when incomplete |
-| `routes/setup_wizard.py` | Flask blueprint — five step pages with the saves of the first two, and `POST /setup/complete` |
+| `routes/setup_wizard.py` | Flask blueprint — four step pages with the saves of the first two, and `POST /setup/complete` |
 
 ---
 
@@ -44,7 +44,7 @@ Two steps of the wizard look further into a valid config: `stores` is `True` whe
 
 `_untested_hosts(state, parsed)` returns, sorted, the remote hosts in the config that are not in the stored `tested_hosts`; the check passes when it is empty. The remote hosts come from `remote_locations(parsed)`: the `user@host` of `dir_backup_remote` and of every remote `dir_source`, in config order, with the first path seen per host. The status returns the list as `untested_hosts`, and the dashboard's readiness strip names them.
 
-`connection_targets(app)` gives the same locations, each with `tested`. The wizard's connections step and the Machines page list them, each with a test button filled in with its user, host and path, so the test counts for exactly the host the check asks for.
+`connection_targets(app)` gives the same locations, each with `tested`. `machines(app)` in `web/machines.py` puts them together per host, with the key and the host key. The wizard's Machines step and the Machines page show them with the same cards (`_machines.html`, `machines.js`), each login with a test button for its user, host and path, so the test counts for exactly the host the check asks for.
 
 `connections.test_ssh` calls `mark_connection_tested("user@host")` after a successful test, and returns `tested`: whether the host counts as tested afterwards, by this test or an earlier one. The Machines page sets its badge from that, so a failing test does not show a host as failed that the dashboard counts as tested. It keeps only hosts that are in the config at that moment, so a test that ends after the config changed does not count for the new hosts. Nothing has to be cleared when the remote hosts change: a new host is simply not in `tested_hosts`, even if the server stops right after the config is saved. A successful email test does not count; it tests Gmail, not a remote host.
 
@@ -56,7 +56,7 @@ Two steps of the wizard look further into a valid config: `stores` is `True` whe
 
 ### `has_remote_sources`
 
-`_has_remote_hosts(parsed)` returns `True` when the config has a remote location: a `dir_backup_remote` or a `dir_source` in `user@host:/path` form. A remote store with only local sources counts too, since the sync reaches it over SSH. This drives the skip logic for steps 2 and 3.
+`_has_remote_hosts(parsed)` returns `True` when the config has a remote location: a `dir_backup_remote` or a `dir_source` in `user@host:/path` form. A remote store with only local sources counts too, since the sync reaches it over SSH. This drives the skip logic for the Machines step.
 
 ### Completion logic
 
@@ -73,7 +73,7 @@ complete = config_ok and (all_checks_pass or finished_before)
 
 A setup without a task is never finished in these ways: the schedule check needs a task too. When `backup_config.yml` is lost after a finished setup, the first step writes one without a task and calls `mark_setup_unfinished()`, so the wizard goes on with the tasks.
 
-Once set, setup stays complete while the config is valid. A check that fails later (an untested connection after the remote hosts changed, a disabled schedule) shows on the dashboard's readiness strip instead of locking the user into the wizard. Saving changed remote hosts redirects to the wizard's connections step during setup and to the Machines page after it.
+Once set, setup stays complete while the config is valid. A check that fails later (an untested connection after the remote hosts changed, a disabled schedule) shows on the dashboard's readiness strip instead of locking the user into the wizard. Saving changed remote hosts redirects to the wizard's Machines step during setup and to the Machines page after it.
 
 ### Stored state
 
@@ -108,7 +108,7 @@ Unauthenticated users hit the login wall before the setup check — they never s
 | `dashboard.index`, `dashboard.history` | Yes |
 | `progress.index`, `progress.state_json`, `progress.stream` | Yes |
 | `schedule.index`, `schedule.run_now`, `schedule.status` | Yes |
-| `schedule.save`, `schedule.remove` | **No** — wizard step 5 uses these |
+| `schedule.save`, `schedule.remove` | **No** — wizard step 4 uses these |
 | `config_editor.*`, `connections.*`, `machines.*`, `ssh_keys.*` | **No** — used during wizard |
 | `setup.*` | **No** — would cause a redirect loop |
 
@@ -124,7 +124,9 @@ Registered at `/setup`. All routes require `@login_required` but are explicitly 
 
 `/setup/` (index) reads `get_setup_status()`, builds the list of visible steps via `_visible_steps(has_remote)`, finds the first incomplete one, and redirects there. If setup is already complete it redirects to the dashboard.
 
-Steps 3 and 4 (`/setup/ssh-keys` and `/setup/connections`) redirect themselves to `/setup/schedule` when `has_remote_sources` is `False` — they never render.
+Step 3 (`/setup/machines`) redirects itself to `/setup/schedule` when `has_remote_sources` is `False` — it never renders. It is done when both the `ssh_key` and the `connection` check pass, which the status gives as `machines`. Those two stay apart, as the dashboard names them. `/setup/ssh-keys` and `/setup/connections`, the two steps it took the place of, redirect to it.
+
+The step shows the cards of the machines in the configuration, without another machine or the keys that no machine uses: those are on the Machines page. `wizard_machines.js` adds what only the wizard has: the tests of the email and the notifications, **Next** as the main action once every card says *Ready*, and the look for databases after a test that passed.
 
 ### The stores and email
 
@@ -143,7 +145,7 @@ When the config is not valid YAML, or not a mapping, `/setup/stores` redirects t
 
 The form needs stores and a valid config. `_not_for_the_task_form()` redirects to the stores when they are missing, and to the editor when `config_save.file_errors()` finds a mistake.
 
-Neither form of the wizard has the note about a host without a trusted key: the connections step is there for that.
+Neither form of the wizard has the note about a host without a trusted key: the Machines step is there for that.
 
 ### The editor
 
@@ -162,7 +164,7 @@ Except for the stores and the tasks, wizard step templates post forms to the **e
       action="{{ url_for('config_editor.save') }}?next=setup.step_config">
 ```
 
-The underlying route handlers (`config_editor.save`, `ssh_keys.generate`, `ssh_keys.delete`, `schedule.save`, `schedule.remove`) honour this parameter through `web.redirects.next_url`:
+The underlying route handlers (`config_editor.save`, `machines.make`, `ssh_keys.hosts`, `ssh_keys.delete`, `schedule.save`, `schedule.remove`) honour this parameter through `web.redirects.next_url`:
 
 ```python
 return redirect(next_url("config_editor.editor"))  # the default when next is absent or not allowed

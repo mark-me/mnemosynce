@@ -1,0 +1,68 @@
+{% extends "web/wizard_base.html" %}
+{% import "web/_help.html" as help %}
+{% import "web/_connection_tests.html" as tests %}
+{% import "web/_key_hosts.html" as ties %}
+{% import "web/_machines.html" as parts %}
+{% set help_page = "user/setup-wizard" %}
+{% set help_anchor = "step-3-machines" %}
+{% block title %}{{ _("Setup") }} - {{ _("Machines") }} - Mnemosynce{% endblock %}
+
+{% block wizard_content %}
+<div class="mb-1">
+  <h1 class="h5 mb-0"><i class="bi bi-hdd-network me-2" aria-hidden="true"></i>{{ _("Machines") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
+</div>
+<p class="text-body-secondary small mb-3">
+  {% trans %}This server logs in to the machines of your sources and the remote store. Make a key for
+  each, trust its host key, install the key there and test it.{% endtrans %}
+</p>
+{{ ties.datalist(known_hosts) }}
+
+{% call parts.actions(messages=true) %}
+
+{{ parts.cards(machines, "setup.step_machines", tasks_on) }}
+
+<div class="row g-3 mt-1">
+  {% if not email_off %}
+  <div class="col-12 col-lg-6">
+    {{ tests.email_card(mail_server, "runEmailTest()", wizard=true, recipient=email_report) }}
+  </div>
+  {% endif %}
+
+  {% if notifier or notifier_problem %}
+  <div class="col-12 col-lg-6">
+    {% call tests.card("notify", "bell", _("Notifications"), wizard=true) %}
+      <p class="text-body-secondary small">
+        {% if notifier %}{% trans service=notifier %}Sends a test notification through
+        {{ service }}, the service set in the environment variables.{% endtrans %}{% else %}{% trans %}The
+        environment variables of the notifications are not right: the test says what is
+        wrong.{% endtrans %}{% endif %}
+      </p>
+      {{ tests.run_button("notify", "runNotifyTest()") }}
+    {% endcall %}
+  </div>
+  {% endif %}
+
+</div>
+{% endcall %}
+
+<p class="small mt-3 mb-2" id="all-ready"{% if not ready %} hidden{% endif %}>
+  <i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i>{{ _("Every machine is ready: you can continue.") }}
+</p>
+<div class="d-flex justify-content-between align-items-center mt-3">
+  <a href="{{ url_for('setup.step_tasks') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Back") }}
+  </a>
+  <a href="{{ next_url }}" id="next-btn" class="btn btn-sm {% if ready %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+    {{ _("Next") if ready else _("Skip for now") }} <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+  </a>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/folded.js') }}"></script>
+<script src="{{ url_for('static', filename='js/copy_key.js') }}"></script>
+<script src="{{ url_for('static', filename='js/connection_steps.js') }}"></script>
+<script src="{{ url_for('static', filename='js/machines.js') }}"></script>
+<script src="{{ url_for('static', filename='js/found_in_tasks.js') }}"></script>
+<script src="{{ url_for('static', filename='js/wizard_machines.js') }}"></script>
+{% endblock %}

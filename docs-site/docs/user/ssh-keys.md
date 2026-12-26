@@ -32,7 +32,7 @@ A machine that is ready is one line; click it for its details. One that is not i
 
 A folder on this server, such as a mounted drive, is reached without SSH: it needs no key and has no card.
 
-During the first setup, the steps **SSH Keys** and **Connections** of the [setup wizard](setup-wizard.md) do the same.
+During the first setup, the step [**Machines**](setup-wizard.md#step-3-machines) of the setup wizard has the same cards.
 
 ### Generating a key
 
@@ -84,7 +84,7 @@ The backups, the sync and the connection tests log in with the SSH settings in `
 !!! tip "Tie keys to their hosts when you have many"
     An SSH server refuses a login after a number of keys it does not accept, six by default (`MaxAuthTries`): it answers *Too many authentication failures*. Tied to its host, a key is not tried on the others, so that limit is not reached.
 
-**Install the key**, and **Copy key** in the setup wizard, install the key that is tied to that host, or else one for every host: the one with the name of the host, or the first. They name the key they install.
+**Install the key** installs the key that is tied to that host, or else one for every host: the one with the name of the host, or the first. The card names the key it installs.
 
 ## :lucide-shield-check: Trusting remote host keys
 

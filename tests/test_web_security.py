@@ -233,7 +233,7 @@ def test_pages_load_nothing_from_outside(client, page):
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
-@pytest.mark.parametrize("page", ["/machines/", "/setup/connections"])
+@pytest.mark.parametrize("page", ["/machines/", "/setup/machines"])
 def test_connection_page_scripts_parse(app, client, page, tmp_path):
     # The wizard shows its connections step only for configs with remote sources.
     app.config["CONFIG_PATH"].write_text(

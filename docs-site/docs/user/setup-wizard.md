@@ -4,14 +4,14 @@ icon: lucide/wand
 
 # First-time setup
 
-When you open Mnemosynce for the first time — or whenever the setup checks are incomplete — you are guided through a five-step wizard before reaching the dashboard. You cannot skip to the monitoring views until setup is finished (or you click **Finish setup anyway**, once there is a task to back up).
+When you open Mnemosynce for the first time — or whenever the setup checks are incomplete — you are guided through a four-step wizard before reaching the dashboard. You cannot skip to the monitoring views until setup is finished (or you click **Finish setup anyway**, once there is a task to back up).
 
-## :lucide-footprints: The five steps
+## :lucide-footprints: The four steps
 
-**1 · Stores and email** → **2 · Tasks** → **3 · SSH Keys** → **4 · Connections** → **5 · Schedule** → the dashboard
+**1 · Stores and email** → **2 · Tasks** → **3 · Machines** → **4 · Schedule** → the dashboard
 
-!!! info "A local-only setup skips steps 3 and 4"
-    If every backup source and the remote store are folders on the server itself, the SSH Keys and Connections steps are skipped automatically — you go straight from Tasks to Schedule. A remote store on another machine needs both steps, even when all sources are local.
+!!! info "A local-only setup skips step 3"
+    If every backup source and the remote store are folders on the server itself, the Machines step is skipped automatically — you go straight from Tasks to Schedule. A remote store on another machine needs the step, even when all sources are local.
 
 ---
 
@@ -49,7 +49,7 @@ A task backs up one folder. Fill in the first one:
 - **Source**: the folder to back up, on this server or on another machine. In Docker, a folder of this server is the path in the container.
 - **Leave out**: what the backup skips, one pattern per line, such as `*.tmp` or `cache/`. You can leave it empty.
 
-When a folder on this server has a database or an app in it, the form names it below the source, as a copy of its files while it runs may not work after a restore. **Use this** fills in what to do, which you can still change; see [Let Mnemosynce find them](databases/index.md#found-in-the-source). A folder on another machine is looked in at [step 4](#step-4-connections), once Mnemosynce can log in there.
+When a folder on this server has a database or an app in it, the form names it below the source, as a copy of its files while it runs may not work after a restore. **Use this** fills in what to do, which you can still change; see [Let Mnemosynce find them](databases/index.md#found-in-the-source). A folder on another machine is looked in at [step 3](#step-3-machines), once Mnemosynce can log in there.
 
 **:lucide-save: Save task** shows the tasks so far. **Add another task** gives the form again, **Edit** changes one, and **Next** goes on.
 
@@ -71,57 +71,45 @@ When the forms cannot use the file, the wizard opens this editor by itself, with
 
 ---
 
-### Step 3 — SSH Keys
+### Step 3 — Machines
 
-Mnemosynce logs in to your other machines with a key instead of a password. A key has two halves: the public one goes to the other machine, the private one stays here. Make a key for each machine you want to back up or copy to. After making one:
+Let this server log in to your other machines: the remote store, and each machine you back up. Each has a card that says what it still needs. These are the same cards as on the [Machines page](ssh-keys.md#the-machines-page) after setup.
 
-![Step 3 of the setup wizard: the SSH keys](../images/screens/wizard-ssh-keys-light.webp#only-light){ .screenshot loading=lazy }
-![Step 3 of the setup wizard: the SSH keys](../images/screens/wizard-ssh-keys-dark.webp#only-dark){ .screenshot loading=lazy }
+![Step 3 of the setup wizard: the remote store is ready, the laptop still has to be tested](../images/screens/wizard-machines-light.webp#only-light){ .screenshot loading=lazy }
+![Step 3 of the setup wizard: the remote store is ready, the laptop still has to be tested](../images/screens/wizard-machines-dark.webp#only-dark){ .screenshot loading=lazy }
 
-1. Copy the public key displayed on screen.
-2. On the other machine, add it as a new line to the file `~/.ssh/authorized_keys`. The next step of the wizard can also do this for you, with **Copy key**.
+Go through each card from top to bottom:
 
-You can generate as many keys as you need. The private keys never leave the server.
+1. **Make a key for it.** Mnemosynce logs in with a key instead of a password. A key has two halves: the public one goes to the other machine, the private one never leaves this server.
+2. **Trust host key.** Mnemosynce remembers how to recognise the machine, and refuses to connect when another one answers under that name.
+3. **Install the key**, with the password of that login. It is used once, and not kept. Without a password, [copy the key there yourself](ssh-keys.md#copying-the-public-key-to-a-remote-host).
+4. **Test.** Mnemosynce asks whether the machine answers, logs in, and looks at the folder; is it not there yet, then **Make the folder** makes it. Logging in is what counts: a machine that does not answer the first question (ping), such as Windows with its default firewall, gets a warning and still passes.
 
----
+A machine that is ready folds to one line the next time you open the step. Once every machine is ready, click **Next**. If you cannot get a test to pass, click **Skip for now** and fix it later from **Settings → Machines**.
 
-### Step 4 — Connections
+#### The email and the notifications {#test-messages}
 
-Test that the server can reach its sources and send email.
-
-![Step 4 of the setup wizard: one host tested, one still to test](../images/screens/wizard-connections-light.webp#only-light){ .screenshot loading=lazy }
-![Step 4 of the setup wizard: one host tested, one still to test](../images/screens/wizard-connections-dark.webp#only-dark){ .screenshot loading=lazy }
-
-| Test | What it checks |
-|------|---------------|
-| SSH | Whether the machine answers, whether Mnemosynce can log in, and, when you give a folder, whether it is there. Logging in is what counts: a machine that does not answer the first question (ping), such as Windows with its default firewall, gets a warning there and still passes |
-| Email | Whether the [mail server](notifications.md#the-mail-server) can be reached and takes the login, and whether it accepts a test message |
+Below the machines you can send a test email, and a test [notification](notifications.md#push-notifications) when those are set. They do not count for this step. The email test checks whether the [mail server](notifications.md#the-mail-server) can be reached, takes the login and accepts a message. Without addresses in the configuration there is no email test.
 
 The mail server and its password are not set in the wizard but where you start Mnemosynce, such as in `docker-compose.yml` or `.env`. For Gmail the password is a 16-character **app password**, not your regular Google account password; see the [Gmail app password](gmail-app-password.md) guide.
-
-Before you test a machine, tell Mnemosynce that it is the right one: enter its name in the **Trust host key** panel and click **Trust host key**. Mnemosynce remembers how to recognise the machine, and refuses to connect when another one answers under that name. Without this, neither the test nor a backup can connect.
-
-Each remote host in the configuration has a card of its own, with its login and folder filled in: **Run test** tests it, and **Copy key** installs its key there with the password of that login, used once and not kept; see [which hosts a key is offered to](ssh-keys.md#which-hosts-a-key-is-offered-to).
-
-Then test every machine. When all of them pass, the step is done and you can click **Next**. The email test checks the mail server and does not count for this step, nor does the test of the [notifications](notifications.md#push-notifications), which is there when they are set; without addresses in the configuration there is no email test. If you cannot get a test to pass, click **Skip for now** and fix it later from **Settings → Machines**.
 
 #### Databases on another machine {#databases-on-another-machine}
 
 Once the test of a machine has passed, Mnemosynce looks in the sources of the tasks there. Its card names the databases and apps it finds:
 
-![The card of a machine that passed its test, with two databases in the source of a task](../images/screens/wizard-found-light.webp#only-light){ .screenshot loading=lazy }
-![The card of a machine that passed its test, with two databases in the source of a task](../images/screens/wizard-found-dark.webp#only-dark){ .screenshot loading=lazy }
+![The test of a machine that passed, with two databases in the source of a task](../images/screens/wizard-found-light.webp#only-light){ .screenshot loading=lazy }
+![The test of a machine that passed, with two databases in the source of a task](../images/screens/wizard-found-dark.webp#only-dark){ .screenshot loading=lazy }
 
 **See what to do in the task** opens the form of the task, where **Use this** fills in the dump and what to leave out. **Save task** brings you back to this step. You do not have to wait for the look, and you can do this later too: the [task form](configuration.md#the-task-form) looks again each time you open it.
 
 ---
 
-### Step 5 — Schedule
+### Step 4 — Schedule
 
 Choose when backups run by themselves. This is the **global schedule**, for all tasks. Click one of the ready-made schedules, or type your own as a [cron expression](scheduling.md#cron-expression-reference): five fields that say when. Times are in the server's [time zone](scheduling.md#the-time-zone), which the step names. A task can get a schedule of its own later, in the [task form](configuration.md#the-task-form).
 
-![Step 5 of the setup wizard: the schedule](../images/screens/wizard-schedule-light.webp#only-light){ .screenshot loading=lazy }
-![Step 5 of the setup wizard: the schedule](../images/screens/wizard-schedule-dark.webp#only-dark){ .screenshot loading=lazy }
+![Step 4 of the setup wizard: the schedule](../images/screens/wizard-schedule-light.webp#only-light){ .screenshot loading=lazy }
+![Step 4 of the setup wizard: the schedule](../images/screens/wizard-schedule-dark.webp#only-dark){ .screenshot loading=lazy }
 
 | Preset | Expression | Runs |
 |--------|-----------|------|
@@ -159,7 +147,7 @@ When it is done, open **Snapshots** and look for a file you know. Is a source a 
 
 Once setup is complete, the menu at the top changes:
 
-- **Before setup** — the menu shows the five steps of the wizard, with the ones that are not done yet in yellow.
+- **Before setup** — the menu shows the steps of the wizard, with the ones that are not done yet in yellow.
 - **After setup** — the menu shows Dashboard, Progress, Snapshots and Schedule, and **Settings** with General, Tasks, Configuration, Machines and Move to another server.
 
 When you open Mnemosynce, you start on the dashboard, or in the wizard while setup is not finished.

@@ -18,6 +18,7 @@ from web.auth import login_required
 from web.config_file import read_file
 from web.i18n import _
 from web.machines import machines, other_keys
+from web.redirects import next_endpoint
 from web.ssh_keys import config_hosts, key_dir, key_name, list_keys, make_key, remote_store
 
 logger = logging.getLogger(__name__)
@@ -52,16 +53,18 @@ def _free_name(host: str) -> str:
 @login_required
 def make():
     """Make a key for the posted host and tie it to that host: ``remote-store`` for the remote
-    store, and one with the name of the host for any other machine."""
+    store, and one with the name of the host for any other machine. The setup wizard names its step
+    in ``?next=``."""
+    page = next_endpoint("machines.index")
     host = request.form.get("host", "").strip()
     if not host:
         flash(_("Host is required."), "danger")
-        return redirect(url_for("machines.index"))
+        return redirect(url_for(page))
     if not (is_host(host) and key_hosts.valid_host(host)):
         flash(_("Not a host name or address: %(hosts)s.", hosts=escape(host)), "danger")
-        return redirect(url_for("machines.index"))
+        return redirect(url_for(page))
 
-    card = redirect(url_for("machines.index", _anchor=f"machine-{host}"))
+    card = redirect(url_for(page, _anchor=f"machine-{host}"))
     if any(host in key["hosts"] for key in list_keys()):
         flash(_("There is a key for %(host)s already.", host=escape(host)), "warning")
         return card
