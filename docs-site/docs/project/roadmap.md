@@ -41,9 +41,10 @@ This is a point on the horizon, not a plan with a date. Releases with other thin
 | Release | Direction |
 | ------- | --------- |
 | v1.4.0 | [Settings without YAML](#v140), planned above |
-| v1.5.0 | [Recognise a database or app](ideas.md#backups) in a source, and propose how to back it up |
-| v1.6.0 | Choose what is kept: [a retention policy you can set, and a snapshot you can pin](ideas.md#backups) |
-| v1.7.0 | [Browse and restore from the remote store](ideas.md#restoring) in the web UI |
+| v1.5.0 | Calmer inside and out: a review of the code, so that each thing is done in one place and each part has one job, without a change in what Mnemosynce does; then a web UI with less on each page |
+| v1.6.0 | [Recognise a database or app](ideas.md#backups) in a source, and propose how to back it up |
+| v1.7.0 | Choose what is kept: [a retention policy you can set, and a snapshot you can pin](ideas.md#backups) |
+| v1.8.0 | [Browse and restore from the remote store](ideas.md#restoring) in the web UI |
 | **v2.0.0** | [Recover the whole server](ideas.md#restoring), with a trial restore |
 
 A direction gets its design and its issues when its release comes near. The snapshots stay [plain folders](decisions.md#d1), and a configuration and snapshots of version 1 keep working in version 2. Should something that [stays stable](../user/updating.md#what-stays-stable) have to change after all, version 2 is the place for it.
