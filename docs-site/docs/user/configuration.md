@@ -4,7 +4,7 @@ icon: lucide/file-code
 
 # Configuration
 
-What Mnemosynce backs up, and where to, is in one file, `backup_config.yml`. Edit its tasks with [the task form](#the-task-form) and the settings for all tasks on [the General page](#the-general-page), or the whole file in the configuration editor of the web UI or with any text editor. The file is in YAML: a name, a colon and a value on each line, where the spaces at the start of a line matter. The [mail server and the push notifications](notifications.md) are not in it: you set those where you start Mnemosynce, such as in `.env`.
+What Mnemosynce backs up, and where to, is in one file, `backup_config.yml`. Edit its tasks with [the task form](#the-task-form) and the settings for all tasks on [the General page](#the-general-page), or the whole file in the configuration editor, **Settings → :lucide-file-code: Configuration file (YAML)**, or with any text editor. You do not need to know the file to use Mnemosynce: the forms write it for you. The file is in YAML: a name, a colon and a value on each line, where the spaces at the start of a line matter. The [mail server and the push notifications](notifications.md) are not in it: you set those where you start Mnemosynce, such as in `.env`.
 
 ![The configuration editor, with backup_config.yml](../images/screens/editor-light.webp#only-light){ .screenshot loading=lazy }
 ![The configuration editor, with backup_config.yml](../images/screens/editor-dark.webp#only-dark){ .screenshot loading=lazy }
@@ -113,7 +113,7 @@ tasks:
 | `schedule` | No | When the tasks run (see below) |
 | `tasks` | Yes | What to back up: one task or more (see below) |
 
-## :lucide-history: Schedule
+## :lucide-calendar-clock: Schedule
 
 The easiest way to set a schedule is the [Schedule page](scheduling.md), and the [task form](#the-task-form) for a task's own: they write these fields for you. There are two places for one:
 
@@ -261,9 +261,9 @@ To switch it off:
 monthly_check: false
 ```
 
-## :lucide-rotate-ccw: The history of the configuration
+## :lucide-rotate-ccw: Earlier settings {#the-history-of-the-configuration}
 
-Every save of the configuration is kept: from the editor, the General page, the task form, the setup wizard, the Schedule page and an [import](docker.md#moving-to-another-server). **:lucide-history: History**, at the top of the configuration editor, lists every version, newest first, with its time, where it came from, and what changed against the version before: lines removed in red, lines added in green.
+Every save of the configuration is kept: from the editor, the General page, the task form, the setup wizard, the Schedule page and an [import](docker.md#moving-to-another-server). **Settings → :lucide-rotate-ccw: Earlier settings** lists every version, newest first, with its time, where it came from, and what changed against the version before: lines removed in red, lines added in green.
 
 ![The history of the configuration: each version with what it changed](../images/screens/config-history-light.webp#only-light){ .screenshot loading=lazy }
 ![The history of the configuration: each version with what it changed](../images/screens/config-history-dark.webp#only-dark){ .screenshot loading=lazy }

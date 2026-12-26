@@ -9,7 +9,7 @@
 {% set main = "task" if not setup_status.tasks and not setup_status.complete
    else ("finish" if all_checks_pass else "save") %}
 <div class="mb-1">
-  <h1 class="h5 mb-0"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>{{ _("Schedule") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
+  <h1 class="h5 mb-0"><i class="bi bi-calendar-week me-2" aria-hidden="true"></i>{{ _("Schedule") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
 </div>
 <p class="text-body-secondary small mb-3">
   {% trans %}Choose when backups are made by themselves. You can also skip this for now, and

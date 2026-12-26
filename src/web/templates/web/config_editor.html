@@ -2,7 +2,7 @@
 {% import "web/_help.html" as help %}
 {% import "web/_yaml_editor.html" as editor %}
 {% set help_page = "user/configuration" %}
-{% block title %}{{ _("Configuration") }} — Mnemosynce{% endblock %}
+{% block title %}{{ _("Configuration file (YAML)") }} — Mnemosynce{% endblock %}
 
 {% block extra_head %}
 {{ editor.head("clamp(300px, 55vh, 560px)") }}
@@ -10,20 +10,21 @@
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h1 class="h4 mb-0"><i class="bi bi-file-earmark-code me-2" aria-hidden="true"></i>{{ _("Configuration") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
+  <h1 class="h4 mb-0"><i class="bi bi-file-earmark-code me-2" aria-hidden="true"></i>{{ _("Configuration file (YAML)") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
   {% if file_exists %}
     <span class="badge bg-success">{{ _("Saved") }}</span>
   {% else %}
     <span class="badge bg-warning text-dark">{{ _("Not saved yet") }}</span>
   {% endif %}
   <a href="{{ url_for('config_editor.history_list') }}" class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-clock-history me-1" aria-hidden="true"></i>{{ _("History") }}
+    <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>{{ _("Earlier settings") }}
   </a>
 </div>
 
-<p class="text-body-secondary small">
-  {% trans path=config.CONFIG_PATH %}Change the configuration below and click
-  <strong>Save</strong>. It is the file <code>{{ path }}</code>.{% endtrans %}
+<p class="text-body-secondary small" id="about-the-file">
+  {% trans path=config.CONFIG_PATH, general=url_for("general.index"), tasks=url_for("tasks.index"), schedule=url_for("schedule.index") %}This is the file behind
+  <a href="{{ general }}">General</a>, <a href="{{ tasks }}">Tasks</a> and <a href="{{ schedule }}">Schedule</a>. You do not
+  need to edit it: those pages write it for you. It is <code>{{ path }}</code>.{% endtrans %}
 </p>
 
 {{ editor.problems(errors) }}

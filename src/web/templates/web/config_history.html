@@ -3,20 +3,17 @@
 {% import "web/_config_change.html" as diff %}
 {% set help_page = "user/configuration" %}
 {% set help_anchor = "the-history-of-the-configuration" %}
-{% block title %}{{ _("History of the configuration") }} — Mnemosynce{% endblock %}
+{% block title %}{{ _("Earlier settings") }} — Mnemosynce{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h1 class="h4 mb-0"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>{{ _("History of the configuration") }}
+  <h1 class="h4 mb-0"><i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>{{ _("Earlier settings") }}
     {{ help.page_help(help_page, help_anchor) }}</h1>
-  <a href="{{ url_for('config_editor.editor') }}" class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Configuration") }}
-  </a>
 </div>
 
 <p class="text-body-secondary small">
-  {% trans folder=config.CONFIG_PATH.parent %}Every version of <code>backup_config.yml</code>, newest first, with what changed against the
-  version before. They are kept in <code>{{ folder }}/config_history</code>.{% endtrans %}
+  {% trans folder=config.CONFIG_PATH.parent %}The settings after each save, newest first, with what changed in the file. When a change
+  turns out wrong, go back to a version before it. They are kept in <code>{{ folder }}/config_history</code>.{% endtrans %}
 </p>
 
 {% for v in versions %}

@@ -9,9 +9,6 @@
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
   <h1 class="h4 mb-0"><i class="bi bi-sliders me-2" aria-hidden="true"></i>{{ _("General") }} {{ help.page_help(help_page, help_anchor) }}</h1>
-  <a href="{{ url_for('config_editor.editor') }}" class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-file-earmark-code me-1" aria-hidden="true"></i>{{ _("YAML editor") }}
-  </a>
 </div>
 <p class="text-body-secondary small mb-3">{{ _("The settings that concern every task.") }}</p>
 

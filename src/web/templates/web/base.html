@@ -1,3 +1,20 @@
+{# An item of the menu, and one of Settings: here says whether it leads to the page you are on.
+   What a call block holds goes behind the name. #}
+{% macro menu_item(endpoint, icon, text, here) %}
+<li class="nav-item">
+  <a class="nav-link {% if here %}active{% endif %}" {% if here %}aria-current="page"{% endif %} href="{{ url_for(endpoint) }}">
+    <i class="bi bi-{{ icon }} me-1" aria-hidden="true"></i>{{ text }}
+    {% if caller %}{{ caller() }}{% endif %}
+  </a>
+</li>
+{% endmacro %}
+{% macro settings_item(endpoint, icon, text, here) %}
+<li>
+  <a class="dropdown-item {% if here %}active{% endif %}" {% if here %}aria-current="page"{% endif %} href="{{ url_for(endpoint) }}">
+    <i class="bi bi-{{ icon }} me-2" aria-hidden="true"></i>{{ text }}
+  </a>
+</li>
+{% endmacro %}
 {% import "web/_help.html" as help %}
 <!doctype html>
 <html lang="{{ language_tag(language()) }}" data-bs-theme="light">
@@ -69,80 +86,38 @@
         {% if setup_complete %}
         {# ── Operations mode ─────────────────────────────────────────────── #}
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-          <li class="nav-item">
-            <a class="nav-link {% if request.endpoint and request.endpoint.startswith('dashboard') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('dashboard') %}aria-current="page"{% endif %}
-               href="{{ url_for('dashboard.index') }}">
-              <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>{{ _("Dashboard") }}
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link {% if request.endpoint and request.endpoint.startswith('progress') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('progress') %}aria-current="page"{% endif %}
-               href="{{ url_for('progress.index') }}">
-              <i class="bi bi-activity me-1" aria-hidden="true"></i>{{ _("Progress") }}
+          {% set at = request.endpoint or "" %}
+          {% set on_history = at == "dashboard.history" %}
+          {{ menu_item("dashboard.index", "speedometer2", _("Dashboard"), at.startswith("dashboard.") and not on_history) }}
+          {% call menu_item("progress.index", "activity", _("Progress"), at.startswith("progress.")) %}
               {# Lit while a backup runs; run_status.js keeps it up to date #}
               <span class="run-dot ms-1" id="nav-run-dot"
                     {% if not run_active %}hidden{% endif %}>
                 <span class="visually-hidden">{{ _("A backup is running") }}</span>
               </span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link {% if request.endpoint and request.endpoint.startswith('snapshots') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('snapshots') %}aria-current="page"{% endif %}
-               href="{{ url_for('snapshots.index') }}">
-              <i class="bi bi-folder2-open me-1" aria-hidden="true"></i>{{ _("Snapshots") }}
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link {% if request.endpoint and request.endpoint.startswith('schedule') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('schedule') %}aria-current="page"{% endif %}
-               href="{{ url_for('schedule.index') }}">
-              <i class="bi bi-clock-history me-1" aria-hidden="true"></i>{{ _("Schedule") }}
-            </a>
-          </li>
+          {% endcall %}
+          {{ menu_item("dashboard.history", "clock-history", _("History"), on_history) }}
+          {{ menu_item("snapshots.index", "folder2-open", _("Snapshots"), at.startswith("snapshots.")) }}
 
-          <!-- Settings dropdown -->
+          {# Settings: what is set up in forms, then what is about all of it, then the file itself #}
+          {% set on_earlier = at.startswith("config_editor.history") %}
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle
-               {% if request.endpoint and request.endpoint.startswith(('config_editor','general','machines','tasks','transfer')) %}active{% endif %}"
+               {% if at.startswith(("config_editor.", "general.", "machines.", "schedule.", "tasks.", "transfer.")) %}active{% endif %}"
                href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
               <i class="bi bi-gear me-1" aria-hidden="true"></i>{{ _("Settings") }}
             </a>
-            <ul class="dropdown-menu">
-              <li>
-                <a class="dropdown-item
-                   {% if request.endpoint and request.endpoint.startswith('general') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('general') %}aria-current="page"{% endif %}
-                   href="{{ url_for('general.index') }}">
-                  <i class="bi bi-sliders me-2" aria-hidden="true"></i>{{ _("General") }}
-                </a>
-              </li>
-              <li>
-                <a class="dropdown-item
-                   {% if request.endpoint and request.endpoint.startswith('tasks') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('tasks') %}aria-current="page"{% endif %}
-                   href="{{ url_for('tasks.index') }}">
-                  <i class="bi bi-list-check me-2" aria-hidden="true"></i>{{ _("Tasks") }}
-                </a>
-              </li>
-              <li>
-                <a class="dropdown-item
-                   {% if request.endpoint and request.endpoint.startswith('config_editor') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('config_editor') %}aria-current="page"{% endif %}
-                   href="{{ url_for('config_editor.editor') }}">
-                  <i class="bi bi-file-earmark-code me-2" aria-hidden="true"></i>{{ _("Configuration") }}
-                </a>
-              </li>
-              <li>
-                <a class="dropdown-item
-                   {% if request.endpoint and request.endpoint.startswith('machines') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('machines') %}aria-current="page"{% endif %}
-                   href="{{ url_for('machines.index') }}">
-                  <i class="bi bi-hdd-network me-2" aria-hidden="true"></i>{{ _("Machines") }}
-                </a>
-              </li>
+            <ul class="dropdown-menu" id="settings-menu">
+              {{ settings_item("general.index", "sliders", _("General"), at.startswith("general.")) }}
+              {{ settings_item("tasks.index", "list-check", _("Tasks"), at.startswith("tasks.")) }}
+              {{ settings_item("schedule.index", "calendar-week", _("Schedule"), at.startswith("schedule.")) }}
+              {{ settings_item("machines.index", "hdd-network", _("Machines"), at.startswith("machines.")) }}
               <li><hr class="dropdown-divider"></li>
-              <li>
-                <a class="dropdown-item
-                   {% if request.endpoint and request.endpoint.startswith('transfer') %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('transfer') %}aria-current="page"{% endif %}
-                   href="{{ url_for('transfer.index') }}">
-                  <i class="bi bi-truck me-2" aria-hidden="true"></i>{{ _("Move to another server") }}
-                </a>
-              </li>
+              {{ settings_item("config_editor.history_list", "arrow-counterclockwise", _("Earlier settings"), on_earlier) }}
+              {{ settings_item("transfer.index", "truck", _("Move to another server"), at.startswith("transfer.")) }}
+              <li><hr class="dropdown-divider"></li>
+              <li><span class="dropdown-header text-body-secondary">{{ _("For advanced users") }}</span></li>
+              {{ settings_item("config_editor.editor", "file-earmark-code", _("Configuration file (YAML)"), at.startswith("config_editor.") and not on_earlier) }}
             </ul>
           </li>
         </ul>
@@ -180,7 +155,7 @@
             <a class="nav-link
                {% if request.endpoint == 'setup.step_schedule' %}active{% endif %}" {% if request.endpoint == 'setup.step_schedule' %}aria-current="page"{% endif %}
                href="{{ url_for('setup.step_schedule') }}">
-              <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
+              <i class="bi bi-calendar-week me-1" aria-hidden="true"></i>
               <span class="{% if not setup_status.schedule %}text-warning{% endif %}">{{ _("Schedule") }}</span>
             </a>
           </li>
