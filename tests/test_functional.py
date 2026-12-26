@@ -147,8 +147,10 @@ def ssh_server(tmp_path_factory):
 def _run_task(
     server: SshServer, tmp_path: Path, task: dict, dir_remote: str = "", **kwargs
 ) -> dict:
-    work = tmp_path / "work"
-    work.mkdir(exist_ok=True)
+    # The task's folder in the local store, as the app has it: backup.sh reads there what the
+    # task leaves out
+    work = tmp_path / "local" / task["name"]
+    work.mkdir(parents=True, exist_ok=True)
     return BackupTask(
         task=task,
         dir_local=str(tmp_path / "local"),
