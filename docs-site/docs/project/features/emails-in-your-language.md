@@ -36,7 +36,7 @@ The web UI is in Dutch or English, but what it sends is in English only. The ema
 
 - A language per receiver.
 - The guide, the help and the log in Dutch.
-- Languages other than Dutch and English; adding one stays a matter of adding its translations.
+- Languages other than Dutch and English; adding one stays a matter of adding its translations. [Help with that](help-with-translations.md) is planned for v1.9.0.
 - Changing what the emails say, or how they look.
 
 ## In parts
