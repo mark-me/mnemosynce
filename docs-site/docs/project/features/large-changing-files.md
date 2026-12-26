@@ -22,10 +22,11 @@ Below the source in the task form, next to the databases that were found:
 >
 > Do you want to leave it out? There is then no backup of this file. Older snapshots keep it until they are removed.
 >
-> **Leave it out** · What else you can do
+> **Leave it out** · **Keep it** · What else you can do
 
 - **Leave it out** adds the file to what the task leaves out. You see it in the form, and nothing changes until you save the task.
-- **Doing nothing keeps it** in the backup, as now.
+- **Keep it** leaves the file in the backup, and it is not named again. The form shows it among what you chose to keep, where you can take that back.
+- **Doing nothing** keeps it in the backup too, and the question comes back the next time.
 - **What else you can do** opens the guide, with the other ways:
     - A task of its own for the file, with [a retention](set-the-retention.md) that keeps only a few days.
     - For a virtual machine: a backup from inside it, as a machine of its own. A copy of the disk of a running machine may not work after a restore anyway.
@@ -51,14 +52,16 @@ Below the source in the task form, next to the databases that were found:
 - **It never leaves anything out by itself**, and always says that there is then no backup of the file.
 - **The dump that a task makes is never proposed**: it is large and new each day, and it is the backup of the database.
 - **A database goes first.** What a [proposal for a database](recognise-databases.md) covers already is not named a second time.
-- **What the task leaves out already** is not named.
+- **What the task leaves out already** is not named, nor is a file you chose to keep.
+- **What you keep is in the configuration**, as one more optional field of the task with the paths of those files. It changes nothing in the backup: without the field, or in an older version, everything is backed up as now.
 - **Exactly that file is left out**, by its full path in the source, also when its name has a space, a star or a bracket.
 - **At most 10 are shown** per task, the most expensive first, and how many more there are.
 
 ### Looking
 
 - **It only reads**, installs nothing on another machine ([D2](../decisions.md#d2)), and does not follow links.
-- **It does not hold you up.** The form can be used and saved meanwhile. Looking in the source shares the 10 seconds and the 4 folders deep of the look for databases, and it says what it did not see. The snapshots are on this server, so what it finds there does not depend on the other machine.
+- **It does not hold you up.** The form can be used and saved meanwhile. Looking in the source shares the 10 seconds and the 4 folders deep of the look for databases, and it says what it did not see. What it knows from the snapshots is there at once, also when the other machine is off.
+- **The snapshots are not read an extra time.** After each backup, Mnemosynce already goes through every file to [count the space](storage-insight.md), and notes these files as it goes. What the form says is thus from the last backup.
 - **The size is what the file takes on the disk**, as a virtual disk can say that it is larger than it is.
 - **The remote store is not looked at**: it has the same snapshots, so it takes as much.
 
@@ -72,15 +75,17 @@ Below the source in the task form, next to the databases that were found:
 
 ## In parts
 
-1. Finding them: in the snapshots and in the source.
-2. The task form, the setup wizard and the Tasks page, with the guide.
-3. The space page.
+1. The look for databases split in looking in a source and recognising a database, with nothing changed in what it does.
+2. Finding the files: in the snapshots while the space is counted, and in the source.
+3. The task form with its two choices, the setup wizard and the Tasks page, with the guide.
+4. The space page.
+
+What the parts use of the code there is, and where each thing belongs, is in the issue.
 
 It comes after the [retention per task](set-the-retention.md), as a task of its own that keeps a few days is the best answer for a file you do not want to lose.
 
 ## Open questions
 
-- Whether a file you want to keep can be marked, so that it is not named again. Without it, the form names the file each time it is opened. The mark would be one more field in the configuration.
 - Whether 1 GB and half of the snapshots are the right limits. They are tried on real snapshots while it is built.
 
 ## Done when
@@ -88,6 +93,8 @@ It comes after the [retention per task](set-the-retention.md), as a task of its 
 - [ ] A file that changes from snapshot to snapshot is found from the snapshots, with what its copies take; a large file that never changes is not
 - [ ] A virtual disk in a source without snapshots is recognised, over SSH and on this server, tested with files made by the real tools
 - [ ] Each candidate says what leaving it out means, and nothing is left out without a click and a save
+- [ ] **Keep it** is saved with the task, stops the question for that file alone, and can be taken back; a configuration without the field works as before
+- [ ] The snapshots are not gone through a second time, and counting the space takes no noticeably longer
 - [ ] A name with a space, a star or a bracket is left out, and only that file, tested with a real backup
 - [ ] The dump of a task, and what a database proposal covers already, is never proposed
 - [ ] The task form, the setup wizard, the Tasks page and the space page show it, with a keyboard and a screen reader too
