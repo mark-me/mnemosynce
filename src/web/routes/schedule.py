@@ -17,7 +17,7 @@ from flask import (
 )
 from markupsafe import Markup, escape
 
-from backup_server.config_file import DEFAULT_EMAIL_WHEN, WEEKDAYS, email_addresses
+from backup_server.config_file import DEFAULT_EMAIL_WHEN, email_addresses
 from web.auth import login_required
 from web.config_file import problem_text, read_config
 from web.config_text import TaskNotFound
@@ -30,12 +30,10 @@ from web.scheduler import (
     _run_backup,
     get_job_status,
     is_run_active,
-    load_email_settings,
     load_schedule,
     load_task_names,
     release_run,
     remove_schedule,
-    save_email_settings,
     save_schedule,
     try_reserve_run,
 )
@@ -82,9 +80,6 @@ def index():
         "web/schedule.html",
         global_cfg=load_schedule(app),
         status=get_job_status(app),
-        email=load_email_settings(app),
-        weekdays=WEEKDAYS,
-        email_off=email_addresses(read_config(app)) is None,
     )
 
 
@@ -137,35 +132,6 @@ def _saved(task_name: str | None, cron: str, enabled: bool) -> str:
     if enabled:
         return _("Global schedule saved and active: %(cron)s", cron=cron)
     return _("Global schedule saved, but disabled.")
-
-
-@bp.route("/email", methods=["POST"])
-@login_required
-def save_email():
-    """Save when reports are emailed: after every run, only when something
-    failed, or in a weekly summary, with the summary's day and time."""
-    app = current_app._get_current_object()
-    when = request.form.get("email_when", "")
-    day = request.form.get("email_summary_day", "")
-    at = request.form.get("email_summary_time", "").strip()
-    try:
-        errors = save_email_settings(app, when, day, at)
-    except (yaml.YAMLError, LookupError, ValueError, OSError) as exc:
-        flash(_not_saved(exc), "danger")
-        return redirect(next_url("schedule.index"))
-    for error in errors:
-        flash(escape(stored(error)), "danger")
-    if not errors:
-        flash(_email_saved(when), "success")
-    return redirect(next_url("schedule.index"))
-
-
-def _email_saved(when: str) -> str:
-    return {
-        "every_run": _("Saved: a report is emailed after every run."),
-        "failures": _("Saved: a report is emailed only when something failed."),
-        "weekly": _("Saved: a weekly summary is emailed, and a report when something failed."),
-    }[when]
 
 
 @bp.route("/remove", methods=["POST"])

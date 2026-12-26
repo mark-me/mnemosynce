@@ -6,7 +6,7 @@ icon: lucide/calendar-clock
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.5.0](../roadmap.md#v150) | Planned | [#277](https://github.com/mark-me/mnemosynce/issues/277) | [Scheduling](../../user/scheduling.md), [A form to edit tasks](task-form.md), [A form for the general settings](settings-form.md) |
+| [v1.5.0](../roadmap.md#v150) | In progress | [#277](https://github.com/mark-me/mnemosynce/issues/277) | [Scheduling](../../user/scheduling.md), [A form to edit tasks](task-form.md), [A form for the general settings](settings-form.md) |
 
 ## Why
 

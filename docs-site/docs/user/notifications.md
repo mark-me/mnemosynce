@@ -27,7 +27,7 @@ With neither set, the dashboard warns that you will not hear when a backup fails
 
 ## :lucide-mail: Email reports
 
-Mnemosynce emails its reports to `email_report`, through the [mail server](#the-mail-server) that is set. When, is a choice, in the **Email reports** card of the Schedule page or as `email_when` in the [configuration](configuration.md#top-level-fields):
+Mnemosynce emails its reports to `email_report`, through the [mail server](#the-mail-server) that is set. When, is a choice, under **Email reports** on [the General page](configuration.md#the-general-page), or as `email_when` in the [configuration](configuration.md#top-level-fields):
 
 | Choice | `email_when` | What is emailed |
 |--------|--------------|-----------------|

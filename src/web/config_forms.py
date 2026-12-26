@@ -31,6 +31,13 @@ def no_addresses(form) -> list[str]:
     return [_("Fill in who the emails are from and who gets the reports, or switch email off.")]
 
 
+def no_summary_time(form) -> list[str]:
+    """What to say when a weekly summary is chosen without its time."""
+    if form.get("email_when") != "weekly" or form.get("email_summary_time", "08:00").strip():
+        return []
+    return [_("Fill in the time of the weekly summary.")]
+
+
 def written_settings(form, apply=settings_form.apply) -> tuple[str | None, list[str]]:
     """The configuration with the posted settings in it, and the errors of
     the editor's checks; no text when it cannot be written at all. ``apply``
@@ -39,7 +46,7 @@ def written_settings(form, apply=settings_form.apply) -> tuple[str | None, list[
     if file.error:
         return None, [file.problem]
     values = settings_form.settings_values(form, file.settings)
-    if errors := no_addresses(form):
+    if errors := no_addresses(form) + no_summary_time(form):
         return None, errors
     try:
         written = apply(file.text, values)

@@ -44,11 +44,11 @@ SAVES = [
     ("/schedule/save", {"cron": "0 5 * * *", "enabled": "on"}),
     ("/schedule/save", {"cron": "0 5 * * *", "enabled": "on", "task_name": "docs"}),
     ("/schedule/remove", {}),
-    ("/schedule/email", {"email_when": "weekly", "email_summary_day": "monday",
-                         "email_summary_time": "08:00"}),
     ("/tasks/save", {"name": "new", "source_kind": "local", "source_path": "/data"}),
     ("/tasks/docs/delete", {}),
-    ("/general/save", {"local_path": "/a", "remote_kind": "local", "remote_path": "/b"}),
+    ("/general/save", {"local_path": "/a", "remote_kind": "local", "remote_path": "/b",
+                       "email_when": "weekly", "email_summary_day": "monday",
+                       "email_summary_time": "08:00"}),
     ("/setup/stores", {"local_path": "/a", "remote_kind": "local", "remote_path": "/b"}),
     ("/setup/tasks/save", {"name": "new", "source_kind": "local", "source_path": "/data"}),
 ]
@@ -119,8 +119,6 @@ def test_nothing_is_known_without_settings(app, config):
         assert ssh_keys.remote_store()["kind"] == "none"
         assert scheduler.load_schedule(app) is None
         assert scheduler.load_task_schedule(app, "docs") is None
-        assert scheduler.load_email_settings(app) == \
-            {"when": "every_run", "day": "monday", "time": "08:00"}
 
 
 @kinds(NOTHING)

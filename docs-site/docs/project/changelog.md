@@ -11,6 +11,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### 🔄 Changed
 
 - The SSH keys step of the setup wizard says what a key's name can have, and links to how to copy a key to another machine, as the SSH keys page does ([#288](https://github.com/mark-me/mnemosynce/issues/288))
+- When reports are emailed, and the day and time of the weekly summary, is set on the General page, next to the email addresses, with one save for all of it. It was on the Schedule page, which now links to it. The choice you made stays, and the configuration file does not change ([#290](https://github.com/mark-me/mnemosynce/issues/290))
 - The code has one place for each thing it does, such as reading and saving the configuration, or telling whether a folder is on another machine. You notice it only in the fixes below ([#276](https://github.com/mark-me/mnemosynce/issues/276))
 
 ### 🩹 Fixed

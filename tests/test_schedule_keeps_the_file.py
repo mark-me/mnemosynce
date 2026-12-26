@@ -7,7 +7,7 @@ import yaml
 
 from web import config_history as history
 from web.config_text import TaskNotFound, set_settings
-from web.scheduler import remove_schedule, save_email_settings, save_schedule
+from web.scheduler import remove_schedule, save_schedule
 from web.task_form import FIELDS
 
 CONFIG = """\
@@ -84,18 +84,9 @@ def test_the_schedule_of_a_task(app, config):
         '        schedule: {cron: "0 5 * * *", enabled: true}   # when it is on\n', "")
 
 
-def test_when_reports_are_emailed(app, config):
-    assert save_email_settings(app, "weekly", "friday", "18:30") == []
-    assert config.read_text() == CONFIG.replace(
-        "# upstairs\n", "# upstairs\nemail_when: weekly\nemail_summary_day: friday\n"
-                         "email_summary_time: '18:30'\n")
-
-
 @pytest.mark.parametrize("address, form", [
     ("/schedule/save", {"cron": "0 3 * * *", "enabled": "on"}),
     ("/schedule/save", {"cron": "0 3 * * *", "task_name": "photos"}),
-    ("/schedule/email", {"email_when": "failures", "email_summary_day": "monday",
-                         "email_summary_time": "08:00"}),
     ("/schedule/remove", {}),
 ])
 def test_a_file_that_is_not_yaml_stays_as_it_is_and_the_page_says_so(

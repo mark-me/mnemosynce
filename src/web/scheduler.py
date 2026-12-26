@@ -239,8 +239,7 @@ def load_task_schedule(app, task_name: str) -> dict | None:
 
 
 # The settings before the global schedule in the file, for a schedule that is new there
-_ORDER = (*settings_form.FIELDS, "email_when", "email_summary_day", "email_summary_time",
-          "schedule")
+_ORDER = (*settings_form.FIELDS, "schedule")
 
 
 def _change_config(app, values: dict, task_name: str | None = None) -> None:
@@ -295,46 +294,6 @@ def refresh_jobs(app) -> None:
                 _register_task_job(app, sched, task_name, cron)
             except ValueError as exc:
                 logger.error("Cannot schedule task '%s' with '%s': %s", task_name, cron, exc)
-
-
-def load_email_settings(app) -> dict:
-    """When reports are emailed, from backup_config.yml, with the defaults
-    filled in: ``when``, ``day`` and ``time`` (``HH:MM``)."""
-    from backup_server.config_file import (
-        DEFAULT_EMAIL_WHEN,
-        DEFAULT_SUMMARY_DAY,
-        DEFAULT_SUMMARY_TIME,
-        summary_time,
-    )
-
-    raw = read_config(app)
-    at = summary_time(raw.get("email_summary_time", DEFAULT_SUMMARY_TIME))
-    return {
-        "when": raw.get("email_when", DEFAULT_EMAIL_WHEN),
-        "day": str(raw.get("email_summary_day", DEFAULT_SUMMARY_DAY)).lower(),
-        "time": f"{at[0]:02d}:{at[1]:02d}" if at else DEFAULT_SUMMARY_TIME,
-    }
-
-
-def save_email_settings(app, when: str, day: str, at: str) -> list[str]:
-    """Write when reports are emailed into backup_config.yml.
-
-    Args:
-        when: ``every_run``, ``failures`` or ``weekly``.
-        day: The day of the weekly summary, such as ``monday``.
-        at: Its time, ``HH:MM``.
-
-    Returns:
-        The errors, as the config editor gives them; nothing is written when
-        there are any.
-    """
-    from backup_server.config_file import email_errors
-
-    settings = {"email_when": when, "email_summary_day": day, "email_summary_time": at}
-    if errors := email_errors(settings):
-        return errors
-    _change_config(app, settings)
-    return []
 
 
 def remove_schedule(app, task_name: str | None = None) -> None:

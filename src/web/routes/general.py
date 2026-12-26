@@ -27,7 +27,7 @@ from flask import (
     url_for,
 )
 
-from backup_server.config_file import DEFAULT_STORE_WARNING_DAYS
+from backup_server.config_file import DEFAULT_STORE_WARNING_DAYS, WEEKDAYS
 from web import settings_form
 from web.auth import login_required
 from web.config_file import read_file
@@ -65,6 +65,7 @@ def _render(values: dict | None, errors: list[str], status: int = 200,
         problem={"text": file.problem, "line": file.line} if file.error else None,
         logins=[location["target"] for location in remote_locations(file.settings)],
         default_days=DEFAULT_STORE_WARNING_DAYS,
+        weekdays=WEEKDAYS,
         mail_server=server_label(app),
         **notifications(app),
     ), status

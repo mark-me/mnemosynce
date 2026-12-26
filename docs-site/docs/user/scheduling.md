@@ -117,7 +117,7 @@ Click **Remove** to delete the global schedule entirely, or **Use the global sch
 
 ## :lucide-mail: Email reports
 
-The **Email reports** card on the Schedule page sets when reports are emailed: after every run, only when something failed, or in a weekly summary on a day and time of your choice. The choices are described under [email reports](notifications.md#email-reports).
+When reports are emailed is set on [the General page](configuration.md#the-general-page), with the email addresses: after every run, only when something failed, or in a weekly summary on a day and time of your choice. The choices are described under [email reports](notifications.md#email-reports).
 
 ## :lucide-save: After a restart {#schedule-persistence}
 

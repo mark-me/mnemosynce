@@ -8,19 +8,28 @@ default counts. A value that is not of the right type, such as ``abc`` for the
 days, is kept as text, so the editor's checks refuse it with their message.
 
 ``apply()`` writes the settings that changed into the text of the
-configuration and leaves the rest as it was. When the tasks run and when
-reports are emailed is set on the Schedule page.
+configuration and leaves the rest as it was. When the tasks run is set on the
+Schedule page.
 """
 
 import yaml
 
-from backup_server.config_file import email_addresses
+from backup_server.config_file import (
+    DEFAULT_EMAIL_WHEN,
+    DEFAULT_SUMMARY_DAY,
+    DEFAULT_SUMMARY_TIME,
+    email_addresses,
+    email_errors,
+    summary_time,
+)
 from web.config_text import join_location, number, set_settings, split_location
 
 # The settings the form shows, in the order a file has them
 EMAIL_FIELDS = ("email_sender", "email_report", "email_admin")
+REPORT_DEFAULTS = {"email_when": DEFAULT_EMAIL_WHEN, "email_summary_day": DEFAULT_SUMMARY_DAY,
+                   "email_summary_time": DEFAULT_SUMMARY_TIME}
 FIELDS = ("dir_backup_local", "dir_backup_remote", *EMAIL_FIELDS,
-          "store_warning_days", "sync_bandwidth_limit", "monthly_check")
+          "store_warning_days", "sync_bandwidth_limit", "monthly_check", *REPORT_DEFAULTS)
 
 
 # The settings the first step of the setup wizard asks for
@@ -78,13 +87,15 @@ def settings_values(form, current: dict | None = None) -> dict:
 
     Args:
         form: The posted form: a mapping of field names to text.
-        current: The configuration as it is, for the monthly check: it is on
-            by default, and is written only when it was there or is off.
+        current: The configuration as it is, for the settings with a default
+            that the form shows as a choice: the monthly check and when
+            reports are emailed. The default is written only when the setting
+            was there already.
 
     Returns:
-        Per setting its value, or None to leave it out. A store is there only
-        when the form has its field, so a form without the stores leaves them
-        as they are.
+        Per setting its value, or None to leave it out. A store, and when
+        reports are emailed, is there only when the form has its field, so a
+        form without them leaves them as they are.
     """
     get = lambda key: (form.get(key) or "").strip()  # noqa: E731
     values: dict = {}
@@ -105,7 +116,36 @@ def settings_values(form, current: dict | None = None) -> dict:
         values["monthly_check"] = False
     else:
         values["monthly_check"] = True if "monthly_check" in (current or {}) else None
+    return values | _report_values(form, current or {})
+
+
+def _report_values(form, current: dict) -> dict:
+    """When reports are emailed, from the form's values. A setting that means
+    the same as before stays as it is written, such as ``Friday`` or ``8:30``."""
+    shown = _shown_report_values(current)
+    values = {}
+    for key, default in REPORT_DEFAULTS.items():
+        if key not in form:
+            continue
+        typed = form[key].strip()
+        if not typed and form.get("email_when") != "weekly":
+            continue  # the day and time are not in use, nor on the page
+        if key not in current:
+            values[key] = None if typed == default else typed
+        else:
+            same = typed == shown[key] and not email_errors({key: current[key]})
+            values[key] = current[key] if same else typed
     return values
+
+
+def _shown_report_values(config: dict) -> dict:
+    """When reports are emailed, as the form shows it, with the defaults filled in."""
+    at = summary_time(config.get("email_summary_time", DEFAULT_SUMMARY_TIME))
+    return {
+        "email_when": str(config.get("email_when", DEFAULT_EMAIL_WHEN)),
+        "email_summary_day": str(config.get("email_summary_day", DEFAULT_SUMMARY_DAY)).lower(),
+        "email_summary_time": f"{at[0]:02d}:{at[1]:02d}" if at else DEFAULT_SUMMARY_TIME,
+    }
 
 
 def form_values(config: dict | None) -> dict:
@@ -126,4 +166,5 @@ def form_values(config: dict | None) -> dict:
         "store_warning_days": text("store_warning_days"),
         "sync_bandwidth_limit": text("sync_bandwidth_limit"),
         "monthly_check": "" if config.get("monthly_check", True) is False else "on",
+        **_shown_report_values(config),
     }
