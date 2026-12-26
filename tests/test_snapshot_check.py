@@ -441,8 +441,9 @@ def test_no_check_starts_while_a_backup_runs(client, web):
     try:
         response = client.post(f"/snapshots/docs/{SNAP}/check", data={"against": "source"})
         assert response.headers["Location"] == "/snapshots/docs/"
-        assert "disabled" in client.get("/snapshots/docs/").get_data(as_text=True).split(
-            "btn-sm dropdown-toggle")[1].split(">")[0]
+        page = client.get("/snapshots/docs/").get_data(as_text=True)
+        for against in ("remote", "source"):
+            assert "disabled" in page.split(f'name="against" value="{against}"')[1].split(">")[0]
     finally:
         scheduler.release_run()
 

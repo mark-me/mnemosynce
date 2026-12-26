@@ -38,14 +38,14 @@ While a backup runs, it writes to a folder named `.in-progress-<date>` in the ta
 
 **Navigation → :lucide-folder-open: Snapshots**, or the folder button of a task on the dashboard, shows the snapshots of the local store:
 
-![The snapshots of a task, with finding a file, comparing two snapshots and what each snapshot added above them](../images/screens/snapshots-light.webp#only-light){ .screenshot loading=lazy }
-![The snapshots of a task, with finding a file, comparing two snapshots and what each snapshot added above them](../images/screens/snapshots-dark.webp#only-dark){ .screenshot loading=lazy }
+![The snapshots of a task, each with its menu, below finding a file, comparing two snapshots and what each snapshot added](../images/screens/snapshots-light.webp#only-light){ .screenshot loading=lazy }
+![The snapshots of a task, each with its menu, below finding a file, comparing two snapshots and what each snapshot added](../images/screens/snapshots-dark.webp#only-dark){ .screenshot loading=lazy }
 
 1. **Pick a task**: the tasks in your configuration, each with its number of snapshots and the newest.
 2. **Pick a snapshot**: the task's snapshots, newest first, with what each backup added where it was counted (see [where the space goes](space.md)), and how long the [retention policy](retention.md) keeps it: the rules that keep it and until when, or *Goes at the next backup*. A date on the [space page](space.md) of a task leads here too.
 3. **Walk its folders**, as in a file manager: folders first, then files, with their size and when they were last changed. The path bar goes back up, and the snapshot button at the top opens the same folder in another snapshot.
 
-**:lucide-file-archive: Download** a file as it is, or a folder, a whole snapshot included, as a zip archive. The archive is sent while it is written, so it starts at once and needs no room on the server, also for a folder of many gigabytes. Its files are stored as they are, not compressed. A zip archive keeps neither the owner nor the permissions of the files; to put files back with those, [restore them where they came from](#putting-a-file-back-where-it-came-from).
+**:lucide-file-archive: Download** a file as it is, or a folder, a whole snapshot included, as a zip archive. A whole snapshot also downloads from its menu, **:lucide-ellipsis:**, in the list of snapshots. The archive is sent while it is written, so it starts at once and needs no room on the server, also for a folder of many gigabytes. Its files are stored as they are, not compressed. A zip archive keeps neither the owner nor the permissions of the files; to put files back with those, [restore them where they came from](#putting-a-file-back-where-it-came-from).
 
 Only the snapshots are shown: never the `.in-progress-` or `.replaced-` folder of a run, so whatever you pick is a complete snapshot. Nothing you do here changes a snapshot.
 
@@ -72,7 +72,7 @@ The figures are those of the last count. A snapshot made since then says *Not co
 
 ### Finding a file
 
-When you do not know which snapshot still has a file, or when it changed, **:lucide-search: Find a file in all snapshots** on a task's snapshot list searches every snapshot of the task for files whose name holds what you type, such as `invoice` or `.xlsx`; upper and lower case do not matter.
+When you do not know which snapshot still has a file, or when it changed, **Find a file in all snapshots**, above a task's list of snapshots, searches every snapshot of the task for files whose name holds what you type, such as `invoice` or `.xlsx`; upper and lower case do not matter.
 
 ![A file found in all snapshots: its versions, and the snapshots that hold each](../images/screens/find-light.webp#only-light){ .screenshot loading=lazy }
 ![A file found in all snapshots: its versions, and the snapshots that hold each](../images/screens/find-dark.webp#only-dark){ .screenshot loading=lazy }
@@ -87,7 +87,7 @@ The search walks the snapshots oldest first, and the results grow as it goes: a 
 
 ### What changed between two snapshots
 
-To see when a folder lost its files, or what a backup picked up that made it so large, **What changed between two snapshots** on a task's snapshot list compares two of them, by default the newest and the one before it. Any two can be compared; the older one is always *From*.
+To see when a folder lost its files, or what a backup picked up that made it so large, open **What changed between two snapshots** above a task's list of snapshots. It compares two of them, by default the newest and the one before it. Any two can be compared; the older one is always *From*.
 
 ![What changed between two snapshots: added, changed and removed, by folder](../images/screens/changes-light.webp#only-light){ .screenshot loading=lazy }
 ![What changed between two snapshots: added, changed and removed, by folder](../images/screens/changes-dark.webp#only-dark){ .screenshot loading=lazy }

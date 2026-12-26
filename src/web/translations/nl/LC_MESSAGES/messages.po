@@ -4300,6 +4300,11 @@ msgstr "Mnemosynce kan dit niet lezen"
 
 #: src/web/templates/web/snapshot_browse.html
 #, python-format
+msgid "Download %(name)s as a zip"
+msgstr "%(name)s downloaden als zip"
+
+#: src/web/templates/web/snapshot_browse.html
+#, python-format
 msgid "Download %(name)s"
 msgstr "%(name)s downloaden"
 
@@ -4328,11 +4333,6 @@ msgstr "Alle snapshots"
 #: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_compare.html
 msgid "Size"
 msgstr "Grootte"
-
-#: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_list.html
-#, python-format
-msgid "Download %(name)s as a zip"
-msgstr "%(name)s downloaden als zip"
 
 #: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_list.html
 #: src/web/templates/web/task_space.html
@@ -4404,6 +4404,14 @@ msgid "Not completed"
 msgstr "Niet afgemaakt"
 
 #: src/web/templates/web/snapshot_check.html
+msgid "Against the remote store"
+msgstr "Met de externe opslag"
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Against the source"
+msgstr "Met de bron"
+
+#: src/web/templates/web/snapshot_check.html
 msgid "by the monthly check"
 msgstr "door de maandelijkse controle"
 
@@ -4451,14 +4459,6 @@ msgstr "Verwijderd"
 #: src/web/templates/web/snapshot_list.html src/web/templates/web/task_space.html
 msgid "Added"
 msgstr "Toegevoegd"
-
-#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
-msgid "Against the remote store"
-msgstr "Met de externe opslag"
-
-#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
-msgid "Against the source"
-msgstr "Met de bron"
 
 #: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_restore.html
 msgid "What"
@@ -4515,10 +4515,6 @@ msgid "Part of a file name, such as invoice or .xlsx"
 msgstr "Deel van een bestandsnaam, zoals factuur of .xlsx"
 
 #: src/web/templates/web/snapshot_list.html
-msgid "Part of a file name"
-msgstr "Deel van een bestandsnaam"
-
-#: src/web/templates/web/snapshot_list.html
 msgid "Find"
 msgstr "Zoeken"
 
@@ -4567,12 +4563,6 @@ msgid "Not counted yet"
 msgstr "Nog niet geteld"
 
 #: src/web/templates/web/snapshot_list.html
-msgid "A backup, a restore or a check is running: a check can start when it has finished."
-msgstr ""
-"Er wordt een backup gemaakt, iets teruggezet of gecontroleerd: een controle kan beginnen als dat "
-"klaar is."
-
-#: src/web/templates/web/snapshot_list.html
 msgid "New or changed since the snapshot before, as last counted"
 msgstr "Nieuw of gewijzigd sinds de vorige snapshot, zoals het laatst geteld"
 
@@ -4609,16 +4599,35 @@ msgid "against the source"
 msgstr "met de bron"
 
 #: src/web/templates/web/snapshot_list.html
-msgid "Read every file again and compare it with another copy"
-msgstr "Lees elk bestand opnieuw en vergelijk het met een andere kopie"
+#, python-format
+msgid "Check or download %(name)s"
+msgstr "%(name)s controleren of downloaden"
 
 #: src/web/templates/web/snapshot_list.html
-msgid "Check"
-msgstr "Controleren"
+msgid "Check or download"
+msgstr "Controleren of downloaden"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Check against the remote store"
+msgstr "Controleren met de externe opslag"
 
 #: src/web/templates/web/snapshot_list.html
 msgid "(not sent yet)"
 msgstr "(nog niet verstuurd)"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Check against the source"
+msgstr "Controleren met de bron"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "A backup, a restore or a check is running: a check can start when it has finished."
+msgstr ""
+"Er wordt een backup gemaakt, iets teruggezet of gecontroleerd: een controle kan beginnen als dat "
+"klaar is."
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Download as a zip"
+msgstr "Downloaden als zip"
 
 #: src/web/templates/web/snapshot_list.html
 msgid "No snapshots yet: the first backup makes one."

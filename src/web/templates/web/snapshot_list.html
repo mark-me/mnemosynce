@@ -17,28 +17,25 @@
   </a>
 </div>
 
-<div class="card shadow-sm mb-4" id="find">
-  <div class="card-header small fw-semibold">
-    <i class="bi bi-search me-1" aria-hidden="true"></i>{{ _("Find a file in all snapshots") }}
-    {{ help.help_link("user/restoring", "finding-a-file", _("Finding a file in the documentation")) }}
-  </div>
-  <div class="card-body">
-    <form class="d-flex flex-wrap gap-2" id="find-form" role="search"
-          data-url="{{ url_for('snapshots.find', task=task) }}">
-      <input type="search" name="q" class="form-control form-control-sm" style="max-width: 24rem"
-             placeholder="{{ _('Part of a file name, such as invoice or .xlsx') }}" maxlength="200" required
-             aria-label="{{ _('Part of a file name') }}">
-      <button type="submit" class="btn btn-sm btn-primary" id="find-start">
-        <i class="bi bi-search me-1" aria-hidden="true"></i>{{ _("Find") }}
-      </button>
-      <button type="button" class="btn btn-sm btn-outline-secondary" id="find-stop" hidden>
-        <i class="bi bi-stop-fill me-1" aria-hidden="true"></i>{{ _("Stop") }}
-      </button>
-    </form>
-    <div class="small text-body-secondary mt-2" id="find-status"></div>
-  </div>
+<div class="mb-3" id="find">
+  <form class="d-flex flex-wrap align-items-center gap-2" id="find-form" role="search"
+        data-url="{{ url_for('snapshots.find', task=task) }}">
+    <span class="small fw-semibold">
+      <label for="find-name">{{ _("Find a file in all snapshots") }}</label>
+      {{ help.help_link("user/restoring", "finding-a-file", _("Finding a file in the documentation")) }}
+    </span>
+    <input type="search" name="q" id="find-name" class="form-control form-control-sm find-name"
+           placeholder="{{ _('Part of a file name, such as invoice or .xlsx') }}" maxlength="200" required>
+    <button type="submit" class="btn btn-sm btn-primary" id="find-start">
+      <i class="bi bi-search me-1" aria-hidden="true"></i>{{ _("Find") }}
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="find-stop" hidden>
+      <i class="bi bi-stop-fill me-1" aria-hidden="true"></i>{{ _("Stop") }}
+    </button>
+  </form>
+  <div class="small text-body-secondary mt-2" id="find-status"></div>
   <div class="table-responsive">
-    <table class="table table-sm align-middle mb-0" id="found" hidden>
+    <table class="table table-sm align-middle mb-0 mt-2" id="found" hidden>
       <thead class="table-secondary">
         <tr><th>{{ _("File") }}</th><th>{{ _("Versions: the snapshots that hold it") }}</th></tr>
       </thead>
@@ -48,13 +45,12 @@
 </div>
 
 {% if snapshots | length > 1 %}
-<form method="get" action="{{ url_for('snapshots.compare', task=task) }}"
-      class="card shadow-sm mb-4" id="compare">
-  <div class="card-header small fw-semibold">
-    <i class="bi bi-arrow-left-right me-1" aria-hidden="true"></i>{{ _("What changed between two snapshots") }}
-    {{ help.help_link("user/restoring", "what-changed-between-two-snapshots", _("What changed between two snapshots in the documentation")) }}
-  </div>
-  <div class="card-body d-flex flex-wrap align-items-end gap-2">
+<details class="card shadow-sm mb-2 folded" id="compare">
+  <summary class="card-header small fw-semibold">
+    <i class="bi bi-chevron-right folded-chevron me-1" aria-hidden="true"></i>{{ _("What changed between two snapshots") }}
+  </summary>
+  <form method="get" action="{{ url_for('snapshots.compare', task=task) }}"
+        class="card-body d-flex flex-wrap align-items-end gap-2">
     <div>
       <label class="form-label small mb-1" for="old">{{ _("From") }}</label>
       <select class="form-select form-select-sm font-monospace" id="old" name="old">
@@ -68,16 +64,17 @@
       </select>
     </div>
     <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-arrow-left-right me-1" aria-hidden="true"></i>{{ _("Compare") }}</button>
-  </div>
-</form>
+    {{ help.help_link("user/restoring", "what-changed-between-two-snapshots", _("What changed between two snapshots in the documentation")) }}
+  </form>
+</details>
 {% endif %}
 
 {% if chart %}
-<details class="card shadow-sm mb-4" id="snapshot-chart">
+<details class="card shadow-sm mb-2 folded" id="snapshot-chart">
   <summary class="card-header small d-flex flex-wrap align-items-center column-gap-3 row-gap-1">
-    <span class="fw-semibold"><i class="bi bi-chevron-right chart-chevron me-1" aria-hidden="true"></i>{{ _("What each snapshot added") }}</span>
+    <span class="fw-semibold"><i class="bi bi-chevron-right folded-chevron me-1" aria-hidden="true"></i>{{ _("What each snapshot added") }}</span>
     {% for total in chart.totals %}
-    <span class="text-nowrap"><span class="chart-key rule-{{ total.rule }} me-1"></span>{{ total.label }} <span class="fw-semibold">{{ total.added }}</span></span>
+    <span class="text-nowrap chart-total"><span class="chart-key rule-{{ total.rule }} me-1"></span>{{ total.label }} <span class="fw-semibold">{{ total.added }}</span></span>
     {% endfor %}
   </summary>
   <div class="card-body">
@@ -100,12 +97,7 @@
 </details>
 {% endif %}
 
-{% if running %}
-<div class="alert alert-secondary py-2 small" id="check-busy">
-  {{ _("A backup, a restore or a check is running: a check can start when it has finished.") }}
-</div>
-{% endif %}
-<div class="card shadow-sm">
+<div class="card shadow-sm mt-3">
   <div class="table-responsive">
     <table class="table table-sm table-hover align-middle mb-0" id="snapshot-list">
       <thead class="table-secondary">
@@ -122,7 +114,7 @@
       <tbody>
         {% for s in snapshots %}
         <tr>
-          <td><a class="font-monospace" href="{{ url_for('snapshots.browse', task=task, snapshot=s.name) }}">{{ s.name }}</a></td>
+          <td class="text-nowrap"><a class="font-monospace" href="{{ url_for('snapshots.browse', task=task, snapshot=s.name) }}">{{ s.name }}</a></td>
           <td class="text-end">{{ s.added }}</td>
           <td>{{ retention.kept(s.kept) }}</td>
           <td class="small">
@@ -141,24 +133,31 @@
           </td>
           <td class="text-end text-nowrap">
             <form method="post" action="{{ url_for('snapshots.check_start', task=task, snapshot=s.name) }}"
-                  class="dropdown d-inline">
+                  class="dropdown">
               {{ csrf_field() }}
-              <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle"
-                      data-bs-toggle="dropdown" aria-expanded="false" {% if running %}disabled{% endif %}
-                      title="{{ _('Read every file again and compare it with another copy') }}">
-                <i class="bi bi-shield-check" aria-hidden="true"></i> {{ _("Check") }}<span class="visually-hidden"> {{ s.name }}</span>
+              {# fixed: the table scrolls sideways, and would cut the menu off #}
+              <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="dropdown"
+                      data-bs-popper-config='{"strategy": "fixed"}' aria-expanded="false"
+                      aria-label="{{ _('Check or download %(name)s', name=s.name) }}"
+                      title="{{ _('Check or download') }}"
+                      {% if running %}aria-describedby="busy-{{ s.name }}"{% endif %}>
+                <i class="bi bi-three-dots" aria-hidden="true"></i>
               </button>
-              <ul class="dropdown-menu dropdown-menu-end">
+              <ul class="dropdown-menu dropdown-menu-end snapshot-menu">
                 <li><button type="submit" name="against" value="remote" class="dropdown-item"
-                            {% if not s.sent %}disabled{% endif %}>
-                  {{ _("Against the remote store") }}{% if not s.sent %} <span class="small text-body-secondary">{{ _("(not sent yet)") }}</span>{% endif %}</button></li>
-                <li><button type="submit" name="against" value="source" class="dropdown-item">
-                  {{ _("Against the source") }}</button></li>
+                            {% if running or not s.sent %}disabled{% endif %}>
+                  <i class="bi bi-shield-check me-1" aria-hidden="true"></i>{{ _("Check against the remote store") }}{% if not s.sent %} <span class="small">{{ _("(not sent yet)") }}</span>{% endif %}</button></li>
+                <li><button type="submit" name="against" value="source" class="dropdown-item"
+                            {% if running %}disabled{% endif %}>
+                  <i class="bi bi-shield-check me-1" aria-hidden="true"></i>{{ _("Check against the source") }}</button></li>
+                {% if running %}
+                <li><span class="dropdown-item-text small text-body-secondary" id="busy-{{ s.name }}">{{ _("A backup, a restore or a check is running: a check can start when it has finished.") }}</span></li>
+                {% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{{ url_for('snapshots.download', task=task, snapshot=s.name) }}">
+                  <i class="bi bi-file-earmark-zip me-1" aria-hidden="true"></i>{{ _("Download as a zip") }}</a></li>
               </ul>
             </form>
-            <a href="{{ url_for('snapshots.download', task=task, snapshot=s.name) }}"
-               class="btn btn-outline-secondary btn-sm" title="{{ _('Download %(name)s as a zip', name=s.name) }}"
-               aria-label="{{ _('Download %(name)s as a zip', name=s.name) }}"><i class="bi bi-file-earmark-zip" aria-hidden="true"></i></a>
           </td>
         </tr>
         {% else %}
@@ -173,5 +172,6 @@
 
 {% block extra_scripts %}
 <script src="{{ url_for('static', filename='js/snapshot_find.js') }}"></script>
+<script src="{{ url_for('static', filename='js/folded.js') }}"></script>
 {% if chart %}<script src="{{ url_for('static', filename='js/snapshot_chart.js') }}"></script>{% endif %}
 {% endblock %}

@@ -11,10 +11,12 @@ A run that succeeded says a backup was written, not that it can be read back. A 
 
 ## :lucide-play: Starting a check
 
-On the **Snapshots** page of a task, **:lucide-shield-check: Check** next to a snapshot offers two choices:
+On the **Snapshots** page of a task, the menu **:lucide-ellipsis:** of a snapshot offers two checks:
 
-- **Against the remote store**: the snapshot here against the same snapshot on the remote store, file by file. Only a snapshot that was sent to the remote store completely can be checked this way; for one that was not, the choice is greyed out.
-- **Against the source**: the snapshot against the source as it is now, leaving out the task's current `excludes`.
+- **Check against the remote store**: the snapshot here against the same snapshot on the remote store, file by file. Only a snapshot that was sent to the remote store completely can be checked this way; for one that was not, the choice is greyed out and says so.
+- **Check against the source**: the snapshot against the source as it is now, leaving out the task's current `excludes`.
+
+While a backup, a restore or another check runs, both are greyed out, and the menu says why.
 
 Each side reads its own files and works out a short code for each, a *checksum*. Only those codes travel over the network, not your files. When the codes differ, the content does too, also when the size and the time are the same. A check changes nothing: not in the snapshot, the remote store or the source. It compares names, content and where a link points, not who owns a file or when it was changed.
 
