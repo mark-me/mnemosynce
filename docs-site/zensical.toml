@@ -146,6 +146,7 @@ nav = [
       { "v1.9.0 · Choose what is kept" = [
         { "Set the retention policy"     = "project/features/set-the-retention.md" },
         { "Pin a snapshot"               = "project/features/pin-a-snapshot.md" },
+        { "Large files that keep changing" = "project/features/large-changing-files.md" },
         { "More languages, with help"    = "project/features/help-with-translations.md" },
       ]},
       { "v1.10.0 · Back from the second copy" = [

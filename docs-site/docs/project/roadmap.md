@@ -40,6 +40,7 @@ How long a snapshot stays is fixed, and the same for everything. You decide it, 
 
 - A retention policy you can set, for all tasks and per task, which says what would be removed before you save it · [Design](features/set-the-retention.md) · [#334](https://github.com/mark-me/mnemosynce/issues/334)
 - Pin a snapshot, and it stays until you let it go · [Design](features/pin-a-snapshot.md) · [#335](https://github.com/mark-me/mnemosynce/issues/335)
+- Large files that keep changing, such as the disk of a virtual machine: Mnemosynce finds them, says what they take, and asks whether to leave them out · [Design](features/large-changing-files.md) · [#381](https://github.com/mark-me/mnemosynce/issues/381)
 - More languages, translated by whoever speaks them, with a guide for it and without holding up other work · [Design](features/help-with-translations.md) · [#377](https://github.com/mark-me/mnemosynce/issues/377)
 
 ### 🛟 v1.10.0 · Back from the second copy {#v1100}
