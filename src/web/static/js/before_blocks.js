@@ -25,7 +25,7 @@
     const all = [...blocks.children];
     const several = all.length > 1;
     all.forEach((block, index) => {
-      ["border", "rounded", "p-2"].forEach((name) => block.classList.toggle(name, several));
+      ["mt-2", "border", "rounded", "p-2"].forEach((name) => block.classList.toggle(name, several));
       block.querySelector("[data-several]").hidden = !several;
       block.querySelector("[data-remove]").hidden = !several;
       block.querySelector("[data-number]").textContent = index + 1;

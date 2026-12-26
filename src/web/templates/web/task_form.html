@@ -1,12 +1,9 @@
 {% extends "web/base.html" %}
 {% import "web/_help.html" as help %}
+{% import "web/_more.html" as more %}
 {% set help_page = "user/configuration" %}
 {% set help_anchor = "the-task-form" %}
 {% block title %}{{ _("Edit %(task)s", task=old_name) if old_name else _("Add a task") }} — Mnemosynce{% endblock %}
-
-{% macro hint(text, page=none, anchor=none, title=none) -%}
-<div class="form-text">{{ text }}{% if page %} {{ help.help_link(page, anchor, title) }}{% endif %}</div>
-{%- endmacro %}
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
@@ -29,50 +26,56 @@
 
   <div class="card shadow-sm mb-3" id="schedule">
     <div class="card-body">
-      <fieldset class="mb-3">
-        <legend class="form-label fw-semibold fs-6">{{ _("Schedule") }}</legend>
-        <div class="btn-group btn-group-sm mb-2" role="group" aria-label="{{ _('When the task runs') }}">
-          {% for kind, label in [("global", _("The global schedule")), ("own", _("A schedule of its own")), ("none", _("Not scheduled"))] %}
-          <input type="radio" class="btn-check" name="schedule_kind" id="schedule-{{ kind }}" value="{{ kind }}"
-                 {% if values.schedule_kind == kind %}checked{% endif %}>
-          <label class="btn btn-outline-secondary" for="schedule-{{ kind }}">{{ label }}</label>
-          {% endfor %}
+      <fieldset class="row">
+        <legend class="col-sm-3 col-form-label fw-semibold fs-6 pt-0">{{ _("Schedule") }}</legend>
+        <div class="col-sm-9">
+          <div class="btn-group btn-group-sm mb-2" role="group" aria-label="{{ _('When the task runs') }}">
+            {% for kind, label in [("global", _("The global schedule")), ("own", _("A schedule of its own")), ("none", _("Not scheduled"))] %}
+            <input type="radio" class="btn-check" name="schedule_kind" id="schedule-{{ kind }}" value="{{ kind }}"
+                   {% if values.schedule_kind == kind %}checked{% endif %}>
+            <label class="btn btn-outline-secondary" for="schedule-{{ kind }}">{{ label }}</label>
+            {% endfor %}
+          </div>
+          <div class="small text-body-secondary" data-show-when="schedule_kind=global">
+            {% if global_schedule and global_schedule.enabled %}{{ _("The global schedule") }}: <code>{{ global_schedule.cron }}</code>
+            {% else %}{{ _("No global schedule is enabled: the task runs only when you start it.") }}{% endif %}
+          </div>
+          <div data-show-when="schedule_kind=own">
+            <label class="form-label small mb-1" for="cron">{{ _("When, as a cron expression in the server's time zone") }}</label>
+            {{ help.cron_links() }}
+            <input type="text" class="form-control font-monospace" id="cron" name="cron" value="{{ values.cron }}"
+                   placeholder="0 3 * * *" autocomplete="off" style="max-width: 20rem">
+          </div>
+          <div class="small mt-1" id="next-runs" hidden></div>
+          {{ help.field_hint("schedule-hint", _("Not scheduled: the task runs only when you start it."),
+                  "user/scheduling", "per-task-schedule-overrides", _("A schedule for one task in the documentation")) }}
         </div>
-        <div class="small text-body-secondary" data-show-when="schedule_kind=global">
-          {% if global_schedule and global_schedule.enabled %}{{ _("The global schedule") }}: <code>{{ global_schedule.cron }}</code>
-          {% else %}{{ _("No global schedule is enabled: the task runs only when you start it.") }}{% endif %}
-        </div>
-        <div data-show-when="schedule_kind=own">
-          <label class="form-label small mb-1" for="cron">{{ _("When, as a cron expression in the server's time zone") }}</label>
-          {{ help.cron_links() }}
-          <input type="text" class="form-control font-monospace" id="cron" name="cron" value="{{ values.cron }}"
-                 placeholder="0 3 * * *" autocomplete="off" style="max-width: 20rem">
-        </div>
-        <div class="small mt-2" id="next-runs" hidden></div>
-        {{ hint(_("A schedule of its own goes before the global one; with Not scheduled, the task runs only when you start it."),
-                "user/scheduling", "per-task-schedule-overrides", _("A schedule for one task in the documentation")) }}
       </fieldset>
     </div>
   </div>
 
-  <div class="card shadow-sm mb-3">
-    <div class="card-body row g-3">
-      <div class="col-sm-6">
-        <label class="form-label fw-semibold" for="bandwidth">{{ _("Speed limit of the sync") }}</label>
-        <input type="text" class="form-control" id="bandwidth" name="sync_bandwidth_limit"
-               value="{{ values.sync_bandwidth_limit }}" placeholder="{{ _('The limit at the top, if any') }}" autocomplete="off">
-        {{ hint(_("The most its sync to the remote store sends per second, such as 500K or 5M; 0 for no limit. Empty: the limit at the top of the configuration, if any."),
-                "user/configuration", "the-bandwidth-of-the-sync", _("The speed of the sync in the documentation")) }}
-      </div>
-      <div class="col-sm-6">
-        <label class="form-label fw-semibold" for="stale-after">{{ _("Late after, in days") }}</label>
-        <input type="text" inputmode="numeric" class="form-control" id="stale-after" name="stale_after_days"
-               value="{{ values.stale_after_days }}" placeholder="{{ _('From its schedule') }}" autocomplete="off">
-        {{ hint(_("Warn when the task has had no successful run for longer than this. Empty: worked out from its schedule."),
-                "user/monitoring", "a-backup-that-stopped", _("A backup that stopped in the documentation")) }}
-      </div>
+  {% call more.more_settings(more_text, more_open) %}
+  <div class="row mb-3">
+    <label class="col-sm-3 col-form-label fw-semibold" for="bandwidth">{{ _("Speed limit of the sync") }}</label>
+    <div class="col-sm-9">
+      <input type="text" class="form-control" id="bandwidth" name="sync_bandwidth_limit" style="max-width: 20rem"
+             value="{{ values.sync_bandwidth_limit }}" placeholder="{{ _('The limit for all tasks, if any') }}" autocomplete="off"
+             aria-describedby="bandwidth-hint">
+      {{ help.field_hint("bandwidth-hint", _("Per second, such as 500K or 5M; 0 for no limit. Empty: the limit for all tasks."),
+              "user/configuration", "the-bandwidth-of-the-sync", _("The speed of the sync in the documentation")) }}
     </div>
   </div>
+  <div class="row">
+    <label class="col-sm-3 col-form-label fw-semibold" for="stale-after">{{ _("Late after, in days") }}</label>
+    <div class="col-sm-9">
+      <input type="text" inputmode="numeric" class="form-control" id="stale-after" name="stale_after_days" style="max-width: 20rem"
+             value="{{ values.stale_after_days }}" placeholder="{{ _('From its schedule') }}" autocomplete="off"
+             aria-describedby="stale-after-hint">
+      {{ help.field_hint("stale-after-hint", _("Warns after this long without a successful run. Empty: from its schedule."),
+              "user/monitoring", "a-backup-that-stopped", _("A backup that stopped in the documentation")) }}
+    </div>
+  </div>
+  {% endcall %}
 
   <div data-checks aria-live="polite">
     {% if errors %}
@@ -94,6 +97,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/folded.js') }}"></script>
 <script src="{{ url_for('static', filename='js/checked_form.js') }}"></script>
 <script src="{{ url_for('static', filename='js/before_blocks.js') }}"></script>
 <script src="{{ url_for('static', filename='js/look_in_source.js') }}"></script>

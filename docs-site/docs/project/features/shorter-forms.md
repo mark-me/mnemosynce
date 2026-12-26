@@ -6,7 +6,7 @@ icon: lucide/list-collapse
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.7.0](../roadmap.md#v170) | Planned | [#349](https://github.com/mark-me/mnemosynce/issues/349) | [A form to edit tasks](task-form.md), [A form for the general settings](settings-form.md), [A retention policy you can set](set-the-retention.md) |
+| [v1.7.0](../roadmap.md#v170) | Done | [#349](https://github.com/mark-me/mnemosynce/issues/349) | [A form to edit tasks](task-form.md), [A form for the general settings](settings-form.md), [A retention policy you can set](set-the-retention.md) |
 
 ## Why
 
@@ -36,10 +36,10 @@ The form of a task and the *General* page grew with every setting. Most tasks ne
 
 ## Done when
 
-- [ ] A new task can be made without opening *More settings*, and the form fits on one screen of a laptop
-- [ ] The closed part names each value that is not the standard one, with a test for every field in it
-- [ ] An error in the closed part opens it and is announced
-- [ ] A save leaves the same configuration as before, open or closed
-- [ ] No hint is longer than one short line, and what was taken out is in the guide
-- [ ] It works with the keyboard, a screen reader and on a phone
-- [ ] The guide has new screenshots, and the web UI has it in Dutch
+- [x] A new task can be made without opening *More settings*, and the form fits on one screen of a laptop
+- [x] The closed part names each value that is not the standard one, with a test for every field in it
+- [x] An error in the closed part opens it and is announced
+- [x] A save leaves the same configuration as before, open or closed
+- [x] No hint is longer than one short line, and what was taken out is in the guide
+- [x] It works with the keyboard, a screen reader and on a phone
+- [x] The guide has new screenshots, and the web UI has it in Dutch

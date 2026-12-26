@@ -5,11 +5,9 @@
 {% import "web/_before_block.html" as before %}
 <div class="card shadow-sm mb-3"{% if before_when_used and before_blocks == [""] and values.before_kind == "none" %} hidden{% endif %}>
   <div class="card-body">
-    <fieldset class="mb-3">
-      <legend class="form-label fw-semibold fs-6">{{ _("Before the backup") }}</legend>
-      <div class="form-text">{{ _("Runs on the machine of the source, right before the backup copies: a dump makes a consistent copy of a database, which the backup then takes.") }}
-        {{ help.help_link("user/databases/index", "ready-made-dump-settings", _("Database settings in the documentation")) }}</div>
-
+    <fieldset class="row">
+      <legend class="col-sm-3 col-form-label fw-semibold fs-6 pt-0">{{ _("Before the backup") }}</legend>
+      <div class="col-sm-9">
       <div id="before-blocks">
         {% for end in before_blocks %}
         {{ before.block(end, values, databases, dump_fields, loop.index, before_blocks | length > 1) }}
@@ -19,13 +17,16 @@
       <div class="mt-2" id="add-before" hidden>
         <button type="button" class="btn btn-sm btn-outline-secondary">
           <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ _("Add another") }}</button>
-        <div class="form-text" id="before-order">{{ _("They run one after the other, within the time limit together. When one fails, the rest does not run and nothing is backed up.") }}</div>
+        <div class="form-text" id="before-order">{{ _("They run in this order. When one fails, nothing is backed up.") }}</div>
       </div>
 
       <div class="mt-2" data-show-when="before_kind^=dump,command" style="max-width: 14rem">
         <label class="form-label small mb-1" for="before-timeout">{{ _("Time limit, in seconds") }}</label>
         <input type="text" inputmode="numeric" class="form-control" id="before-timeout" name="before_timeout"
                value="{{ values.before_timeout }}" placeholder="3600" autocomplete="off">
+      </div>
+      {{ help.field_hint("before-hint", _("Runs on the machine of the source, right before the backup copies."),
+              "user/databases/index", "ready-made-dump-settings", _("Database settings in the documentation")) }}
       </div>
     </fieldset>
   </div>

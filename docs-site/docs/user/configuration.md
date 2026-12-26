@@ -103,7 +103,7 @@ tasks:
 | `dir_backup_remote` | Yes | Where the second copy of the snapshots goes: `user@host:/path` for another machine, or a full path such as `/mnt/usb/backup` for a drive in this server |
 | `email_sender` | No | The address reports are from. Leave it out together with `email_report` to [send no email](notifications.md#without-email). It is also the login of the [mail server](notifications.md#the-mail-server), unless `SMTP_USER` is set |
 | `email_report` | No | Address that receives the reports. One of the two without the other is refused |
-| `email_admin` | No | Gets a copy (CC) of a report when something failed. Leave it out when that is not needed |
+| `email_admin` | No | Gets a copy (CC) of a report when something failed, and of each warning. Leave it out when that is not needed |
 | `email_when` | No | When reports are emailed: `every_run` (the default), `failures` or `weekly`. See [email reports](notifications.md#email-reports) |
 | `email_summary_day` | No | The day of the weekly summary, such as `friday`. Default `monday` |
 | `email_summary_time` | No | The time of the weekly summary, in quotes, such as `"18:30"`. Default `"08:00"` |
@@ -130,11 +130,12 @@ With `enabled: false` the schedule is kept but does not run. In a task, that swi
 
 ## :lucide-sliders-horizontal: The General page
 
-**Settings → :lucide-sliders-horizontal: General** has a form for the settings that concern every task: the local and the remote store, the email addresses, when reports are emailed, the days before the local store is full at which you are warned, the bandwidth limit of the sync and the monthly check. Each has a line on what it does and what counts when you leave it empty.
+**Settings → :lucide-sliders-horizontal: General** has a form for the settings that concern every task: the local and the remote store, the email addresses, when reports are emailed, the days before the local store is full at which you are warned, the bandwidth limit of the sync and the monthly check. Each has a short line on how to fill it in; the question mark behind it leads to more.
 
 ![The General page, with the form for the settings of every task](../images/screens/general-light.webp#only-light){ .screenshot loading=lazy }
 ![The General page, with the form for the settings of every task](../images/screens/general-dark.webp#only-dark){ .screenshot loading=lazy }
 
+- **More settings** holds what you rarely set: the warning before the store is full, the bandwidth limit of the sync and the monthly check. It is folded, says what is set in it, such as *Speed limit 5M*, or *Everything as standard*, and opens by itself when something in it is wrong.
 - **Email** can be switched off: no email is sent then, and a save takes the addresses out of the configuration.
 - **A field left empty** is taken out of the configuration, so its default counts.
 - **The remote store** is a folder on this server, or a login and a folder on another machine; the machines already in the configuration are offered. Another machine leads to the connection test after the save.
@@ -162,15 +163,16 @@ sudo rsync -aH --numeric-ids /old/store/ /new/store/
 
 ## :lucide-square-pen: The task form
 
-**Settings → :lucide-list-checks: Tasks** lists the tasks, each with **Edit**, and **Add a task**. The form shows every field of a task with a line on what it does: the name, the source, the excludes, what runs before the backup, the schedule, the bandwidth limit of its sync and when it counts as late. It writes the same `backup_config.yml` as the YAML editor, so a task saved in the form is in the editor, and the other way round.
+**Settings → :lucide-list-checks: Tasks** lists the tasks, each with **Edit**, and **Add a task**. The form shows every field of a task, each with a short line on how to fill it in: the name, the source, the excludes, what runs before the backup and the schedule, and under **More settings** the bandwidth limit of its sync and when it counts as late. It writes the same `backup_config.yml` as the YAML editor, so a task saved in the form is in the editor, and the other way round.
 
 ![The task form, editing a task](../images/screens/task-form-light.webp#only-light){ .screenshot loading=lazy }
 ![The task form, editing a task](../images/screens/task-form-dark.webp#only-dark){ .screenshot loading=lazy }
 
 - **The source** is a folder on this server, or a login and a folder on another machine; the machines already in the configuration are offered.
 - **Databases and apps in the source** are named below it, with [what to do about them](databases/index.md#found-in-the-source): *Use this* fills in the dump and what to leave out.
-- **Before the backup**: nothing, a [ready-made database dump](databases/index.md#ready-made-dump-settings), with only the names that database takes, or a command of your own, with a time limit. **Add another** is for [more than one](databases/index.md#more-than-one), and **Remove** takes one out; they run in the order they are in, and the time limit is for all of them.
-- **The schedule**: the global one, one of its own, or none, so the task runs only when you start it. The next runs show below it.
+- **Before the backup**: nothing, a [ready-made database dump](databases/index.md#ready-made-dump-settings), with only the names that database takes, or a command of your own, with a time limit. A dump makes a consistent copy of a database, which the backup then takes. **Add another** is for [more than one](databases/index.md#more-than-one), and **Remove** takes one out; they run in the order they are in, and the time limit is for all of them.
+- **The schedule**: the global one, one of its own, which goes before the global one, or none, so the task runs only when you start it. The next runs show below it.
+- **More settings** is folded, as most tasks need nothing in it. It says what is set in it, such as *Late after 3 days*, and opens by itself when something in it is wrong. Closed, it is saved the same.
 
 **Checked as you type**, with the same checks and messages as a save in the YAML editor: a name another task has, a value that is not valid. The form also says when a local folder is not there, and when Mnemosynce has no trusted host key for the machine yet, with a link to the Machines page. A save is refused for the same reasons as in the editor.
 
@@ -187,7 +189,7 @@ A save that changes a remote machine leads to the connection test, as a save in 
 |-------|----------|-------------|
 | `name` | Yes | The name of the task, in the web UI, the reports and as the folder of its snapshots, so without a slash. Put a number in quotes, such as `"2024"`. Two tasks cannot have the same name: neither runs |
 | `dir_source` | Yes | The folder to back up: its full path on this server, or `user@host:/path` on another machine. A store that lies in it, such as `/srv/backups` in `/srv`, is left out by itself, also when Docker mounts the two under different paths |
-| `excludes` | No | What to leave out: names of files and folders, where `*` stands for anything, such as `"*.log"` or `.cache`. A list, or one name. Put a number in quotes |
+| `excludes` | No | What to leave out: names of files and folders, where `*` stands for anything, such as `"*.log"` or `.cache`. One that ends in a slash, such as `cache/`, is about folders only. A list, or one name. Put a number in quotes |
 | `before_backup` | No | A shell command that runs before the backup copies, on the machine of `dir_source`, or a database with its names, from which Mnemosynce writes the command, or [a list of these](databases/index.md#more-than-one). For a database dump; see [Databases and apps](databases/index.md) and [ready-made dump settings](databases/index.md#ready-made-dump-settings) |
 | `before_backup_timeout` | No | How long `before_backup` may run, a list as a whole, in seconds. Default `3600` (one hour) |
 | `stale_after_days` | No | Warn when the task has had no successful run for longer than this many days, a whole number of 1 or more. Default: the longest time between two runs of its schedule, plus a day; see [A backup that stopped](monitoring.md#a-backup-that-stopped) |

@@ -1,8 +1,11 @@
-// A link to a folded card, such as #compare, opens it.
+// A link to a folded card, such as #compare, or to something in one opens it.
 (function () {
   function openLinked() {
-    const card = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
-    if (card && card.matches("details.folded")) card.open = true;
+    const linked = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    const card = linked && linked.closest("details.folded");
+    if (!card || card.open) return;
+    card.open = true;
+    if (linked !== card) linked.scrollIntoView();
   }
   window.addEventListener("hashchange", openLinked);
   openLinked();

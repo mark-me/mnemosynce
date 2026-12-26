@@ -1460,6 +1460,45 @@ msgstr "de vorige backup van de taak liep nog"
 msgid "the previous run of the task was still waiting for another task's run to finish"
 msgstr "de vorige backup van de taak wachtte nog tot die van een andere taak klaar was"
 
+#: src/web/more_settings.py
+msgid "Everything as standard"
+msgstr "Alles standaard"
+
+#: src/web/more_settings.py
+msgid "No speed limit"
+msgstr "Geen snelheidslimiet"
+
+#: src/web/more_settings.py
+#, python-format
+msgid "Speed limit %(limit)s"
+msgstr "Snelheidslimiet %(limit)s"
+
+#: src/web/more_settings.py
+#, python-format
+msgid "Late after %(num)s day"
+msgid_plural "Late after %(num)s days"
+msgstr[0] "Te laat na %(num)s dag"
+msgstr[1] "Te laat na %(num)s dagen"
+
+#: src/web/more_settings.py
+#, python-format
+msgid "Warns %(num)s day before the store is full"
+msgid_plural "Warns %(num)s days before the store is full"
+msgstr[0] "Waarschuwt %(num)s dag voordat de opslag vol is"
+msgstr[1] "Waarschuwt %(num)s dagen voordat de opslag vol is"
+
+#: src/web/more_settings.py
+msgid "No monthly check"
+msgstr "Geen maandelijkse controle"
+
+#: src/web/more_settings.py src/web/templates/web/general.html
+msgid "Warn before the local store is full, in days"
+msgstr "Waarschuwen voordat de lokale opslag vol is, in dagen"
+
+#: src/web/more_settings.py src/web/templates/web/task_form.html
+msgid "Late after, in days"
+msgstr "Te laat na, in dagen"
+
 #: src/web/routes/config_editor.py
 msgid "Your changes are discarded: this is the saved version again."
 msgstr "Je wijzigingen zijn weggegooid; dit is weer de opgeslagen versie."
@@ -2925,28 +2964,20 @@ msgid "Before the backup"
 msgstr "Vóór de backup"
 
 #: src/web/templates/web/_before_fields.html
-msgid ""
-"Runs on the machine of the source, right before the backup copies: a dump makes a consistent copy"
-" of a database, which the backup then takes."
-msgstr ""
-"Loopt op de machine van de bron, vlak voordat de backup kopieert: een dump maakt een kloppende "
-"kopie van een database, en die gaat dan mee in de backup."
-
-#: src/web/templates/web/_before_fields.html
 msgid "Add another"
 msgstr "Nog een toevoegen"
 
 #: src/web/templates/web/_before_fields.html
-msgid ""
-"They run one after the other, within the time limit together. When one fails, the rest does not "
-"run and nothing is backed up."
-msgstr ""
-"Ze lopen na elkaar, samen binnen de tijdslimiet. Mislukt er een, dan loopt de rest niet en wordt "
-"er geen backup gemaakt."
+msgid "They run in this order. When one fails, nothing is backed up."
+msgstr "Ze lopen in deze volgorde. Mislukt er een, dan wordt er geen backup gemaakt."
 
 #: src/web/templates/web/_before_fields.html
 msgid "Time limit, in seconds"
 msgstr "Tijdslimiet, in seconden"
+
+#: src/web/templates/web/_before_fields.html
+msgid "Runs on the machine of the source, right before the backup copies."
+msgstr "Loopt op de machine van de bron, vlak voordat de backup kopieert."
 
 #: src/web/templates/web/_before_fields.html src/web/templates/web/config_editor.html
 msgid "Database settings in the documentation"
@@ -3304,6 +3335,10 @@ msgstr "Externe opslag"
 msgid "Make a key for it"
 msgstr "Maak er een sleutel voor"
 
+#: src/web/templates/web/_more.html
+msgid "More settings"
+msgstr "Meer instellingen"
+
 #: src/web/templates/web/_schedule_form_fields.html
 msgid "Daily 04:00"
 msgstr "Dagelijks 04:00"
@@ -3349,22 +3384,16 @@ msgid "Where the remote store is"
 msgstr "Waar de externe opslag is"
 
 #: src/web/templates/web/_stores_email_fields.html
-msgid ""
-"Where the second copy of the snapshots goes: another machine, over SSH, or another drive in this "
-"server."
-msgstr ""
-"Waar de tweede kopie van de snapshots naartoe gaat: een andere machine, via SSH, of een andere "
-"schijf in deze server."
+msgid "Where the second copy goes: another machine, over SSH, or another drive."
+msgstr "Waar de tweede kopie heen gaat: een andere machine, via SSH, of een andere schijf."
 
 #: src/web/templates/web/_stores_email_fields.html
 msgid "Send reports and warnings by email"
 msgstr "Rapporten en waarschuwingen per e-mail sturen"
 
 #: src/web/templates/web/_stores_email_fields.html
-msgid "Switched off, no email is sent, and saving takes the addresses out of the configuration."
-msgstr ""
-"Staat dit uit, dan wordt er geen e-mail gestuurd, en haalt opslaan de adressen uit de "
-"configuratie."
+msgid "Switched off, saving takes the addresses out of the configuration."
+msgstr "Staat dit uit, dan haalt opslaan de adressen uit de configuratie."
 
 #: src/web/templates/web/_stores_email_fields.html
 msgid "Working without email in the documentation"
@@ -3375,10 +3404,8 @@ msgid "Emails come from"
 msgstr "E-mails komen van"
 
 #: src/web/templates/web/_stores_email_fields.html
-msgid "The address the emails are from. It is also the login of the mail server, unless SMTP_USER is set."
-msgstr ""
-"Het adres waar de e-mails vandaan komen. Het is ook de login van de mailserver, tenzij SMTP_USER "
-"is ingesteld."
+msgid "Also the mail login, unless SMTP_USER is set."
+msgstr "Ook de maillogin, tenzij SMTP_USER er is."
 
 #: src/web/templates/web/_stores_email_fields.html
 msgid "Reports go to"
@@ -3393,8 +3420,8 @@ msgid "Copy when something failed (optional)"
 msgstr "Kopie als er iets is mislukt (optioneel)"
 
 #: src/web/templates/web/_stores_email_fields.html
-msgid "Gets a copy of a report when something failed, and of a warning."
-msgstr "Krijgt een kopie van een rapport als er iets is mislukt, en van een waarschuwing."
+msgid "Gets a copy of each warning too."
+msgstr "Krijgt ook een kopie van elke waarschuwing."
 
 #: src/web/templates/web/_stores_email_fields.html src/web/templates/web/dashboard.html
 #: src/web/templates/web/task_space.html
@@ -3402,12 +3429,8 @@ msgid "Local store"
 msgstr "Lokale opslag"
 
 #: src/web/templates/web/_task_fields.html
-msgid ""
-"Names the task everywhere: its folder in the stores, its run history, reports and the dashboard. "
-"Each task needs a name of its own."
-msgstr ""
-"Zo heet de taak overal: de map in de opslag, de geschiedenis, de rapporten en het dashboard. Elke"
-" taak heeft een eigen naam nodig."
+msgid "Names its folder, its history and its reports. No two tasks share one."
+msgstr "Ook de naam van de map en de rapporten. Elke taak een eigen naam."
 
 #: src/web/templates/web/_task_fields.html
 msgid "Task fields in the documentation"
@@ -3418,12 +3441,8 @@ msgid "Where the source is"
 msgstr "Waar de bron staat"
 
 #: src/web/templates/web/_task_fields.html
-msgid ""
-"What is backed up. A folder on another machine is copied over SSH, with the key of this server; "
-"the machines already in the configuration are offered."
-msgstr ""
-"Waarvan een backup wordt gemaakt. Een map op een andere machine wordt via SSH gekopieerd, met de "
-"sleutel van deze server; je kunt kiezen uit de machines die al in de configuratie staan."
+msgid "What is backed up. Another machine is reached over SSH."
+msgstr "Waarvan een backup wordt gemaakt. Een andere machine gaat via SSH."
 
 #: src/web/templates/web/_task_fields.html
 msgid "Source paths in the documentation"
@@ -3438,12 +3457,8 @@ msgid "Nothing left out"
 msgstr "Niets wordt overgeslagen"
 
 #: src/web/templates/web/_task_fields.html
-msgid ""
-"What the backup leaves out, one pattern per line, as rsync reads them: *.tmp leaves out every "
-".tmp file, cache/ every folder named cache."
-msgstr ""
-"Wat de backup overslaat, één patroon per regel, zoals rsync ze leest: *.tmp slaat elk .tmp-"
-"bestand over, cache/ elke map die cache heet."
+msgid "One pattern per line: *.tmp for files, cache/ for a folder."
+msgstr "Eén patroon per regel: *.tmp voor bestanden, cache/ voor een map."
 
 #: src/web/templates/web/_task_fields.html src/web/templates/web/snapshot_browse.html
 msgid "Name"
@@ -4073,37 +4088,21 @@ msgid "at"
 msgstr "om"
 
 #: src/web/templates/web/general.html
-msgid "Warn before the local store is full, in days"
-msgstr "Waarschuwen voordat de lokale opslag vol is, in dagen"
-
-#: src/web/templates/web/general.html
 #, python-format
-msgid ""
-"Warns when the store would be full within this many days, at the pace it fills up. Empty: "
-"%(days)s days."
-msgstr ""
-"Waarschuwt als de opslag binnen zoveel dagen vol zou zijn, in het tempo waarin die nu volloopt. "
-"Leeg: %(days)s dagen."
+msgid "Counted at the pace the store fills up. Empty: %(days)s days."
+msgstr "Geteld naar hoe snel de opslag vol loopt. Leeg: %(days)s dagen."
 
 #: src/web/templates/web/general.html
 msgid "No limit"
 msgstr "Geen limiet"
 
 #: src/web/templates/web/general.html
-msgid ""
-"The most the sync to the remote store sends per second, such as 500K or 5M, for every task "
-"without a limit of its own. Empty: no limit."
-msgstr ""
-"Hoeveel er hoogstens per seconde naar de externe opslag wordt verstuurd, zoals 500K of 5M, voor "
-"elke taak zonder eigen limiet. Leeg: geen limiet."
+msgid "Per second, such as 500K or 5M, for each task without a limit of its own. Empty: no limit."
+msgstr "Per seconde, zoals 500K of 5M, voor elke taak zonder eigen limiet. Leeg: geen limiet."
 
 #: src/web/templates/web/general.html
-msgid ""
-"Compares the newest snapshots with their copy in the remote store, on the first night of each "
-"month. On by default."
-msgstr ""
-"Vergelijkt de nieuwste snapshots met hun kopie in de externe opslag, in de eerste nacht van elke "
-"maand. Staat standaard aan."
+msgid "Compares the newest snapshots with their copy in the remote store. On by default."
+msgstr "Vergelijkt de nieuwste snapshots met hun kopie in de externe opslag. Staat standaard aan."
 
 #: src/web/templates/web/general.html
 msgid "The monthly check in the documentation"
@@ -5062,36 +5061,24 @@ msgid "When, as a cron expression in the server's time zone"
 msgstr "Wanneer, als cron-expressie in de tijdzone van de server"
 
 #: src/web/templates/web/task_form.html
-msgid ""
-"A schedule of its own goes before the global one; with Not scheduled, the task runs only when you"
-" start it."
-msgstr "Een eigen schema gaat voor het algemene; met Niet gepland loopt de taak alleen als je hem start."
+msgid "Not scheduled: the task runs only when you start it."
+msgstr "Niet gepland: de taak loopt alleen als je hem start."
 
 #: src/web/templates/web/task_form.html
-msgid "The limit at the top, if any"
-msgstr "De algemene limiet, als die er is"
+msgid "The limit for all tasks, if any"
+msgstr "De limiet voor alle taken, als die er is"
 
 #: src/web/templates/web/task_form.html
-msgid ""
-"The most its sync to the remote store sends per second, such as 500K or 5M; 0 for no limit. "
-"Empty: the limit at the top of the configuration, if any."
-msgstr ""
-"Hoeveel er hoogstens per seconde naar de externe opslag gaat, zoals 500K of 5M; 0 voor geen "
-"limiet. Leeg: de limiet bovenaan in de configuratie, als die er is."
-
-#: src/web/templates/web/task_form.html
-msgid "Late after, in days"
-msgstr "Te laat na, in dagen"
+msgid "Per second, such as 500K or 5M; 0 for no limit. Empty: the limit for all tasks."
+msgstr "Per seconde, zoals 500K of 5M; 0 is geen limiet. Leeg: de limiet voor alle taken."
 
 #: src/web/templates/web/task_form.html
 msgid "From its schedule"
 msgstr "Volgens het schema"
 
 #: src/web/templates/web/task_form.html
-msgid ""
-"Warn when the task has had no successful run for longer than this. Empty: worked out from its "
-"schedule."
-msgstr "Waarschuw als er langer dan dit geen backup van de taak is gelukt. Leeg: berekend uit het schema."
+msgid "Warns after this long without a successful run. Empty: from its schedule."
+msgstr "Waarschuwt na zo lang zonder gelukte backup. Leeg: volgt uit het schema."
 
 #: src/web/templates/web/task_form.html src/web/templates/web/tasks.html
 #: src/web/templates/web/wizard_schedule.html src/web/templates/web/wizard_task_form.html

@@ -33,7 +33,7 @@ from flask import (
 )
 from markupsafe import escape
 
-from web import task_form
+from web import more_settings, task_form
 from web.auth import login_required
 from web.clock import server_zone, show
 from web.config_file import read_config, read_file, tasks_of
@@ -85,6 +85,10 @@ def index():
                            broken=bool(file.error or file.text.strip()) and not parsed)
 
 
+def _more_is_wrong(form, errors: list[str]) -> bool:
+    return more_settings.is_wrong(more_settings.TASK_FIELDS, form, errors, written_task)
+
+
 def _render_form(values: dict, old_name: str | None, errors: list[str], status: int = 200):
     parsed = read_config(current_app)
     glob = global_schedule(parsed)
@@ -93,6 +97,8 @@ def _render_form(values: dict, old_name: str | None, errors: list[str], status: 
         values=values,
         old_name=old_name,
         errors=errors,
+        more_text=more_settings.of_task(values),
+        more_open=_more_is_wrong(values, errors),
         **task_form.before_context(values),
         logins=[loc["target"] for loc in remote_locations(parsed)],
         global_schedule=glob,
@@ -173,7 +179,8 @@ def _notes(form) -> list[dict]:
 @setup_complete_required
 def check():
     """The form as typed, checked: ``errors`` as a save would give them,
-    ``notes``, and ``next_runs`` of the schedule it would have."""
+    ``notes``, ``next_runs`` of the schedule it would have, and ``more``: what the folded
+    part says, and whether an error is in it."""
     form = request.form
     written, errors = written_task(form)
     schedule = form.get("schedule_kind")
@@ -183,6 +190,7 @@ def check():
         cron = glob.get("cron") if glob and glob.get("enabled") else ""
     return jsonify({
         "errors": errors,
+        "more": {"text": more_settings.of_task(form), "wrong": _more_is_wrong(form, errors)},
         "notes": _notes(form) + (missing_source(written, (form.get("name") or "").strip())
                                  if written else []),
         "next_runs": _next_runs(cron) if schedule != "none" and cron else [],
