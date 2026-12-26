@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.7.0](../roadmap.md#v170) | Planned | [#334](https://github.com/mark-me/mnemosynce/issues/334) | [Retention policy](../../user/retention.md), [How long a snapshot is kept](retention-in-snapshots.md), [Pin a snapshot](pin-a-snapshot.md) |
+| [v1.9.0](../roadmap.md#v190) | Planned | [#334](https://github.com/mark-me/mnemosynce/issues/334) | [Retention policy](../../user/retention.md), [How long a snapshot is kept](retention-in-snapshots.md), [Pin a snapshot](pin-a-snapshot.md) |
 
 ## Why
 
@@ -31,8 +31,8 @@ tasks:
       yearly: 0
 ```
 
-- **The General page** has the four numbers, for every task.
-- **The task form** has them for one task. An empty field follows the General page, and shows the number that then counts.
+- **The General page** has the four numbers, for every task, under [*More settings*](shorter-forms.md).
+- **The task form** has them for one task, in the same place. An empty field follows the General page, and shows the number that then counts.
 - **Before you keep less**, the page names per task the snapshots that the next backup would remove, and asks you to confirm it.
 - **The Snapshots page and *Where the space goes*** show the rules that keep a snapshot and until when, by the policy of that task.
 

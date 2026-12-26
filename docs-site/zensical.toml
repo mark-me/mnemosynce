@@ -132,13 +132,26 @@ nav = [
         { "More than one dump"           = "project/features/several-dumps.md" },
         { "Recognise a database or app"  = "project/features/recognise-databases.md" },
       ]},
-      { "v1.7.0 · Choose what is kept" = [
+      { "v1.7.0 · Calmer settings" = [
+        { "Planning and running apart"   = "project/features/planning-and-running.md" },
+        { "One page for the machines"    = "project/features/one-page-for-the-machines.md" },
+        { "One table for the space"      = "project/features/one-space-table.md" },
+        { "Shorter forms"                = "project/features/shorter-forms.md" },
+      ]},
+      { "v1.8.0 · In your language" = [
+        { "Emails and notifications in your language"= "project/features/emails-in-your-language.md" },
+      ]},
+      { "v1.9.0 · Choose what is kept" = [
         { "Set the retention policy"     = "project/features/set-the-retention.md" },
         { "Pin a snapshot"               = "project/features/pin-a-snapshot.md" },
       ]},
-      { "v1.8.0 · Back from the second copy" = [
+      { "v1.10.0 · Back from the second copy" = [
         { "Browse the remote store"      = "project/features/browse-the-remote-store.md" },
         { "Restore from the remote store" = "project/features/restore-from-the-remote-store.md" },
+      ]},
+      { "v1.11.0 · Ready for the day it goes wrong" = [
+        { "The settings on the remote store" = "project/features/settings-on-the-remote-store.md" },
+        { "Try a restore"                = "project/features/try-a-restore.md" },
       ]},
       { "Not planned" = [
         { "More than one remote store"   = "project/features/more-remote-stores.md" },

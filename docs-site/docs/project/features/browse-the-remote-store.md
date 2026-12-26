@@ -6,7 +6,7 @@ icon: lucide/folder-search
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.8.0](../roadmap.md#v180) | Planned | [#341](https://github.com/mark-me/mnemosynce/issues/341) | [Browse a snapshot](snapshot-browser.md), [Restore from the remote store](restore-from-the-remote-store.md), [Restoring files](../../user/restoring.md) |
+| [v1.10.0](../roadmap.md#v1100) | Planned | [#341](https://github.com/mark-me/mnemosynce/issues/341) | [Browse a snapshot](snapshot-browser.md), [Restore from the remote store](restore-from-the-remote-store.md), [Restoring files](../../user/restoring.md) |
 
 ## Why
 
@@ -19,6 +19,7 @@ On the Snapshots page of a task, a choice between **This server** and **The remo
 - **The snapshots there**, newest first, with a badge for one that is on the remote store only, and one for a [pinned](pin-a-snapshot.md) one.
 - **The folders of a snapshot**, as for the local store: folders first, then files, with their size and when they were last changed.
 - **Download** a file as it is, or a folder as a zip archive.
+- **On the [space page](one-space-table.md)**, a snapshot of the remote store links to its files too.
 - **When the local store cannot be used**, such as a drive that is not mounted, the page says so and offers the remote store.
 
 ## Rules

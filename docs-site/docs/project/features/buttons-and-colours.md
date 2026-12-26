@@ -32,7 +32,7 @@ Buttons are blue, green, yellow and light blue without a rule behind it. A green
 ## Not included
 
 - Another theme or other brand colours.
-- Moving things between pages: Schedule, Dashboard and Snapshots have designs of their own, and the other pages are [ideas](../ideas.md#web-ui-and-code) for later.
+- Moving things between pages: Schedule, Dashboard and Snapshots have designs of their own, and the other pages are planned for [v1.7.0](../roadmap.md#v170).
 
 ## Done when
 
