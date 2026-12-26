@@ -10,6 +10,8 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ### 🩹 Fixed
 
+- A folder on this server with an `@` and later a `:` in its path, such as `/srv/me@home: photos`, is backed up again as what it is. The backup took it for a folder on another machine, and failed ([#281](https://github.com/mark-me/mnemosynce/issues/281))
+- A login whose user has an `@` or a space in it, such as `me@company@pc` or `Jo Doe@pc`, is the same everywhere. The backup took it, while the forms showed a user with a space as a folder on this server, and the host key and the SSH key were looked up for the wrong machine when the user had an `@` ([#285](https://github.com/mark-me/mnemosynce/issues/285))
 - The Connections page and the setup wizard check the user and the host before they use them to test a connection, trust a host key, install a key or make a folder. A value that started with a dash could be read as an option of the SSH command; a mistyped one now gets a message that says what is wrong ([#282](https://github.com/mark-me/mnemosynce/issues/282))
 - Installing a key on another machine puts it on a line of its own, also when the last line of `~/.ssh/authorized_keys` there has no line end. It became part of the key before it, so the page said the key was added while a login with it was refused. If that happened to you, install the key again ([#293](https://github.com/mark-me/mnemosynce/issues/293))
 

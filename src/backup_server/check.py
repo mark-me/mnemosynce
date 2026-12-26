@@ -28,7 +28,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .backup_task import _REMOTE_RE
+from .remote import remote
 from .restore import Count, _last_line, _text, count, rsync_ssh_command
 
 logger = logging.getLogger(__name__)
@@ -206,15 +206,15 @@ class Check:
         if self.against == REMOTE:
             sender = f"{self.place}/"
             receiver = f"{remote_task_dir(self.dir_remote, self.task)}/{self.snapshot}/"
-            remote = _REMOTE_RE.match(self.dir_remote)
+            there = remote(self.dir_remote)
         else:
             excludes = self.task_dir / "excludes.lst"
             if excludes.is_file():
                 cmd.append(f"--exclude-from={excludes}")
             sender = f"{self.dir_source.rstrip('/')}/"
             receiver = f"{self.place}/"
-            remote = _REMOTE_RE.match(self.dir_source)
-        if remote:
+            there = remote(self.dir_source)
+        if there:
             cmd += ["-e", rsync_ssh_command(self.ssh_config_file)]
         return [*cmd, sender, receiver]
 

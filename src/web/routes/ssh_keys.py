@@ -37,6 +37,7 @@ from flask import (
 )
 from markupsafe import escape
 
+from backup_server.remote import remote
 from config import key_hosts
 from web.auth import login_required
 from web.i18n import _
@@ -68,9 +69,6 @@ def _list_keys() -> list:
             }
         )
     return keys
-
-
-_REMOTE_RE = re.compile(r"^(?P<user>[^@/\s]+)@(?P<host>[^:/\s]+):(?P<path>.*)$")
 
 
 def _config_hosts() -> list[str]:
@@ -109,12 +107,12 @@ def remote_store() -> dict:
                                 if k["name"] == key_hosts.REMOTE_STORE_KEY), None)}
     if not address:
         return store
-    m = _REMOTE_RE.match(address)
-    if not m:
+    there = remote(address, with_path=False)
+    if not there:
         store["kind"] = "local"
         return store
-    store.update(kind="remote", **m.groupdict())
-    store["tied"] = bool(store["key"]) and m.group("host") in store["key"]["hosts"]
+    store.update(kind="remote", **there._asdict())
+    store["tied"] = bool(store["key"]) and there.host in store["key"]["hosts"]
     return store
 
 

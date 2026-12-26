@@ -11,12 +11,10 @@ import re
 from pathlib import Path
 
 from .dumps import rsync_literal
+from .remote import remote
 
 # What is mounted where, on Linux
 MOUNTS = Path("/proc/self/mountinfo")
-
-# A folder on another machine: user@host:/path
-_REMOTE_RE = re.compile(r"^[^@]+@(?P<host>[^:]+):(?P<dir>.+)$")
 
 
 def places(inner: str, outer: str) -> list[str]:
@@ -46,8 +44,8 @@ def _below(path: str, folder: str) -> str | None:
 def _place(location: str) -> tuple[str | None, str]:
     """The host of a location, None for this machine, and its path. On this machine without
     links, as rsync does not follow those within the source."""
-    if match := _REMOTE_RE.match(location):
-        return match["host"].lower(), posixpath.normpath(match["dir"])
+    if there := remote(location):
+        return there.host.lower(), posixpath.normpath(there.path)
     return None, os.path.realpath(location)
 
 

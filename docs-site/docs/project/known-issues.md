@@ -17,7 +17,7 @@ Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, 
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| A folder on this server with an `@` in its path and a `:` later on, such as `/srv/me@home: photos`, is taken for a folder on another machine by the backup. The forms see it as a local folder. | Low | The backup of such a folder fails, as there is no machine of that name. Few folders are named like that. Until it is fixed, give the folder another name. | [Backup engine](../developer/backup-engine.md), [#281](https://github.com/mark-me/mnemosynce/issues/281) |
+| A user or host with a dash in front in a source or the remote store, such as `-x@pc:/folder`, is passed on to the SSH command, which can read it as an option. | Low | Such a login has never worked. Only someone who can change the configuration can put it there, and they can already set commands that run on the server. | [Backup engine](../developer/backup-engine.md), [#298](https://github.com/mark-me/mnemosynce/issues/298) |
 
 ## ⏰ Scheduling {#scheduling}
 

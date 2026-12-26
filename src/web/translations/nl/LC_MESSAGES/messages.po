@@ -1139,10 +1139,8 @@ msgstr "Het algemene schema"
 
 #: src/web/routes/connections.py
 #, python-format
-msgid "'%(name)s' is not a user name: it cannot start with a dash, or have a space, / or @ in it."
-msgstr ""
-"'%(name)s' is geen gebruikersnaam: die begint niet met een streepje, en er staat geen spatie, / "
-"of @ in."
+msgid "'%(name)s' is not a user name: it cannot start with a dash, or have a / or : in it."
+msgstr "'%(name)s' is geen gebruikersnaam: die begint niet met een streepje, en er staat geen / of : in."
 
 #: src/web/routes/connections.py
 #, python-format
