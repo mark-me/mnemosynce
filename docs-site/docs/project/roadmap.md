@@ -58,23 +58,13 @@ The [known issues](known-issues.md) without a release:
 
 ## 🔭 Where we are heading: v2.0.0 {#v200}
 
-**Everything comes back, also when the server is gone.** Version 1 is about making backups you can rely on. Version 2 is about coming back from them: you install Mnemosynce on a new machine, point it to the remote store, and are led from there.
+**The whole server comes back.** Version 1 makes backups you can rely on, and its last releases prepare for the day you need them: [v1.10.0](#v1100) takes files back from the remote store, and [v1.11.0](#v1110) keeps there what a new server needs. Version 2 puts it together: you install Mnemosynce on a new machine, and it leads you from there to a server that runs as before.
 
-- **A new server finds its way back**: Mnemosynce recognises the remote store of another installation, and takes over its tasks, settings and snapshots, from [the copy that v1.11.0 puts there](features/settings-on-the-remote-store.md). A new local drive gets every snapshot back the same way.
-- **Apps come back too**: a database or an app is put back step by step, not only its files.
+- **A new server takes over from the old one**: in the setup you say that you had Mnemosynce before, point to the remote store and type the recovery password. Your tasks, settings, keys and history come back from [the copy that is there](features/settings-on-the-remote-store.md).
+- **Every snapshot comes back** from the remote store to a new local drive, also when only the drive was lost.
+- **Your files go back to their sources**, task by task, in the order you choose, and you see what is done and what is still to do.
 
-This is a point on the horizon, not a plan with a date. Releases with other things come in between, and what helps on the way comes earlier when it is ready. The directions on the way, in an order that can change:
-
-| Release | Direction |
-| ------- | --------- |
-| v1.7.0 | [Calmer settings](#v170), planned above |
-| v1.8.0 | [In your language](#v180), planned above |
-| v1.9.0 | [Choose what is kept](#v190), planned above |
-| v1.10.0 | [Back from the second copy](#v1100), planned above |
-| v1.11.0 | [Ready for the day it goes wrong](#v1110), planned above |
-| **v2.0.0** | [Recover the whole server](ideas.md#restoring) |
-
-A direction gets its design and its issues when its release comes near. The snapshots stay [plain folders](decisions.md#d1), and a configuration and snapshots of version 1 keep working in version 2. Should something that [stays stable](../user/updating.md#what-stays-stable) have to change after all, version 2 is the place for it.
+This is a point on the horizon, not a plan with a date: it gets its design and its issues when it comes near, and releases with other things can come in between. The snapshots stay [plain folders](decisions.md#d1), and a configuration and snapshots of version 1 keep working in version 2. Should something that [stays stable](../user/updating.md#what-stays-stable) have to change after all, version 2 is the place for it.
 
 ## 💡 Ideas
 

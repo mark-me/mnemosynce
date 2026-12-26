@@ -15,11 +15,9 @@ Things being considered, and not planned in a release yet. Some will happen, som
 
 ## 🛟 Restoring {#restoring}
 
-Where [version 2](roadmap.md#v200) is heading.
+Bringing back the whole server is where [version 2](roadmap.md#v200) is heading. What goes further than that:
 
-- **Recover the whole server from the remote store**: a new installation recognises the store, and takes over the tasks, the settings and the snapshots. It uses the encrypted copy that [v1.11.0](roadmap.md#v1110) puts there
-- **Every snapshot back on a new local drive**, with one click, when only the drive is lost. It is a part of recovering the server; the [guide](../user/restoring.md) has the command for now
-- **Put a database or an app back step by step**, as the opposite of its [recipe](../user/databases/index.md)
+- **Put a database or an app back step by step**, as the opposite of its [recipe](../user/databases/index.md). It is different for each app, so it is a subject of its own
 - **A trial that goes further than files**: load a database dump into an empty database, and tell whether it worked
 
 ## 📬 Being told {#being-told}
