@@ -1,5 +1,6 @@
 {% extends "web/base.html" %}
 {% import "web/_help.html" as help %}
+{% import "web/_more.html" as more %}
 {% import "web/_connection_tests.html" as tests %}
 {% set help_page = "user/configuration" %}
 {% set help_anchor = "the-general-page" %}
@@ -68,35 +69,33 @@
     </div>
   </div>
 
-  <div class="card shadow-sm mb-3">
-    <div class="card-body row g-3">
-      <div class="col-sm-6">
-        <label class="form-label fw-semibold" for="store-warning-days">{{ _("Warn before the local store is full, in days") }}</label>
-        <input type="text" inputmode="numeric" class="form-control" id="store-warning-days" name="store_warning_days"
-               value="{{ values.store_warning_days }}" placeholder="{{ default_days }}" autocomplete="off"
-               aria-describedby="store-warning-days-hint">
-        {{ help.field_hint("store-warning-days-hint", _("Warns when the store would be full within this many days, at the pace it fills up. Empty: %(days)s days.", days=default_days),
-                "user/space", "the-local-store", _("The local store in the documentation")) }}
-      </div>
-      <div class="col-sm-6">
-        <label class="form-label fw-semibold" for="bandwidth">{{ _("Speed limit of the sync") }}</label>
-        <input type="text" class="form-control" id="bandwidth" name="sync_bandwidth_limit"
-               value="{{ values.sync_bandwidth_limit }}" placeholder="{{ _('No limit') }}" autocomplete="off"
-               aria-describedby="bandwidth-hint">
-        {{ help.field_hint("bandwidth-hint", _("The most the sync to the remote store sends per second, such as 500K or 5M, for every task without a limit of its own. Empty: no limit."),
-                "user/configuration", "the-bandwidth-of-the-sync", _("The speed of the sync in the documentation")) }}
-      </div>
-      <div class="col-12">
-        <div class="form-check form-switch mb-1">
-          <input class="form-check-input" type="checkbox" role="switch" id="monthly-check" name="monthly_check" value="on"
-                 aria-describedby="monthly-check-hint" {% if values.monthly_check %}checked{% endif %}>
-          <label class="form-check-label fw-semibold" for="monthly-check">{{ _("Monthly check") }}</label>
-        </div>
-        {{ help.field_hint("monthly-check-hint", _("Compares the newest snapshots with their copy in the remote store, on the first night of each month. On by default."),
-                "user/configuration", "monthly-check", _("The monthly check in the documentation")) }}
-      </div>
-    </div>
+  {% call more.more_settings(more_text, more_open) %}
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="store-warning-days">{{ _("Warn before the local store is full, in days") }}</label>
+    <input type="text" inputmode="numeric" class="form-control" id="store-warning-days" name="store_warning_days" style="max-width: 20rem"
+           value="{{ values.store_warning_days }}" placeholder="{{ default_days }}" autocomplete="off"
+           aria-describedby="store-warning-days-hint">
+    {{ help.field_hint("store-warning-days-hint", _("Counted at the pace the store fills up. Empty: %(days)s days.", days=default_days),
+            "user/space", "the-local-store", _("The local store in the documentation")) }}
   </div>
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="bandwidth">{{ _("Speed limit of the sync") }}</label>
+    <input type="text" class="form-control" id="bandwidth" name="sync_bandwidth_limit" style="max-width: 20rem"
+           value="{{ values.sync_bandwidth_limit }}" placeholder="{{ _('No limit') }}" autocomplete="off"
+           aria-describedby="bandwidth-hint">
+    {{ help.field_hint("bandwidth-hint", _("Per second, such as 500K or 5M, for each task without a limit of its own. Empty: no limit."),
+            "user/configuration", "the-bandwidth-of-the-sync", _("The speed of the sync in the documentation")) }}
+  </div>
+  <div>
+    <div class="form-check form-switch mb-1">
+      <input class="form-check-input" type="checkbox" role="switch" id="monthly-check" name="monthly_check" value="on"
+             aria-describedby="monthly-check-hint" {% if values.monthly_check %}checked{% endif %}>
+      <label class="form-check-label fw-semibold" for="monthly-check">{{ _("Monthly check") }}</label>
+    </div>
+    {{ help.field_hint("monthly-check-hint", _("Compares the newest snapshots with their copy in the remote store. On by default."),
+            "user/configuration", "monthly-check", _("The monthly check in the documentation")) }}
+  </div>
+  {% endcall %}
 
   {% set cancel_url = url_for("general.index") %}
   {% include "web/_form_checks.html" %}
@@ -142,6 +141,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/folded.js') }}"></script>
 <script src="{{ url_for('static', filename='js/checked_form.js') }}"></script>
 <script src="{{ url_for('static', filename='js/connection_steps.js') }}"></script>
 <script src="{{ url_for('static', filename='js/message_tests.js') }}"></script>

@@ -28,7 +28,7 @@ from flask import (
 )
 
 from backup_server.config_file import DEFAULT_STORE_WARNING_DAYS, WEEKDAYS
-from web import settings_form
+from web import more_settings, settings_form
 from web.auth import login_required
 from web.config_file import read_file
 from web.config_forms import settings_notes, store_to_confirm, written_settings
@@ -57,9 +57,12 @@ def _render(values: dict | None, errors: list[str], status: int = 200,
             confirm: dict | None = None):
     app = current_app._get_current_object()
     file = read_file(app)
+    shown = values or settings_form.form_values(file.settings)
     return render_template(
         "web/general.html",
-        values=values or settings_form.form_values(file.settings),
+        values=shown,
+        more_text=more_settings.of_settings(shown),
+        more_open=_more_is_wrong(shown, errors),
         errors=errors,
         confirm=confirm,
         problem={"text": file.problem, "line": file.line} if file.error else None,
@@ -69,6 +72,10 @@ def _render(values: dict | None, errors: list[str], status: int = 200,
         mail_server=server_label(app),
         **notifications(app),
     ), status
+
+
+def _more_is_wrong(form, errors: list[str]) -> bool:
+    return more_settings.is_wrong(more_settings.GENERAL_FIELDS, form, errors, written_settings)
 
 
 @bp.route("/")
@@ -98,8 +105,10 @@ def save():
 @login_required
 @_finished_once
 def check():
-    """The form as typed, checked: ``errors`` as a save would give them, and
-    ``notes``."""
+    """The form as typed, checked: ``errors`` as a save would give them,
+    ``notes``, and ``more``: what the folded part says, and whether an error is in it."""
     written, errors = written_settings(request.form)
     return jsonify({"errors": errors, "next_runs": [],
+                    "more": {"text": more_settings.of_settings(request.form),
+                             "wrong": _more_is_wrong(request.form, errors)},
                     "notes": settings_notes(written) if written and not errors else []})

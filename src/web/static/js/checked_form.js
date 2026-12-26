@@ -9,7 +9,8 @@
  * form to the server, a moment after the last key, and shows what a save
  * would refuse, the notes, such as a host without a trusted key, and the
  * next runs of the schedule. Everything from the server goes into the page
- * as text. With data-check-later the first check waits for the first change, so
+ * as text. The folded part, "More settings", says what is set in it, and opens
+ * when an error is about a field in it. With data-check-later the first check waits for the first change, so
  * what a save refused stays on the page. Without this script every field shows, and a save checks the same.
  */
 (function () {
@@ -19,6 +20,7 @@
   if (!form) return;
   const checks = form.querySelector("[data-checks]");
   const nextRuns = document.getElementById("next-runs");
+  const more = document.getElementById("more-settings");
   let timer = null;
   let controller = null;
   let shown = null;
@@ -75,6 +77,7 @@
     const found = JSON.stringify([result.errors, result.notes]);
     if (found !== shown) showChecks(result);
     shown = found;
+    if (more) more.querySelector("[data-more-text]").textContent = result.more.text;
     if (!nextRuns) return;
     nextRuns.hidden = !result.next_runs.length;
     nextRuns.textContent = result.next_runs.length
@@ -88,6 +91,8 @@
       box.id = "form-errors";
       checks.append(box);
     }
+    // Only when the errors change, so who closes it is not worked against
+    if (more && result.more.wrong) more.open = true;
     if (result.notes.length) checks.append(alert("warning", result.notes));
   }
 

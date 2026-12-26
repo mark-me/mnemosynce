@@ -15,7 +15,7 @@
     <fieldset>
       <legend class="form-label fw-semibold fs-6">{{ _("Remote store") }}</legend>
       {{ location_fields("remote", values, logins, _("Where the remote store is"), "/mnt/backup") }}
-      {{ help.field_hint("remote-hint", _("Where the second copy of the snapshots goes: another machine, over SSH, or another drive in this server."),
+      {{ help.field_hint("remote-hint", _("Where the second copy goes: another machine, over SSH, or another drive."),
               "user/configuration", "another-store", _("Changing a store in the documentation")) }}
     </fieldset>
   </div>
@@ -29,14 +29,14 @@
              aria-describedby="email-hint" {% if values.email %}checked{% endif %}>
       <label class="form-check-label" for="email">{{ _("Send reports and warnings by email") }}</label>
     </div>
-    {{ help.field_hint("email-hint", _("Switched off, no email is sent, and saving takes the addresses out of the configuration."),
+    {{ help.field_hint("email-hint", _("Switched off, saving takes the addresses out of the configuration."),
             "user/notifications", "without-email", _("Working without email in the documentation")) }}
 
     <div class="row g-3 mt-0" data-show-when="email=on">
       {% for field, label, text in [
-        ("email_sender", _("Emails come from"), _("The address the emails are from. It is also the login of the mail server, unless SMTP_USER is set.")),
+        ("email_sender", _("Emails come from"), _("Also the mail login, unless SMTP_USER is set.")),
         ("email_report", _("Reports go to"), _("Who gets the reports and warnings.")),
-        ("email_admin", _("Copy when something failed (optional)"), _("Gets a copy of a report when something failed, and of a warning."))] %}
+        ("email_admin", _("Copy when something failed (optional)"), _("Gets a copy of each warning too."))] %}
       <div class="col-sm-6">
         <label class="form-label fw-semibold" for="{{ field }}">{{ label }}</label>
         <input type="text" inputmode="email" class="form-control" id="{{ field }}" name="{{ field }}"

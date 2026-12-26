@@ -79,7 +79,7 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.7.0 | [Planning and running apart](planning-and-running.md) | Done | [#346](https://github.com/mark-me/mnemosynce/issues/346) |
 | v1.7.0 | [One page for the machines](one-page-for-the-machines.md) | Done | [#347](https://github.com/mark-me/mnemosynce/issues/347) |
 | v1.7.0 | [One table for the space](one-space-table.md) | Done | [#348](https://github.com/mark-me/mnemosynce/issues/348) |
-| v1.7.0 | [Shorter forms](shorter-forms.md) | Planned | [#349](https://github.com/mark-me/mnemosynce/issues/349) |
+| v1.7.0 | [Shorter forms](shorter-forms.md) | Done | [#349](https://github.com/mark-me/mnemosynce/issues/349) |
 | v1.8.0 | [Emails and notifications in your language](emails-in-your-language.md) | Planned | [#350](https://github.com/mark-me/mnemosynce/issues/350) |
 | v1.9.0 | [A retention policy you can set](set-the-retention.md) | Planned | [#334](https://github.com/mark-me/mnemosynce/issues/334) |
 | v1.9.0 | [Pin a snapshot](pin-a-snapshot.md) | Planned | [#335](https://github.com/mark-me/mnemosynce/issues/335) |
