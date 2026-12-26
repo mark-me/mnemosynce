@@ -23,9 +23,7 @@ None at the moment.
 
 ## 🔌 Connections and setup {#connections}
 
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| When the setup wizard's editor refuses what you save, you get the ordinary Configuration page instead of the wizard. | Low | What you typed and what is wrong with it are there. Open the web UI again after saving to go on with the setup. | [Setup wizard](../user/setup-wizard.md#write-the-yaml-yourself), [#304](https://github.com/mark-me/mnemosynce/issues/304) |
+None at the moment.
 
 ## 📧 Email reports {#email}
 

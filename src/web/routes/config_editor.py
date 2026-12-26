@@ -26,6 +26,7 @@ from web.config_file import (
 from web.config_forms import editor_text
 from web.config_save import config_errors, save_config, why_not_saved
 from web.i18n import _
+from web.routes.setup_wizard import refused_config
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("config_editor", __name__, url_prefix="/config")
@@ -77,7 +78,8 @@ def save():
 
     This runs structural checks on the submitted YAML, redisplaying the
     editor with error messages when validation fails, or writes the new
-    configuration to disk and redirects back to the editor on success.
+    configuration to disk and redirects back to the editor on success. The
+    editor of the setup wizard posts here too, and is shown again itself.
 
     Returns:
         A rendered editor template with validation errors and 422 status
@@ -85,6 +87,8 @@ def save():
     """
     raw = request.form.get("raw_yaml", "")
     if errors := why_not_saved(raw):
+        if request.args.get("next") == "setup.step_config":
+            return refused_config(raw, errors)
         for error in errors:
             flash(escape(error), "danger")
         return render_template(

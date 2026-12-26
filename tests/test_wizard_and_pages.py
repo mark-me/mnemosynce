@@ -352,6 +352,43 @@ def test_the_buttons_of_the_editor(show, app):
     assert _buttons(show("/setup/config")) == ["Back", "Save configuration"]
 
 
+SAVE_IN_WIZARD = "/config/?next=setup.step_config"
+REFUSED = "tasks: [{name: <b>a</b>}] # mine\n"
+
+
+def _refused(app) -> Page:
+    response = app.test_client().post(SAVE_IN_WIZARD, data={"raw_yaml": REFUSED})
+    assert response.status_code == 422
+    return Page(response.get_data(as_text=True))
+
+
+def test_a_refused_save_in_the_wizard_stays_in_the_wizard(app, config):
+    before = app.config["CONFIG_PATH"].read_text()
+    page = _refused(app)
+    assert "wizard-stepper" in page.html                        # the steps are still there
+    assert page.one("editor-form")[1]["action"] == SAVE_IN_WIZARD
+    assert page.one("raw-yaml-input")[2] == REFUSED.strip()     # what was typed too
+    alerts = [text for a, text in page.all("div") if "alert-danger" in a.get("class", "").split()]
+    assert len(alerts) == 1 and alerts[0].startswith("This is not right yet:")   # told once
+    assert "Not saved yet" in page.html and "<b>a" not in page.html
+    assert app.config["CONFIG_PATH"].read_text() == before
+
+
+def test_after_a_refused_save_the_way_back_stays_open(app, config):
+    assert _buttons(_refused(app)) == ["Back", "Save configuration"]
+    app.config["CONFIG_PATH"].unlink()
+    assert _buttons(_refused(app)) == ["Back", "Save configuration"]
+    app.config["CONFIG_PATH"].write_text("tasks: [")            # the forms cannot use this
+    assert _buttons(_refused(app)) == ["Save configuration"]
+
+
+def test_a_better_save_goes_on_in_the_wizard(app, config):
+    web, good = app.test_client(), app.config["CONFIG_PATH"].read_text() + "# better\n"
+    web.post(SAVE_IN_WIZARD, data={"raw_yaml": REFUSED})
+    assert web.post(SAVE_IN_WIZARD, data={"raw_yaml": good}).location == "/setup/config"
+    assert app.config["CONFIG_PATH"].read_text() == good
+
+
 # --- one place for what they share ----------------------------------------------------
 
 @pytest.mark.parametrize("page, step", [

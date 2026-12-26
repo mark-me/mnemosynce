@@ -482,13 +482,24 @@ def step_config():
     Returns:
         Rendered ``web/wizard_config.html`` template.
     """
-    app = current_app._get_current_object()
-    status = get_setup_status(app)
-    file = read_file(app)
+    file = read_file(current_app)
     raw, errors = editor_text(file), file_errors(file)
     example_task = file.exists and not errors and not file.settings.get("tasks")
     if example_task:
         raw = add_task(raw, _EXAMPLE_TASK)
+    return _render_editor(raw, errors, example_task=example_task)
+
+
+def refused_config(raw: str, errors: list[str]):
+    """The editor in the wizard with *raw*, which was not saved, and why not."""
+    return _render_editor(raw, errors, refused=True), 422
+
+
+def _render_editor(raw: str, errors: list[str], example_task: bool = False,
+                   refused: bool = False):
+    app = current_app._get_current_object()
+    status = get_setup_status(app)
+    file = read_file(app)
     return render_template(
         "web/wizard_config.html",
         **_step_context(status),
@@ -496,7 +507,9 @@ def step_config():
         file_exists=file.exists,
         example_task=example_task,
         errors=errors,
-        next_url=_next_url(status, "tasks") if status["tasks"] else None,
+        # The forms of the first steps need a file they can use, whatever was typed here
+        back_to_forms=not file_errors(file),
+        next_url=_next_url(status, "tasks") if status["tasks"] and not refused else None,
     )
 
 
