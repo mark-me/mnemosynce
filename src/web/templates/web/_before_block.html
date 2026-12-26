@@ -1,0 +1,46 @@
+{# One command or database dump that runs before the backup, as a block of fields of the task
+   form. ``end`` is what the names of its fields end in (``web.task_form.before_blocks``),
+   ``number`` its place in the list. With more than one, each has its number and Remove, and
+   "Nothing" is not a choice. js/before_blocks.js adds and removes blocks. #}
+{% macro block(end, values, databases, dump_fields, number, several) %}
+{% set id = end | replace("_", "-") %}
+{% set chosen = values["before_kind" ~ end] %}
+<div class="mt-2{% if several %} border rounded p-2{% endif %}" role="group" aria-labelledby="before-title{{ id }}" data-before>
+  <div data-several {% if not several %}hidden{% endif %}><div class="d-flex align-items-center mb-2">
+    <span class="small fw-semibold" id="before-title{{ id }}">{{ _("Number") }} <span data-number>{{ number }}</span></span>
+    <button type="button" class="btn btn-sm btn-outline-danger ms-auto" id="before-remove{{ id }}"
+            aria-labelledby="before-remove{{ id }} before-title{{ id }}" data-remove hidden>
+      <i class="bi bi-trash me-1" aria-hidden="true"></i>{{ _("Remove") }}</button>
+  </div></div>
+  <div class="btn-group btn-group-sm" role="group" aria-label="{{ _('What runs before the backup') }}">
+    {% for kind, label in [("none", _("Nothing")), ("dump", _("A database dump")), ("command", _("A command"))] %}
+    <input type="radio" class="btn-check" name="before_kind{{ end }}" id="before-{{ kind }}{{ id }}" value="{{ kind }}"
+           {% if chosen == kind %}checked{% endif %}>
+    <label class="btn btn-outline-secondary" for="before-{{ kind }}{{ id }}">{{ label }}</label>
+    {% endfor %}
+  </div>
+
+  <div class="row g-2 mt-1" data-show-when="before_kind{{ end }}=dump">
+    <div class="col-sm-4">
+      <label class="form-label small mb-1" for="dump-kind{{ id }}">{{ _("Database") }}</label>
+      <select class="form-select" id="dump-kind{{ id }}" name="dump_kind{{ end }}" data-dump-kind>
+        {% for kind in databases %}<option value="{{ kind }}" {% if values["dump_kind" ~ end] == kind %}selected{% endif %}
+          data-required="{{ databases[kind][0] | join(' ') }}" data-optional="{{ databases[kind][1] | join(' ') }}">{{ kind }}</option>{% endfor %}
+      </select>
+    </div>
+    {% for field in dump_fields %}
+    <div class="col-sm-4" data-dump-field="{{ field }}">
+      <label class="form-label small mb-1" for="dump-{{ field }}{{ id }}">{{ {"container": _("Container"), "database": _("Database"), "user": _("User"), "file": _("File"), "to": _("To")}[field] }}
+        <span class="text-body-secondary" data-optional-mark>{{ _("(optional)") }}</span></label>
+      <input type="text" class="form-control font-monospace" id="dump-{{ field }}{{ id }}" name="dump_{{ field }}{{ end }}"
+             value="{{ values['dump_' ~ field ~ end] }}" autocomplete="off">
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="mt-2" data-show-when="before_kind{{ end }}=command">
+    <label class="form-label small mb-1" for="before-text{{ id }}">{{ _("Command") }}</label>
+    <textarea class="form-control font-monospace" id="before-text{{ id }}" name="before_command{{ end }}" rows="2">{{ values["before_command" ~ end] }}</textarea>
+  </div>
+</div>
+{% endmacro %}

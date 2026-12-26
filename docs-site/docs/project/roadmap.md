@@ -18,7 +18,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 A copy of a running database looks like a backup, and may not be one. Mnemosynce sees that it is there, and proposes what to do.
 
-- A task can make more than one dump before its backup · [Design](features/several-dumps.md) · [#322](https://github.com/mark-me/mnemosynce/issues/322)
+- ✅ A task can make more than one dump before its backup · [Design](features/several-dumps.md) · [#322](https://github.com/mark-me/mnemosynce/issues/322)
 - The task form and the setup wizard recognise a database or an app in a source, and propose its dump or recipe · [Design](features/recognise-databases.md) · [#323](https://github.com/mark-me/mnemosynce/issues/323)
 
 ### 📌 Not planned yet {#not-planned}

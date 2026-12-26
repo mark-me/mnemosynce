@@ -128,7 +128,7 @@ On exit code 3 `BackupTask._why_no_backup` gives the reason, which becomes the s
 
 ### Before the backup
 
-A task's optional `before_backup` is a shell command for making a consistent copy of data that changes while it is copied, such as a database dump, or dump settings from which `dumps.py` writes one (see below). `_backup()` passes `_run_before_backup` to `_run_step` as `before`, so it runs inside the backup step, after `step_start` and inside the step's timing:
+A task's optional `before_backup` is a shell command for making a consistent copy of data that changes while it is copied, such as a database dump, dump settings from which `dumps.py` writes one, or a list of these (see below). `_backup()` passes `_run_before_backup` to `_run_step` as `before`, so it runs inside the backup step, after `step_start` and inside the step's timing:
 
 - For a remote source the command runs as `ssh -F <ssh_config> -o BatchMode=yes -o ConnectTimeout=10 user@host <command>`; for a local source as `sh -c <command>`. It gets the same environment as the step scripts.
 - It may run `before_backup_timeout` seconds (default `DEFAULT_BEFORE_BACKUP_TIMEOUT`, 3600).
@@ -139,13 +139,24 @@ A task's optional `before_backup` is a shell command for making a consistent cop
 
 #### Dump settings
 
-`before_backup` may be a mapping with one database of `dumps.DATABASES` and its names, such as `{"postgres": {"container": "app-db", "database": "app"}}`. `BackupTask` replaces it with `dump_command(task)` and adds `dump_excludes(task)` to the task's excludes; from then on it runs as a command.
+`before_backup` may be a mapping with one database of `dumps.DATABASES` and its names, such as `{"postgres": {"container": "app-db", "database": "app"}}`. `BackupTask` runs `dump_command(task)` for it and adds `dump_excludes(task)` to the task's excludes; from then on it runs as a command.
 
 - `dump_errors(task)` checks the settings, for `before_backup_errors()`: one known database, its required and no unknown settings, names of `[A-Za-z0-9_][A-Za-z0-9_.-]*`, an absolute `file` without quotes, a `to` within the source, and an SQLite copy that would not land on the database itself.
 - `dump_path(task)` is where the dump goes, on the machine of the source: the folder of `dir_source` (`source_dir()`, without `user@host:`), with `to` or the default name of the database. `dump_command(task)` writes the recipe's command for a POSIX shell, every name and path quoted with `shlex.quote`: the dump to `<path>.tmp`, then `mv` to the path, after `mkdir -p` when the folder is not the source's. For SQLite it first looks with `test -s` whether the database is there, as SQLite would make an empty one and copy that; then it is `sqlite3 … ".backup '<tmp>'"`, or Python's `sqlite3` when `command -v sqlite3` finds none.
 - `dump_excludes(task)` gives, for an SQLite file within the source, `/<relative path>` and its `-wal` and `-shm`, with rsync's wildcard characters escaped.
 
-The config editor shows the command of each task with valid settings (`_dump_commands()`). `tests/test_dump_settings.py` checks the settings, the commands and SQLite for real; `tests/test_dump_settings_databases.py` runs the commands against the official images of the other databases and restores their dumps.
+The config editor shows the command of each database with valid settings (`_dump_commands()`). `tests/test_dump_settings.py` checks the settings, the commands and SQLite for real; `tests/test_dump_settings_databases.py` runs the commands against the official images of the other databases and restores their dumps.
+
+#### More than one
+
+`before_backup` may also be a list of commands and dump settings. `each_before(task)` gives the task once for each, with that one as its `before_backup`, so everything above works on one at a time; a value that is not a list gives the task itself.
+
+- `_run_before_backup()` runs them in order and stops at the first that fails, or when the run is asked to stop. Each gets what the ones before it left of `before_backup_timeout`. `<task>_before_backup.log` has a part for each that ran.
+- `dump_name()` names one, such as `postgres shop`, or `a command` for one written by hand, which is not shown. The step's reason is then `before_backup number 2 (postgres shop) on <host> failed: …`; without a list it is `The before_backup command on <host> failed: …`, as before.
+- `list_errors(task)` refuses a dump that would go where another one goes, also under the `.tmp` name it has while it is made, or over the SQLite file of another. The messages about one of a list have its number (`before_name()`).
+- `MNEMOSYNCE_DUMP` has the paths of all dumps in the source, a line each, so none of them counts as a file of the source in `holds_files`.
+
+`tests/test_several_dumps.py` covers these, and `tests/test_functional.py` runs a list over SSH.
 
 ### Remote sync
 

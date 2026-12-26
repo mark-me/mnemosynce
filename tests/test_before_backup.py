@@ -62,7 +62,7 @@ def _task(tmp_path, source, runner, **extra) -> BackupTask:
     ({"before_backup": "pg_dump app > /x"}, None),
     ({"before_backup": "x", "before_backup_timeout": 60}, None),
     ({"before_backup": ""}, "must be a command"),
-    ({"before_backup": ["pg_dump"]}, "must be a command"),
+    ({"before_backup": 3}, "must be a command"),
     ({"before_backup": "x", "before_backup_timeout": 0}, "whole number of seconds"),
     ({"before_backup": "x", "before_backup_timeout": "60"}, "whole number of seconds"),
     ({"before_backup": "x", "before_backup_timeout": True}, "whole number of seconds"),

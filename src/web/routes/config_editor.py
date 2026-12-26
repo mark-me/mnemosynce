@@ -14,7 +14,13 @@ from flask import (
 )
 from markupsafe import escape
 
-from backup_server.dumps import dump_command, dump_errors, is_dump_settings
+from backup_server.dumps import (
+    dump_command,
+    dump_errors,
+    dump_name,
+    each_before,
+    is_dump_settings,
+)
 from web import config_history as history
 from web.auth import login_required
 from web.clock import show_unix
@@ -46,13 +52,19 @@ def _config_path():
 
 def _dump_commands(raw_yaml: str) -> list[dict]:
     """The commands written from the dump settings of the tasks in *raw_yaml*,
-    for the editor to show what will run: ``{"task", "command"}`` per task
-    whose settings are valid. Empty when the YAML does not parse."""
+    for the editor to show what will run: ``{"task", "command"}`` for each
+    database whose settings are valid, with its ``number`` in a list and its
+    ``name``. Empty when the YAML does not parse."""
     commands = []
     for task in tasks_of(parse(raw_yaml)[0]):
-        if (is_dump_settings(task.get("before_backup"))
-                and isinstance(task.get("dir_source"), str) and not dump_errors(task)):
-            commands.append({"task": task.get("name", "?"), "command": dump_command(task)})
+        if not isinstance(task.get("dir_source"), str):
+            continue
+        in_list = isinstance(task.get("before_backup"), list)
+        for number, one in enumerate(each_before(task), 1):
+            if is_dump_settings(one["before_backup"]) and not dump_errors(one):
+                commands.append({"task": task.get("name", "?"), "command": dump_command(one),
+                                 "number": number if in_list else None,
+                                 "name": dump_name(one["before_backup"])})
     return commands
 
 

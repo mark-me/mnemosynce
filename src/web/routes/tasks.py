@@ -89,6 +89,8 @@ def _render_form(values: dict, old_name: str | None, errors: list[str], status: 
         errors=errors,
         databases=DATABASES,
         dump_fields=task_form.DUMP_FIELDS,
+        before_blocks=task_form.before_blocks(values),
+        another=task_form.before_fields({"postgres": None}, "_0"),
         logins=[loc["target"] for loc in remote_locations(parsed)],
         global_schedule=glob,
         store=parsed.get("dir_backup_local"),
@@ -122,7 +124,7 @@ def save():
     written, errors = written_task(request.form)
     if written is None or errors:
         old_name = request.form.get("old_name") or None
-        values = {k: request.form.get(k, "") for k in task_form.form_values(None)}
+        values = dict.fromkeys(task_form.form_values(None), "") | request.form.to_dict()
         return _render_form(values, old_name, errors, 422)
     name = request.form.get("name", "").strip()
     return save_config(written, "task_form", _("Task '%(task)s' saved.", task=escape(name)),
