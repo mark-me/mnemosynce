@@ -89,14 +89,14 @@ def test_engine_refuses_an_invalid_before_backup(tmp_path):
 
 
 def test_config_editor_reports_an_invalid_before_backup():
-    from web.routes.config_editor import _validate
+    from web.config_save import config_errors
 
     raw = yaml.dump({
         "dir_backup_local": "/l", "dir_backup_remote": "u@h:/r",
         "email_sender": "a@b.c", "email_report": "a@b.c",
         "tasks": [{"name": "db", "dir_source": "/x", "before_backup_timeout": -1}],
     })
-    assert any("before_backup_timeout" in e for e in _validate(raw))
+    assert any("before_backup_timeout" in e for e in config_errors(raw))
 
 
 # --- where it runs -----------------------------------------------------------

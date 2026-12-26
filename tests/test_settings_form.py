@@ -4,7 +4,7 @@ import pytest
 import yaml
 
 from web.config_file import problem_text
-from web.routes.config_editor import _validate
+from web.config_save import config_errors
 from web.settings_form import FIELDS, apply, form_values, settings_values
 
 CONFIG = """\
@@ -95,8 +95,8 @@ def test_a_form_without_the_stores_leaves_them_as_they_are():
 ])
 def test_a_wrong_value_is_refused_by_the_editors_checks(app, field, value, message):
     with app.test_request_context():
-        assert _validate(CONFIG) == []
-        errors = _validate(_apply(**{field: value}))
+        assert config_errors(CONFIG) == []
+        errors = config_errors(_apply(**{field: value}))
     assert len(errors) == 1 and message in errors[0]
 
 

@@ -60,12 +60,15 @@ mnemosynce/
 │       ├── task_form.py               # A task as form fields
 │       ├── settings_form.py           # The general settings as form fields
 │       ├── config_file.py             # Reading backup_config.yml, and what is wrong with it
+│       ├── config_save.py             # Checking and saving the configuration, for every page
+│       ├── config_forms.py            # What the forms do around that, for their page and the wizard
 │       ├── config_text.py             # Writing settings into the file, and what the forms share
 │       ├── i18n.py                    # The language of a page, dates and numbers
 │       ├── messages.py                # The engine's stored messages, in the language of the page
 │       ├── translations/              # A messages.po per language, and update.py
 │       ├── config_history.py          # Every version of backup_config.yml, kept on each write
 │       ├── transfer.py                # The encrypted export of the data folder, and its import
+│       ├── ssh_keys.py                # The SSH keys there are, and the machines they are for
 │       ├── setup_guard.py             # setup_complete_required decorator
 │       ├── setup_state.py             # The setup checks, and setup_state.json
 │       ├── docs.py                    # The help links, and the help under /help/

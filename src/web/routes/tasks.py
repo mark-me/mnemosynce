@@ -9,7 +9,7 @@ GET  /tasks/<name>/delete    — what deleting a task means, to confirm
 POST /tasks/<name>/delete    — delete it
 
 The form and the config editor write the same file, through the same checks
-(``config_editor._validate``) and the same save (``config_editor._write``):
+and the same save (``web.config_save``):
 a save is refused for the same reasons, kept in the history, leads to the
 connection tests when a remote host changed, and registers the jobs again.
 ``web.task_form`` writes the task into the file and leaves the rest of it as
@@ -17,13 +17,10 @@ it was.
 """
 
 import logging
-import subprocess
 from datetime import datetime
-from pathlib import Path
 
 from flask import (
     Blueprint,
-    abort,
     current_app,
     flash,
     jsonify,
@@ -38,10 +35,16 @@ from backup_server.dumps import DATABASES
 from web import task_form
 from web.auth import login_required
 from web.clock import server_zone, show
-from web.config_file import parse, read_config, read_file, tasks_of
-from web.config_text import TaskNotFound, split_location
+from web.config_file import read_config, read_file, tasks_of
+from web.config_forms import (
+    global_schedule,
+    missing_source,
+    task_or_404,
+    untrusted_host_notes,
+    written_task,
+)
+from web.config_save import config_errors, save_config
 from web.i18n import _
-from web.routes.config_editor import _check_local_paths, _validate, _write
 from web.scheduler import cron_trigger
 from web.setup_guard import setup_complete_required
 from web.setup_state import remote_locations
@@ -50,24 +53,12 @@ logger = logging.getLogger(__name__)
 bp = Blueprint("tasks", __name__, url_prefix="/tasks")
 
 
-def _task_or_404(parsed: dict, name: str) -> dict:
-    task = next((t for t in tasks_of(parsed) if t.get("name") == name), None)
-    if task is None:
-        abort(404)
-    return task
-
-
-def _global_schedule(parsed: dict) -> dict | None:
-    schedule = parsed.get("schedule")
-    return schedule if isinstance(schedule, dict) and schedule.get("cron") else None
-
-
 def _schedule_text(task: dict, parsed: dict) -> str:
     own = task.get("schedule") if isinstance(task.get("schedule"), dict) else None
     if own:
         return _("Own: %(cron)s", cron=own.get("cron")) if own.get("enabled") \
             else _("Not scheduled")
-    glob = _global_schedule(parsed)
+    glob = global_schedule(parsed)
     if glob and glob.get("enabled"):
         return _("Global: %(cron)s", cron=glob.get("cron"))
     return _("Not scheduled")
@@ -93,7 +84,7 @@ def index():
 
 def _render_form(values: dict, old_name: str | None, errors: list[str], status: int = 200):
     parsed = read_config(current_app)
-    glob = _global_schedule(parsed)
+    glob = global_schedule(parsed)
     return render_template(
         "web/task_form.html",
         values=values,
@@ -120,32 +111,8 @@ def new():
 @setup_complete_required
 def edit(name: str):
     """The form for the task ``name``."""
-    task = _task_or_404(read_config(current_app), name)
+    task = task_or_404(read_config(current_app), name)
     return _render_form(task_form.form_values(task), name, [])
-
-
-def _written(form, apply=task_form.apply) -> tuple[str | None, list[str]]:
-    """The configuration with the posted task in it, and the errors of the
-    editor's checks; no text when it cannot be written at all. ``apply``
-    writes it: ``task_form.apply_setup`` for the setup wizard."""
-    file = read_file(current_app)
-    parsed = file.settings
-    old_name = form.get("old_name") or None
-    current = _task_or_404(parsed, old_name) if old_name else None
-    glob = _global_schedule(parsed)
-    values = task_form.task_values(form, current, glob.get("cron") if glob else None)
-    try:
-        if not file.readable:
-            raise file.error
-        written = apply(file.text, old_name, values)
-    except TaskNotFound:
-        return None, [_("There is no task '%(task)s' in the configuration any more.",
-                        task=old_name)]
-    except Exception as exc:  # no list of tasks, or a file that is not YAML
-        logger.warning("Cannot write a task into the configuration: %s", exc)
-        return None, [_("The task cannot be written into the configuration as it is. "
-                        "Open the configuration editor to fix the file.")]
-    return written, _validate(written)
 
 
 @bp.route("/save", methods=["POST"])
@@ -153,45 +120,19 @@ def _written(form, apply=task_form.apply) -> tuple[str | None, list[str]]:
 @setup_complete_required
 def save():
     """Write the task, checked as a save in the editor is."""
-    written, errors = _written(request.form)
+    written, errors = written_task(request.form)
     if written is None or errors:
         old_name = request.form.get("old_name") or None
         values = {k: request.form.get(k, "") for k in task_form.form_values(None)}
         return _render_form(values, old_name, errors, 422)
     name = request.form.get("name", "").strip()
-    return _write(written, "task_form", _("Task '%(task)s' saved.", task=escape(name)),
-                  done="tasks.index")
+    return save_config(written, "task_form", _("Task '%(task)s' saved.", task=escape(name)),
+                       done="tasks.index")
 
 
 # ----------------------------------------------------------------------------
 # Checked as you type
 # ----------------------------------------------------------------------------
-
-def _trusted(host: str) -> bool:
-    """Whether known_hosts has a key for ``host``, as the connection test
-    page trusts one."""
-    known_hosts = Path(current_app.config["DATA_ROOT"]) / "ssh" / "known_hosts"
-    if not known_hosts.exists():
-        return False
-    try:
-        check = subprocess.run(["ssh-keygen", "-F", host, "-f", str(known_hosts)],
-                               capture_output=True, text=True, timeout=5)
-    except (OSError, subprocess.SubprocessError):
-        return False
-    return check.returncode == 0
-
-
-def untrusted_host_notes(location) -> list[dict]:
-    """The note for a folder on another machine, ``user@host:/path``, whose
-    host key is not trusted yet; none for a folder on this server."""
-    kind, login, _path = split_location(location)
-    host = login.rsplit("@", 1)[1] if kind == "remote" else ""
-    if not host or _trusted(host):
-        return []
-    return [{"text": _("Mnemosynce has no trusted host key for %(host)s yet: "
-                       "trust it and test the connection.", host=host),
-             "link": url_for("connections.index"), "link_text": _("Connections")}]
-
 
 def _next_runs(cron: str, count: int = 3) -> list[str]:
     try:
@@ -224,14 +165,6 @@ def _notes(form) -> list[dict]:
     return notes
 
 
-def _missing_source(written: str, name: str) -> list[dict]:
-    """The editor's warning for the task's local folder, when it is not
-    there: checked on the configuration as it would be written, as a save in
-    the editor checks it."""
-    task = next((t for t in tasks_of(parse(written)[0]) if t.get("name") == name), None)
-    return [{"text": w} for w in _check_local_paths({"tasks": [task]})] if task else []
-
-
 @bp.route("/check", methods=["POST"])
 @login_required
 @setup_complete_required
@@ -239,15 +172,15 @@ def check():
     """The form as typed, checked: ``errors`` as a save would give them,
     ``notes``, and ``next_runs`` of the schedule it would have."""
     form = request.form
-    written, errors = _written(form)
+    written, errors = written_task(form)
     schedule = form.get("schedule_kind")
     cron = (form.get("cron") or "").strip()
     if schedule == "global":
-        glob = _global_schedule(read_config(current_app))
+        glob = global_schedule(read_config(current_app))
         cron = glob.get("cron") if glob and glob.get("enabled") else ""
     return jsonify({
         "errors": errors,
-        "notes": _notes(form) + (_missing_source(written, (form.get("name") or "").strip())
+        "notes": _notes(form) + (missing_source(written, (form.get("name") or "").strip())
                                  if written else []),
         "next_runs": _next_runs(cron) if schedule != "none" and cron else [],
     })
@@ -265,16 +198,16 @@ def delete(name: str):
     stay where they are."""
     file = read_file(current_app)
     parsed = file.settings
-    _task_or_404(parsed, name)
+    task_or_404(parsed, name)
     if request.method == "GET":
         stores = [f"{store}/{name}" for store in (parsed.get("dir_backup_local"),
                                                   parsed.get("dir_backup_remote")) if store]
         return render_template("web/task_delete.html", name=name, stores=stores)
     written = task_form.delete(file.text, name)
-    if errors := _validate(written):
+    if errors := config_errors(written):
         for error in errors:
             flash(escape(error), "danger")
         return redirect(url_for("tasks.index"))
-    return _write(written, "task_form", _("Task '%(task)s' deleted; its snapshots are kept.",
-                                           task=escape(name)),
-                  done="tasks.index")
+    return save_config(written, "task_form",
+                       _("Task '%(task)s' deleted; its snapshots are kept.", task=escape(name)),
+                       done="tasks.index")

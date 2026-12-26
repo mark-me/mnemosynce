@@ -17,8 +17,8 @@ from backup_server.notify import Notification, email_failed, failed_run, find_no
 from tests.helpers import make_step, make_task_status
 from web import store as store_module
 from web import weekly_summary
+from web.config_save import config_errors
 from web.monthly_check import tell_checks
-from web.routes.config_editor import _validate
 from web.stale import REPEAT_SECONDS, check_stale
 from web.store import check_one
 
@@ -379,7 +379,7 @@ def test_both_addresses_or_neither(addresses, errors, minimal_config):
         del config[key]
     config.update(addresses)
     text = yaml.dump(config)
-    assert [e for e in _validate(text) if "email" in e] == found
+    assert [e for e in config_errors(text) if "email" in e] == found
     minimal_config.write_text(text)
     if len(addresses) == 1:
         with pytest.raises(KeyError, match="email_report"):

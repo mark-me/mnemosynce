@@ -14,7 +14,7 @@ import yaml
 
 from backup_server.config_file import schedule_on, task_cron
 from web import monthly_check, scheduler
-from web.routes.config_editor import _validate
+from web.config_save import config_errors
 
 DAILY = "0 3 * * *"
 GLOBAL = "0 1 * * *"
@@ -83,13 +83,13 @@ def _config(schedule: dict | None = None, task_schedule: dict | None = None) -> 
 
 @pytest.mark.parametrize("enabled", [True, False])
 def test_the_editor_takes_a_schedule_with_enabled(enabled):
-    assert _validate(_config({"cron": GLOBAL, "enabled": enabled})) == []
-    assert _validate(_config(task_schedule={"cron": DAILY, "enabled": enabled})) == []
+    assert config_errors(_config({"cron": GLOBAL, "enabled": enabled})) == []
+    assert config_errors(_config(task_schedule={"cron": DAILY, "enabled": enabled})) == []
 
 
 @pytest.mark.parametrize("schedule", [{"cron": DAILY}, {"cron": DAILY, "enabled": "false"}])
 def test_the_editor_refuses_a_schedule_without_enabled(schedule):
-    (error,) = _validate(_config(schedule))
+    (error,) = config_errors(_config(schedule))
     assert error.startswith("The global schedule needs enabled: true")
-    (error,) = _validate(_config(task_schedule=schedule))
+    (error,) = config_errors(_config(task_schedule=schedule))
     assert "photos" in error and "needs enabled: true" in error

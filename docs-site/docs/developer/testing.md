@@ -115,6 +115,8 @@ A secret that was pushed has to be revoked and replaced: removing it in a later 
 |------|--------|
 | `test_backup_task.py` | `BackupTask` — excludes file, subprocess runner, step status, error handling |
 | `test_config_problem.py` | Telling that the configuration cannot be used: what is told for each mistake, by email and notification, once a day, by a run and when the app starts, and nothing of the file in it |
+| `test_config_reading.py` | What every page does with a configuration that is missing, empty or cannot be used: where it goes, what it says is wrong, and that no save writes over it |
+| `test_config_saves.py` | Every way to save the configuration: the file afterwards, the version in the history, the message, the next page and the jobs; what is refused; and that no page uses the inner functions of another |
 | `test_config_file.py` | `ConfigFile` — valid config, missing keys, optional fields |
 | `test_database.py` | `LogDB` — table creation, inserting runs, last-success query |
 | `test_email_report.py` | `enrich_task_status`, `EmailReport._compose_mail`, SMTP send, attachments |

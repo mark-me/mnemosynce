@@ -141,7 +141,7 @@ When the config is not valid YAML, or not a mapping, `/setup/stores` redirects t
 
 `/setup/tasks` shows the form of the first task while there is none, and the list of tasks after that; `/setup/tasks/new` and `/setup/tasks/<name>/edit` are the form for the others. It is the first card of the task form (`_task_fields.html`), and saves through `tasks._written()` with `task_form.apply_setup()`: that writes only the name, the source and the excludes, so another field that a task has stays as it is.
 
-The form needs stores and a valid config. `_not_for_the_task_form()` redirects to the stores when they are missing, and to the editor when `_validate()` finds a mistake.
+The form needs stores and a valid config. `_not_for_the_task_form()` redirects to the stores when they are missing, and to the editor when `config_save.file_errors()` finds a mistake.
 
 Neither form of the wizard has the note about a host without a trusted key: the connections step is there for that.
 

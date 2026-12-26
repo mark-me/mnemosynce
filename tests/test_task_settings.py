@@ -13,7 +13,7 @@ from backup_server.config_file import task_errors
 from backup_server.locations import own_snapshots, places, store_excludes
 from backup_server.stop import StopSignal
 from config.config import TestConfig
-from web.routes.config_editor import _validate
+from web.config_save import config_errors
 from web.task_form import form_values
 
 needs_rsync = pytest.mark.skipif(shutil.which("rsync") is None, reason="rsync is not installed")
@@ -143,7 +143,7 @@ def test_settings_that_cannot_work_are_refused(task, error):
     task = {"name": "docs", "dir_source": "/data", **task}
     errors = task_errors(STORES, task)
     assert len(errors) == 1 and error in errors[0]
-    assert _validate(yaml.dump({**STORES, "tasks": [task]})) == errors
+    assert config_errors(yaml.dump({**STORES, "tasks": [task]})) == errors
 
 
 def test_the_form_shows_excludes_of_one_text():

@@ -23,11 +23,9 @@ store's host, or a mounted key, which is offered to the store first.
 import logging
 import re
 import subprocess
-from pathlib import Path
 
 from flask import (
     Blueprint,
-    current_app,
     flash,
     redirect,
     render_template,
@@ -36,72 +34,15 @@ from flask import (
 )
 from markupsafe import escape
 
-from backup_server.remote import remote
 from config import key_hosts
 from web.auth import login_required
-from web.config_file import read_config
 from web.i18n import _
 from web.redirects import next_url
+from web.ssh_keys import config_hosts, key_dir, list_keys, remote_store
 
 logger = logging.getLogger(__name__)
 
 bp = Blueprint("ssh_keys", __name__, url_prefix="/ssh-keys")
-
-
-def _ssh_dir() -> Path:
-    return current_app.config["SSH_KEY_DIR"]
-
-
-def _list_keys() -> list:
-    """Return a list of dicts describing each keypair in SSH_KEY_DIR, each
-    with ``hosts``, the hosts it is tied to: empty for every host."""
-    ssh_dir = _ssh_dir()
-    ties = key_hosts.load(ssh_dir)
-    keys = []
-    for pub in sorted(ssh_dir.glob("*.pub")):
-        private = pub.with_suffix("")
-        keys.append(
-            {
-                "name": private.name,
-                "public_key": pub.read_text(encoding="utf-8").strip(),
-                "has_private": private.exists(),
-                "hosts": ties.get(private.name, []),
-            }
-        )
-    return keys
-
-
-def _config_hosts() -> list[str]:
-    """The hosts of the configuration, to offer when a key is tied to hosts."""
-    from web.setup_state import remote_locations
-
-    return sorted({loc["host"] for loc in remote_locations(read_config(current_app))})
-
-
-def remote_store() -> dict:
-    """The remote store and the key that reaches it, for its section:
-
-    - ``kind``: ``none`` (not in the configuration yet), ``local`` (a path,
-      which needs no key) or ``remote`` (``user@host:path``);
-    - ``address``, and for a remote store ``user``, ``host`` and ``path``;
-    - ``mounted``: the mounted keys there are, offered to the store first;
-    - ``key``: the key made here for it, as ``_list_keys`` gives one, or None;
-    - ``tied``: whether that key is tied to the store's host as it is now.
-    """
-    address = str(read_config(current_app).get("dir_backup_remote") or "").strip()
-    store: dict = {"kind": "none", "address": address,
-                   "mounted": [str(p) for p in key_hosts.mounted_keys()],
-                   "key": next((k for k in _list_keys()
-                                if k["name"] == key_hosts.REMOTE_STORE_KEY), None)}
-    if not address:
-        return store
-    there = remote(address, as_written=True)
-    if not there:
-        store["kind"] = "local"
-        return store
-    store.update(kind="remote", **there._asdict())
-    store["tied"] = bool(store["key"]) and there.host in store["key"]["hosts"]
-    return store
 
 
 def _hosts(text: str) -> tuple[list[str], list[str]]:
@@ -114,7 +55,7 @@ def _hosts(text: str) -> tuple[list[str], list[str]]:
 
 def _make_key(name: str, comment: str) -> str | None:
     """Make an ed25519 key ``name`` without a passphrase; the error, if any."""
-    key_path = _ssh_dir() / name
+    key_path = key_dir() / name
     result = subprocess.run(
         ["ssh-keygen", "-t", "ed25519", "-f", str(key_path), "-C", comment, "-N", "", "-q"],
         capture_output=True,
@@ -131,8 +72,8 @@ def _make_key(name: str, comment: str) -> str | None:
 @bp.route("/")
 @login_required
 def index():
-    return render_template("web/ssh_keys.html", keys=_list_keys(), store=remote_store(),
-                           known_hosts=_config_hosts())
+    return render_template("web/ssh_keys.html", keys=list_keys(), store=remote_store(),
+                           known_hosts=config_hosts())
 
 
 @bp.route("/generate", methods=["POST"])
@@ -149,7 +90,7 @@ def generate():
         flash(_("The name of a key must not contain spaces, dots or slashes."), "danger")
         return redirect(url_for("ssh_keys.index"))
 
-    ssh_dir = _ssh_dir()
+    ssh_dir = key_dir()
     key_path = ssh_dir / name
 
     if key_path.exists() or (ssh_dir / f"{name}.pub").exists():
@@ -170,7 +111,7 @@ def generate():
         key_hosts.tie(ssh_dir, name, hosts)
 
     # Regenerate ssh_config so the new key is offered to its hosts.
-    key_hosts.write_ssh_config(_ssh_dir())
+    key_hosts.write_ssh_config(key_dir())
 
     flash(_("Key '%(name)s' generated successfully.", name=escape(name)), "success")
     return redirect(next_url("ssh_keys.index"))
@@ -184,7 +125,7 @@ def delete():
         flash(_("No key name provided."), "danger")
         return redirect(url_for("ssh_keys.index"))
 
-    ssh_dir = _ssh_dir()
+    ssh_dir = key_dir()
     deleted = []
     for path in [ssh_dir / name, ssh_dir / f"{name}.pub"]:
         if path.exists():
@@ -196,7 +137,7 @@ def delete():
         if ties.pop(name, None) is not None:
             key_hosts.save(ssh_dir, ties)
         # Regenerate ssh_config so the deleted key is no longer offered.
-        key_hosts.write_ssh_config(_ssh_dir())
+        key_hosts.write_ssh_config(key_dir())
         flash(_("Deleted: %(files)s", files=escape(", ".join(deleted))), "success")
     else:
         flash(_("No files found for key '%(name)s'.", name=escape(name)), "warning")
@@ -210,7 +151,7 @@ def hosts():
     """Tie a key to the hosts given, separated by spaces or commas; none: the
     key is offered to every host."""
     # The name is looked up among the keys there are, never made into a path
-    name = next((k["name"] for k in _list_keys()
+    name = next((k["name"] for k in list_keys()
                  if k["name"] == request.form.get("name", "").strip()), None)
     if name is None:
         flash(_("There is no such key."), "warning")
@@ -219,8 +160,8 @@ def hosts():
     if wrong:
         flash(_("Not a host name or address: %(hosts)s.", hosts=escape(", ".join(wrong))), "danger")
         return redirect(next_url("ssh_keys.index"))
-    key_hosts.tie(_ssh_dir(), name, given)
-    key_hosts.write_ssh_config(_ssh_dir())
+    key_hosts.tie(key_dir(), name, given)
+    key_hosts.write_ssh_config(key_dir())
     if given:
         flash(_("Key '%(name)s' is now offered to %(hosts)s only.",
                 name=escape(name), hosts=escape(", ".join(given))), "success")
@@ -241,15 +182,15 @@ def remote_store_generate():
         flash(_("A mounted key reaches the remote store; it is not replaced here."), "warning")
         return redirect(next_url("ssh_keys.index"))
     name = key_hosts.REMOTE_STORE_KEY
-    if (_ssh_dir() / name).exists() or (_ssh_dir() / f"{name}.pub").exists():
+    if (key_dir() / name).exists() or (key_dir() / f"{name}.pub").exists():
         flash(_("A key named '%(name)s' already exists. Delete it first.", name=escape(name)),
               "warning")
         return redirect(next_url("ssh_keys.index"))
     if error := _make_key(name, f"mnemosynce/remote-store/{store['host']}"):
         flash(error, "danger")
         return redirect(next_url("ssh_keys.index"))
-    key_hosts.tie(_ssh_dir(), name, [store["host"]])
-    key_hosts.write_ssh_config(_ssh_dir())
+    key_hosts.tie(key_dir(), name, [store["host"]])
+    key_hosts.write_ssh_config(key_dir())
     flash(_("Key made for the remote store %(host)s: install it with the store's "
             "password, then test it.", host=escape(store["host"])), "success")
     return redirect(next_url("ssh_keys.index"))
@@ -264,8 +205,8 @@ def remote_store_tie():
     if store["kind"] != "remote" or not store["key"]:
         flash(_("There is no key of a remote store to offer."), "warning")
         return redirect(next_url("ssh_keys.index"))
-    key_hosts.tie(_ssh_dir(), key_hosts.REMOTE_STORE_KEY, [store["host"]])
-    key_hosts.write_ssh_config(_ssh_dir())
+    key_hosts.tie(key_dir(), key_hosts.REMOTE_STORE_KEY, [store["host"]])
+    key_hosts.write_ssh_config(key_dir())
     flash(_("The remote store's key is now offered to %(host)s.", host=escape(store["host"])),
           "success")
     return redirect(next_url("ssh_keys.index"))
