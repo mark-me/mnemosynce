@@ -381,8 +381,12 @@ def test_a_folder_that_takes_too_long(ask, run_fails):
     assert (code, answer["success"]) == (200, False) and "took too long" in answer["detail"]
 
 
-@pytest.mark.xfail(strict=True, reason="known issue #294")
-def test_a_folder_in_the_home_folder_is_found(ask, pc):
-    """The backup of me@pc:~/photos works: there the shell of the machine reads the ~."""
-    (pc.home / "photos").mkdir()
-    assert ask("ssh", **LOGIN, path="~/photos")[1]["success"]
+@pytest.mark.parametrize("written, there", [
+    ("~/my photos", "my photos"), ("~", "."), ("photos", "photos")])
+def test_a_folder_in_the_home_folder(ask, pc, written, there):
+    """It is made and found where the backup looks: in the home folder, not in one named ~."""
+    if there != ".":
+        assert not ask("ssh", **LOGIN, path=written)[1]["success"]
+        assert ask("create-dir", **LOGIN, path=written)[1]["success"]
+    assert ask("ssh", **LOGIN, path=written)[1]["success"]
+    assert (pc.home / there).is_dir() and not (pc.home / "~").exists()

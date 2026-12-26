@@ -107,7 +107,7 @@ def remote_store() -> dict:
                                 if k["name"] == key_hosts.REMOTE_STORE_KEY), None)}
     if not address:
         return store
-    there = remote(address, with_path=False)
+    there = remote(address, as_written=True)
     if not there:
         store["kind"] = "local"
         return store

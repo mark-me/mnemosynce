@@ -27,7 +27,7 @@ First the code, so no page is rebuilt twice; then the pages. What Mnemosynce doe
 - ✅ The Connections page checks the user and host before it uses them · [#282](https://github.com/mark-me/mnemosynce/issues/282)
 - The dashboard shows a step that was skipped as skipped, not as failed · [#283](https://github.com/mark-me/mnemosynce/issues/283)
 - ✅ Installing a key works when `authorized_keys` on the other machine has no line end · [#293](https://github.com/mark-me/mnemosynce/issues/293)
-- The connection test finds a folder that starts with `~` · [#294](https://github.com/mark-me/mnemosynce/issues/294)
+- ✅ A folder on another machine can start with `~`, for the home folder there · [#294](https://github.com/mark-me/mnemosynce/issues/294)
 - A login with a dash in front in the configuration is refused · [#298](https://github.com/mark-me/mnemosynce/issues/298)
 
 ### 📌 Not planned yet {#not-planned}

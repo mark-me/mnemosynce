@@ -25,9 +25,7 @@ None at the moment.
 
 ## 🔌 Connections and setup {#connections}
 
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| The connection test does not find a folder that starts with `~`, such as `me@pc:~/photos`, while its backup works. **Make the folder** in the setup wizard then makes a folder that is really named `~`. | Low | A test that fails, or passes on the wrong folder. The backups are right. Until it is fixed, write the full path. | [Source paths](../user/configuration.md#source-path-formats), [#294](https://github.com/mark-me/mnemosynce/issues/294) |
+None at the moment.
 
 ## 📧 Email reports {#email}
 

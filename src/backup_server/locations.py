@@ -37,6 +37,8 @@ def _below(path: str, folder: str) -> str | None:
     """The rest of *path* from *folder*: "" when they are the same, None when it is not in it."""
     if path == folder:
         return ""
+    if folder == ".":  # the home folder on another machine, with a path that starts there
+        return None if path.startswith(("/", "../", "~")) or path == ".." else path
     prefix = folder.rstrip("/") + "/"
     return path[len(prefix):] if path.startswith(prefix) else None
 

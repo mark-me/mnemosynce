@@ -95,7 +95,8 @@ REMOTE_TARGET=""
 REMOTE_PATH=$DIR_TASK_REMOTE
 if [[ "$DIR_TASK_REMOTE" =~ ^([^/:]+):(.*)$ ]]; then
     REMOTE_TARGET=${BASH_REMATCH[1]}
-    REMOTE_PATH=${BASH_REMATCH[2]}
+    # Without the ~ of the home folder, where a login starts: it is quoted below
+    REMOTE_PATH=${BASH_REMATCH[2]#"~/"}
 fi
 REMOTE_SSH=(ssh "${SSH_OPTIONS[@]}")
 if [[ -n "$SSH_CONFIG" ]]; then

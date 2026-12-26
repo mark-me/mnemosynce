@@ -23,10 +23,12 @@ from web.setup_state import remote_locations
 
 SCRIPTS = Path(locations.__file__).parent
 
-# On another machine: the location, its user, its host and its folder there
+# On another machine: the location, its user, its host and its folder there. A command there gets
+# the folder without a ~ (``IN_HOME``), and the pages show it as it is written.
 REMOTE_ONES = [
     ("me@pc:/srv", "me", "pc", "/srv"),
     ("me@pc:~/x", "me", "pc", "~/x"),
+    ("me@pc:~", "me", "pc", "~"),
     ("me@pc:x", "me", "pc", "x"),
     ("me@pc:/a b/c@d:e", "me", "pc", "/a b/c@d:e"),
     ("DOM\\me@nas-2.example.com:/x", "DOM\\me", "nas-2.example.com", "/x"),
@@ -42,6 +44,7 @@ LOCAL_ONES = ["/srv/photos", "photos", "/srv/me@home: photos", "photos/a@b:c", "
 # On another machine, and its folder is not filled in: the forms show it as such, and the
 # engine does not go there
 WITHOUT_FOLDER = "me@pc:"
+IN_HOME = {"~/x": "x", "~": "."}
 
 remote = pytest.mark.parametrize("location, user, host, path", REMOTE_ONES)
 local = pytest.mark.parametrize("location", LOCAL_ONES)
@@ -69,8 +72,9 @@ def _asked(tmp_path, location) -> list[list[str]]:
 def test_the_engine_goes_to_the_other_machine(tmp_path, location, user, host, path):
     calls = _asked(tmp_path, location)
     assert calls and all(f"{user}@{host}" in cmd for cmd in calls)
-    assert target_of(location, "a.txt") == (f"{user}@{host}", f"{path}/a.txt")
-    assert source_dir(location) == path
+    folder = IN_HOME.get(path, path)
+    assert target_of(location, "a.txt") == (f"{user}@{host}", f"{folder}/a.txt")
+    assert source_dir(location) == folder
     assert "-e" in _check(tmp_path, location)._command()
 
 
@@ -91,6 +95,15 @@ def _check(tmp_path, location) -> Check:
 def test_folders_on_one_machine_are_compared_there(location, user, host, path):
     assert locations.places(f"{location}/in/it", f"other@{host.upper()}:{path}") == ["in/it"]
     assert locations.places(f"{location}/in/it", path) == []
+
+
+def test_the_home_folder_is_one_place_with_and_without_its_sign():
+    assert locations.places("me@pc:~/a/b", "me@pc:a") == ["b"]
+    assert locations.places("me@pc:a", "me@pc:~/a/") == [""]
+    assert locations.places("me@pc:backup", "me@pc:~") == ["backup"]
+    assert locations.store_excludes("me@pc:~", ["me@pc:~/backup", "me@pc:/srv"]) == ["/backup/"]
+    for elsewhere in ("~other/a", "/a", "../a", ".."):
+        assert locations.places(f"me@pc:{elsewhere}", "me@pc:~") == []
 
 
 @local

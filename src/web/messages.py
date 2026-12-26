@@ -203,7 +203,7 @@ _TEXTS = (
 
 # What a value in a message is, where it is not just anything
 _VALUES = {
-    "aside": r"/.+",
+    "aside": r".*/.+",  # from the home folder it does not start with a slash
     "code": r"-?\d+",
     "count": r"\d+",
     "damaged": r"no damaged file|\d+ damaged files?",

@@ -209,6 +209,8 @@ A save that changes a remote machine leads to the connection test, as a save in 
 
     A folder on another machine. Mnemosynce logs in there with an SSH key; [SSH keys](ssh-keys.md) says how to make one and put it on that machine.
 
+    A folder in the home folder of that login can be written as `user@hostname:~/photos`.
+
 ## :lucide-database: Databases and other data that changes while it is copied
 
 Copying the files of a running database does not give a backup you can rely on: rsync copies them while the database is writing to them, and a restore of such a copy can be damaged. Back up a **dump** instead, a consistent export the database makes of itself: `before_backup` runs the command that makes it, right before the backup copies.
