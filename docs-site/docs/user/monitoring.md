@@ -172,6 +172,16 @@ A [restore](restoring.md#putting-a-file-back-where-it-came-from) is in the histo
 
 A [check of a snapshot](checking.md) is in the history as well, marked *Check*, or *Monthly check* for the one that runs by itself: which snapshot against what, the files and bytes read, and what it found, with a link to each difference by path. It does not count as a run of the task either.
 
+#### Counting from a moment you choose {#counting-from-a-moment}
+
+Failures from long ago, whose cause is gone, stay in the numbers above the history. Click **Count again from now** to start them over. It is for what you look at: all tasks, or the one you chose. For all tasks, it takes the place of what you chose for one.
+
+- **Only the numbers change**: a backup counts when it started after that moment. Above the history is since when it counts.
+- **No backup is deleted.** They all stay in the history, with their steps and logs.
+- **Nothing else changes**: not the [line at the top of the dashboard](#how-things-are-now), the warnings, how long a backup usually takes, or the weekly summary.
+
+**Count every backup** counts all of them again.
+
 ## :lucide-activity: Progress view
 
 **Navigation → :lucide-activity: Progress**

@@ -402,7 +402,8 @@ def test_a_stopped_run_is_neither_a_success_nor_a_failure(tmp_path):
         db.add_task_run(make_task_status("t0"))
         assert "t0" in db.get_tasks_last_success()
     assert {k: v for k, v in get_summary(path).items() if k.endswith("_runs")} == {
-        "total_runs": 2, "successful_runs": 1, "failed_runs": 0, "stopped_runs": 1}
+        "total_runs": 2, "successful_runs": 1, "failed_runs": 0, "stopped_runs": 1,
+        "has_runs": True}
     assert get_summary(path, "t0")["success_rate"] == 100
 
 

@@ -71,7 +71,7 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.4.0 | [Setup without YAML](setup-without-yaml.md) | Released | [#251](https://github.com/mark-me/mnemosynce/issues/251) |
 | v1.5.0 | [One place for each thing in the code](one-place-in-the-code.md) | Done | [#276](https://github.com/mark-me/mnemosynce/issues/276) |
 | v1.5.0 | [A calmer Schedule page](calmer-schedule.md) | Done | [#277](https://github.com/mark-me/mnemosynce/issues/277) |
-| v1.5.0 | [A dashboard that says how things are now](dashboard-now.md) | In progress | [#278](https://github.com/mark-me/mnemosynce/issues/278) |
+| v1.5.0 | [A dashboard that says how things are now](dashboard-now.md) | Done | [#278](https://github.com/mark-me/mnemosynce/issues/278) |
 | v1.5.0 | [A calmer Snapshots page](calmer-snapshots.md) | Planned | [#279](https://github.com/mark-me/mnemosynce/issues/279) |
 | v1.5.0 | [Buttons and colours that mean something](buttons-and-colours.md) | Planned | [#280](https://github.com/mark-me/mnemosynce/issues/280) |
 | None | [More than one remote store](more-remote-stores.md) | Not planned | [#195](https://github.com/mark-me/mnemosynce/issues/195) |

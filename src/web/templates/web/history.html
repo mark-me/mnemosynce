@@ -36,15 +36,31 @@
 </div>
 {% endif %}
 
-{% if summary.total_runs %}
+{% if summary.has_runs %}
 <!-- The backup runs counted; a restore or a check is no backup -->
-<p class="d-flex flex-wrap column-gap-3 row-gap-1 mb-3" id="run-counts">
+<p class="d-flex flex-wrap column-gap-3 row-gap-1 mb-1" id="run-counts">
   <span>{% trans count=summary.total_runs %}<strong>{{ count }}</strong> backup{% pluralize %}<strong>{{ count }}</strong> backups{% endtrans %}</span>
   <span><i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i>{% trans count=summary.successful_runs %}<strong>{{ count }}</strong> successful{% endtrans %}</span>
   <span><i class="bi bi-x-circle-fill {{ "text-danger" if summary.failed_runs else "text-secondary" }} me-1" aria-hidden="true"></i>{% trans count=summary.failed_runs %}<strong>{{ count }}</strong> failed{% endtrans %}</span>
   {% if summary.stopped_runs %}<span><i class="bi bi-stop-circle-fill text-secondary me-1" aria-hidden="true"></i>{% trans count=summary.stopped_runs %}<strong>{{ count }}</strong> stopped{% endtrans %}</span>{% endif %}
   {% if summary.success_rate is not none %}<span class="text-body-secondary">{{ help.hint(_("Success rate: %(rate)s%%", rate=summary.success_rate), _("Without the runs that were stopped")) }}</span>{% endif %}
 </p>
+<form method="post" action="{{ url_for('dashboard.count_runs') }}" id="count-from"
+      class="d-flex flex-wrap align-items-center column-gap-3 row-gap-1 mb-3 small text-body-secondary">
+  {{ csrf_field() }}
+  {% if task_name %}<input type="hidden" name="task" value="{{ task_name }}">{% endif %}
+  <span class="text-break">
+    {% if summary.since %}{% trans when=summary.since %}Counted since {{ when }}.{% endtrans %}
+    {% else %}{{ _("Every backup counts.") }}{% endif %}
+    {% for other in summary.apart %}{% if other.since %}{% trans task=other.task, when=other.since %}{{ task }} since {{ when }}.{% endtrans %}{% else %}{% trans task=other.task %}{{ task }} from the start.{% endtrans %}{% endif %} {% endfor %}
+    {{ help.help_link("user/monitoring", "counting-from-a-moment", _("Counting from a moment in the documentation")) }}
+  </span>
+  <button type="submit" class="btn btn-sm btn-outline-secondary"
+          data-confirm="{{ _('Count the backups of %(task)s from now? No backup is deleted: they all stay in the history.', task=task_name) if task_name else _('Count the backups of all tasks from now? No backup is deleted: they all stay in the history.') }}">{{ _("Count again from now") }}</button>
+  {% if summary.since or summary.apart %}
+  <button type="submit" name="again" value="1" class="btn btn-sm btn-outline-secondary">{{ _("Count every backup") }}</button>
+  {% endif %}
+</form>
 {% endif %}
 
 {% if runs %}

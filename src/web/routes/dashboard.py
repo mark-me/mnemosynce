@@ -8,12 +8,14 @@ to ``/setup/``.
 GET /dashboard/              — how the backups are now, the last result per task, recent runs
 GET /dashboard/history       — the runs counted and listed, by page (all tasks or one task)
 GET /dashboard/history/<task> — history filtered to one task
+POST /dashboard/history/count — count the runs from now, or all of them again
 POST /dashboard/missed/dismiss — stop warning of a missed run
 POST /dashboard/store/accept — use a store that is not the one used before
 POST /dashboard/source/accept — back up a source that has no files any more
 """
 
 import logging
+import time
 from datetime import datetime
 
 from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
@@ -382,3 +384,25 @@ def history(task_name: str = None):
         page=page,
         has_more=has_more,
     )
+
+
+@bp.route("/history/count", methods=["POST"])
+@login_required
+@setup_complete_required
+def count_runs():
+    """Count the runs in the history from now, or with ``again`` every run: those of the task in
+    the ``task`` form field, or of all tasks without one. Only the numbers at the top of the
+    history change; no run is deleted."""
+    db = _db_path()
+    name = request.form.get("task")
+    task = next((t for t in get_summary(db)["tasks"] if t == name), None)
+    if (name and task is None) or not db.exists():
+        return redirect(url_for("dashboard.history"))
+    again = "again" in request.form
+    with LogDB(db) as log_db:
+        log_db.count_runs_from(None if again else time.time(), task)
+    logger.info("The history counts %s of %s", "every run" if again else "the runs from now",
+                f"task '{task}'" if task else "all tasks")
+    flash(_("Every backup counts again.") if again
+          else _("The backups are counted from now. They are all still in the history."), "success")
+    return redirect(url_for("dashboard.history", task_name=task))

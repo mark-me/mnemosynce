@@ -8,6 +8,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- The numbers above the history can start again: **Count again from now**, for all tasks or for one, leaves failures from long ago out of the success rate. No backup is deleted, and **Count every backup** counts them all again ([#307](https://github.com/mark-me/mnemosynce/issues/307))
+
 ### 🔄 Changed
 
 - The SSH keys step of the setup wizard says what a key's name can have, and links to how to copy a key to another machine, as the SSH keys page does ([#288](https://github.com/mark-me/mnemosynce/issues/288))

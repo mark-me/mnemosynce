@@ -341,7 +341,7 @@ Key functions:
 
 | Function | Returns |
 |----------|---------|
-| `get_summary(db_path, task_name=None)` | Of all tasks or of one: total, successful, failed and stopped runs, and the success rate; the name of every task that ran |
+| `get_summary(db_path, task_name=None)` | Of all tasks or of one: total, successful, failed and stopped runs, and the success rate, from the moment in `count_from` when there is one; the name of every task that ran |
 | `get_last_results(db_path)` | Per task its last run, and the last one that nobody stopped: the result and when it started |
 | `get_task_history(db_path, task_name, limit)` | Paginated list of runs with step details, newest first, the restores of `restore_run` and the checks of `check_run` among them: `kind` is `backup`, `restore` or `check`; a restore has the one step `restore`, a check the one step `check` with `id_check` and `monthly`, and both `going` while they run |
 | `get_step_estimates(db_path, step, runs)` | Per task, the median duration in seconds of *step* over its last *runs* successful runs; for the progress bars |

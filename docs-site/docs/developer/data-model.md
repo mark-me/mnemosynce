@@ -65,6 +65,9 @@ erDiagram
     store_marker {
         text store PK
     }
+    count_from {
+        text id_task PK
+    }
     empty_source {
         text id_task PK
     }
@@ -76,6 +79,7 @@ erDiagram
     TASK ||..o{ run_open : "is running"
     TASK ||..o{ notice : "was interrupted or missed"
     TASK ||..o| stale : "is watched"
+    TASK ||..o| count_from : "is counted from"
     TASK ||..o{ space_count : "takes, locally"
     TASK ||..o{ remote_space_count : "takes, remotely"
     TASK ||..o{ restore_run : "was restored"
@@ -106,6 +110,7 @@ The lines are dotted because the database does not enforce them: there is no tab
 | `store_warning_state` | A store (`local` or `remote`), in the warning that it fills up | `store` | Current |
 | `store_marker` | A store by its path: whether it had its marker, whether it was accepted without, and since when it is refused (see [the backup engine](backup-engine.md#whether-a-store-is-the-one-used-before-store_markerpy)) | `store` | Current |
 | `empty_source` | A task whose source has no files while its newest snapshot has: the source, whether it was accepted so, and since when no backup is made of it (see [the backup engine](backup-engine.md#a-source-without-files)) | `id_task` | Current |
+| `count_from` | From when the history counts the runs: of a task, or of all tasks with an empty name; `0` counts every run. No row: every run (see [the dashboard's data](web-app.md#dashboard-data-dashboard_datapy)) | `id_task` | Current |
 | `restore_run` | One restore to the source | `id` | History |
 | `check_run` | One check of a snapshot against the remote store or the source | `id` | History |
 | `summary` | When the last weekly summary was sent | `id`, always 1 | Current |
