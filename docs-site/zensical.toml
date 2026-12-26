@@ -127,6 +127,8 @@ nav = [
         { "The dashboard now"            = "project/features/dashboard-now.md" },
         { "The Snapshots page"           = "project/features/calmer-snapshots.md" },
         { "Buttons and colours"          = "project/features/buttons-and-colours.md" },
+        { "More than one dump"           = "project/features/several-dumps.md" },
+        { "Recognise a database or app"  = "project/features/recognise-databases.md" },
       ]},
       { "Not planned" = [
         { "More than one remote store"   = "project/features/more-remote-stores.md" },

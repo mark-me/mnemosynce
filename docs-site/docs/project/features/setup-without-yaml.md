@@ -35,7 +35,7 @@ The steps for the SSH keys, the connections and the schedule follow as they do n
 
 ## Not included
 
-- Recognising a database or an app in the source; see the [ideas](../ideas.md#backups).
+- [Recognising a database or an app](recognise-databases.md) in the source; that is planned for v1.6.0.
 - Settings of the environment, such as the password of the web UI.
 
 ## Done when
