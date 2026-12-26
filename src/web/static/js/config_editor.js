@@ -55,10 +55,19 @@
 
   editor.on("change", () => { textarea.value = editor.getValue(); });
   let savedValue = editor.getValue();
+  const next = document.getElementById("next-btn");
+  const GREY_TO_FILLED = ["btn-outline-secondary", "btn-primary"];
+  const FILLED_TO_GREY = ["btn-primary", "btn-outline-secondary"];
   editor.on("change", () => {
     const dirty = editor.getValue() !== savedValue;
     status.textContent = dirty ? _("Unsaved changes") : "";
     status.className   = dirty ? "ms-auto text-warning small" : "ms-auto text-secondary small";
+    // In the setup wizard the main button goes on, but saves first what is not saved yet
+    if (next) {
+      next.classList.replace(...(dirty ? FILLED_TO_GREY : GREY_TO_FILLED));
+      form.querySelector("button[type=submit]").classList.replace(
+        ...(dirty ? GREY_TO_FILLED : FILLED_TO_GREY));
+    }
   });
   form.addEventListener("submit", () => {
     savedValue = editor.getValue();

@@ -418,10 +418,11 @@ def test_the_colours_of_every_state(page, demo):
         + ['success', 'danger', 'warning', 'info', 'secondary'].map(a =>
           `<div class="alert alert-${a}"><p>Text <a class="alert-link" href="#x">link</a>
            <code>code</code></p>
-           <button class="btn btn-sm btn-outline-secondary">Do it</button></div>`).join('')
-        + ['primary', 'secondary', 'success', 'danger', 'warning', 'info'].map(b =>
+           <button class="btn btn-sm btn-outline-secondary">Do it</button>
+           <button class="btn btn-sm btn-warning">Go on</button></div>`).join('')
+        + ['primary', 'danger', 'warning'].map(b =>
           `<button class="btn btn-${b}">${b}</button>`).join(' ')
-        + ['secondary', 'success', 'danger', 'warning'].map(b =>
+        + ['secondary', 'danger'].map(b =>
           `<button class="btn btn-outline-${b}">${b}</button>`).join(' ');
     }""", [texts, badges])
     wrong = [w for w in _axe(page) if w.startswith("color-contrast")]

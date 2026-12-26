@@ -100,6 +100,20 @@ A form in the wizard posts to the route of the ordinary page with `?next=` and t
 
 **Moving to another server** (`routes/transfer.py`, `/transfer`; `web/transfer.py`). `collect()` reads what an export holds: `backup_config.yml`, `config_history/`, the keys in the SSH folder with `key_hosts.json` and `known_hosts`, and `log.db` through SQLite's backup, so it is consistent while a run writes, with `manifest.json` saying what it holds. `encrypt()` writes `MNEMOSYNCE-EXPORT\n`, a JSON header (format, version, scrypt parameters, salt, nonce) and the gzipped tar encrypted with AES-256-GCM, with the header as associated data, under a key that scrypt derives from the password (N=2^17, r=8, p=1). `decrypt()` refuses a file that is not an export, a newer format or version, and a wrong password or damaged file, which GCM cannot tell apart; it bounds the scrypt parameters of the header. `unpack()` reads only the member names in `_MEMBER_RE`, and `apply()` writes each to a path of its own: it keeps the current configuration in the history, adds the other server's versions, writes the keys (private `0600`), adds the host keys, merges the ties, replaces the run history through SQLite's backup, and writes the configuration as source `import`. Between opening and confirming, the decrypted archive is held in `<DATA_ROOT>/.import/<token>` (`0600`, an hour at most); the token is looked up among the files there, never made into a path. The password is never stored.
 
+### Buttons and their colours {#buttons}
+
+A colour means one thing, so the button you most likely need stands out:
+
+| Class | For |
+| ----- | --- |
+| `btn-primary` | The main action of the page, at most one: saving a form, going to the next step. None on a page with several equal actions, such as the Connections page, or one that only shows something |
+| `btn-outline-secondary` | Every other button; with `active` for the choice that is shown |
+| `btn-outline-danger` | What removes something, and stopping a run |
+| `btn-danger` | The main action of a page when it removes or replaces something, such as deleting a task |
+| `btn-warning` | Going on after a warning, inside its `.alert`, next to the page's own main button |
+
+Bootstrap's other colours are not used for buttons. Green, yellow and red elsewhere say how something is, so an icon that only decorates has none. When the main action depends on the state, the template picks one, as `main` in `_ssh_keys.html` and `wizard_schedule.html`. A new page goes into `FILLED` in `test_buttons.py`, with its filled button or none.
+
 ### For everyone — `static/js/a11y.js` {#for-everyone}
 
 `base.html` loads `a11y.js` on every page, before the page's own scripts. The test is described under [Checking accessibility](testing.md#checking-accessibility); this is what a page does for it:

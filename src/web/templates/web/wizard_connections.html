@@ -7,7 +7,7 @@
 
 {% block wizard_content %}
 <div class="mb-1">
-  <h1 class="h5 mb-0"><i class="bi bi-wifi me-2 text-success" aria-hidden="true"></i>{{ _("Test Connections") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
+  <h1 class="h5 mb-0"><i class="bi bi-wifi me-2" aria-hidden="true"></i>{{ _("Test Connections") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
 </div>
 <p class="text-body-secondary small mb-3">
   {% trans %}Check that this server can reach every other machine and your mail server. The
@@ -53,7 +53,7 @@
                  class="form-control form-control-sm"
                  placeholder="{{ _('Password on that machine') }}" autocomplete="off"
                  aria-label="{{ _('The password of %(login)s', login=rh.user ~ '@' ~ rh.host) }}">
-          <button class="btn btn-warning btn-sm"
+          <button class="btn btn-outline-secondary btn-sm"
                   id="copy-submit-{{ number }}"
                   onclick="copyKey({{ number }})">
             {{ _("Install") }}

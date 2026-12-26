@@ -43,7 +43,7 @@
 <div class="d-flex gap-2">
   <form method="post" action="{{ url_for('transfer.import_apply', token=token) }}">
     {{ csrf_field() }}
-    <button type="submit" class="btn btn-primary" {% if running %}disabled{% endif %}>
+    <button type="submit" class="btn {{ 'btn-danger' if replaces else 'btn-primary' }}" {% if running %}disabled{% endif %}>
       <i class="bi bi-box-arrow-in-down me-1" aria-hidden="true"></i>{{ _("Import") }}</button>
   </form>
   <form method="post" action="{{ url_for('transfer.import_cancel', token=token) }}">

@@ -63,7 +63,7 @@
         {% for s in snapshots %}<option {% if loop.first %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
       </select>
     </div>
-    <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-arrow-left-right me-1" aria-hidden="true"></i>{{ _("Compare") }}</button>
+    <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left-right me-1" aria-hidden="true"></i>{{ _("Compare") }}</button>
     {{ help.help_link("user/restoring", "what-changed-between-two-snapshots", _("What changed between two snapshots in the documentation")) }}
   </form>
 </details>

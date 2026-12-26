@@ -38,11 +38,11 @@
           {% else %}
           <span class="badge bg-warning text-dark" id="target-badge-{{ loop.index }}">{{ _("Not tested") }}</span>
           {% endif %}
-          <button class="btn btn-outline-warning btn-sm" id="target-trust-{{ loop.index }}"
+          <button class="btn btn-outline-secondary btn-sm" id="target-trust-{{ loop.index }}"
                   data-host="{{ t.host }}" onclick="runTargetTrust({{ loop.index }})">
             <i class="bi bi-shield-plus me-1" aria-hidden="true"></i>{{ _("Trust host key") }}
           </button>
-          <button class="btn btn-primary btn-sm" id="target-btn-{{ loop.index }}"
+          <button class="btn btn-outline-secondary btn-sm" id="target-btn-{{ loop.index }}"
                   data-user="{{ t.user }}" data-host="{{ t.host }}" data-path="{{ t.path }}"
                   onclick="runTargetTest({{ loop.index }})">
             <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Test") }}
@@ -89,7 +89,7 @@
         <input type="text" class="form-control form-control-sm"
                id="trust-host" placeholder="nas">
       </div>
-      <button class="btn btn-warning btn-sm w-100" id="trust-btn"
+      <button class="btn btn-outline-secondary btn-sm w-100" id="trust-btn"
               onclick="runTrust()">
         <i class="bi bi-shield-plus me-1" aria-hidden="true"></i>{{ _("Trust host key") }}
       </button>

@@ -69,7 +69,7 @@
         <tr>
           <td class="text-break">
             {% if e.kind == "dir" %}
-            <i class="bi bi-folder-fill text-warning me-1" aria-hidden="true"></i><a href="{{ url_for('snapshots.browse', task=task, snapshot=snapshot, path=e.path) }}">{{ e.name }}</a>
+            <i class="bi bi-folder-fill text-body-secondary me-1" aria-hidden="true"></i><a href="{{ url_for('snapshots.browse', task=task, snapshot=snapshot, path=e.path) }}">{{ e.name }}</a>
             {% elif e.kind == "link" %}
             <i class="bi bi-link-45deg text-body-secondary me-1" aria-hidden="true"></i>{{ e.name }}
             <span class="small text-body-secondary">→ {{ e.target }} {{ _("(a link, not followed)") }}</span>

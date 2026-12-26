@@ -1,7 +1,8 @@
 {#- The remote store and the key that reaches it: ``ssh_keys.remote_store()``.
-    ``next`` is the page to come back to after a form, such as setup.step_ssh_keys. -#}
+    ``next`` is the page to come back to after a form, such as setup.step_ssh_keys;
+    ``main`` says that making the key is the main action of the page. -#}
 {% import "web/_help.html" as help %}
-{% macro section(store, next=none) -%}
+{% macro section(store, next=none, main=false) -%}
 {% set back = "?next=" ~ next if next else "" %}
 <div class="card shadow-sm mb-4" id="remote-store-key">
   <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
@@ -34,7 +35,7 @@
           {{ csrf_field() }}
           <div class="alert alert-warning py-2 small mb-0 d-flex flex-wrap align-items-center gap-2">
             {% trans host=store.host %}The key is not offered to {{ host }}, the store's host now.{% endtrans %}
-            <button type="submit" class="btn btn-sm btn-warning">{% trans host=store.host %}Offer it to {{ host }}{% endtrans %}</button>
+            <button type="submit" class="btn btn-sm btn-outline-secondary">{% trans host=store.host %}Offer it to {{ host }}{% endtrans %}</button>
           </div>
         </form>
         {% endif %}
@@ -43,7 +44,7 @@
           {{ csrf_field() }}
           <p class="small text-body-secondary mb-2">{% trans host=store.host %}No key reaches the store yet. Make one here: it is
             kept in the data folder and offered to {{ host }} only.{% endtrans %}</p>
-          <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-key me-1" aria-hidden="true"></i>{{ _("Make a key for it") }}</button>
+          <button type="submit" class="btn btn-sm {{ 'btn-primary' if main else 'btn-outline-secondary' }}"><i class="bi bi-key me-1" aria-hidden="true"></i>{{ _("Make a key for it") }}</button>
         </form>
       {% endif %}
 
@@ -53,16 +54,16 @@
            data-trust-url="{{ url_for('connections.trust_host_key') }}"
            data-install-url="{{ url_for('connections.copy_key') }}"
            data-test-url="{{ url_for('connections.test_ssh') }}">
-        <button type="button" class="btn btn-sm btn-outline-warning" data-action="trust">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="trust">
           <i class="bi bi-shield-check me-1" aria-hidden="true"></i>{{ _("Trust host key") }}</button>
         {% if store.key %}
         <div class="input-group input-group-sm" style="max-width: 22rem">
           <input type="password" class="form-control" data-password placeholder="{{ _("The store's password") }}"
                  aria-label="{{ _('The password of %(login)s', login=store.user ~ '@' ~ store.host) }}" autocomplete="off">
-          <button type="button" class="btn btn-warning" data-action="install">{{ _("Install it") }}</button>
+          <button type="button" class="btn btn-outline-secondary" data-action="install">{{ _("Install it") }}</button>
         </div>
         {% endif %}
-        <button type="button" class="btn btn-sm btn-success" data-action="test">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="test">
           <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Test") }}</button>
       </div>
       {% if store.key %}<div class="form-text">{% trans %}The password is used once, to put the key in the store's

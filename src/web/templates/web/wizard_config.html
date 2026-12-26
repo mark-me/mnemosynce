@@ -12,7 +12,7 @@
 
 {% block wizard_content %}
 <div class="d-flex align-items-center gap-2 mb-1">
-  <h1 class="h5 mb-0"><i class="bi bi-file-earmark-code me-2 text-primary" aria-hidden="true"></i>{{ _("Configuration") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
+  <h1 class="h5 mb-0"><i class="bi bi-file-earmark-code me-2" aria-hidden="true"></i>{{ _("Configuration") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
   {% if file_exists and not errors and not example_task %}
     <span class="badge bg-success">{{ _("Saved") }}</span>
   {% else %}
@@ -49,11 +49,11 @@
       <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Back") }}
     </a>
     {% endif %}
-    <button type="submit" class="btn btn-primary">
+    <button type="submit" class="btn {{ 'btn-outline-secondary' if next_url else 'btn-primary' }}">
       <i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ _("Save configuration") }}
     </button>
     {% if next_url %}
-      <a href="{{ next_url }}" class="btn btn-outline-secondary ms-auto">
+      <a href="{{ next_url }}" class="btn btn-primary ms-auto" id="next-btn">
         {{ _("Next") }} <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
       </a>
     {% endif %}

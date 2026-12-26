@@ -5,7 +5,11 @@
 {% import "web/_remote_store_key.html" as remote %}
 {% import "web/_key_hosts.html" as ties %}
 {% set back = "?next=" ~ next_step if next_step else "" %}
-{{ remote.section(store, next_step) }}
+{# The main action: going on in the wizard once there is a key, else the key the store has not, else
+   a new one #}
+{% set main = "next" if next_step and keys
+   else ("store" if store.kind == "remote" and not store.key and not store.mounted else "new") %}
+{{ remote.section(store, next_step, main == "store") }}
 {{ ties.datalist(known_hosts) }}
 
 <!-- Generate new key -->
@@ -44,7 +48,7 @@
                  placeholder="backup-server/laptop">
         </div>
         <div class="col-12 col-sm-3">
-          <button type="submit" class="btn {{ 'btn-warning' if next_step else 'btn-primary' }} btn-sm w-100">
+          <button type="submit" class="btn {{ 'btn-primary' if main == "new" else 'btn-outline-secondary' }} btn-sm w-100">
             <i class="bi bi-key me-1" aria-hidden="true"></i>{{ _("Generate") }}
           </button>
         </div>
@@ -62,7 +66,7 @@
   <div class="card shadow-sm {{ 'mb-2' if next_step else 'mb-3' }}">
     <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
       <span class="fw-semibold{{ ' small' if next_step }}">
-        <i class="bi bi-key-fill text-warning me-2" aria-hidden="true"></i>{{ key.name }}
+        <i class="bi bi-key-fill me-2" aria-hidden="true"></i>{{ key.name }}
       </span>
       <form method="post" action="{{ url_for('ssh_keys.delete') }}{{ back }}"
             data-confirm="{{ _("Delete key '%(name)s'? This cannot be undone.", name=key.name) }}">

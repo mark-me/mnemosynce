@@ -8,7 +8,7 @@
   <h1 class="h4 mb-0"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>{{ _("Schedule") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
   <form method="post" action="{{ url_for('schedule.run_now') }}" id="run-now-form" class="ms-auto">
     {{ csrf_field() }}
-    <button type="submit" class="btn btn-success btn-sm" id="run-now-btn"
+    <button type="submit" class="btn btn-outline-secondary btn-sm" id="run-now-btn"
             title="{{ _('Start all tasks right away, whatever the schedule.') }}">
       <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run now") }}
     </button>

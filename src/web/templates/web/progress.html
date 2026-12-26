@@ -87,7 +87,7 @@
     <!-- Run now button — mirrors the schedule page -->
     <form method="post" action="{{ url_for('schedule.run_now') }}">
       {{ csrf_field() }}
-      <button type="submit" class="btn btn-sm btn-success" id="run-btn"
+      <button type="submit" class="btn btn-sm btn-primary" id="run-btn"
               {% if snap.active %}disabled{% endif %}>
         <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run now") }}
       </button>

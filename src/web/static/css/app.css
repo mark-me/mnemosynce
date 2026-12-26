@@ -58,9 +58,7 @@
 .text-warning   { color: var(--ink-warning) !important; }
 .text-info      { color: var(--ink-info) !important; }
 .btn-outline-secondary { --bs-btn-color: var(--ink-secondary); --bs-btn-border-color: var(--ink-secondary); }
-.btn-outline-success   { --bs-btn-color: var(--ink-success);   --bs-btn-border-color: var(--ink-success); }
 .btn-outline-danger    { --bs-btn-color: var(--ink-danger);    --bs-btn-border-color: var(--ink-danger); }
-.btn-outline-warning   { --bs-btn-color: var(--ink-warning);   --bs-btn-border-color: var(--ink-warning); }
 
 /* ---- Where the keyboard is -------------------------------- */
 /* :root, to go before Bootstrap, which takes the outline off its own parts */
