@@ -42,6 +42,7 @@ from flask import (
 from markupsafe import escape
 
 from backup_server.config_file import email_addresses
+from backup_server.remote import remote
 from web import settings_form, task_form
 from web.auth import login_required
 from web.config_file import parse, read_config, read_file, tasks_of
@@ -57,8 +58,10 @@ from web.config_forms import (
 )
 from web.config_save import file_errors, save_config
 from web.config_text import add_task
+from web.found_in_source import look_in
 from web.i18n import N_, _
 from web.mail import server_label
+from web.redirects import next_endpoint
 from web.routes.connections import notifications
 from web.scheduler import get_job_status, load_schedule
 from web.setup_state import (
@@ -68,6 +71,7 @@ from web.setup_state import (
     mark_setup_complete,
     mark_setup_unfinished,
     remote_locations,
+    tested_hosts,
     was_finished,
 )
 from web.ssh_keys import config_hosts, list_keys, remote_store
@@ -361,6 +365,9 @@ def _render_task(values: dict, old_name: str | None = None, errors: list[str] | 
         errors=errors or [],
         logins=[location["target"] for location in remote_locations(config)],
         has_tasks=status["tasks"],
+        # The Connections step opens the form of a task too, and gets the user back
+        back=next_endpoint("setup.step_tasks" if status["tasks"] else "setup.step_stores"),
+        **task_form.before_context(values),
     ), 422 if errors else 200
 
 
@@ -412,8 +419,8 @@ def _missing_in_task(form) -> list[str]:
 @bp.route("/tasks/save", methods=["POST"])
 @login_required
 def save_task():
-    """Write the name, the source and what to leave out of a task, checked as
-    the task form does, and show the tasks."""
+    """Write what the step asks of a task, checked as the task form does, and
+    show the tasks, or the Connections step with ``?next=``."""
     if elsewhere := _not_for_the_task_form():
         return elsewhere
     form = request.form
@@ -421,11 +428,10 @@ def save_task():
     if not errors:
         written, errors = written_task(form, task_form.apply_setup)
     if written is None or errors:
-        values = {key: form.get(key, "") for key in task_form.form_values(None)}
-        return _render_task(values, form.get("old_name") or None, errors)
+        return _render_task(task_form.typed_values(form), form.get("old_name") or None, errors)
     return save_config(written, "setup",
                        _("Task '%(task)s' saved.", task=escape(form["name"].strip())),
-                       done="setup.step_tasks", test_next=False)
+                       done=next_endpoint("setup.step_tasks"), test_next=False)
 
 
 @bp.route("/tasks/check", methods=["POST"])
@@ -440,6 +446,33 @@ def check_task():
         if written and not errors:
             notes = missing_source(written, request.form["name"].strip())
     return jsonify({"errors": errors, "notes": notes, "next_runs": []})
+
+
+def _found_in(task: dict) -> dict | None:
+    """The databases and apps in the source of a task, as ``look_in`` gives them; None when
+    there is nothing to say. A machine is looked at once its connection test passed: before
+    that it cannot be read, or its key is not trusted yet."""
+    there = remote((task.get("dir_source") or "").strip())
+    if there and there.login not in tested_hosts(current_app):
+        return None
+    found = look_in(task)
+    return None if found is None or found["nothing"] else found
+
+
+@bp.route("/tasks/look", methods=["POST"])
+@login_required
+def look_in_task():
+    """The databases and apps in the source of the task as typed, or null."""
+    values = task_form.task_values(request.form)
+    return jsonify(_found_in({name: value for name, value in values.items()
+                              if value is not None}))
+
+
+@bp.route("/tasks/<name>/look", methods=["POST"])
+@login_required
+def look_in_saved_task(name: str):
+    """The same for a task in the configuration, for the Connections step."""
+    return jsonify(_found_in(task_or_404(read_config(current_app), name)))
 
 
 # ---------------------------------------------------------------------------
@@ -532,6 +565,17 @@ def step_ssh_keys():
 # ---------------------------------------------------------------------------
 
 
+def _tasks_on(login: str, config: dict) -> list[dict]:
+    """The tasks with their source on a machine, each with where to look in it and its form."""
+    return [{"name": task["name"],
+             "look": url_for("setup.look_in_saved_task", name=task["name"]),
+             "edit": url_for("setup.edit_task", name=task["name"],
+                             next="setup.step_connections")}
+            for task in tasks_of(config)
+            if (there := remote(str(task.get("dir_source") or "").strip()))
+            and there.login == login and task.get("name")]
+
+
 @bp.route("/connections")
 @login_required
 def step_connections():
@@ -567,6 +611,8 @@ def step_connections():
         rh["public_key"] = key["public_key"] if key else None
     # Pre-fill the email test field with the report recipient from config.
     config = read_file(app).settings
+    for rh in ctx["remote_hosts"]:
+        rh["tasks"] = _tasks_on(rh["target"], config)
     ctx["email_report"] = config.get("email_report", "")
     ctx["mail_server"] = server_label(app)
     ctx.update(notifications(app))

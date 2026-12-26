@@ -1,5 +1,6 @@
 """The databases and apps in the source, on the task form in a browser (#325): "Use this" with the
-keyboard, what it fills in and what it leaves as it is, and looking again.
+keyboard, what it fills in and what it leaves as it is, and looking again; and in the setup
+wizard (#326), at the Tasks step and at the Connections step.
 
 These run with the accessibility tests, which have Chromium, and are skipped or fail without it
 as they do. What is found is real: SQLite files and a Vaultwarden folder on this machine.
@@ -55,6 +56,31 @@ def form(new_server, chromium, finished, tmp_path, monkeypatch):  # noqa: F811
     assert problems == []
 
 
+@pytest.fixture
+def wizard(new_server, chromium):  # noqa: F811
+    """Logged in with the stores filled in, on a phone; an error in a script fails the test."""
+    base, data = new_server
+    page = chromium.new_context(base_url=base, locale="en-GB", reduced_motion="reduce",
+                                viewport={"width": 390, "height": 800}).new_page()
+    page.set_default_timeout(15_000)
+    problems = []
+    page.on("pageerror", lambda exc: problems.append(str(exc)))
+
+    def start(remote, tasks="[]"):
+        config = data / "backup_config.yml"
+        config.write_text(f"dir_backup_local: {data}/local\ndir_backup_remote: {remote}\n"
+                          f"tasks: {tasks}\n")
+        page.goto("/login")
+        page.fill("input[name=username]", LOGIN[0])
+        page.fill("input[name=password]", LOGIN[1])
+        page.click("main button[type=submit]")
+        page.wait_for_url(lambda url: "/login" not in url)
+        return page, data, config
+
+    yield start
+    assert problems == []
+
+
 def _wait(page, text):
     page.wait_for_selector(f"#found-in-source [data-status]:has-text('{text}')")
 
@@ -106,3 +132,65 @@ def test_a_task_is_saved_while_it_still_looks(form):
     _wait(page, "Looking for databases in the source")
     page.click("#task-form button[type=submit]")
     page.wait_for_url("**/tasks/")
+
+
+def test_the_tasks_step_of_the_wizard(wizard, tmp_path):
+    page, data, config = wizard(tmp_path / "remote")
+    (data / "photos").mkdir()
+    _database(data / "apps/notes.db")
+    page.goto("/setup/tasks")
+    page.fill("#name", "Apps")
+    with page.expect_response("**/setup/tasks/look"):
+        page.fill("#source-path", str(data / "photos"))
+        page.keyboard.press("Tab")
+    page.wait_for_selector("#found-in-source", state="hidden")
+    assert not page.is_visible("#before-blocks"), "without a database the step is as it was"
+
+    page.fill("#source-path", str(data / "apps"))
+    page.keyboard.press("Tab")
+    _wait(page, "Found 1 database or app in the source.")
+    page.focus("[data-found] button")
+    page.keyboard.press("Enter")
+    assert page.evaluate("document.activeElement.id") == "before-dump"
+    assert page.input_value("#dump-file") == str(data / "apps/notes.db")
+    assert _axe(page) == []
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.click("#task-form button[type=submit]")
+    page.wait_for_selector("#task-list")
+    assert yaml.safe_load(config.read_text())["tasks"] == [
+        {"name": "Apps", "dir_source": str(data / "apps"),
+         "before_backup": {"sqlite": {"file": str(data / "apps/notes.db")}}}]
+
+
+def test_the_connections_step_of_the_wizard(wizard, pc):
+    (pc.home / "store").mkdir()
+    (pc.home / "photos").mkdir()
+    _database(pc.home / "apps/notes.db")
+    page, _data, config = wizard(f"me@pc:{pc.home}/store", f"""
+  - name: photos
+    dir_source: me@pc:{pc.home}/photos
+  - name: apps
+    dir_source: me@pc:{pc.home}/apps""")
+    page.goto("/setup/connections")
+    assert not page.is_visible("#found-1")
+    page.click("#ssh-btn-1")
+    link = page.wait_for_selector("#found-1 a")
+    page.wait_for_function("!document.querySelector('#found-1').textContent.includes('Looking')")
+    text = page.inner_text("#found-1")
+    assert "SQLite in notes.db" in text and "photos" not in text
+    assert "SQLite in notes.db" in page.text_content("#announcer")
+    assert _axe(page) == []
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+    link.focus()
+    page.keyboard.press("Enter")
+    page.wait_for_url("**/setup/tasks/apps/edit**")
+    page.click("[data-found] button")
+    with page.expect_response("**/setup/tasks/photos/look"), \
+            page.expect_response("**/setup/tasks/apps/look") as last:
+        page.click("#task-form button[type=submit]")
+        page.wait_for_url("**/setup/connections")
+    assert last.value.json() is None, "it is arranged now"
+    page.wait_for_selector("#found-1", state="hidden")
+    task = yaml.safe_load(config.read_text())["tasks"][1]
+    assert task["before_backup"] == {"sqlite": {"file": f"{pc.home}/apps/notes.db"}}

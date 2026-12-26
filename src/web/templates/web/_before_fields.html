@@ -1,0 +1,32 @@
+{# What runs before the backup of a task: in the task form and in the setup wizard. It needs
+   values and what task_form.before_context() gives. With before_when_used it stays hidden while
+   there is nothing in it, until js/before_blocks.js adds a dump. #}
+{% import "web/_help.html" as help %}
+{% import "web/_before_block.html" as before %}
+<div class="card shadow-sm mb-3"{% if before_when_used and before_blocks == [""] and values.before_kind == "none" %} hidden{% endif %}>
+  <div class="card-body">
+    <fieldset class="mb-3">
+      <legend class="form-label fw-semibold fs-6">{{ _("Before the backup") }}</legend>
+      <div class="form-text">{{ _("Runs on the machine of the source, right before the backup copies: a dump makes a consistent copy of a database, which the backup then takes.") }}
+        {{ help.help_link("user/databases/index", "ready-made-dump-settings", _("Database settings in the documentation")) }}</div>
+
+      <div id="before-blocks">
+        {% for end in before_blocks %}
+        {{ before.block(end, values, databases, dump_fields, loop.index, before_blocks | length > 1) }}
+        {% endfor %}
+      </div>
+      <template id="another-before">{{ before.block("_0", another, databases, dump_fields, 0, true) }}</template>
+      <div class="mt-2" id="add-before" hidden>
+        <button type="button" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ _("Add another") }}</button>
+        <div class="form-text" id="before-order">{{ _("They run one after the other, within the time limit together. When one fails, the rest does not run and nothing is backed up.") }}</div>
+      </div>
+
+      <div class="mt-2" data-show-when="before_kind^=dump,command" style="max-width: 14rem">
+        <label class="form-label small mb-1" for="before-timeout">{{ _("Time limit, in seconds") }}</label>
+        <input type="text" inputmode="numeric" class="form-control" id="before-timeout" name="before_timeout"
+               value="{{ values.before_timeout }}" placeholder="3600" autocomplete="off">
+      </div>
+    </fieldset>
+  </div>
+</div>

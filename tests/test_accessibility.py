@@ -79,6 +79,7 @@ PAGES = {
     "wizard-config": ("/setup/config", "setup.step_config"),
     "wizard-ssh-keys": ("/setup/ssh-keys", "setup.step_ssh_keys"),
     "wizard-connections": ("/setup/connections", "setup.step_connections"),
+    "wizard-found": ("/setup/connections", "setup.step_connections"),
     "wizard-schedule": ("/setup/schedule", "setup.step_schedule"),
     "login": ("/login", "auth.login"),
 }

@@ -10,7 +10,7 @@ Back up a **dump** instead: a consistent export the database makes of itself. A 
 
 ## Let Mnemosynce find them {#found-in-the-source}
 
-The [task form](../configuration.md#the-task-form) looks in the source of a task, when you open it and when you change the source. It names each database and app below the source, with what to do about it.
+The [task form](../configuration.md#the-task-form) looks in the source of a task, when you open it and when you change the source. It names each database and app below the source, with what to do about it. The [setup wizard](../setup-wizard.md#step-2-tasks) does the same for your first tasks.
 
 ![The source of a task with two databases in it, each with Use this](../../images/screens/task-found-light.webp#only-light){ .screenshot loading=lazy }
 ![The source of a task with two databases in it, each with Use this](../../images/screens/task-found-dark.webp#only-dark){ .screenshot loading=lazy }

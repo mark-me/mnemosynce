@@ -14,16 +14,20 @@
 </div>
 <p class="text-body-secondary small mb-3">{{ _("A task backs up one folder. A database dump and the other settings of a task can be added later, on the Tasks page.") }}</p>
 
-<form method="post" action="{{ url_for('setup.save_task') }}" id="task-form"
+<form method="post" action="{{ url_for('setup.save_task', next=back if back == 'setup.step_connections' else none) }}" id="task-form"
       data-check-url="{{ url_for('setup.check_task') }}" {% if errors %}data-check-later{% endif %} novalidate>
   {{ csrf_field() }}
   <input type="hidden" name="old_name" value="{{ old_name or '' }}">
+  {% set look_url = url_for("setup.look_in_task") %}
   {% include "web/_task_fields.html" %}
+
+  {% set before_when_used = true %}
+  {% include "web/_before_fields.html" %}
 
   {% set confirm = none %}
   {% include "web/_form_checks.html" %}
   <div class="d-flex flex-wrap gap-2 align-items-center">
-    <a href="{{ url_for('setup.step_tasks') if has_tasks else url_for('setup.step_stores') }}" class="btn btn-outline-secondary">
+    <a href="{{ url_for(back) }}" class="btn btn-outline-secondary">
       <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Back") }}
     </a>
     <button type="submit" class="btn btn-primary"><i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ _("Save task") }}</button>
@@ -33,4 +37,6 @@
 
 {% block extra_scripts %}
 <script src="{{ url_for('static', filename='js/checked_form.js') }}"></script>
+<script src="{{ url_for('static', filename='js/before_blocks.js') }}"></script>
+<script src="{{ url_for('static', filename='js/look_in_source.js') }}"></script>
 {% endblock %}

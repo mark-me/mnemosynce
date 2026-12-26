@@ -25,7 +25,7 @@
   {% for rh in remote_hosts %}
   {% set number = loop.index %}
   <div class="col-12 col-lg-6">
-    {% call tests.card("ssh", "terminal", "SSH — " ~ rh.user ~ "@" ~ rh.host, wizard=true, number=number, passed=rh.tested) %}
+    {% call tests.card("ssh", "terminal", "SSH — " ~ rh.user ~ "@" ~ rh.host, wizard=true, number=number, passed=rh.tested, tasks=rh.tasks) %}
       <p class="text-body-secondary small">
         {% trans %}Tests a ping, logging in over SSH, and whether the folder exists
         there. SSH decides: a machine that does not answer the ping passes when SSH

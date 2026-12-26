@@ -5,8 +5,9 @@
 {% import "web/_help.html" as help %}
 
 {# The card, with what is called for in it. link is the help of a card on the page itself;
-   passed says of a machine in the wizard that it was tested before. #}
-{% macro card(test, icon, title, wizard=false, link="", number=none, passed=false) -%}
+   passed says of a machine in the wizard that it was tested before, and tasks are the ones with
+   their source there, for the databases in it. #}
+{% macro card(test, icon, title, wizard=false, link="", number=none, passed=false, tasks=none) -%}
 {% set nr = "-" ~ number if number else "" %}
 <div class="card shadow-sm h-100"{% if wizard %} id="card-{{ test }}{{ nr }}"{% endif %}>
   <div class="card-header d-flex align-items-center gap-2{% if wizard %} small fw-semibold{% endif %}">
@@ -23,6 +24,9 @@
   <div class="card-footer bg-transparent" id="{{ test }}-results{{ nr }}" style="display:none">
     <div id="{{ test }}-steps{{ nr }}"></div>
   </div>
+  {% if tasks %}
+  <div class="card-footer bg-transparent small" id="found{{ nr }}" data-tasks="{{ tasks | tojson | forceescape }}"{% if passed %} data-tested{% endif %} hidden></div>
+  {% endif %}
 </div>
 {%- endmacro %}
 

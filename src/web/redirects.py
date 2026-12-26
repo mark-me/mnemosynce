@@ -22,6 +22,7 @@ from flask import request, url_for
 _NEXT_ENDPOINTS = {
     "setup.step_config": "setup.step_config",
     "setup.step_ssh_keys": "setup.step_ssh_keys",
+    "setup.step_connections": "setup.step_connections",
     "setup.step_schedule": "setup.step_schedule",
     "schedule.index": "schedule.index",
 }

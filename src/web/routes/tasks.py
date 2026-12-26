@@ -32,7 +32,6 @@ from flask import (
 )
 from markupsafe import escape
 
-from backup_server.dumps import DATABASES
 from web import task_form
 from web.auth import login_required
 from web.clock import server_zone, show
@@ -89,10 +88,7 @@ def _render_form(values: dict, old_name: str | None, errors: list[str], status: 
         values=values,
         old_name=old_name,
         errors=errors,
-        databases=DATABASES,
-        dump_fields=task_form.DUMP_FIELDS,
-        before_blocks=task_form.before_blocks(values),
-        another=task_form.before_fields({"postgres": None}, "_0"),
+        **task_form.before_context(values),
         logins=[loc["target"] for loc in remote_locations(parsed)],
         global_schedule=glob,
         store=parsed.get("dir_backup_local"),
@@ -126,8 +122,7 @@ def save():
     written, errors = written_task(request.form)
     if written is None or errors:
         old_name = request.form.get("old_name") or None
-        values = dict.fromkeys(task_form.form_values(None), "") | request.form.to_dict()
-        return _render_form(values, old_name, errors, 422)
+        return _render_form(task_form.typed_values(request.form), old_name, errors, 422)
     name = request.form.get("name", "").strip()
     return save_config(written, "task_form", _("Task '%(task)s' saved.", task=escape(name)),
                        done=next_endpoint("tasks.index"))
