@@ -86,7 +86,7 @@ def test_a_key_tied_to_no_host_leaves_the_file(tmp_path):
     assert key_hosts.load(tmp_path) == {}
 
 
-# --- the SSH keys page --------------------------------------------------------------
+# --- the Machines page ---------------------------------------------------------------
 
 
 @pytest.fixture()
@@ -99,33 +99,36 @@ def ssh_dir(app, no_mounted):
 
 
 def _page(client) -> str:
-    return html.unescape(client.get("/ssh-keys/").get_data(as_text=True))
+    return html.unescape(client.get("/machines/").get_data(as_text=True))
 
 
 def test_the_store_without_a_key_offers_to_make_one(client, ssh_dir):
     page = _page(client)
     assert "backup@nas" in page and "/volume1/backups" in page
     assert "Make a key for it" in page
-    assert 'action="/ssh-keys/remote-store/generate"' in page
+    assert 'action="/machines/key"' in page and 'name="host" value="nas"' in page
 
 
-def test_a_key_made_for_the_store_is_tied_to_its_host(client, ssh_dir):
+@pytest.mark.parametrize("address", ["/ssh-keys/remote-store/generate", "/machines/key"])
+def test_a_key_made_for_the_store_is_tied_to_its_host(client, ssh_dir, address):
     if not shutil.which("ssh-keygen"):
         pytest.skip("ssh-keygen is not installed")
-    client.post("/ssh-keys/remote-store/generate")
+    client.post(address, data={"host": "nas"})
     assert (ssh_dir / "remote-store").exists()
     assert key_hosts.load(ssh_dir) == {"remote-store": ["nas"]}
     assert "Host nas\n" in (ssh_dir / "ssh_config").read_text()
-    page = _page(client)
-    assert "Make a key for it" not in page and "Install it" in page
-    assert 'data-key="ssh-ed25519 ' in page
+    store = _page(client).split('id="machine-nas"')[1].split('id="machine-desktop"')[0]
+    assert "Make a key for it" not in store and "Install the key" in store
+    assert 'data-key="ssh-ed25519 ' in store
 
 
 def test_a_mounted_key_is_shown_and_not_replaced(client, ssh_dir, mounted):
     page = _page(client)
     assert "Mounted" in page and str(mounted) in page
-    assert "Make a key for it" not in page
+    store = page.split('id="machine-nas"')[1].split('id="machine-desktop"')[0]
+    assert "Make a key for it" not in store
     client.post("/ssh-keys/remote-store/generate")
+    client.post("/machines/key", data={"host": "nas"})
     assert not (ssh_dir / "remote-store").exists()
 
 
@@ -134,7 +137,7 @@ def test_a_local_store_needs_no_key(app, client, ssh_dir):
     raw["dir_backup_remote"] = "/mnt/usb/backups"
     app.config["CONFIG_PATH"].write_text(yaml.dump(raw))
     page = _page(client)
-    assert "needs no key" in page and "Make a key for it" not in page
+    assert 'id="machine-desktop"' in page and page.count("<details") == 2    # and the new key's
 
 
 def test_a_store_that_moved_is_offered_its_key_again(app, client, ssh_dir):

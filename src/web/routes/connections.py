@@ -7,7 +7,7 @@ import subprocess
 from email.message import EmailMessage
 from pathlib import Path
 
-from flask import Blueprint, current_app, jsonify, render_template, request
+from flask import Blueprint, current_app, jsonify, redirect, request, url_for
 
 from backup_server.mail_server import MailServer
 from backup_server.notify import Notification, Notifier, find_notifier
@@ -16,7 +16,8 @@ from web.auth import login_required
 from web.i18n import _
 from web.mail import email_sender, find_configured_server, notify_settings
 from web.messages import stored
-from web.setup_state import connection_targets, mark_connection_tested, tested_hosts
+from web.setup_state import mark_connection_tested, tested_hosts
+from web.ssh_keys import is_trusted, known_hosts_path
 
 
 def _ssh_config_args() -> list[str]:
@@ -257,14 +258,8 @@ def _failed(steps: list[dict], label: str) -> dict:
 @bp.route("/")
 @login_required
 def index():
-    """The Connections page: the other machines in the configuration, each with whether it
-    passed its test, and the test of any other machine. The tests of the email and the
-    notifications are on the General page."""
-    app = current_app._get_current_object()
-    return render_template(
-        "web/connections.html",
-        targets=connection_targets(app),
-    )
+    """The tests are on the Machines page; this address is there for a bookmark."""
+    return redirect(url_for("machines.index"))
 
 
 def notifications(app) -> dict:
@@ -334,23 +329,14 @@ def trust_host_key():
     if problem := _login_problem(host):
         return jsonify({"success": False, "detail": problem}), 400
 
-    ssh_dir = Path(current_app.config["DATA_ROOT"]) / "ssh"
-    ssh_dir.mkdir(parents=True, exist_ok=True)
-    known_hosts = ssh_dir / "known_hosts"
-
-    # Check whether a key for this host is already trusted.
-    if known_hosts.exists():
-        check = subprocess.run(
-            ["ssh-keygen", "-F", host, "-f", str(known_hosts)],
-            capture_output=True,
-            text=True,
-        )
-        if check.returncode == 0:
-            return jsonify({
-                "success": True,
-                "host": host,
-                "detail": _("The host key of '%(host)s' is trusted already.", host=host),
-            })
+    if is_trusted(host):
+        return jsonify({
+            "success": True,
+            "host": host,
+            "detail": _("The host key of '%(host)s' is trusted already.", host=host),
+        })
+    known_hosts = known_hosts_path()
+    known_hosts.parent.mkdir(parents=True, exist_ok=True)
 
     result = subprocess.run(
         ["ssh-keyscan", "-H", "-T", "5", host],
@@ -427,25 +413,13 @@ def copy_key():
         detail = _("Password is required to install the key for the first time.")
         return jsonify({"success": False, "detail": detail}), 400
 
-    ssh_dir = Path(current_app.config["DATA_ROOT"]) / "ssh"
-    known_hosts = ssh_dir / "known_hosts"
-
-    if not known_hosts.exists():
+    if not is_trusted(host):
         return jsonify({
             "success": False,
             "detail": _("Host '%(host)s' is not yet trusted. Use 'Trust host key' first.",
                         host=host),
         })
-    check = subprocess.run(
-        ["ssh-keygen", "-F", host, "-f", str(known_hosts)],
-        capture_output=True,
-    )
-    if check.returncode != 0:
-        return jsonify({
-            "success": False,
-            "detail": _("Host '%(host)s' is not yet trusted. Use 'Trust host key' first.",
-                        host=host),
-        })
+    known_hosts = known_hosts_path()
 
     ssh_opts = [
         "-o", f"UserKnownHostsFile={known_hosts}",

@@ -38,7 +38,8 @@ PAGES = {
     "/setup/tasks/new": "/setup/stores", "/setup/ssh-keys": "/setup/schedule",
     "/setup/connections": "/setup/schedule",
     "/setup/config": None, "/config/": None, "/config/history/": None, "/general/": None,
-    "/connections/": None, "/ssh-keys/": None, "/transfer/": None,
+    "/connections/": "/machines/", "/ssh-keys/": "/machines/", "/machines/": None,
+    "/transfer/": None,
 }
 SAVES = [
     ("/schedule/save", {"cron": "0 5 * * *", "enabled": "on"}),

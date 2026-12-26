@@ -78,7 +78,7 @@ def test_a_token_of_another_session_is_refused(csrf_client, app):
 
 def test_a_script_sends_the_token_in_a_header(csrf_client):
     _login(csrf_client)
-    token = _token(csrf_client, "/connections/")
+    token = _token(csrf_client, "/machines/")
     body = {"user": "u", "host": "h", "path": "/p"}
 
     refused = csrf_client.post("/connections/ssh", json=body)

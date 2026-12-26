@@ -1,0 +1,252 @@
+"""The Machines page (#354): per machine its key, its host key and its tests, from what is on this
+server. What its buttons do is in ``test_connections.py`` and ``test_connections_in_browser.py``.
+"""
+
+import html
+import re
+import shutil
+
+import pytest
+import yaml
+
+from config import key_hosts
+from tests.other_machine import HOST_KEY
+from web.machines import machines, other_keys
+from web.setup_state import mark_connection_tested
+
+needs_ssh_keygen = pytest.mark.skipif(not shutil.which("ssh-keygen"), reason="needs ssh-keygen")
+STORE = "backup@nas:/volume1"
+
+
+@pytest.fixture
+def server(app, monkeypatch):
+    """The configuration, the keys and the trusted hosts of this server, to set in a test."""
+    monkeypatch.setattr(key_hosts, "MOUNTED_KEYS", ())
+
+    class Server:
+        folder = app.config["SSH_KEY_DIR"]
+
+        def config(self, store=STORE, **sources):
+            app.config["CONFIG_PATH"].write_text(yaml.dump({
+                "dir_backup_local": "/backups", "dir_backup_remote": store,
+                "tasks": [{"name": n, "dir_source": s} for n, s in sources.items()]}))
+
+        def key(self, name, *hosts, private=True):
+            (self.folder / f"{name}.pub").write_text(f"ssh-ed25519 AAAA{name} test\n")
+            if private:
+                (self.folder / name).write_text("private")
+            if hosts:
+                key_hosts.tie(self.folder, name, list(hosts))
+
+        def mount(self, tmp_path):
+            path = tmp_path / "id_ed25519_backup"
+            path.write_text("private")
+            monkeypatch.setattr(key_hosts, "MOUNTED_KEYS", (path,))
+            return str(path)
+
+        def trust(self, *hosts):
+            (self.folder / "known_hosts").write_text(
+                "".join(f"{host} {HOST_KEY}\n" for host in hosts))
+
+        def machines(self):
+            with app.test_request_context():
+                return {m["host"]: m for m in machines(app)}
+
+        def others(self):
+            with app.test_request_context():
+                return [k["name"] for k in other_keys(machines(app))]
+
+        def tested(self, login):
+            with app.app_context():
+                mark_connection_tested(login)
+
+    assert app.config["DATA_ROOT"] / "ssh" == Server.folder
+    server = Server()
+    server.config(photos="me@laptop:/home/me/photos")
+    return server
+
+
+def _names(machine) -> list[str]:
+    return [key["name"] for key in machine["offered"]]
+
+
+# --- which machines there are ---------------------------------------------------------------
+
+
+def test_a_machine_is_a_host_and_the_store_comes_first(server):
+    server.config(photos="me@laptop:/photos", music="me@laptop:/music", mail="root@laptop:/mail",
+                  dumps="me@nas:/dumps", here="/srv/files")
+    found = server.machines()
+    assert list(found) == ["nas", "laptop"]
+    assert (found["nas"]["store"], found["nas"]["tasks"]) == (True, ["dumps"])
+    assert (found["laptop"]["store"], found["laptop"]["tasks"]) \
+        == (False, ["photos", "music", "mail"])
+    assert [login["target"] for login in found["nas"]["logins"]] == ["backup@nas", "me@nas"]
+    assert [login["target"] for login in found["laptop"]["logins"]] == ["me@laptop", "root@laptop"]
+
+
+def test_a_folder_on_this_server_is_no_machine(server, client):
+    server.config(store="/mnt/usb", files="/srv/files")
+    assert server.machines() == {}
+    assert "Nothing in your configuration is on another machine" \
+        in client.get("/machines/").get_data(as_text=True)
+
+
+def test_a_host_with_a_key_shows_before_its_task_is_there(server):
+    server.key("attic", "attic")
+    server.key("laptop", "laptop", "10.0.0.7")
+    found = server.machines()
+    # The other address of a machine that has a card is no machine of its own
+    assert list(found) == ["nas", "laptop", "attic"]
+    assert found["attic"]["logins"] == [] and found["laptop"]["logins"]
+
+
+def test_a_configuration_that_cannot_be_used_is_told(app, client, server):
+    app.config["CONFIG_PATH"].write_text("tasks: [unclosed\n")
+    page = client.get("/machines/").get_data(as_text=True)
+    assert "The configuration cannot be used" in page
+    assert "Nothing in your configuration" not in page
+
+
+# --- the key --------------------------------------------------------------------------------
+
+
+def test_the_key_of_the_host_goes_before_one_for_every_host(server):
+    server.key("a-spare")
+    assert _names(server.machines()["laptop"]) == ["a-spare"]
+    server.key("laptop")                     # named after it, and for every host too
+    assert _names(server.machines()["laptop"]) == ["laptop"]
+    server.key("tied", "laptop")
+    assert _names(server.machines()["laptop"]) == ["tied"]
+    assert not server.machines()["laptop"]["can_make_key"]
+    assert server.others() == ["laptop"]     # a-spare is what nas gets
+
+
+def test_a_key_without_its_private_part_is_none(server):
+    server.key("laptop", "laptop", private=False)
+    assert not server.machines()["laptop"]["has_key"]
+
+
+def test_a_mounted_key_is_that_of_the_store_and_of_what_has_no_other(server, tmp_path):
+    path = server.mount(tmp_path)
+    found = server.machines()
+    assert [found[h]["mounted"] for h in ("nas", "laptop")] == [[path], [path]]
+    assert [found[h]["can_make_key"] for h in ("nas", "laptop")] == [False, True]
+    server.key("laptop")
+    found = server.machines()
+    assert (_names(found["nas"]), found["nas"]["mounted"]) == ([], [path])
+    assert (_names(found["laptop"]), found["laptop"]["mounted"]) == (["laptop"], [])
+
+
+def test_the_stores_key_stays_with_the_store_when_that_moves(server):
+    server.key("remote-store", "old-nas")
+    found = server.machines()
+    assert found["nas"]["moved"] and not found["nas"]["has_key"]
+    assert not found["nas"]["can_make_key"]
+    assert "old-nas" not in found
+    assert server.others() == ["remote-store"]       # where it can be deleted
+    server.key("remote-store", "nas")
+    assert not server.machines()["nas"]["moved"]
+
+
+# --- how far it is --------------------------------------------------------------------------
+
+
+@needs_ssh_keygen
+def test_a_machine_is_ready_once_each_login_passed(server):
+    server.config(photos="me@laptop:/photos", mail="root@laptop:/mail")
+    server.key("laptop", "laptop")
+    server.tested("me@laptop")
+    server.trust("laptop")
+    laptop = server.machines()["laptop"]
+    assert (laptop["has_key"], laptop["trusted"], laptop["tested"], laptop["ready"]) \
+        == (True, True, False, False)
+    server.tested("root@laptop")
+    assert server.machines()["laptop"]["ready"]
+    server.trust("nas")
+    assert not server.machines()["laptop"]["ready"]
+
+
+def _card(client, host) -> str:
+    page = client.get("/machines/").get_data(as_text=True)
+    card = page[page.rindex("<details", 0, page.index(f'id="machine-{host}"')):]
+    return card[:card.index("</details>")]
+
+
+def _says(card) -> list[str]:
+    summary = card[:card.index("</summary>")]
+    return re.findall(r'<span class="badge [^>]*?(?<!hidden)>([^<]+)</span>', summary)
+
+
+@needs_ssh_keygen
+def test_the_card_names_what_is_missing_and_folds_when_nothing_is(server, client):
+    assert _says(_card(client, "laptop")) == ["No key", "Host key not trusted", "Not tested"]
+    assert re.search(r"<details[^>]* open>", _card(client, "laptop"))
+    server.key("laptop", "laptop")
+    server.trust("laptop")
+    assert _says(_card(client, "laptop")) == ["Not tested"]
+    server.tested("me@laptop")
+    assert _says(_card(client, "laptop")) == ["Ready"]
+    assert not re.search(r"<details[^>]* open>", _card(client, "laptop"))
+    assert 'data-action="trust"' not in _card(client, "laptop")
+
+
+def test_opening_the_page_contacts_no_machine(server, client, pc):
+    server.key("laptop", "laptop")
+    server.trust("laptop")
+    assert client.get("/machines/").status_code == 200
+    assert not any(pc.calls(program) for program in ("ping", "ssh", "ssh-keyscan", "sshpass"))
+
+
+# --- making a key ---------------------------------------------------------------------------
+
+
+@needs_ssh_keygen
+@pytest.mark.parametrize("host, name", [
+    ("laptop", "laptop"), ("pc.home.example", "pc-home-example"), ("10.0.0.7", "10-0-0-7"),
+    ("known_hosts", "known_hosts-2"), ("remote-store", "remote-store-2")])
+def test_a_key_is_named_after_its_host_and_tied_to_it(server, client, host, name):
+    answer = client.post("/machines/key", data={"host": host})
+    assert answer.location == f"/machines/#machine-{host}"       # back to its card, opened
+    assert (server.folder / name).stat().st_mode & 0o777 == 0o600
+    assert key_hosts.load(server.folder) == {name: [host]}
+    assert f"Host {host}\n" in (server.folder / "ssh_config").read_text()
+    assert f'id="machine-{host}"' in client.get("/machines/").get_data(as_text=True)
+
+
+@needs_ssh_keygen
+def test_a_key_of_that_name_is_kept(server, client):
+    server.key("laptop")
+    before = (server.folder / "laptop.pub").read_text()
+    client.post("/machines/key", data={"host": "laptop"})
+    assert (server.folder / "laptop.pub").read_text() == before
+    assert key_hosts.load(server.folder) == {"laptop-2": ["laptop"]}
+
+
+@pytest.mark.parametrize("host, says", [
+    ("", "Host is required."), ("-oProxyCommand=x", "Not a host name or address"),
+    ("a b", "Not a host name or address"), ("<b>", "Not a host name or address"),
+    ("nas", "A key named 'remote-store' already exists"),
+    ("laptop", "There is a key for laptop already")])
+def test_a_key_that_cannot_be_made_is_refused(server, client, host, says):
+    server.key("remote-store", "old-nas")
+    server.key("mine", "laptop")
+    before = sorted(p.name for p in server.folder.iterdir())
+    client.post("/machines/key", data={"host": host})
+    assert says in html.unescape(client.get("/machines/").get_data(as_text=True))
+    assert sorted(p.name for p in server.folder.iterdir()) == before
+
+
+# --- the old addresses ----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("old", ["/ssh-keys/", "/connections/"])
+def test_the_old_addresses_lead_to_the_page(client, old):
+    assert client.get(old).location == "/machines/"
+
+
+@pytest.mark.parametrize("data", [
+    {"name": ""}, {"name": "a b"}, {"name": "ok", "hosts": "bad;host"}])
+def test_a_refused_key_leaves_you_in_the_wizard(client, data):
+    answer = client.post("/ssh-keys/generate?next=setup.step_ssh_keys", data=data)
+    assert answer.location == "/setup/ssh-keys"

@@ -1,6 +1,6 @@
-/* The remote store's section on the SSH keys page and in the setup wizard:
+/* The remote store's section in the setup wizard:
  * Trust host key, Install it (with the store's password, once) and Test, each
- * through the Connections page's own endpoints, so the test is the sync's:
+ * through the endpoints the Machines page uses too, so the test is the sync's:
  * a login with its SSH settings, and a look at the folder. Everything from
  * the server goes into the page as text.
  */

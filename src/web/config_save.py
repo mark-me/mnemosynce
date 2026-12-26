@@ -188,11 +188,11 @@ def save_config(raw: str, source: str, saved: str | None = None, done: str | Non
     if hosts_changed and (complete or test_next):
         # Remote hosts changed — the new hosts count as untested (see
         # setup_state), so go to the connection tests with a nudge: the
-        # wizard's step during setup, the connections page once it is finished.
+        # wizard's step during setup, the Machines page once it is finished.
         flash(_("Configuration saved. It names other machines than before: test the "
                 "connections below again."), "warning")
         if complete:
-            return redirect(url_for("connections.index"))
+            return redirect(url_for("machines.index"))
         return redirect(url_for("setup.step_connections"))
 
     flash(saved or _("Configuration saved successfully."), "success")

@@ -1,4 +1,4 @@
-"""The SSH actions of the Connections page, the SSH keys page and the setup wizard, in a browser
+"""The SSH actions of the Machines page (#354) and the setup wizard, in a browser
 (#284): that each button does its action, on the machine and on the page, and what the page says
 when it is refused. And the tests of the email and the notifications on the General page (#353).
 
@@ -50,8 +50,8 @@ def finished(monkeypatch):
 
 
 def _reach_the_store(page, pc, data) -> None:
-    """Make a key for the store, trust its host key and install the key, in the section that
-    the SSH keys page and the wizard both have."""
+    """Make a key for the store, trust its host key and install the key, in the wizard's section
+    for it."""
     box, results = "[data-remote-store]", "#remote-store-key [data-results]"
     page.click("#remote-store-key form button:has-text('Make a key for it')")
     page.wait_for_selector(f"{box} [data-action=install]")
@@ -79,46 +79,87 @@ def _reach_the_store(page, pc, data) -> None:
     assert "Failed" not in act("test", "exists")
 
 
-def test_the_ordinary_pages(page, pc, new_server, finished):  # noqa: F811
-    page.goto("/connections/")
-    page.click("#target-btn-1")
-    page.wait_for_selector("#target-badge-1:has-text('Failed')")
+CARD = "#machine-pc"
 
-    page.goto("/ssh-keys/")
-    _reach_the_store(page, pc, new_server[1])
 
-    page.goto("/connections/")
-    assert page.inner_text("#target-badge-1") == "Tested"        # by the test on the other page
-    page.click("#target-btn-1")
-    page.wait_for_selector("#target-steps-1:has-text('exists')")
-    page.click("#target-trust-1")
-    page.wait_for_selector("#target-steps-1:has-text('is trusted already')")
+def _shown(page, where=f"{CARD} > summary") -> list[str]:
+    return [b.inner_text() for b in page.query_selector_all(f"{where} .badge") if b.is_visible()]
 
-    page.fill("#ssh-user", "-you")
-    page.fill("#ssh-host", "pc")
-    page.click("#ssh-btn")
-    page.wait_for_selector("#ssh-steps:has-text('is not a user name')")
-    page.fill("#ssh-user", "you")
-    page.fill("#ssh-host", "pc")
-    page.click("#ssh-btn")
-    page.wait_for_selector("#ssh-steps:has-text('SSH login as you@pc')")
-    assert "Failed:" in page.text_content("#ssh-steps")
-    page.fill("#ssh-user", "me")
-    page.fill("#ssh-path", str(pc.home / "store"))
-    page.click("#ssh-btn")
-    page.wait_for_selector("#ssh-steps:has-text('exists')")
-    assert "Failed:" not in page.text_content("#ssh-steps")
 
-    page.fill("#trust-host", "me@nas")
-    page.click("#trust-btn")
-    page.wait_for_selector("#trust-steps:has-text('is not the name or address')")
-    page.fill("#trust-host", "nas")
-    page.click("#trust-btn")
-    page.wait_for_selector("#trust-steps:has-text('is trusted from now on')")
+def test_a_machine_is_made_ready_from_its_card(page, pc, new_server, finished):  # noqa: F811
+    page.goto("/machines/")
+    assert _shown(page) == ["No key", "Host key not trusted", "Not tested"]
+    page.click(f"{CARD} [data-action=test]")
+    page.wait_for_selector(f"{CARD} [data-login] .badge:text('Failed')")
+    assert "SSH login as me@pc" in page.inner_text(f"{CARD} [data-steps]")
+
+    page.click(f"{CARD} button:has-text('Make a key for it')")
+    page.wait_for_selector(f"{CARD}[open] [data-action=install]")     # it is open again
+    assert _shown(page) == ["Host key not trusted", "Not tested"]
+    pc.set(key=next((new_server[1] / "ssh").glob("*.pub")).read_text().strip())
+
+    def install(password, says):
+        page.fill(f"{CARD} [data-password]", password)
+        page.click(f"{CARD} [data-action=install]")
+        page.wait_for_selector(f"{CARD} [data-steps]:has-text(\"{says}\")")
+        assert page.input_value(f"{CARD} [data-password]") == ""
+
+    install("", "Enter the password of that machine")
+    install(PASSWORD, "not yet trusted")
+    assert not pc.calls("sshpass")
+    page.click(f"{CARD} [data-action=trust]")
+    page.wait_for_selector(f"{CARD} [data-trust-steps]:has-text('is trusted from now on')")
+    assert _shown(page) == ["Not tested"]
+    install("wrong", "Permission denied")
+    install(PASSWORD, "Public key added to me@pc")
+
+    page.click(f"{CARD} [data-action=test]")
+    page.click(f"{CARD} .js-create-dir")
+    page.wait_for_selector(f"{CARD} [data-login] .badge:text('Tested')")     # it tests again
+    assert (pc.home / "store").is_dir()
+    assert _shown(page) == ["Ready"]
+
+    page.goto("/machines/")
+    assert not page.is_visible(f"{CARD} [data-action=test]")      # one line now
+    page.click(f"{CARD} > summary")
     pc.set(on=False)
-    page.fill("#trust-host", "attic")
-    page.click("#trust-btn")
-    page.wait_for_selector("#trust-steps:has-text('No host key found')")
+    page.click(f"{CARD} [data-action=test]")
+    page.wait_for_selector(f"{CARD} [data-steps]:has-text('No answer to ping')")
+    assert _shown(page) == ["Ready"]      # as the dashboard has it
+
+
+def test_another_machine(page, pc, new_server, finished):  # noqa: F811
+    page.goto("/machines/")
+
+    def act(button, says, **fields):
+        for name, value in fields.items():
+            page.fill(f"#ssh-{name}", value)
+        page.click(button)
+        page.wait_for_selector(f"#ssh-steps:has-text('{says}')")
+        return page.text_content("#ssh-steps")
+
+    act("#ssh-btn", "is not a user name", user="-you", host="pc")
+    assert "Failed:" in act("#ssh-btn", "SSH login as you@pc", user="you")
+    pc.set(any_key=True)
+    pc.home.joinpath("store").mkdir()
+    assert "Failed:" not in act("#ssh-btn", "exists", user="me", path=str(pc.home / "store"))
+    act("#trust-btn", "is not the name or address", host="me@nas")
+    act("#trust-btn", "is trusted from now on", host="nas")
+    act("#trust-btn", "is trusted already")
+    pc.set(on=False)
+    act("#trust-btn", "No host key found", host="attic")
+
+    # A key gives it a card, where the user is still to fill in
+    pc.set(on=True, any_key=False)
+    page.click("form:has(#ssh-host) button[type=submit]")
+    page.wait_for_selector("#machine-attic[open]")
+    assert "Not in the configuration" in page.inner_text("#machine-attic > summary")
+    page.click("#machine-attic [data-action=test]")
+    page.wait_for_selector("#machine-attic [data-steps]:has-text('User and Host are required')")
+    pc.set(any_key=True)
+    page.fill("#machine-attic [data-field=user]", "me")
+    page.click("#machine-attic [data-action=test]")
+    page.wait_for_selector("#machine-attic [data-steps]:has-text('SSH login as me@attic')")
 
 
 def test_the_setup_wizard(page, pc, new_server):  # noqa: F811

@@ -74,7 +74,7 @@ from web.setup_state import (
     tested_hosts,
     was_finished,
 )
-from web.ssh_keys import config_hosts, list_keys, remote_store
+from web.ssh_keys import config_hosts, key_for, list_keys, remote_store
 
 
 def _parse_remote_hosts() -> list[dict]:
@@ -581,8 +581,8 @@ def _tasks_on(login: str, config: dict) -> list[dict]:
 def step_connections():
     """Render the connection tester inside the wizard shell.
 
-    SSH and email tests call the same JSON endpoints as the standalone
-    connections page.  A successful test records the result via
+    SSH and email tests call the same JSON endpoints as the Machines and
+    General pages.  A successful test records the result via
     :func:`web.setup_state.mark_connection_tested` and the step badge
     updates on the next page load.  If the config has no remote sources
     this step is skipped automatically.
@@ -601,12 +601,10 @@ def step_connections():
     ctx["next_url"] = _next_url(status, "connection")
     ctx["remote_hosts"] = _parse_remote_hosts()
     # Per host the public key to install, so the template can offer it
-    # without the user having to navigate away: a key tied to the host, else
-    # the first key for every host
+    # without the user having to navigate away
     keys = list_keys()
     for rh in ctx["remote_hosts"]:
-        key = next((k for k in keys if rh["host"] in k["hosts"]), None) \
-            or next((k for k in keys if not k["hosts"]), None)
+        key = key_for(keys, rh["host"])
         rh["key_name"] = key["name"] if key else None
         rh["public_key"] = key["public_key"] if key else None
     # Pre-fill the email test field with the report recipient from config.

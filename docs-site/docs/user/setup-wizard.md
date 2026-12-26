@@ -103,7 +103,7 @@ Before you test a machine, tell Mnemosynce that it is the right one: enter its n
 
 Each remote host in the configuration has a card of its own, with its login and folder filled in: **Run test** tests it, and **Copy key** installs its key there with the password of that login, used once and not kept; see [which hosts a key is offered to](ssh-keys.md#which-hosts-a-key-is-offered-to).
 
-Then test every machine. When all of them pass, the step is done and you can click **Next**. The email test checks the mail server and does not count for this step, nor does the test of the [notifications](notifications.md#push-notifications), which is there when they are set; without addresses in the configuration there is no email test. If you cannot get a test to pass, click **Skip for now** and fix it later from **Settings → Connections**.
+Then test every machine. When all of them pass, the step is done and you can click **Next**. The email test checks the mail server and does not count for this step, nor does the test of the [notifications](notifications.md#push-notifications), which is there when they are set; without addresses in the configuration there is no email test. If you cannot get a test to pass, click **Skip for now** and fix it later from **Settings → Machines**.
 
 #### Databases on another machine {#databases-on-another-machine}
 
@@ -143,7 +143,7 @@ Setup is finished in one of two ways:
 
 Mnemosynce remembers that setup is finished, and which remote hosts passed their connection test, in `setup_state.json` in the data folder. Logging in again, from any browser, or restarting the server takes you to the dashboard, not back into the wizard. Only a missing or invalid `backup_config.yml` brings the wizard back.
 
-A check that fails after setup, for example a schedule you switched off, shows in a bar at the top of the dashboard. When you add or change a remote host in the configuration, the editor takes you to **:lucide-wifi: Connections** to test it; until every one has passed, the bar says that the connection test is still to do.
+A check that fails after setup, for example a schedule you switched off, shows in a bar at the top of the dashboard. When you add or change a remote host in the configuration, the editor takes you to **:lucide-monitor-smartphone: Machines** to test it; until every one has passed, the bar says that the connection test is still to do.
 
 ---
 
@@ -160,6 +160,6 @@ When it is done, open **Snapshots** and look for a file you know. Is a source a 
 Once setup is complete, the menu at the top changes:
 
 - **Before setup** — the menu shows the five steps of the wizard, with the ones that are not done yet in yellow.
-- **After setup** — the menu shows Dashboard, Progress, Snapshots and Schedule, and **Settings** with General, Tasks, Configuration, SSH Keys, Connections and Move to another server.
+- **After setup** — the menu shows Dashboard, Progress, Snapshots and Schedule, and **Settings** with General, Tasks, Configuration, Machines and Move to another server.
 
 When you open Mnemosynce, you start on the dashboard, or in the wizard while setup is not finished.

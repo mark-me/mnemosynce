@@ -1,14 +1,15 @@
-{#- Which hosts a key is offered to, with a form to change it (``ssh_keys.hosts``). -#}
+{#- Which hosts a key is offered to, with a form to change it (``ssh_keys.hosts``).
+    number makes its ids its own, as a key can be on the page more than once. -#}
 {% import "web/_help.html" as help %}
-{% macro offered(key, known_hosts, next=none) -%}
+{% macro offered(key, number, next=none) -%}
 <form method="post" action="{{ url_for('ssh_keys.hosts') }}{{ '?next=' ~ next if next else '' }}"
       class="mt-2 key-hosts">
   {{ csrf_field() }}
   <input type="hidden" name="name" value="{{ key.name }}">
-  <div class="mb-1"><label class="form-label small mb-0" for="hosts-{{ key.name }}">{{ _("Offered to") }}</label>
+  <div class="mb-1"><label class="form-label small mb-0" for="hosts-{{ number }}">{{ _("Offered to") }}</label>
     {{ help.help_link("user/ssh-keys", "which-hosts-a-key-is-offered-to", _("Which hosts a key is offered to in the documentation")) }}</div>
   <div class="input-group input-group-sm" style="max-width: 32rem">
-    <input type="text" class="form-control font-monospace" id="hosts-{{ key.name }}" name="hosts"
+    <input type="text" class="form-control font-monospace" id="hosts-{{ number }}" name="hosts"
            value="{{ key.hosts | join(' ') }}" placeholder="{{ _('Every host') }}" list="config-hosts" autocomplete="off">
     <button type="submit" class="btn btn-outline-secondary">{{ _("Save") }}</button>
   </div>

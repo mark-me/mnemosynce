@@ -78,7 +78,7 @@ Every write of `backup_config.yml` goes through `config_history.write_config(pat
 
 The configuration editor, `static/js/config_editor.js`, starts CodeMirror over the text box that holds the configuration, and hides the text box only once the editor is there: when CodeMirror does not load or run, the text box stays and can be edited and saved.
 
-Every page that changes the configuration checks and saves it with `web/config_save.py`. `config_errors(text)` gives what is wrong with a text, `why_not_saved(text)` adds a file that cannot be read, and `missing_folders(settings)` gives the warnings that do not stop a save. `save_config(text, source, …)` writes a text that passed and says where to go next: to the connection tests when the configuration names other machines than before. What a form does around that is in `web/config_forms.py`, for its own page and for the setup wizard: `written_settings()` and `written_task()` give the configuration as it would be written with its errors, `settings_notes()` and `missing_source()` what the form says about it, and `store_to_confirm()` what to ask first. The keys and their hosts, for the SSH keys page and the wizard, are in `web/ssh_keys.py`. A page never uses a function of another page that starts with an underscore; `tests/test_config_saves.py` checks that.
+Every page that changes the configuration checks and saves it with `web/config_save.py`. `config_errors(text)` gives what is wrong with a text, `why_not_saved(text)` adds a file that cannot be read, and `missing_folders(settings)` gives the warnings that do not stop a save. `save_config(text, source, …)` writes a text that passed and says where to go next: to the connection tests when the configuration names other machines than before. What a form does around that is in `web/config_forms.py`, for its own page and for the setup wizard: `written_settings()` and `written_task()` give the configuration as it would be written with its errors, `settings_notes()` and `missing_source()` what the form says about it, and `store_to_confirm()` what to ask first. The keys, their hosts and the host keys that are trusted, for the Machines page and the wizard, are in `web/ssh_keys.py`; `web/machines.py` puts them together per machine. A page never uses a function of another page that starts with an underscore; `tests/test_config_saves.py` checks that.
 
 The task form (`routes/tasks.py`, `/tasks`) edits one task at a time. `web/task_form.py` turns the form's text into the task's fields (`task_values()`) and back (`form_values()`), and writes a task into the file or takes one out (`apply()`, `delete()`) with `config_text.set_settings()`, `add_task()` and `delete_task()`: only the lines of what changed are written, so comments, order, quoting, indentation and fields the form does not know stay as they were. A text that PyYAML would read as something else, such as a task named `no`, gets quotes. The result goes through `config_errors()` and `save_config()`, so the form and the editor refuse and save alike. `/tasks/check` runs the same on every change, a moment after the last key (`static/js/checked_form.js`, which every form with `data-check-url` uses), and adds notes the editor does not give: a local folder that is not there, a host without a trusted key (`ssh-keygen -F` on `known_hosts`), a rename, and the next runs of the schedule.
 
@@ -99,8 +99,8 @@ The form for the general settings has its part behind the page, `web/settings_fo
 | `_stores_email_fields.html` | The stores and the email addresses | `general.html`, `wizard_stores.html` |
 | `_task_fields.html` | The name, the source and what to leave out | `task_form.html`, `wizard_task_form.html` |
 | `_before_fields.html` | What runs before the backup | `task_form.html`, `wizard_task_form.html` |
-| `_ssh_keys.html` | The remote store's key, the form for a new key, and the keys | `ssh_keys.html`, `wizard_ssh_keys.html` |
-| `_connection_tests.html` | The card of a test, its button, the fields of a machine, and the email test | `connections.html`, `wizard_connections.html` |
+| `_keys.html` | A key to copy, tie and delete, and the form for a new one | `machines.html`, `wizard_ssh_keys.html` (by `_ssh_keys.html`) |
+| `_connection_tests.html` | The card of a test, its button, the fields of a machine, and the email test | `machines.html`, `general.html`, `wizard_connections.html` |
 | `_yaml_editor.html` | The YAML editor: its styles, what is wrong, the field and the scripts | `config_editor.html`, `wizard_config.html` |
 
 The Schedule page has every task once, from `scheduler.get_job_status()`; `schedule_of()` says which schedule a task follows, for the Tasks page too. A task's own schedule is only written by the task form, which the Schedule page opens with `?next=schedule.index`, so a save, *Cancel* and the link at the top lead back to it (`redirects.next_endpoint()`).
@@ -115,7 +115,7 @@ A colour means one thing, so the button you most likely need stands out:
 
 | Class | For |
 | ----- | --- |
-| `btn-primary` | The main action of the page, at most one: saving a form, going to the next step. None on a page with several equal actions, such as the Connections page, or one that only shows something |
+| `btn-primary` | The main action of the page, at most one: saving a form, going to the next step. None on a page with several equal actions, such as the Machines page, or one that only shows something |
 | `btn-outline-secondary` | Every other button; with `active` for the choice that is shown |
 | `btn-outline-danger` | What removes something, and stopping a run |
 | `btn-danger` | The main action of a page when it removes or replaces something, such as deleting a task |
@@ -200,8 +200,9 @@ A form never goes inside another form: the browser leaves the inner one out, and
 | `general` | `/general` | `login_required`, setup finished once |
 | `tasks` | `/tasks` | `login_required`, `setup_complete_required` |
 | `transfer` | `/transfer` | `login_required` |
-| `connections` | `/connections` | `login_required` |
-| `ssh_keys` | `/ssh-keys` | `login_required` |
+| `machines` | `/machines` | `login_required` |
+| `connections` | `/connections` | `login_required`: the tests and what is done on a machine; the address itself leads to `/machines/` |
+| `ssh_keys` | `/ssh-keys` | `login_required`: the changes to a key; the address itself leads to `/machines/` |
 | `schedule` | `/schedule` | `login_required` + `setup_complete_required` (index, run-now, status only) |
 | `dashboard` | `/dashboard` | `login_required` + `setup_complete_required` |
 | `progress` | `/progress` | `login_required` + `setup_complete_required` |
@@ -326,7 +327,7 @@ When a summary cannot be sent, `_not_sent()` gives a notification once per momen
 
 `tell(app, config, what, compose, note)` sends a warning by email, to `email_report` and `email_admin` when the configuration has addresses, and as a [notification](backup-engine.md#push-notifications-notifypy) when that is set. It returns whether either got through; `check_stale()`, `check_one()` and `tell_checks()` go by that, so a warning is not repeated every hour while one of the two is down. `nobody_told(app)` gives the dashboard its warning: `"nowhere"` when neither is set, or what is wrong with the settings of the notifications.
 
-`POST /connections/notification` sends a test notification and answers with one step, as the email test does; the General page and, when notifications are set, the wizard have a card for it. On the General page `message_tests.js` runs both tests, with what it shares with the Connections page in `connection_steps.js`.
+`POST /connections/notification` sends a test notification and answers with one step, as the email test does; the General page and, when notifications are set, the wizard have a card for it. On the General page `message_tests.js` runs both tests, with what it shares with the Machines page in `connection_steps.js`.
 
 ## Backups that stopped — `stale.py`
 

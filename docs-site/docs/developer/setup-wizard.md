@@ -44,9 +44,9 @@ Two steps of the wizard look further into a valid config: `stores` is `True` whe
 
 `_untested_hosts(state, parsed)` returns, sorted, the remote hosts in the config that are not in the stored `tested_hosts`; the check passes when it is empty. The remote hosts come from `remote_locations(parsed)`: the `user@host` of `dir_backup_remote` and of every remote `dir_source`, in config order, with the first path seen per host. The status returns the list as `untested_hosts`, and the dashboard's readiness strip names them.
 
-`connection_targets(app)` gives the same locations, each with `tested`. The wizard's connections step and the connections page list them, each with a test button filled in with its user, host and path, so the test counts for exactly the host the check asks for.
+`connection_targets(app)` gives the same locations, each with `tested`. The wizard's connections step and the Machines page list them, each with a test button filled in with its user, host and path, so the test counts for exactly the host the check asks for.
 
-`connections.test_ssh` calls `mark_connection_tested("user@host")` after a successful test, and returns `tested`: whether the host counts as tested afterwards, by this test or an earlier one. The connections page sets its badge from that, so a failing test does not show a host as failed that the dashboard counts as tested. It keeps only hosts that are in the config at that moment, so a test that ends after the config changed does not count for the new hosts. Nothing has to be cleared when the remote hosts change: a new host is simply not in `tested_hosts`, even if the server stops right after the config is saved. A successful email test does not count; it tests Gmail, not a remote host.
+`connections.test_ssh` calls `mark_connection_tested("user@host")` after a successful test, and returns `tested`: whether the host counts as tested afterwards, by this test or an earlier one. The Machines page sets its badge from that, so a failing test does not show a host as failed that the dashboard counts as tested. It keeps only hosts that are in the config at that moment, so a test that ends after the config changed does not count for the new hosts. Nothing has to be cleared when the remote hosts change: a new host is simply not in `tested_hosts`, even if the server stops right after the config is saved. A successful email test does not count; it tests Gmail, not a remote host.
 
 **Auto-satisfied** when `has_remote_sources` is `False`.
 
@@ -73,7 +73,7 @@ complete = config_ok and (all_checks_pass or finished_before)
 
 A setup without a task is never finished in these ways: the schedule check needs a task too. When `backup_config.yml` is lost after a finished setup, the first step writes one without a task and calls `mark_setup_unfinished()`, so the wizard goes on with the tasks.
 
-Once set, setup stays complete while the config is valid. A check that fails later (an untested connection after the remote hosts changed, a disabled schedule) shows on the dashboard's readiness strip instead of locking the user into the wizard. Saving changed remote hosts redirects to the wizard's connections step during setup and to the connections page after it.
+Once set, setup stays complete while the config is valid. A check that fails later (an untested connection after the remote hosts changed, a disabled schedule) shows on the dashboard's readiness strip instead of locking the user into the wizard. Saving changed remote hosts redirects to the wizard's connections step during setup and to the Machines page after it.
 
 ### Stored state
 
@@ -109,7 +109,7 @@ Unauthenticated users hit the login wall before the setup check — they never s
 | `progress.index`, `progress.state_json`, `progress.stream` | Yes |
 | `schedule.index`, `schedule.run_now`, `schedule.status` | Yes |
 | `schedule.save`, `schedule.remove` | **No** — wizard step 5 uses these |
-| `config_editor.*`, `connections.*`, `ssh_keys.*` | **No** — used during wizard |
+| `config_editor.*`, `connections.*`, `machines.*`, `ssh_keys.*` | **No** — used during wizard |
 | `setup.*` | **No** — would cause a redirect loop |
 
 ---

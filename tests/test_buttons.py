@@ -32,7 +32,7 @@ FILLED = {
     "task-new": "Save", "task-form": "Save",
     "task-found": "Save",
     "task-delete": "Delete the task", "schedule": "Save",
-    "ssh-keys": "Generate", "connections": None, "transfer": None, "import": "Import",
+    "machines": None, "transfer": None, "import": "Import",
     "wizard-stores": "Save and go on", "wizard-task": "Save task", "wizard-tasks": "Next",
     "wizard-task-new": "Save task", "wizard-task-edit": "Save task",
     "wizard-config": "Save configuration", "wizard-ssh-keys": "Next",

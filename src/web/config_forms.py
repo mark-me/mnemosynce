@@ -6,8 +6,6 @@ checks (``web.config_save``), and what the form says about it before it is saved
 """
 
 import logging
-import subprocess
-from pathlib import Path
 
 from flask import abort, current_app, request, url_for
 
@@ -16,6 +14,7 @@ from web.config_file import ConfigFile, parse, read_config, read_file, tasks_of
 from web.config_save import config_errors, missing_folders
 from web.config_text import TaskNotFound, split_location
 from web.i18n import _
+from web.ssh_keys import is_trusted
 
 logger = logging.getLogger(__name__)
 
@@ -149,30 +148,16 @@ def missing_source(written: str, name: str) -> list[dict]:
     return [{"text": w} for w in missing_folders({"tasks": [task]})] if task else []
 
 
-def _trusted(host: str) -> bool:
-    """Whether known_hosts has a key for ``host``, as the connection test
-    page trusts one."""
-    known_hosts = Path(current_app.config["DATA_ROOT"]) / "ssh" / "known_hosts"
-    if not known_hosts.exists():
-        return False
-    try:
-        check = subprocess.run(["ssh-keygen", "-F", host, "-f", str(known_hosts)],
-                               capture_output=True, text=True, timeout=5)
-    except (OSError, subprocess.SubprocessError):
-        return False
-    return check.returncode == 0
-
-
 def untrusted_host_notes(location) -> list[dict]:
     """The note for a folder on another machine, ``user@host:/path``, whose
     host key is not trusted yet; none for a folder on this server."""
     kind, login, _path = split_location(location)
     host = login.rsplit("@", 1)[1] if kind == "remote" else ""
-    if not host or _trusted(host):
+    if not host or is_trusted(host):
         return []
     return [{"text": _("Mnemosynce has no trusted host key for %(host)s yet: "
                        "trust it and test the connection.", host=host),
-             "link": url_for("connections.index"), "link_text": _("Connections")}]
+             "link": url_for("machines.index"), "link_text": _("Machines")}]
 
 
 # ----------------------------------------------------------------------------

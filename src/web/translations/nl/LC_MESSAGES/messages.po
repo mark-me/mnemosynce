@@ -114,10 +114,9 @@ msgstr ""
 "Mnemosynce heeft nog geen vertrouwde hostsleutel voor %(host)s: vertrouw die en test de "
 "verbinding."
 
-#: src/web/config_forms.py src/web/routes/setup_wizard.py src/web/templates/web/base.html
-#: src/web/templates/web/wizard_connections.html
-msgid "Connections"
-msgstr "Verbindingen"
+#: src/web/config_forms.py src/web/templates/web/base.html src/web/templates/web/machines.html
+msgid "Machines"
+msgstr "Machines"
 
 #: src/web/config_history.py
 msgid "Configuration editor"
@@ -469,7 +468,7 @@ msgid "Database"
 msgstr "Database"
 
 #: src/web/found_in_source.py src/web/templates/web/_before_block.html
-#: src/web/templates/web/_connection_tests.html
+#: src/web/templates/web/_connection_tests.html src/web/templates/web/machines.html
 msgid "User"
 msgstr "Gebruiker"
 
@@ -1657,12 +1656,11 @@ msgstr "Meldingen staan uit: stel de omgevingsvariabelen NOTIFY_SERVICE en NOTIF
 msgid "Send a test notification through %(service)s"
 msgstr "Een testmelding versturen via %(service)s"
 
-#: src/web/routes/connections.py src/web/static/js/connections.js
+#: src/web/routes/connections.py src/web/routes/machines.py src/web/static/js/machines.js
 msgid "Host is required."
 msgstr "Vul de host in."
 
-#: src/web/routes/connections.py src/web/static/js/connections.js
-#: src/web/static/js/wizard_connections.js
+#: src/web/routes/connections.py src/web/static/js/machines.js src/web/static/js/wizard_connections.js
 msgid "User and Host are required."
 msgstr "Vul de gebruiker en de host in."
 
@@ -1687,6 +1685,30 @@ msgstr "De backups worden vanaf nu geteld. Ze staan allemaal nog in de geschiede
 #: src/web/routes/general.py
 msgid "General settings saved."
 msgstr "Algemene instellingen opgeslagen."
+
+#: src/web/routes/machines.py
+#, python-format
+msgid "There is a key for %(host)s already."
+msgstr "Er is al een sleutel voor %(host)s."
+
+#: src/web/routes/machines.py
+#, python-format
+msgid "Key '%(name)s' made for %(host)s: install it there, then test it."
+msgstr "Sleutel '%(name)s' gemaakt voor %(host)s: installeer hem daar en test hem dan."
+
+#: src/web/routes/machines.py src/web/routes/ssh_keys.py
+#, python-format
+msgid "Not a host name or address: %(hosts)s."
+msgstr "Geen hostnaam of adres: %(hosts)s."
+
+#: src/web/routes/machines.py src/web/routes/ssh_keys.py
+msgid "A mounted key reaches the remote store; it is not replaced here."
+msgstr "De externe opslag gebruikt een gekoppelde sleutel; die wordt hier niet vervangen."
+
+#: src/web/routes/machines.py src/web/routes/ssh_keys.py
+#, python-format
+msgid "A key named '%(name)s' already exists. Delete it first."
+msgstr "Er is al een sleutel '%(name)s'. Verwijder die eerst."
 
 #: src/web/routes/progress.py
 msgid "Nothing was stopped: that run has ended."
@@ -1769,7 +1791,7 @@ msgstr ""
 "Herstel de mailinstellingen en test ze in <a href=\"%(url)s\" class=\"alert-link\">Instellingen →"
 " Algemeen</a> voordat je een backup start."
 
-#: src/web/routes/schedule.py src/web/templates/web/general.html
+#: src/web/routes/schedule.py src/web/templates/web/general.html src/web/templates/web/machines.html
 msgid "Open the configuration editor"
 msgstr "Open de configuratie-editor"
 
@@ -1831,7 +1853,12 @@ msgstr "Taken"
 msgid "Schedule"
 msgstr "Schema"
 
-#: src/web/routes/setup_wizard.py src/web/templates/web/base.html src/web/templates/web/ssh_keys.html
+#: src/web/routes/setup_wizard.py src/web/templates/web/base.html
+#: src/web/templates/web/wizard_connections.html
+msgid "Connections"
+msgstr "Verbindingen"
+
+#: src/web/routes/setup_wizard.py src/web/templates/web/base.html
 #: src/web/templates/web/wizard_ssh_keys.html
 msgid "SSH Keys"
 msgstr "SSH-sleutels"
@@ -1878,26 +1905,12 @@ msgid "A backup or a restore is running; try again when it has finished."
 msgstr "Er wordt een backup gemaakt of iets teruggezet; probeer het opnieuw als dat klaar is."
 
 #: src/web/routes/ssh_keys.py
-msgid "Key generation failed; the server log has the details."
-msgstr "Het maken van de sleutel is mislukt; in het log van de server staat waarom."
-
-#: src/web/routes/ssh_keys.py
 msgid "Key name is required."
 msgstr "Geef de sleutel een naam."
 
 #: src/web/routes/ssh_keys.py
 msgid "The name of a key must not contain spaces, dots or slashes."
 msgstr "In de naam van een sleutel mogen geen spaties, punten of schuine strepen staan."
-
-#: src/web/routes/ssh_keys.py
-#, python-format
-msgid "A key named '%(name)s' already exists. Delete it first."
-msgstr "Er is al een sleutel '%(name)s'. Verwijder die eerst."
-
-#: src/web/routes/ssh_keys.py
-#, python-format
-msgid "Not a host name or address: %(hosts)s."
-msgstr "Geen hostnaam of adres: %(hosts)s."
 
 #: src/web/routes/ssh_keys.py
 #, python-format
@@ -1935,10 +1948,6 @@ msgstr "Sleutel '%(name)s' wordt nu aan elke host aangeboden."
 #: src/web/routes/ssh_keys.py
 msgid "The remote store is not on another machine: it needs no key."
 msgstr "De externe opslag staat niet op een andere machine: er is geen sleutel nodig."
-
-#: src/web/routes/ssh_keys.py
-msgid "A mounted key reaches the remote store; it is not replaced here."
-msgstr "De externe opslag gebruikt een gekoppelde sleutel; die wordt hier niet vervangen."
 
 #: src/web/routes/ssh_keys.py
 #, python-format
@@ -2134,6 +2143,10 @@ msgstr "Jaarlijks"
 msgid "Goes at the next backup"
 msgstr "Gaat weg bij de volgende backup"
 
+#: src/web/ssh_keys.py
+msgid "Key generation failed; the server log has the details."
+msgstr "Het maken van de sleutel is mislukt; in het log van de server staat waarom."
+
 #: src/web/stale.py
 #, python-format
 msgid "No copy on the remote store for %(num)s day"
@@ -2166,11 +2179,6 @@ msgstr "De aanvraag is mislukt: %(error)s"
 msgid "Warning:"
 msgstr "Let op:"
 
-#: src/web/static/js/connection_steps.js src/web/static/js/connections.js
-#: src/web/static/js/wizard_connections.js
-msgid "Testing…"
-msgstr "Testen…"
-
 #: src/web/static/js/connection_steps.js src/web/static/js/remote_store_key.js
 msgid "Passed:"
 msgstr "Gelukt:"
@@ -2180,37 +2188,13 @@ msgid "Failed:"
 msgstr "Mislukt:"
 
 #: src/web/static/js/connection_steps.js src/web/static/js/wizard_connections.js
+msgid "Testing…"
+msgstr "Testen…"
+
+#: src/web/static/js/connection_steps.js src/web/static/js/wizard_connections.js
 #: src/web/templates/web/_connection_tests.html
 msgid "Run test"
 msgstr "Testen"
-
-#: src/web/static/js/connections.js
-msgid "Scanning…"
-msgstr "Zoeken…"
-
-#: src/web/static/js/connections.js src/web/static/js/progress.js
-#: src/web/static/js/wizard_connections.js src/web/templates/web/dashboard.html
-#: src/web/templates/web/history.html src/web/templates/web/progress.html
-msgid "Failed"
-msgstr "Mislukt"
-
-#: src/web/static/js/connections.js src/web/static/js/remote_store_key.js
-#: src/web/templates/web/_remote_store_key.html src/web/templates/web/connections.html
-msgid "Trust host key"
-msgstr "Hostsleutel vertrouwen"
-
-#: src/web/static/js/connections.js src/web/static/js/remote_store_key.js
-#: src/web/templates/web/_remote_store_key.html src/web/templates/web/connections.html
-msgid "Test"
-msgstr "Testen"
-
-#: src/web/static/js/connections.js src/web/templates/web/connections.html
-msgid "Tested"
-msgstr "Getest"
-
-#: src/web/static/js/connections.js src/web/templates/web/csrf_error.html
-msgid "Not saved"
-msgstr "Niet opgeslagen"
 
 #: src/web/static/js/copy_key.js
 msgid "Copied to the clipboard."
@@ -2283,6 +2267,37 @@ msgid "Found %(num)s database or app in the source."
 msgid_plural "Found %(num)s databases and apps in the source."
 msgstr[0] "%(num)s database of app gevonden in de bron."
 msgstr[1] "%(num)s databases en apps gevonden in de bron."
+
+#: src/web/static/js/machines.js
+msgid "Scanning…"
+msgstr "Zoeken…"
+
+#: src/web/static/js/machines.js src/web/static/js/progress.js src/web/static/js/wizard_connections.js
+#: src/web/templates/web/dashboard.html src/web/templates/web/history.html
+#: src/web/templates/web/progress.html
+msgid "Failed"
+msgstr "Mislukt"
+
+#: src/web/static/js/machines.js src/web/static/js/remote_store_key.js
+#: src/web/templates/web/_remote_store_key.html src/web/templates/web/machines.html
+msgid "Trust host key"
+msgstr "Hostsleutel vertrouwen"
+
+#: src/web/static/js/machines.js src/web/static/js/wizard_connections.js
+msgid "Enter the password of that machine to install the key."
+msgstr "Vul het wachtwoord van die machine in om de sleutel te installeren."
+
+#: src/web/static/js/machines.js src/web/static/js/wizard_connections.js
+msgid "Make the folder"
+msgstr "Map maken"
+
+#: src/web/static/js/machines.js src/web/templates/web/csrf_error.html
+msgid "Not saved"
+msgstr "Niet opgeslagen"
+
+#: src/web/static/js/machines.js src/web/templates/web/machines.html
+msgid "Tested"
+msgstr "Getest"
 
 #: src/web/static/js/progress.js
 msgid "The mail server refused the login: fix the mail settings and try again."
@@ -2450,6 +2465,11 @@ msgstr "De aanvraag is mislukt."
 #: src/web/static/js/remote_store_key.js src/web/templates/web/_remote_store_key.html
 msgid "Install it"
 msgstr "Installeren"
+
+#: src/web/static/js/remote_store_key.js src/web/templates/web/_remote_store_key.html
+#: src/web/templates/web/machines.html
+msgid "Test"
+msgstr "Testen"
 
 #: src/web/static/js/run_status.js
 msgid "Backup finished"
@@ -2870,16 +2890,8 @@ msgid "All connection tests passed: you can continue."
 msgstr "Alle verbindingstests zijn gelukt: je kunt verder."
 
 #: src/web/static/js/wizard_connections.js
-msgid "Make the folder"
-msgstr "Map maken"
-
-#: src/web/static/js/wizard_connections.js
 msgid "Looking for databases in the tasks on this machine…"
 msgstr "Zoekt naar databases in de taken op deze machine…"
-
-#: src/web/static/js/wizard_connections.js
-msgid "Enter the password of that machine to install the key."
-msgstr "Vul het wachtwoord van die machine in om de sleutel te installeren."
 
 #: src/web/static/js/wizard_connections.js
 msgid "Installing…"
@@ -2944,7 +2956,7 @@ msgid "Command"
 msgstr "Opdracht"
 
 #: src/web/templates/web/_before_block.html src/web/templates/web/_connection_tests.html
-#: src/web/templates/web/_ssh_keys.html
+#: src/web/templates/web/_keys.html src/web/templates/web/machines.html
 msgid "(optional)"
 msgstr "(optioneel)"
 
@@ -3009,6 +3021,10 @@ msgid "No change."
 msgstr "Geen wijziging."
 
 #: src/web/templates/web/_connection_tests.html
+msgid "Host"
+msgstr "Host"
+
+#: src/web/templates/web/_connection_tests.html
 msgid "The mail server in the documentation"
 msgstr "De mailserver, in de documentatie"
 
@@ -3042,7 +3058,7 @@ msgid "(leave blank to use sender)"
 msgstr "(leeg: naar de afzender)"
 
 #: src/web/templates/web/_connection_tests.html src/web/templates/web/_location_fields.html
-#: src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/machines.html src/web/templates/web/snapshot_compare.html
 msgid "Folder"
 msgstr "Map"
 
@@ -3050,13 +3066,9 @@ msgstr "Map"
 msgid "Email"
 msgstr "E-mail"
 
-#: src/web/templates/web/_connection_tests.html src/web/templates/web/connections.html
+#: src/web/templates/web/_connection_tests.html src/web/templates/web/machines.html
 msgid "Not tested"
 msgstr "Niet getest"
-
-#: src/web/templates/web/_connection_tests.html src/web/templates/web/connections.html
-msgid "Host"
-msgstr "Host"
 
 #: src/web/templates/web/_form_checks.html
 msgid "Not saved yet: you change where the snapshots go. Above is what that means for the ones you have."
@@ -3127,7 +3139,7 @@ msgstr "Aan welke hosts een sleutel wordt aangeboden, in de documentatie"
 msgid "The hosts this key is for, separated by spaces; empty: every host."
 msgstr "De hosts waar deze sleutel voor is, met spaties ertussen; leeg: elke host."
 
-#: src/web/templates/web/_key_hosts.html src/web/templates/web/_ssh_keys.html
+#: src/web/templates/web/_key_hosts.html src/web/templates/web/_keys.html
 msgid "Every host"
 msgstr "Elke host"
 
@@ -3136,6 +3148,70 @@ msgstr "Elke host"
 #: src/web/templates/web/task_form.html
 msgid "Save"
 msgstr "Opslaan"
+
+#: src/web/templates/web/_keys.html
+msgid "Key name"
+msgstr "Naam van de sleutel"
+
+#: src/web/templates/web/_keys.html
+msgid "Letters, numbers, hyphens and underscores only"
+msgstr "Alleen letters, cijfers, streepjes en lage streepjes"
+
+#: src/web/templates/web/_keys.html
+msgid "For"
+msgstr "Voor"
+
+#: src/web/templates/web/_keys.html
+msgid "Comment"
+msgstr "Opmerking"
+
+#: src/web/templates/web/_keys.html
+msgid "Generate"
+msgstr "Maken"
+
+#: src/web/templates/web/_keys.html
+#, python-format
+msgid ""
+"Keys are saved to <code>%(folder)s</code>. Name must contain only letters, numbers, hyphens and "
+"underscores."
+msgstr ""
+"Sleutels komen in <code>%(folder)s</code>. In de naam mogen alleen letters, cijfers, streepjes en"
+" lage streepjes."
+
+#: src/web/templates/web/_keys.html
+#, python-format
+msgid "Delete key '%(name)s'? This cannot be undone."
+msgstr "Sleutel '%(name)s' verwijderen? Dit kan niet ongedaan worden gemaakt."
+
+#: src/web/templates/web/_keys.html
+msgid "Public key: copy this to <code>~/.ssh/authorized_keys</code> on the other machine:"
+msgstr "Publieke sleutel: kopieer deze naar <code>~/.ssh/authorized_keys</code> op de andere machine:"
+
+#: src/web/templates/web/_keys.html
+msgid "Copying the key in the documentation"
+msgstr "De sleutel kopiëren, in de documentatie"
+
+#: src/web/templates/web/_keys.html
+#, python-format
+msgid "The public key %(name)s"
+msgstr "De publieke sleutel %(name)s"
+
+#: src/web/templates/web/_keys.html
+msgid "Copy to clipboard"
+msgstr "Kopiëren naar het klembord"
+
+#: src/web/templates/web/_keys.html
+#, python-format
+msgid "Copy the public key %(name)s"
+msgstr "Kopieer de publieke sleutel %(name)s"
+
+#: src/web/templates/web/_keys.html
+msgid "The file of the private key was not found: this key may not work."
+msgstr "Het bestand van de privésleutel is niet gevonden: deze sleutel werkt misschien niet."
+
+#: src/web/templates/web/_keys.html src/web/templates/web/task_form.html
+msgid "Delete"
+msgstr "Verwijderen"
 
 #: src/web/templates/web/_location_fields.html
 msgid "A folder on this server"
@@ -3152,10 +3228,6 @@ msgstr "Gebruiker en machine"
 #: src/web/templates/web/_remote_store_key.html
 msgid "The remote store"
 msgstr "De externe opslag"
-
-#: src/web/templates/web/_remote_store_key.html
-msgid "The remote store's key in the documentation"
-msgstr "De sleutel van de externe opslag, in de documentatie"
 
 #: src/web/templates/web/_remote_store_key.html
 msgid ""
@@ -3182,10 +3254,6 @@ msgstr ""
 "<code>%(path)s</code>."
 
 #: src/web/templates/web/_remote_store_key.html
-msgid "Mounted"
-msgstr "Gekoppeld"
-
-#: src/web/templates/web/_remote_store_key.html
 #, python-format
 msgid "<code>%(first)s</code> is offered to the store first, then <code>%(others)s</code>."
 msgstr "<code>%(first)s</code> wordt als eerste aan de opslag aangeboden, daarna <code>%(others)s</code>."
@@ -3194,10 +3262,6 @@ msgstr "<code>%(first)s</code> wordt als eerste aan de opslag aangeboden, daarna
 #, python-format
 msgid "<code>%(first)s</code> is offered to the store first."
 msgstr "<code>%(first)s</code> wordt als eerste aan de opslag aangeboden."
-
-#: src/web/templates/web/_remote_store_key.html
-msgid "A mounted key is set up outside Mnemosynce, and is not replaced here."
-msgstr "Een gekoppelde sleutel stel je buiten Mnemosynce in; die wordt hier niet vervangen."
 
 #: src/web/templates/web/_remote_store_key.html
 msgid "Key"
@@ -3215,26 +3279,12 @@ msgstr "<code>%(name)s</code>, in de gegevensmap, aangeboden aan elke host."
 
 #: src/web/templates/web/_remote_store_key.html
 #, python-format
-msgid "The key is not offered to %(host)s, the store's host now."
-msgstr "De sleutel wordt niet aangeboden aan %(host)s, waar de opslag nu staat."
-
-#: src/web/templates/web/_remote_store_key.html
-#, python-format
-msgid "Offer it to %(host)s"
-msgstr "Aanbieden aan %(host)s"
-
-#: src/web/templates/web/_remote_store_key.html
-#, python-format
 msgid ""
 "No key reaches the store yet. Make one here: it is kept in the data folder and offered to "
 "%(host)s only."
 msgstr ""
 "Er is nog geen sleutel voor de opslag. Maak er hier een: hij blijft in de gegevensmap en wordt "
 "alleen aangeboden aan %(host)s."
-
-#: src/web/templates/web/_remote_store_key.html
-msgid "Make a key for it"
-msgstr "Maak er een sleutel voor"
 
 #: src/web/templates/web/_remote_store_key.html
 msgid "The store's password"
@@ -3248,7 +3298,34 @@ msgstr ""
 "Het wachtwoord wordt één keer gebruikt, om de sleutel in <code>authorized_keys</code> van de "
 "opslag te zetten, en niet bewaard."
 
-#: src/web/templates/web/_remote_store_key.html src/web/templates/web/wizard_connections.html
+#: src/web/templates/web/_remote_store_key.html src/web/templates/web/machines.html
+msgid "The remote store's key in the documentation"
+msgstr "De sleutel van de externe opslag, in de documentatie"
+
+#: src/web/templates/web/_remote_store_key.html src/web/templates/web/machines.html
+msgid "Mounted"
+msgstr "Gekoppeld"
+
+#: src/web/templates/web/_remote_store_key.html src/web/templates/web/machines.html
+msgid "A mounted key is set up outside Mnemosynce, and is not replaced here."
+msgstr "Een gekoppelde sleutel stel je buiten Mnemosynce in; die wordt hier niet vervangen."
+
+#: src/web/templates/web/_remote_store_key.html src/web/templates/web/machines.html
+#, python-format
+msgid "The key is not offered to %(host)s, the store's host now."
+msgstr "De sleutel wordt niet aangeboden aan %(host)s, waar de opslag nu staat."
+
+#: src/web/templates/web/_remote_store_key.html src/web/templates/web/machines.html
+#, python-format
+msgid "Offer it to %(host)s"
+msgstr "Aanbieden aan %(host)s"
+
+#: src/web/templates/web/_remote_store_key.html src/web/templates/web/machines.html
+msgid "Make a key for it"
+msgstr "Maak er een sleutel voor"
+
+#: src/web/templates/web/_remote_store_key.html src/web/templates/web/machines.html
+#: src/web/templates/web/wizard_connections.html
 #, python-format
 msgid "The password of %(login)s"
 msgstr "Het wachtwoord van %(login)s"
@@ -3284,70 +3361,6 @@ msgstr "Backups maken volgens dit schema"
 #: src/web/templates/web/_ssh_keys.html
 msgid "Generate new key"
 msgstr "Nieuwe sleutel maken"
-
-#: src/web/templates/web/_ssh_keys.html
-msgid "Key name"
-msgstr "Naam van de sleutel"
-
-#: src/web/templates/web/_ssh_keys.html
-msgid "Letters, numbers, hyphens and underscores only"
-msgstr "Alleen letters, cijfers, streepjes en lage streepjes"
-
-#: src/web/templates/web/_ssh_keys.html
-msgid "For"
-msgstr "Voor"
-
-#: src/web/templates/web/_ssh_keys.html
-msgid "Comment"
-msgstr "Opmerking"
-
-#: src/web/templates/web/_ssh_keys.html
-msgid "Generate"
-msgstr "Maken"
-
-#: src/web/templates/web/_ssh_keys.html
-#, python-format
-msgid ""
-"Keys are saved to <code>%(folder)s</code>. Name must contain only letters, numbers, hyphens and "
-"underscores."
-msgstr ""
-"Sleutels komen in <code>%(folder)s</code>. In de naam mogen alleen letters, cijfers, streepjes en"
-" lage streepjes."
-
-#: src/web/templates/web/_ssh_keys.html
-#, python-format
-msgid "Delete key '%(name)s'? This cannot be undone."
-msgstr "Sleutel '%(name)s' verwijderen? Dit kan niet ongedaan worden gemaakt."
-
-#: src/web/templates/web/_ssh_keys.html
-msgid "Public key: copy this to <code>~/.ssh/authorized_keys</code> on the other machine:"
-msgstr "Publieke sleutel: kopieer deze naar <code>~/.ssh/authorized_keys</code> op de andere machine:"
-
-#: src/web/templates/web/_ssh_keys.html
-msgid "Copying the key in the documentation"
-msgstr "De sleutel kopiëren, in de documentatie"
-
-#: src/web/templates/web/_ssh_keys.html
-#, python-format
-msgid "The public key %(name)s"
-msgstr "De publieke sleutel %(name)s"
-
-#: src/web/templates/web/_ssh_keys.html
-msgid "Copy to clipboard"
-msgstr "Kopiëren naar het klembord"
-
-#: src/web/templates/web/_ssh_keys.html
-#, python-format
-msgid "Copy the public key %(name)s"
-msgstr "Kopieer de publieke sleutel %(name)s"
-
-#: src/web/templates/web/_ssh_keys.html
-msgid "The file of the private key was not found: this key may not work."
-msgstr "Het bestand van de privésleutel is niet gevonden: deze sleutel werkt misschien niet."
-
-#: src/web/templates/web/_ssh_keys.html src/web/templates/web/task_form.html
-msgid "Delete"
-msgstr "Verwijderen"
 
 #: src/web/templates/web/_stores_email_fields.html
 msgid "Stores"
@@ -3414,14 +3427,14 @@ msgid "Gets a copy of a report when something failed, and of a warning."
 msgstr "Krijgt een kopie van een rapport als er iets is mislukt, en van een waarschuwing."
 
 #: src/web/templates/web/_stores_email_fields.html src/web/templates/web/dashboard.html
-#: src/web/templates/web/task_space.html
-msgid "Local store"
-msgstr "Lokale opslag"
+#: src/web/templates/web/machines.html src/web/templates/web/task_space.html
+msgid "Remote store"
+msgstr "Externe opslag"
 
 #: src/web/templates/web/_stores_email_fields.html src/web/templates/web/dashboard.html
 #: src/web/templates/web/task_space.html
-msgid "Remote store"
-msgstr "Externe opslag"
+msgid "Local store"
+msgstr "Lokale opslag"
 
 #: src/web/templates/web/_task_fields.html
 msgid ""
@@ -3652,73 +3665,6 @@ msgstr "Deze versie terugzetten"
 msgid "Open in the editor"
 msgstr "Openen in de editor"
 
-#: src/web/templates/web/connections.html
-msgid "Check that this server can reach the sources and the stores, before you make a backup."
-msgstr "Controleer of deze server bij de bronnen en de opslag kan, voordat je een backup maakt."
-
-#: src/web/templates/web/connections.html
-msgid "Machines in your configuration"
-msgstr "Machines in je configuratie"
-
-#: src/web/templates/web/connections.html
-msgid "Testing a connection in the documentation"
-msgstr "Een verbinding testen, in de documentatie"
-
-#: src/web/templates/web/connections.html
-msgid ""
-"The dashboard shows the connection as tested once the test has passed for every other machine in "
-"the configuration. When a test fails on the host key, use <em>Trust host key</em> first."
-msgstr ""
-"Pas als de test bij elke andere machine in de configuratie is gelukt, staat de verbinding op het "
-"dashboard als getest. Mislukt een test op de hostsleutel, gebruik dan eerst <em>Hostsleutel "
-"vertrouwen</em>."
-
-#: src/web/templates/web/connections.html
-msgid "Other SSH Connection"
-msgstr "Andere SSH-verbinding"
-
-#: src/web/templates/web/connections.html
-msgid "SSH Connection"
-msgstr "SSH-verbinding"
-
-#: src/web/templates/web/connections.html
-msgid ""
-"Tests in three steps whether this server can reach a machine: a ping, logging in over SSH and (if"
-" you like) whether a folder exists there. SSH decides: a machine that does not answer the ping "
-"passes when SSH works."
-msgstr ""
-"Test in drie stappen of deze server een machine kan bereiken: een ping, aanmelden via SSH en (als"
-" je wilt) of een map daar bestaat. SSH beslist: een machine die niet op de ping antwoordt, slaagt"
-" als SSH het doet."
-
-#: src/web/templates/web/connections.html
-msgid ""
-"A test here counts for the dashboard only when user and host are exactly those of a machine in "
-"the configuration."
-msgstr ""
-"Een test hier telt alleen mee voor het dashboard als gebruiker en host precies die van een "
-"machine in de configuratie zijn."
-
-#: src/web/templates/web/connections.html
-msgid "Trust Host Key"
-msgstr "Hostsleutel vertrouwen"
-
-#: src/web/templates/web/connections.html
-msgid "Trusting host keys in the documentation"
-msgstr "Hostsleutels vertrouwen, in de documentatie"
-
-#: src/web/templates/web/connections.html
-msgid ""
-"Fetches the host key, by which this server recognizes the other machine, and trusts it from then "
-"on. Do this once for each machine, before you test the SSH connection."
-msgstr ""
-"Haalt de hostsleutel op, waaraan deze server de andere machine herkent, en vertrouwt die "
-"voortaan. Doe dit één keer per machine, voordat je de SSH-verbinding test."
-
-#: src/web/templates/web/connections.html src/web/templates/web/wizard_connections.html
-msgid "Test Connections"
-msgstr "Verbindingen testen"
-
 #: src/web/templates/web/csrf_error.html
 msgid ""
 "A form only counts when it comes from a page Mnemosynce showed in this session. Nothing was "
@@ -3780,8 +3726,8 @@ msgid "Not yet tested:"
 msgstr "Nog niet getest:"
 
 #: src/web/templates/web/dashboard.html
-msgid "Manage SSH keys"
-msgstr "SSH-sleutels beheren"
+msgid "Go to the machines"
+msgstr "Naar de machines"
 
 #: src/web/templates/web/dashboard.html
 msgid "Set schedule"
@@ -4063,10 +4009,6 @@ msgstr "Onderbroken"
 #: src/web/templates/web/dashboard.html src/web/templates/web/progress.html
 msgid "Edit configuration"
 msgstr "Configuratie bewerken"
-
-#: src/web/templates/web/dashboard.html src/web/templates/web/progress.html
-msgid "Test connections"
-msgstr "Verbindingen testen"
 
 #: src/web/templates/web/dashboard.html src/web/templates/web/progress.html
 #: src/web/templates/web/schedule.html
@@ -4419,6 +4361,153 @@ msgstr "Gebruikersnaam"
 msgid "Password"
 msgstr "Wachtwoord"
 
+#: src/web/templates/web/machines.html
+msgid "Install the key"
+msgstr "Sleutel installeren"
+
+#: src/web/templates/web/machines.html
+msgid ""
+"The other machines this server logs in to, for a source or the remote store. Each needs three "
+"things: a key instead of a password, a host key you trust, and a test that passes. A folder on "
+"this server needs none of them."
+msgstr ""
+"De andere machines waarop deze server inlogt, voor een bron of de externe opslag. Elke machine "
+"heeft drie dingen nodig: een sleutel in plaats van een wachtwoord, een hostsleutel die je "
+"vertrouwt en een geslaagde test. Een map op deze server heeft dat niet nodig."
+
+#: src/web/templates/web/machines.html
+#, python-format
+msgid "Source of %(tasks)s"
+msgstr "Bron van %(tasks)s"
+
+#: src/web/templates/web/machines.html
+msgid "Not in the configuration"
+msgstr "Niet in de configuratie"
+
+#: src/web/templates/web/machines.html
+msgid "No key"
+msgstr "Geen sleutel"
+
+#: src/web/templates/web/machines.html
+msgid "Host key not trusted"
+msgstr "Hostsleutel niet vertrouwd"
+
+#: src/web/templates/web/machines.html
+msgid "Ready"
+msgstr "Klaar voor gebruik"
+
+#: src/web/templates/web/machines.html
+msgid "1. The key"
+msgstr "1. De sleutel"
+
+#: src/web/templates/web/machines.html
+msgid "There is one"
+msgstr "Die is er"
+
+#: src/web/templates/web/machines.html
+msgid "No key yet"
+msgstr "Nog geen sleutel"
+
+#: src/web/templates/web/machines.html
+#, python-format
+msgid "It is kept in the data folder and offered to %(host)s only."
+msgstr "Hij komt in de datamap en wordt alleen aan %(host)s aangeboden."
+
+#: src/web/templates/web/machines.html
+msgid "2. The host key"
+msgstr "2. De hostsleutel"
+
+#: src/web/templates/web/machines.html
+msgid "Trusted"
+msgstr "Vertrouwd"
+
+#: src/web/templates/web/machines.html
+msgid "Not trusted yet"
+msgstr "Nog niet vertrouwd"
+
+#: src/web/templates/web/machines.html
+msgid "Trusting host keys in the documentation"
+msgstr "Hostsleutels vertrouwen, in de documentatie"
+
+#: src/web/templates/web/machines.html
+msgid "3. The test"
+msgstr "3. De test"
+
+#: src/web/templates/web/machines.html
+msgid "Testing a connection in the documentation"
+msgstr "Een verbinding testen, in de documentatie"
+
+#: src/web/templates/web/machines.html
+#, python-format
+msgid "Test %(login)s"
+msgstr "Test %(login)s"
+
+#: src/web/templates/web/machines.html
+msgid ""
+"No task copies from it and it is not the remote store, so the user to log in with is not known "
+"here."
+msgstr ""
+"Geen taak kopieert ervan en het is niet de externe opslag, dus de gebruiker om mee in te loggen "
+"is hier niet bekend."
+
+#: src/web/templates/web/machines.html
+#, python-format
+msgid "Your password on %(host)s"
+msgstr "Je wachtwoord op %(host)s"
+
+#: src/web/templates/web/machines.html
+msgid "Nothing in your configuration is on another machine, so no key is needed."
+msgstr "Niets in je configuratie staat op een andere machine, dus er is geen sleutel nodig."
+
+#: src/web/templates/web/machines.html
+msgid "The configuration cannot be used, so the machines in it do not show here."
+msgstr "De configuratie kan niet worden gebruikt, dus de machines daarin staan hier niet."
+
+#: src/web/templates/web/machines.html
+msgid "Another machine"
+msgstr "Andere machine"
+
+#: src/web/templates/web/machines.html
+msgid ""
+"For a machine that is not in the configuration yet, so it is ready before its task is. Its key "
+"gets it a place in the list above."
+msgstr ""
+"Voor een machine die nog niet in de configuratie staat, zodat die klaar is voordat de taak er is."
+" Met een sleutel komt de machine in de lijst hierboven."
+
+#: src/web/templates/web/machines.html
+msgid "Other keys"
+msgstr "Andere sleutels"
+
+#: src/web/templates/web/machines.html
+msgid "Keys that none of the machines above uses. Tie one to a host, or delete it."
+msgstr ""
+"Sleutels die geen van de machines hierboven gebruikt. Koppel een sleutel aan een host, of "
+"verwijder hem."
+
+#: src/web/templates/web/machines.html
+msgid "Every key is with its machine above."
+msgstr "Elke sleutel staat hierboven bij de machine."
+
+#: src/web/templates/web/machines.html
+msgid "No SSH keys yet."
+msgstr "Nog geen SSH-sleutels."
+
+#: src/web/templates/web/machines.html
+msgid "Make a key with a name of your own"
+msgstr "Een sleutel maken met een eigen naam"
+
+#: src/web/templates/web/machines.html src/web/templates/web/wizard_connections.html
+msgid "Password on that machine"
+msgstr "Wachtwoord op die machine"
+
+#: src/web/templates/web/machines.html src/web/templates/web/wizard_connections.html
+#, python-format
+msgid "Installs the key <code>%(key)s</code>. The password is used once, never stored."
+msgstr ""
+"Installeert de sleutel <code>%(key)s</code>. Het wachtwoord wordt één keer gebruikt en nooit "
+"bewaard."
+
 #: src/web/templates/web/progress.html
 msgid "Restore or check progress"
 msgstr "Voortgang van het terugzetten of de controle"
@@ -4442,6 +4531,10 @@ msgstr "Voortgang van het versturen"
 #: src/web/templates/web/progress.html
 msgid "The last run encountered errors."
 msgstr "Bij de laatste backup ging er iets mis."
+
+#: src/web/templates/web/progress.html
+msgid "Test connections"
+msgstr "Verbindingen testen"
 
 #: src/web/templates/web/progress.html
 msgid "log output"
@@ -5052,20 +5145,6 @@ msgstr "Nog geen snapshots"
 msgid "The configuration has no tasks."
 msgstr "De configuratie heeft geen taken."
 
-#: src/web/templates/web/ssh_keys.html
-msgid ""
-"With an SSH key this server logs in to the machines of the sources and the remote store without a"
-" password. A key has two parts: the private key never leaves this server, and the public key goes"
-" into <code>~/.ssh/authorized_keys</code> on each other machine."
-msgstr ""
-"Met een SSH-sleutel meldt deze server zich zonder wachtwoord aan bij de machines van de bronnen "
-"en de externe opslag. Een sleutel heeft twee delen: de privésleutel verlaat deze server nooit, en"
-" de publieke sleutel komt in <code>~/.ssh/authorized_keys</code> op elke andere machine."
-
-#: src/web/templates/web/ssh_keys.html
-msgid "No SSH keys yet. Generate one above."
-msgstr "Nog geen SSH-sleutels. Maak er hierboven een."
-
 #: src/web/templates/web/task_delete.html
 #, python-format
 msgid "Delete the task %(name)s"
@@ -5461,6 +5540,10 @@ msgid "Back"
 msgstr "Terug"
 
 #: src/web/templates/web/wizard_connections.html
+msgid "Test Connections"
+msgstr "Verbindingen testen"
+
+#: src/web/templates/web/wizard_connections.html
 msgid ""
 "Check that this server can reach every other machine and your mail server. The test of every "
 "machine must pass before you can continue."
@@ -5483,17 +5566,6 @@ msgstr "Vertrouw eerst de hostsleutel, kopieer dan de publieke sleutel naar deze
 #: src/web/templates/web/wizard_connections.html
 msgid "Copy key"
 msgstr "Sleutel kopiëren"
-
-#: src/web/templates/web/wizard_connections.html
-msgid "Password on that machine"
-msgstr "Wachtwoord op die machine"
-
-#: src/web/templates/web/wizard_connections.html
-#, python-format
-msgid "Installs the key <code>%(key)s</code>. The password is used once, never stored."
-msgstr ""
-"Installeert de sleutel <code>%(key)s</code>. Het wachtwoord wordt één keer gebruikt en nooit "
-"bewaard."
 
 #: src/web/templates/web/wizard_connections.html
 #, python-format

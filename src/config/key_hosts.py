@@ -19,7 +19,7 @@ import tempfile
 from pathlib import Path
 
 FILE = "key_hosts.json"
-# The key the remote store's section on the SSH keys page makes
+# The key that is made for the remote store on the Machines page and in the setup wizard
 REMOTE_STORE_KEY = "remote-store"
 # Keys mounted into the container, such as by sops-nix: offered to every
 # host, and to the remote store's host first

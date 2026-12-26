@@ -1,7 +1,7 @@
-{# The cards that test a connection, on the Connections and General pages and in the setup wizard. What a card
+{# The cards that test a connection, on the Machines and General pages and in the setup wizard. What a card
    has is named after its test: ssh-btn, ssh-results and ssh-steps, with -1, -2 and so on for a
    machine of the configuration, as the scripts look for them (connection_steps.js,
-   connections.js, message_tests.js and wizard_connections.js). The wizard shows on a badge whether a test passed. #}
+   machines.js, message_tests.js and wizard_connections.js). The wizard shows on a badge whether a test passed. #}
 {% import "web/_help.html" as help %}
 
 {# The card, with what is called for in it. link is the help of a card on the page itself;
@@ -32,7 +32,7 @@
 
 {# The button that runs a test, with the function of the page's script #}
 {% macro run_button(test, run, wizard=false, number=none, width="w-100", disabled=false) -%}
-<button class="btn btn-outline-secondary btn-sm {{ width }}"
+<button type="button" class="btn btn-outline-secondary btn-sm {{ width }}"
         id="{{ test }}-btn{{ '-' ~ number if number }}" onclick="{{ run }}"{% if disabled %} disabled{% endif %}>
   <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run test") }}
 </button>
@@ -49,7 +49,7 @@
   </div>
   <div class="col-7">
     <label class="form-label small mb-1" for="ssh-host{{ nr }}">{{ _("Host") }}</label>
-    <input type="text" class="form-control form-control-sm" id="ssh-host{{ nr }}"
+    <input type="text" class="form-control form-control-sm" id="ssh-host{{ nr }}" name="host"
            {% if machine %}value="{{ machine.host }}"{% else %}placeholder="laptop"{% endif %}>
   </div>
   <div class="col-12">

@@ -1,7 +1,7 @@
 """What counts as a folder on another machine, everywhere the same (#285, #281).
 
 One table of paths, put to each part of Mnemosynce that has to know: the engine, the forms, the
-setup, the SSH keys page, the editor, the sync script and rsync itself, which has the last word.
+setup, the Machines page, the editor, the sync script and rsync itself, which has the last word.
 """
 
 import re
@@ -256,7 +256,7 @@ def _store(app, location) -> dict:
 
 @remote
 def test_every_machine_of_the_configuration_can_be_tested(client, pc, location, user, host, path):
-    """The Connections page offers the user, host and folder of ``remote_locations``."""
+    """The Machines page offers the user, host and folder of ``remote_locations``."""
     client.post("/connections/ssh", json={"user": user, "host": host, "path": path})
     assert pc.calls("ssh")[0][-2] == f"{user}@{host}"
     assert client.post("/connections/create-dir", json={

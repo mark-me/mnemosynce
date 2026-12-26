@@ -49,7 +49,7 @@ SAVES = {
         [("success", "Configuration saved successfully.")]),
     "the editor, with another machine": (
         "/config/", {"raw_yaml": CONFIG.replace("@laptop", "@pc")}, ("@laptop", "@pc"),
-        "editor", "/connections/", [TEST_AGAIN]),
+        "editor", "/machines/", [TEST_AGAIN]),
     "the editor, with a folder that is not there": (
         "/config/", {"raw_yaml": CONFIG.replace("/photos", "/<gone>")}, ("/photos", "/<gone>"),
         "editor", "/config/",
@@ -67,7 +67,7 @@ SAVES = {
     "the task form, with another machine": (
         "/tasks/save", {**PHOTOS, "source_kind": "remote", "source_login": "me@pc",
                         "source_path": "/photos"},
-        ("{here}/photos ", "me@pc:/photos "), "task_form", "/connections/", [TEST_AGAIN]),
+        ("{here}/photos ", "me@pc:/photos "), "task_form", "/machines/", [TEST_AGAIN]),
     "deleting a task": (
         "/tasks/photos/delete", {},
         ("  - name: photos\n    dir_source: {here}/photos   # on the big disk\n", ""),
@@ -83,7 +83,7 @@ SAVES = {
     "the wizard's task, on another machine": (
         "/setup/tasks/save", {**PHOTOS, "name": "photos", "source_kind": "remote",
                               "source_login": "me@pc", "source_path": "/photos"},
-        ("{here}/photos ", "me@pc:/photos "), "setup", "/connections/", [TEST_AGAIN]),
+        ("{here}/photos ", "me@pc:/photos "), "setup", "/machines/", [TEST_AGAIN]),
     "the Schedule page": (
         "/schedule/save", {"cron": "0 5 * * *", "enabled": "on"}, ('"0 4 * * *"', "0 5 * * *"),
         "schedule", "/schedule/",

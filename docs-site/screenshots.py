@@ -506,6 +506,21 @@ def _in_the_wizard() -> Callable[[], None]:
     return lambda: path.write_text(finished)
 
 
+def _a_new_machine() -> Callable[[], None]:
+    """The laptop has a key, and neither a trusted host key nor a test yet."""
+    path, known = DATA / "setup_state.json", DATA / "ssh" / "known_hosts"
+    before, hosts = path.read_text(), known.read_text()
+    path.write_text(json.dumps({"tested_hosts": ["backup@nas.example"], "complete": True}))
+    known.write_text("".join(line for line in hosts.splitlines(keepends=True)
+                             if not line.startswith("laptop")))
+
+    def undo() -> None:
+        path.write_text(before)
+        known.write_text(hosts)
+
+    return undo
+
+
 def _new_server(config: str | None = None) -> Callable[[], None]:
     """Setup just started: no configuration yet, or this one."""
     in_the_wizard = _in_the_wizard()
@@ -655,8 +670,7 @@ def screens(app) -> list[Screen]:
                prepare=_look_in_every_task, wait="#look-list li:visible", height=880),
         Screen("config-history", "/config/history/"),
         Screen("schedule", "/schedule/"),
-        Screen("ssh-keys", "/ssh-keys/"),
-        Screen("connections", "/connections/"),
+        Screen("machines", "/machines/", setup=_a_new_machine),
         Screen("transfer", "/transfer/"),
         Screen("wizard-stores", "/setup/stores", setup=_new_server),
         Screen("wizard-task", "/setup/tasks", setup=_no_task_yet),
