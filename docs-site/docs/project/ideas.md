@@ -29,6 +29,15 @@ Where [version 2](roadmap.md#v200) is heading.
 - **Metrics** for Prometheus: run times, sizes and results per task
 - **Emails and push notifications in your language**, with a setting for it in the configuration, after [the web UI in your language](features/translations.md)
 
+## 🧘 The web UI and the code {#web-ui-and-code}
+
+What is left of the review for [v1.5.0](roadmap.md#v150):
+
+- **One page for the machines**, instead of Connections and SSH keys: per machine its key, whether its host key is trusted, and its test
+- **The space page with one table**, and a choice between the local and the remote store, instead of the same table twice
+- **Shorter forms** for a task and the general settings: what you rarely set folded, and shorter hints
+- **Splitting `scheduler.py`** into planning and running. It holds the locks and the stopping of a run, so it needs the most care
+
 ## 🗑️ Considered and dropped
 
 - **Deduplication across tasks or within files**, as restic and Borg do: it needs a format of its own, and snapshots would no longer be plain folders to restore with `cp`

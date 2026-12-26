@@ -17,6 +17,7 @@ Problems found in Mnemosynce that are not fixed yet. Each one will be fixed or, 
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
+| A folder on this server with an `@` in its path and a `:` later on, such as `/srv/me@home: photos`, is taken for a folder on another machine by the backup. The forms see it as a local folder. | Low | The backup of such a folder fails, as there is no machine of that name. Few folders are named like that. Until it is fixed, give the folder another name. | [Backup engine](../developer/backup-engine.md), [#281](https://github.com/mark-me/mnemosynce/issues/281) |
 
 ## ⏰ Scheduling {#scheduling}
 
@@ -24,7 +25,9 @@ None at the moment.
 
 ## 🔌 Connections and setup {#connections}
 
-None at the moment.
+| Issue | Risk | Impact | More |
+| ----- | ---- | ------ | ---- |
+| The Connections page does not check the user and host it gets before it uses them for SSH: in testing a connection, trusting a host key, installing a key and making a folder. A value that starts with a dash can be read as an option of the SSH command. | Low | Only someone who is logged in can do this, and they can already set commands that run on the server. A mistyped value gives an unclear message. | [Web application](../developer/web-app.md), [#282](https://github.com/mark-me/mnemosynce/issues/282) |
 
 ## 📧 Email reports {#email}
 
@@ -32,7 +35,9 @@ None at the moment.
 
 ## 🌐 Web UI {#web-ui}
 
-None at the moment.
+| Issue | Risk | Impact | More |
+| ----- | ---- | ------ | ---- |
+| When a backup fails, the recent runs on the dashboard show the steps after it, which were skipped, as failed too. | Low | It looks as if more went wrong than did. The history shows them as *Skipped*. | [Monitoring](../user/monitoring.md#dashboard), [#283](https://github.com/mark-me/mnemosynce/issues/283) |
 
 ## 🐳 Docker image {#docker}
 
