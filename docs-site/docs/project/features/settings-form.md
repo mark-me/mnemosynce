@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.4.0](../roadmap.md#v140) | Done | [#250](https://github.com/mark-me/mnemosynce/issues/250) | [A form to edit tasks](task-form.md), [Configuration](../../user/configuration.md#top-level-fields) |
+| [v1.4.0](../changelog.md#v140) | Released in v1.4.0: [#264](https://github.com/mark-me/mnemosynce/pull/264), [#267](https://github.com/mark-me/mnemosynce/pull/267), [#268](https://github.com/mark-me/mnemosynce/pull/268) | [#250](https://github.com/mark-me/mnemosynce/issues/250) | [A form to edit tasks](task-form.md), [Configuration](../../user/configuration.md#top-level-fields) |
 
 ## Why
 

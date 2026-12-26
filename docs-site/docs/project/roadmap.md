@@ -14,14 +14,6 @@ Mnemosynce orchestrates rsync for one home server, and stays that small: snapsho
 
 Each release has a theme. The order can change, and a feature may move to another release when that makes sense. ✅ marks what is on `main` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mnemosynce project](https://github.com/users/mark-me/projects/2) shows where each one stands. A known issue without a release is under [Not planned yet](#not-planned).
 
-### 📝 v1.4.0 · Settings without YAML {#v140}
-
-- ✅ A form for the settings that concern every task, next to the form for the tasks · [Design](features/settings-form.md) · [#250](https://github.com/mark-me/mnemosynce/issues/250)
-- ✅ The setup wizard asks for the stores and the first task with forms · [Design](features/setup-without-yaml.md) · [#251](https://github.com/mark-me/mnemosynce/issues/251)
-- ✅ Saving on the Schedule page keeps the rest of the configuration file as it was · [#261](https://github.com/mark-me/mnemosynce/issues/261)
-- ✅ The task form keeps the comment above the next task · [#262](https://github.com/mark-me/mnemosynce/issues/262)
-- ✅ The task form takes a name such as `no` or `1:30` · [#263](https://github.com/mark-me/mnemosynce/issues/263)
-
 ### 📌 Not planned yet {#not-planned}
 
 The [known issues](known-issues.md) without a release:
@@ -40,7 +32,6 @@ This is a point on the horizon, not a plan with a date. Releases with other thin
 
 | Release | Direction |
 | ------- | --------- |
-| v1.4.0 | [Settings without YAML](#v140), planned above |
 | v1.5.0 | Calmer inside and out: a review of the code, so that each thing is done in one place and each part has one job, without a change in what Mnemosynce does; then a web UI with less on each page |
 | v1.6.0 | [Recognise a database or app](ideas.md#backups) in a source, and propose how to back it up |
 | v1.7.0 | Choose what is kept: [a retention policy you can set, and a snapshot you can pin](ideas.md#backups) |
