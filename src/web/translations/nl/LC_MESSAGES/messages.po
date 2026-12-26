@@ -1485,6 +1485,14 @@ msgstr "De volgende backup gebruikt %(store)s zoals die is."
 msgid "The next backup of %(task)s makes a snapshot, also when the source has no files."
 msgstr "De volgende backup van %(task)s maakt een snapshot, ook als de bron geen bestanden bevat."
 
+#: src/web/routes/dashboard.py
+msgid "Every backup counts again."
+msgstr "Alle backups tellen weer mee."
+
+#: src/web/routes/dashboard.py
+msgid "The backups are counted from now. They are all still in the history."
+msgstr "De backups worden vanaf nu geteld. Ze staan allemaal nog in de geschiedenis."
+
 #: src/web/routes/general.py
 msgid "General settings saved."
 msgstr "Algemene instellingen opgeslagen."
@@ -3995,6 +4003,50 @@ msgstr "Percentage gelukt: %(rate)s%%"
 #: src/web/templates/web/history.html
 msgid "Without the runs that were stopped"
 msgstr "Zonder de backups die zijn gestopt"
+
+#: src/web/templates/web/history.html
+#, python-format
+msgid "Counted since %(when)s."
+msgstr "Geteld sinds %(when)s."
+
+#: src/web/templates/web/history.html
+msgid "Every backup counts."
+msgstr "Alle backups tellen mee."
+
+#: src/web/templates/web/history.html
+#, python-format
+msgid "%(task)s since %(when)s."
+msgstr "%(task)s sinds %(when)s."
+
+#: src/web/templates/web/history.html
+#, python-format
+msgid "%(task)s from the start."
+msgstr "%(task)s vanaf het begin."
+
+#: src/web/templates/web/history.html
+msgid "Counting from a moment in the documentation"
+msgstr "Tellen vanaf een moment, in de documentatie"
+
+#: src/web/templates/web/history.html
+#, python-format
+msgid "Count the backups of %(task)s from now? No backup is deleted: they all stay in the history."
+msgstr ""
+"De backups van %(task)s vanaf nu tellen? Er wordt geen backup verwijderd: ze blijven allemaal in "
+"de geschiedenis."
+
+#: src/web/templates/web/history.html
+msgid "Count the backups of all tasks from now? No backup is deleted: they all stay in the history."
+msgstr ""
+"De backups van alle taken vanaf nu tellen? Er wordt geen backup verwijderd: ze blijven allemaal "
+"in de geschiedenis."
+
+#: src/web/templates/web/history.html
+msgid "Count again from now"
+msgstr "Vanaf nu opnieuw tellen"
+
+#: src/web/templates/web/history.html
+msgid "Count every backup"
+msgstr "Alle backups tellen"
 
 #: src/web/templates/web/history.html
 msgid "A file or folder put back in the source."

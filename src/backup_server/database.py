@@ -212,6 +212,15 @@ class LogDB:
                 dt_empty        REAL
             )"""
         )
+        # From when the history counts the runs (see web.dashboard_data.get_summary):
+        # per task that has a moment of its own, and for all tasks with '' as the task;
+        # 0 counts every run
+        cursor.execute(
+            """CREATE TABLE IF NOT EXISTS count_from
+            (   id_task         TEXT PRIMARY KEY,
+                dt_from         REAL
+            )"""
+        )
         # Restores of a file or folder to the source (see backup_server.restore),
         # apart from the backup runs, whose results tell whether a task is backed
         # up. A row without dt_end is a restore that is going, or was interrupted.
@@ -690,6 +699,19 @@ class LogDB:
                 "UPDATE notice SET dt_dismissed = ? WHERE id = ? AND kind = 'missed'",
                 [(time.time(), i) for i in ids],
             )
+
+    # ------------------------------------------------------------------
+    # From when the history counts the runs
+    # ------------------------------------------------------------------
+
+    def count_runs_from(self, moment: float | None, task: str | None = None) -> None:
+        """Let the history count the runs that start after *moment*, or every run with None: of
+        *task*, or of all tasks, in place of what was chosen for one. No run is deleted."""
+        with self.db:
+            if task is None:
+                self.db.execute("DELETE FROM count_from")
+            self.db.execute("INSERT OR REPLACE INTO count_from VALUES (?, ?)",
+                            (task or "", moment or 0))
 
     # ------------------------------------------------------------------
     # The next report

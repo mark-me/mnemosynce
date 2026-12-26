@@ -6,7 +6,7 @@ icon: lucide/gauge
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.5.0](../roadmap.md#v150) | In progress | [#278](https://github.com/mark-me/mnemosynce/issues/278) | [Monitoring](../../user/monitoring.md#dashboard), [A running backup on the dashboard](running-backup.md) |
+| [v1.5.0](../roadmap.md#v150) | Done | [#278](https://github.com/mark-me/mnemosynce/issues/278) | [Monitoring](../../user/monitoring.md#dashboard), [A running backup on the dashboard](running-backup.md) |
 
 ## Why
 
@@ -67,5 +67,5 @@ Failures from long ago, such as those by a fault in Mnemosynce that is fixed, wo
 - [x] Everything in the table above can be found in its new place, with a test for each
 - [x] The last result of each task shows on a phone
 - [x] A run that went well takes one line
-- [ ] The runs can be counted from a moment you choose, and all of them again, without deleting any
-- [ ] The monitoring guide and its screenshots are updated, in the app and in Dutch
+- [x] The runs can be counted from a moment you choose, and all of them again, without deleting any
+- [x] The monitoring guide and its screenshots are updated, in the app and in Dutch

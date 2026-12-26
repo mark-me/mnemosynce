@@ -102,11 +102,21 @@ def _runs(conn: sqlite3.Connection) -> list[sqlite3.Row]:
     """).fetchall()
 
 
+def _count_from(conn: sqlite3.Connection) -> dict[str, float]:
+    """From when the runs count, per task that has a moment of its own and for all tasks with
+    ``""`` (``LogDB.count_runs_from``); a log.db from before it has none."""
+    if not conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' "
+                        "AND name = 'count_from'").fetchone():
+        return {}
+    return dict(conn.execute("SELECT id_task, dt_from FROM count_from").fetchall())
+
+
 def get_summary(db_path: Path, task_name: str | None = None) -> dict:
     """The number of backup runs, of all tasks or of one, for the top of the history.
 
     Runs that a person stopped are neither successful nor failed, and are left out of the
-    success rate.
+    success rate. Runs from before the moment someone chose to count from are left out of
+    every number.
 
     Args:
         db_path (Path): Filesystem path to the SQLite dashboard database.
@@ -114,14 +124,24 @@ def get_summary(db_path: Path, task_name: str | None = None) -> dict:
 
     Returns:
         dict: ``total_runs``, ``successful_runs``, ``failed_runs``, ``stopped_runs`` and
-        ``success_rate`` (None when no run is left to work it out from), and ``tasks``, the
-        name of every task that ever ran.
+        ``success_rate`` (None when no run is left to work it out from), ``tasks``, the
+        name of every task that ever ran, and ``has_runs``, whether there is any to count.
+        ``since`` is from when they count, for display, or None for every run; of all tasks,
+        ``apart`` has those that count from another moment, each with its own ``since``.
     """
-    rows = []
+    rows, moments = [], {}
     if db_path.exists():
         with _connect(db_path) as conn:
-            rows = _runs(conn)
-    counted = [r for r in rows if task_name in (None, r["id_task"])]
+            rows, moments = _runs(conn), _count_from(conn)
+    tasks = sorted({r["id_task"] for r in rows})
+    everyone = moments.get("", 0)
+    shown = [r for r in rows if task_name in (None, r["id_task"])]
+    counted = [r for r in shown
+               if r["dt_task_start"] > moments.get(r["id_task"], everyone)]
+    since = everyone if task_name is None else moments.get(task_name, everyone)
+    apart = [] if task_name else [
+        {"task": task, "since": _ts(moments[task]) if moments[task] else None}
+        for task in tasks if moments.get(task, everyone) != everyone]
     successful = sum(bool(r["success_task"]) for r in counted)
     stopped = sum(bool(r["stopped"]) for r in counted)
     ended = len(counted) - stopped
@@ -131,7 +151,10 @@ def get_summary(db_path: Path, task_name: str | None = None) -> dict:
         "failed_runs": ended - successful,
         "stopped_runs": stopped,
         "success_rate": round(100 * successful / ended) if ended else None,
-        "tasks": sorted({r["id_task"] for r in rows}),
+        "tasks": tasks,
+        "has_runs": bool(shown),
+        "since": _ts(since) if since else None,
+        "apart": apart,
     }
 
 

@@ -132,7 +132,7 @@ def test_no_database_yet(tmp_path):
     assert get_last_results(tmp_path / "log.db") == {}
     assert get_summary(tmp_path / "log.db") == {
         "total_runs": 0, "successful_runs": 0, "failed_runs": 0, "stopped_runs": 0,
-        "success_rate": None, "tasks": []}
+        "success_rate": None, "tasks": [], "has_runs": False, "since": None, "apart": []}
 
 
 # --- the page -----------------------------------------------------------------------
