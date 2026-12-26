@@ -68,6 +68,21 @@ uv run mypy src/                   # type check
 
 Ruff is configured in `pyproject.toml` with `line-length = 100` and the `E`, `F`, `I`, `UP` rule sets. CI runs `ruff check` on every push to a feature branch and every pull request, and a finding stops the Docker image from being built, so run it before you push.
 
+## The documentation
+
+With the `docs` extra installed, start the server that shows the site and reloads it at every change:
+
+```bash
+cd docs-site
+uv run --extra docs python -m zensical serve
+```
+
+The site is at [http://127.0.0.1:8000](http://127.0.0.1:8000). To build it once, into `docs-site/site/`, and stop at a broken link, as the check of a pull request does:
+
+```bash
+uv run --extra docs python -m zensical build --clean --strict
+```
+
 ## Project dependencies
 
 Core runtime dependencies (from `pyproject.toml`):

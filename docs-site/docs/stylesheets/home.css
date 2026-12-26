@@ -21,3 +21,110 @@
 [data-md-color-scheme="slate"] .md-typeset img.home-banner {
   filter: brightness(1.35);
 }
+
+/* What Mnemosynce is, in a few lines below the banner */
+.md-typeset .home-lead {
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* The steps of a backup, from left to right, and below each other on a narrow page */
+.md-typeset .backup-flow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.6rem;
+  margin: 1.2rem 0;
+}
+.md-typeset .backup-step {
+  position: relative;
+  padding: 0.8rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-top: 0.2rem solid #1fa89a;
+  border-radius: 0.4rem;
+  font-size: 0.7rem;
+}
+.md-typeset .backup-step p {
+  margin: 0 0 0.4rem;
+}
+.md-typeset .backup-step p:last-child {
+  margin-bottom: 0;
+}
+.md-typeset .backup-icon,
+.md-typeset .backup-icon svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0;
+  color: var(--md-typeset-a-color);
+}
+.md-typeset .backup-name {
+  font-size: 0.8rem;
+}
+.md-typeset .backup-step:not(:last-child)::after {
+  content: "→";
+  content: "→" / "";
+  position: absolute;
+  top: 50%;
+  right: -1.6rem;
+  width: 1.6rem;
+  font-size: 1rem;
+  line-height: 0;
+  text-align: center;
+  color: var(--md-default-fg-color--light);
+}
+
+/* Three days of snapshots: a filled file takes space, an outlined one is stored already */
+.md-typeset .snapshot-days {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+  margin: 1.2rem 0;
+  font-size: 0.7rem;
+}
+.md-typeset .snapshot-day {
+  display: flex;
+  flex-direction: column;
+  padding: 0.8rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.4rem;
+}
+.md-typeset .snapshot-day p {
+  margin: 0;
+}
+.md-typeset .snapshot-date {
+  font-family: var(--md-code-font-family);
+  font-weight: 700;
+}
+.md-typeset .snapshot-day ul {
+  flex: 1;
+  margin: 0.6rem 0;
+  padding: 0;
+  list-style: none;
+}
+.md-typeset .snapshot-days .snapshot-day li {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 0.3rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px dashed var(--md-default-fg-color--light);
+  border-radius: 0.2rem;
+}
+.md-typeset .snapshot-day li.is-stored {
+  border: 1px solid #3f51b5;
+  background: #3f51b5;
+  color: #fff;
+}
+
+@media screen and (max-width: 59.9375em) {
+  .md-typeset .backup-flow,
+  .md-typeset .snapshot-days {
+    grid-template-columns: 1fr;
+  }
+  .md-typeset .backup-step:not(:last-child)::after {
+    content: "↓";
+    content: "↓" / "";
+    top: auto;
+    right: 0;
+    bottom: -0.8rem;
+    width: 100%;
+  }
+}
