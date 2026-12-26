@@ -121,6 +121,13 @@ nav = [
         { "A form for the general settings" = "project/features/settings-form.md" },
         { "Setup without YAML"           = "project/features/setup-without-yaml.md" },
       ]},
+      { "v1.5.0 · Calmer inside and out" = [
+        { "One place in the code"        = "project/features/one-place-in-the-code.md" },
+        { "The Schedule page"            = "project/features/calmer-schedule.md" },
+        { "The dashboard now"            = "project/features/dashboard-now.md" },
+        { "The Snapshots page"           = "project/features/calmer-snapshots.md" },
+        { "Buttons and colours"          = "project/features/buttons-and-colours.md" },
+      ]},
       { "Not planned" = [
         { "More than one remote store"   = "project/features/more-remote-stores.md" },
       ]},
