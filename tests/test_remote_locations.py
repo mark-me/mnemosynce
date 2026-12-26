@@ -13,11 +13,13 @@ import pytest
 
 from backup_server import locations
 from backup_server.backup_task import BackupTask
-from backup_server.check import REMOTE, Check
+from backup_server.check import REMOTE, SOURCE, Check
 from backup_server.dumps import source_dir
-from backup_server.restore import target_of
+from backup_server.remote import why_not_used
+from backup_server.restore import Restore, target_of
 from tests.other_machine import PASSWORD
 from web.config_text import join_location, split_location
+from web.messages import stored
 from web.routes import config_editor, ssh_keys
 from web.setup_state import remote_locations
 
@@ -111,6 +113,99 @@ def test_folders_on_this_server_are_compared_here(location, tmp_path, monkeypatc
     monkeypatch.chdir(tmp_path)
     assert locations.places(f"{location}/in/it", location) == ["in/it"]
     assert locations.places(f"{location}/in/it", str(Path(location).absolute())) == ["in/it"]
+
+
+# ---------------------------------------------------------------------------
+# A dash in front, which ssh and rsync read as an option (#298)
+# ---------------------------------------------------------------------------
+
+# The third has no user: rsync logs in there all the same
+DASHES = ["-x@pc:/srv", "-oProxyCommand=touch made@pc:/srv", "-x:/srv", "me@-x:/srv", "-x@pc:",
+          "-photos"]
+dash = pytest.mark.parametrize("location", DASHES)
+
+
+def _refusal(location) -> str:
+    return (f"{location} cannot be used: it starts with a dash, or its host does. "
+            "Correct it in the configuration.")
+
+
+def _run(tmp_path, monkeypatch, source, store) -> tuple[list[dict], list[list[str]]]:
+    """The steps of a task, and the commands it ran."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "source").mkdir()
+    (tmp_path / "local").mkdir()
+    before = sorted(tmp_path.rglob("*"))
+    calls = []
+
+    def runner(cmd, **kwargs):
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    task = BackupTask(task={"name": "t", "dir_source": source, "before_backup": "true"},
+                      dir_local=str(tmp_path / "local"), dir_remote=store,
+                      work_dir=tmp_path / "local", runner=runner)
+    steps = task.start()["steps"]
+    made = set(tmp_path.rglob("*")) - set(before)
+    assert not [path for path in made if path.parent == tmp_path]
+    return steps, calls
+
+
+@dash
+def test_a_source_with_a_dash_in_front_is_refused(tmp_path, monkeypatch, location):
+    steps, calls = _run(tmp_path, monkeypatch, location, "me@pc:/srv")
+    assert calls == []
+    assert steps[0]["skip_reason"] == _refusal(location)
+    assert not any(step.get("success") for step in steps)
+
+
+@dash
+def test_a_store_with_a_dash_in_front_stops_the_sync_alone(tmp_path, monkeypatch, location):
+    steps, calls = _run(tmp_path, monkeypatch, str(tmp_path / "source"), location)
+    ran = {step["step"]: step for step in steps}
+    assert ran["backup"]["success"] and ran["retention"]["success"]
+    assert ran["sync"]["skip_reason"] == _refusal(location)
+    assert [Path(cmd[0]).name for cmd in calls] == ["sh", "backup.sh", "delete_old_backups.sh"]
+
+
+@dash
+@pytest.mark.parametrize("against", [REMOTE, SOURCE])
+def test_a_check_there_is_refused(tmp_path, location, against):
+    def popen(*args, **kwargs):
+        raise AssertionError("a program was started")
+
+    (tmp_path / "2027-01-01").mkdir()
+    other = "me@pc:/srv"
+    status = Check(task="t", snapshot="2027-01-01", task_dir=tmp_path, against=against,
+                   dir_source=location if against == SOURCE else other,
+                   dir_remote=location if against == REMOTE else other, popen=popen).run()
+    assert (status["success"], status["message"]) == (False, _refusal(location))
+
+
+@dash
+def test_a_restore_there_is_refused(tmp_path, location):
+    def start(*args, **kwargs):
+        raise AssertionError("a program was started")
+
+    place = tmp_path / "a.txt"
+    place.write_text("a")
+    status = Restore(task="t", snapshot="2027-01-01", path="a.txt", place=place,
+                     dir_source=location, runner=start, popen=start).run()
+    assert (status["success"], status["message"]) == (False, _refusal(location))
+
+
+@pytest.mark.parametrize("location", [
+    *(one[0] for one in REMOTE_ONES), *LOCAL_ONES, WITHOUT_FOLDER,
+    "me-x@pc-1:/srv", "me@pc:-photos", "/srv/-photos", "me@pc:/a@-b:c"])
+def test_every_other_location_is_used(location):
+    assert why_not_used(location) is None
+
+
+def test_the_refusal_is_shown_in_the_language_of_the_page(app):
+    with app.test_request_context(headers={"Accept-Language": "nl"}):
+        assert stored(_refusal("-x@pc:/srv")) == (
+            "-x@pc:/srv kan niet gebruikt worden: het begint met een streepje, of de host "
+            "erin. Verbeter het in de configuratie.")
 
 
 # ---------------------------------------------------------------------------

@@ -51,6 +51,17 @@ def from_home(path: str) -> str:
     return path[1:].lstrip("/") or "."
 
 
+def why_not_used(location: str) -> str | None:
+    """Why *location* is not given to ssh and rsync, which would read a dash in front as an
+    option; None when it can be. For every location, on this machine too: rsync logs in without
+    a user (``-x:/srv``), and takes a folder with a dash in front for an option as well."""
+    there = remote(location, as_written=True)
+    if location.startswith("-") or (there and there.host.startswith("-")):
+        return (f"{location} cannot be used: it starts with a dash, or its host does. "
+                "Correct it in the configuration.")
+    return None
+
+
 def is_user(text: str) -> bool:
     """Whether *text* can be the user of a login."""
     return bool(_USER_RE.fullmatch(text))

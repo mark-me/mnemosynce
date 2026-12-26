@@ -28,7 +28,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .remote import remote
+from .remote import remote, why_not_used
 from .restore import Count, _last_line, _text, count, rsync_ssh_command
 
 logger = logging.getLogger(__name__)
@@ -184,6 +184,9 @@ class Check:
     def _check(self, total: Count | None,
                on_count: Callable[[Count], None] | None) -> str | None:
         """The check itself; returns why it did not complete, or None."""
+        if reason := why_not_used(
+                self.dir_remote if self.against == REMOTE else self.dir_source):
+            return reason
         if not self.place.is_dir():
             return f"Snapshot {self.snapshot} of {self.task} is not in the local store."
         if self.against == REMOTE and self.snapshot not in synced(
