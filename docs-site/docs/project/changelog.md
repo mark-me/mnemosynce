@@ -22,6 +22,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 - A source or remote store with a dash in front of its user or host, such as `-x@pc:/folder`, is refused with a message that says so, before anything runs; so is a folder on this server that starts with a dash. SSH and rsync could read it as an option, so it never worked. The other tasks go on, and with such a remote store only the sync does not run. A restore and a check refuse it too ([#298](https://github.com/mark-me/mnemosynce/issues/298))
 - A configuration file that is not UTF-8, or has a date that does not exist, no longer makes nearly every page of the web UI fail with a server error. The same goes for a file that Mnemosynce may not read, on the pages that show or change it. The wizard and the General page say what is wrong, and nothing is written over a file that cannot be read ([#286](https://github.com/mark-me/mnemosynce/issues/286))
 - A configuration that the editor refuses is no longer put in the session cookie of the browser, where nothing used it. It can hold a password, and that cookie is signed, not encrypted ([#287](https://github.com/mark-me/mnemosynce/issues/287))
+- When the setup wizard's editor refuses what you save, you stay in the wizard, with what you typed and what is wrong. You got the ordinary Configuration page, and a save from there did not lead back to the wizard ([#304](https://github.com/mark-me/mnemosynce/issues/304))
 
 ## 📦 v1.4.0 {#v140}
 

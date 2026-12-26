@@ -44,7 +44,7 @@
   {{ editor.field(raw_yaml) }}
 
   <div class="d-flex flex-wrap gap-2 align-items-center">
-    {% if not errors %}
+    {% if back_to_forms %}
     <a href="{{ url_for('setup.step_stores') }}" class="btn btn-outline-secondary">
       <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Back") }}
     </a>

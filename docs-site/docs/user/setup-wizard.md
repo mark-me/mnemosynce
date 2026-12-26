@@ -63,7 +63,7 @@ When the backups run is asked in the last step. The other settings of a task, su
 ![The editor of the setup wizard, with an example of a task](../images/screens/wizard-config-light.webp#only-light){ .screenshot loading=lazy }
 ![The editor of the setup wizard, with an example of a task](../images/screens/wizard-config-dark.webp#only-dark){ .screenshot loading=lazy }
 
-**:lucide-save: Save configuration** checks the file and saves it. The **Next** button appears once there is a task, saved without mistakes. What you write here shows in the forms too.
+**:lucide-save: Save configuration** checks the file and saves it. When something is not right yet, it says what, and what you typed stays in the editor. The **Next** button appears once there is a task, saved without mistakes. What you write here shows in the forms too.
 
 When the forms cannot use the file, the wizard opens this editor by itself, with what is wrong and on which line.
 
