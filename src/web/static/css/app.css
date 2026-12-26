@@ -271,11 +271,23 @@ footer {
 .chart-bar.rule-yearly,  .chart-key.rule-yearly  { background: var(--rule-yearly); }
 .chart-bar.rule-none,    .chart-key.rule-none    { background: var(--rule-none); }
 
-#snapshot-chart > summary { cursor: pointer; list-style: none; }
-#snapshot-chart > summary::-webkit-details-marker { display: none; }
-#snapshot-chart:not([open]) > summary { border-bottom: 0; }
-.chart-chevron { display: inline-block; transition: transform 0.15s ease; }
-#snapshot-chart[open] .chart-chevron { transform: rotate(90deg); }
+/* A card that is folded until its title is clicked */
+.folded > summary { cursor: pointer; list-style: none; }
+.folded > summary::-webkit-details-marker { display: none; }
+.folded:not([open]) > summary { border-bottom: 0; }
+.folded-chevron { display: inline-block; transition: transform 0.15s ease; }
+.folded[open] .folded-chevron { transform: rotate(90deg); }
+
+/* The search above the snapshots of a task, and the menu of a snapshot */
+.find-name { flex: 1 1 12rem; max-width: 24rem; }
+.snapshot-menu { max-width: 18rem; }
+.snapshot-menu .dropdown-item { white-space: normal; }
+/* The menu stays in sight when the table scrolls sideways; an open one lies over the next */
+#snapshot-list tr > :last-child { position: sticky; right: 0; }
+#snapshot-list td:has(.snapshot-menu.show) { z-index: 1; }
+@media (max-width: 575.98px) {
+  .folded:not([open]) .chart-total { display: none; }
+}
 
 .chart-row {
   display: grid;

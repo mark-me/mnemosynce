@@ -6,7 +6,7 @@ icon: lucide/folder-open
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.5.0](../roadmap.md#v150) | Planned | [#279](https://github.com/mark-me/mnemosynce/issues/279) | [Restoring](../../user/restoring.md), [Check a snapshot](snapshot-check.md), [What changed between snapshots](snapshot-changes.md) |
+| [v1.5.0](../roadmap.md#v150) | Done | [#279](https://github.com/mark-me/mnemosynce/issues/279) | [Restoring](../../user/restoring.md), [Check a snapshot](snapshot-check.md), [What changed between snapshots](snapshot-changes.md) |
 
 ## Why
 
@@ -37,7 +37,8 @@ The page with the snapshots of a task repeats its buttons on every line: with tw
 - **What cannot be done now stays in the menu**, switched off, with the reason: a check while a backup runs, or a check against the remote store of a snapshot that was not sent yet.
 - **A download can start while a backup runs**, as now.
 - **The menu works with a keyboard and a screen reader**, and names the snapshot it belongs to.
-- **Without JavaScript nothing is lost that works without it now.**
+- **Without JavaScript nothing is lost that works without it now.** A whole snapshot then downloads from its own page, which its date opens.
+- **On a phone the menu stays in sight** when the list scrolls sideways, and the totals of the chart show once it is open.
 - **A link from another page** to the search or the comparison opens it, unfolded.
 
 ## Not included
@@ -47,7 +48,7 @@ The page with the snapshots of a task repeats its buttons on every line: with tw
 
 ## Done when
 
-- [ ] Everything in the table above can be done in its new place, with a test for each
-- [ ] Each snapshot has one button
-- [ ] The first snapshots show without scrolling, on a computer and on a phone
-- [ ] The guides and screenshots of restoring and checking are updated, in the app and in Dutch
+- [x] Everything in the table above can be done in its new place, with a test for each
+- [x] Each snapshot has one button
+- [x] The first snapshots show without scrolling, on a computer and on a phone
+- [x] The guides and screenshots of restoring and checking are updated, in the app and in Dutch
