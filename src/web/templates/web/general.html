@@ -1,13 +1,8 @@
 {% extends "web/base.html" %}
 {% import "web/_help.html" as help %}
-{% from "web/_location_fields.html" import location_fields %}
 {% set help_page = "user/configuration" %}
 {% set help_anchor = "the-general-page" %}
 {% block title %}{{ _("General") }} — Mnemosynce{% endblock %}
-
-{% macro hint(id, text, page, anchor, title) -%}
-<div class="form-text"><span id="{{ id }}">{{ text }}</span> {{ help.help_link(page, anchor, title) }}</div>
-{%- endmacro %}
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
@@ -29,51 +24,7 @@
       data-check-url="{{ url_for('general.check') }}" novalidate>
   {{ csrf_field() }}
 
-  <div class="card shadow-sm mb-3">
-    <div class="card-body">
-      <h2 class="h6">{{ _("Stores") }}</h2>
-      <div class="mb-3">
-        <label class="form-label fw-semibold" for="local-path">{{ _("Local store") }}</label>
-        <input type="text" class="form-control font-monospace" id="local-path" name="local_path"
-               value="{{ values.local_path }}" placeholder="/mnt/backup" autocomplete="off" aria-describedby="local-path-hint">
-        {{ hint("local-path-hint", _("The folder on this server where the snapshots are kept, best on a drive of its own."),
-                "user/configuration", "top-level-fields", _("Fields for all tasks in the documentation")) }}
-      </div>
-      <fieldset>
-        <legend class="form-label fw-semibold fs-6">{{ _("Remote store") }}</legend>
-        {{ location_fields("remote", values, logins, _("Where the remote store is"), "/mnt/backup") }}
-        {{ hint("remote-hint", _("Where the second copy of the snapshots goes: another machine, over SSH, or another drive in this server."),
-                "user/configuration", "another-store", _("Changing a store in the documentation")) }}
-      </fieldset>
-    </div>
-  </div>
-
-  <div class="card shadow-sm mb-3">
-    <div class="card-body">
-      <h2 class="h6">{{ _("Email") }}</h2>
-      <div class="form-check form-switch mb-1">
-        <input class="form-check-input" type="checkbox" role="switch" id="email" name="email" value="on"
-               aria-describedby="email-hint" {% if values.email %}checked{% endif %}>
-        <label class="form-check-label" for="email">{{ _("Send reports and warnings by email") }}</label>
-      </div>
-      {{ hint("email-hint", _("Switched off, no email is sent, and saving takes the addresses out of the configuration."),
-              "user/notifications", "without-email", _("Working without email in the documentation")) }}
-
-      <div class="row g-3 mt-0" data-show-when="email=on">
-        {% for field, label, text in [
-          ("email_sender", _("Emails come from"), _("The address the emails are from. It is also the login of the mail server, unless SMTP_USER is set.")),
-          ("email_report", _("Reports go to"), _("Who gets the reports and warnings.")),
-          ("email_admin", _("Copy when something failed (optional)"), _("Gets a copy of a report when something failed, and of a warning."))] %}
-        <div class="col-sm-6">
-          <label class="form-label fw-semibold" for="{{ field }}">{{ label }}</label>
-          <input type="text" inputmode="email" class="form-control" id="{{ field }}" name="{{ field }}"
-                 value="{{ values[field] }}" autocomplete="off" aria-describedby="{{ field }}-hint">
-          {{ hint(field ~ "-hint", text, "user/configuration", "top-level-fields", _("Fields for all tasks in the documentation")) }}
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-  </div>
+  {% include "web/_stores_email_fields.html" %}
 
   <div class="card shadow-sm mb-3">
     <div class="card-body row g-3">
@@ -82,7 +33,7 @@
         <input type="text" inputmode="numeric" class="form-control" id="store-warning-days" name="store_warning_days"
                value="{{ values.store_warning_days }}" placeholder="{{ default_days }}" autocomplete="off"
                aria-describedby="store-warning-days-hint">
-        {{ hint("store-warning-days-hint", _("Warns when the store would be full within this many days, at the pace it fills up. Empty: %(days)s days.", days=default_days),
+        {{ help.field_hint("store-warning-days-hint", _("Warns when the store would be full within this many days, at the pace it fills up. Empty: %(days)s days.", days=default_days),
                 "user/space", "the-local-store", _("The local store in the documentation")) }}
       </div>
       <div class="col-sm-6">
@@ -90,7 +41,7 @@
         <input type="text" class="form-control" id="bandwidth" name="sync_bandwidth_limit"
                value="{{ values.sync_bandwidth_limit }}" placeholder="{{ _('No limit') }}" autocomplete="off"
                aria-describedby="bandwidth-hint">
-        {{ hint("bandwidth-hint", _("The most the sync to the remote store sends per second, such as 500K or 5M, for every task without a limit of its own. Empty: no limit."),
+        {{ help.field_hint("bandwidth-hint", _("The most the sync to the remote store sends per second, such as 500K or 5M, for every task without a limit of its own. Empty: no limit."),
                 "user/configuration", "the-bandwidth-of-the-sync", _("The speed of the sync in the documentation")) }}
       </div>
       <div class="col-12">
@@ -99,36 +50,15 @@
                  aria-describedby="monthly-check-hint" {% if values.monthly_check %}checked{% endif %}>
           <label class="form-check-label fw-semibold" for="monthly-check">{{ _("Monthly check") }}</label>
         </div>
-        {{ hint("monthly-check-hint", _("Compares the newest snapshots with their copy in the remote store, on the first night of each month. On by default."),
+        {{ help.field_hint("monthly-check-hint", _("Compares the newest snapshots with their copy in the remote store, on the first night of each month. On by default."),
                 "user/configuration", "monthly-check", _("The monthly check in the documentation")) }}
       </div>
     </div>
   </div>
 
-  <div data-checks aria-live="polite" id="checks">
-    {% if errors %}
-    <div class="alert alert-danger py-2" id="form-errors">
-      <ul class="mb-0 ps-3">{% for error in errors %}<li class="small">{{ error }}</li>{% endfor %}</ul>
-    </div>
-    {% elif confirm %}
-    <div class="alert alert-warning py-2">
-      <ul class="mb-0 ps-3">{% for note in confirm.notes %}<li class="small">{{ note.text }}{% if note.link %}
-        <a href="{{ note.link }}" class="alert-link ms-1">{{ note.link_text }}</a>{% endif %}</li>{% endfor %}</ul>
-    </div>
-    {% endif %}
-  </div>
-
-  {% if confirm %}
-  <div class="alert alert-warning" id="confirm-stores">
-    <p class="fw-semibold mb-2">{{ _("Not saved yet: you change where the snapshots go. Above is what that means for the ones you have.") }}
-      {{ help.help_link("user/configuration", "another-store", _("Changing a store in the documentation")) }}</p>
-    <div class="d-flex flex-wrap gap-2 mt-2">
-      <button type="submit" class="btn btn-warning" name="confirmed" value="{{ confirm.stores }}" autofocus
-              aria-describedby="checks">{{ _("Save with the changed store") }}</button>
-      <a href="{{ url_for('general.index') }}" class="btn btn-outline-secondary">{{ _("Cancel") }}</a>
-    </div>
-  </div>
-  {% else %}
+  {% set cancel_url = url_for("general.index") %}
+  {% include "web/_form_checks.html" %}
+  {% if not confirm %}
   <div class="d-flex flex-wrap gap-2 mb-4">
     <button type="submit" class="btn btn-primary"><i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ _("Save") }}</button>
   </div>

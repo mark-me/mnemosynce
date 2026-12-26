@@ -126,6 +126,8 @@ def create_app(config: BaseConfig = None) -> Flask:
         except Exception:
             status = {
                 "config": False,
+                "stores": False,
+                "tasks": False,
                 "ssh_key": False,
                 "connection": False,
                 "schedule": False,

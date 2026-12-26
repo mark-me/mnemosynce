@@ -1,0 +1,49 @@
+{# The stores and the email addresses, on the General page and in the first step of the setup
+   wizard: the fields web.settings_form reads. It needs values and logins. #}
+{% import "web/_help.html" as help %}
+{% from "web/_location_fields.html" import location_fields %}
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <h2 class="h6">{{ _("Stores") }}</h2>
+    <div class="mb-3">
+      <label class="form-label fw-semibold" for="local-path">{{ _("Local store") }}</label>
+      <input type="text" class="form-control font-monospace" id="local-path" name="local_path"
+             value="{{ values.local_path }}" placeholder="/mnt/backup" autocomplete="off" aria-describedby="local-path-hint">
+      {{ help.field_hint("local-path-hint", _("The folder on this server where the snapshots are kept, best on a drive of its own."),
+              "user/configuration", "top-level-fields", _("Fields for all tasks in the documentation")) }}
+    </div>
+    <fieldset>
+      <legend class="form-label fw-semibold fs-6">{{ _("Remote store") }}</legend>
+      {{ location_fields("remote", values, logins, _("Where the remote store is"), "/mnt/backup") }}
+      {{ help.field_hint("remote-hint", _("Where the second copy of the snapshots goes: another machine, over SSH, or another drive in this server."),
+              "user/configuration", "another-store", _("Changing a store in the documentation")) }}
+    </fieldset>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <h2 class="h6">{{ _("Email") }}</h2>
+    <div class="form-check form-switch mb-1">
+      <input class="form-check-input" type="checkbox" role="switch" id="email" name="email" value="on"
+             aria-describedby="email-hint" {% if values.email %}checked{% endif %}>
+      <label class="form-check-label" for="email">{{ _("Send reports and warnings by email") }}</label>
+    </div>
+    {{ help.field_hint("email-hint", _("Switched off, no email is sent, and saving takes the addresses out of the configuration."),
+            "user/notifications", "without-email", _("Working without email in the documentation")) }}
+
+    <div class="row g-3 mt-0" data-show-when="email=on">
+      {% for field, label, text in [
+        ("email_sender", _("Emails come from"), _("The address the emails are from. It is also the login of the mail server, unless SMTP_USER is set.")),
+        ("email_report", _("Reports go to"), _("Who gets the reports and warnings.")),
+        ("email_admin", _("Copy when something failed (optional)"), _("Gets a copy of a report when something failed, and of a warning."))] %}
+      <div class="col-sm-6">
+        <label class="form-label fw-semibold" for="{{ field }}">{{ label }}</label>
+        <input type="text" inputmode="email" class="form-control" id="{{ field }}" name="{{ field }}"
+               value="{{ values[field] }}" autocomplete="off" aria-describedby="{{ field }}-hint">
+        {{ help.field_hint(field ~ "-hint", text, "user/configuration", "top-level-fields", _("Fields for all tasks in the documentation")) }}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>

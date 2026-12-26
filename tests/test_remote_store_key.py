@@ -191,5 +191,6 @@ def test_the_wizard_installs_each_hosts_own_key(client, ssh_dir, monkeypatch):
 
 
 def _status(app):
-    return {"has_remote_sources": True, "config": True, "ssh_key": True, "connection": False,
-            "schedule": False, "complete": False, "untested_hosts": []}
+    return {"has_remote_sources": True, "config": True, "stores": True, "tasks": True,
+            "ssh_key": True, "connection": False, "schedule": False, "complete": False,
+            "untested_hosts": []}

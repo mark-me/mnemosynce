@@ -17,6 +17,11 @@
 <button type="button" class="hint{{ " " ~ cls if cls }}" title="{{ title }}">{{ text }}</button>
 {%- endmacro %}
 
+{# The explanation under a field of a form, with the id its aria-describedby names #}
+{% macro field_hint(id, text, page, anchor, title) -%}
+<div class="form-text"><span id="{{ id }}">{{ text }}</span> {{ help_link(page, anchor, title) }}</div>
+{%- endmacro %}
+
 {# The link next to a page's title: to the section help_page and help_anchor name #}
 {% macro page_help(page, anchor=None) -%}
 {{ help_link(page, anchor, _("Documentation about this page")) }}

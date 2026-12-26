@@ -1,8 +1,8 @@
 {% extends "web/wizard_base.html" %}
 {% import "web/_help.html" as help %}
 {% set help_page = "user/setup-wizard" %}
-{% set help_anchor = "step-1-configuration" %}
-{% block title %}{{ _("Setup") }} - {{ _("Configuration") }} - Mnemosynce{% endblock %}
+{% set help_anchor = "step-2-tasks" %}
+{% block title %}{{ _("Setup") }} - {{ _("Tasks") }} - Mnemosynce{% endblock %}
 
 {% block extra_head %}
 {{ super() }}
@@ -30,38 +30,25 @@
 {% endblock %}
 
 {% block wizard_content %}
-{% if not file_exists %}
-<div class="row g-2 mb-3" id="start-choice">
-  <div class="col-sm-6">
-    <div class="card h-100 border-primary">
-      <div class="card-body small">
-        <div class="fw-semibold mb-1"><i class="bi bi-stars me-1" aria-hidden="true"></i>{{ _("Start fresh") }}</div>
-        {{ _("Write the configuration below: the stores, the email addresses and the tasks.") }}
-      </div>
-    </div>
-  </div>
-  <div class="col-sm-6">
-    <a href="{{ url_for('transfer.index', _anchor='import') }}" class="card h-100 text-decoration-none" id="import-choice">
-      <div class="card-body small">
-        <div class="fw-semibold mb-1"><i class="bi bi-truck me-1" aria-hidden="true"></i>{{ _("Import from another server") }}</div>
-        <span class="text-body-secondary">{{ _("The export of a Mnemosynce you move from: its configuration, keys and history.") }}</span>
-      </div>
-    </a>
-  </div>
-</div>
-{% endif %}
 <div class="d-flex align-items-center gap-2 mb-1">
-  <h1 class="h5 mb-0"><i class="bi bi-file-earmark-code me-2 text-primary" aria-hidden="true"></i>{{ _("Configuration") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
-  {% if file_exists %}
+  <h1 class="h5 mb-0"><i class="bi bi-list-check me-2 text-primary" aria-hidden="true"></i>{{ _("Tasks") if file_exists and not errors else _("Configuration") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
+  {% if file_exists and not errors and not example_task %}
     <span class="badge bg-success">{{ _("Saved") }}</span>
   {% else %}
     <span class="badge bg-warning text-dark">{{ _("Not saved yet") }}</span>
   {% endif %}
 </div>
 <p class="text-body-secondary small mb-3">
+  {% if example_task %}
+  {% trans path=config.CONFIG_PATH %}Write under <code>tasks</code> below which folders to back up, and
+  click <strong>Save configuration</strong>. There is an example of a task to change. It is
+  the file <code>{{ path }}</code>.{% endtrans %}
+  {% else %}
   {% trans path=config.CONFIG_PATH %}Fill in below which folders to back up, where the
   backups go, and who gets the emails, and click <strong>Save configuration</strong>. It is
   the file <code>{{ path }}</code>.{% endtrans %}
+  {% endif %}
+  {{ help.help_link("user/configuration", "task-fields", _("The fields of a task in the documentation")) }}
 </p>
 
 {% if errors %}
@@ -97,10 +84,15 @@
   </div>
 
   <div class="d-flex flex-wrap gap-2 align-items-center">
+    {% if not errors %}
+    <a href="{{ url_for('setup.step_stores') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Back") }}
+    </a>
+    {% endif %}
     <button type="submit" class="btn btn-primary">
       <i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ _("Save configuration") }}
     </button>
-    {% if file_exists and next_url %}
+    {% if next_url %}
       <a href="{{ next_url }}" class="btn btn-outline-secondary ms-auto">
         {{ _("Next") }} <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
       </a>

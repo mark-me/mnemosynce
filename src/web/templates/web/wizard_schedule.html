@@ -1,7 +1,7 @@
 {% extends "web/wizard_base.html" %}
 {% import "web/_help.html" as help %}
 {% set help_page = "user/setup-wizard" %}
-{% set help_anchor = "step-4-schedule" %}
+{% set help_anchor = "step-5-schedule" %}
 {% block title %}{{ _("Setup") }} - {{ _("Schedule") }} - Mnemosynce{% endblock %}
 
 {% block wizard_content %}
@@ -131,6 +131,10 @@
         <i class="bi bi-flag-fill text-success" aria-hidden="true"></i>{{ _("Finish setup") }}
       </div>
       <div class="card-body">
+        {% if not setup_status.tasks and not setup_status.complete %}
+        <p class="small text-body-secondary mb-3">{{ _("There is no task yet, so there is nothing to back up. Add one first.") }}</p>
+        <a href="{{ url_for('setup.step_config') }}" class="btn btn-primary btn-sm w-100">{{ _("Add a task") }}</a>
+        {% else %}
         <p class="small text-body-secondary mb-3">
           {% if all_checks_pass %}
             {{ _("Everything looks good. Go to the dashboard to monitor your backups.") }}
@@ -145,6 +149,7 @@
             {{ _("Go to dashboard") if all_checks_pass else _("Finish setup anyway") }}
           </button>
         </form>
+        {% endif %}
       </div>
     </div>
 

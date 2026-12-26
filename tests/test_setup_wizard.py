@@ -430,10 +430,10 @@ class TestWizardRoutes:
     """HTTP-level tests for the setup wizard blueprint."""
 
     def test_setup_index_redirects_to_first_incomplete_step(self, app, client):
-        """/setup/ forwards to the config step when nothing is done."""
+        """/setup/ forwards to the stores when nothing is done."""
         response = client.get("/setup/", follow_redirects=False)
         assert response.status_code == 302
-        assert "config" in response.headers["Location"]
+        assert response.headers["Location"] == "/setup/stores"
 
     def test_setup_index_redirects_to_dashboard_when_complete(self, app, client):
         """/setup/ forwards to dashboard when all checks pass."""
@@ -488,6 +488,7 @@ class TestWizardRoutes:
 
     def test_finish_stores_state_and_redirects(self, app, client):
         """POST /setup/complete stores that setup is finished and redirects to dashboard."""
+        _write_config(app)
         response = client.post("/setup/complete", follow_redirects=False)
         assert response.status_code == 302
         assert "dashboard" in response.headers["Location"]
@@ -526,6 +527,7 @@ class TestWizardRoutes:
 
     def test_finish_anyway_shown_when_checks_incomplete(self, app, client):
         """'Finish setup anyway' text is shown when not all checks pass yet."""
+        _write_config(app)
         response = client.get("/setup/schedule")
         assert response.status_code == 200
         assert b"Finish setup anyway" in response.data

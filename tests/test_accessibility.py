@@ -70,6 +70,7 @@ PAGES = {
     "connections": ("/connections/", "connections.index"),
     "transfer": ("/transfer/", "transfer.index"),
     "import": (None, "transfer.import_review"),
+    "wizard-stores": ("/setup/stores", "setup.step_stores"),
     "wizard-config": ("/setup/config", "setup.step_config"),
     "wizard-ssh-keys": ("/setup/ssh-keys", "setup.step_ssh_keys"),
     "wizard-connections": ("/setup/connections", "setup.step_connections"),
@@ -523,7 +524,20 @@ def test_find_and_restore_a_file_with_the_keyboard(page, demo):
 
 @pytest.mark.accessibility
 def test_set_up_with_the_keyboard(page, demo):
-    demo.state("wizard-config")
+    demo.state("wizard-stores")
+    page.goto(demo.base + "/setup/stores")
+    stores = _caught(page, "/setup/stores")
+    for field, value in (("#local-path", "/srv/backups"), ("#remote-path", "/mnt/copy"),
+                         ("#email_sender", "me@example.com"), ("#email_report", "me@example.com")):
+        _tab_to(page, field)
+        page.keyboard.type(value)
+    _tab_to(page, "#stores-form button[type=submit]")
+    page.keyboard.press("Enter")
+    page.wait_for_selector("h1:text('Caught')")
+    assert "%2Fsrv%2Fbackups" in stores[0] and "%2Fmnt%2Fcopy" in stores[0]
+    page.unroute_all()
+
+    demo.state("wizard-ssh-keys")
     tested = []
     finished = _caught(page, "/setup/complete")
     try:

@@ -6,7 +6,7 @@ icon: lucide/wand-sparkles
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.4.0](../roadmap.md#v140) | Planned | [#251](https://github.com/mark-me/mnemosynce/issues/251) | [A form for the general settings](settings-form.md), [Setup wizard](../../user/setup-wizard.md) |
+| [v1.4.0](../roadmap.md#v140) | In progress | [#251](https://github.com/mark-me/mnemosynce/issues/251) | [A form for the general settings](settings-form.md), [Setup wizard](../../user/setup-wizard.md) |
 
 ## Why
 
@@ -29,17 +29,14 @@ The steps for the SSH keys, the connections and the schedule follow as they do n
 - **What is filled in is kept** when you leave the wizard and come back: at the first step that is not complete.
 - **A configuration without a task yet is not finished**: no backup runs, and nobody is warned about it, until the setup is done.
 - **An existing configuration** that the wizard comes back for is shown in the forms, with what is missing. When it cannot be read, the wizard shows the editor with what is wrong, as now.
+- **The editor starts with the example configuration**, for whoever writes the YAML themselves.
+- **When backups run is asked once**, in the schedule step, not with the first task.
 - **The result is the same file**: `backup_config.yml`, with a comment per part that says what it is for, so it reads well in the editor too.
 
 ## Not included
 
 - Recognising a database or an app in the source; see the [ideas](../ideas.md#backups).
 - Settings of the environment, such as the password of the web UI.
-
-## Open questions
-
-- Is the example configuration still needed for who starts in the editor? The proposal is to keep it there.
-- Does the schedule of a first task belong in its step, or only in the schedule step? The proposal is only in the schedule step, so it is asked once.
 
 ## Done when
 

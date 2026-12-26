@@ -42,7 +42,7 @@ def _page(response) -> str:
 
 def test_the_form_shows_the_settings_and_their_defaults(client, config):
     page = _page(client.get("/general/"))
-    assert 'name="email_report"\n                 value="me@example.com"' in page
+    assert re.search(r'name="email_report"\s+value="me@example.com"', page)
     assert 'placeholder="14"' in page and "Empty: 14 days." in page
     assert 'value="/backups"' in page and 'value="/volume1/backups"' in page
     assert 'value="backup@nas" placeholder' in page and '<option value="backup@nas">' in page

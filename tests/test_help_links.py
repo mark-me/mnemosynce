@@ -17,7 +17,10 @@ _TEMPLATES = _ROOT / "src" / "web" / "templates" / "web"
 _DOCS = _ROOT / "docs-site" / "docs"
 
 # help_link("page", "anchor"...), and the page's help_page / help_anchor
-_LINK_RE = re.compile(r'help_link\(\s*"([^"]+)"\s*,\s*(?:"([^"]*)"|None)')
+_LINK_RE = re.compile(
+    # help_link(page, anchor, …), and field_hint(id, text, page, anchor, …) by its last three
+    r'(?:help_link\(\s*|field_hint\((?:(?!\)\s*}}).)*?,\s*)"(user/[^"]+)"\s*,\s*(?:"([^"]*)"|None)',
+    re.S)
 _PAGE_RE = re.compile(r'{%\s*set help_page = "([^"]+)"\s*%}')
 _ANCHOR_RE = re.compile(r'{%\s*set help_anchor = "([^"]+)"\s*%}')
 
@@ -101,7 +104,7 @@ def test_help_link_points_to_an_existing_section(template, page, anchor):
 
 
 def test_slug_matches_the_site():
-    assert _slug("Step 1 — Configuration") == "step-1-configuration"
+    assert _slug("Step 2 — Tasks") == "step-2-tasks"
     assert _slug("Source keys — managed in the web UI") == "source-keys-managed-in-the-web-ui"
 
 
@@ -121,7 +124,7 @@ def test_docs_url(app, page, anchor, url):
 @pytest.mark.parametrize("path, href", [
     ("/dashboard/", "user/monitoring/#dashboard"),
     ("/schedule/", "user/scheduling/"),
-    ("/connections/", "user/setup-wizard/#step-3-connections"),
+    ("/connections/", "user/setup-wizard/#step-4-connections"),
 ])
 def test_navbar_help_opens_the_page_section(app, client, path, href):
     html = client.get(path).get_data(as_text=True)

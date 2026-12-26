@@ -68,5 +68,5 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.2.0 | [A web UI everyone can use](accessibility.md) | Released | [#193](https://github.com/mark-me/mnemosynce/issues/193) |
 | v1.2.0 | [The web UI in your language](translations.md) | Released | [#194](https://github.com/mark-me/mnemosynce/issues/194) |
 | v1.4.0 | [A form for the general settings](settings-form.md) | Done | [#250](https://github.com/mark-me/mnemosynce/issues/250) |
-| v1.4.0 | [Setup without YAML](setup-without-yaml.md) | Planned | [#251](https://github.com/mark-me/mnemosynce/issues/251) |
+| v1.4.0 | [Setup without YAML](setup-without-yaml.md) | In progress | [#251](https://github.com/mark-me/mnemosynce/issues/251) |
 | None | [More than one remote store](more-remote-stores.md) | Not planned | [#195](https://github.com/mark-me/mnemosynce/issues/195) |

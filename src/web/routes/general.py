@@ -91,18 +91,26 @@ def _render(values: dict | None, errors: list[str], status: int = 200,
     ), status
 
 
-def _written(form) -> tuple[str | None, list[str]]:
+def no_addresses(form) -> list[str]:
+    """What to say when email is on without any address."""
+    if not form.get("email") or any((form.get(key) or "").strip()
+                                    for key in ("email_sender", "email_report")):
+        return []
+    return [_("Fill in who the emails are from and who gets the reports, or switch email off.")]
+
+
+def _written(form, apply=settings_form.apply) -> tuple[str | None, list[str]]:
     """The configuration with the posted settings in it, and the errors of
-    the editor's checks; no text when it cannot be written at all."""
+    the editor's checks; no text when it cannot be written at all. ``apply``
+    writes them: ``settings_form.apply_setup`` for the setup wizard."""
     text, config, problem = _read()
     if problem:
         return None, [problem["text"]]
     values = settings_form.settings_values(form, config)
-    if form.get("email") and not (values["email_sender"] or values["email_report"]):
-        return None, [_("Fill in who the emails are from and who gets the reports, or switch "
-                        "email off.")]
+    if errors := no_addresses(form):
+        return None, errors
     try:
-        written = settings_form.apply(text, values)
+        written = apply(text, values)
     except ValueError as exc:
         logger.warning("Cannot write the general settings into the configuration: %s", exc)
         return None, [_("The settings cannot be written into the configuration as it is. "
@@ -129,13 +137,28 @@ def _changed_stores(written: str) -> list[str]:
     return texts
 
 
-def _notes(written: str) -> list[dict]:
+def _notes(written: str, in_use: bool = True) -> list[dict]:
     """What the form says about the settings as typed besides the errors, as
-    the task form does (``tasks._notes``)."""
+    the task form does (``tasks._notes``). Not in use yet, the stores have no
+    snapshots to say anything about."""
     config = yaml.safe_load(written)
-    notes = _changed_stores(written) + _check_local_paths({**config, "tasks": []})
+    notes = _changed_stores(written) if in_use else []
+    notes += _check_local_paths({**config, "tasks": []})
     return [{"text": text} for text in notes] + untrusted_host_notes(
         config.get("dir_backup_remote"))
+
+
+def _to_confirm(written: str) -> dict | None:
+    """What to confirm before *written* is saved, when it has another store
+    than now and the form does not say it was confirmed: ``confirmed`` holds
+    the stores the page said it for."""
+    if not _changed_stores(written):
+        return None
+    config = yaml.safe_load(written)
+    stores = f"{config['dir_backup_local']} | {config['dir_backup_remote']}"
+    if request.form.get("confirmed") == stores:
+        return None
+    return {"notes": _notes(written), "stores": stores}
 
 
 @bp.route("/")
@@ -151,17 +174,13 @@ def index():
 @_finished_once
 def save():
     """Write the settings, checked as a save in the editor is. Another store
-    is written only after it was confirmed: ``confirmed`` holds the stores the
-    page said it for."""
+    is written only after it was confirmed."""
     written, errors = _written(request.form)
     values = {key: request.form.get(key, "") for key in settings_form.form_values(None)}
     if written is None or errors:
         return _render(values, errors, 422)
-    if _changed_stores(written):
-        config = yaml.safe_load(written)
-        stores = f"{config['dir_backup_local']} | {config['dir_backup_remote']}"
-        if request.form.get("confirmed") != stores:
-            return _render(values, [], 422, {"notes": _notes(written), "stores": stores})
+    if confirm := _to_confirm(written):
+        return _render(values, [], 422, confirm)
     return _write(written, "settings_form", _("General settings saved."), done="general.index")
 
 

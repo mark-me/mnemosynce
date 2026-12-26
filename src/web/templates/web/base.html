@@ -159,10 +159,18 @@
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
           <li class="nav-item">
             <a class="nav-link
-               {% if request.endpoint and request.endpoint.startswith('setup') and 'config' in request.endpoint %}active{% endif %}" {% if request.endpoint and request.endpoint.startswith('setup') and 'config' in request.endpoint %}aria-current="page"{% endif %}
+               {% if request.endpoint in ('setup.step_stores', 'setup.save_stores') %}active{% endif %}" {% if request.endpoint in ('setup.step_stores', 'setup.save_stores') %}aria-current="page"{% endif %}
+               href="{{ url_for('setup.step_stores') }}">
+              <i class="bi bi-hdd me-1" aria-hidden="true"></i>
+              <span class="{% if not setup_status.stores %}text-warning{% endif %}">{{ _("Stores and email") }}</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link
+               {% if request.endpoint == 'setup.step_config' %}active{% endif %}" {% if request.endpoint == 'setup.step_config' %}aria-current="page"{% endif %}
                href="{{ url_for('setup.step_config') }}">
-              <i class="bi bi-file-earmark-code me-1" aria-hidden="true"></i>
-              <span class="{% if not setup_status.config %}text-warning{% endif %}">{{ _("Configuration") }}</span>
+              <i class="bi bi-list-check me-1" aria-hidden="true"></i>
+              <span class="{% if not setup_status.tasks %}text-warning{% endif %}">{{ _("Tasks") }}</span>
             </a>
           </li>
           {% if setup_status.has_remote_sources %}

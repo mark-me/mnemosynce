@@ -12,7 +12,7 @@ The setup wizard is implemented across three modules that together answer one qu
 |--------|---------------|
 | `setup_state.py` | Derives readiness from disk and `setup_state.json`; exposes `get_setup_status()` and `is_setup_complete()` |
 | `setup_guard.py` | `setup_complete_required` decorator — redirects to `/setup/` when incomplete |
-| `routes/setup_wizard.py` | Flask blueprint — four step pages + `POST /setup/complete` |
+| `routes/setup_wizard.py` | Flask blueprint — five step pages, `POST /setup/stores` and `POST /setup/complete` |
 
 ---
 
@@ -31,6 +31,8 @@ Each check is evaluated freshly on every call to `get_setup_status()`, which rea
 - the required keys are present: `dir_backup_local`, `dir_backup_remote`, `tasks`, and `email_sender` with `email_report` when one of them is filled in.
 
 The same structural check is used by the config editor route before saving — the web UI and the setup state are always in agreement.
+
+Two steps of the wizard look further into a valid config: `stores` is `True` when both stores are filled in, and `tasks` when `_tasks_valid(parsed)` finds a task list that can run. They decide which step comes next; `complete` below does not use them, so removing the last task of a finished setup does not bring the wizard back.
 
 #### 2. `ssh_key`
 
@@ -66,8 +68,10 @@ complete = config_ok and (all_checks_pass or finished_before)
 `finished_before` is the stored `complete` flag. It is set in three ways:
 
 - **Automatic** — the first time all four checks pass, `get_setup_status()` stores it.
-- **Explicit** — the user clicked **Finish setup** or **Finish setup anyway**, which calls `mark_setup_complete()`.
+- **Explicit** — the user clicked **Finish setup** or **Finish setup anyway**, which calls `mark_setup_complete()`. Without a task that can run it is refused.
 - **Upgrade** — there is no `setup_state.json` at all, the config is valid with a task list that can run (a non-empty list, each task with a name and a source, no name twice) and `log.db` holds at least one run. The absence of the file is checked again under the update's lock, so a state another request wrote meanwhile is left alone. A run history that cannot be read is logged and counts as none. Installs from before the state file kept it in the session; backups in the run history show that setup was done there, so the wizard does not come back once after the upgrade. Once the file exists this rule no longer applies.
+
+A setup without a task is never finished in these ways: the schedule check needs a task too. When `backup_config.yml` is lost after a finished setup, the first step writes one without a task and calls `mark_setup_unfinished()`, so the wizard goes on with the tasks.
 
 Once set, setup stays complete while the config is valid. A check that fails later (an untested connection after the remote hosts changed, a disabled schedule) shows on the dashboard's readiness strip instead of locking the user into the wizard. Saving changed remote hosts redirects to the wizard's connections step during setup and to the connections page after it.
 
@@ -104,7 +108,7 @@ Unauthenticated users hit the login wall before the setup check — they never s
 | `dashboard.index`, `dashboard.history` | Yes |
 | `progress.index`, `progress.state_json`, `progress.stream` | Yes |
 | `schedule.index`, `schedule.run_now`, `schedule.status` | Yes |
-| `schedule.save`, `schedule.remove` | **No** — wizard step 4 uses these |
+| `schedule.save`, `schedule.remove` | **No** — wizard step 5 uses these |
 | `config_editor.*`, `connections.*`, `ssh_keys.*` | **No** — used during wizard |
 | `setup.*` | **No** — would cause a redirect loop |
 
@@ -120,11 +124,26 @@ Registered at `/setup`. All routes require `@login_required` but are explicitly 
 
 `/setup/` (index) reads `get_setup_status()`, builds the list of visible steps via `_visible_steps(has_remote)`, finds the first incomplete one, and redirects there. If setup is already complete it redirects to the dashboard.
 
-Steps 2 and 3 (`/setup/ssh-keys` and `/setup/connections`) redirect themselves to `/setup/schedule` when `has_remote_sources` is `False` — they never render.
+Steps 3 and 4 (`/setup/ssh-keys` and `/setup/connections`) redirect themselves to `/setup/schedule` when `has_remote_sources` is `False` — they never render.
+
+### The stores and email
+
+`/setup/stores` is the form of the General page with only the stores and the email addresses: both pages include `_stores_email_fields.html` and `_form_checks.html`, and use `general._read()`, `_written()` and `_notes()`. What differs:
+
+- `settings_form.apply_setup()` writes only `SETUP_FIELDS`, so the other settings stay as they are. A file without settings gets a comment per part, and one without tasks gets `tasks: []`.
+- What is not filled in yet is said by a save, not by the check while typing (`_missing()`).
+- Another store is confirmed only after a setup that was finished before: until then there are no snapshots to lose sight of.
+- It goes on to `/setup/`, so to the first step that is not done, also when the hosts changed (`_write(test_next=False)`).
+
+When the config is not valid YAML, or not a mapping, `/setup/stores` redirects to the editor at `/setup/config`, with the line of the mistake.
+
+### The tasks
+
+`/setup/config` is the YAML editor in the wizard. It serves the tasks step, **Write the YAML yourself** and a config that cannot be read. Without a file it shows the example of the editor; with a file without tasks it adds an example of a task to the text, which is saved only when the user saves.
 
 ### `?next=` parameter
 
-Wizard step templates post forms to the **existing** route handlers for config, SSH keys, and schedule, not to new wizard-specific endpoints. Each form action includes `?next=<wizard-step-endpoint>`, the endpoint name rather than a URL:
+Except for the stores, wizard step templates post forms to the **existing** route handlers for config, SSH keys, and schedule, not to new wizard-specific endpoints. Each form action includes `?next=<wizard-step-endpoint>`, the endpoint name rather than a URL:
 
 ```html
 <form method="post"
@@ -143,7 +162,7 @@ This avoids duplicating the save/validate logic in the wizard and keeps the stan
 
 ### Finish endpoint
 
-`POST /setup/complete` calls `mark_setup_complete()` and redirects to the dashboard. It is the target of the **Finish setup** and **Finish setup anyway** buttons on the Schedule step.
+`POST /setup/complete` calls `mark_setup_complete()` and redirects to the dashboard, or to `/setup/` when there is no task. It is the target of the **Finish setup** and **Finish setup anyway** buttons on the Schedule step.
 
 ### Stepper state
 

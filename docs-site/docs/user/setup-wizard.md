@@ -4,36 +4,61 @@ icon: lucide/wand
 
 # First-time setup
 
-When you open Mnemosynce for the first time — or whenever the setup checks are incomplete — you are guided through a four-step wizard before reaching the dashboard. You cannot skip to the monitoring views until setup is finished (or you click **Finish setup anyway**).
+When you open Mnemosynce for the first time — or whenever the setup checks are incomplete — you are guided through a five-step wizard before reaching the dashboard. You cannot skip to the monitoring views until setup is finished (or you click **Finish setup anyway**, once there is a task to back up).
 
-## :lucide-footprints: The four steps
+## :lucide-footprints: The five steps
 
-**1 · Configuration** → **2 · SSH Keys** → **3 · Connections** → **4 · Schedule** → the dashboard
+**1 · Stores and email** → **2 · Tasks** → **3 · SSH Keys** → **4 · Connections** → **5 · Schedule** → the dashboard
 
-!!! info "A local-only setup skips steps 2 and 3"
-    If every backup source and the remote store (`dir_backup_remote`) in your configuration are folders on the server itself (without `user@host:` in front), the SSH Keys and Connections steps are skipped automatically — you go straight from Configuration to Schedule. A remote store on another machine needs both steps, even when all sources are local.
+!!! info "A local-only setup skips steps 3 and 4"
+    If every backup source and the remote store are folders on the server itself, the SSH Keys and Connections steps are skipped automatically — you go straight from Tasks to Schedule. A remote store on another machine needs both steps, even when all sources are local.
 
 ---
 
-### Step 1 — Configuration
+What you save in a step is kept: when you leave the wizard and come back, it goes on at the first step that is not done. Until there is a task, no backup runs and nobody gets a warning.
+
+---
+
+### Step 1 — Stores and email
 
 Moving from another server? Choose **:lucide-truck: Import from another server** at the top of this step: the export of the old server brings its configuration, keys and history, and the wizard goes on with the connection tests. See [moving to another server](docker.md#moving-to-another-server).
 
-![Step 1 of the setup wizard: the configuration](../images/screens/wizard-config-light.webp#only-light){ .screenshot loading=lazy }
-![Step 1 of the setup wizard: the configuration](../images/screens/wizard-config-dark.webp#only-dark){ .screenshot loading=lazy }
+![Step 1 of the setup wizard: the form for the stores and email](../images/screens/wizard-stores-light.webp#only-light){ .screenshot loading=lazy }
+![Step 1 of the setup wizard: the form for the stores and email](../images/screens/wizard-stores-dark.webp#only-dark){ .screenshot loading=lazy }
 
-Otherwise, write down what to back up and where to, in the text box. It starts with an example to change. The format is YAML: a name, a colon and a value on each line, where the spaces at the start of a line matter. [Configuration](configuration.md) explains every field.
+Otherwise, fill in the form:
 
-Click **:lucide-save: Save configuration** to check the file and save it. The **Next** button appears once the file is saved without mistakes.
+- **Local store**: the folder on this server where the snapshots are kept, best on a drive of its own. In Docker, it is the path in the container.
+- **Remote store**: where the second copy of the snapshots goes. Choose **A folder on another machine** for one that is reached over SSH, and give its login and name, such as `backup@nas`, and the folder there.
+- **Email**: who the reports and warnings are from, and who gets them. Switch it off to go without; see [without email](notifications.md#without-email).
+
+**:lucide-save: Save and go on** checks the form, saves it and goes to the next step. The other settings have a default; you find them later on [the General page](configuration.md#the-general-page), with these.
+
+You have a configuration already, or rather write it? Choose **:lucide-file-code: Write the YAML yourself**: it opens the editor of the next step with a whole example, or with your configuration.
 
 ---
 
-### Step 2 — SSH Keys
+### Step 2 — Tasks
+
+Write down what to back up, in the text box. It shows the configuration with your stores in it, and an example of a task to change.
+
+![Step 2 of the setup wizard: the tasks in the configuration](../images/screens/wizard-config-light.webp#only-light){ .screenshot loading=lazy }
+![Step 2 of the setup wizard: the tasks in the configuration](../images/screens/wizard-config-dark.webp#only-dark){ .screenshot loading=lazy }
+
+The format is YAML: a name, a colon and a value on each line, where the spaces at the start of a line matter. Each task needs a `name` and a `dir_source`, the folder to back up; [Configuration](configuration.md#task-fields) explains every field.
+
+Click **:lucide-save: Save configuration** to check the file and save it. The **Next** button appears once there is a task, saved without mistakes.
+
+When the file cannot be read, the wizard opens this step, with what is wrong and on which line.
+
+---
+
+### Step 3 — SSH Keys
 
 Mnemosynce logs in to your other machines with a key instead of a password. A key has two halves: the public one goes to the other machine, the private one stays here. Make a key for each machine you want to back up or copy to. After making one:
 
-![Step 2 of the setup wizard: the SSH keys](../images/screens/wizard-ssh-keys-light.webp#only-light){ .screenshot loading=lazy }
-![Step 2 of the setup wizard: the SSH keys](../images/screens/wizard-ssh-keys-dark.webp#only-dark){ .screenshot loading=lazy }
+![Step 3 of the setup wizard: the SSH keys](../images/screens/wizard-ssh-keys-light.webp#only-light){ .screenshot loading=lazy }
+![Step 3 of the setup wizard: the SSH keys](../images/screens/wizard-ssh-keys-dark.webp#only-dark){ .screenshot loading=lazy }
 
 1. Copy the public key displayed on screen.
 2. On the other machine, add it as a new line to the file `~/.ssh/authorized_keys`. The next step of the wizard can also do this for you, with **Copy key**.
@@ -42,12 +67,12 @@ You can generate as many keys as you need. The private keys never leave the serv
 
 ---
 
-### Step 3 — Connections
+### Step 4 — Connections
 
 Test that the server can reach its sources and send email.
 
-![Step 3 of the setup wizard: one host tested, one still to test](../images/screens/wizard-connections-light.webp#only-light){ .screenshot loading=lazy }
-![Step 3 of the setup wizard: one host tested, one still to test](../images/screens/wizard-connections-dark.webp#only-dark){ .screenshot loading=lazy }
+![Step 4 of the setup wizard: one host tested, one still to test](../images/screens/wizard-connections-light.webp#only-light){ .screenshot loading=lazy }
+![Step 4 of the setup wizard: one host tested, one still to test](../images/screens/wizard-connections-dark.webp#only-dark){ .screenshot loading=lazy }
 
 | Test | What it checks |
 |------|---------------|
@@ -64,12 +89,12 @@ Then test every machine. When all of them pass, the step is done and you can cli
 
 ---
 
-### Step 4 — Schedule
+### Step 5 — Schedule
 
 Choose when backups run by themselves. This is the **global schedule**, for all tasks. Click one of the ready-made schedules, or type your own as a [cron expression](scheduling.md#cron-expression-reference): five fields that say when. Times are in the server's [time zone](scheduling.md#the-time-zone), which the step names. A task can get a schedule of its own later, on the Schedule page.
 
-![Step 4 of the setup wizard: the schedule](../images/screens/wizard-schedule-light.webp#only-light){ .screenshot loading=lazy }
-![Step 4 of the setup wizard: the schedule](../images/screens/wizard-schedule-dark.webp#only-dark){ .screenshot loading=lazy }
+![Step 5 of the setup wizard: the schedule](../images/screens/wizard-schedule-light.webp#only-light){ .screenshot loading=lazy }
+![Step 5 of the setup wizard: the schedule](../images/screens/wizard-schedule-dark.webp#only-dark){ .screenshot loading=lazy }
 
 | Preset | Expression | Runs |
 |--------|-----------|------|
@@ -87,7 +112,7 @@ Tick **Make backups by this schedule** and click **:lucide-save: Save schedule**
 Setup is finished in one of two ways:
 
 - **By itself** — once the configuration is saved, there is an SSH key, the connections are tested and the schedule is on. The wizard then shows a *"Go to dashboard"* button.
-- **By hand** — click **Finish setup anyway** on the Schedule step, also when not everything is done yet.
+- **By hand** — click **Finish setup anyway** on the Schedule step, also when not everything is done yet. There has to be a task: without one there is nothing to back up.
 
 Mnemosynce remembers that setup is finished, and which remote hosts passed their connection test, in `setup_state.json` in the data folder. Logging in again, from any browser, or restarting the server takes you to the dashboard, not back into the wizard. Only a missing or invalid `backup_config.yml` brings the wizard back.
 
@@ -99,7 +124,7 @@ A check that fails after setup, for example a schedule you switched off, shows i
 
 Once setup is complete, the menu at the top changes:
 
-- **Before setup** — the menu shows the four steps of the wizard, with the ones that are not done yet in yellow.
+- **Before setup** — the menu shows the five steps of the wizard, with the ones that are not done yet in yellow.
 - **After setup** — the menu shows Dashboard, Progress, Snapshots and Schedule, and **Settings** with General, Tasks, Configuration, SSH Keys, Connections and Move to another server.
 
 When you open Mnemosynce, you start on the dashboard, or in the wizard while setup is not finished.

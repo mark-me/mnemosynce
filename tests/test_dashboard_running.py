@@ -29,8 +29,9 @@ _ENGLISH = Path(__file__).parent / "js" / "english.js"
 
 
 def _status(complete: bool) -> dict:
-    return {"config": complete, "ssh_key": True, "connection": True, "schedule": complete,
-            "complete": complete, "has_remote_sources": False, "untested_hosts": []}
+    return {"config": complete, "stores": complete, "tasks": complete,
+            "ssh_key": True, "connection": True, "schedule": complete, "complete": complete,
+            "has_remote_sources": False, "untested_hosts": []}
 
 
 @pytest.fixture()

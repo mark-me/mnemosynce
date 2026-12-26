@@ -8,7 +8,8 @@
  * form to the server, a moment after the last key, and shows what a save
  * would refuse, the notes, such as a host without a trusted key, and the
  * next runs of the schedule. Everything from the server goes into the page
- * as text. Without this script every field shows, and a save checks the same.
+ * as text. With data-check-later the first check waits for the first change, so
+ * what a save refused stays on the page. Without this script every field shows, and a save checks the same.
  */
 (function () {
   "use strict";
@@ -107,5 +108,5 @@
   form.addEventListener("input", later);
   form.addEventListener("change", () => { showChoices(); later(); });
   showChoices();
-  check();
+  if (!("checkLater" in form.dataset)) check();
 })();
