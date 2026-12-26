@@ -468,6 +468,33 @@ def test_a_file_and_a_folder_are_restored_to_a_remote_source(ssh_server, tmp_pat
     assert ssh_server.sh(f"ls '{source}/{aside}'").split() == ["a.txt", "new.txt"]
 
 
+@pytest.mark.parametrize("home", ["~/", ""])
+def test_folders_in_the_home_folder(ssh_server, tmp_path, home):
+    """A source and a store that start with ~, or with nothing, are in the home folder: a dump,
+    the backup, the sync, a second sync, the space, a check and a restore all go there."""
+    name = f"home-{tmp_path.name}"
+    source, store = f"{home}{name} src", f"{home}{name} store"
+    ssh_server.sh(f"cd && mkdir '{name} src' && echo first > '{name} src/a.txt'")
+    task = {"name": name, "dir_source": ssh_server.location(source)}
+    for _ in range(2):
+        status = _run_task(ssh_server, tmp_path, task, dir_remote=ssh_server.location(store))
+        assert status["success"], status
+        assert status["space_remote"]["errors"] == [], status["space_remote"]
+    assert ssh_server.sh(f"cat ~/'{name} store/{name}/{_today()}/a.txt'") == "first\n"
+
+    check = Check(task=name, snapshot=_today(), task_dir=tmp_path / "local" / name,
+                  against=REMOTE, dir_source=task["dir_source"],
+                  dir_remote=ssh_server.location(store),
+                  ssh_config_file=ssh_server.ssh_config).run()
+    assert check["success"] and check["files"] == 1, check
+
+    ssh_server.sh(f"echo changed > ~/'{name} src/a.txt'")
+    status = _restore(ssh_server, tmp_path, name, source, "a.txt", keep=True)
+    assert status["success"], status["message"]
+    assert ssh_server.sh(f"cat ~/'{name} src/a.txt'") == "first\n"
+    assert "~" not in ssh_server.sh("ls -A ~").split()
+
+
 def test_a_restore_where_the_login_may_not_write_changes_nothing(ssh_server, tmp_path):
     name = f"readonly-{tmp_path.name}"
     source = f"/data/{name}"

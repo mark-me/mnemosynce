@@ -143,7 +143,7 @@ def remote_locations(parsed: dict | None) -> list[dict]:
     values += [task.get("dir_source", "") for task in _tasks(parsed)]
     locations: dict[str, dict] = {}
     for value in values:
-        there = remote(str(value or "").strip(), with_path=False)
+        there = remote(str(value or "").strip(), as_written=True)
         if there:
             locations.setdefault(there.login, {**there._asdict(), "target": there.login})
     return list(locations.values())

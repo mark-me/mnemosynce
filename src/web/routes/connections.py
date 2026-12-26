@@ -11,7 +11,7 @@ from flask import Blueprint, current_app, jsonify, render_template, request
 
 from backup_server.mail_server import MailServer
 from backup_server.notify import Notification, Notifier, find_notifier
-from backup_server.remote import is_host, is_user, remote
+from backup_server.remote import from_home, is_host, is_user, remote
 from web.auth import login_required
 from web.i18n import _
 from web.mail import email_sender, find_configured_server, notify_settings, server_label
@@ -140,7 +140,7 @@ def _add_remote_dir_step(steps: list[dict], user: str, host: str, path: str) -> 
             "-o",
             "ConnectTimeout=5",
             f"{user}@{host}",
-            f"test -d {shlex.quote(path)}",
+            f"test -d {shlex.quote(from_home(path))}",
         ],
         capture_output=True,
         text=True,
@@ -298,7 +298,7 @@ def test_ssh():
     # Strip a user@host: prefix pasted into the path field (a full remote
     # spec like jan@pibackup:/some/dir). Only a prefix of that form: a
     # directory whose name holds @ and : is tested as it is.
-    if there := remote(path, with_path=False):
+    if there := remote(path, as_written=True):
         path = there.path
     if not user or not host:
         return jsonify({"success": False, "steps": [],
@@ -512,7 +512,7 @@ def create_dir():
 
     try:
         result = subprocess.run(
-            ["ssh", *ssh_opts, f"{user}@{host}", f"mkdir -p {shlex.quote(path)}"],
+            ["ssh", *ssh_opts, f"{user}@{host}", f"mkdir -p {shlex.quote(from_home(path))}"],
             capture_output=True,
             text=True,
             timeout=15,

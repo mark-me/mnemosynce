@@ -29,16 +29,26 @@ class Remote(NamedTuple):
         return f"{self.user}@{self.host}"
 
 
-def remote(location: str, with_path: bool = True) -> Remote | None:
-    """The other machine that *location* is on and its folder there; None for this machine.
+def remote(location: str, as_written: bool = False) -> Remote | None:
+    """The other machine that *location* is on and its folder there, as a command there takes it
+    (``from_home``); None for this machine.
 
-    ``user@host:`` without a folder is None too, as there is nowhere to go; for a form, which
-    shows what is still to fill in, it is a machine with ``with_path=False``.
+    ``user@host:`` without a folder is None too, as there is nowhere to go. For a page, which
+    shows what is written and what is still to fill in, ``as_written`` gives both as they are.
     """
     match = _REMOTE_RE.fullmatch(location)
-    if not match or (with_path and not match["path"]):
+    if not match or not (as_written or match["path"]):
         return None
-    return Remote(**match.groupdict())
+    there = Remote(**match.groupdict())
+    return there if as_written else there._replace(path=from_home(there.path))
+
+
+def from_home(path: str) -> str:
+    """*path* on another machine without a ``~`` for the home folder, which a quoted path in a
+    command keeps as a folder of that name: a login starts in the home folder anyway."""
+    if path != "~" and not path.startswith("~/"):
+        return path
+    return path[1:].lstrip("/") or "."
 
 
 def is_user(text: str) -> bool:

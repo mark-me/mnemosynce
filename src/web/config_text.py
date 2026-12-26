@@ -52,7 +52,7 @@ def split_location(value) -> tuple[str, str, str]:
     """A folder as a form shows it: ``local`` or ``remote``, the login of its
     machine (``user@host``, empty for a local folder) and the path."""
     text = str(value or "")
-    there = remote(text, with_path=False)
+    there = remote(text, as_written=True)
     if there:
         return "remote", there.login, there.path
     return "local", "", text
