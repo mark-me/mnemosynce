@@ -23,10 +23,10 @@ CONFIG = {
 NTFY = {"NOTIFY_SERVICE": "ntfy", "NOTIFY_URL": "https://ntfy.example.com/backups"}
 # The address, what its forms add to come back to it
 KEYS = pytest.mark.parametrize("url, back", [
-    ("/machines/", ""), ("/setup/ssh-keys", "?next=setup.step_ssh_keys")])
+    ("/machines/", ""), ("/setup/machines", "?next=setup.step_machines")])
 CONNECTIONS = pytest.mark.parametrize("url, script", [
-    ("/machines/", "machines.js"), ("/setup/connections", "wizard_connections.js")])
-MESSAGES = pytest.mark.parametrize("url", ["/general/", "/setup/connections"])
+    ("/machines/", "machines.js"), ("/setup/machines", "wizard_machines.js")])
+MESSAGES = pytest.mark.parametrize("url", ["/general/", "/setup/machines"])
 EDITORS = pytest.mark.parametrize("url, back", [
     ("/config/", ""), ("/setup/config", "?next=setup.step_config")])
 
@@ -110,10 +110,9 @@ def add_key(app):
 
 # --- the SSH keys --------------------------------------------------------------------
 
-@KEYS
-def test_a_key_can_be_made(show, url, back):
-    page = show(url)
-    action = f"/ssh-keys/generate{back}"
+def test_a_key_can_be_made(show):
+    page = show("/machines/")
+    action = "/ssh-keys/generate"
     assert page.fields(action) == ["name", "hosts", "comment"]
     name = page.one("key-name")[1]
     assert "required" in name and name["pattern"] == r"[A-Za-z0-9_\-]+"
@@ -125,9 +124,8 @@ def test_a_key_can_be_made(show, url, back):
         == ["key-name", "key-hosts", "key-comment"]
 
 
-@KEYS
-def test_where_the_keys_are_saved_is_told(app, show, url, back):
-    assert str(app.config["SSH_KEY_DIR"]) in [text for _, text in show(url).all("code")]
+def test_where_the_keys_are_saved_is_told(app, show):
+    assert str(app.config["SSH_KEY_DIR"]) in [text for _, text in show("/machines/").all("code")]
 
 
 @KEYS
@@ -158,16 +156,10 @@ def test_a_key_without_its_private_part_is_told(show, add_key, url, back):
     assert "The file of the private key was not found: this key may not work." in show(url).html
 
 
-@KEYS
-def test_without_keys_the_page_says_so(show, add_key, url, back):
-    assert re.search(r"No (SSH )?keys yet", show(url).html)
+def test_without_keys_the_page_says_so(show, add_key):
+    assert re.search(r"No (SSH )?keys yet", show("/machines/").html)
     add_key("laptop")
-    assert not re.search(r"No (SSH )?keys yet", show(url).html)
-
-
-def test_the_remote_store_comes_back_to_the_wizard(show):
-    assert show("/setup/ssh-keys").all(
-        "form", action="/ssh-keys/remote-store/generate?next=setup.step_ssh_keys")
+    assert not re.search(r"No (SSH )?keys yet", show("/machines/").html)
 
 
 @KEYS
@@ -175,15 +167,6 @@ def test_a_deleted_key_leaves_you_on_the_same_page(app, show, add_key, url, back
     add_key("laptop")
     web = app.test_client()
     assert web.post(f"/ssh-keys/delete{back}", data={"name": "laptop"}).location == url
-
-
-def test_the_wizard_goes_on_with_a_key_and_skips_without(show, add_key):
-    def ways():
-        return [(a["href"], text) for a, text in show("/setup/ssh-keys").all("a")
-                if "btn" in a.get("class", "").split()]
-    assert ways() == [("/setup/tasks", "Back"), ("/setup/connections", "Skip for now")]
-    add_key("laptop")
-    assert ways() == [("/setup/tasks", "Back"), ("/setup/connections", "Next")]
 
 
 # --- the connections -----------------------------------------------------------------
@@ -197,10 +180,11 @@ def _wanted_ids(*tests: str) -> set[str]:
 @pytest.mark.parametrize("url, script, tests", [
     ("/machines/", "machines.js", {"ssh"}),
     ("/general/", "message_tests.js", {"email", "notify"}),
-    ("/setup/connections", "wizard_connections.js", {"ssh", "email", "notify"})])
+    ("/setup/machines", "wizard_machines.js", {"ssh", "email", "notify"})])
 def test_each_button_has_its_script(show, config, app, url, script, tests):
     app.config.update(NTFY)
     page = show(url)
+    assert [a for a, _ in page.all("div", id="connection-tests")]
     code = (STATIC / script).read_text()
     called = {a["onclick"].split("(")[0] for a, _ in page.all("button") if "onclick" in a}
     assert called and all(f"function {name}(" in code for name in called)
@@ -229,23 +213,22 @@ def test_the_general_page_tests_the_email_and_the_notifications(show, app):
 
 def test_the_wizard_tests_each_machine_of_the_configuration(show, app):
     app.config.update(NTFY)
-    page = show("/setup/connections")
+    page = show("/setup/machines")
     addresses = page.one("connection-tests")[1]
     assert (addresses["data-create-dir-url"], addresses["data-copy-key-url"]) \
         == ("/connections/create-dir", "/connections/copy-key")
     machines = ("backup", "nas", "/volume1"), ("me", "laptop", "/home/me")
-    for number, login in enumerate(machines, 1):
-        assert tuple(page.one(f"ssh-{field}-{number}")[1]["value"]
-                     for field in ("user", "host", "path")) == login
-        assert page.one(f"ssh-btn-{number}")[1]["onclick"] == f"runSshTest({number})"
-        assert {f"card-ssh-{number}", f"ssh-results-{number}", f"ssh-steps-{number}"} <= page.ids()
-        assert page.one(f"badge-ssh-{number}")[2] == "Not tested"
+    cards = [a["data-host"] for a, _ in page.all("details")]
+    logins = [(a["data-user"], a["data-path"]) for a, _ in page.all("div") if "data-user" in a]
+    assert [(user, host, path) for host, (user, path) in zip(cards, logins, strict=True)] \
+        == list(machines)
+    assert [a["aria-label"] for a, _ in page.all("button", **{"data-action": "test"})] \
+        == ["Test backup@nas", "Test me@laptop"]
     assert page.one("email-btn")[1]["onclick"] == "runEmailTest()"
     assert page.one("notify-btn")[1]["onclick"] == "runNotifyTest()"
     for card in ("email", "notify"):
         assert {f"card-{card}", f"{card}-results", f"{card}-steps"} <= page.ids()
         assert page.one(f"badge-{card}")[2] == "Not tested"
-    assert "overall-banner" in page.ids()
 
 
 @CONNECTIONS
@@ -254,20 +237,18 @@ def test_every_field_has_its_label(show, url, script):
     labelled = {a["for"]: text for a, text in page.all("label")}
     fields = [a["id"] for a, _ in page.all("input") if a.get("type") in ("text", "email")]
     assert fields and set(fields) == set(labelled)
-    ssh = "" if url == "/machines/" else "-1"
-    assert [labelled[f"ssh-{field}{ssh}"] for field in ("user", "host", "path")] \
-        == ["User", "Host", "Folder (optional)"]
 
 
-def test_the_wizard_offers_to_install_a_key(show, add_key):
-    assert "copy-btn-1" not in show("/setup/connections").ids()
+@CONNECTIONS
+def test_a_key_is_installed_with_the_password_of_each_login(show, add_key, url, script):
+    assert not show(url).all("input", type="password")
     add_key("store", ["nas"])
-    page = show("/setup/connections")
-    assert page.one("copy-form-1")[1]["data-key"] == "ssh-ed25519 AAAAstore test"
-    assert page.one("copy-btn-1")[1]["data-bs-target"] == "#copy-form-1"
-    assert page.one("copy-submit-1")[1]["onclick"] == "copyKey(1)"
-    assert page.all("input", type="password")[0][0]["aria-label"] == "The password of backup@nas"
-    assert "copy-btn-2" not in page.ids()       # that key is for the other machine
+    page = show(url)
+    card, = [a for a, _ in page.all("details") if a.get("data-host") == "nas"]
+    assert card["data-key"] == "ssh-ed25519 AAAAstore test"
+    # That key is not for the other machine
+    assert [a["aria-label"] for a, _ in page.all("input", type="password")] \
+        == ["The password of backup@nas"]
 
 
 @MESSAGES
@@ -281,13 +262,13 @@ def test_the_mail_server_is_named(show, app, url):
 
 
 def test_only_the_wizard_fills_in_the_recipient(show):
-    assert show("/setup/connections").one("email-recipient")[1]["value"] == "you@example.com"
+    assert show("/setup/machines").one("email-recipient")[1]["value"] == "you@example.com"
     assert not show("/general/").one("email-recipient")[1].get("value")
 
 
 def test_only_the_wizard_leaves_out_what_is_off(show, config):
     config(email_sender=None, email_report=None)
-    assert not {"card-email", "email-btn", "card-notify"} & show("/setup/connections").ids()
+    assert not {"card-email", "email-btn", "card-notify"} & show("/setup/machines").ids()
     page = show("/general/")
     assert "email-btn" in page.ids() and "disabled" in page.one("notify-btn")[1]
     assert "Notifications are off." in page.html
@@ -404,7 +385,7 @@ def test_a_better_save_goes_on_in_the_wizard(app, config):
 # --- one place for what they share ----------------------------------------------------
 
 @pytest.mark.parametrize("page, step", [
-    ("machines", "wizard_ssh_keys"), ("machines", "wizard_connections"),
+    ("machines", "wizard_machines"),
     ("config_editor", "wizard_config")])
 def test_what_both_have_is_in_a_template_of_its_own(page, step):
     """An element both versions name is in a template they share. The form of the editor and

@@ -356,7 +356,8 @@ def get_setup_status(app) -> dict:
 
     Returns:
         dict: A mapping with boolean values for each step key (``stores``: both
-        are filled in, ``tasks``: there is one that can run) plus ``config``
+        are filled in, ``tasks``: there is one that can run, ``machines``: both
+        ``ssh_key`` and ``connection``) plus ``config``
         (bool: the file has what every configuration needs),
         ``complete`` (bool), ``has_remote_sources`` (bool: the config has a
         remote host, a remote store or a remote task source) and
@@ -371,6 +372,7 @@ def get_setup_status(app) -> dict:
                 'tasks': True,
                 'ssh_key': True,
                 'connection': False,
+                'machines': False,
                 'schedule': False,
                 'complete': False,
                 'has_remote_sources': True,
@@ -403,6 +405,7 @@ def get_setup_status(app) -> dict:
         "tasks": config_ok and _tasks_valid(parsed),
         "ssh_key": ssh_ok,
         "connection": connection_ok,
+        "machines": ssh_ok and connection_ok,
         "schedule": schedule_ok,
         "complete": complete,
         "has_remote_sources": has_remote,

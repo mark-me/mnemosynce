@@ -1,5 +1,5 @@
 /* The databases and apps in the sources of tasks that are in the configuration: what the Tasks
- * page and the wizard's Connections step share. A task here has its name, "look" (where to ask
+ * page and the wizard's Machines step share. A task here has its name, "look" (where to ask
  * what is in its source; web/found_in_source.py answers), "edit" (its form) and, when it is to
  * be shown, "source". Everything from the server goes into the page as text.
  */

@@ -7,8 +7,8 @@ import re
 import pytest
 import yaml
 
-STEPS = {"stores": "Stores and email", "tasks": "Tasks", "ssh-keys": "SSH Keys",
-         "connections": "Connections", "schedule": "Schedule"}
+STEPS = {"stores": "Stores and email", "tasks": "Tasks", "machines": "Machines",
+         "schedule": "Schedule"}
 STORES = {"dir_backup_local": "/srv/backups", "dir_backup_remote": "me@nas:/backups",
           "email_sender": "a@example.com", "email_report": "b@example.com"}
 TASKS = [{"name": "photos", "dir_source": "me@pc:/photos"}]

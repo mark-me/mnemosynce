@@ -109,11 +109,10 @@ def test_the_store_without_a_key_offers_to_make_one(client, ssh_dir):
     assert 'action="/machines/key"' in page and 'name="host" value="nas"' in page
 
 
-@pytest.mark.parametrize("address", ["/ssh-keys/remote-store/generate", "/machines/key"])
-def test_a_key_made_for_the_store_is_tied_to_its_host(client, ssh_dir, address):
+def test_a_key_made_for_the_store_is_tied_to_its_host(client, ssh_dir):
     if not shutil.which("ssh-keygen"):
         pytest.skip("ssh-keygen is not installed")
-    client.post(address, data={"host": "nas"})
+    client.post("/machines/key", data={"host": "nas"})
     assert (ssh_dir / "remote-store").exists()
     assert key_hosts.load(ssh_dir) == {"remote-store": ["nas"]}
     assert "Host nas\n" in (ssh_dir / "ssh_config").read_text()
@@ -127,7 +126,6 @@ def test_a_mounted_key_is_shown_and_not_replaced(client, ssh_dir, mounted):
     assert "Mounted" in page and str(mounted) in page
     store = page.split('id="machine-nas"')[1].split('id="machine-desktop"')[0]
     assert "Make a key for it" not in store
-    client.post("/ssh-keys/remote-store/generate")
     client.post("/machines/key", data={"host": "nas"})
     assert not (ssh_dir / "remote-store").exists()
 
@@ -175,19 +173,12 @@ def test_a_key_made_for_hosts_and_deleted_leaves_no_tie(client, ssh_dir):
     assert key_hosts.load(ssh_dir) == {}
 
 
-def test_the_wizard_offers_the_store_section(client, ssh_dir, monkeypatch):
-    monkeypatch.setattr("web.routes.setup_wizard.get_setup_status", _status)
-    page = html.unescape(client.get("/setup/ssh-keys").get_data(as_text=True))
-    assert 'id="remote-store-key"' in page
-    assert 'action="/ssh-keys/remote-store/generate?next=setup.step_ssh_keys"' in page
-
-
 def test_the_wizard_installs_each_hosts_own_key(client, ssh_dir, monkeypatch):
     monkeypatch.setattr("web.routes.setup_wizard.get_setup_status", _status)
     _key(ssh_dir, "a-spare")
     _key(ssh_dir, "remote-store")
     key_hosts.tie(ssh_dir, "remote-store", ["nas"])
-    page = html.unescape(client.get("/setup/connections").get_data(as_text=True))
+    page = html.unescape(client.get("/setup/machines").get_data(as_text=True))
     assert 'data-key="ssh-ed25519 AAAAremote-store test"' in page   # for nas
     assert 'data-key="ssh-ed25519 AAAAa-spare test"' in page        # for desktop
     assert "Installs the key <code>remote-store</code>" in page

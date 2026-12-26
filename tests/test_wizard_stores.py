@@ -175,7 +175,7 @@ def test_the_editor_shows_an_example_of_a_task_that_is_not_saved(client, config)
     assert "Next" not in page
     client.post("/config/?next=setup.step_config", data={"raw_yaml": text})
     assert "Next" in _page(client.get("/setup/config"))
-    assert client.get("/setup/").headers["Location"] == "/setup/ssh-keys"
+    assert client.get("/setup/").headers["Location"] == "/setup/machines"
 
 
 def test_who_writes_the_yaml_gets_the_whole_example(client, config):

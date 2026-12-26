@@ -35,8 +35,7 @@ FILLED = {
     "machines": None, "transfer": None, "import": "Import",
     "wizard-stores": "Save and go on", "wizard-task": "Save task", "wizard-tasks": "Next",
     "wizard-task-new": "Save task", "wizard-task-edit": "Save task",
-    "wizard-config": "Save configuration", "wizard-ssh-keys": "Next",
-    "wizard-connections": None, "wizard-found": "Next",
+    "wizard-config": "Save configuration", "wizard-machines": None, "wizard-found": "Next",
     "wizard-schedule": "Save schedule", "login": "Log in",
 }
 RED = {"task-delete", "import"}

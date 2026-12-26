@@ -358,7 +358,7 @@ def test_a_refused_login_says_what_to_check(app, client, monkeypatch):
     assert steps[-1]["detail"] == "Logging in failed: check SMTP_USER and SMTP_PASSWORD."
 
 
-_PAGES = ["/general/", "/setup/connections"]
+_PAGES = ["/general/", "/setup/machines"]
 
 
 def _email_card(app, client, monkeypatch, **settings):

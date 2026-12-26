@@ -1,0 +1,168 @@
+{#- The machines with their key, host key and tests, on the Machines page and in the setup wizard;
+    js/machines.js has what the buttons do. ``next`` is the step of the wizard that a form comes
+    back to, or none on the page itself. -#}
+{% import "web/_help.html" as help %}
+{% import "web/_keys.html" as key_parts %}
+
+{# How far a step of a machine is. Both are on the page, and machines.js shows the other one once
+   the step is done. #}
+{% macro state(step, done, yes, no) -%}
+<span class="text-success" data-done="{{ step }}"{% if not done %} hidden{% endif %}><i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>{{ yes }}</span>
+<span class="text-body-secondary" data-missing="{{ step }}"{% if done %} hidden{% endif %}><i class="bi bi-circle me-1" aria-hidden="true"></i>{{ no }}</span>
+{%- endmacro %}
+
+{% macro missing(step, done, text) -%}
+<span class="badge bg-warning text-dark" data-missing="{{ step }}"{% if done %} hidden{% endif %}>{{ text }}</span>
+{%- endmacro %}
+
+{# Installing the key on a machine, and testing it: for one login #}
+{% macro login_actions(machine, login, label) -%}
+{% if machine.offered %}
+<div class="input-group input-group-sm mb-2" style="max-width: 26rem">
+  <input type="password" class="form-control" data-password placeholder="{{ _('Password on that machine') }}"
+         aria-label="{{ label }}" autocomplete="off">
+  <button type="button" class="btn btn-outline-secondary" data-action="install">{{ _("Install the key") }}</button>
+</div>
+<div class="form-text mt-0 mb-2">
+  {% trans key=machine.offered[0].name %}Installs the key <code>{{ key }}</code>. The password is used once, never stored.{% endtrans %}
+</div>
+{% endif %}
+<div data-results style="display:none"><div data-steps></div></div>
+{%- endmacro %}
+
+{# What is called for in it, in the element that has where the scripts ask for each action;
+   messages adds the tests of the email and the notifications #}
+{% macro actions(messages=false) -%}
+<div id="connection-tests"
+     data-ssh-url="{{ url_for('connections.test_ssh') }}"
+     data-trust-url="{{ url_for('connections.trust_host_key') }}"
+     data-copy-key-url="{{ url_for('connections.copy_key') }}"
+     data-create-dir-url="{{ url_for('connections.create_dir') }}"
+     {% if messages %}data-email-url="{{ url_for('connections.test_email') }}"
+     data-notify-url="{{ url_for('connections.test_notification') }}"{% endif %}>
+{{ caller() }}
+</div>
+{%- endmacro %}
+
+{# A card for each machine. tasks has per login the tasks to look in for databases, once its test
+   passed (js/wizard_machines.js): only in the wizard. #}
+{% macro cards(machines, next=none, tasks={}) -%}
+{% for m in machines %}
+{% set number = loop.index %}
+<details class="card shadow-sm mb-2 folded" id="machine-{{ m.host }}" data-machine data-host="{{ m.host }}"
+         data-key="{{ m.offered[0].public_key if m.offered else '' }}"{% if not m.ready %} open{% endif %}>
+  <summary class="card-header small d-flex flex-wrap align-items-center column-gap-3 row-gap-1">
+    <span class="fw-semibold"><i class="bi bi-chevron-right folded-chevron me-1" aria-hidden="true"></i><span class="font-monospace text-break">{{ m.host }}</span></span>
+    <span class="text-body-secondary me-auto">
+      {%- if m.store %}{{ _("Remote store") }}{% endif %}{% if m.store and m.tasks %} · {% endif %}
+      {%- if m.tasks %}{{ _("Source of %(tasks)s", tasks=m.tasks | join(", ")) }}{% endif %}
+      {%- if not m.logins %}{{ _("Not in the configuration") }}{% endif -%}
+    </span>
+    <span class="d-flex flex-wrap gap-1">
+      {{ missing("key", m.has_key, _("No key")) }}
+      {{ missing("trust", m.trusted, _("Host key not trusted")) }}
+      {{ missing("test", m.tested, _("Not tested")) }}
+      <span class="badge bg-success" data-ready{% if not (m.ready and m.logins) %} hidden{% endif %}>{{ _("Ready") }}</span>
+    </span>
+  </summary>
+  <div class="card-body">
+
+    <div class="d-flex flex-wrap align-items-center gap-2 small mb-2">
+      <span class="fw-semibold">{{ _("1. The key") }}</span>
+      {{ state("key", m.has_key, _("There is one"), _("No key yet")) }}
+      {% if m.store %}{{ help.help_link("user/ssh-keys", "the-remote-stores-key", _("The remote store's key in the documentation")) }}{% endif %}
+    </div>
+    {% if m.mounted %}
+    <div class="small mb-2"><span class="badge text-bg-secondary me-1">{{ _("Mounted") }}</span>
+      <code>{{ m.mounted | join(", ") }}</code>.
+      {{ _("A mounted key is set up outside Mnemosynce, and is not replaced here.") }}</div>
+    {% endif %}
+    {% for key in m.offered %}
+    <div class="border rounded p-2 mb-2">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+        <span class="small fw-semibold"><i class="bi bi-key-fill me-1" aria-hidden="true"></i>{{ key.name }}</span>
+        {{ key_parts.delete(key, next) }}
+      </div>
+      {{ key_parts.details(key, number ~ "-" ~ loop.index, next) }}
+    </div>
+    {% endfor %}
+    {% if m.moved %}
+    <form method="post" action="{{ url_for('ssh_keys.remote_store_tie') }}{{ '?next=' ~ next if next else '' }}" class="mb-2">
+      {{ csrf_field() }}
+      <div class="alert alert-warning py-2 small mb-0 d-flex flex-wrap align-items-center gap-2">
+        {% trans host=m.host %}The key is not offered to {{ host }}, the store's host now.{% endtrans %}
+        <button type="submit" class="btn btn-sm btn-outline-secondary">{% trans host=m.host %}Offer it to {{ host }}{% endtrans %}</button>
+      </div>
+    </form>
+    {% endif %}
+    {% if m.can_make_key %}
+    <form method="post" action="{{ url_for('machines.make') }}{{ '?next=' ~ next if next else '' }}" class="mb-2 d-flex flex-wrap align-items-center gap-2">
+      {{ csrf_field() }}
+      <input type="hidden" name="host" value="{{ m.host }}">
+      <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-key me-1" aria-hidden="true"></i>{{ _("Make a key for it") }}</button>
+      <span class="small text-body-secondary">{% trans host=m.host %}It is kept in the data folder and offered to {{ host }} only.{% endtrans %}</span>
+    </form>
+    {% endif %}
+
+    <div class="border-top pt-3 mt-3 mb-3">
+      <div class="d-flex flex-wrap align-items-center gap-2 small">
+        <span class="fw-semibold">{{ _("2. The host key") }}</span>
+        {{ state("trust", m.trusted, _("Trusted"), _("Not trusted yet")) }}
+        {{ help.help_link("user/ssh-keys", "trusting-remote-host-keys", _("Trusting host keys in the documentation")) }}
+        {% if not m.trusted %}
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="trust">
+          <i class="bi bi-shield-plus me-1" aria-hidden="true"></i>{{ _("Trust host key") }}</button>
+        {% endif %}
+      </div>
+      <div data-trust-results style="display:none"><div data-trust-steps></div></div>
+    </div>
+
+    <div class="border-top pt-3">
+      <div class="d-flex flex-wrap align-items-center gap-2 small mb-2">
+        <span class="fw-semibold">{{ _("3. The test") }}</span>
+        {{ help.help_link("user/ssh-keys", "testing-the-key", _("Testing a connection in the documentation")) }}
+      </div>
+      {% for login in m.logins %}
+      <div data-login data-user="{{ login.user }}" data-path="{{ login.path }}">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <div class="me-auto">
+            <div class="fw-semibold small font-monospace text-break">{{ login.target }}</div>
+            <div class="text-body-secondary small font-monospace text-break">{{ login.path }}</div>
+          </div>
+          <span class="badge {% if login.tested %}bg-success{% else %}bg-warning text-dark{% endif %}" data-badge
+                {%- if login.tested %} data-tested{% endif %}>{{ _("Tested") if login.tested else _("Not tested") }}</span>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-action="test"
+                  aria-label="{{ _('Test %(login)s', login=login.target) }}">
+            <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Test") }}</button>
+        </div>
+        {{ login_actions(m, login, _("The password of %(login)s", login=login.target)) }}
+        {% if tasks.get(login.target) %}
+        <div class="small border-top mt-2 pt-2" data-tasks="{{ tasks[login.target] | tojson | forceescape }}" hidden></div>
+        {% endif %}
+      </div>
+      {% else %}
+      <div data-login>
+        <p class="small text-body-secondary mb-2">{{ _("No task copies from it and it is not the remote store, so the user to log in with is not known here.") }}</p>
+        <div class="row g-2 mb-2">
+          <div class="col-5 col-sm-3">
+            <label class="form-label small mb-1" for="user-{{ number }}">{{ _("User") }}</label>
+            <input type="text" class="form-control form-control-sm" id="user-{{ number }}" data-field="user" placeholder="me">
+          </div>
+          <div class="col-7 col-sm-5">
+            <label class="form-label small mb-1" for="path-{{ number }}">{{ _("Folder") }} <span class="text-body-secondary">{{ _("(optional)") }}</span></label>
+            <input type="text" class="form-control form-control-sm" id="path-{{ number }}" data-field="path" placeholder="/home/me">
+          </div>
+          <div class="col-12 col-sm-4 d-flex align-items-end">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-action="test"
+                    aria-label="{{ _('Test %(login)s', login=m.host) }}">
+              <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Test") }}</button>
+          </div>
+        </div>
+        {{ login_actions(m, none, _("Your password on %(host)s", host=m.host)) }}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</details>
+{% endfor %}
+{%- endmacro %}

@@ -25,6 +25,7 @@ def page(new_server, chromium, pc):  # noqa: F811
     lets nobody in without a password yet. An error in a script fails the test."""
     base, data = new_server
     (data / "backup_config.yml").write_text(
+        "email_sender: a@example.com\nemail_report: b@example.com\n"
         f"dir_backup_local: {data}/local\n"
         f"dir_backup_remote: me@pc:{pc.home}/store\n"
         f"tasks:\n  - name: photos\n    dir_source: me@pc:{pc.home}/photos\n")
@@ -49,36 +50,6 @@ def finished(monkeypatch):
     monkeypatch.setattr("web.setup_guard.is_setup_complete", lambda *args, **kwargs: True)
 
 
-def _reach_the_store(page, pc, data) -> None:
-    """Make a key for the store, trust its host key and install the key, in the wizard's section
-    for it."""
-    box, results = "[data-remote-store]", "#remote-store-key [data-results]"
-    page.click("#remote-store-key form button:has-text('Make a key for it')")
-    page.wait_for_selector(f"{box} [data-action=install]")
-    key = next((data / "ssh").glob("*.pub")).read_text().strip()
-    pc.set(key=key)
-
-    def act(action, says):
-        page.click(f"{box} [data-action={action}]")
-        page.wait_for_selector(f"{results} li:has-text(\"{says}\")")
-        return page.inner_text(results)
-
-    assert "Failed" in act("install", "Enter the store's password first")
-    page.fill(f"{box} [data-password]", PASSWORD)
-    act("install", "not yet trusted")
-    assert not pc.calls("sshpass")
-    act("trust", "is trusted from now on")
-    page.fill(f"{box} [data-password]", "wrong")
-    act("install", "Permission denied")
-    assert page.input_value(f"{box} [data-password]") == ""
-    page.fill(f"{box} [data-password]", PASSWORD)
-    act("install", "Public key added to me@pc")
-    assert pc.keys.read_text() == key + "\n"
-    act("test", "make the folder on that machine first")
-    (pc.home / "store").mkdir()
-    assert "Failed" not in act("test", "exists")
-
-
 CARD = "#machine-pc"
 
 
@@ -86,8 +57,9 @@ def _shown(page, where=f"{CARD} > summary") -> list[str]:
     return [b.inner_text() for b in page.query_selector_all(f"{where} .badge") if b.is_visible()]
 
 
-def test_a_machine_is_made_ready_from_its_card(page, pc, new_server, finished):  # noqa: F811
-    page.goto("/machines/")
+def _made_ready(page, pc, new_server, address) -> None:  # noqa: F811
+    """Make the machine of the store ready with its card, which the page and the wizard share."""
+    page.goto(address)
     assert _shown(page) == ["No key", "Host key not trusted", "Not tested"]
     page.click(f"{CARD} [data-action=test]")
     page.wait_for_selector(f"{CARD} [data-login] .badge:text('Failed')")
@@ -119,6 +91,9 @@ def test_a_machine_is_made_ready_from_its_card(page, pc, new_server, finished): 
     assert (pc.home / "store").is_dir()
     assert _shown(page) == ["Ready"]
 
+
+def test_a_machine_is_made_ready_from_its_card(page, pc, new_server, finished):  # noqa: F811
+    _made_ready(page, pc, new_server, "/machines/")
     page.goto("/machines/")
     assert not page.is_visible(f"{CARD} [data-action=test]")      # one line now
     page.click(f"{CARD} > summary")
@@ -163,29 +138,22 @@ def test_another_machine(page, pc, new_server, finished):  # noqa: F811
 
 
 def test_the_setup_wizard(page, pc, new_server):  # noqa: F811
-    page.goto("/setup/ssh-keys")
-    _reach_the_store(page, pc, new_server[1])
-    (pc.home / "store").rmdir()
-    pc.keys.unlink()
+    page.goto("/setup/machines")
+    assert page.inner_text("#next-btn").strip() == "Skip for now"
+    _made_ready(page, pc, new_server, "/setup/machines")
+    page.wait_for_selector("#all-ready:visible")
+    assert page.inner_text("#next-btn").strip() == "Next"
+    assert "btn-primary" in page.get_attribute("#next-btn", "class")
+    assert page.url.split("#")[0].endswith("/setup/machines")
 
-    page.goto("/setup/connections")
-    page.click("#ssh-btn-1")
-    page.wait_for_selector("#badge-ssh-1:has-text('Failed')")
-
-    page.click("#copy-btn-1")
-    page.wait_for_selector("#copy-form-1.show")
-    page.fill("#copy-form-1 input[type=password]", "wrong")
-    page.click("#copy-submit-1")
-    page.wait_for_selector("#ssh-steps-1:has-text('Permission denied')")
-    page.fill("#copy-form-1 input[type=password]", PASSWORD)
-    page.click("#copy-submit-1")
-    page.wait_for_selector("#ssh-steps-1:has-text('Public key added to me@pc')")
-    assert pc.keys.exists()
-
-    page.click("#ssh-btn-1")
-    page.click("#ssh-steps-1 .js-create-dir")
-    page.wait_for_selector("#badge-ssh-1:has-text('Passed')")     # it tests again by itself
-    assert (pc.home / "store").is_dir()
+    # The email has no part in that: it says for itself how it went
+    page.route("**/connections/email", lambda route: route.fulfill(json={
+        "success": False, "steps": [{"label": "Send", "ok": False, "detail": "refused"}]}))
+    page.click("#email-btn")
+    page.wait_for_selector("#badge-email:has-text('Failed')")
+    assert "refused" in page.inner_text("#email-steps")
+    page.click("#next-btn")
+    page.wait_for_url("**/setup/schedule")
 
 
 def test_the_general_page_tests_the_email_and_the_notifications(page, finished, monkeypatch):

@@ -1,5 +1,7 @@
-/* The Machines page: what is done on each machine from its card, which is trusting its host key,
- * installing its key, testing a login and making a folder, and the same for another machine. */
+/* The cards of the machines, on the Machines page and in the setup wizard: trusting a host key,
+ * installing a key, testing a login and making a folder. And another machine, on the page only.
+ * A login says with the events "machine-testing" and "machine-tested" that its test begins and
+ * how it went, for js/wizard_machines.js. */
 
 /* The user and folder of a login: those of the configuration, or what is filled in */
 function loginOf(row, host) {
@@ -56,9 +58,12 @@ const ACTIONS = {
   async test(card, row) {
     const login = loginOf(row, card.dataset.host);
     if (!login.user) return showSteps(row, [], _("User and Host are required."));
+    row.dispatchEvent(new CustomEvent("machine-testing", { bubbles: true }));
     const data = await postJson(TESTS.sshUrl, login);
     showSteps(row, data.steps || [], data.error, step => makeFolder(card, row, login, step));
     showTested(card, row, data);
+    row.dispatchEvent(new CustomEvent("machine-tested", {
+      bubbles: true, detail: { success: Boolean(data.success) } }));
   },
 };
 

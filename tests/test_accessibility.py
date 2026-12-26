@@ -77,9 +77,8 @@ PAGES = {
     "wizard-task-new": ("/setup/tasks/new", "setup.new_task"),
     "wizard-task-edit": ("/setup/tasks/nextcloud/edit", "setup.edit_task"),
     "wizard-config": ("/setup/config", "setup.step_config"),
-    "wizard-ssh-keys": ("/setup/ssh-keys", "setup.step_ssh_keys"),
-    "wizard-connections": ("/setup/connections", "setup.step_connections"),
-    "wizard-found": ("/setup/connections", "setup.step_connections"),
+    "wizard-machines": ("/setup/machines", "setup.step_machines"),
+    "wizard-found": ("/setup/machines", "setup.step_machines"),
     "wizard-schedule": ("/setup/schedule", "setup.step_schedule"),
     "login": ("/login", "auth.login"),
 }
@@ -88,7 +87,7 @@ NO_PAGE = {
     "static", "health.health", "health.backups", "help.home", "help.page",
     "progress.state_json", "progress.stream", "schedule.status", "snapshots.download",
     "snapshots.find", "snapshots.compare_changes", "config_editor.history_open", "setup.index",
-    "ssh_keys.index", "connections.index",
+    "ssh_keys.index", "connections.index", "setup.old_steps",
 }
 
 try:
@@ -585,7 +584,7 @@ def test_set_up_with_the_keyboard(page, demo):
     assert "%2Fsrv%2Fphotos" in task[0]
     page.unroute_all()
 
-    demo.state("wizard-ssh-keys")
+    demo.state("wizard-machines")
     tested = []
     finished = _caught(page, "/setup/complete")
     try:
@@ -602,19 +601,18 @@ def test_set_up_with_the_keyboard(page, demo):
         assert "typed" in saved[0]
 
         page.goto(demo.base + "/setup/config")
-        _tab_to(page, "main a[href*='ssh-keys']")
+        _tab_to(page, "main a[href$='/setup/machines']")
         page.keyboard.press("Enter")
-        page.wait_for_url("**/setup/ssh-keys")
-        _tab_to(page, "main a[href$='/setup/connections']")
-        page.keyboard.press("Enter")
-        page.wait_for_url("**/setup/connections")
+        page.wait_for_url("**/setup/machines")
         page.route("**/connections/ssh", lambda route: (tested.append(1), route.fulfill(
-            json={"success": True, "steps": [{"label": "SSH login", "ok": True}]})))
-        _tab_to(page, "#ssh-btn-1")
+            json={"success": True, "tested": True, "steps": [{"label": "SSH login", "ok": True}]})))
+        _tab_to(page, "[data-machine][open] [data-action=test]")
         page.keyboard.press("Enter")
         page.wait_for_function(
             "() => document.getElementById('announcer').textContent.includes('Passed: SSH login')")
-        assert tested and page.evaluate("() => document.activeElement.id") == "ssh-btn-1"
+        assert "Every machine is ready" in page.text_content("#announcer")
+        assert tested and page.evaluate(
+            "() => document.activeElement.dataset.action") == "test"
         _tab_to(page, "#next-btn")
         page.keyboard.press("Enter")
         page.wait_for_url("**/setup/schedule")

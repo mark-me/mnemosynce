@@ -21,8 +21,7 @@ from flask import request, url_for
 # chosen endpoint never comes from the request itself.
 _NEXT_ENDPOINTS = {
     "setup.step_config": "setup.step_config",
-    "setup.step_ssh_keys": "setup.step_ssh_keys",
-    "setup.step_connections": "setup.step_connections",
+    "setup.step_machines": "setup.step_machines",
     "setup.step_schedule": "setup.step_schedule",
     "schedule.index": "schedule.index",
 }

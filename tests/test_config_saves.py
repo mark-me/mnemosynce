@@ -213,7 +213,7 @@ def test_the_first_configuration(web, app, config, tmp_path):
     assert [v["source"] for v in history.versions(config)] == ["setup", "setup"]
     raw = config.read_text().replace("backup@nas", "backup@other")
     response = web.post("/config/?next=setup.step_config", data={"raw_yaml": raw})
-    assert response.headers["Location"] == "/setup/connections"
+    assert response.headers["Location"] == "/setup/machines"
 
 
 def test_no_page_uses_the_inner_functions_of_another():

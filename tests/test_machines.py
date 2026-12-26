@@ -245,8 +245,64 @@ def test_the_old_addresses_lead_to_the_page(client, old):
     assert client.get(old).location == "/machines/"
 
 
-@pytest.mark.parametrize("data", [
-    {"name": ""}, {"name": "a b"}, {"name": "ok", "hosts": "bad;host"}])
-def test_a_refused_key_leaves_you_in_the_wizard(client, data):
-    answer = client.post("/ssh-keys/generate?next=setup.step_ssh_keys", data=data)
-    assert answer.location == "/setup/ssh-keys"
+@pytest.mark.parametrize("old", ["/setup/ssh-keys", "/setup/connections"])
+def test_the_old_steps_of_the_wizard_lead_to_the_one_for_the_machines(client, old):
+    assert client.get(old).location == "/setup/machines"
+
+
+# --- in the setup wizard --------------------------------------------------------------------
+
+STEP = "?next=setup.step_machines"
+
+
+@needs_ssh_keygen
+def test_what_a_form_does_comes_back_to_the_wizard(server, client):
+    page = client.get("/setup/machines").get_data(as_text=True)
+    assert f'action="/machines/key{STEP}"' in page
+    made = client.post(f"/machines/key{STEP}", data={"host": "laptop"})
+    assert made.location == "/setup/machines#machine-laptop"
+    assert client.post(f"/machines/key{STEP}", data={"host": ""}).location == "/setup/machines"
+    page = client.get("/setup/machines").get_data(as_text=True)
+    for action, data in (("hosts", {"name": "laptop", "hosts": "laptop"}),
+                         ("delete", {"name": "laptop"})):
+        assert f'action="/ssh-keys/{action}{STEP}"' in page
+        assert client.post(f"/ssh-keys/{action}{STEP}", data=data).location == "/setup/machines"
+    server.key("remote-store", "old-nas")
+    tie = f"/ssh-keys/remote-store/tie{STEP}"
+    assert f'action="{tie}"' in client.get("/setup/machines").get_data(as_text=True)
+    assert client.post(tie).location == "/setup/machines"
+
+
+@needs_ssh_keygen
+def test_the_wizard_goes_on_once_every_machine_is_ready(server, client):
+    def way_on():
+        page = client.get("/setup/machines").get_data(as_text=True)
+        link = re.search(r'<a href="(\S+)" id="next-btn" class="([^"]+)">\s*([^<]+?)\s*<', page)
+        return link[1], "btn-primary" in link[2], link[3], bool(
+            re.search(r'id="all-ready">', page))
+
+    server.key("spare")
+    server.trust("nas", "laptop")
+    server.tested("me@laptop")
+    assert way_on() == ("/setup/schedule", False, "Skip for now", False)
+    server.tested("backup@nas")
+    assert way_on() == ("/setup/schedule", True, "Next", True)
+
+
+def test_the_wizard_shows_the_machines_of_the_configuration_only(server, client):
+    server.key("attic", "attic")
+    page = client.get("/setup/machines").get_data(as_text=True)
+    assert re.findall(r'id="machine-([^"]+)"', page) == ["nas", "laptop"]
+
+
+@needs_ssh_keygen
+@pytest.mark.parametrize("key, tested, step", [
+    (False, (), "machines"), (True, (), "machines"), (True, ("me@laptop",), "machines"),
+    (False, ("me@laptop", "backup@nas"), "machines"),
+    (True, ("me@laptop", "backup@nas"), "schedule")])
+def test_an_installation_halfway_goes_on_where_it_was(server, client, key, tested, step):
+    if key:
+        server.key("spare")
+    for login in tested:
+        server.tested(login)
+    assert client.get("/setup/").location == f"/setup/{step}"

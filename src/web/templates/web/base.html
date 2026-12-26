@@ -169,18 +169,10 @@
           {% if setup_status.has_remote_sources %}
           <li class="nav-item">
             <a class="nav-link
-               {% if request.endpoint == 'setup.step_ssh_keys' %}active{% endif %}" {% if request.endpoint == 'setup.step_ssh_keys' %}aria-current="page"{% endif %}
-               href="{{ url_for('setup.step_ssh_keys') }}">
-              <i class="bi bi-key me-1" aria-hidden="true"></i>
-              <span class="{% if not setup_status.ssh_key %}text-warning{% endif %}">{{ _("SSH Keys") }}</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link
-               {% if request.endpoint == 'setup.step_connections' %}active{% endif %}" {% if request.endpoint == 'setup.step_connections' %}aria-current="page"{% endif %}
-               href="{{ url_for('setup.step_connections') }}">
-              <i class="bi bi-wifi me-1" aria-hidden="true"></i>
-              <span class="{% if not setup_status.connection %}text-warning{% endif %}">{{ _("Connections") }}</span>
+               {% if request.endpoint == 'setup.step_machines' %}active{% endif %}" {% if request.endpoint == 'setup.step_machines' %}aria-current="page"{% endif %}
+               href="{{ url_for('setup.step_machines') }}">
+              <i class="bi bi-hdd-network me-1" aria-hidden="true"></i>
+              <span class="{% if not setup_status.machines %}text-warning{% endif %}">{{ _("Machines") }}</span>
             </a>
           </li>
           {% endif %}

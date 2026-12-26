@@ -70,7 +70,7 @@ def test_a_host_that_answers_ping_but_refuses_ssh(fake_run):
     assert result["steps"][1]["detail"] == "Permission denied (publickey)."
 
 
-@pytest.mark.parametrize("page", ["machines.html", "wizard_connections.html"])
+@pytest.mark.parametrize("page", ["machines.html", "wizard_machines.html"])
 def test_both_test_pages_show_a_warning_step(page):
     from pathlib import Path
 
