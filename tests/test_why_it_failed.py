@@ -11,7 +11,7 @@ from datetime import date, timedelta
 import pytest
 
 from backup_server import backup_task
-from backup_server.backup_task import BackupTask, _what_went_wrong
+from backup_server.backup_task import BackupTask, what_went_wrong
 from backup_server.database import LogDB
 from backup_server.email_report import EmailReport
 from tests.helpers import make_step, make_task_status
@@ -128,7 +128,7 @@ def test_a_backup_with_only_ignorable_words_is_no_success(tmp_path):
     ("x" * 9000, "x" * 500),
 ])
 def test_the_line_that_says_most(stderr, said):
-    assert _what_went_wrong(subprocess.CompletedProcess([], 12, "", stderr)) == said
+    assert what_went_wrong(subprocess.CompletedProcess([], 12, "", stderr)) == said
 
 
 # --- where it is shown ------------------------------------------------------------

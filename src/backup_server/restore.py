@@ -32,7 +32,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .backup_task import _SSH_OPTIONS
+from .backup_task import SSH_OPTIONS
 from .remote import remote, why_not_used
 
 logger = logging.getLogger(__name__)
@@ -152,7 +152,7 @@ def rsync_ssh_command(ssh_config_file: Path | None) -> str:
     understanding backslashes: the config path is quoted with whichever quote
     it does not hold.
     """
-    base = "ssh " + " ".join(_SSH_OPTIONS)
+    base = "ssh " + " ".join(SSH_OPTIONS)
     if not ssh_config_file:
         return base
     config = str(ssh_config_file)
@@ -375,7 +375,7 @@ class Restore:
             if self.ssh_config_file:
                 cmd += ["-F", str(self.ssh_config_file)]
             remote = "sh -s -- " + " ".join(shlex.quote(a) for a in args)
-            cmd += [*_SSH_OPTIONS, self.login, remote]
+            cmd += [*SSH_OPTIONS, self.login, remote]
         else:
             cmd = ["sh", "-s", "--", *args]
         try:
