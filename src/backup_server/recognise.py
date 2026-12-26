@@ -87,7 +87,7 @@ _SAME_FAMILY = {"mysql": "mariadb"}
 
 #: The settings of a container that are read: names, and nothing that is secret
 _SETTINGS = ("POSTGRES_DB", "POSTGRES_USER", "MARIADB_DATABASE", "MARIADB_USER",
-             "MYSQL_DATABASE", "MYSQL_USER")
+             "MYSQL_DATABASE", "MYSQL_USER", "MONGO_INITDB_ROOT_USERNAME")
 
 _FORMAT = (
     "container {{json .Name}}\nimage {{json .Config.Image}}\n"
@@ -163,6 +163,8 @@ class Look:
     #: ``yes``, ``none`` without Docker, ``refused`` when the login may not use it, ``off`` when
     #: it does not answer, "" when it was not asked
     docker: str = ""
+    #: The full path of the source on its machine
+    root: str = ""
 
 
 def look(task: dict, stores: Iterable[str] = (), ssh_config: Path | None = None,
@@ -197,7 +199,7 @@ def look(task: dict, stores: Iterable[str] = (), ssh_config: Path | None = None,
     found = _by_files(listing)
     unread = [path for path in listing.unread if _is_near(path)]
     found += _behind(unread, answer, found)
-    found = [replace(one, container=_container_of(one, answer)) for one in found]
+    found = [_whole(replace(one, container=_container_of(one, answer)), answer) for one in found]
     # What is in the folder of a database is not looked at any further
     unread = [path for path in unread + answer.unread
               if not any(KINDS[one.kind].data and _in(path, one.path) for one in found)]
@@ -205,7 +207,7 @@ def look(task: dict, stores: Iterable[str] = (), ssh_config: Path | None = None,
     found = [one for one in _apps_first(found) if not _is_arranged(one, task)]
     found.sort(key=lambda one: (one.path.count("/"), one.path))
     return Look(found, in_time=listing.in_time and answer.in_time and len(files) <= _MOST_FILES,
-                unread=unread, docker=answer.docker)
+                unread=unread, docker=answer.docker, root=answer.root)
 
 
 def _without_errors(task: dict) -> dict:
@@ -443,6 +445,18 @@ def _container_of(one: Found, answer: _Answer) -> Container | None:
     return exact[0] if len({container.name for container in exact}) == 1 else None
 
 
+def _whole(one: Found, answer: _Answer) -> Found:
+    """A database with the folder that its container keeps the data in as its own, which can be
+    above the one with the files, such as ``db`` for ``db/18/docker``."""
+    if one.container and KINDS[one.kind].data:
+        for there, inside in one.container.mounts:
+            path = posixpath.relpath(there, answer.root)
+            path = "" if path == "." else path
+            if inside.rstrip("/") in KINDS[one.kind].data and _in(one.path, path):
+                return replace(one, path=path)
+    return one
+
+
 def _apps_first(found: list[Found]) -> list[Found]:
     """Without the databases that belong to an app that was found, which are its parts."""
     apps = {one: [] for one in found if one.kind != "sqlite" and not KINDS[one.kind].data}
@@ -486,9 +500,11 @@ def _is_arranged(one: Found, task: dict) -> bool:
 
 def _makes(command: str, one: Found) -> bool:
     """Whether a command of one's own seems to make a dump of it."""
+    if one.kind != "sqlite" and not KINDS[one.kind].data:
+        return any(word in command for word in KINDS[one.kind].command)
     if one.kind == "sqlite":
         words = (posixpath.basename(one.path),)
-    elif one.container and KINDS[one.kind].data:
+    elif one.container:
         words = (one.container.name,)
     else:
         words = KINDS[one.kind].command

@@ -168,6 +168,7 @@ sudo rsync -aH --numeric-ids /old/store/ /new/store/
 ![The task form, editing a task](../images/screens/task-form-dark.webp#only-dark){ .screenshot loading=lazy }
 
 - **The source** is a folder on this server, or a login and a folder on another machine; the machines already in the configuration are offered.
+- **Databases and apps in the source** are named below it, with [what to do about them](databases/index.md#found-in-the-source): *Use this* fills in the dump and what to leave out.
 - **Before the backup**: nothing, a [ready-made database dump](databases/index.md#ready-made-dump-settings), with only the names that database takes, or a command of your own, with a time limit. **Add another** is for [more than one](databases/index.md#more-than-one), and **Remove** takes one out; they run in the order they are in, and the time limit is for all of them.
 - **The schedule**: the global one, one of its own, or none, so the task runs only when you start it. The next runs show below it.
 

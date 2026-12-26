@@ -64,6 +64,7 @@ PAGES = {
     "tasks": ("/tasks/", "tasks.index"),
     "task-new": ("/tasks/new", "tasks.new"),
     "task-form": ("/tasks/nextcloud/edit", "tasks.edit"),
+    "task-found": ("/tasks/photos/edit", "tasks.edit"),
     "task-delete": ("/tasks/photos/delete", "tasks.delete"),
     "schedule": ("/schedule/", "schedule.index"),
     "ssh-keys": ("/ssh-keys/", "ssh_keys.index"),

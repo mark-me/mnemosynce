@@ -195,6 +195,15 @@ def test_mariadb_and_mysql_on_the_host(kind):
         assert "INSERT INTO `t` VALUES" in _exec(db, f"cat {dump}")
 
 
+def test_mariadb_with_the_names_of_mysql(tmp_path):
+    """MariaDB's image takes ``MYSQL_USER`` and the others too, and many use those (#325)."""
+    with _container(IMAGES["mariadb"], *MYSQL_ENV, ready=lambda n: _ok(
+            n, "mariadb -h 127.0.0.1 -uapp -psecret app -e 'select 1'")) as db:
+        _sql(db, "mariadb", "create table t (v text); insert into t values ('kept')")
+        dump = _dump_here(tmp_path, {"mariadb": {"container": db}})
+    assert "INSERT INTO `t` VALUES" in dump.read_text()
+
+
 # --- MongoDB -----------------------------------------------------------------
 
 MONGO_ENV = ("MONGO_INITDB_ROOT_USERNAME=root", "MONGO_INITDB_ROOT_PASSWORD=secret")

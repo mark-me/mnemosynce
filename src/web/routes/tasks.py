@@ -5,6 +5,7 @@ GET  /tasks/new              — the form for a new task
 GET  /tasks/<name>/edit      — the form for a task
 POST /tasks/save             — write the task (``old_name`` empty for a new one)
 POST /tasks/check            — the form checked as it is typed, as JSON
+POST /tasks/look             — the databases and apps in the source of the form, as JSON
 GET  /tasks/<name>/delete    — what deleting a task means, to confirm
 POST /tasks/<name>/delete    — delete it
 
@@ -44,6 +45,7 @@ from web.config_forms import (
     written_task,
 )
 from web.config_save import config_errors, save_config
+from web.found_in_source import look_in
 from web.i18n import _
 from web.redirects import next_endpoint
 from web.scheduler import cron_trigger, schedule_of
@@ -185,6 +187,16 @@ def check():
                                  if written else []),
         "next_runs": _next_runs(cron) if schedule != "none" and cron else [],
     })
+
+
+@bp.route("/look", methods=["POST"])
+@login_required
+@setup_complete_required
+def look():
+    """The databases and apps in the source of the form as typed, with what to do about them;
+    null without a source. It only reads, and takes up to ``recognise.TIME_LIMIT`` seconds."""
+    values = task_form.task_values(request.form)
+    return jsonify(look_in({name: value for name, value in values.items() if value is not None}))
 
 
 # ----------------------------------------------------------------------------

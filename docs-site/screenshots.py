@@ -565,6 +565,31 @@ def _empty_source() -> Callable[[], None]:
     return undo
 
 
+def _databases_in_the_source() -> Callable[[], None]:
+    """A look in the source of a task finds two databases, as over SSH with the use of Docker."""
+    from backup_server.recognise import Container, Found, Look
+    from web import found_in_source
+
+    look = found_in_source.look
+    found_in_source.look = lambda task, *_args: Look([
+        Found("sqlite", "digikam4.db"),
+        Found("mariadb", "photoprism/database", Container(
+            "photoprism-db", "mariadb:11", settings={"MARIADB_USER": "photoprism",
+                                                     "MARIADB_DATABASE": "photoprism"})),
+    ], docker="yes", root="/home/me/Pictures")
+
+    def undo() -> None:
+        found_in_source.look = look
+
+    return undo
+
+
+def _the_source(page) -> None:
+    """The source and what was found in it, at the top of the window."""
+    page.wait_for_selector("[data-found] li")
+    page.evaluate("document.getElementById('source-local').closest('fieldset').scrollIntoView()")
+
+
 def screens(app) -> list[Screen]:
     docs = sorted(p.name for p in (STORE / "documents").iterdir() if p.is_dir())
     from backup_server.database import LogDB
@@ -591,7 +616,9 @@ def screens(app) -> list[Screen]:
         Screen("check", f"/snapshots/nextcloud/checks/{id_check}"),
         Screen("editor", "/config/"),
         Screen("general", "/general/"),
-        Screen("task-form", "/tasks/nextcloud/edit"),
+        Screen("task-form", "/tasks/nextcloud/edit", wait="[data-look-again]:visible"),
+        Screen("task-found", "/tasks/photos/edit", setup=_databases_in_the_source,
+               wait="[data-found] li:visible", prepare=_the_source, height=760),
         Screen("config-history", "/config/history/"),
         Screen("schedule", "/schedule/"),
         Screen("ssh-keys", "/ssh-keys/"),

@@ -326,6 +326,162 @@ msgstr "vandaag om %(time)s"
 msgid "tomorrow at %(time)s"
 msgstr "morgen om %(time)s"
 
+#: src/web/found_in_source.py
+#, python-format
+msgid "Could not look for databases in the source: %(error)s"
+msgstr "Kon niet naar databases in de bron zoeken: %(error)s"
+
+#: src/web/found_in_source.py
+#, python-format
+msgid "And %(num)s more."
+msgid_plural "And %(num)s more."
+msgstr[0] "En nog %(num)s."
+msgstr[1] "En nog %(num)s."
+
+#: src/web/found_in_source.py
+msgid "No database or app found that needs something."
+msgstr "Geen database of app gevonden waar iets voor nodig is."
+
+#: src/web/found_in_source.py
+msgid "It did not look everywhere: the time was up."
+msgstr "Er is niet overal gekeken: de tijd was om."
+
+#: src/web/found_in_source.py
+#, python-format
+msgid "It did not look everywhere: it may not read %(folders)s."
+msgstr "Er is niet overal gekeken: %(folders)s is niet te lezen."
+
+#: src/web/found_in_source.py
+msgid "How this works"
+msgstr "Hoe dit werkt"
+
+#: src/web/found_in_source.py
+#, python-format
+msgid "%(name)s in %(path)s"
+msgstr "%(name)s in %(path)s"
+
+#: src/web/found_in_source.py
+#, python-format
+msgid "%(name)s: the source itself"
+msgstr "%(name)s: de bron zelf"
+
+#: src/web/found_in_source.py
+msgid "A copy of these files while it runs may not work after a restore."
+msgstr "Een kopie van deze bestanden terwijl het draait, werkt na terugzetten misschien niet."
+
+#: src/web/found_in_source.py
+msgid ""
+"It makes a dump of its database by itself, every night at 02:00 unless you changed that. Run this"
+" task after it, and leave out what it can make again."
+msgstr ""
+"Immich maakt zelf een dump van de database, elke nacht om 02:00 tenzij je dat hebt veranderd. "
+"Laat deze taak daarna lopen, en sla over wat Immich opnieuw kan maken."
+
+#: src/web/found_in_source.py
+msgid "Its database takes a script on that machine, which is in the guide."
+msgstr "De database vraagt een script op die machine; dat staat in de documentatie."
+
+#: src/web/found_in_source.py
+msgid "It makes an export of itself, and a task backs up that folder: the guide has it."
+msgstr ""
+"De app maakt een export van zichzelf en een taak maakt een backup van die map: zie de "
+"documentatie."
+
+#: src/web/found_in_source.py
+msgid ""
+"Mnemosynce runs without Docker and database tools on this server, so it cannot make the dump "
+"here. Give the source as a folder on another machine, with a login on this same server."
+msgstr ""
+"Mnemosynce draait op deze server zonder Docker en databaseprogramma's en kan de dump hier dus "
+"niet maken. Geef de bron op als een map op een andere machine, met een login op deze zelfde "
+"server."
+
+#: src/web/found_in_source.py
+msgid ""
+"The source is its data folder, which has no place for a dump. Make a folder for the dumps, and "
+"use that as the source."
+msgstr ""
+"De bron is de gegevensmap van de database, en daarin is geen plaats voor een dump. Maak een map "
+"voor de dumps en gebruik die als bron."
+
+#: src/web/found_in_source.py
+msgid ""
+"Its container has no user and database of its own in its settings, which the dump needs: the "
+"guide has the command to adapt."
+msgstr ""
+"De container heeft geen eigen gebruiker en database in de instellingen, en die heeft de dump "
+"nodig: in de documentatie staat de opdracht om aan te passen."
+
+#: src/web/found_in_source.py
+msgid ""
+"Its name or folder has a character that the settings do not take: the guide has the command to "
+"adapt."
+msgstr ""
+"In de naam of de map staat een teken dat de instellingen niet aannemen: in de documentatie staat "
+"de opdracht om aan te passen."
+
+#: src/web/found_in_source.py
+msgid "A Redis that is only a cache needs no dump."
+msgstr "Een Redis die alleen een cache is, heeft geen dump nodig."
+
+#: src/web/found_in_source.py
+msgid "Mnemosynce can make a consistent copy before each backup, and leave the files themselves out."
+msgstr "Mnemosynce kan vóór elke backup een kloppende kopie maken en de bestanden zelf overslaan."
+
+#: src/web/found_in_source.py
+msgid ""
+"Mnemosynce can make a consistent copy before each backup. The name of the container in the "
+"command is an example: change it to yours."
+msgstr ""
+"Mnemosynce kan vóór elke backup een kloppende kopie maken. De naam van de container in de "
+"opdracht is een voorbeeld: verander die in de jouwe."
+
+#: src/web/found_in_source.py
+msgid ""
+"The name of its container is not known, as this login may not use Docker. The dump needs that "
+"right, which is as much as root on that machine."
+msgstr ""
+"De naam van de container is niet bekend, want deze login mag Docker niet gebruiken. De dump heeft"
+" dat recht nodig, en dat is evenveel als root op die machine."
+
+#: src/web/found_in_source.py
+msgid ""
+"There is no Docker on that machine for this login: without a container, the dump runs on the "
+"machine itself."
+msgstr ""
+"Er is op die machine geen Docker voor deze login: zonder container loopt de dump op de machine "
+"zelf."
+
+#: src/web/found_in_source.py
+msgid "No running container was found that uses this folder."
+msgstr "Er is geen draaiende container gevonden die deze map gebruikt."
+
+#: src/web/found_in_source.py
+msgid "Dump to"
+msgstr "Dump naar"
+
+#: src/web/found_in_source.py src/web/templates/web/_before_block.html
+msgid "Container"
+msgstr "Container"
+
+#: src/web/found_in_source.py src/web/templates/web/_before_block.html
+msgid "Database"
+msgstr "Database"
+
+#: src/web/found_in_source.py src/web/templates/web/_before_block.html
+#: src/web/templates/web/_connection_tests.html
+msgid "User"
+msgstr "Gebruiker"
+
+#: src/web/found_in_source.py src/web/templates/web/_help.html
+#, python-format
+msgid "%(title)s (in English)"
+msgstr "%(title)s (in het Engels)"
+
+#: src/web/found_in_source.py src/web/templates/web/_task_fields.html
+msgid "Leave out"
+msgstr "Overslaan"
+
 #: src/web/messages.py
 msgid "Stopped during this step"
 msgstr "Gestopt tijdens deze stap"
@@ -2089,6 +2245,29 @@ msgstr "Stoppen…"
 msgid "Stop"
 msgstr "Stoppen"
 
+#: src/web/static/js/look_in_source.js
+msgid "Filled in below. Look at it, and save the task to keep it."
+msgstr "Hieronder ingevuld. Bekijk het en sla de taak op om het te bewaren."
+
+#: src/web/static/js/look_in_source.js
+msgid "Use this"
+msgstr "Gebruik dit"
+
+#: src/web/static/js/look_in_source.js
+msgid "Looking for databases in the source…"
+msgstr "Zoekt naar databases in de bron…"
+
+#: src/web/static/js/look_in_source.js
+#, python-format
+msgid "Found %(num)s database or app in the source."
+msgid_plural "Found %(num)s databases and apps in the source."
+msgstr[0] "%(num)s database of app gevonden in de bron."
+msgstr[1] "%(num)s databases en apps gevonden in de bron."
+
+#: src/web/static/js/look_in_source.js
+msgid "Could not look for databases in the source."
+msgstr "Kon niet naar databases in de bron zoeken."
+
 #: src/web/static/js/progress.js
 msgid "The mail server refused the login: fix the mail settings and try again."
 msgstr "De mailserver weigerde de aanmelding: herstel de mailinstellingen en probeer het opnieuw."
@@ -2718,20 +2897,8 @@ msgid "A command"
 msgstr "Een opdracht"
 
 #: src/web/templates/web/_before_block.html
-msgid "Database"
-msgstr "Database"
-
-#: src/web/templates/web/_before_block.html
-msgid "Container"
-msgstr "Container"
-
-#: src/web/templates/web/_before_block.html
 msgid "Command"
 msgstr "Opdracht"
-
-#: src/web/templates/web/_before_block.html src/web/templates/web/_connection_tests.html
-msgid "User"
-msgstr "Gebruiker"
 
 #: src/web/templates/web/_before_block.html src/web/templates/web/_connection_tests.html
 #: src/web/templates/web/_ssh_keys.html
@@ -2831,11 +2998,6 @@ msgstr "De opslag wijzigen, in de documentatie"
 #: src/web/templates/web/transfer_review.html
 msgid "Cancel"
 msgstr "Annuleren"
-
-#: src/web/templates/web/_help.html
-#, python-format
-msgid "%(title)s (in English)"
-msgstr "%(title)s (in het Engels)"
 
 #: src/web/templates/web/_help.html
 msgid "Cron expressions in the documentation"
@@ -3211,8 +3373,8 @@ msgid "Source paths in the documentation"
 msgstr "Paden van bronnen, in de documentatie"
 
 #: src/web/templates/web/_task_fields.html
-msgid "Leave out"
-msgstr "Overslaan"
+msgid "Look again"
+msgstr "Opnieuw zoeken"
 
 #: src/web/templates/web/_task_fields.html
 msgid "Nothing left out"

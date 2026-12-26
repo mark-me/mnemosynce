@@ -5,7 +5,8 @@
  * one block it can be "Nothing" and shows no number; with more, each has its number
  * and "Remove". A new block is a copy of the one in <template id="another-before">,
  * whose names end in 0. After each change a "change" event has checked_form.js show
- * the fields that go with the choices, and check the form. Without this script the
+ * the fields that go with the choices, and check the form. An "add-before" event on the
+ * form adds one that is filled in, for js/look_in_source.js. Without this script the
  * form changes the blocks there are, and leaves one out with "Nothing".
  */
 (function () {
@@ -42,7 +43,7 @@
     blocks.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
-  add.querySelector("button").addEventListener("click", () => {
+  function append() {
     last += 1;
     const block = another.cloneNode(true).firstElementChild;
     [block, ...block.querySelectorAll("*")].forEach((el) => {
@@ -52,8 +53,29 @@
       });
     });
     blocks.append(block);
+    return block;
+  }
+
+  add.querySelector("button").addEventListener("click", () => {
+    const block = append();
     changed();
     block.querySelector("input:checked").focus();
+  });
+
+  // In the block that has nothing yet, or in a new one after the others
+  blocks.closest("form").addEventListener("add-before", (event) => {
+    const { fields, focus } = event.detail;
+    const first = blocks.firstElementChild;
+    const block = blocks.children.length === 1 && first.querySelector("input[value=none]").checked
+      ? first : append();
+    const inputs = [...block.querySelectorAll("[name]")];
+    const named = (name) => inputs.filter((input) => input.name.replace(/_\d+$/, "") === name);
+    Object.entries(fields).forEach(([name, value]) => named(name).forEach((input) => {
+      if (input.type === "radio") input.checked = input.value === value;
+      else input.value = value;
+    }));
+    changed();
+    ((focus && named(focus)[0]) || block.querySelector("input:checked")).focus();
   });
 
   blocks.addEventListener("click", (event) => {

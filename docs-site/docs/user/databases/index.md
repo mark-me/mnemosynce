@@ -8,6 +8,23 @@ Copying the files of a running database does not give a backup you can rely on: 
 
 Back up a **dump** instead: a consistent export the database makes of itself. A task's `before_backup` makes the dump right before the backup, and the backup then copies the dump like any other file. For PostgreSQL, MySQL, MariaDB, SQLite, MongoDB and Redis it takes the database and a few names, and Mnemosynce writes the command; see [ready-made dump settings](#ready-made-dump-settings). Otherwise it is a command of your own. The pages in this section are recipes for both: one per database and one per app, each tested with a backup by Mnemosynce and a restore into an empty database or a new install.
 
+## Let Mnemosynce find them {#found-in-the-source}
+
+The [task form](../configuration.md#the-task-form) looks in the source of a task, when you open it and when you change the source. It names each database and app below the source, with what to do about it.
+
+![The source of a task with two databases in it, each with Use this](../../images/screens/task-found-light.webp#only-light){ .screenshot loading=lazy }
+![The source of a task with two databases in it, each with Use this](../../images/screens/task-found-dark.webp#only-dark){ .screenshot loading=lazy }
+
+- **Use this** fills in the form: the dump or the command under *Before the backup*, after what is there, and the files to leave out. Look at it, and save the task to keep it.
+- **How this works** opens the recipe, which also says how to restore.
+- **It recognises** the databases and apps of [the recipes](#the-recipes) by their files. An SQLite database is known by its name, such as `.db` or `.sqlite`, and its first bytes. What the task leaves out or makes a dump of already is not named.
+- **It only reads**, takes at most about 10 seconds, and looks 4 folders deep. When it did not see everything, it says so. You can save the task while it looks.
+- **The container** is found when the login may use Docker, and with it the name of the database and its user. The passwords in the container's settings are not asked for. Without that right, fill in the container yourself: the dump needs [the right to use Docker](#the-rights-of-the-ssh-user) too.
+- **A folder on this server** can only have an SQLite file copied, as Mnemosynce runs in a container of its own, without Docker and database tools. For the others, give the source as a folder on another machine, with a login on this same server: `user@server:/srv/apps`.
+- **When the source is the data folder of a database**, there is no place in it for the dump. Make a folder for the dumps and use that as the source.
+
+For Nextcloud, Paperless-ngx and Forgejo there is no *Use this* for the dump: Nextcloud's takes a script on that machine, and the other two back up an export from another folder. The recipes have them.
+
 ## Ready-made dump settings
 
 For the databases the recipes cover, `before_backup` takes the database and its names instead of a command:
