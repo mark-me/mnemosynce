@@ -102,12 +102,6 @@
   </div>
 
 </div>
-
-{# For who follows an old link to it; until v1.6.0 #}
-<p class="small text-body-secondary mt-4 mb-0" id="email-reports">
-  <i class="bi bi-envelope me-1" aria-hidden="true"></i>{% trans url=url_for('general.index', _anchor='email-reports') %}When reports are emailed is now set on the
-  <a href="{{ url }}">General page</a>, with the email addresses.{% endtrans %}
-</p>
 {% endblock %}
 
 {% block extra_scripts %}

@@ -8,6 +8,14 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+## 📦 v1.6.0 {#v160}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-26
+
+No database forgotten. A copy of a running database looks like a backup, and may not be one. Mnemosynce now sees that a database or an app is in a source, and proposes what to do. After the update, click **Look for databases** on the Tasks page to look in the tasks you have. An update asks nothing of you: your tasks stay as they are until you change them.
+
 ### ✨ Added
 
 - A task can make more than one dump before its backup: `before_backup` takes a list of databases and commands, and the task form has **Add another** and **Remove**. They run one after the other, and the first that fails stops the backup and is named in the history, the report and the log. Two dumps that would get the same file are refused. One command or database works as before; a version before this one refuses a list ([#322](https://github.com/mark-me/mnemosynce/issues/322))

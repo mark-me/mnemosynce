@@ -127,8 +127,12 @@ nav = [
         { "The dashboard now"            = "project/features/dashboard-now.md" },
         { "The Snapshots page"           = "project/features/calmer-snapshots.md" },
         { "Buttons and colours"          = "project/features/buttons-and-colours.md" },
+      ]},
+      { "v1.6.0 · No database forgotten" = [
         { "More than one dump"           = "project/features/several-dumps.md" },
         { "Recognise a database or app"  = "project/features/recognise-databases.md" },
+      ]},
+      { "v1.7.0 · Choose what is kept" = [
         { "Set the retention policy"     = "project/features/set-the-retention.md" },
         { "Pin a snapshot"               = "project/features/pin-a-snapshot.md" },
       ]},

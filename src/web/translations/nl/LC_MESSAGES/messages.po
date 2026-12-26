@@ -4533,15 +4533,6 @@ msgstr "algemeen schema"
 msgid "Edit the schedule of %(task)s"
 msgstr "Schema van %(task)s bewerken"
 
-#: src/web/templates/web/schedule.html
-#, python-format
-msgid ""
-"When reports are emailed is now set on the <a href=\"%(url)s\">General page</a>, with the email "
-"addresses."
-msgstr ""
-"Wanneer rapporten worden gemaild, stel je nu in op de <a href=\"%(url)s\">pagina Algemeen</a>, "
-"bij de e-mailadressen."
-
 #: src/web/templates/web/schedule.html src/web/templates/web/task_form.html
 msgid "A schedule for one task in the documentation"
 msgstr "Een eigen schema per taak, in de documentatie"

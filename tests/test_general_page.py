@@ -177,11 +177,8 @@ def test_a_wrong_choice_in_the_file_can_be_put_right(client, config):
     assert (saved["email_when"], saved["email_summary_time"]) == ("weekly", "08:00")
 
 
-def test_the_schedule_page_says_where_they_went(client, config):
-    page = _page(client.get("/schedule/"))
-    note = re.search(r'<p[^>]*id="email-reports">(.*?)</p>', page, re.S)[1]
-    assert 'href="/general/#email-reports"' in note
-    assert 'name="email_when"' not in page
+def test_they_are_not_on_the_schedule_page(client, config):
+    assert 'name="email_when"' not in _page(client.get("/schedule/"))
     assert 'id="email-reports"' in _page(client.get("/general/"))
 
 

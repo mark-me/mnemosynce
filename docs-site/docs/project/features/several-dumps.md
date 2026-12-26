@@ -6,7 +6,7 @@ icon: lucide/layers
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.6.0](../roadmap.md#v160) | Done | [#322](https://github.com/mark-me/mnemosynce/issues/322) | [Ready-made dump settings](dump-settings.md), [A command before the backup](before-backup.md), [Recognise a database or an app](recognise-databases.md) |
+| [v1.6.0](../changelog.md#v160) | Released in v1.6.0: [#329](https://github.com/mark-me/mnemosynce/pull/329) | [#322](https://github.com/mark-me/mnemosynce/issues/322) | [Ready-made dump settings](dump-settings.md), [A command before the backup](before-backup.md), [Recognise a database or an app](recognise-databases.md) |
 
 ## Why
 

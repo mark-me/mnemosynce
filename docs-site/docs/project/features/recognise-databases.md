@@ -6,7 +6,7 @@ icon: lucide/scan-search
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.6.0](../roadmap.md#v160) | Done | [#323](https://github.com/mark-me/mnemosynce/issues/323) | [Databases and apps](../../user/databases/index.md), [Ready-made dump settings](dump-settings.md), [More than one dump for a task](several-dumps.md) |
+| [v1.6.0](../changelog.md#v160) | Released in v1.6.0: [#330](https://github.com/mark-me/mnemosynce/pull/330), [#331](https://github.com/mark-me/mnemosynce/pull/331), [#332](https://github.com/mark-me/mnemosynce/pull/332), [#333](https://github.com/mark-me/mnemosynce/pull/333) | [#323](https://github.com/mark-me/mnemosynce/issues/323) | [Databases and apps](../../user/databases/index.md), [Ready-made dump settings](dump-settings.md), [More than one dump for a task](several-dumps.md) |
 
 ## Why
 
