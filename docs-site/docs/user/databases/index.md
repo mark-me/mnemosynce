@@ -25,6 +25,17 @@ The [task form](../configuration.md#the-task-form) looks in the source of a task
 
 For Nextcloud, Paperless-ngx and Forgejo there is no *Use this* for the dump: Nextcloud's takes a script on that machine, and the other two back up an export from another folder. The recipes have them.
 
+### In the tasks you have already {#look-in-every-task}
+
+**Look for databases**, on **Settings → Tasks**, looks in the source of every task, one after the other. It starts only when you click it.
+
+![The Tasks page after Look for databases, with what was found per task](../../images/screens/tasks-found-light.webp#only-light){ .screenshot loading=lazy }
+![The Tasks page after Look for databases, with what was found per task](../../images/screens/tasks-found-dark.webp#only-dark){ .screenshot loading=lazy }
+
+- **Each result shows as it comes.** **See what to do in the task** opens the form of the task, where **Use this** is.
+- **A machine that cannot be reached** is named, with the reason, and the other tasks go on.
+- **Stop** ends it. What was found until then stays on the page.
+
 ## Ready-made dump settings
 
 For the databases the recipes cover, `before_backup` takes the database and its names instead of a command:

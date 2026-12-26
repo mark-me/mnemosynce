@@ -13,6 +13,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 - A task can make more than one dump before its backup: `before_backup` takes a list of databases and commands, and the task form has **Add another** and **Remove**. They run one after the other, and the first that fails stops the backup and is named in the history, the report and the log. Two dumps that would get the same file are refused. One command or database works as before; a version before this one refuses a list ([#322](https://github.com/mark-me/mnemosynce/issues/322))
 - The task form looks for databases and apps in the source, as a copy of their files while they run may not work after a restore. It names each one, with its container, and **Use this** fills in the dump and what to leave out. Nothing is saved until you save the task ([#325](https://github.com/mark-me/mnemosynce/issues/325))
 - The setup wizard does this too: at the Tasks step for a folder on this server, and at the Connections step for one on another machine, once its test has passed, with a link to the task and back ([#326](https://github.com/mark-me/mnemosynce/issues/326))
+- **Look for databases**, on the Tasks page, looks in the source of every task you have already, and names per task what it found. It looks only when you click, and can be stopped ([#327](https://github.com/mark-me/mnemosynce/issues/327))
 
 ### 🔄 Changed
 

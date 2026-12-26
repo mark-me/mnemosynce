@@ -6,6 +6,7 @@ GET  /tasks/<name>/edit      — the form for a task
 POST /tasks/save             — write the task (``old_name`` empty for a new one)
 POST /tasks/check            — the form checked as it is typed, as JSON
 POST /tasks/look             — the databases and apps in the source of the form, as JSON
+POST /tasks/<name>/look      — the same for a task in the configuration
 GET  /tasks/<name>/delete    — what deleting a task means, to confirm
 POST /tasks/<name>/delete    — delete it
 
@@ -76,7 +77,11 @@ def index():
     tasks = [{"name": t.get("name"), "source": t.get("dir_source"),
               "schedule": _schedule_text(t, parsed),
               "before": "before_backup" in t} for t in tasks_of(parsed)]
-    return render_template("web/tasks.html", tasks=tasks,
+    look_in = [{"name": task["name"], "source": task["source"],
+                "look": url_for("tasks.look_in_saved", name=task["name"]),
+                "edit": url_for("tasks.edit", name=task["name"])}
+               for task in tasks if task["name"]]
+    return render_template("web/tasks.html", tasks=tasks, look_in=look_in,
                            broken=bool(file.error or file.text.strip()) and not parsed)
 
 
@@ -192,6 +197,14 @@ def look():
     null without a source. It only reads, and takes up to ``recognise.TIME_LIMIT`` seconds."""
     values = task_form.task_values(request.form)
     return jsonify(look_in({name: value for name, value in values.items() if value is not None}))
+
+
+@bp.route("/<name>/look", methods=["POST"])
+@login_required
+@setup_complete_required
+def look_in_saved(name: str):
+    """The same for a task in the configuration, for *Look for databases* on the Tasks page."""
+    return jsonify(look_in(task_or_404(read_config(current_app), name)))
 
 
 # ----------------------------------------------------------------------------

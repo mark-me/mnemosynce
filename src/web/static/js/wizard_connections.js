@@ -108,11 +108,11 @@ async function runSshTest(idx) {
   if (cardState[`ssh-${idx}`]) await lookOn(idx);
 }
 
-// Per card the look that is going: a new test ends the one before it
+// Per card what stops the look that is going: a new test ends the one before it
 const looks = {};
 
 function forgetFound(idx) {
-  looks[idx] = null;
+  looks[idx]?.abort();
   const box = document.getElementById(`found-${idx}`);
   if (box) box.hidden = true;
 }
@@ -121,45 +121,22 @@ function forgetFound(idx) {
 async function lookOn(idx) {
   const box = document.getElementById(`found-${idx}`);
   if (!box) return;
-  const mine = looks[idx] = {};
+  const { signal } = looks[idx] = new AbortController();
   const looking = el("div", "text-body-secondary", _("Looking for databases in the tasks on this machine…"));
   box.replaceChildren(looking);
   box.hidden = false;
-  for (const task of JSON.parse(box.dataset.tasks)) {
-    let result;
-    try {
-      result = await postJson(task.look, {});
-    } catch (err) {
-      console.warn("Could not look in the source", err);
-      result = { found: [], more: "", unseen: [],
-                 says: _("Could not look for databases in the source.") };
-    }
-    if (looks[idx] !== mine) return;
-    if (result) looking.before(foundIn(task, result));
-  }
+  await lookInTasks(JSON.parse(box.dataset.tasks), signal, {
+    after: (task, result) => {
+      if (!result) return;
+      const item = foundInTask(task, result);
+      item.classList.add("mb-2");
+      looking.before(item);
+    },
+  });
+  if (signal.aborted) return;
   looking.remove();
   box.hidden = !box.children.length;
   if (!box.hidden) announce(box.textContent);
-}
-
-/* What was found in the source of one task, and the link to its form, which has what to do */
-function foundIn(task, result) {
-  const item = el("div", "mb-2", el("div", "fw-semibold text-break",
-                                    _("In the source of %(task)s", { task: task.name })));
-  if (result.found.length) {
-    item.append(el("ul", "mb-1 ps-3",
-                   ...result.found.map(one => el("li", "text-break", one.title))));
-  }
-  const more = [result.says, result.more, ...result.unseen].filter(Boolean).join(" ");
-  if (more) item.append(el("div", "", more));
-  if (result.found.length) {
-    item.append(el("div", "", _("A copy of a database that is in use may not work after a restore.")));
-    const link = el("a", "", _("See what to do in the task"));
-    link.href = task.edit;
-    link.setAttribute("aria-label", `${link.textContent}: ${task.name}`);
-    item.append(link);
-  }
-  return item;
 }
 
 document.querySelectorAll("[data-tasks][data-tested]").forEach(

@@ -1,6 +1,7 @@
 """The databases and apps in the source, on the task form in a browser (#325): "Use this" with the
 keyboard, what it fills in and what it leaves as it is, and looking again; and in the setup
-wizard (#326), at the Tasks step and at the Connections step.
+wizard (#326), at the Tasks step and at the Connections step. "Look for databases" on the Tasks
+page (#327) looks in every task, also when a machine is off, and stops when asked.
 
 These run with the accessibility tests, which have Chromium, and are skipped or fail without it
 as they do. What is found is real: SQLite files and a Vaultwarden folder on this machine.
@@ -194,3 +195,67 @@ def test_the_connections_step_of_the_wizard(wizard, pc):
     page.wait_for_selector("#found-1", state="hidden")
     task = yaml.safe_load(config.read_text())["tasks"][1]
     assert task["before_backup"] == {"sqlite": {"file": f"{pc.home}/apps/notes.db"}}
+
+
+@pytest.fixture
+def tasks_page(form, pc):
+    """The Tasks page with a database, a folder without one, and a machine that is off."""
+    page, apps, config = form
+    (apps.parent / "photos").mkdir()
+    pc.set(on=False)
+    config.write_text(f"""dir_backup_local: {apps.parent}/local
+dir_backup_remote: {apps.parent}/remote
+tasks:
+  - name: Laptop
+    dir_source: me@pc:{pc.home}
+  - name: Photos
+    dir_source: {apps.parent}/photos
+  - name: Apps
+    dir_source: {apps}
+""")
+    asked = []
+    page.on("request", lambda request: request.url.endswith("/look") and asked.append(
+        request.url.split("/")[-2]))
+    page.goto("/tasks/")
+    return page, asked
+
+
+def test_the_tasks_page_looks_in_every_task(tasks_page):
+    page, asked = tasks_page
+    page.set_viewport_size({"width": 390, "height": 800})
+    assert asked == [] and not page.is_visible("#look-result"), "only after a click"
+    page.focus("#look-start")
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#look-status:has-text('Done.')")
+    assert asked == ["Laptop", "Photos", "Apps"], "one after the other, also past the first"
+    assert page.inner_text("#look-status") \
+        == "Done. Found something in 1 task. Could not look in 1 task."
+    assert page.text_content("#announcer") == page.inner_text("#look-status")
+    laptop, photos, apps = page.locator("#look-list li.list-group-item").all_inner_texts()
+    assert "me@pc" in laptop and "Could not look" in laptop
+    assert "No database or app found" in photos
+    assert "SQLite in notes/notes.db" in apps
+    assert page.evaluate("document.activeElement.id") == "look-start"
+    assert _axe(page) == []
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.click("#look-list a")
+    page.wait_for_url("**/tasks/Apps/edit")
+    _wait(page, "Found 1")
+
+
+def test_looking_in_every_task_can_be_stopped(tasks_page):
+    page, asked = tasks_page
+    page.route("**/tasks/Photos/look", lambda route: None)
+    page.click("#look-start")
+    page.wait_for_selector("#look-status:has-text('Looking in Photos, task 2 of 3')")
+    assert page.evaluate("document.activeElement.id") == "look-stop"
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#look-status:has-text('Stopped.')")
+    assert page.locator("#look-list > li").count() == 1, "what was seen stays"
+    assert asked == ["Laptop", "Photos"]
+    assert not page.is_visible("#look-stop")
+
+    page.unroute_all()
+    page.click("#look-start")
+    page.wait_for_selector("#look-status:has-text('Done.')")
+    assert page.locator("#look-list > li").count() == 3
