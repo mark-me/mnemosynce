@@ -7,7 +7,8 @@ without a translation shows in English.
 
 A browser that chose a language carries it in a cookie, so everyone in the house can have
 their own; until then the language is the first one of the browser that there is. Outside a
-request, as in the emails and the log, everything is in English.
+request, as in the log, everything is in English. What is sent has a language of its own, and what
+the engine says its own translations: ``backup_server.language``, which also reads the files.
 
 ``_`` and ``ngettext`` are for Python, and ``N_`` marks a text in a constant, which ``_``
 translates where it is shown; templates have them too, with ``{% trans %}``, and
@@ -15,27 +16,22 @@ scripts through ``static/js/i18n.js``, which gets the texts of the scripts from
 ``script_texts()``.
 """
 
-import io
 from datetime import date, datetime
 from functools import cache
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
 import flask_babel
-from babel import Locale
-from babel.dates import format_date, format_time, get_day_names
-from babel.messages.mofile import write_mo
-from babel.messages.pofile import read_po
-from babel.numbers import format_decimal
-from babel.support import Translations
+from babel.dates import get_day_names
 from flask import Blueprint, current_app, has_request_context, redirect, request, url_for
 from werkzeug.exceptions import HTTPException
 from werkzeug.routing import RequestRedirect
 
+from backup_server import language as engine
 from web.redirects import local_path
 
 FOLDER = Path(__file__).parent / "translations"
-ENGLISH = "en"
+ENGLISH = engine.ENGLISH
 COOKIE = "language"
 _YEAR = 365 * 24 * 3600
 
@@ -49,20 +45,9 @@ def N_(text: str) -> str:  # noqa: N802 - the name gettext uses for a text trans
     return text
 
 
-def _file(code: str) -> Path:
-    return FOLDER / code / "LC_MESSAGES" / "messages.po"
-
-
-@cache
 def languages() -> dict[str, str]:
     """The languages there are, by code, each with its name in that language."""
-    codes = [ENGLISH, *sorted(p.parts[-3] for p in FOLDER.glob("*/LC_MESSAGES/messages.po"))]
-    return {code: _name(Locale.parse(code)) for code in codes}
-
-
-def _name(locale: Locale) -> str:
-    name = locale.get_display_name(locale)
-    return name[:1].upper() + name[1:]
+    return engine.languages(FOLDER)
 
 
 def tag(code: str) -> str:
@@ -91,37 +76,19 @@ def language() -> str:
     return str(flask_babel.get_locale() or ENGLISH)
 
 
-@cache
-def _catalog(code: str):
-    if code == ENGLISH:
-        return None
-    with _file(code).open("rb") as file:
-        return read_po(file, locale=code)
-
-
 class _Domain(flask_babel.Domain):
     """Reads the translations from the ``.po`` files themselves."""
 
     def get_translations(self):
         code = language()
         if code not in self.cache:
-            self.cache[code] = _load(code)
+            self.cache[code] = engine.translations(FOLDER, code)
         return self.cache[code]
-
-
-def _load(code: str) -> Translations:
-    catalog = _catalog(code)
-    if catalog is None:
-        return Translations()
-    compiled = io.BytesIO()
-    write_mo(compiled, catalog)     # leaves out what has no translation
-    compiled.seek(0)
-    return Translations(compiled)
 
 
 @cache
 def _script_texts(code: str) -> dict:
-    catalog = _catalog(code)
+    catalog = engine.catalog(FOLDER, code)
     if catalog is None:
         return {}
     texts = {}
@@ -134,7 +101,7 @@ def _script_texts(code: str) -> dict:
             texts[message.id[0] if plural else message.id] = message.string
     # Which plural form a number takes, for 0 to 199: from there on it goes by the last two
     # digits, in every language gettext knows
-    form = _load(code).plural
+    form = engine.translations(FOLDER, code).plural
     return {"texts": texts, "forms": [form(n) for n in range(200)]}
 
 
@@ -147,22 +114,13 @@ def script_texts() -> dict:
 
 
 def moment(local: datetime, seconds: bool = False) -> str:
-    """A date and time. In English as 2027-03-14 21:40, which cannot be mistaken for
-    another day; in another language as is usual there."""
-    code = language()
-    if code == ENGLISH:
-        return local.strftime("%Y-%m-%d %H:%M:%S" if seconds else "%Y-%m-%d %H:%M")
-    time = format_time(local.timetz().replace(tzinfo=None), "medium" if seconds else "short",
-                       locale=code)
-    return f"{day(local.date())} {time}"
+    """A date and time, as ``backup_server.language.moment``, in the language of the page."""
+    return engine.moment(local, seconds, language())
 
 
 def day(value: date | str) -> str:
     """A date, or a text such as 2027-03-14, as ``moment`` shows its date."""
-    if isinstance(value, str):
-        value = date.fromisoformat(value)
-    code = language()
-    return value.isoformat() if code == ENGLISH else format_date(value, "medium", locale=code)
+    return engine.day(value, language())
 
 
 def weekday(day: int, short: bool = False) -> str:
@@ -172,8 +130,7 @@ def weekday(day: int, short: bool = False) -> str:
 
 def number(value: float, decimals: int = 0) -> str:
     """A number, with the marks for thousands and decimals of the language."""
-    pattern = "#,##0" + ("." + "0" * decimals if decimals else "")
-    return format_decimal(value, pattern, locale=language())
+    return engine.number(value, decimals, language())
 
 
 # --- choosing one --------------------------------------------------------------
@@ -212,6 +169,7 @@ def init_language(app) -> None:
     # The line breaks and indentation of a template are not part of its texts
     app.jinja_env.policies["ext.i18n.trimmed"] = True
     app.jinja_env.filters.update(number=number, day=day)
-    app.jinja_env.globals.update(languages=languages, language=language, language_tag=tag,
+    app.jinja_env.globals.update(languages=languages, message_languages=engine.languages,
+                                 language=language, language_tag=tag,
                                  script_texts=script_texts, weekday=weekday)
     app.register_blueprint(bp)

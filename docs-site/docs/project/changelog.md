@@ -8,6 +8,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- **Language of emails and notifications**, on the General page and in the setup wizard, or `language` in the configuration: English or Dutch. Every notification is in it, from the web UI and from the command line. Without the setting they stay in English ([#356](https://github.com/mark-me/mnemosynce/issues/356))
+
 ### 🔄 Changed
 
 - One page, **Activity**, takes the place of *Progress* and *History*. What runs now is at the top, with its steps, how far it is and **Stop**, and every run before it below. A run that ends goes into the history without reloading the page. The log is folded: click it to follow the run line by line. The old addresses lead to the new page, with the task you had chosen ([#373](https://github.com/mark-me/mnemosynce/issues/373))

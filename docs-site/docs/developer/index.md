@@ -22,17 +22,21 @@ mnemosynce/
 │   │   ├── stop.py                    # Stops a run that is going, from the web UI
 │   │   ├── mail_server.py             # Gmail or any SMTP server, from the environment
 │   │   ├── notify.py                  # Push notifications: ntfy, Gotify or a webhook
+│   │   ├── language.py                # The language of what is sent, and reading translations
+│   │   ├── messages.py                # What the engine wrote down, in another language
 │   │   ├── email_message.py           # Makes an email from its two templates
 │   │   ├── email_report.py            # Composes and sends the HTML status email
 │   │   ├── weekly_summary.py          # Composes the weekly summary email
-│   │   ├── stale_warning.py           # Composes the email when backups stopped
-│   │   ├── store_warning.py           # Composes the email when a store fills up
-│   │   ├── check_report.py            # Composes the email of a check that found a fault
+│   │   ├── run_warning.py             # Composes the notification of a run that failed
+│   │   ├── stale_warning.py           # Composes the email and notification when backups stopped
+│   │   ├── store_warning.py           # Composes those when a store fills up
+│   │   ├── check_report.py            # Composes those of a check that found a fault
 │   │   ├── logging_config.py          # JSON structured logging setup
 │   │   ├── main.py                    # CLI entry point
 │   │   ├── backup.sh                  # rsync snapshot script
 │   │   ├── delete_old_backups.sh      # Retention policy script
 │   │   ├── sync_backup_to_remote.sh   # Remote sync script (uses the managed ssh_config)
+│   │   ├── translations/              # The engine's texts: a messages.po per language
 │   │   └── templates/                 # Jinja2 email templates
 │   ├── config/
 │   │   ├── config.py           # Flask config classes (Dev / Test / Production)
@@ -67,8 +71,8 @@ mnemosynce/
 │       ├── config_forms.py            # What the forms do around that, for their page and the wizard
 │       ├── config_text.py             # Writing settings into the file, and what the forms share
 │       ├── i18n.py                    # The language of a page, dates and numbers
-│       ├── messages.py                # The engine's stored messages, in the language of the page
-│       ├── translations/              # A messages.po per language, and update.py
+│       ├── messages.py                # What the engine says, in the language of the page
+│       ├── translations/              # The web UI's texts, and update.py for these and the engine's
 │       ├── config_history.py          # Every version of backup_config.yml, kept on each write
 │       ├── transfer.py                # The encrypted export of the data folder, and its import
 │       ├── ssh_keys.py                # The SSH keys there are, and the host keys that are trusted

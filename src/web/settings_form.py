@@ -22,18 +22,19 @@ from backup_server.config_file import (
     email_errors,
     summary_time,
 )
+from backup_server.language import ENGLISH, languages
 from web.config_text import join_location, number, set_settings, split_location
 
 # The settings the form shows, in the order a file has them
 EMAIL_FIELDS = ("email_sender", "email_report", "email_admin")
 REPORT_DEFAULTS = {"email_when": DEFAULT_EMAIL_WHEN, "email_summary_day": DEFAULT_SUMMARY_DAY,
                    "email_summary_time": DEFAULT_SUMMARY_TIME}
-FIELDS = ("dir_backup_local", "dir_backup_remote", *EMAIL_FIELDS,
+FIELDS = ("dir_backup_local", "dir_backup_remote", *EMAIL_FIELDS, "language",
           "store_warning_days", "sync_bandwidth_limit", "monthly_check", *REPORT_DEFAULTS)
 
 
 # The settings the first step of the setup wizard asks for
-SETUP_FIELDS = ("dir_backup_local", "dir_backup_remote", *EMAIL_FIELDS)
+SETUP_FIELDS = ("dir_backup_local", "dir_backup_remote", *EMAIL_FIELDS, "language")
 
 # What the setup wizard starts a new configuration from
 _NEW = """\
@@ -68,8 +69,8 @@ def apply(text: str, values: dict) -> str:
 
 
 def apply_setup(text: str, values: dict) -> str:
-    """The configuration with the stores and the email addresses written into
-    it, and nothing else of *values*. One that has no settings yet gets a
+    """The configuration with the stores, the email addresses and the language of the emails
+    written into it, and nothing else of *values*. One that has no settings yet gets a
     comment per part, and one without tasks an empty list, as the setup
     wizard asks for the tasks after this. It raises what ``apply()`` does.
     """
@@ -108,6 +109,11 @@ def settings_values(form, current: dict | None = None) -> dict:
     email = bool(get("email"))
     for key in EMAIL_FIELDS:
         values[key] = (get(key) or None) if email else None
+    if "language" in form:
+        # English is what counts without the setting
+        chosen = get("language")
+        values["language"] = None if chosen == ENGLISH and "language" not in (current or {}) \
+            else chosen or None
 
     values["store_warning_days"] = number(get("store_warning_days"))
     limit = get("sync_bandwidth_limit")
@@ -163,6 +169,7 @@ def form_values(config: dict | None) -> dict:
         "email_sender": text("email_sender"),
         "email_report": text("email_report"),
         "email_admin": text("email_admin"),
+        "language": language if (language := text("language")) in languages() else ENGLISH,
         "store_warning_days": text("store_warning_days"),
         "sync_bandwidth_limit": text("sync_bandwidth_limit"),
         "monthly_check": "" if config.get("monthly_check", True) is False else "on",

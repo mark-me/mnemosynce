@@ -45,5 +45,16 @@
       </div>
       {% endfor %}
     </div>
+
+    <div class="mt-3">
+      <label class="form-label fw-semibold" for="language">{{ _("Language of emails and notifications") }}</label>
+      <select class="form-select" id="language" name="language" style="max-width: 20rem" aria-describedby="language-hint">
+        {% for code, name in message_languages().items() %}
+        <option value="{{ code }}" lang="{{ language_tag(code) }}" {% if values.language == code %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+      {{ help.field_hint("language-hint", _("For everyone who gets them. The web UI follows each browser."),
+              "user/notifications", "language", _("The language of what is sent in the documentation")) }}
+    </div>
   </div>
 </div>

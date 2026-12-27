@@ -24,6 +24,7 @@ from backup_server.config_file import (
     summary_time,
 )
 from backup_server.database import LogDB
+from backup_server.language import of_config, speaking
 from backup_server.mail_server import MailSettingsError
 from backup_server.notify import email_failed, notify
 from backup_server.weekly_summary import send_summary
@@ -102,23 +103,25 @@ def check_summary(app, now: float | None = None) -> bool:
             server = configured_server(app, str(config["email_sender"]))
         except MailSettingsError as exc:
             logger.error("Could not send the weekly summary: %s", exc)
-            _not_sent(app, now, moment)
+            _not_sent(app, config, now, moment)
             return False
         start = max(last, moment - _WEEK.total_seconds())
         if not send_summary(db, config, server.send, start, now):
-            _not_sent(app, now, moment)
+            _not_sent(app, config, now, moment)
             return False
         db.set_last_summary(now)
         _retry_after = 0.0
         return True
 
 
-def _not_sent(app, now: float, moment: float) -> None:
+def _not_sent(app, config: dict, now: float, moment: float) -> None:
     """The summary of *moment* could not be sent: try again later, and say so
     once with a notification."""
     global _retry_after, _notified_moment
     _retry_after = now + RETRY_SECONDS
-    if _notified_moment != moment and notify(
-            notify_settings(app),
-            email_failed("weekly summary", ("Mnemosynce tries again every hour.",))):
+    if _notified_moment == moment:
+        return
+    with speaking(of_config(config)):
+        note = email_failed("summary")
+    if notify(notify_settings(app), note):
         _notified_moment = moment

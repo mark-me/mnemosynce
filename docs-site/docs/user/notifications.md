@@ -25,6 +25,18 @@ By email, with a [push notification](#push-notifications) through ntfy, Gotify o
 
 With neither set, the dashboard warns that you will not hear when a backup fails. It also warns when the settings of the notifications are not right.
 
+## :lucide-languages: The language {#language}
+
+Choose **Language of emails and notifications** on [the General page](configuration.md#the-general-page), or set `language` in the [configuration](configuration.md#top-level-fields): `en` for English, `nl` for Dutch.
+
+- **It is one language for everyone** who gets them. The web UI still follows [each browser](index.md#language). The setup wizard starts with the language you use it in.
+- **Without the setting it is English.** An update does not change the language of what you get.
+- **Every notification is in this language.** The emails are still in English; they follow in the same release.
+- **The same in every language**: the log, also as an attachment, what rsync and SSH say, and what a [webhook](#push-notifications) gets besides the title and the message.
+- **A language that does not exist** is refused when you save the configuration. When a backup finds one all the same, it runs as always, sends in English, and says so in the log.
+
+An older version does not know the setting: it leaves it in the file and sends in English.
+
 ## :lucide-mail: Email reports
 
 Mnemosynce emails its reports to `email_report`, through the [mail server](#the-mail-server) that is set. When, is a choice, under **Email reports** on [the General page](configuration.md#the-general-page), or as `email_when` in the [configuration](configuration.md#top-level-fields):

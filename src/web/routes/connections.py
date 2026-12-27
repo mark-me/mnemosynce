@@ -9,10 +9,12 @@ from pathlib import Path
 
 from flask import Blueprint, current_app, jsonify, redirect, request, url_for
 
+from backup_server.language import of_config, speaking
 from backup_server.mail_server import MailServer
-from backup_server.notify import Notification, Notifier, find_notifier
+from backup_server.notify import Notification, Notifier, find_notifier, trial_message
 from backup_server.remote import from_home, is_host, is_user, remote
 from web.auth import login_required
+from web.config_file import read_config
 from web.i18n import _
 from web.mail import email_sender, find_configured_server, notify_settings
 from web.messages import stored
@@ -538,18 +540,18 @@ def test_notification():
         return jsonify({"success": False, "steps": [], "error": stored(problem) or _(
             "Notifications are off: set the environment variables NOTIFY_SERVICE and "
             "NOTIFY_URL.")}), 400
-    return jsonify(_test_notification(notifier))
+    with speaking(of_config(read_config(current_app._get_current_object()))):
+        note = trial_message()
+    return jsonify(_test_notification(notifier, note))
 
 
-def _test_notification(notifier: Notifier) -> dict:
+def _test_notification(notifier: Notifier, note: Notification) -> dict:
     """Send a test notification.
 
     Returns:
         dict: ``success``, and ``steps``: the one step, as ``_test_email`` gives them.
     """
-    problem = notifier.send(Notification(
-        "test", "Mnemosynce: test notification",
-        ("Notifications work. You get one when something needs a look.",), problem=False))
+    problem = notifier.send(note)
     if problem:
         logger.warning("No test notification through %s: %s", notifier.label, problem)
     return {"success": problem is None, "steps": [{

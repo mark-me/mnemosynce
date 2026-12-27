@@ -6,7 +6,7 @@ icon: lucide/mails
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.8.0](../roadmap.md#v180) | Planned | [#350](https://github.com/mark-me/mnemosynce/issues/350) | [The web UI in your language](translations.md), [Push notifications](push-notifications.md), [Email reports](email-reports.md) |
+| [v1.8.0](../roadmap.md#v180) | In progress | [#350](https://github.com/mark-me/mnemosynce/issues/350) | [The web UI in your language](translations.md), [Push notifications](push-notifications.md), [Email reports](email-reports.md) |
 
 ## Why
 

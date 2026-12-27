@@ -41,6 +41,7 @@ from flask import (
 from markupsafe import escape
 
 from backup_server.config_file import email_addresses
+from backup_server.language import languages as message_languages
 from backup_server.remote import remote
 from web import settings_form, task_form
 from web.auth import login_required
@@ -58,7 +59,7 @@ from web.config_forms import (
 from web.config_save import file_errors, save_config
 from web.config_text import add_task
 from web.found_in_source import look_in
-from web.i18n import N_, _
+from web.i18n import N_, _, language
 from web.machines import machines
 from web.mail import server_label
 from web.redirects import next_endpoint
@@ -263,6 +264,8 @@ def _render_stores(values: dict | None = None, errors: list[str] | None = None,
         values = settings_form.form_values(config)
         if not config:
             values["email"] = "on"  # so that going without email is a choice
+        if "language" not in config and language() in message_languages():
+            values["language"] = language()
     return render_template(
         "web/wizard_stores.html",
         **_step_context(status, "stores"),

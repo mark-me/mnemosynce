@@ -1,0 +1,1236 @@
+# The messages of Mnemosynce. See "Languages" in the developer guide.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Mnemosynce The messages\n"
+"Report-Msgid-Bugs-To: https://github.com/mark-me/mnemosynce/issues\n"
+"POT-Creation-Date: 2026-12-27 01:29+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: nl\n"
+"Language-Team: nl <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: src/backup_server/check_report.py
+msgid "the remote store"
+msgstr "de externe opslag"
+
+#: src/backup_server/check_report.py
+msgid "the source"
+msgstr "de bron"
+
+#: src/backup_server/check_report.py
+#, python-format
+msgid "Snapshot check could not be done: %(task)s %(snapshot)s"
+msgstr "Controle van snapshot niet gelukt: %(task)s %(snapshot)s"
+
+#: src/backup_server/check_report.py
+#, python-format
+msgid "Snapshot check: %(num)s difference with the remote store in %(task)s %(snapshot)s"
+msgid_plural "Snapshot check: %(num)s differences with the remote store in %(task)s %(snapshot)s"
+msgstr[0] "Controle van snapshot: %(num)s verschil met de externe opslag in %(task)s %(snapshot)s"
+msgstr[1] "Controle van snapshot: %(num)s verschillen met de externe opslag in %(task)s %(snapshot)s"
+
+#: src/backup_server/check_report.py
+#, python-format
+msgid "Snapshot check: %(num)s damaged file in %(task)s %(snapshot)s"
+msgid_plural "Snapshot check: %(num)s damaged files in %(task)s %(snapshot)s"
+msgstr[0] "Controle van snapshot: %(num)s beschadigd bestand in %(task)s %(snapshot)s"
+msgstr[1] "Controle van snapshot: %(num)s beschadigde bestanden in %(task)s %(snapshot)s"
+
+#: src/backup_server/check_report.py
+#, python-format
+msgid "Snapshot check: differences in %(count)s of %(total)s snapshots"
+msgstr "Controle van snapshots: verschillen in %(count)s van de %(total)s snapshots"
+
+#: src/backup_server/check_report.py
+#, python-format
+msgid "Snapshot check could not be done for %(num)s snapshot"
+msgid_plural "Snapshot check could not be done for %(num)s snapshots"
+msgstr[0] "Controle niet gelukt voor %(num)s snapshot"
+msgstr[1] "Controle niet gelukt voor %(num)s snapshots"
+
+#: src/backup_server/config_problem.py
+msgid "No backup can run: the configuration has a mistake"
+msgstr "Er kan geen backup draaien: er zit een fout in de configuratie"
+
+#: src/backup_server/config_problem.py
+msgid "Not every task can run: the configuration has a mistake"
+msgstr "Niet elke taak kan draaien: er zit een fout in de configuratie"
+
+#: src/backup_server/email_report.py
+msgid "Mnemosynce was not running"
+msgstr "Mnemosynce draaide niet"
+
+#: src/backup_server/email_report.py
+msgid "Mnemosynce would have started it more than five minutes late"
+msgstr "Mnemosynce zou hem meer dan vijf minuten te laat hebben gestart"
+
+#: src/backup_server/email_report.py
+msgid "the previous run of the task was still going"
+msgstr "de vorige backup van de taak liep nog"
+
+#: src/backup_server/email_report.py
+msgid "the previous run of the task was still waiting for another task's run to finish"
+msgstr "de vorige backup van de taak wachtte nog tot die van een andere taak klaar was"
+
+#: src/backup_server/email_report.py
+#, python-format
+msgid "The run that started at %(when)s was interrupted during the %(step)s step"
+msgstr "De backup die begon op %(when)s is onderbroken tijdens de stap %(step)s"
+
+#: src/backup_server/email_report.py
+#, python-format
+msgid "The scheduled run of %(when)s did not run: %(reason)s"
+msgstr "De geplande backup van %(when)s is niet gemaakt: %(reason)s"
+
+#: src/backup_server/messages.py
+msgid "Stopped during this step"
+msgstr "Gestopt tijdens deze stap"
+
+#: src/backup_server/messages.py
+msgid "Not run: the run was stopped"
+msgstr "Niet uitgevoerd: de backup is gestopt"
+
+#: src/backup_server/messages.py
+msgid "Not counted: the run was stopped"
+msgstr "Niet geteld: de backup is gestopt"
+
+#: src/backup_server/messages.py
+msgid "Interrupted: Mnemosynce stopped during this step"
+msgstr "Onderbroken: Mnemosynce stopte tijdens deze stap"
+
+#: src/backup_server/messages.py
+msgid "Not run: the run was interrupted"
+msgstr "Niet uitgevoerd: de backup is onderbroken"
+
+#: src/backup_server/messages.py
+msgid "Interrupted: Mnemosynce stopped during the restore"
+msgstr "Onderbroken: Mnemosynce stopte tijdens het terugzetten"
+
+#: src/backup_server/messages.py
+msgid "Interrupted: Mnemosynce stopped during the check"
+msgstr "Onderbroken: Mnemosynce stopte tijdens de controle"
+
+#: src/backup_server/messages.py
+msgid "Previous step failed"
+msgstr "De vorige stap is mislukt"
+
+#: src/backup_server/messages.py
+msgid "No new snapshot to count"
+msgstr "Geen nieuwe snapshot om te tellen"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Another run of task '%(task)s' is in progress"
+msgstr "Er loopt al een backup van taak '%(task)s'"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Source or local destination not reachable (source: %(source)s, dest: %(dest)s)"
+msgstr "De bron of de lokale opslag is niet bereikbaar (bron: %(source)s, opslag: %(dest)s)"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Remote destination not reachable: %(dest)s"
+msgstr "De externe opslag is niet bereikbaar: %(dest)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"%(location)s cannot be used: it starts with a dash, or its host does. Correct it in the "
+"configuration."
+msgstr ""
+"%(location)s kan niet gebruikt worden: het begint met een streepje, of de host erin. Verbeter het"
+" in de configuratie."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Cannot reach host '%(host)s': no answer to ping and no SSH connection as '%(user)s'"
+msgstr "Kan '%(host)s' niet bereiken: geen antwoord op een ping en geen SSH-verbinding als '%(user)s'"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Cannot reach host '%(host)s': no answer to ping and no SSH connection as '%(user)s': %(error)s"
+msgstr ""
+"Kan '%(host)s' niet bereiken: geen antwoord op een ping en geen SSH-verbinding als '%(user)s': "
+"%(error)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Host '%(host)s' answers ping, but SSH as '%(user)s' failed"
+msgstr "'%(host)s' antwoordt op een ping, maar SSH als '%(user)s' lukt niet"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Host '%(host)s' answers ping, but SSH as '%(user)s' failed: %(error)s"
+msgstr "'%(host)s' antwoordt op een ping, maar SSH als '%(user)s' lukt niet: %(error)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"The local store %(dest)s is not the one used before: the file .mnemosynce-store is not there, so "
+"its drive may not be mounted. Nothing was written to it. Mount the drive and run the backup "
+"again. If you replaced or emptied the store yourself, accept it on the dashboard."
+msgstr ""
+"De lokale opslag %(dest)s is niet de opslag van eerder: het bestand .mnemosynce-store staat er "
+"niet, dus misschien is de schijf niet aangekoppeld. Er is niets naartoe geschreven. Koppel de "
+"schijf aan en start de backup opnieuw. Heb je de opslag zelf vervangen of leeggemaakt, accepteer "
+"die dan op het dashboard."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"The remote store %(dest)s is not the one used before: the file .mnemosynce-store is not there, so"
+" its drive may not be mounted. Nothing was written to it. Mount the drive and run the backup "
+"again. If you replaced or emptied the store yourself, accept it on the dashboard."
+msgstr ""
+"De externe opslag %(dest)s is niet de opslag van eerder: het bestand .mnemosynce-store staat er "
+"niet, dus misschien is de schijf niet aangekoppeld. Er is niets naartoe geschreven. Koppel de "
+"schijf aan en start de backup opnieuw. Heb je de opslag zelf vervangen of leeggemaakt, accepteer "
+"die dan op het dashboard."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not look whether the local store %(dest)s is there: %(error)s"
+msgstr "Kon niet nagaan of de lokale opslag %(dest)s er is: %(error)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not look whether the remote store %(dest)s is there: %(error)s"
+msgstr "Kon niet nagaan of de externe opslag %(dest)s er is: %(error)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"The source %(source)s has no files, while the newest snapshot has, so its drive may not be "
+"mounted. No snapshot was made; the snapshots stay as they are. Mount the drive and run the backup"
+" again. If you emptied the source yourself, accept it on the dashboard."
+msgstr ""
+"De bron %(source)s bevat geen bestanden, terwijl de nieuwste snapshot die wel heeft, dus "
+"misschien is de schijf niet aangekoppeld. Er is geen snapshot gemaakt; de snapshots blijven zoals"
+" ze zijn. Koppel de schijf aan en start de backup opnieuw. Heb je de bron zelf leeggemaakt, "
+"accepteer die dan op het dashboard."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The step failed: %(error)s"
+msgstr "De stap is mislukt: %(error)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The task stopped on an unexpected error: %(error)s"
+msgstr "De taak stopte op een onverwachte fout: %(error)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The before_backup command on %(where)s failed: %(error)s"
+msgstr "Het commando van before_backup op %(where)s is mislukt: %(error)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(before)s (%(dump)s) on %(where)s failed: %(error)s"
+msgstr "%(before)s (%(dump)s) op %(where)s is mislukt: %(error)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not count the space of %(folder)s: %(error)s"
+msgstr "Kon de ruimte van %(folder)s niet tellen: %(error)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"No old snapshots were removed: there is more than a year between those of %(earlier)s and "
+"%(later)s, so the server's clock may be wrong, or have been wrong. Check the clock, and remove "
+"the snapshot with the wrong date. When both dates are right, this ends by itself after a few more"
+" backups."
+msgstr ""
+"Er zijn geen oude snapshots verwijderd: tussen die van %(earlier)s en %(later)s zit meer dan een "
+"jaar, dus de klok van de server staat misschien verkeerd, of heeft verkeerd gestaan. Controleer "
+"de klok en verwijder de snapshot met de verkeerde datum. Kloppen beide datums, dan gaat dit na "
+"een paar backups vanzelf over."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not count the space on %(host)s: %(error)s"
+msgstr "Kon de ruimte op %(host)s niet tellen: %(error)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not count %(figure)s: %(error)s"
+msgstr "Kon niet tellen: %(figure)s. Reden: %(error)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not read the count: %(error)s"
+msgstr "Kon de telling niet lezen: %(error)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Snapshot %(snapshot)s of %(task)s is not in the local store."
+msgstr "Snapshot %(snapshot)s van %(task)s staat niet in de lokale opslag."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"Snapshot %(snapshot)s was not sent to the remote store completely yet, so it was not checked: a "
+"sync that succeeds sends it."
+msgstr ""
+"Snapshot %(snapshot)s is nog niet helemaal naar de externe opslag verstuurd en is daarom niet "
+"gecontroleerd: dat gebeurt zodra het versturen lukt."
+
+#: src/backup_server/messages.py
+msgid "The check was stopped before it started."
+msgstr "De controle is gestopt voordat die begon."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The check was stopped after %(files)s; %(found)s."
+msgstr "De controle is gestopt na %(files)s; %(found)s."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "rsync stopped with exit code %(code)s after %(files)s: %(error)s. %(found)s."
+msgstr "rsync stopte met code %(code)s na %(files)s: %(error)s. %(found)s."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The check stopped on an error: %(error)s"
+msgstr "De controle stopte door een fout: %(error)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The same as on the remote store: %(files)s, %(size)s read on both sides"
+msgstr "Gelijk aan de externe opslag: %(files)s, %(size)s aan beide kanten gelezen"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(found)s with the remote store; %(files)s, %(size)s read"
+msgstr "Vergeleken met de externe opslag: %(found)s; %(files)s, %(size)s gelezen"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The same as the source: %(files)s, %(size)s read on both sides"
+msgstr "Gelijk aan de bron: %(files)s, %(size)s aan beide kanten gelezen"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Against the source: %(damaged)s; %(files)s, %(size)s read"
+msgstr "Vergeleken met de bron: %(damaged)s; %(files)s, %(size)s gelezen"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"Against the source: %(damaged)s; %(count)s changed, added or removed since the backup; %(files)s,"
+" %(size)s read"
+msgstr ""
+"Vergeleken met de bron: %(damaged)s; %(count)s gewijzigd, toegevoegd of verwijderd sinds de "
+"backup; %(files)s, %(size)s gelezen"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"A run of task '%(task)s' is going, from the command line: nothing was checked. Try again when it "
+"has finished."
+msgstr ""
+"Er loopt een backup van taak '%(task)s', gestart vanaf de opdrachtregel: er is niets "
+"gecontroleerd. Probeer het opnieuw als die klaar is."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Restored %(files)s to %(target)s on %(where)s"
+msgstr "%(files)s teruggezet naar %(target)s op %(where)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Restored %(files)s to %(target)s on %(where)s; %(same)s"
+msgstr "%(files)s teruggezet naar %(target)s op %(where)s; %(same)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Restored %(files)s to %(target)s on %(where)s; the current version is now %(aside)s"
+msgstr "%(files)s teruggezet naar %(target)s op %(where)s; de vorige versie heet nu %(aside)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Restored %(files)s to %(target)s on %(where)s; %(same)s; the current version is now %(aside)s"
+msgstr "%(files)s teruggezet naar %(target)s op %(where)s; %(same)s; de vorige versie heet nu %(aside)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not make the folder %(folder)s on %(where)s: %(error)s. Nothing was restored."
+msgstr "Kon de map %(folder)s op %(where)s niet maken: %(error)s. Er is niets teruggezet."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"Could not move the current version aside or make the folder %(folder)s on %(where)s: %(error)s. "
+"Nothing was restored."
+msgstr ""
+"Kon de huidige versie geen andere naam geven of de map %(folder)s op %(where)s niet maken: "
+"%(error)s. Er is niets teruggezet."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not reach %(where)s to check %(target)s: %(error)s. Nothing was changed."
+msgstr "Kon %(where)s niet bereiken om %(target)s te controleren: %(error)s. Er is niets veranderd."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(folder)s on %(where)s is a file, where the restore needs a folder. Nothing was changed."
+msgstr ""
+"%(folder)s op %(where)s is een bestand, terwijl daar voor het terugzetten een map nodig is. Er is"
+" niets veranderd."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"%(target)s on %(where)s is a folder, and the snapshot has a file there: keep the current version "
+"beside it to restore it. Nothing was changed."
+msgstr ""
+"%(target)s op %(where)s is een map, en in de snapshot is het een bestand: bewaar de huidige "
+"versie ernaast om het terug te zetten. Er is niets veranderd."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"%(target)s on %(where)s is not a folder, and the snapshot has a folder there: keep the current "
+"version beside it to restore it. Nothing was changed."
+msgstr ""
+"%(target)s op %(where)s is geen map, en in de snapshot wel: bewaar de huidige versie ernaast om "
+"de map terug te zetten. Er is niets veranderd."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"%(folder)s is on a file system mounted read-only, so Mnemosynce cannot write there (in Docker, a "
+"volume ending in :ro). Nothing was changed."
+msgstr ""
+"%(folder)s staat op een bestandssysteem dat alleen-lezen is, dus Mnemosynce kan daar niet "
+"schrijven (in Docker: een volume dat eindigt op :ro). Er is niets veranderd."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"Cannot write to %(folder)s on %(where)s: the file system is read-only, or %(user)s may not write "
+"there. Nothing was changed."
+msgstr ""
+"Kan niet schrijven in %(folder)s op %(where)s: het bestandssysteem is alleen-lezen, of %(user)s "
+"mag daar niet schrijven. Er is niets veranderd."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"rsync stopped with exit code %(code)s after %(files)s, at %(target)s: %(error)s. What it wrote "
+"stays."
+msgstr ""
+"rsync stopte met code %(code)s na %(files)s, bij %(target)s: %(error)s. Wat al is geschreven, "
+"blijft staan."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "rsync stopped with exit code %(code)s after %(files)s: %(error)s. What it wrote stays."
+msgstr "rsync stopte met code %(code)s na %(files)s: %(error)s. Wat al is geschreven, blijft staan."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The restore stopped on an error: %(error)s"
+msgstr "Het terugzetten stopte door een fout: %(error)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"A run of task '%(task)s' is going, from the command line: nothing was restored. Try again when it"
+" has finished."
+msgstr ""
+"Er loopt een backup van taak '%(task)s', gestart vanaf de opdrachtregel: er is niets teruggezet. "
+"Probeer het opnieuw als die klaar is."
+
+#: src/backup_server/messages.py
+msgid "all tasks"
+msgstr "alle taken"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Restore of %(target)s (%(snapshot)s) to %(task)s"
+msgstr "%(target)s (%(snapshot)s) terugzetten in %(task)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Check of %(snapshot)s of %(task)s against the remote store"
+msgstr "Controle van %(snapshot)s van %(task)s met de externe opslag"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Check of %(snapshot)s of %(task)s against the source"
+msgstr "Controle van %(snapshot)s van %(task)s met de bron"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Monthly check of %(tasks)s against the remote store"
+msgstr "Maandelijkse controle van %(tasks)s met de externe opslag"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(server)s (not encrypted)"
+msgstr "%(server)s (niet versleuteld)"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(server)s (not encrypted, no login)"
+msgstr "%(server)s (niet versleuteld, zonder aanmelding)"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(server)s (%(security)s, no login)"
+msgstr "%(server)s (%(security)s, zonder aanmelding)"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Cannot read %(setting)s (%(path)s): %(reason)s."
+msgstr "Kan %(setting)s (%(path)s) niet lezen: %(reason)s."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "SMTP_LOGIN must be 'none' or not set, not '%(value)s'."
+msgstr "SMTP_LOGIN moet 'none' zijn of ontbreken, niet '%(value)s'."
+
+#: src/backup_server/messages.py
+msgid "SMTP_LOGIN is 'none' without SMTP_HOST: Gmail needs a login."
+msgstr "SMTP_LOGIN is 'none' zonder SMTP_HOST: Gmail vraagt een aanmelding."
+
+#: src/backup_server/messages.py
+msgid "No mail server is set: set SMTP_HOST and SMTP_PASSWORD, or GMAIL_PASSWORD to send through Gmail."
+msgstr ""
+"Er is geen mailserver ingesteld: stel SMTP_HOST en SMTP_PASSWORD in, of GMAIL_PASSWORD om via "
+"Gmail te versturen."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "SMTP_SECURITY must be 'ssl', 'starttls' or 'none', not '%(value)s'."
+msgstr "SMTP_SECURITY moet 'ssl', 'starttls' of 'none' zijn, niet '%(value)s'."
+
+#: src/backup_server/messages.py
+msgid ""
+"SMTP_SECURITY is 'none' without SMTP_LOGIN=none: a password is not sent over a connection that is"
+" not encrypted."
+msgstr ""
+"SMTP_SECURITY is 'none' zonder SMTP_LOGIN=none: een wachtwoord gaat niet over een verbinding die "
+"niet versleuteld is."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "SMTP_PORT must be a port number, not '%(value)s'."
+msgstr "SMTP_PORT moet een poortnummer zijn, niet '%(value)s'."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "SMTP_LOGIN is 'none', but %(settings)s is set: remove one or the other."
+msgstr "SMTP_LOGIN is 'none', maar %(settings)s is ook ingesteld: haal een van de twee weg."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "SMTP_LOGIN is 'none', but %(settings)s are set: remove one or the other."
+msgstr "SMTP_LOGIN is 'none', maar %(settings)s zijn ook ingesteld: haal het een of het ander weg."
+
+#: src/backup_server/messages.py
+msgid ""
+"SMTP_HOST is set without SMTP_PASSWORD or SMTP_PASSWORD_FILE. For a server that needs no login, "
+"set SMTP_LOGIN=none."
+msgstr ""
+"SMTP_HOST is ingesteld zonder SMTP_PASSWORD of SMTP_PASSWORD_FILE. Gebruik SMTP_LOGIN=none voor "
+"een server zonder aanmelding."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(setting)s is set without NOTIFY_SERVICE: set it to ntfy, gotify or webhook."
+msgstr "%(setting)s is ingesteld zonder NOTIFY_SERVICE: maak die ntfy, gotify of webhook."
+
+#: src/backup_server/messages.py
+msgid "NOTIFY_SERVICE must be 'ntfy', 'gotify' or 'webhook'."
+msgstr "NOTIFY_SERVICE moet 'ntfy', 'gotify' of 'webhook' zijn."
+
+#: src/backup_server/messages.py
+msgid "NOTIFY_SERVICE is set without NOTIFY_URL or NOTIFY_URL_FILE."
+msgstr "NOTIFY_SERVICE is ingesteld zonder NOTIFY_URL of NOTIFY_URL_FILE."
+
+#: src/backup_server/messages.py
+msgid "NOTIFY_URL must be an address without ? or #."
+msgstr "NOTIFY_URL moet een adres zonder ? of # zijn."
+
+#: src/backup_server/messages.py
+msgid "NOTIFY_URL needs the topic of ntfy after the server, as in https://ntfy.example.org/topic."
+msgstr ""
+"In NOTIFY_URL moet na de server het onderwerp (topic) van ntfy staan, zoals in "
+"https://ntfy.example.org/topic."
+
+#: src/backup_server/messages.py
+msgid "Gotify needs the token of an application: set NOTIFY_TOKEN or NOTIFY_TOKEN_FILE."
+msgstr "Gotify heeft het token van een applicatie nodig: stel NOTIFY_TOKEN of NOTIFY_TOKEN_FILE in."
+
+#: src/backup_server/messages.py
+msgid "NOTIFY_TOKEN holds a space or a character a token cannot have."
+msgstr "In NOTIFY_TOKEN staat een spatie of een teken dat niet in een token kan."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(setting)s holds a space or a character an address cannot have."
+msgstr "In %(setting)s staat een spatie of een teken dat niet in een adres kan."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(setting)s is not a valid address."
+msgstr "%(setting)s is geen geldig adres."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(setting)s must be an address that starts with http:// or https://."
+msgstr "%(setting)s moet een adres zijn dat met http:// of https:// begint."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(setting)s must not hold a login."
+msgstr "In %(setting)s mogen geen aanmeldgegevens staan."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"The server sends on to another address (%(code)s): set NOTIFY_URL to that address, such as the "
+"one with https."
+msgstr ""
+"De server stuurt door naar een ander adres (%(code)s): zet dat adres in NOTIFY_URL, bijvoorbeeld "
+"het adres met https."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The server refused the login (%(code)s): check NOTIFY_TOKEN."
+msgstr "De server weigerde de aanmelding (%(code)s): controleer NOTIFY_TOKEN."
+
+#: src/backup_server/messages.py
+msgid "The server does not know the address (404): check NOTIFY_URL."
+msgstr "De server kent het adres niet (404): controleer NOTIFY_URL."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The server did not take the notification: it answered %(code)s."
+msgstr "De server nam de melding niet aan: het antwoord was %(code)s."
+
+#: src/backup_server/messages.py
+msgid "The certificate of the server is not trusted."
+msgstr "Het certificaat van de server wordt niet vertrouwd."
+
+#: src/backup_server/messages.py
+msgid "No encrypted connection: check whether NOTIFY_URL starts with http or https."
+msgstr "Geen versleutelde verbinding: controleer of NOTIFY_URL met http of https begint."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The server did not answer within %(count)s seconds."
+msgstr "De server antwoordde niet binnen %(count)s seconden."
+
+#: src/backup_server/messages.py
+msgid "The name of the server was not found: check NOTIFY_URL."
+msgstr "De naam van de server is niet gevonden: controleer NOTIFY_URL."
+
+#: src/backup_server/messages.py
+msgid "The server refused the connection: check the port in NOTIFY_URL."
+msgstr "De server weigerde de verbinding: controleer de poort in NOTIFY_URL."
+
+#: src/backup_server/messages.py
+msgid "No connection to the server: check NOTIFY_URL, and that this server can reach it."
+msgstr "Geen verbinding met de server: controleer NOTIFY_URL, en of deze server erbij kan."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(field)s is set without %(missing)s: fill in both, or leave out both to send no email."
+msgstr ""
+"%(field)s is ingevuld zonder %(missing)s: vul ze allebei in, of laat ze allebei weg om geen "
+"e-mail te versturen."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "email_when must be one of %(allowed)s, not '%(value)s'."
+msgstr "email_when moet een van deze zijn: %(allowed)s, niet '%(value)s'."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "email_summary_day must be a day of the week, such as monday, not '%(value)s'."
+msgstr "email_summary_day moet een dag van de week zijn, in het Engels, zoals monday, niet '%(value)s'."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "email_summary_time must be a time such as \"08:00\", not '%(value)s'."
+msgstr "email_summary_time moet een tijd zijn, zoals \"08:00\", niet '%(value)s'."
+
+#: src/backup_server/messages.py
+msgid "store_warning_days must be a whole number of days, 1 or more."
+msgstr "store_warning_days moet een heel aantal dagen zijn, 1 of meer."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "monthly_check must be true or false, not '%(value)s'."
+msgstr "monthly_check moet true of false zijn, niet '%(value)s'."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "language must be one of %(allowed)s, not '%(value)s'."
+msgstr "language moet een van %(allowed)s zijn, niet '%(value)s'."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Config file '%(file)s' does not exist."
+msgstr "Het configuratiebestand '%(file)s' bestaat niet."
+
+#: src/backup_server/messages.py
+msgid "The configuration must be made of settings, each written as name: value."
+msgstr "De configuratie moet uit instellingen bestaan, elk geschreven als naam: waarde."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Missing entries %(names)s in file '%(file)s'"
+msgstr "In het bestand '%(file)s' ontbreken %(names)s"
+
+#: src/backup_server/messages.py
+msgid "'tasks' must be a list, in which each task starts with a dash (-)."
+msgstr "'tasks' moet een lijst zijn, waarin elke taak met een streepje (-) begint."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task %(count)s in the list has no name, so it does not run."
+msgstr "Taak %(count)s in de lijst heeft geen naam en draait daarom niet."
+
+#: src/backup_server/messages.py
+msgid "The file is not valid YAML."
+msgstr "Het bestand is geen geldige YAML."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The file is not valid YAML: see line %(count)s, column %(column)s."
+msgstr "Het bestand is geen geldige YAML: zie regel %(count)s, kolom %(column)s."
+
+#: src/backup_server/messages.py
+msgid "The file is not text in UTF-8."
+msgstr "Het bestand is geen tekst in UTF-8."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The file cannot be read: %(error)s."
+msgstr "Het bestand kan niet worden gelezen: %(error)s."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': another task has the same name; give each a name of its own."
+msgstr "Taak '%(task)s': een andere taak heeft dezelfde naam; geef elk een eigen naam."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': name must be text; put it in quotes."
+msgstr "Taak '%(task)s': name moet tekst zijn; zet het tussen aanhalingstekens."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': name must be the name of a folder: not empty, without a slash, and not . or .."
+msgstr ""
+"Taak '%(task)s': name moet de naam van een map kunnen zijn: niet leeg, zonder schuine streep, en "
+"niet . of .."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': dir_source is missing."
+msgstr "Taak '%(task)s': dir_source ontbreekt."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': dir_source must be a folder, such as /home/me or user@host:/home/me."
+msgstr "Taak '%(task)s': dir_source moet een map zijn, zoals /home/me of user@host:/home/me."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"Task '%(task)s': dir_source is the folder where its snapshots go; choose the folder with your own"
+" files."
+msgstr ""
+"Taak '%(task)s': dir_source is de map waar de snapshots van deze taak komen; kies de map met je "
+"eigen bestanden."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': excludes has an empty item: remove its dash (-)."
+msgstr "Taak '%(task)s': excludes heeft een leeg item: haal het streepje (-) weg."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"Task '%(task)s': excludes must be a list of names, each on a line of its own that starts with a "
+"dash (-)."
+msgstr ""
+"Taak '%(task)s': excludes moet een lijst met namen zijn, elk op een eigen regel die met een "
+"streepje (-) begint."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': excludes has '%(value)s', which is not text; put it in quotes."
+msgstr ""
+"Taak '%(task)s': excludes heeft '%(value)s', en dat is geen tekst; zet het tussen "
+"aanhalingstekens."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': stale_after_days must be a whole number of days, 1 or more."
+msgstr "Taak '%(task)s': stale_after_days moet een heel aantal dagen zijn, 1 of meer."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"sync_bandwidth_limit must be a speed such as 500K or 5M (bytes per second, at least 512), or 0 "
+"for no limit, not '%(value)s'."
+msgstr ""
+"sync_bandwidth_limit moet een snelheid zijn, zoals 500K of 5M (bytes per seconde, minstens 512), "
+"of 0 voor geen limiet, niet '%(value)s'."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"Task '%(task)s': sync_bandwidth_limit must be a speed such as 500K or 5M (bytes per second, at "
+"least 512), or 0 for no limit, not '%(value)s'."
+msgstr ""
+"Taak '%(task)s': sync_bandwidth_limit moet een snelheid zijn, zoals 500K of 5M (bytes per "
+"seconde, minstens 512), of 0 voor geen limiet, niet '%(value)s'."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': before_backup is an empty list; leave it out to run nothing."
+msgstr "Taak '%(task)s': before_backup is een lege lijst; laat het weg om niets uit te voeren."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s must be a command (text), or a database with its settings."
+msgstr ""
+"Taak '%(task)s': %(before)s moet een opdracht (tekst) zijn, of een database met de instellingen "
+"ervan."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': before_backup_timeout must be a whole number of seconds above 0."
+msgstr "Taak '%(task)s': before_backup_timeout moet een heel aantal seconden boven 0 zijn."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': before_backup_timeout is set without before_backup."
+msgstr "Taak '%(task)s': before_backup_timeout is ingevuld zonder before_backup."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"Task '%(task)s': %(before)s would write over the dump of number %(count)s, %(dest)s; set 'to' to "
+"another name or folder."
+msgstr ""
+"Taak '%(task)s': %(before)s zou de dump van nummer %(count)s, %(dest)s, overschrijven; geef met "
+"'to' een andere naam of map op."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"Task '%(task)s': %(before)s would write over the database file of number %(count)s; set 'to' to "
+"another name or folder."
+msgstr ""
+"Taak '%(task)s': %(before)s zou het databasebestand van nummer %(count)s overschrijven; geef met "
+"'to' een andere naam of map op."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s must be a command, or one of %(allowed)s with its settings."
+msgstr ""
+"Taak '%(task)s': %(before)s moet een opdracht zijn, of een van deze met de instellingen ervan: "
+"%(allowed)s."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s: %(kind)s takes settings such as %(example)s."
+msgstr "Taak '%(task)s': %(before)s: %(kind)s verwacht instellingen zoals %(example)s."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s: %(kind)s has no setting '%(name)s'; it takes %(allowed)s."
+msgstr "Taak '%(task)s': %(before)s: %(kind)s heeft geen instelling '%(name)s'; wel %(allowed)s."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s: %(kind)s needs '%(name)s'."
+msgstr "Taak '%(task)s': %(before)s: %(kind)s heeft '%(name)s' nodig."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"Task '%(task)s': %(before)s: %(kind)s needs 'container' for a database in Docker, or 'database' "
+"for one on the host, not both."
+msgstr ""
+"Taak '%(task)s': %(before)s: %(kind)s heeft 'container' nodig voor een database in Docker, of "
+"'database' voor een op de machine zelf, niet allebei."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"Task '%(task)s': %(before)s: %(kind)s %(name)s must be a name of letters, digits, '_', '.' and "
+"'-', not '%(value)s'."
+msgstr ""
+"Taak '%(task)s': %(before)s: %(kind)s: %(name)s moet een naam zijn van letters, cijfers, '_', '.'"
+" en '-', niet '%(value)s'."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"Task '%(task)s': %(before)s: sqlite file must be the database file's full path, such as "
+"/srv/app/app.db, without quotes."
+msgstr ""
+"Taak '%(task)s': %(before)s: sqlite: file moet het volledige pad van het databasebestand zijn, "
+"zoals /srv/app/app.db, zonder aanhalingstekens."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"Task '%(task)s': %(before)s: %(kind)s to must be a name or folder within dir_source, such as "
+"app.dump or dumps/, not '%(value)s'."
+msgstr ""
+"Taak '%(task)s': %(before)s: %(kind)s: to moet een naam of map binnen dir_source zijn, zoals "
+"app.dump of dumps/, niet '%(value)s'."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s: sqlite needs a dir_source without quotes."
+msgstr "Taak '%(task)s': %(before)s: sqlite heeft een dir_source zonder aanhalingstekens nodig."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s: sqlite to would write the copy over the database file itself."
+msgstr "Taak '%(task)s': %(before)s: sqlite: met deze to komt de kopie over het databasebestand zelf heen."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s file"
+msgid_plural "%(count)s files"
+msgstr[0] "%(count)s bestand"
+msgstr[1] "%(count)s bestanden"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s byte"
+msgid_plural "%(count)s bytes"
+msgstr[0] "%(count)s byte"
+msgstr[1] "%(count)s bytes"
+
+#: src/backup_server/messages.py
+msgid "no damaged file"
+msgstr "geen beschadigd bestand"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s damaged file"
+msgid_plural "%(count)s damaged files"
+msgstr[0] "%(count)s beschadigd bestand"
+msgstr[1] "%(count)s beschadigde bestanden"
+
+#: src/backup_server/messages.py
+msgid "no difference found so far"
+msgstr "tot dan toe geen verschil gevonden"
+
+#: src/backup_server/messages.py
+msgid "No difference found so far"
+msgstr "Tot dan toe geen verschil gevonden"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s missing"
+msgstr "%(count)s ontbrekend"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s extra"
+msgstr "%(count)s extra"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s different"
+msgstr "%(count)s anders"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s damaged"
+msgstr "%(count)s beschadigd"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s changed"
+msgstr "%(count)s gewijzigd"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s added"
+msgstr "%(count)s toegevoegd"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s removed"
+msgstr "%(count)s verwijderd"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s difference: %(kinds)s"
+msgid_plural "%(count)s differences: %(kinds)s"
+msgstr[0] "%(count)s verschil: %(kinds)s"
+msgstr[1] "%(count)s verschillen: %(kinds)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "(the first %(count)s listed)"
+msgstr "(de eerste %(count)s staan in de lijst)"
+
+#: src/backup_server/messages.py
+msgid "it was the same already"
+msgstr "het was al gelijk"
+
+#: src/backup_server/messages.py
+msgid "all were the same already"
+msgstr "ze waren allemaal al gelijk"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s of them was the same already"
+msgid_plural "%(count)s of them were the same already"
+msgstr[0] "%(count)s daarvan was al gelijk"
+msgstr[1] "%(count)s daarvan waren al gelijk"
+
+#: src/backup_server/messages.py
+msgid "the task folder"
+msgstr "de map van de taak"
+
+#: src/backup_server/messages.py
+msgid "the size and free space of the file system"
+msgstr "de grootte en vrije ruimte van het bestandssysteem"
+
+#: src/backup_server/messages.py
+msgid "the space the task takes"
+msgstr "de ruimte die de taak inneemt"
+
+#: src/backup_server/messages.py
+msgid "what each snapshot added"
+msgstr "wat elke snapshot toevoegde"
+
+#: src/backup_server/messages.py
+msgid "the size as full copies"
+msgstr "de grootte als volledige kopieën"
+
+#: src/backup_server/messages.py
+msgid "what deleting a snapshot would free"
+msgstr "wat er vrijkomt als een snapshot weggaat"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s task"
+msgid_plural "%(count)s tasks"
+msgstr[0] "%(count)s taak"
+msgstr[1] "%(count)s taken"
+
+#: src/backup_server/messages.py
+msgid "this machine"
+msgstr "deze machine"
+
+#: src/backup_server/messages.py
+msgid "there is no such file"
+msgstr "dat bestand is er niet"
+
+#: src/backup_server/messages.py
+msgid "it is a folder"
+msgstr "het is een map"
+
+#: src/backup_server/messages.py
+msgid "Mnemosynce may not read it"
+msgstr "Mnemosynce mag het niet lezen"
+
+#: src/backup_server/messages.py
+msgid "it could not be read as text"
+msgstr "het is niet als tekst te lezen"
+
+#: src/backup_server/messages.py
+msgid "and"
+msgstr "en"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s number %(count)s"
+msgstr "%(name)s nummer %(count)s"
+
+#: src/backup_server/messages.py
+msgid "a command"
+msgstr "een opdracht"
+
+#: src/backup_server/messages.py
+msgid "no reason given"
+msgstr "geen reden gegeven"
+
+#: src/backup_server/messages.py
+msgid "backup"
+msgstr "backup"
+
+#: src/backup_server/messages.py
+msgid "retention"
+msgstr "opruimen"
+
+#: src/backup_server/messages.py
+msgid "sync"
+msgstr "versturen"
+
+#: src/backup_server/messages.py
+msgid "space"
+msgstr "ruimte"
+
+#: src/backup_server/messages.py
+msgid "restore"
+msgstr "terugzetten"
+
+#: src/backup_server/messages.py
+msgid "check"
+msgstr "controle"
+
+#: src/backup_server/notify.py
+msgid "The email about this could not be sent; the log says why."
+msgstr "De e-mail hierover kon niet worden verstuurd; in het log staat waarom."
+
+#: src/backup_server/notify.py
+msgid "Email not sent: back-up report"
+msgstr "E-mail niet verstuurd: backuprapport"
+
+#: src/backup_server/notify.py
+msgid "The back-up report could not be emailed; the log says why."
+msgstr "Het backuprapport kon niet worden gemaild; in het log staat waarom."
+
+#: src/backup_server/notify.py
+msgid "Nothing failed in the backup itself."
+msgstr "In de backup zelf is niets mislukt."
+
+#: src/backup_server/notify.py
+msgid "Email not sent: weekly summary"
+msgstr "E-mail niet verstuurd: weekoverzicht"
+
+#: src/backup_server/notify.py
+msgid "The weekly summary could not be emailed; the log says why."
+msgstr "Het weekoverzicht kon niet worden gemaild; in het log staat waarom."
+
+#: src/backup_server/notify.py
+msgid "Mnemosynce tries again every hour."
+msgstr "Mnemosynce probeert het elk uur opnieuw."
+
+#: src/backup_server/notify.py
+#, python-format
+msgid "… and %(count)s more"
+msgstr "… en nog %(count)s"
+
+#: src/backup_server/notify.py
+msgid "Mnemosynce: test notification"
+msgstr "Mnemosynce: testmelding"
+
+#: src/backup_server/notify.py
+msgid "Notifications work. You get one when something needs a look."
+msgstr "Meldingen werken. Je krijgt er een als iets aandacht nodig heeft."
+
+#: src/backup_server/run_warning.py
+#, python-format
+msgid "%(task)s: the %(step)s step failed"
+msgstr "%(task)s: de stap %(step)s is mislukt"
+
+#: src/backup_server/run_warning.py
+#, python-format
+msgid "%(task)s: the backup failed"
+msgstr "%(task)s: de backup is mislukt"
+
+#: src/backup_server/run_warning.py
+#, python-format
+msgid "Backup failed: %(task)s"
+msgstr "Backup mislukt: %(task)s"
+
+#: src/backup_server/run_warning.py
+#, python-format
+msgid "Backup failed: %(num)s task"
+msgid_plural "Backup failed: %(num)s tasks"
+msgstr[0] "Backup mislukt: %(num)s taak"
+msgstr[1] "Backup mislukt: %(num)s taken"
+
+#: src/backup_server/run_warning.py
+#, python-format
+msgid "Backup did not complete: %(task)s"
+msgstr "Backup niet afgemaakt: %(task)s"
+
+#: src/backup_server/run_warning.py
+#, python-format
+msgid "%(num)s earlier backup run did not complete"
+msgid_plural "%(num)s earlier backup runs did not complete"
+msgstr[0] "%(num)s eerdere backup is niet afgemaakt"
+msgstr[1] "%(num)s eerdere backups zijn niet afgemaakt"
+
+#: src/backup_server/stale_warning.py
+#, python-format
+msgid "No copy on the remote store for %(num)s day"
+msgid_plural "No copy on the remote store for %(num)s days"
+msgstr[0] "Al %(num)s dag geen kopie in de externe opslag"
+msgstr[1] "Al %(num)s dagen geen kopie in de externe opslag"
+
+#: src/backup_server/stale_warning.py
+#, python-format
+msgid "No backup for %(num)s day"
+msgid_plural "No backup for %(num)s days"
+msgstr[0] "Al %(num)s dag geen backup"
+msgstr[1] "Al %(num)s dagen geen backup"
+
+#: src/backup_server/stale_warning.py
+#, python-format
+msgid "Backups stopped: %(task)s — %(text)s"
+msgstr "Backups blijven uit: %(task)s — %(text)s"
+
+#: src/backup_server/stale_warning.py
+#, python-format
+msgid "Backups stopped: %(num)s task has had no successful backup for days"
+msgid_plural "Backups stopped: %(num)s tasks have had no successful backup for days"
+msgstr[0] "Backups blijven uit: %(num)s taak heeft al dagen geen gelukte backup"
+msgstr[1] "Backups blijven uit: %(num)s taken hebben al dagen geen gelukte backup"
+
+#: src/backup_server/stale_warning.py
+#, python-format
+msgid "Backups back: %(tasks)s"
+msgstr "Backups lopen weer: %(tasks)s"
+
+#: src/backup_server/stale_warning.py
+#, python-format
+msgid "%(task)s: has a successful backup again"
+msgstr "%(task)s: heeft weer een gelukte backup"
+
+#: src/backup_server/store_warning.py
+msgid "Local backup store has room again"
+msgstr "De lokale opslag heeft weer ruimte"
+
+#: src/backup_server/store_warning.py
+msgid "Remote backup store has room again"
+msgstr "De externe opslag heeft weer ruimte"
+
+#: src/backup_server/store_warning.py
+#, python-format
+msgid "Local backup store almost full: full in about %(num)s day"
+msgid_plural "Local backup store almost full: full in about %(num)s days"
+msgstr[0] "Lokale opslag bijna vol: vol over ongeveer %(num)s dag"
+msgstr[1] "Lokale opslag bijna vol: vol over ongeveer %(num)s dagen"
+
+#: src/backup_server/store_warning.py
+#, python-format
+msgid "Remote backup store almost full: full in about %(num)s day"
+msgid_plural "Remote backup store almost full: full in about %(num)s days"
+msgstr[0] "Externe opslag bijna vol: vol over ongeveer %(num)s dag"
+msgstr[1] "Externe opslag bijna vol: vol over ongeveer %(num)s dagen"
+
+#: src/backup_server/store_warning.py
+#, python-format
+msgid "%(free)s free of %(size)s, and about %(pace)s more a day."
+msgstr "%(free)s vrij van %(size)s, en er komt ongeveer %(pace)s per dag bij."
+

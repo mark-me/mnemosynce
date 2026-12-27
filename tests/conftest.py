@@ -16,12 +16,12 @@ from backup_server import config_file, dumps, mail_server, notify
 from backup_server.backup_task import BackupTask
 from backup_server.check import Check
 from backup_server.database import LogDB
+from backup_server.messages import recognized
 from backup_server.restore import Restore
 from config.config import TestConfig
 from tests.other_machine import OtherMachine
 from web import runs, scheduler
 from web.app import create_app
-from web.messages import recognized
 
 # Before the test files are loaded: a day worked out there is the day the tests run on
 os.environ["TZ"] = "UTC"
@@ -39,8 +39,8 @@ def set_time_zone(monkeypatch, name: str) -> None:
 
 @pytest.fixture(autouse=True)
 def _messages_can_be_translated(monkeypatch):
-    """Every message the engine writes down in any test is one that ``web.messages`` knows, so
-    the web UI can show it in the language of the page."""
+    """Every message the engine writes down in any test is one that ``backup_server.messages``
+    knows, so it can be shown and sent in another language."""
     unknown = []
 
     def watch(owner, name, message_of):
@@ -65,7 +65,7 @@ def _messages_can_be_translated(monkeypatch):
     yield
     unknown += [p for p in _SETTING_PROBLEMS if not recognized(p)]
     _SETTING_PROBLEMS.clear()
-    assert unknown == [], "add the text to web/messages.py"
+    assert unknown == [], "add the text to backup_server/messages.py"
 
 
 # What the engine found wrong with a setting in the current test

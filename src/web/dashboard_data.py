@@ -24,6 +24,7 @@ import sqlite3
 import statistics
 from pathlib import Path
 
+from backup_server import language as engine
 from backup_server.database import (
     INTERRUPTED_CHECK,
     INTERRUPTED_RESTORE,
@@ -33,7 +34,7 @@ from backup_server.database import (
 from backup_server.space import NO_SNAPSHOT
 from backup_server.stop import NOT_RUN_STEP, PREVIOUS_FAILED, STOPPED_SPACE, STOPPED_STEP
 from web.clock import show_unix
-from web.i18n import _, number
+from web.i18n import _, language
 
 # The steps the task table shows how long they usually take
 STEP_ESTIMATES = ("backup", "retention", "sync", "space")
@@ -580,16 +581,5 @@ def format_duration(seconds: float | None) -> str:
 
 
 def format_bytes(size: int | None) -> str:
-    """A size for display, in powers of 1000 as a disk is sold: ``340 MB``,
-    ``1.2 GB``; ``—`` for none."""
-    if size is None:
-        return "—"
-    value = float(size)
-    for unit in ("B", "kB", "MB", "GB", "TB"):
-        if value < 1000 or unit == "TB":
-            break
-        value /= 1000
-    if unit == "B":
-        return f"{int(value)} B"
-    return f"{number(value, 1 if value < 10 else 0)} {unit}"
-
+    """A size for display in the language of the page: ``340 MB``, ``1.2 GB``; ``—`` for none."""
+    return engine.size(size, language())

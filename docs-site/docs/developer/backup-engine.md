@@ -222,7 +222,7 @@ Every line rsync itemizes is a difference; `_item()` reads it, and `_kind()` nam
 
 `run()` never raises; it logs `step_start` and `step_end` with step `check` and returns a status with `success` (completed without a fault), `completed`, `stopped`, `files`, `bytes`, `faults`, `changed`, `differences` (`[{path, kind}]`, faults first, at most `MAX_LISTED`, 1,000), `more` (those not listed) and `message`. A snapshot that is missing, or that `synced(task_dir, dir_remote, task)` does not list for a check against the remote store, is refused (`refuse(reason)`): `synced_remote.lst` in the task folder, which the sync script writes, names the destination on its first line and then the snapshots sent completely. rsync exit `0` and `24` (files vanished) complete the check; another code does not, and the message gives rsync's last error. `stop()` terminates rsync, from another thread.
 
-`check_report.py` writes the email of checks: `needs_email(status)` for a fault, or for a monthly check that did not complete (never for a stopped one), `subject()`, and `compose()` with `check_template.html` and `.txt`, the first `LISTED_IN_EMAIL` (50) differences of each. `describe_checks()` gives the lines the report after a run and the weekly summary list.
+`check_report.py` writes the email of checks: `needs_email(status)` for a fault, or for a monthly check that did not complete (never for a stopped one), `subject()`, the notification `notice()`, and `compose()` with `check_template.html` and `.txt`, the first `LISTED_IN_EMAIL` (50) differences of each. `describe_checks()` gives the lines the report after a run and the weekly summary list.
 
 ### Error handling
 
@@ -307,13 +307,23 @@ The table `check_run` holds the [checks of snapshots](#checking-a-snapshot-check
 - Looks up the last successful run per task from `LogDB` and sets `days_since_last_success`.
 - Fills in any steps that were never reached (so templates always see all three steps).
 
+## The language of what is sent — `language.py` and `messages.py` {#language}
+
+What Mnemosynce sends is made without a browser, so its language is a setting, `language`. The texts in the code are the English ones; `backup_server/translations/<language>/LC_MESSAGES/messages.po` has the engine's translations, read as they are. The engine uses nothing of the web UI, so a run from the command line sends in the same language.
+
+- **`of_config(config)`** gives the language of a configuration: English without one. A language that does not exist is English too, with a warning in the log; only the editor refuses it (`config_file.language_errors()`), never `ConfigFile.read()`.
+- **`with speaking(code):`** makes what is in the block in that language, for this thread. Outside it everything is English, so the log and the database stay so without a thought. Make a notification within the block; it keeps its `language` for what is added to it later (`without_email()`, *… and 3 more*).
+- **`_()`, `ngettext()` and `N_()`** are as [in the web UI](web-app.md#languages), and `moment()`, `day()`, `number()` and `size()` write as is usual in the language. A text goes in as a whole sentence, never put together from parts.
+
+**What was written down before** is in English, such as how a check ended or what is wrong with a setting: a run has no reader yet, and an earlier run must show in a language that comes later. `messages.py` holds the texts of these messages, with `%(name)s` for what differs each time. `translated()` finds the text a message was made from, and puts the values into the translation; a message it does not know, such as one of rsync, stays as it is. A new or changed message goes into this file, and the old text stays there as long as a database can hold it. A test in which the engine makes a message that is not in the list fails.
+
 ## Push notifications — `notify.py`
 
 `find_notifier(env)` reads the [settings](../user/notifications.md#push-notifications) from a mapping and gives `(Notifier, None)`, `(None, None)` when they are off, or `(None, problem)`. The problem names the setting and never its value: an address can hold a topic or webhook id that is as good as a password. `Notifier.label` has only the service and the host. `*_FILE` is read with `mail_server.read_secret()`; `unreadable_file()` says why it cannot be, apart from it, so a problem that is logged never comes from where a secret is read.
 
-`Notifier.send(note)` posts a `Notification` (`event`, `title`, `lines`, `problem`) and returns None, or what went wrong in words of its own, without an exception, so nothing of the settings reaches a page or the log. It uses `urllib`, waits ten seconds, and refuses redirects: following one turns the `POST` into a `GET` that succeeds without delivering anything. ntfy gets JSON at the root of the server with the topic in it, as a header cannot hold every character of a task's name; Gotify gets it at `/message`. `Notification.message` cuts the text to ten lines, below the 4096 bytes over which ntfy makes an attachment of it. `notify(env, note)` does both, logs the outcome and returns whether it was sent.
+`Notifier.send(note)` posts a `Notification` (`event`, `title`, `lines`, `problem`, and the `language` it is made in) and returns None, or what went wrong in words of its own, without an exception, so nothing of the settings reaches a page or the log. It uses `urllib`, waits ten seconds, and refuses redirects: following one turns the `POST` into a `GET` that succeeds without delivering anything. ntfy gets JSON at the root of the server with the topic in it, as a header cannot hold every character of a task's name; Gotify gets it at `/message`. `Notification.message` cuts the text to ten lines, below the 4096 bytes over which ntfy makes an attachment of it. `notify(env, note)` does both, logs the outcome, by the `event` as the log is in English, and returns whether it was sent.
 
-`main._report()` makes `failed_run()` from the statuses when `run_failed()` says so, before the email report adds the steps that did not run to them. When the email could not be sent, the notification says so (`without_email()`), or is about that alone when nothing failed (`email_failed()`). The notices are marked as reported when either got through, or when neither is set; the checks only when the email went out or email is off, as the notification does not name them.
+`main._report()` makes `run_warning.failed_run()` from the statuses when `run_failed()` says so, before the email report adds the steps that did not run to them. When the email could not be sent, the notification says so (`without_email()`), or is about that alone when nothing failed (`email_failed("report")`). The notices are marked as reported when either got through, or when neither is set; the checks only when the email went out or email is off, as the notification does not name them.
 
 ## How an email is made — `email_message.py`
 
@@ -325,11 +335,11 @@ The table `check_run` holds the [checks of snapshots](#checking-a-snapshot-check
 
 ## The warning when backups stopped — `stale_warning.py`
 
-`compose(late, back, sender, recipients)` renders `stale_template.html` and `.txt` for the tasks that are late and the tasks that are back, with HTML escaped only in the HTML part, and `subject()` names them. When to send it is up to the web app ([backups that stopped](web-app.md#backups-that-stopped-stalepy)).
+`compose(late, back, sender, recipients)` renders `stale_template.html` and `.txt` for the tasks that are late and the tasks that are back, with HTML escaped only in the HTML part, and `subject()` names them; `notice(late, back)` is the notification. When to send it is up to the web app ([backups that stopped](web-app.md#backups-that-stopped-stalepy)).
 
 ## The warning that a store fills up — `store_warning.py`
 
-`compose(which, store, sender, recipients)` renders `store_template.html` and `.txt` for the store `which`, `local` or `remote`: when it will be full and why, from `web.store.store()`, or with `store=None` that it has room again. When to send it is up to the web app ([the stores](web-app.md#the-stores-storepy)).
+`compose(which, store, sender, recipients)` renders `store_template.html` and `.txt` for the store `which`, `local` or `remote`: when it will be full and why, from `web.store.store()`, or with `store=None` that it has room again; `notice(which, store)` is the notification. When to send it is up to the web app ([the stores](web-app.md#the-stores-storepy)).
 
 ## Shell scripts
 

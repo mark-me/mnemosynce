@@ -12,7 +12,7 @@ CHECK = {"task": NAME, "snapshot": "2026-01-01", "against": "remote", "dt_start"
          "success": False, "faults": 1, "completed": True, "message": "1 difference"}
 MAILS = {
     "late": ("Backup warning", lambda to: stale_warning.compose(
-        [{"task": NAME, "text": "No backup for 3 days", "days": 3, "limit": 2}], [], "me@x", to)),
+        [{"task": NAME, "copy_only": False, "days": 3, "limit": 2}], [], "me@x", to)),
     "back": ("Backup warning", lambda to: stale_warning.compose([], [NAME], "me@x", to)),
     "store": ("Backup warning", lambda to: store_warning.compose("local", STORE, "me@x", to)),
     "check": ("Snapshot check", lambda to: check_report.compose([CHECK], "me@x", to)),

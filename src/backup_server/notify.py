@@ -17,6 +17,10 @@ on a public server is as good as a password.
 A notification that cannot be sent is logged and never stops what it reports
 on. What is logged and shown never holds the address or the token: only the
 service and its host.
+
+A notification is in the language in use where it is made (``backup_server.language``): what
+sends one makes it within ``speaking(of_config(config))``. The log stays English, so it names a
+notification by its ``event``.
 """
 
 import http.client
@@ -31,7 +35,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from urllib.parse import unquote, urlsplit
 
-from .email_report import describe_notices, step_failed
+from .language import N_, _, language, speaking
 from .mail_server import read_secret, unreadable_file
 
 logger = logging.getLogger(__name__)
@@ -51,7 +55,18 @@ _MAX_LINE = 250
 # An address or token holds no spaces, line ends or characters outside ASCII
 _PRINTABLE_RE = re.compile(r"[!-~]+")
 
-EMAIL_FAILED = "The email about this could not be sent; the log says why."
+EMAIL_FAILED = N_("The email about this could not be sent; the log says why.")
+
+# The emails that are no problem themselves when they cannot be sent: the title of the
+# notification about it, and its lines
+_EMAILS_FAILED = {
+    "report": (N_("Email not sent: back-up report"),
+               N_("The back-up report could not be emailed; the log says why."),
+               N_("Nothing failed in the backup itself.")),
+    "summary": (N_("Email not sent: weekly summary"),
+                N_("The weekly summary could not be emailed; the log says why."),
+                N_("Mnemosynce tries again every hour.")),
+}
 
 
 @dataclass(frozen=True)
@@ -62,12 +77,14 @@ class Notification:
     ``configuration``, ``backups_stopped``, ``store``, ``check``, ``email_failed`` or
     ``test``.
     ``problem`` is False for one that says a problem is over.
+    ``language`` is the one it is made in, for what is added to it later.
     """
 
     event: str
     title: str
     lines: tuple[str, ...] = ()
     problem: bool = True
+    language: str = field(default_factory=language, repr=False)
 
     @property
     def message(self) -> str:
@@ -75,13 +92,15 @@ class Notification:
         lines = [line if len(line) <= _MAX_LINE else line[:_MAX_LINE - 1] + "…"
                  for line in self.lines[:_MAX_LINES]]
         if (more := len(self.lines) - _MAX_LINES) > 0:
-            lines.append(f"… and {more} more")
+            with speaking(self.language):
+                lines.append(_("… and %(count)s more", count=more))
         return "\n".join(lines) or self.title
 
     def without_email(self) -> "Notification":
         """The same notification, saying that the email about it was not sent:
         first, so it is never cut off."""
-        return Notification(self.event, self.title, (EMAIL_FAILED, *self.lines))
+        with speaking(self.language):
+            return Notification(self.event, self.title, (_(EMAIL_FAILED), *self.lines))
 
 
 class _NoRedirects(urllib.request.HTTPRedirectHandler):
@@ -262,51 +281,27 @@ def notify(env: Mapping[str, str], note: Notification) -> bool:
     """
     notifier, problem = find_notifier(env)
     if problem:
-        logger.error("Could not send the notification '%s': %s", note.title, problem)
+        logger.error("Could not send the notification '%s': %s", note.event, problem)
         return False
     if notifier is None:
         return False
     if problem := notifier.send(note):
         logger.error("Could not send the notification '%s' through %s: %s",
-                     note.title, notifier.label, problem)
+                     note.event, notifier.label, problem)
         return False
-    logger.info("Sent the notification '%s' through %s", note.title, notifier.label)
+    logger.info("Sent the notification '%s' through %s", note.event, notifier.label)
     return True
 
 
-def email_failed(what: str, lines: tuple[str, ...] = ()) -> Notification:
+def email_failed(which: str) -> Notification:
     """The notification that an email could not be sent, when what it was
-    about is no problem itself.
-
-    Args:
-        what: The email, such as ``back-up report``.
-    """
-    return Notification("email_failed", f"Email not sent: {what}",
-                        (f"The {what} could not be emailed; the log says why.", *lines))
+    about is no problem itself: the ``report`` of a run, or the ``summary`` of the week."""
+    title, *lines = _EMAILS_FAILED[which]
+    return Notification("email_failed", _(title), tuple(_(line) for line in lines))
 
 
-def failed_run(lst_task_status: list, notices: list) -> Notification:
-    """The notification about a run that failed, or earlier runs that were
-    interrupted or missed (``email_report.run_failed``).
-
-    To be made before the email report is, which adds the steps that did not
-    run to *lst_task_status*.
-    """
-    lines, failed = [], []
-    for status in lst_task_status:
-        step = next((s["step"] for s in status["steps"] if step_failed(s)), None)
-        if step or not status["success"]:
-            failed.append(status["name"])
-            lines.append(f"{status['name']}: "
-                         + (f"the {step} step failed" if step else "the backup failed"))
-    earlier = describe_notices(notices)
-    lines += [f"{notice['task']}: {notice['text']}" for notice in earlier]
-    if len(failed) == 1:
-        title = f"Backup failed: {failed[0]}"
-    elif failed:
-        title = f"Backup failed: {len(failed)} tasks"
-    elif len(earlier) == 1:
-        title = f"Backup did not complete: {earlier[0]['task']}"
-    else:
-        title = f"{len(earlier)} earlier backup runs did not complete"
-    return Notification("run_failed", title, tuple(lines))
+def trial_message() -> Notification:
+    """The notification a person sends to see whether they arrive."""
+    return Notification("test", _("Mnemosynce: test notification"),
+                        (_("Notifications work. You get one when something needs a look."),),
+                        problem=False)

@@ -6,6 +6,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
@@ -24,9 +25,12 @@ TEMPLATES = WEB / "templates" / "web"
 
 _spec = importlib.util.spec_from_file_location("update", WEB / "translations" / "update.py")
 update = importlib.util.module_from_spec(_spec)
+sys.modules["update"] = update     # its dataclass looks itself up
 _spec.loader.exec_module(update)
 
-TRANSLATED = sorted(set(i18n.languages()) - {"en"})
+TRANSLATED = [(part, language) for part in update.PARTS for language in sorted(part.languages())]
+each_translation = pytest.mark.parametrize(
+    "part, language", TRANSLATED, ids=lambda value: getattr(value, "package", value))
 
 # The same in every language: names, and the examples in empty fields
 NAMES = {"Mnemosynce", "crontab.guru", "SSH — @", "backup_config.yml",
@@ -43,11 +47,6 @@ def dutch(app):
 # --- every text has its translation ----------------------------------------------
 
 
-@pytest.fixture(scope="module")
-def texts():
-    return update.texts()
-
-
 def _forms(message) -> list[tuple[str, str]]:
     """Each English text of a message with its translation, per plural form."""
     if not message.pluralizable:
@@ -55,21 +54,26 @@ def _forms(message) -> list[tuple[str, str]]:
     return [(message.id[-1], form) for form in message.string]
 
 
-@pytest.mark.parametrize("language", TRANSLATED)
-def test_every_text_is_translated(language, texts):
+def test_the_web_ui_and_the_engine_have_the_same_languages():
+    """One that only the web UI has would show the engine's messages in English."""
+    assert update.WEB.languages() == update.ENGINE.languages() != set()
+
+
+@each_translation
+def test_every_text_is_translated(part, language):
     """A missing one? ``uv run python src/web/translations/update.py`` adds it to the file."""
-    catalog = update.read(language)
-    wanted, there = ({m.id for m in c if m.id} for c in (texts, catalog))
+    catalog = update.read(part, language)
+    wanted, there = ({m.id for m in c if m.id} for c in (update.texts(part), catalog))
     assert wanted - there == set(), "not in the file"
     assert there - wanted == set(), "no longer in the code"
     assert [m.id for m in catalog if m.id
             and (m.fuzzy or not all(form for _, form in _forms(m)))] == []
 
 
-@pytest.mark.parametrize("language", TRANSLATED)
-def test_a_translation_keeps_the_values_and_the_markup(language):
+@each_translation
+def test_a_translation_keeps_the_values_and_the_markup(part, language):
     keep = re.compile(r"%\(\w+\)s|</?[a-z][^>]*>|%(?!\()")
-    wrong = [m.id for m in update.read(language) if m.id for english, form in _forms(m)
+    wrong = [m.id for m in update.read(part, language) if m.id for english, form in _forms(m)
              if set(keep.findall(english)) != set(keep.findall(form))]
     assert wrong == []
 

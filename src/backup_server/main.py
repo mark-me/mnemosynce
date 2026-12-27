@@ -13,9 +13,11 @@ from .config_file import DEFAULT_EMAIL_WHEN, email_addresses, sync_bandwidth_lim
 from .config_problem import read_and_tell
 from .database import LOCAL, LogDB
 from .email_report import EmailReport, run_failed
+from .language import of_config, speaking
 from .logging_config import setup_logging
 from .mail_server import MailSettingsError, mail_server
-from .notify import email_failed, failed_run, find_notifier, notify
+from .notify import email_failed, find_notifier, notify
+from .run_warning import failed_run
 from .stop import StopSignal
 from .store_marker import open_store
 
@@ -222,8 +224,11 @@ def _report(
     """
     notices = log_db.unreported_notices()
     checks = log_db.unreported_checks()
+    chosen = of_config(backup)
     # Made before the report, which adds the steps that did not run
-    note = failed_run(lst_task_status, notices) if run_failed(lst_task_status, notices) else None
+    with speaking(chosen):
+        note = failed_run(lst_task_status, notices) if run_failed(lst_task_status, notices) \
+            else None
     addresses = email_addresses(backup)
     emailed = None
     if addresses is not None:
@@ -235,8 +240,8 @@ def _report(
             logger.exception("Could not make the back-up report")
             emailed = False
         if emailed is False:
-            note = note.without_email() if note else email_failed(
-                "back-up report", ("Nothing failed in the backup itself.",))
+            with speaking(chosen):
+                note = note.without_email() if note else email_failed("report")
     told = notify(settings, note) if note else False
 
     # Nobody to tell: the notices are not kept for the day there is
