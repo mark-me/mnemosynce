@@ -80,14 +80,6 @@
 .d-folder-3 {
   opacity: 0.55;
 }
-.d-folder-4 {
-  opacity: 0.4;
-}
-.d-gone {
-  fill: none;
-  stroke: var(--md-default-fg-color--light);
-  stroke-dasharray: 3 3;
-}
 .d-flow {
   fill: none;
   stroke: #1fb8a6;
@@ -139,9 +131,6 @@
 }
 .d-path {
   text-anchor: middle;
-}
-.d-row.d-faint {
-  fill: var(--md-default-fg-color--light);
 }
 
 /* Every day complete: a column per day, and a bar for each file on the drive */
