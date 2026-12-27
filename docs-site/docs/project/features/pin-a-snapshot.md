@@ -6,7 +6,7 @@ icon: lucide/pin
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.9.0](../roadmap.md#v190) | Done | [#335](https://github.com/mark-me/mnemosynce/issues/335) | [Retention policy](../../user/retention.md), [A retention policy you can set](set-the-retention.md), [D1](../decisions.md#d1) |
+| [v1.9.0](../changelog.md#v190) | Released | [#335](https://github.com/mark-me/mnemosynce/issues/335) | [Retention policy](../../user/retention.md), [A retention policy you can set](set-the-retention.md), [D1](../decisions.md#d1) |
 
 ## Why
 
