@@ -22,6 +22,7 @@ mnemosynce/
 │   │   ├── proposals.py               # What to do about each of those
 │   │   ├── virtual_disks.py           # Finds the large virtual disks in a source
 │   │   ├── large_files.py             # Finds the large files that keep changing in the snapshots
+│   │   ├── large_file_choices.py      # Which of those to ask about
 │   │   ├── space.py                   # Counts where the space goes, locally and over SSH
 │   │   ├── retention.py               # Which snapshots are kept, for the script and the pages
 │   │   ├── pins.py                    # The pinned snapshots of a task, for the scripts and the pages
@@ -78,6 +79,7 @@ mnemosynce/
 │       ├── config_save.py             # Checking and saving the configuration, for every page
 │       ├── config_forms.py            # What the forms do around that, for their page and the wizard
 │       ├── keeping_less.py            # The snapshots that go when the configuration keeps less
+│       ├── large_in_source.py         # What a page says of a large file that keeps changing
 │       ├── retention_form.py          # The numbers of the retention as form fields
 │       ├── config_text.py             # Writing settings into the file, and what the forms share
 │       ├── i18n.py                    # The language of a page, dates and numbers

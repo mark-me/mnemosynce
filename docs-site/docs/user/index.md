@@ -36,6 +36,7 @@ This guide covers everything you need to get Mnemosynce running and keeping your
 
     - [:lucide-file-code: Configuration](configuration.md)
     - [:lucide-chef-hat: Databases and apps](databases/index.md)
+    - [:lucide-file-stack: Large files that keep changing](large-files.md)
     - [:lucide-key: SSH keys](ssh-keys.md)
     - [:lucide-calendar-clock: Scheduling](scheduling.md)
     - [:lucide-calendar-days: Retention policy](retention.md)

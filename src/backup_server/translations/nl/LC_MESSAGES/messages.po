@@ -859,23 +859,23 @@ msgstr ""
 
 #: src/backup_server/messages.py
 #, python-format
-msgid "Task '%(task)s': excludes has an empty item: remove its dash (-)."
-msgstr "Taak '%(task)s': excludes heeft een leeg item: haal het streepje (-) weg."
+msgid "Task '%(task)s': %(field)s has an empty item: remove its dash (-)."
+msgstr "Taak '%(task)s': %(field)s heeft een leeg item: haal het streepje (-) weg."
 
 #: src/backup_server/messages.py
 #, python-format
 msgid ""
-"Task '%(task)s': excludes must be a list of names, each on a line of its own that starts with a "
+"Task '%(task)s': %(field)s must be a list of names, each on a line of its own that starts with a "
 "dash (-)."
 msgstr ""
-"Taak '%(task)s': excludes moet een lijst met namen zijn, elk op een eigen regel die met een "
+"Taak '%(task)s': %(field)s moet een lijst met namen zijn, elk op een eigen regel die met een "
 "streepje (-) begint."
 
 #: src/backup_server/messages.py
 #, python-format
-msgid "Task '%(task)s': excludes has '%(value)s', which is not text; put it in quotes."
+msgid "Task '%(task)s': %(field)s has '%(value)s', which is not text; put it in quotes."
 msgstr ""
-"Taak '%(task)s': excludes heeft '%(value)s', en dat is geen tekst; zet het tussen "
+"Taak '%(task)s': %(field)s heeft '%(value)s', en dat is geen tekst; zet het tussen "
 "aanhalingstekens."
 
 #: src/backup_server/messages.py

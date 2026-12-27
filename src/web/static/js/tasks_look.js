@@ -1,4 +1,4 @@
-/* "Look for databases" on the Tasks page: looks in the source of every task, one after the
+/* "Look for databases and large files" on the Tasks page: looks in the source of every task, one after the
  * other, and shows each result as it comes. It starts only with a click, and Stop ends it: what
  * was found until then stays.
  */
@@ -27,7 +27,7 @@
     const lines = [stopped ? _("Stopped.") : _("Done.")];
     lines.push(found ? ngettext("Found something in %(num)s task.",
                                 "Found something in %(num)s tasks.", found)
-      : _("No database or app found that needs something."));
+      : _("No database, app or large changing file found that needs something."));
     if (failed) {
       lines.push(ngettext("Could not look in %(num)s task.", "Could not look in %(num)s tasks.",
                           failed));
@@ -50,7 +50,7 @@
       },
       after: (task, result) => {
         const seen = result || { found: [], more: "", unseen: [], failed: true,
-                                 says: _("Could not look for databases in the source.") };
+                                 says: _("Could not look in the source.") };
         if (seen.found.length) found += 1;
         if (seen.failed) failed += 1;
         const item = document.createElement("li");

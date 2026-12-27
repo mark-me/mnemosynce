@@ -317,8 +317,9 @@ def before_backup_errors(task: dict) -> list[str]:
     return errors
 
 
-def exclude_list(value) -> list:
-    """A task's ``excludes`` as a list: none, a list, or one text, which is one item."""
+def text_list(value) -> list:
+    """A setting that is a list of texts as a list: none, a list, or one text, which is one
+    item."""
     if not value:
         return []
     return value if isinstance(value, list) else [value]
@@ -341,15 +342,15 @@ def name_errors(task: dict) -> list[str]:
     return []
 
 
-def excludes_errors(task: dict) -> list[str]:
-    """Check a task's ``excludes``: a list of texts, or one text. Optional.
+def text_list_errors(task: dict, setting: str) -> list[str]:
+    """Check a setting of a task that is a list of texts, or one text. Optional.
 
     Returns:
         Human-readable errors; empty when it is absent or valid.
     """
-    prefix = f"Task '{task.get('name', '?')}': excludes"
+    prefix = f"Task '{task.get('name', '?')}': {setting}"
     errors = []
-    for item in exclude_list(task.get("excludes")):
+    for item in text_list(task.get(setting)):
         if item is None:
             errors.append(f"{prefix} has an empty item: remove its dash (-).")
         elif isinstance(item, (dict, list)):
@@ -384,8 +385,9 @@ def source_errors(config: dict, task: dict) -> list[str]:
 def task_errors(config: dict, task: dict) -> list[str]:
     """Everything that is wrong with the settings of one *task* of *config*, but for its
     schedule. The engine does not run such a task, and the editor does not save it."""
-    return (name_errors(task) + source_errors(config, task) + excludes_errors(task)
-            + before_backup_errors(task) + stale_after_errors(task) + retention_errors(task)
+    return (name_errors(task) + source_errors(config, task) + text_list_errors(task, "excludes")
+            + text_list_errors(task, "keep_large_files") + before_backup_errors(task)
+            + stale_after_errors(task) + retention_errors(task)
             + bandwidth_limit_errors({"tasks": [task]}))
 
 

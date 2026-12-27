@@ -12,6 +12,7 @@ import posixpath
 import re
 import shlex
 from dataclasses import dataclass, field, replace
+from pathlib import Path
 
 from .dumps import dump_path, each_before, source_dir
 from .look_in_source import Answer, Listing, is_near
@@ -213,6 +214,25 @@ def _by_files(listing: Listing) -> list[Found]:
             if is_near(folder):
                 found.setdefault(folder, Found(name, folder))
     return list(found.values())
+
+
+def is_of_database(source: Path, path: str) -> bool:
+    """Whether a file is part of a database, by the files around it in *source*, a folder on this
+    machine: in the data folder of one, or an SQLite database itself."""
+    for folder in (source / path).relative_to(source).parents:
+        for kind in KINDS.values():
+            if not kind.data:
+                continue
+            inside = posixpath.relpath(path, folder)
+            if any(_in(inside, sign.rstrip("/")) for sign in kind.files) if kind.one_of else \
+                    all((source / folder / sign).exists() for sign in kind.files):
+                return True
+    beginning = BEGINNINGS["sqlite"].encode()
+    try:
+        with open(source / path, "rb") as file:
+            return file.read(len(beginning)) == beginning
+    except OSError:
+        return False
 
 
 def _fits(container: Container, kind: str) -> bool:

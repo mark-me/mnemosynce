@@ -162,7 +162,7 @@ def test_only_a_find_is_shown(client, config, tmp_path):
     with sqlite3.connect(source / "a.db") as db:
         db.execute("CREATE TABLE t (a)")
     (found,) = _look(client, source_path=str(source))["found"]
-    assert found["use"]["before"]["dump_file"] == str(source / "a.db")
+    assert found["actions"][0]["before"]["dump_file"] == str(source / "a.db")
     assert _look(client, source_path=str(tmp_path / "gone"))["says"]
 
 

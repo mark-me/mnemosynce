@@ -28,6 +28,8 @@ After each backup, a step of its own, **space**, counts the task's folder on the
 | **Freed when deleted** | The files no other snapshot holds. A file that is also linked from elsewhere, such as from another task's folder, would stay on the disk, so it is not counted |
 | **Kept** | The [retention](retention.md) rules that keep it, *Yearly*, *Monthly*, *Weekly*, *Daily*, and the last day they do. *Goes at the next backup* means no rule keeps it any more. *Pinned* means it stays until you [unpin](retention.md#pin-a-snapshot) it |
 
+A file that takes much of it because it changes every day is named in [the task form](large-files.md).
+
 The figures are those of the last count, after the task's last backup; the page says when that was. A store that has not been counted yet says when it will be. What is different for the remote store is [below](#the-remote-store).
 
 ## :lucide-hard-drive: The local store

@@ -191,10 +191,10 @@ _TEXTS = (
     N_("Task '%(task)s': dir_source must be a folder, such as /home/me or user@host:/home/me."),
     N_("Task '%(task)s': dir_source is the folder where its snapshots go; choose the folder with "
        "your own files."),
-    N_("Task '%(task)s': excludes has an empty item: remove its dash (-)."),
-    N_("Task '%(task)s': excludes must be a list of names, each on a line of its own that starts "
-       "with a dash (-)."),
-    N_("Task '%(task)s': excludes has '%(value)s', which is not text; put it in quotes."),
+    N_("Task '%(task)s': %(field)s has an empty item: remove its dash (-)."),
+    N_("Task '%(task)s': %(field)s must be a list of names, each on a line of its own that "
+       "starts with a dash (-)."),
+    N_("Task '%(task)s': %(field)s has '%(value)s', which is not text; put it in quotes."),
     N_("Task '%(task)s': stale_after_days must be a whole number of days, 1 or more."),
     N_("Task '%(task)s': retention must have numbers of its own, such as daily: 7, each on a "
        "line that starts further to the right."),
@@ -252,6 +252,7 @@ _VALUES = {
     "security": r"SSL|STARTTLS",
     "server": r"\S+:\d+",
     "setting": r"[A-Z_]+",
+    "field": r"[a-z_]+",
     "settings": r"[A-Z_]+(?: and [A-Z_]+)*",
     "size": r"[\d,.]+ (?:bytes|kB|MB|GB|TB)",
     "snapshot": r"\d{4}-\d\d-\d\d",

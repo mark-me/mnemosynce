@@ -10,9 +10,14 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ### ✨ Added
 
+- **Large files that keep changing**, such as the disk of a virtual machine, are named in the task form, the setup wizard and on the Tasks page, with what their copies take. You choose per file: leave it out, or keep it and not be asked again. The [guide](../user/large-files.md) has what else you can do ([#381](https://github.com/mark-me/mnemosynce/issues/381))
 - **Choose what is kept**: how many days, weeks, months and years of snapshots stay, for all tasks on the General page and for one in the task form, under *More settings*, or as `retention` in the configuration. Without it nothing changes. The Snapshots page and *Where the space goes* follow the numbers of the task. A version before this one ignores the setting and keeps by the default numbers: see [the guide](../user/retention.md#your-own-numbers) before you go back ([#336](https://github.com/mark-me/mnemosynce/issues/336))
 - **A save that keeps less asks first**: it names, per task, the snapshots that the next backup would remove from both stores, and saves nothing until you confirm it. The YAML editor and putting an earlier version back ask it too ([#337](https://github.com/mark-me/mnemosynce/issues/337))
 - **Pin a snapshot**: it stays in both stores until you unpin it, whatever the retention says, with a note if you like. While the snapshot of today is pinned, the task makes no other backup that day. A version before this one does not know pins and removes such a snapshot: see [the guide](../user/retention.md#pin-a-snapshot) before you go back ([#335](https://github.com/mark-me/mnemosynce/issues/335))
+
+### 🐛 Fixed
+
+- A store or an SQLite database in the source, with a `]` or a backslash in its name but no `*`, `?` or `[`, was not left out of the backup ([#381](https://github.com/mark-me/mnemosynce/issues/381))
 
 ## 📦 v1.8.0 {#v180}
 

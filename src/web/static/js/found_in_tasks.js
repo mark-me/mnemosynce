@@ -1,4 +1,4 @@
-/* The databases and apps in the sources of tasks that are in the configuration: what the Tasks
+/* The databases, apps and large files in the sources of tasks that are in the configuration: what the Tasks
  * page and the wizard's Machines step share. A task here has its name, "look" (where to ask
  * what is in its source; web/found_in_source.py answers), "edit" (its form) and, when it is to
  * be shown, "source". Everything from the server goes into the page as text.
@@ -21,7 +21,7 @@
     } catch (err) {
       if (!signal.aborted) console.warn("Could not look in the source", err);
       return { found: [], more: "", unseen: [], failed: true,
-               says: _("Could not look for databases in the source.") };
+               says: _("Could not look in the source.") };
     }
   }
 
@@ -48,7 +48,12 @@
     const more = [result.says, result.more, ...result.unseen].filter(Boolean).join(" ");
     if (more) item.append(element("div", "text-break", more));
     if (result.found.length) {
-      item.append(element("div", "", _("A copy of a database that is in use may not work after a restore.")));
+      const has = (kind) => result.found.some((one) => one.kind === kind);
+      const why = [
+        has("database") && _("A copy of a database that is in use may not work after a restore."),
+        has("large") && _("Each snapshot keeps a large file that changed again as a whole."),
+      ];
+      item.append(element("div", "", why.filter(Boolean).join(" ")));
       const link = element("a", "", _("See what to do in the task"));
       link.href = task.edit;
       link.setAttribute("aria-label", `${link.textContent}: ${task.name}`);

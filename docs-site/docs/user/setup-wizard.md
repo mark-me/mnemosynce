@@ -96,7 +96,7 @@ The mail server and its password are not set in the wizard but where you start M
 
 #### Databases on another machine {#databases-on-another-machine}
 
-Once the test of a machine has passed, Mnemosynce looks in the sources of the tasks there. Its card names the databases and apps it finds:
+Once the test of a machine has passed, Mnemosynce looks in the sources of the tasks there. Its card names the databases, apps and [large files that keep changing](large-files.md) it finds:
 
 ![The test of a machine that passed, with two databases in the source of a task](../images/screens/wizard-found-light.webp#only-light){ .screenshot loading=lazy }
 ![The test of a machine that passed, with two databases in the source of a task](../images/screens/wizard-found-dark.webp#only-dark){ .screenshot loading=lazy }

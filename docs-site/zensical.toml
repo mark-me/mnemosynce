@@ -37,6 +37,7 @@ nav = [
         { "Paperless-ngx"     = "user/databases/paperless-ngx.md" },
         { "Forgejo and Gitea" = "user/databases/forgejo.md" },
       ]},
+      { "Large files that keep changing" = "user/large-files.md" },
       { "SSH keys"          = "user/ssh-keys.md" },
       { "Scheduling"        = "user/scheduling.md" },
       { "Retention policy"  = "user/retention.md" },
