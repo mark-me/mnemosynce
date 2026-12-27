@@ -27,6 +27,10 @@ FILE_LOG="${4:-${DIR_TASK}/${NAME_SNAPSHOT}_sync_remote.log}"
 # it is gone there too. The list is not sent: copied back to a new local store
 # with only some of its snapshots, it would have the others removed.
 FILE_SYNCED="${DIR_TASK}/synced_remote.lst"
+# The pinned snapshots (pins.py): sent on their own, together with the pins of
+# snapshots that another store sent
+FILE_PINS="pins.json"
+PINS="$(dirname -- "$0")/pins.py"
 SYNCED_HEADER="# destination: ${DIR_TASK_REMOTE}"
 SNAPSHOT_GLOB='[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
 SNAPSHOT_RE='^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
@@ -268,10 +272,10 @@ echo "===== Sync $NAME_SNAPSHOT to $DIR_TASK_REMOTE $(date) =====" > "$FILE_LOG"
 #    a backup that is not complete (.in-progress-<date>, or .replaced-<date>
 #    while a second backup on a day takes its name): it is never sent. The list
 #    of sent snapshots is hidden, which also removes the copy that earlier
-#    versions sent.
+#    versions sent. The pins there stay as they are until step 2.
 if ! remote_rsync -azh --numeric-ids --delete --exclude="/*/${SNAPSHOT_GLOB}/" \
     --exclude="/*/.in-progress-*/" --exclude="/*/.replaced-*/" \
-    --filter="hide /*/${FILE_SYNCED##*/}" \
+    --filter="hide /*/${FILE_SYNCED##*/}" --exclude="/*/${FILE_PINS}" \
     "$DIR_TASK" "${DIR_REMOTE_ROOT}/"; then
     end_when_stopped
     echo "Cannot sync the task folder to $DIR_TASK_REMOTE" >&2
@@ -317,7 +321,34 @@ fi
 newest=${local_snapshots##*$'\n'}
 end_when_stopped
 
-# 2. Each snapshot, oldest first. Snapshots do not change once a newer one
+# 2. The pins. A store that never had one leaves those on the remote alone, and
+#    the pin of a snapshot that only the remote has, sent by another store, is
+#    kept there: this may be a new store, and that the only copy.
+send_pins() {
+    [[ -f "${DIR_TASK}/${FILE_PINS}" ]] || return 0
+    local theirs merged snapshot sent=0
+    local -a others=()
+    theirs=$(remote_sh 'cd "$1" || exit 1; [ ! -f "$2" ] || cat -- "$2"' "$FILE_PINS") || return 1
+    while read -r snapshot; do
+        [[ -n "$snapshot" ]] || continue
+        contains "$local_snapshots" "$snapshot" || contains "$synced" "$snapshot" \
+            || others+=("$snapshot")
+    done <<< "$remote_snapshots"
+    merged=$(mktemp) || return 1
+    printf '%s' "$theirs" | python3 -I "$PINS" merge "$DIR_TASK" "${others[@]}" > "$merged" \
+        && chmod 644 -- "$merged" \
+        && remote_rsync -ptz "$merged" "${DIR_TASK_REMOTE}/${FILE_PINS}" || sent=1
+    rm -f -- "$merged"
+    return "$sent"
+}
+if ! send_pins; then
+    end_when_stopped
+    echo "Cannot send which snapshots are pinned to $DIR_TASK_REMOTE" >&2
+    log "Cannot send which snapshots are pinned to $DIR_TASK_REMOTE"
+    exit 1
+fi
+
+# 3. Each snapshot, oldest first. Snapshots do not change once a newer one
 #    exists, so one that is already complete on the remote is skipped; the
 #    newest is always synced, as a second run on the same day updates it.
 already_complete() {  # <snapshot>
@@ -425,7 +456,7 @@ write_synced() {  # <snapshots still to remove>
 write_synced "$to_remove"
 end_when_stopped
 
-# 3. Snapshots that retention removed locally are removed on the remote too, but
+# 4. Snapshots that retention removed locally are removed on the remote too, but
 #    only when everything else succeeded.
 if [[ $status -eq 0 ]]; then
     not_removed=""

@@ -31,6 +31,7 @@ from backup_server.database import (
     INTERRUPTED_STEP,
     NOT_REACHED_STEP,
 )
+from backup_server.pins import PINNED_TODAY
 from backup_server.space import NO_SNAPSHOT
 from backup_server.stop import NOT_RUN_STEP, PREVIOUS_FAILED, STOPPED_SPACE, STOPPED_STEP
 from web.clock import show_unix
@@ -448,6 +449,7 @@ def _index_steps_by_run(step_rows: list[sqlite3.Row]) -> dict[tuple[object, obje
                 "skipped": row["dt_step_end"] in (None, row["dt_step_start"]),
                 "interrupted": row["skip_reason"] == INTERRUPTED_STEP,
                 "stopped": row["skip_reason"] in (STOPPED_STEP, STOPPED_SPACE),
+                "pinned": row["skip_reason"] == PINNED_TODAY,
                 "not_run": row["skip_reason"] == NOT_RUN_STEP,
                 "not_reached": row["skip_reason"] == NOT_REACHED_STEP,
                 "after_failure": row["skip_reason"] in _AFTER_A_FAILURE,
@@ -460,8 +462,8 @@ def get_step_estimates(db_path: Path, step: str = "backup", runs: int = 5) -> di
     """Return how long *step* usually takes, per task, for the progress bars.
 
     The estimate is the median duration of the step in the task's last *runs*
-    successful runs of that step. A median is not thrown off by one unusually
-    slow run, such as the first backup of a task.
+    successful runs of that step; one that took no time did not run. A median is
+    not thrown off by one unusually slow run, such as the first backup of a task.
 
     Args:
         db_path (Path): Filesystem path to the SQLite dashboard database.
@@ -496,7 +498,7 @@ def _step_estimates(conn: sqlite3.Connection, step: str, runs: int) -> dict[str,
                    ) AS recent
             FROM task_run
             WHERE id_step = ? AND success_step = 1
-              AND dt_step_start IS NOT NULL AND dt_step_end >= dt_step_start
+              AND dt_step_start IS NOT NULL AND dt_step_end > dt_step_start
         )
         WHERE recent <= ?
         """,

@@ -1,0 +1,56 @@
+{% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/retention" %}
+{% set help_anchor = "pin-a-snapshot" %}
+{% set title = _("Pinned: %(name)s", name=snapshot) if note is not none else _("Pin %(name)s", name=snapshot) %}
+{% block title %}{{ title }} - {{ task }} - Mnemosynce{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0"><i class="bi bi-pin-angle me-2" aria-hidden="true"></i>{{ title }}
+    <span class="badge bg-secondary fw-normal ms-1">{{ task }}</span>
+    {{ help.page_help(help_page, help_anchor) }}</h1>
+  <a href="{{ url_for('snapshots.task', task=task) }}" class="btn btn-sm btn-outline-secondary ms-auto">
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Snapshots") }}
+  </a>
+</div>
+
+<div class="card shadow-sm mb-3" style="max-width: 44rem">
+  <div class="card-body">
+    <div id="what-it-means">
+      <p class="mb-2">{{ _("A pinned snapshot stays in both stores until you unpin it, whatever the retention says. It keeps the space it takes.") }}</p>
+      {% if today %}
+      <p class="mb-2"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ _("This is the snapshot of today. While it is pinned, the task makes no other backup today, by the schedule or by hand.") }}</p>
+      {% endif %}
+    </div>
+    <form method="post" action="{{ url_for('snapshots.save_pin', task=task, snapshot=snapshot) }}" aria-describedby="what-it-means">
+      {{ csrf_field() }}
+      <label class="form-label fw-semibold" for="note">{{ _("Note") }} <span class="fw-normal text-body-secondary">{{ _("(optional)") }}</span></label>
+      <input type="text" class="form-control mb-3" id="note" name="note" value="{{ note or '' }}"
+             maxlength="{{ longest }}" placeholder="{{ _('Such as: before the upgrade') }}" autocomplete="off">
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-{{ 'floppy' if note is not none else 'pin-angle' }} me-1" aria-hidden="true"></i>{{ _("Save the note") if note is not none else _("Pin the snapshot") }}</button>
+        <a href="{{ url_for('snapshots.task', task=task) }}" class="btn btn-outline-secondary">{{ _("Cancel") }}</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if note is not none %}
+<div class="card shadow-sm" style="max-width: 44rem">
+  <div class="card-body">
+    <h2 class="h6">{{ _("Unpin") }}</h2>
+    <p class="mb-3" id="what-unpinning-means">
+      {% if until %}{{ _("The retention then keeps it until %(day)s, by the numbers of the task as they are now.", day=until | day) }}
+      {% else %}<i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ _("No rule of the retention keeps this snapshot any more: once unpinned, the next backup removes it from both stores. Nothing brings it back.") }}{% endif %}
+      {% if today %}{{ _("The next backup of today replaces it.") }}{% endif %}
+    </p>
+    <form method="post" action="{{ url_for('snapshots.unpin', task=task, snapshot=snapshot) }}">
+      {{ csrf_field() }}
+      <button type="submit" class="btn {{ 'btn-outline-secondary' if until else 'btn-outline-danger' }}" aria-describedby="what-unpinning-means">
+        <i class="bi bi-pin-angle me-1" aria-hidden="true"></i>{{ _("Unpin the snapshot") }}</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

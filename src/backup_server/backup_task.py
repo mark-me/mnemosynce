@@ -10,8 +10,10 @@ import tempfile
 import time
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
+from . import pins
 from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT, exclude_list
 from .database import REMOTE, STEPS, LogDB
 from .dumps import (
@@ -304,8 +306,13 @@ class BackupTask:
             yield locked
 
     def _run_steps(self) -> dict:
-        """Run backup, retention and sync in order; the caller holds the task lock."""
-        if not self._test_locations_local() and not self._asked_to_stop():
+        """Run backup, retention and sync in order; the caller holds the task lock. On the day
+        of a pinned snapshot no backup is made, so its source need not be there."""
+        try:
+            pinned = self._pinned_today()
+        except pins.PinsError as exc:
+            return self._not_started(str(exc))
+        if not pinned and not self._test_locations_local() and not self._asked_to_stop():
             return self._not_started(
                 self._unreachable
                 or f"Source or local destination not reachable "
@@ -314,7 +321,7 @@ class BackupTask:
 
         success = True
         for step_name, run in (
-            ("backup", self._backup),
+            ("backup", self._leave_pinned if pinned else self._backup),
             ("retention", self._apply_retention_policy),
             ("sync", self._reach_and_sync_remote),
         ):
@@ -360,6 +367,33 @@ class BackupTask:
     # ------------------------------------------------------------------
     # Steps
     # ------------------------------------------------------------------
+
+    def _pinned_today(self) -> bool:
+        """Whether the snapshot of today is there and pinned; a new backup would replace it.
+        A pin whose snapshot was removed by hand goes, as it is not for the next one.
+
+        Raises:
+            pins.PinsError: When there is one of today, and nobody can say if it is pinned.
+                Without one the backup is made, and the retention then says what is wrong.
+        """
+        task_dir = Path(self._ensure_dir_path(self._dir_local)) / self._name
+        today = task_dir / date.today().isoformat()
+        try:
+            pins.forget_removed(task_dir)
+            return today.is_dir() and today.name in pins.read(task_dir)
+        except pins.PinsError:
+            if today.is_dir():
+                raise
+        except OSError:
+            logger.warning("Cannot write which snapshots of '%s' are pinned", self._name,
+                           exc_info=True)
+        return False
+
+    def _leave_pinned(self) -> bool:
+        """The backup step on the day of a pinned snapshot: nothing runs, and that is no
+        failure. The steps after it go on."""
+        self._skip_step("backup", pins.PINNED_TODAY, success=True)
+        return True
 
     def _backup(self) -> bool:
         """Run the main backup step for this task and return whether it succeeded.
@@ -519,7 +553,12 @@ class BackupTask:
         """
         task_dir = Path(self._dir_local) / self._name
         names = [p.name for p in task_dir.iterdir()] if task_dir.is_dir() else []
-        if reason := doubtful_dates(names, last_left(task_dir)):
+        reason = doubtful_dates(names, last_left(task_dir))
+        try:
+            pins.read(task_dir)
+        except pins.PinsError as exc:
+            reason = str(exc)
+        if reason:
             logger.error(f"Task '{self._name}': {reason}")
             self._skip_step("retention", reason=reason)
             return False
@@ -983,8 +1022,9 @@ class BackupTask:
             )
         return f"Host '{host}' answers ping, but SSH as '{user}' failed{detail}"
 
-    def _skip_step(self, step_name: str, reason: str = PREVIOUS_FAILED) -> None:
-        """Record a step that did not run, with *reason*."""
+    def _skip_step(self, step_name: str, reason: str = PREVIOUS_FAILED,
+                   success: bool = False) -> None:
+        """Record a step that did not run, with *reason*; *success* when it did not have to."""
         self._event(
             f"Task '{self._name}' step '{step_name}' skipped: {reason}",
             "step_skipped", step=step_name,
@@ -994,7 +1034,7 @@ class BackupTask:
             "step": step_name,
             "dir_from": self._dir_source,
             "dir_to": self._dir_local,
-            "success": False,
+            "success": success,
             "dt_start": now,
             "dt_end": now,
             "time_elapsed": "00:00:00",

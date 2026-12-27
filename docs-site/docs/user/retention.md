@@ -4,7 +4,7 @@ icon: lucide/calendar-days
 
 # Retention policy
 
-Old snapshots are removed by themselves, so the disk does not fill up. After each backup, Mnemosynce keeps a snapshot when one of these rules says so, and removes the others. Unless you set [numbers of your own](#your-own-numbers), these are the rules, for every task:
+Old snapshots are removed by themselves, so the disk does not fill up. After each backup, Mnemosynce keeps a snapshot when one of these rules says so, or when you [pinned](#pin-a-snapshot) it, and removes the others. Unless you set [numbers of your own](#your-own-numbers), these are the rules, for every task:
 
 | Rule | Keeps |
 |------|-------|
@@ -59,6 +59,35 @@ The save itself removes nothing either. The next backup of the task does, from t
 
     An older version ignores `retention` and keeps by the default numbers. Its first backup removes what you chose to keep longer, from both stores. Switch the schedule off before you go back, if you want to keep those snapshots.
 
+## :lucide-pin: Pin a snapshot {#pin-a-snapshot}
+
+A snapshot that matters more than its date says, such as the one from just before a large upgrade, you can pin. It then stays in both stores until you unpin it, whatever the rules say.
+
+On the [Snapshots page](restoring.md#browsing-a-snapshot-in-the-web-ui) of a task, choose **:lucide-pin: Pin** in the menu of the snapshot, **:lucide-ellipsis:**. A note can go with it, such as *before the upgrade*. The list shows it next to the snapshot, with a badge *Pinned*.
+
+![Pinning a snapshot, with a note, and what unpinning it would mean](../images/screens/pin-light.webp#only-light){ .screenshot loading=lazy }
+![Pinning a snapshot, with a note, and what unpinning it would mean](../images/screens/pin-dark.webp#only-dark){ .screenshot loading=lazy }
+
+**Unpin, or change the note**, in the same menu, opens the page again. It says until when the rules keep the snapshot once it is unpinned, or that the next backup removes it.
+
+- **The other snapshots stay as they would without the pin.** A pinned one counts for the rules as any other.
+- **It keeps its space.** What removing it would free is under [Where the space goes](space.md).
+- **While a backup of the task runs** you cannot pin or unpin. Try again when it is done.
+
+### The snapshot of today {#pinned-today}
+
+A second backup on a day normally replaces the snapshot of that day. While that snapshot is pinned, the task makes no other backup that day, by the schedule or by hand, and its command before the backup does not run. That is not a failure: the history and the email report say why there was no backup. The old snapshots are still cleaned up and the sync still runs. The next day the backups go on as usual.
+
+### Where the pins are kept
+
+In `pins.json` in the task's folder on the local store. The next backup brings it to the remote store. A new, empty local store does not remove the pins that are there.
+
+When the file cannot be read, no snapshot is removed and the run fails, with the reason in the [history](monitoring.md#full-history). Correct the file, or remove it to go on without pins.
+
+!!! warning "Going back to a version before v1.9.0"
+
+    An older version does not know pins: its first backup removes a pinned snapshot that no rule keeps, from both stores. Copy the snapshot somewhere else first.
+
 ## :lucide-calendar-check: Until when a snapshot is kept
 
 The **Kept** column on the [Snapshots page](restoring.md#browsing-a-snapshot-in-the-web-ui) of a task, and on its page under [Where the space goes](space.md), shows per snapshot the rules that keep it, as badges, and the last day they do: *until 2027-12-31*. The first backup after that day removes it. Below the table is what each badge means. Both follow the numbers of that task. With the default numbers the date is:
@@ -70,7 +99,7 @@ The **Kept** column on the [Snapshots page](restoring.md#browsing-a-snapshot-in-
 | Monthly | The last day of the same month a year later |
 | Yearly | 31 December, 5 years later |
 
-A snapshot with more than one rule, such as the first snapshot of a year, which is also the first of its month, is kept until the latest of them. *Goes at the next backup* means no rule keeps it any more: the next backup removes it.
+A snapshot with more than one rule, such as the first snapshot of a year, which is also the first of its month, is kept until the latest of them. *Goes at the next backup* means no rule keeps it any more: the next backup removes it. A [pinned](#pin-a-snapshot) snapshot shows *Pinned* and its note instead, as it has no last day.
 
 ## :lucide-clock-alert: When the server's clock is wrong {#wrong-clock}
 

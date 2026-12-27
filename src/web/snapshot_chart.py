@@ -6,10 +6,13 @@ colour of the retention rule that keeps it, and the total per rule.
 reads no snapshot.
 """
 
+from collections.abc import Collection
+
 from backup_server.retention import RULES
 from web.dashboard_data import format_bytes
 from web.i18n import _, day
 
+PINNED = "pinned"
 NO_RULE = "none"
 
 # In the oldest snapshot everything is new. Its bar is cut off when it is more
@@ -22,27 +25,32 @@ CUT_WIDTH = 75
 def labels() -> dict[str, str]:
     """What each rule is called."""
     return {"daily": _("Daily"), "weekly": _("Weekly"), "monthly": _("Monthly"),
-            "yearly": _("Yearly"), NO_RULE: _("Goes at the next backup")}
+            "yearly": _("Yearly"), PINNED: _("Pinned"), NO_RULE: _("Goes at the next backup")}
 
 
-def _rule(kept: dict | None) -> str:
-    """The heaviest rule that keeps a snapshot, so it counts for one only."""
+def _rule(kept: dict | None, pinned: bool) -> str:
+    """What keeps a snapshot longest, so it counts for one only: a pin, else its heaviest
+    rule."""
+    if pinned:
+        return PINNED
     names = kept["rules"] if kept else []
     return max(names, key=RULES.index) if names else NO_RULE
 
 
-def _details(name: str, space: dict, kept: dict | None) -> str:
+def _details(name: str, space: dict, kept: dict | None, pinned: bool) -> str:
     """A bar's figures in words, one per line, for its tooltip."""
     until = kept["until"] if kept else None
     return "\n".join([
         _("%(name)s: %(size)s added", name=name, size=format_bytes(space["added"])),
         _("As a full copy: %(size)s", size=format_bytes(space["full_copy"])),
         _("Freed when deleted: %(size)s", size=format_bytes(space["freed"])),
+        _("Pinned: kept until you unpin it") if pinned else
         _("Kept until %(day)s", day=day(until)) if until else labels()[NO_RULE],
     ])
 
 
-def chart(names: list[str], spaces: dict[str, dict], kept: dict[str, dict]) -> dict | None:
+def chart(names: list[str], spaces: dict[str, dict], kept: dict[str, dict],
+          pinned: Collection[str] = ()) -> dict | None:
     """The chart of a task's snapshots.
 
     Args:
@@ -50,6 +58,7 @@ def chart(names: list[str], spaces: dict[str, dict], kept: dict[str, dict]) -> d
         spaces: Per snapshot its figures as last counted, ``added``,
             ``full_copy`` and ``freed``; none for one not counted yet.
         kept: Per snapshot how long it is kept, from ``retention.retention()``.
+        pinned: The snapshots that are pinned.
 
     Returns:
         ``bars``, one per snapshot in the order of *names*: ``name``, ``rule``,
@@ -75,17 +84,18 @@ def chart(names: list[str], spaces: dict[str, dict], kept: dict[str, dict]) -> d
     called = labels()
     bars, sums = [], {}
     for name in names:
-        rule = _rule(kept.get(name))
+        rule = _rule(kept.get(name), name in pinned)
         counted = name in added
         bars.append({
             "name": name, "rule": rule, "label": called[rule],
             "added": format_bytes(added[name]) if counted else "",
             "width": width(name) if counted else 0,
             "cut": cut and name == oldest,
-            "details": _details(name, spaces[name], kept.get(name)) if counted else "",
+            "details": _details(name, spaces[name], kept.get(name), name in pinned)
+            if counted else "",
         })
         if counted:
             sums[rule] = sums.get(rule, 0) + added[name]
     totals = [{"rule": rule, "label": called[rule], "added": format_bytes(sums[rule])}
-              for rule in (*RULES, NO_RULE) if rule in sums]
+              for rule in (*RULES, PINNED, NO_RULE) if rule in sums]
     return {"bars": bars, "totals": totals, "cut": cut}

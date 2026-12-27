@@ -21,6 +21,9 @@ _TEXTS = (
     # Why a step has no result (backup_server.stop, .database and .backup_task)
     N_("Stopped during this step"),
     N_("Not run: the run was stopped"),
+    N_("No new backup: the snapshot of today is pinned"),
+    N_("The file that says which snapshots are pinned cannot be read, so no snapshot is replaced "
+       "or removed: %(path)s. Put it right, or remove it when none is pinned."),
     N_("Not counted: the run was stopped"),
     N_("Interrupted: Mnemosynce stopped during this step"),
     N_("Not run: the run was interrupted"),

@@ -11,7 +11,11 @@
         - {{ _("Run OK?: True") if step.success else _("Run OK?: False") }}
         - {{ _("Run duration: %(time)s", time=_(step.time_elapsed)) }}
 {% endfor %}
-{% endfor %}
+{% endfor %}{% if pinned %}
+{{ pinned_today }}:
+{% for name in pinned %}
+    - {{ name }}
+{% endfor %}{% endif %}
 {% if failures %}
 {{ _("What went wrong") }}:
 {% for line in failures %}

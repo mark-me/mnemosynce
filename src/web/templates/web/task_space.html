@@ -120,7 +120,7 @@
           </td>
           <td class="text-end">{{ s.added_text }}</td>
           <td class="text-end">{{ s.freed_text }}</td>
-          <td>{{ retention.kept(s.kept) }}</td>
+          <td>{{ retention.kept(s.kept, s.pin) }}</td>
         </tr>
         {% else %}
         <tr><td colspan="4" class="text-body-secondary">{{ _("No snapshots yet.") }}</td></tr>
