@@ -62,6 +62,30 @@ flowchart TD
     ROUTES -->|keeps versions in| HISTORY
 ```
 
+## The groups of modules {#groups}
+
+Every module in `src` is in one group, such as *Stores*, *Backup*, *Forms* or *Routes*, and per group it is written down which others it may use. That is in `tests/code_groups.py`, with what each group is for. `tests/test_code_groups.py` reads the imports and keeps to it, on every pull request; an import inside a function counts too.
+
+- **A group only uses groups above it** in that list. So the groups themselves form no circle.
+- **The engine uses nothing of the web app**, and a route uses no other route.
+- **Modules do not use each other in a circle**, also not inside one group.
+- **What does not fit today** is on the lists `EXCEPTIONS` and `CIRCLES`, each with its reason. They only get shorter: the test also fails when one on it is no longer needed.
+
+### Adding a module {#adding-a-module}
+
+Put its name in `tests/code_groups.py`, in the group that says what it is for. When two fit, take the one whose modules change for the same reasons. A module that needs two groups that may not use each other often does two things: split it.
+
+### When the test fails {#when-the-groups-test-fails}
+
+It names the module and the line, what is used there, and why that is not allowed. Then, in this order:
+
+1. **Move what you need.** Something general that happens to be in the other module belongs in a group that both may use.
+2. **Turn it around.** Give the module what it needs as an argument, or have the caller do the last step, such as a route that saves and then starts something.
+3. **Choose another group**, when the module turns out to be about something else than its group.
+4. **Change what a group may use**, or add an exception. Both are choices about the architecture: say why in the pull request.
+
+When it says that an exception fits now, take it off the list.
+
 ## Request lifecycle
 
 A typical page request goes through four layers:
