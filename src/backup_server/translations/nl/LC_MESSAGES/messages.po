@@ -478,6 +478,54 @@ msgstr "Er loopt een backup van taak '%(task)s', gestart vanaf de opdrachtregel:
 
 #: src/backup_server/messages.py
 #, python-format
+msgid "%(files)s came back from snapshot %(snapshot)s, all the same as here"
+msgstr "%(files)s teruggekomen uit snapshot %(snapshot)s, allemaal gelijk aan hier"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(files)s came back from snapshot %(snapshot)s, the same as here"
+msgstr "%(files)s teruggekomen uit snapshot %(snapshot)s, gelijk aan hier"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Tried %(files)s of snapshot %(snapshot)s: %(found)s"
+msgstr "%(files)s van snapshot %(snapshot)s geprobeerd: %(found)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "There is no snapshot of %(task)s on the remote store yet, so there is nothing to try."
+msgstr "Er staat nog geen snapshot van %(task)s op de externe opslag, dus er is niets te proberen."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "No snapshot of %(task)s is whole in both stores yet, so there is nothing to compare with."
+msgstr "Geen snapshot van %(task)s staat al in zijn geheel op beide opslagen, dus er is niets om mee te vergelijken."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Snapshot %(snapshot)s has no file of at most %(size)s, so there is nothing to try."
+msgstr "Snapshot %(snapshot)s heeft geen bestand van hoogstens %(size)s, dus er is niets te proberen."
+
+#: src/backup_server/messages.py
+msgid "The trial was stopped."
+msgstr "De proef is gestopt."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The trial stopped on an error: %(error)s"
+msgstr "De proef stopte door een fout: %(error)s"
+
+#: src/backup_server/messages.py
+msgid "the login may not read there"
+msgstr "de gebruiker mag daar niet lezen"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "A run of task '%(task)s' is going, from the command line: nothing was tried. Try again when it has finished."
+msgstr "Taak '%(task)s' draait al vanaf de opdrachtregel: er is niets geprobeerd. Probeer het opnieuw als die klaar is."
+
+#: src/backup_server/messages.py
+#, python-format
 msgid "The password needs at least %(count)s characters."
 msgstr "Het wachtwoord moet minstens %(count)s tekens hebben."
 
@@ -1049,6 +1097,11 @@ msgstr "%(count)s toegevoegd"
 #, python-format
 msgid "%(count)s removed"
 msgstr "%(count)s verwijderd"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s not readable"
+msgstr "%(count)s niet leesbaar"
 
 #: src/backup_server/messages.py
 #, python-format

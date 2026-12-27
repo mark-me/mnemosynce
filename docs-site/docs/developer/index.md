@@ -37,6 +37,7 @@ mnemosynce/
 │   │   ├── export_file.py             # The encrypted export of a server: makes and opens it
 │   │   ├── settings_copy.py           # The copy of the settings on the remote store
 │   │   ├── check.py                   # Checks a snapshot against the remote store or the source
+│   │   ├── trial.py                   # Fetches a few files from the remote store and compares them
 │   │   ├── stop.py                    # Stops a run that is going, from the web UI
 │   │   ├── mail_server.py             # Gmail or any SMTP server, from the environment
 │   │   ├── notify.py                  # Push notifications: ntfy, Gotify or a webhook

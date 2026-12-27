@@ -114,6 +114,21 @@ code=$?
 case $code in 0|23|24) echo end ;; *) exit $code ;; esac
 """
 
+# $3 is the snapshot, and what follows are paths in it. A path is said by its number, as a name can
+# hold a line break
+_PRESENT = INTO_TASK + r"""
+cd -- "./$3" 2>/dev/null || {
+    if [ -d "./$3" ]; then fail unread; else fail gone; fi
+}
+shift 3
+at=0
+for path in "$@"; do
+    if [ -e "./$path" ] || [ -L "./$path" ]; then echo "$at"; fi
+    at=$((at + 1))
+done
+echo end
+"""
+
 # rsync counts: it would copy to a name that is not there, and with -n does nothing
 _MEASURE = TO_ENTRY + r"""
 if [ -d "./$4" ]; then echo 'kind dir'
@@ -183,6 +198,23 @@ def folder(store: str, task: str, snapshot: str, path: str = "", ssh_config: Pat
     entries = [entry for line in lines if not line.startswith("unread ")
                and (entry := entry_of(line)) and entry.name != "."]
     return as_shown(replace(entry, readable=entry.name not in unread) for entry in entries)
+
+
+def present(store: str, task: str, snapshot: str, paths: list[str],
+            ssh_config: Path | None = None, stop: StopSignal | None = None,
+            timeout: float = TIME_LIMIT) -> set[int]:
+    """Which of *paths* are in the snapshot, by their place in the list. For a few paths, that
+    come from a snapshot; the other arguments are those of ``folder()``.
+
+    Raises:
+        NotInSnapshot: The snapshot is not there.
+        PermissionError: The login may not go into it.
+        CannotLook, Stopped: As ``snapshots()``.
+    """
+    lines = _look(store, _PRESENT, [task, snapshot, *paths], ssh_config, stop, timeout)
+    if lines is None:
+        raise NotInSnapshot(snapshot)
+    return {int(line) for line in lines if line.isdigit()}
 
 
 def measure(store: str, task: str, snapshot: str, path: str, ssh_config: Path | None = None,

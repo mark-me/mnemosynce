@@ -120,6 +120,19 @@ _TEXTS = (
     N_("The restore stopped on an error: %(error)s"),
     N_("A run of task '%(task)s' is going, from the command line: nothing was restored. "
        "Try again when it has finished."),
+    # A trial of a restore (backup_server.trial)
+    N_("%(files)s came back from snapshot %(snapshot)s, all the same as here"),
+    N_("%(files)s came back from snapshot %(snapshot)s, the same as here"),
+    N_("Tried %(files)s of snapshot %(snapshot)s: %(found)s"),
+    N_("There is no snapshot of %(task)s on the remote store yet, so there is nothing to try."),
+    N_("No snapshot of %(task)s is whole in both stores yet, so there is nothing to compare "
+       "with."),
+    N_("Snapshot %(snapshot)s has no file of at most %(size)s, so there is nothing to try."),
+    N_("The trial was stopped."),
+    N_("The trial stopped on an error: %(error)s"),
+    N_("the login may not read there"),
+    N_("A run of task '%(task)s' is going, from the command line: nothing was tried. "
+       "Try again when it has finished."),
     # An export, and the copy of the settings on the remote store (backup_server.export_file
     # and .settings_copy)
     N_("The password needs at least %(count)s characters."),
@@ -331,7 +344,7 @@ def _found(text: str) -> str:
     words = {"missing": _("%(count)s missing"), "extra": _("%(count)s extra"),
              "different": _("%(count)s different"), "damaged": _("%(count)s damaged"),
              "changed": _("%(count)s changed"), "added": _("%(count)s added"),
-             "removed": _("%(count)s removed")}
+             "removed": _("%(count)s removed"), "unreadable": _("%(count)s not readable")}
     each = []
     for part in kinds.split(", "):
         count, _space, kind = part.partition(" ")
