@@ -19,6 +19,17 @@ The [setup wizard](setup-wizard.md) names them too, and so does [**Look for data
 - **From the source**, when there are fewer snapshots: a virtual disk of 1 GB or more, such as `.qcow2`, `.vmdk`, `.vdi` or `.vhdx`. It has not seen the file change yet, so it says *probably*.
 - **Not named** is a large file that stays the same, such as a film, a file with another name each day, what the task leaves out, and the dump that it makes.
 
+### On the space page {#on-the-space-page}
+
+The [space page](space.md) of a task names the files that its snapshots keep again and again, the most expensive first:
+
+![Two large files on the space page, with their size, how often they changed, what all copies take and what you chose](../images/screens/space-large-light.webp#only-light){ .screenshot loading=lazy }
+![Two large files on the space page, with their size, how often they changed, what all copies take and what you chose](../images/screens/space-large-dark.webp#only-dark){ .screenshot loading=lazy }
+
+- **All copies** is what the file takes in all snapshots together on the local store. The remote store has the same snapshots, so it takes as much there.
+- **Your choice** says *Not decided yet*, and **Decide in the task** then opens the task form. A file that you keep is still named, as it still takes the space: *You keep it*. A dash means there is nothing to choose, for example because the task leaves the file out by now or it belongs to a database.
+- The figures are of the last backup. A file that you left out is gone from the list after the next one.
+
 ## :lucide-mouse-pointer-click: What you can choose {#keep-it}
 
 - **Leave it out** adds that one file to **Leave out**. There is then no backup of it. Snapshots that have it keep it until [the retention](retention.md) removes them.

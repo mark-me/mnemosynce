@@ -4,6 +4,7 @@ file only, ``keep_large_files`` in the configuration, and what the form and the 
 ``test_large_files.py`` has how they are found, and ``test_look_in_browser.py`` the buttons.
 """
 
+import re
 import shutil
 
 import pytest
@@ -178,3 +179,41 @@ def test_keeping_is_saved_with_the_task_and_taken_back(client, vms):
     client.post("/tasks/save", data=FORM)
     assert vms.read_text() == before
     assert 'id="keep-row" hidden>' in client.get("/tasks/vms/edit").text
+
+
+def _row(page: str) -> str:
+    """The rows of the large files on the space page, as text."""
+    _, _, card = page.partition('id="large-files"')
+    return " ".join(re.sub(r"<[^>]+>", " ", card.partition("</section>")[0]).split())
+
+
+def test_the_space_page_names_it_and_leads_to_the_task(client, vms):
+    page = client.get("/dashboard/space/vms").text
+    assert "vm/a b.qcow2 60 GB 6 of the last 7 snapshots 410 GB Not decided yet" in _row(page)
+    assert 'href="/tasks/vms/edit">Decide in the task</a>' in page
+    assert 'id="large-files"' not in client.get("/dashboard/space/vms?store=remote").text
+
+
+@pytest.mark.parametrize("change, says", [
+    ({"keep_large_files": "vm/a b.qcow2"}, "You keep it"), ({"excludes": "*.qcow2"}, "—")])
+def test_the_space_page_still_names_what_is_decided(client, vms, change, says):
+    client.post("/tasks/save", data={**FORM, **change})
+    page = client.get("/dashboard/space/vms").text
+    assert f"410 GB {says} " in _row(page) and "Decide in the task" not in page
+
+
+def test_the_space_page_of_a_task_that_is_gone_or_has_no_large_file(client, app, vms):
+    config = yaml.safe_load(vms.read_text())
+    vms.write_text(yaml.dump({**config, "tasks": [{**config["tasks"][0], "name": "other"}]}))
+    page = client.get("/dashboard/space/vms").text
+    assert "vm/a b.qcow2" in _row(page) and "Decide in the task" not in page
+    assert 'id="large-files"' not in client.get("/dashboard/space/other").text
+
+
+def test_the_space_page_shows_ten_and_says_how_many_more(client, app, vms):
+    with LogDB(app.config["DB_PATH"]) as db, db.db:
+        db._insert_space("vms", {
+            "dt_counted": 2.0, "used": 1, "full_copies": 1, "snapshots": [],
+            "changing": [vars(one) for one in _changing(*(f"{n}.img" for n in range(12)))]})
+    row = _row(client.get("/dashboard/space/vms").text)
+    assert row.count(".img") == 10 and "And 2 more." in row

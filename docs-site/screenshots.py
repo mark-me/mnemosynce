@@ -655,6 +655,51 @@ def _a_large_file_in_the_snapshots() -> Callable[[], None]:
     return undo
 
 
+def _figures(log_db, total: tuple, snapshots: list[tuple]) -> None:
+    """Put other figures in the last count of nextcloud: used, full copies and when, and of
+    each snapshot what it added, what deleting it would free, its full copy and its name."""
+    log_db.db.execute("UPDATE space_count SET used = ?, full_copies = ? "
+                      "WHERE id_task = 'nextcloud' AND dt_counted = ?", total)
+    log_db.db.executemany("UPDATE snapshot_space SET added = ?, freed = ?, full_copy = ? "
+                          "WHERE id_task = 'nextcloud' AND snapshot = ?", snapshots)
+
+
+def _large_files_on_the_space_page() -> Callable[[], None]:
+    """The snapshots of nextcloud keep two such files: one to decide about, and one to keep."""
+    from backup_server.database import LogDB
+    from backup_server.large_files import ChangingFile
+    from web import large_in_source
+
+    files = [ChangingFile("data/me/files/Machines/windows.qcow2", 60 * 10**9, 6, 7, 410 * 10**9),
+             ChangingFile("data/me/files/Mail/archive.pst", 8 * 10**9, 4, 7, 40 * 10**9)]
+    asked, is_kept = large_in_source._asked, large_in_source.is_kept
+    large_in_source._asked = lambda *_args: files[:1]
+    large_in_source.is_kept = lambda path, _task: path == files[1].path
+    with LogDB(str(DATA / "log.db")) as log_db, log_db.db:
+        log_db.db.executemany(
+            "INSERT INTO changing_file (id_task, path, size, changed, compared, copies) "
+            "VALUES ('nextcloud', :path, :size, :changed, :compared, :copies)",
+            [vars(one) for one in files])
+        # The other figures of the page go with it: the newest 7 snapshots have both files
+        total = log_db.db.execute("SELECT MAX(dt_counted), used, full_copies FROM space_count "
+                                  "WHERE id_task = 'nextcloud'").fetchone()
+        rows = log_db.db.execute(
+            "SELECT added, freed, full_copy, snapshot FROM snapshot_space "
+            "WHERE id_task = 'nextcloud' ORDER BY snapshot DESC LIMIT 7").fetchall()
+        copies, size = sum(one.copies for one in files), sum(one.size for one in files)
+        _figures(log_db, (total[1] + copies, total[2] + 7 * size, total[0]),
+                 [(added + copies // 7, freed + copies // 7, full + size, name)
+                  for added, freed, full, name in rows])
+
+    def undo() -> None:
+        large_in_source._asked, large_in_source.is_kept = asked, is_kept
+        with LogDB(str(DATA / "log.db")) as log_db, log_db.db:
+            log_db.db.execute("DELETE FROM changing_file WHERE id_task = 'nextcloud'")
+            _figures(log_db, (total[1], total[2], total[0]), rows)
+
+    return undo
+
+
 def _databases_in_the_tasks() -> Callable[[], None]:
     """The same in the task of the laptop only; the others have none."""
     from backup_server.look import Look
@@ -715,6 +760,8 @@ def screens(app) -> list[Screen]:
                wait="#progress-card:visible"),
         Screen("history", "/activity/", selector="#history-list"),
         Screen("space", "/dashboard/space/nextcloud"),
+        Screen("space-large", "/dashboard/space/nextcloud", setup=_large_files_on_the_space_page,
+               selector="#large-files"),
         Screen("space-remote", "/dashboard/space/nextcloud?store=remote", setup=_missing_figure),
         Screen("snapshots", "/snapshots/documents/"),
         Screen("find", "/snapshots/photos/", prepare=_find, wait="#found:not([hidden])"),

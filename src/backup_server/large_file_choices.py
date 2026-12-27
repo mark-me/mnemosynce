@@ -31,6 +31,11 @@ def to_leave_out(path: str) -> str:
     return f"{pattern[:-1]}[ ]" if pattern.endswith(" ") else pattern
 
 
+def is_kept(path: str, task: dict) -> bool:
+    """Whether the task says to keep the file, and not to ask about it."""
+    return path.strip() in (str(kept).strip() for kept in text_list(task.get("keep_large_files")))
+
+
 def ask_about_disks(task: dict, disks: Iterable[VirtualDisk]) -> list[VirtualDisk]:
     """The virtual disks that a look found in the source of *task* and that are a question. What
     the task leaves out is not in a look."""
@@ -65,7 +70,7 @@ def _with_right_dumps(task: dict) -> dict:
 
 def _is_settled(path: str, task: dict) -> bool:
     """Whether the task keeps the file, or it is a dump that the task makes."""
-    if path.strip() in (str(kept).strip() for kept in text_list(task.get("keep_large_files"))):
+    if is_kept(path, task):
         return True
     for one in each_before(task):
         before = one["before_backup"]

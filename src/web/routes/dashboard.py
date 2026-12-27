@@ -31,6 +31,7 @@ from web.dashboard_data import (
 )
 from web.dashboard_now import now_line
 from web.i18n import _
+from web.large_in_source import on_the_disk
 from web.messages import run_shown, step_name
 from web.missed_runs import missed_run_warnings
 from web.run_state import state as run_state
@@ -298,8 +299,8 @@ def space(task_name: str):
     """The space a task's snapshots take, as counted after its last backup:
     what the task takes, what it would take as full copies, and per snapshot
     what it added, what deleting it would free, and the retention rules that
-    keep it and until when. Of the local store, or with ``?store=remote`` of
-    the remote one."""
+    keep it and until when. Of the local store, with the large files that keep
+    changing, or with ``?store=remote`` of the remote one."""
     db = _db_path()
     config = read_config(current_app)
     # A task that is no longer in the configuration shows by the policy for all tasks
@@ -317,7 +318,8 @@ def space(task_name: str):
     return render_template("web/task_space.html", task_name=task_name,
                            which=chosen, policy=policy, summary=stores[chosen]["summary"],
                            snapshots=stores[chosen]["rows"], errors=stores[chosen]["errors"],
-                           remote_incomplete=bool(stores[REMOTE]["errors"]))
+                           remote_incomplete=bool(stores[REMOTE]["errors"]),
+                           large=on_the_disk(task_name) if chosen == LOCAL else None)
 
 
 def _store_space(totals: dict | None, snapshots: list[dict], policy: Policy,

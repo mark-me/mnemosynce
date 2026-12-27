@@ -332,13 +332,6 @@ msgid "Could not look in the source: %(error)s"
 msgstr "Kon niet in de bron zoeken: %(error)s"
 
 #: src/web/found_in_source.py
-#, python-format
-msgid "And %(num)s more."
-msgid_plural "And %(num)s more."
-msgstr[0] "En nog %(num)s."
-msgstr[1] "En nog %(num)s."
-
-#: src/web/found_in_source.py
 msgid "It did not look everywhere: the time was up."
 msgstr "Er is niet overal gekeken: de tijd was om."
 
@@ -464,6 +457,13 @@ msgstr "Er is geen draaiende container gevonden die deze map gebruikt."
 msgid "Dump to"
 msgstr "Dump naar"
 
+#: src/web/found_in_source.py src/web/large_in_source.py
+#, python-format
+msgid "And %(num)s more."
+msgid_plural "And %(num)s more."
+msgstr[0] "En nog %(num)s."
+msgstr[1] "En nog %(num)s."
+
 #: src/web/found_in_source.py src/web/static/js/tasks_look.js
 msgid "No database, app or large changing file found that needs something."
 msgstr "Geen database, app of groot veranderend bestand gevonden waar iets voor nodig is."
@@ -500,6 +500,19 @@ msgstr[0] ""
 msgstr[1] ""
 "%(task)s: de volgende backup verwijdert %(num)s snapshots. Je ziet welke voordat het wordt "
 "opgeslagen."
+
+#: src/web/large_in_source.py
+msgid "Not decided yet"
+msgstr "Nog niet beslist"
+
+#: src/web/large_in_source.py
+msgid "You keep it"
+msgstr "Je houdt het"
+
+#: src/web/large_in_source.py
+#, python-format
+msgid "%(changed)s of the last %(compared)s snapshots"
+msgstr "%(changed)s van de laatste %(compared)s snapshots"
 
 #: src/web/large_in_source.py
 #, python-format
@@ -1418,10 +1431,6 @@ msgid "A copy of a database that is in use may not work after a restore."
 msgstr "Een kopie van een database die in gebruik is, werkt na terugzetten misschien niet."
 
 #: src/web/static/js/found_in_tasks.js
-msgid "Each snapshot keeps a large file that changed again as a whole."
-msgstr "Elke snapshot bewaart een groot bestand dat veranderde opnieuw in zijn geheel."
-
-#: src/web/static/js/found_in_tasks.js
 msgid "See what to do in the task"
 msgstr "Bekijk in de taak wat je kunt doen"
 
@@ -1429,6 +1438,10 @@ msgstr "Bekijk in de taak wat je kunt doen"
 #: src/web/static/js/tasks_look.js
 msgid "Could not look in the source."
 msgstr "Kon niet in de bron zoeken."
+
+#: src/web/static/js/found_in_tasks.js src/web/templates/web/task_space.html
+msgid "Each snapshot keeps a large file that changed again as a whole."
+msgstr "Elke snapshot bewaart een groot bestand dat veranderde opnieuw in zijn geheel."
 
 #: src/web/static/js/look_in_source.js
 #, python-format
@@ -2139,7 +2152,7 @@ msgid "Remove"
 msgstr "Verwijderen"
 
 #: src/web/templates/web/_before_block.html src/web/templates/web/snapshot_compare.html
-#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_list.html src/web/templates/web/task_space.html
 msgid "File"
 msgstr "Bestand"
 
@@ -2865,13 +2878,13 @@ msgstr "Grote bestanden om te houden"
 msgid "Backed up, and not asked again. Remove a line to be asked again."
 msgstr "Gaan mee in de backup zonder vraag. Haal een regel weg voor een nieuwe vraag."
 
-#: src/web/templates/web/_task_fields.html
-msgid "Large files in the documentation"
-msgstr "Grote bestanden, in de documentatie"
-
 #: src/web/templates/web/_task_fields.html src/web/templates/web/snapshot_browse.html
 msgid "Name"
 msgstr "Naam"
+
+#: src/web/templates/web/_task_fields.html src/web/templates/web/task_space.html
+msgid "Large files in the documentation"
+msgstr "Grote bestanden, in de documentatie"
 
 #: src/web/templates/web/_task_fields.html src/web/templates/web/tasks.html
 msgid "Source"
@@ -3846,6 +3859,7 @@ msgid "All snapshots"
 msgstr "Alle snapshots"
 
 #: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/task_space.html
 msgid "Size"
 msgstr "Grootte"
 
@@ -4507,6 +4521,26 @@ msgstr "%(share)s%% van de volledige kopieën"
 #, python-format
 msgid "of %(size)s"
 msgstr "van %(size)s"
+
+#: src/web/templates/web/task_space.html
+msgid "Large files that keep changing"
+msgstr "Grote bestanden die steeds veranderen"
+
+#: src/web/templates/web/task_space.html
+msgid "Decide in the task"
+msgstr "Beslissen in de taak"
+
+#: src/web/templates/web/task_space.html
+msgid "Changed in"
+msgstr "Veranderd in"
+
+#: src/web/templates/web/task_space.html
+msgid "All copies"
+msgstr "Alle kopieën"
+
+#: src/web/templates/web/task_space.html
+msgid "Your choice"
+msgstr "Jouw keuze"
 
 #: src/web/templates/web/task_space.html
 msgid "New or changed since the snapshot before: the space this backup took"
