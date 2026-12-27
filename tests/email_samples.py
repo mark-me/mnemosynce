@@ -92,9 +92,9 @@ def _status(name: str, steps: list[tuple], minutes: int = 2) -> dict:
     return {**status, "dt_task_start": NOW - 60 * minutes, "dt_task_end": NOW}
 
 
-def _report(db: LogDB, statuses: list[dict], notices=(), checks=()) -> Message:
+def _report(db: LogDB, statuses: list[dict], notices=(), checks=(), no_copy=None) -> Message:
     return EmailReport(TO[0], TO[1][0], db, lambda *_: None, app_log=Path("no log to attach"),
-                       )._compose_mail(statuses, list(notices), list(checks))
+                       )._compose_mail(statuses, list(notices), list(checks), no_copy)
 
 
 GOOD = [("backup", True), ("retention", True), ("sync", True)]
@@ -107,6 +107,12 @@ def _good_run(db: LogDB) -> Message:
 def _good_run_after_a_missed_one(db: LogDB) -> Message:
     return _report(db, [_status("docs", GOOD)],
                    [{"kind": "missed", "task": "docs", "dt": NOW - DAY, "detail": "down"}])
+
+
+def _good_run_without_a_copy(db: LogDB) -> Message:
+    return _report(db, [_status("docs", GOOD)],
+                   no_copy="The copy of the settings could not be sent to the remote store: "
+                           "ssh: connect to host nas port 22: No route to host")
 
 
 def _failed_run(db: LogDB) -> Message:
@@ -142,6 +148,7 @@ SAMPLES = {
     "summary-nothing": _summary,
     "report-good": _good_run,
     "report-after-a-missed-run": _good_run_after_a_missed_one,
+    "report-without-a-copy": _good_run_without_a_copy,
     "report-failed": _failed_run,
     "configuration": lambda db: config_problem.compose(
         config_problem.NOTHING_RUNS,

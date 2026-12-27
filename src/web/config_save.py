@@ -25,6 +25,7 @@ from backup_server.config_file import (
 )
 from backup_server.remote import remote
 from web import config_history as history
+from web import settings_copy
 from web.config_file import ConfigFile, NoSettings, parse, problem_text, read_config, read_file
 from web.i18n import _
 from web.messages import stored
@@ -178,6 +179,7 @@ def save_config(raw: str, source: str, saved: str | None = None, done: str | Non
 
     history.write_config(current_app.config["CONFIG_PATH"], raw, source)
     refresh_jobs(current_app._get_current_object())
+    settings_copy.after_change(current_app._get_current_object())
 
     new_parsed = parse(raw)[0]
     hosts_changed = remote_hosts(new_parsed) != old_hosts

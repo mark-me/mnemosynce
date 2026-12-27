@@ -6,7 +6,7 @@ icon: lucide/key-round
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.11.0](../roadmap.md#v1110) | Planned | [#344](https://github.com/mark-me/mnemosynce/issues/344) | [Move to another server](move-server.md), [Try a restore](try-a-restore.md), [Restoring files](../../user/restoring.md) |
+| [v1.11.0](../roadmap.md#v1110) | In progress | [#344](https://github.com/mark-me/mnemosynce/issues/344) | [Move to another server](move-server.md), [Try a restore](try-a-restore.md), [Restoring files](../../user/restoring.md) |
 
 ## Why
 

@@ -4,7 +4,8 @@ from importlib import metadata
 
 import pytest
 
-from web.version import app_version, release_url
+from config.version import app_version
+from web.version import release_url
 
 
 def test_version_from_the_image(monkeypatch):
@@ -24,7 +25,7 @@ def test_version_is_dev_when_nothing_tells_it(monkeypatch):
     def missing(name):
         raise metadata.PackageNotFoundError(name)
 
-    monkeypatch.setattr("web.version.metadata.version", missing)
+    monkeypatch.setattr("config.version.metadata.version", missing)
     assert app_version() == "dev"
 
 

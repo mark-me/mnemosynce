@@ -34,6 +34,8 @@ mnemosynce/
 │   │   ├── pins.py                    # The pinned snapshots of a task, for the scripts and the pages
 │   │   ├── restore.py                 # Puts a file or folder of a snapshot back in its source
 │   │   ├── remote_restore.py          # The same from the remote store, which it fetches first
+│   │   ├── export_file.py             # The encrypted export of a server: makes and opens it
+│   │   ├── settings_copy.py           # The copy of the settings on the remote store
 │   │   ├── check.py                   # Checks a snapshot against the remote store or the source
 │   │   ├── stop.py                    # Stops a run that is going, from the web UI
 │   │   ├── mail_server.py             # Gmail or any SMTP server, from the environment
@@ -56,7 +58,9 @@ mnemosynce/
 │   │   └── templates/                 # Jinja2 email templates
 │   ├── config/
 │   │   ├── config.py           # Flask config classes (Dev / Test / Production)
-│   │   └── key_hosts.py        # Which hosts each SSH key is for; writes ssh_config
+│   │   ├── files.py            # Writes a file whole, or not at all
+│   │   ├── key_hosts.py        # Which hosts each SSH key is for; writes ssh_config
+│   │   └── version.py          # The version that runs
 │   └── web/
 │       ├── app.py                     # Flask application factory
 │       ├── auth.py                    # Login/logout + login_required decorator
@@ -97,14 +101,15 @@ mnemosynce/
 │       ├── messages.py                # What the engine says, in the language of the page
 │       ├── translations/              # The web UI's texts, and update.py for these and the engine's
 │       ├── config_history.py          # Every version of backup_config.yml, kept on each write
-│       ├── transfer.py                # The encrypted export of the data folder, and its import
+│       ├── transfer.py                # Puts an export of another server in place
+│       ├── settings_copy.py           # Sends the copy of the settings after a change
 │       ├── ssh_keys.py                # The SSH keys there are, and the host keys that are trusted
 │       ├── machines.py                # The other machines, and how far each is, for the Machines page
 │       ├── setup_guard.py             # setup_complete_required decorator
 │       ├── setup_state.py             # The setup checks, and setup_state.json
 │       ├── docs.py                    # The help links, and the help under /help/
 │       ├── vendor.py                  # The libraries the web UI serves itself
-│       ├── version.py                 # The version shown in the web UI
+│       ├── version.py                 # The release page of the version
 │       ├── routes/                    # Flask blueprints (one file per feature area)
 │       ├── static/                    # CSS, scripts, libraries and images
 │       └── templates/web/             # Jinja2 page templates

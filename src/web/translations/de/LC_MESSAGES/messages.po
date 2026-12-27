@@ -4828,37 +4828,6 @@ msgstr ""
 msgid "Add another task"
 msgstr ""
 
-#: src/web/transfer.py
-#, python-format
-msgid "The password needs at least %(count)s characters."
-msgstr ""
-
-#: src/web/transfer.py
-msgid "This is not a Mnemosynce export, or the file is damaged."
-msgstr ""
-
-#: src/web/transfer.py
-#, python-format
-msgid "This export is of a newer format than this version of Mnemosynce reads (%(running)s): update Mnemosynce first."
-msgstr ""
-
-#: src/web/transfer.py
-#, python-format
-msgid "This export comes from Mnemosynce %(exported)s, newer than this one (%(running)s): update Mnemosynce to %(exported)s or later first."
-msgstr ""
-
-#: src/web/transfer.py
-msgid "The password is not the one this export was made with, or the file is damaged."
-msgstr ""
-
-#: src/web/transfer.py
-msgid "The export is damaged: its contents cannot be read."
-msgstr ""
-
-#: src/web/transfer.py
-msgid "The export is damaged: it says nothing of what it holds."
-msgstr ""
-
 #: src/web/zip_archive.py
 #, python-format
 msgid "a symbolic link, to %(place)s"

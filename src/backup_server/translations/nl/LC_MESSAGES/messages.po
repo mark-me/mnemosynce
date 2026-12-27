@@ -477,6 +477,56 @@ msgid "A run of task '%(task)s' is going, from the command line: nothing was res
 msgstr "Er loopt een backup van taak '%(task)s', gestart vanaf de opdrachtregel: er is niets teruggezet. Probeer het opnieuw als die klaar is."
 
 #: src/backup_server/messages.py
+#, python-format
+msgid "The password needs at least %(count)s characters."
+msgstr "Het wachtwoord moet minstens %(count)s tekens hebben."
+
+#: src/backup_server/messages.py
+msgid "This is not a Mnemosynce export, or the file is damaged."
+msgstr "Dit is geen export van Mnemosynce, of het bestand is beschadigd."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "This export is of a newer format than this version of Mnemosynce reads (%(running)s): update Mnemosynce first."
+msgstr "Deze export heeft een nieuwere vorm dan deze versie van Mnemosynce (%(running)s) kan lezen: werk Mnemosynce eerst bij."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "This export comes from Mnemosynce %(exported)s, newer than this one (%(running)s): update Mnemosynce to that version or later first."
+msgstr "Deze export komt van Mnemosynce %(exported)s, nieuwer dan deze (%(running)s): werk Mnemosynce eerst bij naar die versie of later."
+
+#: src/backup_server/messages.py
+msgid "The password is not the one this export was made with, or the file is damaged."
+msgstr "Met dit wachtwoord is de export niet gemaakt, of het bestand is beschadigd."
+
+#: src/backup_server/messages.py
+msgid "The export is damaged: its contents cannot be read."
+msgstr "De export is beschadigd: de inhoud is niet te lezen."
+
+#: src/backup_server/messages.py
+msgid "The export is damaged: it says nothing of what it holds."
+msgstr "De export is beschadigd: er staat niet in wat erin zit."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "No copy of the settings was sent to the remote store %(dest)s: the file .mnemosynce-store is not there. The first backup to it makes that file. If there are backups already, its drive may not be mounted."
+msgstr "Er is geen kopie van de instellingen naar de externe opslag %(dest)s verstuurd: het bestand .mnemosynce-store staat er niet. De eerste backup ernaartoe maakt dat bestand. Zijn er al backups, dan is de schijf misschien niet aangekoppeld."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The copy of the settings could not be made: %(error)s"
+msgstr "De kopie van de instellingen kon niet worden gemaakt: %(error)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The copy of the settings could not be sent to the remote store: %(error)s"
+msgstr "De kopie van de instellingen kon niet naar de externe opslag worden verstuurd: %(error)s"
+
+#: src/backup_server/messages.py
+msgid "only a part of it arrived"
+msgstr "er is maar een deel van aangekomen"
+
+#: src/backup_server/messages.py
 msgid "The restore was stopped before everything was fetched from the remote store. Nothing was changed."
 msgstr "Het terugzetten is gestopt voordat alles van de externe opslag was opgehaald. Er is niets veranderd."
 
@@ -1438,6 +1488,16 @@ msgstr "Eerdere backups die niet zijn afgemaakt"
 #: src/backup_server/templates/status_template.txt
 msgid "Snapshot checks since the last report"
 msgstr "Controles van snapshots sinds het laatste rapport"
+
+#: src/backup_server/templates/status_template.html
+#: src/backup_server/templates/status_template.txt
+msgid "No new copy of the settings on the remote store"
+msgstr "Geen nieuwe kopie van de instellingen op de externe opslag"
+
+#: src/backup_server/templates/status_template.html
+#: src/backup_server/templates/status_template.txt
+msgid "The backups do not need it. The next run tries it again."
+msgstr "De backups hebben die niet nodig. De volgende run probeert het opnieuw."
 
 #: src/backup_server/templates/status_template.html
 #: src/backup_server/templates/status_template.txt

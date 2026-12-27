@@ -4828,37 +4828,6 @@ msgstr "Waarvan een backup wordt gemaakt. Voeg nog een taak toe, of ga verder: l
 msgid "Add another task"
 msgstr "Nog een taak toevoegen"
 
-#: src/web/transfer.py
-#, python-format
-msgid "The password needs at least %(count)s characters."
-msgstr "Het wachtwoord moet minstens %(count)s tekens hebben."
-
-#: src/web/transfer.py
-msgid "This is not a Mnemosynce export, or the file is damaged."
-msgstr "Dit is geen export van Mnemosynce, of het bestand is beschadigd."
-
-#: src/web/transfer.py
-#, python-format
-msgid "This export is of a newer format than this version of Mnemosynce reads (%(running)s): update Mnemosynce first."
-msgstr "Deze export heeft een nieuwere vorm dan deze versie van Mnemosynce (%(running)s) kan lezen: werk Mnemosynce eerst bij."
-
-#: src/web/transfer.py
-#, python-format
-msgid "This export comes from Mnemosynce %(exported)s, newer than this one (%(running)s): update Mnemosynce to %(exported)s or later first."
-msgstr "Deze export komt van Mnemosynce %(exported)s, nieuwer dan deze (%(running)s): werk Mnemosynce eerst bij naar %(exported)s of later."
-
-#: src/web/transfer.py
-msgid "The password is not the one this export was made with, or the file is damaged."
-msgstr "Met dit wachtwoord is de export niet gemaakt, of het bestand is beschadigd."
-
-#: src/web/transfer.py
-msgid "The export is damaged: its contents cannot be read."
-msgstr "De export is beschadigd: de inhoud is niet te lezen."
-
-#: src/web/transfer.py
-msgid "The export is damaged: it says nothing of what it holds."
-msgstr "De export is beschadigd: er staat niet in wat erin zit."
-
 #: src/web/zip_archive.py
 #, python-format
 msgid "a symbolic link, to %(place)s"

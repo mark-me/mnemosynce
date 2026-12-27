@@ -11,9 +11,10 @@ import tarfile
 import pytest
 import yaml
 
+from backup_server import export_file
+from backup_server.export_file import ExportError
 from config import key_hosts
 from web import config_history, runs, transfer
-from web.transfer import ExportError
 
 PASSWORD = "correct horse battery"
 CONFIG = yaml.dump({"dir_backup_local": "/backups", "dir_backup_remote": "backup@nas:/b",
@@ -25,7 +26,7 @@ CONFIG = yaml.dump({"dir_backup_local": "/backups", "dir_backup_remote": "backup
 def quick_scrypt(monkeypatch):
     """scrypt as an export makes it takes 128 MiB and a moment: lighter here,
     but for the test that uses the real one."""
-    monkeypatch.setattr(transfer, "_KDF", {"name": "scrypt", "n": 2**10, "r": 8, "p": 1})
+    monkeypatch.setattr(export_file, "_KDF", {"name": "scrypt", "n": 2**10, "r": 8, "p": 1})
 
 
 @pytest.fixture(autouse=True)
@@ -57,7 +58,8 @@ def _server(root):
 
 def _export(root, version="0.11.0", password=PASSWORD) -> bytes:
     config, ssh, db = _server(root)
-    return transfer.encrypt(transfer.collect(config, ssh, db, version), password)
+    return export_file.encrypt(export_file.collect(config, ssh, db, version),
+                               export_file.make_key(password))
 
 
 # --- the file -----------------------------------------------------------------------
@@ -67,7 +69,7 @@ def test_an_export_holds_the_server_and_says_what_it_holds(tmp_path):
     blob = _export(tmp_path / "old")
     assert blob.startswith(b"MNEMOSYNCE-EXPORT\n")
     assert b"private pc" not in blob and b"photos" not in blob       # encrypted
-    payload = transfer.unpack(transfer.decrypt(blob, PASSWORD, "0.11.0"))
+    payload = export_file.unpack(export_file.decrypt(blob, PASSWORD, "0.11.0"))
     assert set(payload.files) >= {"backup_config.yml", "log.db", "ssh/pc", "ssh/pc.pub",
                                   "ssh/remote-store", "ssh/known_hosts", "ssh/key_hosts.json"}
     manifest = payload.manifest
@@ -76,11 +78,11 @@ def test_an_export_holds_the_server_and_says_what_it_holds(tmp_path):
 
 
 def test_the_real_key_derivation(tmp_path, monkeypatch):
-    monkeypatch.setattr(transfer, "_KDF", {"name": "scrypt", "n": 2**17, "r": 8, "p": 1})
+    monkeypatch.setattr(export_file, "_KDF", {"name": "scrypt", "n": 2**17, "r": 8, "p": 1})
     blob = _export(tmp_path / "old")
-    header, _, _ = transfer.read_header(blob)
+    header, _, _ = export_file.read_header(blob)
     assert header["kdf"] == {"name": "scrypt", "n": 2**17, "r": 8, "p": 1}
-    assert transfer.unpack(transfer.decrypt(blob, PASSWORD, "0.11.0")).manifest["keys"]
+    assert export_file.unpack(export_file.decrypt(blob, PASSWORD, "0.11.0")).manifest["keys"]
 
 
 def test_a_short_password_is_refused(tmp_path):
@@ -91,37 +93,37 @@ def test_a_short_password_is_refused(tmp_path):
 def test_a_wrong_password_a_damaged_file_and_not_an_export_are_refused(tmp_path):
     blob = _export(tmp_path / "old")
     with pytest.raises(ExportError, match="password is not the one"):
-        transfer.decrypt(blob, "the wrong password", "0.11.0")
+        export_file.decrypt(blob, "the wrong password", "0.11.0")
     damaged = blob[:-20] + bytes(b ^ 1 for b in blob[-20:])
     with pytest.raises(ExportError, match="password is not the one|damaged"):
-        transfer.decrypt(damaged, PASSWORD, "0.11.0")
+        export_file.decrypt(damaged, PASSWORD, "0.11.0")
     with pytest.raises(ExportError, match="not a Mnemosynce export"):
-        transfer.decrypt(b"PK\x03\x04 a zip", PASSWORD, "0.11.0")
+        export_file.decrypt(b"PK\x03\x04 a zip", PASSWORD, "0.11.0")
     with pytest.raises(ExportError, match="not a Mnemosynce export"):
-        transfer.decrypt(blob[:30], PASSWORD, "0.11.0")
+        export_file.decrypt(blob[:30], PASSWORD, "0.11.0")
 
 
 def test_a_changed_header_does_not_decrypt(tmp_path):
     blob = _export(tmp_path / "old", version="0.12.0")
     forged = blob.replace(b'"version": "0.12.0"', b'"version": "0.10.0"', 1)
     with pytest.raises(ExportError, match="password is not the one"):
-        transfer.decrypt(forged, PASSWORD, "0.11.0")
+        export_file.decrypt(forged, PASSWORD, "0.11.0")
 
 
 def test_an_export_of_a_newer_version_is_refused_with_both_versions(tmp_path):
     blob = _export(tmp_path / "old", version="0.12.0")
     with pytest.raises(ExportError, match=r"Mnemosynce 0\.12\.0, newer than this one \(0\.11\.0\)"):
-        transfer.decrypt(blob, PASSWORD, "0.11.0")
-    assert transfer.decrypt(blob, PASSWORD, "0.12.1")                   # older to newer: fine
-    assert transfer.decrypt(blob, PASSWORD, "dev")                      # a checkout: no refusal
-    assert transfer.newer("1.0.0", "0.11.0+dev.3.abcd") is True
+        export_file.decrypt(blob, PASSWORD, "0.11.0")
+    assert export_file.decrypt(blob, PASSWORD, "0.12.1")                   # older to newer: fine
+    assert export_file.decrypt(blob, PASSWORD, "dev")                      # a checkout: no refusal
+    assert export_file.newer("1.0.0", "0.11.0+dev.3.abcd") is True
 
 
 def test_a_header_asking_for_too_much_memory_is_refused(tmp_path):
     blob = _export(tmp_path / "old")
     heavy = blob.replace(b'"n": 1024', b'"n": 1073741824', 1)
     with pytest.raises(ExportError, match="damaged"):
-        transfer.decrypt(heavy, PASSWORD, "0.11.0")
+        export_file.decrypt(heavy, PASSWORD, "0.11.0")
 
 
 def test_only_the_names_an_export_holds_are_read(tmp_path):
@@ -139,7 +141,7 @@ def test_only_the_names_an_export_holds_are_read(tmp_path):
         add("ssh/a.key.pub")
         add("ssh/link", kind=tarfile.SYMTYPE)
         add("ssh/good", b"private")
-    payload = transfer.unpack(out.getvalue())
+    payload = export_file.unpack(out.getvalue())
     assert set(payload.files) == {"ssh/good"}
 
 
@@ -147,7 +149,7 @@ def test_only_the_names_an_export_holds_are_read(tmp_path):
 
 
 def test_an_import_puts_the_other_server_in_place(tmp_path):
-    payload = transfer.unpack(transfer.decrypt(_export(tmp_path / "old"), PASSWORD, "0.11.0"))
+    payload = export_file.unpack(export_file.decrypt(_export(tmp_path / "old"), PASSWORD, "0.11.0"))
     new = tmp_path / "new"
     (new / "ssh").mkdir(parents=True)
     config, ssh, db = new / "backup_config.yml", new / "ssh", new / "log.db"
@@ -189,7 +191,7 @@ def test_the_export_downloads_and_opens(client, server):
                            data={"password": PASSWORD, "password_again": PASSWORD})
     assert response.status_code == 200
     assert response.headers["Content-Disposition"].startswith('attachment; filename="mnemosynce-')
-    payload = transfer.unpack(transfer.decrypt(response.data, PASSWORD, "99.0.0"))
+    payload = export_file.unpack(export_file.decrypt(response.data, PASSWORD, "99.0.0"))
     assert payload.manifest["tasks"] == ["photos"]
 
 
@@ -263,5 +265,5 @@ def test_an_expired_import_is_dropped(app, server, tmp_path):
 
 def test_the_manifest_is_json(tmp_path):
     config, ssh, db = _server(tmp_path / "s")
-    payload = transfer.collect(config, ssh, db, "0.11.0")
+    payload = export_file.collect(config, ssh, db, "0.11.0")
     assert json.loads(json.dumps(payload.manifest)) == payload.manifest
