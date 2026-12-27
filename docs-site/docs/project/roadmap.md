@@ -36,8 +36,11 @@ The [known issues](known-issues.md) without a release:
 - **A new server takes over from the old one**: in the setup you say that you had Mnemosynce before, point to the remote store and type the recovery password. Your tasks, settings, keys and history come back from [the copy that is there](features/settings-on-the-remote-store.md).
 - **Every snapshot comes back** from the remote store to a new local drive, also when only the drive was lost.
 - **Your files go back to their sources**, task by task, in the order you choose, and you see what is done and what is still to do.
+- **Someone else in the house can do it too**, with a [recovery plan](ideas.md#recovery-plan) on paper that says where the backups are and how to get the files back, also without Mnemosynce.
 
 Next to that, version 2 is to take less space for **large files that change a little each day**, such as the disk of a virtual machine: it keeps only the parts that changed, on a file system where files can share their parts, such as Btrfs. The [idea](ideas.md#share-unchanged-parts) says what to look at first.
+
+It is also to **raise an alarm when a backup changes in an unusual way**, such as when a large part of your photos is gone since yesterday, and to keep the old snapshots until you say that the change is right. The [idea](ideas.md#unusual-changes) says what to look at first.
 
 This is a point on the horizon, not a plan with a date: it gets its design and its issues when it comes near, and releases with other things can come in between. The snapshots stay [plain folders](decisions.md#d1), and a configuration and snapshots of version 1 keep working in version 2. Should something that [stays stable](../user/updating.md#what-stays-stable) have to change after all, version 2 is the place for it.
 
