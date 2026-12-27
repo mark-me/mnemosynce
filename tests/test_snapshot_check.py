@@ -750,7 +750,7 @@ def test_the_report_marks_its_checks_reported(tmp_path, monkeypatch):
         def __init__(self, **kw):
             pass
 
-        def send_mail(self, lst_task_status, notices=None, checks=None):
+        def send_mail(self, lst_task_status, notices=None, checks=None, no_copy=None):
             reported.append([c["snapshot"] for c in checks])
             return True
 

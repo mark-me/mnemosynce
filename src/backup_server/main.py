@@ -8,6 +8,7 @@ from pathlib import Path
 
 from config import get_config
 
+from . import settings_copy
 from .backup_task import BackupTask, ended_by_error, refused_task, task_lock_held
 from .config_file import DEFAULT_EMAIL_WHEN, email_addresses, sync_bandwidth_limit
 from .config_problem import read_and_tell
@@ -172,16 +173,37 @@ def main(
             log_db.add_task_run(status)
             lst_task_status.append(status)
 
+        # With the run in its history. The person who stopped the run waits for its end
+        no_copy = None
+        if not (stop and stop.asked):
+            no_copy = _copy_settings(Path(file_config), backup, cfg, stop)
+
         run_log_path = _capture_run_log(app_log_path, log_start_pos)
         ended = [status for status in lst_task_status if not status.get("stopped")]
         if stop and stop.asked and all(status["success"] for status in ended):
             logger.info("Nothing reported: the run was stopped")
         else:
-            _report(backup, mail_settings, log_db, ended, run_log_path)
+            _report(backup, mail_settings, log_db, ended, run_log_path, no_copy)
 
     delete_logs(lst_task_status=lst_task_status)
     if run_log_path and run_log_path.exists():
         run_log_path.unlink()
+
+
+def _copy_settings(config: Path, backup: dict, cfg, stop: StopSignal | None) -> str | None:
+    """Send the encrypted copy of the settings to the remote store, when there is to be one.
+    Whatever goes wrong with it, the run goes on: the backups are there.
+
+    Returns:
+        Why there is no new copy, or None.
+    """
+    try:
+        server = settings_copy.Server(config, Path(cfg.SSH_KEY_DIR), Path(cfg.DB_PATH))
+        return settings_copy.make(server, backup, stop)
+    except Exception as exc:
+        # Such as a data folder that is full
+        logger.exception("The copy of the settings stopped on an error")
+        return f"The copy of the settings could not be made: {exc}"
 
 
 def _run_task(
@@ -215,14 +237,15 @@ def _run_task(
 
 def _report(
     backup: dict, settings: Mapping[str, str], log_db: LogDB, lst_task_status: list,
-    run_log_path: Path,
+    run_log_path: Path, no_copy: str | None = None,
 ) -> None:
     """Tell how the run went: by email (``_email_report``), and with a
     notification when something failed, an earlier run was interrupted or
     missed, or the email could not be sent.
 
     The two do not wait for each other. The notices were told when either got
-    through; otherwise they wait for the next run.
+    through; otherwise they wait for the next run. *no_copy* is why there is no
+    new copy of the settings, which the email says when there is one.
     """
     notices = log_db.unreported_notices()
     checks = log_db.unreported_checks()
@@ -237,7 +260,7 @@ def _report(
         try:
             with speaking(chosen):
                 emailed = _email_report(backup, addresses, settings, log_db, lst_task_status,
-                                        notices, checks, run_log_path)
+                                        notices, checks, run_log_path, no_copy)
         except Exception:
             # Such as a full disk, where the logs are zipped: the notification still goes
             logger.exception("Could not make the back-up report")
@@ -260,6 +283,7 @@ def _report(
 def _email_report(
     backup: dict, addresses: tuple[str, str], settings: Mapping[str, str], log_db: LogDB,
     lst_task_status: list, notices: list, checks: list, run_log_path: Path,
+    no_copy: str | None = None,
 ) -> bool | None:
     """Email the report of the run, when ``email_when`` asks for one.
 
@@ -292,7 +316,8 @@ def _email_report(
         send=server.send,
         app_log=run_log_path,
     )
-    return email.send_mail(lst_task_status=lst_task_status, notices=notices, checks=checks)
+    return email.send_mail(lst_task_status=lst_task_status, notices=notices, checks=checks,
+                           no_copy=no_copy)
 
 
 if __name__ == "__main__":

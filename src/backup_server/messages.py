@@ -120,6 +120,23 @@ _TEXTS = (
     N_("The restore stopped on an error: %(error)s"),
     N_("A run of task '%(task)s' is going, from the command line: nothing was restored. "
        "Try again when it has finished."),
+    # An export, and the copy of the settings on the remote store (backup_server.export_file
+    # and .settings_copy)
+    N_("The password needs at least %(count)s characters."),
+    N_("This is not a Mnemosynce export, or the file is damaged."),
+    N_("This export is of a newer format than this version of Mnemosynce reads (%(running)s): "
+       "update Mnemosynce first."),
+    N_("This export comes from Mnemosynce %(exported)s, newer than this one (%(running)s): "
+       "update Mnemosynce to that version or later first."),
+    N_("The password is not the one this export was made with, or the file is damaged."),
+    N_("The export is damaged: its contents cannot be read."),
+    N_("The export is damaged: it says nothing of what it holds."),
+    N_("No copy of the settings was sent to the remote store %(dest)s: the file "
+       ".mnemosynce-store is not there. The first backup to it makes that file. If there are "
+       "backups already, its drive may not be mounted."),
+    N_("The copy of the settings could not be made: %(error)s"),
+    N_("The copy of the settings could not be sent to the remote store: %(error)s"),
+    N_("only a part of it arrived"),
     # A restore from the remote store (backup_server.remote_restore)
     N_("The restore was stopped before everything was fetched from the remote store. Nothing "
        "was changed."),

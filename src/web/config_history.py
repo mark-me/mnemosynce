@@ -23,9 +23,8 @@ import threading
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from backup_server.export_file import HISTORY_DIR
 from web.i18n import N_, _
-
-HISTORY_DIR = "config_history"
 
 # Where a version came from, as the history page says it
 SOURCES = {

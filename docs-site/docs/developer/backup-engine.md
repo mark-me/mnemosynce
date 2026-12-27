@@ -15,8 +15,9 @@ main(file_config="config.yml", mail_settings=None)
 `main()` ties everything together:
 
 1. Opens a `LogDB` connection and runs each configured task in sequence.
-2. `_report()` tells how the run went. `_email_report()` emails the report, when the configuration has addresses, as `email_when` says: with `every_run` always; with `failures` and `weekly` only when `run_failed()` finds a task or step that failed, or an earlier run that was interrupted or missed. It builds the mail server from `mail_settings`, the environment by default (the web app passes its own copy), and passes `MailServer.send` to `EmailReport`. Settings that are missing or not valid are logged, and the run goes on: the report is not sent. A failed run, and an email that could not be sent, also give a [push notification](#push-notifications-notifypy); the notices wait for the next run when neither got through.
-3. Calls `delete_logs()` to remove per-step log files.
+2. `settings_copy.make()` sends [the copy of the settings](#settings-copy), when a recovery password was chosen and the run was not stopped. Why it failed goes in the report, and does not make the run fail.
+3. `_report()` tells how the run went. `_email_report()` emails the report, when the configuration has addresses, as `email_when` says: with `every_run` always; with `failures` and `weekly` only when `run_failed()` finds a task or step that failed, or an earlier run that was interrupted or missed. It builds the mail server from `mail_settings`, the environment by default (the web app passes its own copy), and passes `MailServer.send` to `EmailReport`. Settings that are missing or not valid are logged, and the run goes on: the report is not sent. A failed run, and an email that could not be sent, also give a [push notification](#push-notifications-notifypy); the notices wait for the next run when neither got through.
+4. Calls `delete_logs()` to remove per-step log files.
 
 ### Stopping a run — `stop.py`
 
@@ -265,6 +266,30 @@ rsync does not copy from one machine to another, so `RemoteRestore`, a `Restore`
 
 **`stop()`** ends the count or rsync, from another thread, and the status then has `stopped`. Once `restore` starts it returns False and the restore finishes, as the source would otherwise be left halfway.
 
+## An export — `export_file.py` {#export-file}
+
+An export is one encrypted file with what a new server needs. `collect()` reads it: `backup_config.yml`, `config_history/`, the keys in the SSH folder with `key_hosts.json` and `known_hosts`, and `log.db` through SQLite's backup, so it is consistent while a run writes, with `manifest.json` saying what it holds. It takes files by their names, so anything else in the data folder is not in it.
+
+`make_key()` derives a key from a password with scrypt (N=2^17, r=8, p=1). `encrypt()` writes `MNEMOSYNCE-EXPORT\n`, a JSON header (format, version, scrypt parameters, salt, nonce) and the gzipped tar encrypted with AES-256-GCM, with the header as associated data. `decrypt()` refuses a file that is not an export, a newer format or version, and a wrong password or damaged file, which GCM cannot tell apart; it bounds the scrypt parameters of the header. `unpack()` reads only the member names in `_MEMBER_RE`. The web UI [puts it in place](web-app.md).
+
+## The copy of the settings — `settings_copy.py` {#settings-copy}
+
+An export on the remote store, that is kept up to date by itself. `choose()` makes a key of a recovery password; after that `make()` needs no password. It runs after each run (`main.py`, so also from the command line) and after a change of the configuration in the web UI (`web/settings_copy.py`, in a thread of its own).
+
+**The password is not kept.** `settings_copy.json` in the data folder, `0600`, has the key with its salt, the name of the file, and how the last copy went. It is not in an export. Who can read that file can open the copy, but can read the SSH keys next to it as well.
+
+**The copy arrives whole or not at all.** Three connections, with the login and the bandwidth limit of the sync:
+
+1. `_LOOK` looks for the [marker](#whether-a-store-is-the-one-used-before-store_markerpy) of the store. Without it nothing is sent: the first sync makes it.
+2. rsync sends the file as `.<name>.part`. It writes in place, so what a broken connection leaves behind has one name, and the next copy writes over it.
+3. `_PUT` compares the size, makes the copy that is there the previous one, and gives the new one its name.
+
+The file is `mnemosynce-<server>-<number>.export`, next to the folders of the tasks, and the one before it `….previous.export`. The random number keeps two servers of the same name apart. The host name of a container says nothing (`server_name()`), so the caller of `choose()` gives a name.
+
+**After a new password** `replaces` stays true until a copy with it arrived. That one does not keep the copy before it, as it opens with the old password.
+
+**One at a time**: two lock files in the data folder keep the web UI and a run from the command line apart, one for sending and one for `settings_copy.json`. A password that is chosen while a copy is being sent is not lost.
+
 ## Checking a snapshot — `check.py`
 
 `Check` compares a snapshot of the local store with another copy by checksum, and writes nothing: `rsync -rlDt --checksum --dry-run --delete -ii --out-format='%i %l %n'`. With `against` `REMOTE` the snapshot is the sender and `remote_task_dir(dir_remote, task)/<snapshot>/` the receiver, over `-e` with the backup's SSH options and config when the remote store is `user@host:/path`; with `SOURCE` the source is the sender and the snapshot the receiver, with the task's `excludes.lst`. `-rlDt` without `-p`, `-o` or `-g`: rights and owners are not compared, and with `--checksum` a time alone does not make a difference either.
@@ -367,7 +392,7 @@ The table `check_run` holds the [checks of snapshots](#checking-a-snapshot-check
 
 ## `EmailReport` — `email_report.py`
 
-`EmailReport.send_mail(lst_task_status, notices, checks)` enriches the raw status dicts, renders HTML and plain-text bodies via Jinja2, says why steps failed (`describe_failures()`), attaches the log files of failed steps as zips, and sends through the `send` it was given (`MailServer.send`, or a fake in tests) to `email_report`, and to `email_admin` when it is in CC. `send_message()` logs a message that could not be sent, with the exception's type, instead of raising, and `send_mail` returns whether the email was sent. `notices`, interrupted and missed runs from `LogDB.unreported_notices()`, get a section *Earlier runs that did not complete*, and their number goes into the subject. `checks`, from `LogDB.unreported_checks()`, get a section *Snapshot checks since the last report*.
+`EmailReport.send_mail(lst_task_status, notices, checks, no_copy)` enriches the raw status dicts, renders HTML and plain-text bodies via Jinja2, says why steps failed (`describe_failures()`), attaches the log files of failed steps as zips, and sends through the `send` it was given (`MailServer.send`, or a fake in tests) to `email_report`, and to `email_admin` when it is in CC. `send_message()` logs a message that could not be sent, with the exception's type, instead of raising, and `send_mail` returns whether the email was sent. `notices`, interrupted and missed runs from `LogDB.unreported_notices()`, get a section *Earlier runs that did not complete*, and their number goes into the subject. `checks`, from `LogDB.unreported_checks()`, get a section *Snapshot checks since the last report*. `no_copy`, why there is no new copy of the settings, gets one too; the subject still says that the back-up succeeded.
 
 `enrich_task_status()` is a pure function (separated from the class) that:
 

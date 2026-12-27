@@ -477,6 +477,56 @@ msgid "A run of task '%(task)s' is going, from the command line: nothing was res
 msgstr ""
 
 #: src/backup_server/messages.py
+#, python-format
+msgid "The password needs at least %(count)s characters."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "This is not a Mnemosynce export, or the file is damaged."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "This export is of a newer format than this version of Mnemosynce reads (%(running)s): update Mnemosynce first."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "This export comes from Mnemosynce %(exported)s, newer than this one (%(running)s): update Mnemosynce to that version or later first."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "The password is not the one this export was made with, or the file is damaged."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "The export is damaged: its contents cannot be read."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "The export is damaged: it says nothing of what it holds."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "No copy of the settings was sent to the remote store %(dest)s: the file .mnemosynce-store is not there. The first backup to it makes that file. If there are backups already, its drive may not be mounted."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The copy of the settings could not be made: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The copy of the settings could not be sent to the remote store: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "only a part of it arrived"
+msgstr ""
+
+#: src/backup_server/messages.py
 msgid "The restore was stopped before everything was fetched from the remote store. Nothing was changed."
 msgstr ""
 
@@ -1437,6 +1487,16 @@ msgstr ""
 #: src/backup_server/templates/status_template.html
 #: src/backup_server/templates/status_template.txt
 msgid "Snapshot checks since the last report"
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+#: src/backup_server/templates/status_template.txt
+msgid "No new copy of the settings on the remote store"
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+#: src/backup_server/templates/status_template.txt
+msgid "The backups do not need it. The next run tries it again."
 msgstr ""
 
 #: src/backup_server/templates/status_template.html

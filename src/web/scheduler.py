@@ -17,7 +17,7 @@ from apscheduler.triggers.combining import OrTrigger
 from apscheduler.triggers.cron import CronTrigger
 
 from backup_server.config_file import task_cron
-from web import runs, settings_form
+from web import runs, settings_copy, settings_form
 from web.clock import server_zone, show
 from web.config_file import read_config, read_file, tasks_of
 from web.config_history import write_config
@@ -221,6 +221,7 @@ def _change_schedule(app, entry: dict | None) -> None:
         written = set_settings(file.text, {"schedule": entry}, _ORDER)
         if written != file.text:
             write_config(_config_path(app), written, "schedule")
+            settings_copy.after_change(app)
         refresh_jobs(app)
 
 

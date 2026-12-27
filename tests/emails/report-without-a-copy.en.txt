@@ -1,0 +1,66 @@
+Subject: Back-up succeeded
+
+Hi there,
+
+I'm here to report on your back-up run. Each back-up task has three stages:
+* Back-up - Creating a snapshot back-up.
+* Retention policy - Removing obsolete previous back-ups according to the retention policy.
+* Sync remote - Syncing all back-ups to the remote location.
+
+Task: docs
+
+    - backup
+        - Run OK?: True
+        - Run duration: 00:01:05
+
+    - retention
+        - Run OK?: True
+        - Run duration: 00:01:05
+
+    - sync
+        - Run OK?: True
+        - Run duration: 00:01:05
+
+
+
+
+
+No new copy of the settings on the remote store:
+    - The copy of the settings could not be sent to the remote store: ssh: connect to host nas port 22: No route to host
+    - The backups do not need it. The next run tries it again.
+
+
+Kind regards,
+Your back-up system
+
+=== The HTML ===
+
+Mnemosynce — Backup Report
+Mnemosynce
+Backup report
+Hi there,
+Here is the status of your latest backup run.
+Task
+Duration
+Bak
+Ret
+Syn
+Last success
+docs
+00:02:00
+✓
+00:01:05
+✓
+00:01:05
+✓
+00:01:05
+0d
+No new copy of the settings on the remote store
+The copy of the settings could not be sent to the remote store: ssh: connect to host nas port 22: No route to host
+The backups do not need it. The next run tries it again.
+Step legend
+Bak — Creates a local snapshot using rsync hard-links
+Ret — Prunes old snapshots per the retention policy
+Syn — Syncs everything to the remote location over SSH
+Last success — Days since the last fully successful run
+Sent by Mnemosynce — your backup is in good hands.

@@ -143,7 +143,8 @@ def create_app(config: BaseConfig = None) -> Flask:
         return {"setup_status": status, "setup_complete": status["complete"]}
 
     # Read once: the version does not change while the server runs
-    from web.version import app_version, release_url
+    from config.version import app_version
+    from web.version import release_url
     app.config.setdefault("APP_VERSION", app_version())
 
     @app.context_processor

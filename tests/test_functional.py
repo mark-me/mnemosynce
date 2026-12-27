@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-from backup_server import remote_snapshots
+from backup_server import export_file, remote_snapshots, settings_copy
 from backup_server.backup_task import BackupTask
 from backup_server.check import ADDED, DIFFERENT, REMOTE, SOURCE, Check
 from backup_server.database import LogDB
@@ -34,6 +34,7 @@ from backup_server.restore import Restore
 from backup_server.snapshot_entries import NotInSnapshot
 from backup_server.stop import StopSignal
 from backup_server.store_marker import MARKER
+from config.version import app_version
 
 pytestmark = pytest.mark.functional
 
@@ -457,6 +458,35 @@ def test_a_remote_store_whose_drive_is_not_mounted_gets_no_sync(ssh_server, tmp_
 
         ssh_server.sh(f"mv '{store}.away' '{store}'")
         assert run()["success"] is True
+
+
+def test_the_copy_of_the_settings_goes_to_the_remote_store(ssh_server, tmp_path):
+    """Twice, so the one before it is there too, and a machine that is off leaves both."""
+    store, data = f"/store/my copies {tmp_path.name}", tmp_path / "data"
+    (data / "ssh").mkdir(parents=True)
+    shutil.copy(ssh_server.ssh_config, data / "ssh" / "ssh_config")
+    config = data / "backup_config.yml"
+    config.write_text("tasks:\n  - name: docs\n")
+    with LogDB(data / "log.db"):
+        pass
+    server = settings_copy.Server(config, data / "ssh", data / "log.db")
+    backup = {"dir_backup_remote": ssh_server.location(store), "sync_bandwidth_limit": "5M"}
+    kept = settings_copy.choose(data, "correct horse battery", "attic")
+
+    assert "its drive may not be mounted" in settings_copy.make(server, backup)
+    ssh_server.sh(f"mkdir '{store}' && touch '{store}/{MARKER}'")
+    for _ in range(2):
+        assert settings_copy.make(server, backup) is None
+    off = {"dir_backup_remote": f"{USER}@192.0.2.1:{store}"}
+    assert "could not be sent" in settings_copy.make(server, off)
+    assert ssh_server.sh(f"ls -A '{store}'").split() == [MARKER, kept.name, kept.previous]
+
+    got = tmp_path / "got.export"
+    subprocess.run(["scp", "-q", "-F", str(ssh_server.ssh_config),
+                    f"{ssh_server.location(store)}/{kept.name}", str(got)], check=True)
+    payload = export_file.unpack(export_file.decrypt(got.read_bytes(), "correct horse battery",
+                                                     app_version()))
+    assert payload.manifest["tasks"] == ["docs"]
 
 
 def test_a_remote_source_whose_drive_is_not_mounted_makes_no_snapshot(ssh_server, tmp_path):

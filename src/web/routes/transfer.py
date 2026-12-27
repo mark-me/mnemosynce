@@ -7,9 +7,9 @@ GET  /transfer/import/<token>   — what the held export holds, to confirm
 POST /transfer/import/<token>   — put it in place
 POST /transfer/import/<token>/cancel — drop it
 
-``web.transfer`` makes, opens and applies an export. These routes need a
-login, not a finished setup: an import is the first choice of the setup
-wizard on a new server.
+``backup_server.export_file`` makes and opens an export, and ``web.transfer``
+applies it. These routes need a login, not a finished setup: an import is the
+first choice of the setup wizard on a new server.
 """
 
 import logging
@@ -29,14 +29,16 @@ from flask import (
 )
 from markupsafe import escape
 
-from web import runs, scheduler, transfer
+from backup_server import export_file
+from config.version import app_version
+from web import runs, scheduler, settings_copy, transfer
 from web.auth import login_required
 from web.clock import show
 from web.config_file import read_config
 from web.config_save import missing_folders
 from web.i18n import N_, _
+from web.messages import stored
 from web.setup_state import is_setup_complete
-from web.version import app_version
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("transfer", __name__, url_prefix="/transfer")
@@ -70,7 +72,7 @@ def index():
     """Export this server, or import another's export."""
     config = _paths()[1]
     return render_template("web/transfer.html", has_config=config.exists(),
-                           min_password=transfer.MIN_PASSWORD,
+                           min_password=export_file.MIN_PASSWORD,
                            setup_complete=is_setup_complete(current_app._get_current_object()))
 
 
@@ -84,10 +86,11 @@ def export():
         return redirect(url_for("transfer.index"))
     config, ssh_dir, db = _paths()[1:]
     try:
-        payload = transfer.collect(config, ssh_dir, db, app_version())
-        blob = transfer.encrypt(payload, password)
-    except transfer.ExportError as exc:
-        flash(escape(exc), "danger")
+        key = export_file.make_key(password)
+        payload = export_file.collect(config, ssh_dir, db, app_version())
+        blob = export_file.encrypt(payload, key)
+    except export_file.ExportError as exc:
+        flash(escape(stored(str(exc))), "danger")
         return redirect(url_for("transfer.index"))
     name = f"mnemosynce-{date.today().isoformat()}.export"
     logger.info("Export made: %d files", len(payload.files))
@@ -108,17 +111,17 @@ def import_open():
         return redirect(url_for("transfer.index", _anchor="import"))
     root = _paths()[0]
     try:
-        archive = transfer.decrypt(upload.read(), request.form.get("password", ""),
-                                   app_version())
-        transfer.unpack(archive)          # damaged contents are refused here, not later
-    except transfer.ExportError as exc:
-        flash(escape(exc), "danger")
+        archive = export_file.decrypt(upload.read(), request.form.get("password", ""),
+                                      app_version())
+        export_file.unpack(archive)       # damaged contents are refused here, not later
+    except export_file.ExportError as exc:
+        flash(escape(stored(str(exc))), "danger")
         return redirect(url_for("transfer.index", _anchor="import"))
     token = transfer.hold(root, archive)
     return redirect(url_for("transfer.import_review", token=token))
 
 
-def _held_or_404(token: str) -> transfer.Payload:
+def _held_or_404(token: str) -> export_file.Payload:
     root = _paths()[0]
     payload = transfer.held(root, token)
     if payload is None:
@@ -160,6 +163,7 @@ def import_apply(token: str):
     transfer.release(root, token)
     app = current_app._get_current_object()
     scheduler.refresh_jobs(app)
+    settings_copy.after_change(app)
     logger.info("Import done: %s tasks, %s keys", len(payload.manifest.get("tasks", [])),
                 len(payload.manifest.get("keys", [])))
     missing = missing_folders(read_config(app))
