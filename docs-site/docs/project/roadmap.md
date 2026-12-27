@@ -21,7 +21,13 @@ What a new server needs is on the remote store before the old one is gone, and M
 - ✅ An encrypted copy of the settings and the keys on the remote store, kept up to date by itself · [Design](features/settings-on-the-remote-store.md) · [#344](https://github.com/mark-me/mnemosynce/issues/344)
 - Try a restore each month, with a few files of each task, its SQLite databases and the copy of the settings · [Design](features/try-a-restore.md) · [#345](https://github.com/mark-me/mnemosynce/issues/345)
 
-### 🚨 v1.12.0 · Notice it in time {#v1120}
+### 🧱 v1.12.0 · The parts kept apart {#v1120}
+
+A release for the code, small and without new features. What each part may use of the others is written down and tested, before the next features are added.
+
+- Groups of modules with a test that keeps them apart, a diagram made from the code, and a look at the whole architecture now and then · [Design](features/parts-of-the-code.md) · [#459](https://github.com/mark-me/mnemosynce/issues/459)
+
+### 🚨 v1.13.0 · Notice it in time {#v1130}
 
 A backup copies what is there, also when half of it is gone. Mnemosynce tells you, and keeps the old snapshots until you have looked. It also says when a backup suddenly grows, and when an app has no backup at all.
 

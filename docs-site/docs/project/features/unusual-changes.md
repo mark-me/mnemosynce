@@ -6,7 +6,7 @@ icon: lucide/siren
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.12.0](../roadmap.md#v1120) | Planned | [#446](https://github.com/mark-me/mnemosynce/issues/446) | [What changed between snapshots](snapshot-changes.md), [Pin a snapshot](pin-a-snapshot.md), [Retention policy](../../user/retention.md) |
+| [v1.13.0](../roadmap.md#v1130) | Planned | [#446](https://github.com/mark-me/mnemosynce/issues/446) | [What changed between snapshots](snapshot-changes.md), [Pin a snapshot](pin-a-snapshot.md), [Retention policy](../../user/retention.md) |
 
 ## Why
 
