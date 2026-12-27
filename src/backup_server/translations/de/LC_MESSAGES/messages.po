@@ -1,0 +1,1630 @@
+# The messages of Mnemosynce. See "Languages" in the developer guide.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Mnemosynce The messages\n"
+"Report-Msgid-Bugs-To: https://github.com/mark-me/mnemosynce/issues\n"
+"POT-Creation-Date: 2026-12-27 14:21+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: de\n"
+"Language-Team: de <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#. a file that is in the snapshot, and not in the other copy
+#: src/backup_server/check_report.py
+msgid "missing"
+msgstr ""
+
+#. a file that is in the other copy, and not in the snapshot
+#: src/backup_server/check_report.py
+msgid "extra"
+msgstr ""
+
+#. a file with other content in the other copy
+#: src/backup_server/check_report.py
+msgid "different"
+msgstr ""
+
+#. a file whose content changed without a program writing it
+#: src/backup_server/check_report.py
+msgid "damaged"
+msgstr ""
+
+#. a file that changed in the source since the backup
+#: src/backup_server/check_report.py
+msgid "changed"
+msgstr ""
+
+#. a file that is new in the source since the backup
+#: src/backup_server/check_report.py
+msgid "added"
+msgstr ""
+
+#. a file that is no longer in the source
+#: src/backup_server/check_report.py
+msgid "removed"
+msgstr ""
+
+#: src/backup_server/check_report.py
+msgid "the remote store"
+msgstr ""
+
+#: src/backup_server/check_report.py
+msgid "the source"
+msgstr ""
+
+#: src/backup_server/check_report.py
+#, python-format
+msgid "Snapshot check could not be done: %(task)s %(snapshot)s"
+msgstr ""
+
+#: src/backup_server/check_report.py
+#, python-format
+msgid "Snapshot check: %(num)s difference with the remote store in %(task)s %(snapshot)s"
+msgid_plural "Snapshot check: %(num)s differences with the remote store in %(task)s %(snapshot)s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/check_report.py
+#, python-format
+msgid "Snapshot check: %(num)s damaged file in %(task)s %(snapshot)s"
+msgid_plural "Snapshot check: %(num)s damaged files in %(task)s %(snapshot)s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/check_report.py
+#, python-format
+msgid "Snapshot check: differences in %(count)s of %(total)s snapshots"
+msgstr ""
+
+#: src/backup_server/check_report.py
+#, python-format
+msgid "Snapshot check could not be done for %(num)s snapshot"
+msgid_plural "Snapshot check could not be done for %(num)s snapshots"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/config_problem.py
+msgid "No backup can run: the configuration has a mistake"
+msgstr ""
+
+#: src/backup_server/config_problem.py
+msgid "Not every task can run: the configuration has a mistake"
+msgstr ""
+
+#: src/backup_server/config_problem.py
+msgid "Correct it in the web UI, under Settings, or in backup_config.yml itself. While it is not, you get this message once a day at most."
+msgstr ""
+
+#: src/backup_server/email_message.py
+msgid "Mnemosynce — connection test"
+msgstr ""
+
+#: src/backup_server/email_message.py
+msgid "This is a test email from your Mnemosynce web UI."
+msgstr ""
+
+#: src/backup_server/email_message.py
+#, python-format
+msgid "It was sent through %(server)s, the mail server the reports go through."
+msgstr ""
+
+#: src/backup_server/email_report.py
+msgid "N/A"
+msgstr ""
+
+#: src/backup_server/email_report.py
+msgid "Mnemosynce was not running"
+msgstr ""
+
+#: src/backup_server/email_report.py
+msgid "Mnemosynce would have started it more than five minutes late"
+msgstr ""
+
+#: src/backup_server/email_report.py
+msgid "the previous run of the task was still going"
+msgstr ""
+
+#: src/backup_server/email_report.py
+msgid "the previous run of the task was still waiting for another task's run to finish"
+msgstr ""
+
+#: src/backup_server/email_report.py
+#, python-format
+msgid "The run that started at %(when)s was interrupted during the %(step)s step"
+msgstr ""
+
+#: src/backup_server/email_report.py
+#, python-format
+msgid "The scheduled run of %(when)s did not run: %(reason)s"
+msgstr ""
+
+#: src/backup_server/email_report.py
+msgid "Back-up succeeded"
+msgstr ""
+
+#: src/backup_server/email_report.py
+msgid "Backup FAILED"
+msgstr ""
+
+#: src/backup_server/email_report.py
+#, python-format
+msgid "%(num)s earlier run did not complete"
+msgid_plural "%(num)s earlier runs did not complete"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/messages.py
+msgid "Stopped during this step"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "Not run: the run was stopped"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "No new backup: the snapshot of today is pinned"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The file that says which snapshots are pinned cannot be read, so no snapshot is replaced or removed: %(path)s. Put it right, or remove it when none is pinned."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "Not counted: the run was stopped"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "Interrupted: Mnemosynce stopped during this step"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "Not run: the run was interrupted"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "Interrupted: Mnemosynce stopped during the restore"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "Interrupted: Mnemosynce stopped during the check"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "Previous step failed"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "No new snapshot to count"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Another run of task '%(task)s' is in progress"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Source or local destination not reachable (source: %(source)s, dest: %(dest)s)"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Remote destination not reachable: %(dest)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(location)s cannot be used: it starts with a dash, or its host does. Correct it in the configuration."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Cannot reach host '%(host)s': no answer to ping and no SSH connection as '%(user)s'"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Cannot reach host '%(host)s': no answer to ping and no SSH connection as '%(user)s': %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Host '%(host)s' answers ping, but SSH as '%(user)s' failed"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Host '%(host)s' answers ping, but SSH as '%(user)s' failed: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The local store %(dest)s is not the one used before: the file .mnemosynce-store is not there, so its drive may not be mounted. Nothing was written to it. Mount the drive and run the backup again. If you replaced or emptied the store yourself, accept it on the dashboard."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The remote store %(dest)s is not the one used before: the file .mnemosynce-store is not there, so its drive may not be mounted. Nothing was written to it. Mount the drive and run the backup again. If you replaced or emptied the store yourself, accept it on the dashboard."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not look whether the local store %(dest)s is there: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not look whether the remote store %(dest)s is there: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The source %(source)s has no files, while the newest snapshot has, so its drive may not be mounted. No snapshot was made; the snapshots stay as they are. Mount the drive and run the backup again. If you emptied the source yourself, accept it on the dashboard."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The step failed: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The task stopped on an unexpected error: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The before_backup command on %(where)s failed: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(before)s (%(dump)s) on %(where)s failed: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not count the space of %(folder)s: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "No old snapshots were removed: there is more than a year between those of %(earlier)s and %(later)s, so the server's clock may be wrong, or have been wrong. Check the clock, and remove the snapshot with the wrong date. When both dates are right, this ends by itself after a few more backups."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not count the space on %(host)s: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not count %(figure)s: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not read the count: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Snapshot %(snapshot)s of %(task)s is not in the local store."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Snapshot %(snapshot)s was not sent to the remote store completely yet, so it was not checked: a sync that succeeds sends it."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "The check was stopped before it started."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The check was stopped after %(files)s; %(found)s."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "rsync stopped with exit code %(code)s after %(files)s: %(error)s. %(found)s."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The check stopped on an error: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The same as on the remote store: %(files)s, %(size)s read on both sides"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(found)s with the remote store; %(files)s, %(size)s read"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The same as the source: %(files)s, %(size)s read on both sides"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Against the source: %(damaged)s; %(files)s, %(size)s read"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Against the source: %(damaged)s; %(count)s changed, added or removed since the backup; %(files)s, %(size)s read"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "A run of task '%(task)s' is going, from the command line: nothing was checked. Try again when it has finished."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Restored %(files)s to %(target)s on %(where)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Restored %(files)s to %(target)s on %(where)s; %(same)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Restored %(files)s to %(target)s on %(where)s; the current version is now %(aside)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Restored %(files)s to %(target)s on %(where)s; %(same)s; the current version is now %(aside)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not make the folder %(folder)s on %(where)s: %(error)s. Nothing was restored."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not move the current version aside or make the folder %(folder)s on %(where)s: %(error)s. Nothing was restored."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not reach %(where)s to check %(target)s: %(error)s. Nothing was changed."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(folder)s on %(where)s is a file, where the restore needs a folder. Nothing was changed."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(target)s on %(where)s is a folder, and the snapshot has a file there: keep the current version beside it to restore it. Nothing was changed."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(target)s on %(where)s is not a folder, and the snapshot has a folder there: keep the current version beside it to restore it. Nothing was changed."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(folder)s is on a file system mounted read-only, so Mnemosynce cannot write there (in Docker, a volume ending in :ro). Nothing was changed."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Cannot write to %(folder)s on %(where)s: the file system is read-only, or %(user)s may not write there. Nothing was changed."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "rsync stopped with exit code %(code)s after %(files)s, at %(target)s: %(error)s. What it wrote stays."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "rsync stopped with exit code %(code)s after %(files)s: %(error)s. What it wrote stays."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The restore stopped on an error: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "A run of task '%(task)s' is going, from the command line: nothing was restored. Try again when it has finished."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "all tasks"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Restore of %(target)s (%(snapshot)s) to %(task)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Check of %(snapshot)s of %(task)s against the remote store"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Check of %(snapshot)s of %(task)s against the source"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Monthly check of %(tasks)s against the remote store"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(server)s (not encrypted)"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(server)s (not encrypted, no login)"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(server)s (%(security)s, no login)"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Cannot read %(setting)s (%(path)s): %(reason)s."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "SMTP_LOGIN must be 'none' or not set, not '%(value)s'."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "SMTP_LOGIN is 'none' without SMTP_HOST: Gmail needs a login."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "No mail server is set: set SMTP_HOST and SMTP_PASSWORD, or GMAIL_PASSWORD to send through Gmail."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "SMTP_SECURITY must be 'ssl', 'starttls' or 'none', not '%(value)s'."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "SMTP_SECURITY is 'none' without SMTP_LOGIN=none: a password is not sent over a connection that is not encrypted."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "SMTP_PORT must be a port number, not '%(value)s'."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "SMTP_LOGIN is 'none', but %(settings)s is set: remove one or the other."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "SMTP_LOGIN is 'none', but %(settings)s are set: remove one or the other."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "SMTP_HOST is set without SMTP_PASSWORD or SMTP_PASSWORD_FILE. For a server that needs no login, set SMTP_LOGIN=none."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(setting)s is set without NOTIFY_SERVICE: set it to ntfy, gotify or webhook."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "NOTIFY_SERVICE must be 'ntfy', 'gotify' or 'webhook'."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "NOTIFY_SERVICE is set without NOTIFY_URL or NOTIFY_URL_FILE."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "NOTIFY_URL must be an address without ? or #."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "NOTIFY_URL needs the topic of ntfy after the server, as in https://ntfy.example.org/topic."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "Gotify needs the token of an application: set NOTIFY_TOKEN or NOTIFY_TOKEN_FILE."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "NOTIFY_TOKEN holds a space or a character a token cannot have."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(setting)s holds a space or a character an address cannot have."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(setting)s is not a valid address."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(setting)s must be an address that starts with http:// or https://."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(setting)s must not hold a login."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The server sends on to another address (%(code)s): set NOTIFY_URL to that address, such as the one with https."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The server refused the login (%(code)s): check NOTIFY_TOKEN."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "The server does not know the address (404): check NOTIFY_URL."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The server did not take the notification: it answered %(code)s."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "The certificate of the server is not trusted."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "No encrypted connection: check whether NOTIFY_URL starts with http or https."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The server did not answer within %(count)s seconds."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "The name of the server was not found: check NOTIFY_URL."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "The server refused the connection: check the port in NOTIFY_URL."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "No connection to the server: check NOTIFY_URL, and that this server can reach it."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(field)s is set without %(missing)s: fill in both, or leave out both to send no email."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "email_when must be one of %(allowed)s, not '%(value)s'."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "email_summary_day must be a day of the week, such as monday, not '%(value)s'."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "email_summary_time must be a time such as \"08:00\", not '%(value)s'."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "store_warning_days must be a whole number of days, 1 or more."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "retention must have numbers of its own, such as daily: 7, each on a line that starts further to the right."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "retention has no setting '%(name)s'; it takes %(allowed)s."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "retention: %(name)s must be a whole number of %(least)s or more, not '%(value)s'."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "monthly_check must be true or false, not '%(value)s'."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "language must be one of %(allowed)s, not '%(value)s'."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Config file '%(file)s' does not exist."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "The configuration must be made of settings, each written as name: value."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Missing entries %(names)s in file '%(file)s'"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "'tasks' must be a list, in which each task starts with a dash (-)."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task %(count)s in the list has no name, so it does not run."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "The file is not valid YAML."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The file is not valid YAML: see line %(count)s, column %(column)s."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "The file is not text in UTF-8."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The file cannot be read: %(error)s."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': another task has the same name; give each a name of its own."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': name must be text; put it in quotes."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': name must be the name of a folder: not empty, without a slash, and not . or .."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': dir_source is missing."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': dir_source must be a folder, such as /home/me or user@host:/home/me."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': dir_source is the folder where its snapshots go; choose the folder with your own files."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(field)s has an empty item: remove its dash (-)."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(field)s must be a list of names, each on a line of its own that starts with a dash (-)."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(field)s has '%(value)s', which is not text; put it in quotes."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': stale_after_days must be a whole number of days, 1 or more."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': retention must have numbers of its own, such as daily: 7, each on a line that starts further to the right."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': retention has no setting '%(name)s'; it takes %(allowed)s."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': retention: %(name)s must be a whole number of %(least)s or more, not '%(value)s'."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "sync_bandwidth_limit must be a speed such as 500K or 5M (bytes per second, at least 512), or 0 for no limit, not '%(value)s'."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': sync_bandwidth_limit must be a speed such as 500K or 5M (bytes per second, at least 512), or 0 for no limit, not '%(value)s'."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': before_backup is an empty list; leave it out to run nothing."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s must be a command (text), or a database with its settings."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': before_backup_timeout must be a whole number of seconds above 0."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': before_backup_timeout is set without before_backup."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s would write over the dump of number %(count)s, %(dest)s; set 'to' to another name or folder."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s would write over the database file of number %(count)s; set 'to' to another name or folder."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s must be a command, or one of %(allowed)s with its settings."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s: %(kind)s takes settings such as %(example)s."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s: %(kind)s has no setting '%(name)s'; it takes %(allowed)s."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s: %(kind)s needs '%(name)s'."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s: %(kind)s needs 'container' for a database in Docker, or 'database' for one on the host, not both."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s: %(kind)s %(name)s must be a name of letters, digits, '_', '.' and '-', not '%(value)s'."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s: sqlite file must be the database file's full path, such as /srv/app/app.db, without quotes."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s: %(kind)s to must be a name or folder within dir_source, such as app.dump or dumps/, not '%(value)s'."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s: sqlite needs a dir_source without quotes."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': %(before)s: sqlite to would write the copy over the database file itself."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s file"
+msgid_plural "%(count)s files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s byte"
+msgid_plural "%(count)s bytes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/messages.py
+msgid "no damaged file"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s damaged file"
+msgid_plural "%(count)s damaged files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/messages.py
+msgid "no difference found so far"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "No difference found so far"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s missing"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s extra"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s different"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s damaged"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s changed"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s added"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s removed"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s difference: %(kinds)s"
+msgid_plural "%(count)s differences: %(kinds)s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "(the first %(count)s listed)"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "it was the same already"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "all were the same already"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s of them was the same already"
+msgid_plural "%(count)s of them were the same already"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/messages.py
+msgid "the task folder"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "the size and free space of the file system"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "the space the task takes"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "what each snapshot added"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "the size as full copies"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "what deleting a snapshot would free"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s task"
+msgid_plural "%(count)s tasks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/messages.py
+msgid "this machine"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "there is no such file"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "it is a folder"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "Mnemosynce may not read it"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "it could not be read as text"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "and"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s number %(count)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "a command"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "no reason given"
+msgstr ""
+
+#. the name of a step: copying a source into a new snapshot
+#: src/backup_server/messages.py
+msgid "backup"
+msgstr ""
+
+#. the name of a step: removing the snapshots that no rule keeps
+#: src/backup_server/messages.py
+msgid "retention"
+msgstr ""
+
+#. the name of a step: copying the snapshots to the remote store
+#: src/backup_server/messages.py
+msgid "sync"
+msgstr ""
+
+#. the name of a step: counting what the snapshots take
+#: src/backup_server/messages.py
+msgid "space"
+msgstr ""
+
+#. the name of a step: putting something back from a snapshot
+#: src/backup_server/messages.py
+msgid "restore"
+msgstr ""
+
+#. the name of a step: reading a snapshot again and comparing it
+#: src/backup_server/messages.py
+msgid "check"
+msgstr ""
+
+#: src/backup_server/notify.py
+msgid "The email about this could not be sent; the log says why."
+msgstr ""
+
+#: src/backup_server/notify.py
+msgid "Email not sent: back-up report"
+msgstr ""
+
+#: src/backup_server/notify.py
+msgid "The back-up report could not be emailed; the log says why."
+msgstr ""
+
+#: src/backup_server/notify.py
+msgid "Nothing failed in the backup itself."
+msgstr ""
+
+#: src/backup_server/notify.py
+msgid "Email not sent: weekly summary"
+msgstr ""
+
+#: src/backup_server/notify.py
+msgid "The weekly summary could not be emailed; the log says why."
+msgstr ""
+
+#: src/backup_server/notify.py
+msgid "Mnemosynce tries again every hour."
+msgstr ""
+
+#: src/backup_server/notify.py
+#, python-format
+msgid "… and %(count)s more"
+msgstr ""
+
+#: src/backup_server/notify.py
+msgid "Mnemosynce: test notification"
+msgstr ""
+
+#: src/backup_server/notify.py
+msgid "Notifications work. You get one when something needs a look."
+msgstr ""
+
+#: src/backup_server/run_warning.py
+#, python-format
+msgid "%(task)s: the %(step)s step failed"
+msgstr ""
+
+#: src/backup_server/run_warning.py
+#, python-format
+msgid "%(task)s: the backup failed"
+msgstr ""
+
+#: src/backup_server/run_warning.py
+#, python-format
+msgid "Backup failed: %(task)s"
+msgstr ""
+
+#: src/backup_server/run_warning.py
+#, python-format
+msgid "Backup failed: %(num)s task"
+msgid_plural "Backup failed: %(num)s tasks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/run_warning.py
+#, python-format
+msgid "Backup did not complete: %(task)s"
+msgstr ""
+
+#: src/backup_server/run_warning.py
+#, python-format
+msgid "%(num)s earlier backup run did not complete"
+msgid_plural "%(num)s earlier backup runs did not complete"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/stale_warning.py
+#, python-format
+msgid "No copy on the remote store for %(num)s day"
+msgid_plural "No copy on the remote store for %(num)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/stale_warning.py
+#, python-format
+msgid "No backup for %(num)s day"
+msgid_plural "No backup for %(num)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/stale_warning.py
+#, python-format
+msgid "Backups stopped: %(task)s — %(text)s"
+msgstr ""
+
+#: src/backup_server/stale_warning.py
+#, python-format
+msgid "Backups stopped: %(num)s task has had no successful backup for days"
+msgid_plural "Backups stopped: %(num)s tasks have had no successful backup for days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/stale_warning.py
+#, python-format
+msgid "Backups back: %(tasks)s"
+msgstr ""
+
+#: src/backup_server/stale_warning.py
+#, python-format
+msgid "%(task)s: has a successful backup again"
+msgstr ""
+
+#: src/backup_server/store_warning.py
+msgid "Local backup store has room again"
+msgstr ""
+
+#: src/backup_server/store_warning.py
+msgid "Remote backup store has room again"
+msgstr ""
+
+#: src/backup_server/store_warning.py
+#, python-format
+msgid "Local backup store almost full: full in about %(num)s day"
+msgid_plural "Local backup store almost full: full in about %(num)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/store_warning.py
+#, python-format
+msgid "Remote backup store almost full: full in about %(num)s day"
+msgid_plural "Remote backup store almost full: full in about %(num)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/store_warning.py
+#, python-format
+msgid "%(free)s free of %(size)s, and about %(pace)s more a day."
+msgstr ""
+
+#: src/backup_server/templates/_layout.html
+msgid "Sent by Mnemosynce &mdash; your backup is in good hands."
+msgstr ""
+
+#: src/backup_server/templates/_layout.html
+#: src/backup_server/templates/check_template.txt
+#: src/backup_server/templates/stale_template.txt
+#: src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/store_template.txt
+#: src/backup_server/templates/summary_template.txt
+msgid "Hi there,"
+msgstr ""
+
+#: src/backup_server/templates/check_template.html
+msgid "Snapshot check"
+msgstr ""
+
+#: src/backup_server/templates/check_template.html
+#, python-format
+msgid "Snapshot %(snapshot)s of %(task)s, against %(against)s"
+msgstr ""
+
+#: src/backup_server/templates/check_template.html
+#, python-format
+msgid "The monthly check, %(when)s"
+msgstr ""
+
+#: src/backup_server/templates/check_template.html
+#: src/backup_server/templates/check_template.txt
+#, python-format
+msgid "… and %(count)s more; the run history lists them."
+msgstr ""
+
+#: src/backup_server/templates/check_template.html
+#: src/backup_server/templates/check_template.txt
+msgid "Missing, extra or different means the copy on the remote store is not the same as the snapshot. Damaged means a file has the size and time of the source but other content: one of the two copies changed without a program writing it. Restore a good copy over it, and check the disk."
+msgstr ""
+
+#: src/backup_server/templates/check_template.html
+#: src/backup_server/templates/check_template.txt
+#: src/backup_server/templates/stale_template.txt
+#: src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/store_template.txt
+#: src/backup_server/templates/summary_template.txt
+msgid "Kind regards,"
+msgstr ""
+
+#: src/backup_server/templates/check_template.html
+#: src/backup_server/templates/check_template.txt
+#: src/backup_server/templates/stale_template.txt
+#: src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/store_template.txt
+#: src/backup_server/templates/summary_template.txt
+msgid "Your back-up system"
+msgstr ""
+
+#: src/backup_server/templates/check_template.txt
+#, python-format
+msgid "Snapshot %(snapshot)s of %(task)s, checked against %(against)s by the monthly check on %(when)s:"
+msgstr ""
+
+#: src/backup_server/templates/check_template.txt
+#, python-format
+msgid "Snapshot %(snapshot)s of %(task)s, checked against %(against)s on %(when)s:"
+msgstr ""
+
+#: src/backup_server/templates/stale_template.html
+msgid "Backups stopped"
+msgstr ""
+
+#: src/backup_server/templates/stale_template.html
+msgid "No successful backup for longer than the limit"
+msgstr ""
+
+#: src/backup_server/templates/stale_template.html
+msgid "A successful backup again:"
+msgstr ""
+
+#: src/backup_server/templates/stale_template.html
+#: src/backup_server/templates/stale_template.txt
+#, python-format
+msgid "(the limit is %(num)s day)"
+msgid_plural "(the limit is %(num)s days)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/templates/stale_template.html
+#: src/backup_server/templates/stale_template.txt
+msgid "A successful backup means the whole task: backup, retention and the copy to the remote store. Check the dashboard and the last report for what went wrong. You will be reminded every three days while a task stays late."
+msgstr ""
+
+#: src/backup_server/templates/stale_template.html
+#: src/backup_server/templates/store_template.html
+msgid "Backup warning"
+msgstr ""
+
+#: src/backup_server/templates/stale_template.txt
+msgid "These tasks have had no successful backup for longer than their limit:"
+msgstr ""
+
+#: src/backup_server/templates/stale_template.txt
+#, python-format
+msgid "These tasks have had a successful backup again: %(tasks)s."
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+msgid "Backup Report"
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+msgid "Backup report"
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+msgid "Here is the status of your latest backup run."
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+msgid "Duration"
+msgstr ""
+
+#. Backup in three letters, as the header of a narrow column
+#: src/backup_server/templates/status_template.html
+msgid "Bak"
+msgstr ""
+
+#. Retention in three letters, as the header of a narrow column
+#: src/backup_server/templates/status_template.html
+msgid "Ret"
+msgstr ""
+
+#. Sync in three letters, as the header of a narrow column
+#: src/backup_server/templates/status_template.html
+msgid "Syn"
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+#, python-format
+msgid "%(count)sd"
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+msgid "Step legend"
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+msgid "Creates a local snapshot using rsync hard-links"
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+msgid "Prunes old snapshots per the retention policy"
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+msgid "Syncs everything to the remote location over SSH"
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+msgid "Days since the last fully successful run"
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+#: src/backup_server/templates/status_template.txt
+msgid "Earlier runs that did not complete"
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+#: src/backup_server/templates/status_template.txt
+msgid "Snapshot checks since the last report"
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+#: src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/summary_template.html
+#: src/backup_server/templates/summary_template.txt
+msgid "What went wrong"
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+#: src/backup_server/templates/summary_template.html
+msgid "Task"
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+#: src/backup_server/templates/summary_template.html
+msgid "Last success"
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+#: src/backup_server/templates/summary_template.html
+#, python-format
+msgid "<strong>%(snapshot)s</strong> against %(against)s, %(when)s"
+msgstr ""
+
+#: src/backup_server/templates/status_template.txt
+msgid "I'm here to report on your back-up run. Each back-up task has three stages:"
+msgstr ""
+
+#: src/backup_server/templates/status_template.txt
+msgid "Back-up - Creating a snapshot back-up."
+msgstr ""
+
+#: src/backup_server/templates/status_template.txt
+msgid "Retention policy - Removing obsolete previous back-ups according to the retention policy."
+msgstr ""
+
+#: src/backup_server/templates/status_template.txt
+msgid "Sync remote - Syncing all back-ups to the remote location."
+msgstr ""
+
+#: src/backup_server/templates/status_template.txt
+#, python-format
+msgid "Task: %(name)s"
+msgstr ""
+
+#: src/backup_server/templates/status_template.txt
+msgid "Run OK?: True"
+msgstr ""
+
+#: src/backup_server/templates/status_template.txt
+msgid "Run OK?: False"
+msgstr ""
+
+#: src/backup_server/templates/status_template.txt
+#, python-format
+msgid "Run duration: %(time)s"
+msgstr ""
+
+#: src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/summary_template.txt
+#, python-format
+msgid "%(snapshot)s against %(against)s (%(when)s)"
+msgstr ""
+
+#: src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/summary_template.txt
+msgid "OK"
+msgstr ""
+
+#: src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/summary_template.txt
+msgid "PROBLEM"
+msgstr ""
+
+#: src/backup_server/templates/store_template.html
+msgid "The local store"
+msgstr ""
+
+#: src/backup_server/templates/store_template.html
+msgid "The remote store"
+msgstr ""
+
+#: src/backup_server/templates/store_template.html
+#, python-format
+msgid "The local store is full in about %(num)s day"
+msgid_plural "The local store is full in about %(num)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/templates/store_template.html
+#, python-format
+msgid "The remote store is full in about %(num)s day"
+msgid_plural "The remote store is full in about %(num)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/templates/store_template.html
+#, python-format
+msgid "Free: <strong>%(free)s</strong> of %(size)s"
+msgstr ""
+
+#: src/backup_server/templates/store_template.html
+#, python-format
+msgid "Fills up by about %(pace)s a day, over the last %(days)s days"
+msgstr ""
+
+#: src/backup_server/templates/store_template.html
+msgid "The local store has room again:"
+msgstr ""
+
+#: src/backup_server/templates/store_template.html
+msgid "The remote store has room again:"
+msgstr ""
+
+#: src/backup_server/templates/store_template.html
+msgid "at its current pace it is not full within the warning's limit."
+msgstr ""
+
+#: src/backup_server/templates/store_template.html
+#: src/backup_server/templates/store_template.txt
+#, python-format
+msgid "Backups take %(backups)s, other data on the same disk %(other)s"
+msgstr ""
+
+#: src/backup_server/templates/store_template.html
+#: src/backup_server/templates/store_template.txt
+msgid "When it is full, backups fail. Make room on the disk, or move the store to a larger one. You will be reminded every three days while it stays this close to full."
+msgstr ""
+
+#: src/backup_server/templates/store_template.txt
+#, python-format
+msgid "At the pace it has filled up over the last %(days)s days, the local backup store is full in about %(num)s day."
+msgid_plural "At the pace it has filled up over the last %(days)s days, the local backup store is full in about %(num)s days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/templates/store_template.txt
+#, python-format
+msgid "At the pace it has filled up over the last %(days)s days, the remote backup store is full in about %(num)s day."
+msgid_plural "At the pace it has filled up over the last %(days)s days, the remote backup store is full in about %(num)s days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/templates/store_template.txt
+#, python-format
+msgid "Free: %(free)s of %(size)s"
+msgstr ""
+
+#: src/backup_server/templates/store_template.txt
+#, python-format
+msgid "Fills up by about %(pace)s a day"
+msgstr ""
+
+#: src/backup_server/templates/store_template.txt
+msgid "The local backup store has room again: at its current pace it is not full within the warning's limit."
+msgstr ""
+
+#: src/backup_server/templates/store_template.txt
+msgid "The remote backup store has room again: at its current pace it is not full within the warning's limit."
+msgstr ""
+
+#: src/backup_server/templates/summary_template.html
+msgid "Weekly Summary"
+msgstr ""
+
+#: src/backup_server/templates/summary_template.html
+msgid "Weekly summary"
+msgstr ""
+
+#. how often a task ran this week; the header of a column
+#: src/backup_server/templates/summary_template.html
+msgid "Runs"
+msgstr ""
+
+#: src/backup_server/templates/summary_template.html
+msgid "Succeeded"
+msgstr ""
+
+#: src/backup_server/templates/summary_template.html
+#: src/backup_server/templates/summary_template.txt
+#, python-format
+msgid "Here is the summary of your back-ups from %(start)s to %(end)s."
+msgstr ""
+
+#: src/backup_server/templates/summary_template.html
+#: src/backup_server/templates/summary_template.txt
+msgid "Snapshot checks"
+msgstr ""
+
+#: src/backup_server/templates/summary_template.html
+#: src/backup_server/templates/summary_template.txt
+#, python-format
+msgid "(%(count)s stopped)"
+msgstr ""
+
+#: src/backup_server/templates/summary_template.txt
+msgid "Per task"
+msgstr ""
+
+#: src/backup_server/templates/summary_template.txt
+#, python-format
+msgid "%(succeeded)s of %(num)s run succeeded"
+msgid_plural "%(succeeded)s of %(num)s runs succeeded"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/templates/summary_template.txt
+#, python-format
+msgid "last successful backup: %(when)s"
+msgstr ""
+
+#: src/backup_server/weekly_summary.py
+msgid "The run failed"
+msgstr ""
+
+#: src/backup_server/weekly_summary.py
+#, python-format
+msgid "The %(step)s step failed: %(reason)s"
+msgstr ""
+
+#: src/backup_server/weekly_summary.py
+#, python-format
+msgid "The %(step)s step failed"
+msgstr ""
+
+#. when the last backup of a task succeeded: it never did
+#: src/backup_server/weekly_summary.py
+msgid "never"
+msgstr ""
+
+#: src/backup_server/weekly_summary.py
+#, python-format
+msgid "Weekly back-up summary · %(num)s problem"
+msgid_plural "Weekly back-up summary · %(num)s problems"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/weekly_summary.py
+msgid "Weekly back-up summary · no runs"
+msgstr ""
+
+#: src/backup_server/weekly_summary.py
+#, python-format
+msgid "Weekly back-up summary · %(count)s succeeded, %(stopped)s stopped"
+msgstr ""
+
+#: src/backup_server/weekly_summary.py
+#, python-format
+msgid "Weekly back-up summary · %(num)s run succeeded"
+msgid_plural "Weekly back-up summary · all %(num)s runs succeeded"
+msgstr[0] ""
+msgstr[1] ""

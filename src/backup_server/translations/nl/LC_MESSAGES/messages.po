@@ -98,12 +98,8 @@ msgid "Not every task can run: the configuration has a mistake"
 msgstr "Niet elke taak kan draaien: er zit een fout in de configuratie"
 
 #: src/backup_server/config_problem.py
-msgid ""
-"Correct it in the web UI, under Settings, or in backup_config.yml itself. While it is not, you "
-"get this message once a day at most."
-msgstr ""
-"Herstel dit in de webinterface, onder Instellingen, of in backup_config.yml zelf. Zolang dat niet"
-" is gebeurd, krijg je dit bericht hooguit één keer per dag."
+msgid "Correct it in the web UI, under Settings, or in backup_config.yml itself. While it is not, you get this message once a day at most."
+msgstr "Herstel dit in de webinterface, onder Instellingen, of in backup_config.yml zelf. Zolang dat niet is gebeurd, krijg je dit bericht hooguit één keer per dag."
 
 #: src/backup_server/email_message.py
 msgid "Mnemosynce — connection test"
@@ -177,13 +173,8 @@ msgstr "Geen nieuwe backup: de snapshot van vandaag is vastgezet"
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"The file that says which snapshots are pinned cannot be read, so no snapshot is replaced or "
-"removed: %(path)s. Put it right, or remove it when none is pinned."
-msgstr ""
-"Het bestand waarin staat welke snapshots zijn vastgezet, is niet te lezen, dus er wordt geen "
-"snapshot vervangen of verwijderd: %(path)s. Herstel het, of verwijder het als er geen is "
-"vastgezet."
+msgid "The file that says which snapshots are pinned cannot be read, so no snapshot is replaced or removed: %(path)s. Put it right, or remove it when none is pinned."
+msgstr "Het bestand waarin staat welke snapshots zijn vastgezet, is niet te lezen, dus er wordt geen snapshot vervangen of verwijderd: %(path)s. Herstel het, of verwijder het als er geen is vastgezet."
 
 #: src/backup_server/messages.py
 msgid "Not counted: the run was stopped"
@@ -230,12 +221,8 @@ msgstr "De externe opslag is niet bereikbaar: %(dest)s"
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"%(location)s cannot be used: it starts with a dash, or its host does. Correct it in the "
-"configuration."
-msgstr ""
-"%(location)s kan niet gebruikt worden: het begint met een streepje, of de host erin. Verbeter het"
-" in de configuratie."
+msgid "%(location)s cannot be used: it starts with a dash, or its host does. Correct it in the configuration."
+msgstr "%(location)s kan niet gebruikt worden: het begint met een streepje, of de host erin. Verbeter het in de configuratie."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -245,9 +232,7 @@ msgstr "Kan '%(host)s' niet bereiken: geen antwoord op een ping en geen SSH-verb
 #: src/backup_server/messages.py
 #, python-format
 msgid "Cannot reach host '%(host)s': no answer to ping and no SSH connection as '%(user)s': %(error)s"
-msgstr ""
-"Kan '%(host)s' niet bereiken: geen antwoord op een ping en geen SSH-verbinding als '%(user)s': "
-"%(error)s"
+msgstr "Kan '%(host)s' niet bereiken: geen antwoord op een ping en geen SSH-verbinding als '%(user)s': %(error)s"
 
 #: src/backup_server/messages.py
 #, python-format
@@ -261,27 +246,13 @@ msgstr "'%(host)s' antwoordt op een ping, maar SSH als '%(user)s' lukt niet: %(e
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"The local store %(dest)s is not the one used before: the file .mnemosynce-store is not there, so "
-"its drive may not be mounted. Nothing was written to it. Mount the drive and run the backup "
-"again. If you replaced or emptied the store yourself, accept it on the dashboard."
-msgstr ""
-"De lokale opslag %(dest)s is niet de opslag van eerder: het bestand .mnemosynce-store staat er "
-"niet, dus misschien is de schijf niet aangekoppeld. Er is niets naartoe geschreven. Koppel de "
-"schijf aan en start de backup opnieuw. Heb je de opslag zelf vervangen of leeggemaakt, accepteer "
-"die dan op het dashboard."
+msgid "The local store %(dest)s is not the one used before: the file .mnemosynce-store is not there, so its drive may not be mounted. Nothing was written to it. Mount the drive and run the backup again. If you replaced or emptied the store yourself, accept it on the dashboard."
+msgstr "De lokale opslag %(dest)s is niet de opslag van eerder: het bestand .mnemosynce-store staat er niet, dus misschien is de schijf niet aangekoppeld. Er is niets naartoe geschreven. Koppel de schijf aan en start de backup opnieuw. Heb je de opslag zelf vervangen of leeggemaakt, accepteer die dan op het dashboard."
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"The remote store %(dest)s is not the one used before: the file .mnemosynce-store is not there, so"
-" its drive may not be mounted. Nothing was written to it. Mount the drive and run the backup "
-"again. If you replaced or emptied the store yourself, accept it on the dashboard."
-msgstr ""
-"De externe opslag %(dest)s is niet de opslag van eerder: het bestand .mnemosynce-store staat er "
-"niet, dus misschien is de schijf niet aangekoppeld. Er is niets naartoe geschreven. Koppel de "
-"schijf aan en start de backup opnieuw. Heb je de opslag zelf vervangen of leeggemaakt, accepteer "
-"die dan op het dashboard."
+msgid "The remote store %(dest)s is not the one used before: the file .mnemosynce-store is not there, so its drive may not be mounted. Nothing was written to it. Mount the drive and run the backup again. If you replaced or emptied the store yourself, accept it on the dashboard."
+msgstr "De externe opslag %(dest)s is niet de opslag van eerder: het bestand .mnemosynce-store staat er niet, dus misschien is de schijf niet aangekoppeld. Er is niets naartoe geschreven. Koppel de schijf aan en start de backup opnieuw. Heb je de opslag zelf vervangen of leeggemaakt, accepteer die dan op het dashboard."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -295,15 +266,8 @@ msgstr "Kon niet nagaan of de externe opslag %(dest)s er is: %(error)s"
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"The source %(source)s has no files, while the newest snapshot has, so its drive may not be "
-"mounted. No snapshot was made; the snapshots stay as they are. Mount the drive and run the backup"
-" again. If you emptied the source yourself, accept it on the dashboard."
-msgstr ""
-"De bron %(source)s bevat geen bestanden, terwijl de nieuwste snapshot die wel heeft, dus "
-"misschien is de schijf niet aangekoppeld. Er is geen snapshot gemaakt; de snapshots blijven zoals"
-" ze zijn. Koppel de schijf aan en start de backup opnieuw. Heb je de bron zelf leeggemaakt, "
-"accepteer die dan op het dashboard."
+msgid "The source %(source)s has no files, while the newest snapshot has, so its drive may not be mounted. No snapshot was made; the snapshots stay as they are. Mount the drive and run the backup again. If you emptied the source yourself, accept it on the dashboard."
+msgstr "De bron %(source)s bevat geen bestanden, terwijl de nieuwste snapshot die wel heeft, dus misschien is de schijf niet aangekoppeld. Er is geen snapshot gemaakt; de snapshots blijven zoals ze zijn. Koppel de schijf aan en start de backup opnieuw. Heb je de bron zelf leeggemaakt, accepteer die dan op het dashboard."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -332,16 +296,8 @@ msgstr "Kon de ruimte van %(folder)s niet tellen: %(error)s"
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"No old snapshots were removed: there is more than a year between those of %(earlier)s and "
-"%(later)s, so the server's clock may be wrong, or have been wrong. Check the clock, and remove "
-"the snapshot with the wrong date. When both dates are right, this ends by itself after a few more"
-" backups."
-msgstr ""
-"Er zijn geen oude snapshots verwijderd: tussen die van %(earlier)s en %(later)s zit meer dan een "
-"jaar, dus de klok van de server staat misschien verkeerd, of heeft verkeerd gestaan. Controleer "
-"de klok en verwijder de snapshot met de verkeerde datum. Kloppen beide datums, dan gaat dit na "
-"een paar backups vanzelf over."
+msgid "No old snapshots were removed: there is more than a year between those of %(earlier)s and %(later)s, so the server's clock may be wrong, or have been wrong. Check the clock, and remove the snapshot with the wrong date. When both dates are right, this ends by itself after a few more backups."
+msgstr "Er zijn geen oude snapshots verwijderd: tussen die van %(earlier)s en %(later)s zit meer dan een jaar, dus de klok van de server staat misschien verkeerd, of heeft verkeerd gestaan. Controleer de klok en verwijder de snapshot met de verkeerde datum. Kloppen beide datums, dan gaat dit na een paar backups vanzelf over."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -365,12 +321,8 @@ msgstr "Snapshot %(snapshot)s van %(task)s staat niet in de lokale opslag."
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"Snapshot %(snapshot)s was not sent to the remote store completely yet, so it was not checked: a "
-"sync that succeeds sends it."
-msgstr ""
-"Snapshot %(snapshot)s is nog niet helemaal naar de externe opslag verstuurd en is daarom niet "
-"gecontroleerd: dat gebeurt zodra het versturen lukt."
+msgid "Snapshot %(snapshot)s was not sent to the remote store completely yet, so it was not checked: a sync that succeeds sends it."
+msgstr "Snapshot %(snapshot)s is nog niet helemaal naar de externe opslag verstuurd en is daarom niet gecontroleerd: dat gebeurt zodra het versturen lukt."
 
 #: src/backup_server/messages.py
 msgid "The check was stopped before it started."
@@ -413,21 +365,13 @@ msgstr "Vergeleken met de bron: %(damaged)s; %(files)s, %(size)s gelezen"
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"Against the source: %(damaged)s; %(count)s changed, added or removed since the backup; %(files)s,"
-" %(size)s read"
-msgstr ""
-"Vergeleken met de bron: %(damaged)s; %(count)s gewijzigd, toegevoegd of verwijderd sinds de "
-"backup; %(files)s, %(size)s gelezen"
+msgid "Against the source: %(damaged)s; %(count)s changed, added or removed since the backup; %(files)s, %(size)s read"
+msgstr "Vergeleken met de bron: %(damaged)s; %(count)s gewijzigd, toegevoegd of verwijderd sinds de backup; %(files)s, %(size)s gelezen"
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"A run of task '%(task)s' is going, from the command line: nothing was checked. Try again when it "
-"has finished."
-msgstr ""
-"Er loopt een backup van taak '%(task)s', gestart vanaf de opdrachtregel: er is niets "
-"gecontroleerd. Probeer het opnieuw als die klaar is."
+msgid "A run of task '%(task)s' is going, from the command line: nothing was checked. Try again when it has finished."
+msgstr "Er loopt een backup van taak '%(task)s', gestart vanaf de opdrachtregel: er is niets gecontroleerd. Probeer het opnieuw als die klaar is."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -456,12 +400,8 @@ msgstr "Kon de map %(folder)s op %(where)s niet maken: %(error)s. Er is niets te
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"Could not move the current version aside or make the folder %(folder)s on %(where)s: %(error)s. "
-"Nothing was restored."
-msgstr ""
-"Kon de huidige versie geen andere naam geven of de map %(folder)s op %(where)s niet maken: "
-"%(error)s. Er is niets teruggezet."
+msgid "Could not move the current version aside or make the folder %(folder)s on %(where)s: %(error)s. Nothing was restored."
+msgstr "Kon de huidige versie geen andere naam geven of de map %(folder)s op %(where)s niet maken: %(error)s. Er is niets teruggezet."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -471,54 +411,32 @@ msgstr "Kon %(where)s niet bereiken om %(target)s te controleren: %(error)s. Er 
 #: src/backup_server/messages.py
 #, python-format
 msgid "%(folder)s on %(where)s is a file, where the restore needs a folder. Nothing was changed."
-msgstr ""
-"%(folder)s op %(where)s is een bestand, terwijl daar voor het terugzetten een map nodig is. Er is"
-" niets veranderd."
+msgstr "%(folder)s op %(where)s is een bestand, terwijl daar voor het terugzetten een map nodig is. Er is niets veranderd."
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"%(target)s on %(where)s is a folder, and the snapshot has a file there: keep the current version "
-"beside it to restore it. Nothing was changed."
-msgstr ""
-"%(target)s op %(where)s is een map, en in de snapshot is het een bestand: bewaar de huidige "
-"versie ernaast om het terug te zetten. Er is niets veranderd."
+msgid "%(target)s on %(where)s is a folder, and the snapshot has a file there: keep the current version beside it to restore it. Nothing was changed."
+msgstr "%(target)s op %(where)s is een map, en in de snapshot is het een bestand: bewaar de huidige versie ernaast om het terug te zetten. Er is niets veranderd."
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"%(target)s on %(where)s is not a folder, and the snapshot has a folder there: keep the current "
-"version beside it to restore it. Nothing was changed."
-msgstr ""
-"%(target)s op %(where)s is geen map, en in de snapshot wel: bewaar de huidige versie ernaast om "
-"de map terug te zetten. Er is niets veranderd."
+msgid "%(target)s on %(where)s is not a folder, and the snapshot has a folder there: keep the current version beside it to restore it. Nothing was changed."
+msgstr "%(target)s op %(where)s is geen map, en in de snapshot wel: bewaar de huidige versie ernaast om de map terug te zetten. Er is niets veranderd."
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"%(folder)s is on a file system mounted read-only, so Mnemosynce cannot write there (in Docker, a "
-"volume ending in :ro). Nothing was changed."
-msgstr ""
-"%(folder)s staat op een bestandssysteem dat alleen-lezen is, dus Mnemosynce kan daar niet "
-"schrijven (in Docker: een volume dat eindigt op :ro). Er is niets veranderd."
+msgid "%(folder)s is on a file system mounted read-only, so Mnemosynce cannot write there (in Docker, a volume ending in :ro). Nothing was changed."
+msgstr "%(folder)s staat op een bestandssysteem dat alleen-lezen is, dus Mnemosynce kan daar niet schrijven (in Docker: een volume dat eindigt op :ro). Er is niets veranderd."
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"Cannot write to %(folder)s on %(where)s: the file system is read-only, or %(user)s may not write "
-"there. Nothing was changed."
-msgstr ""
-"Kan niet schrijven in %(folder)s op %(where)s: het bestandssysteem is alleen-lezen, of %(user)s "
-"mag daar niet schrijven. Er is niets veranderd."
+msgid "Cannot write to %(folder)s on %(where)s: the file system is read-only, or %(user)s may not write there. Nothing was changed."
+msgstr "Kan niet schrijven in %(folder)s op %(where)s: het bestandssysteem is alleen-lezen, of %(user)s mag daar niet schrijven. Er is niets veranderd."
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"rsync stopped with exit code %(code)s after %(files)s, at %(target)s: %(error)s. What it wrote "
-"stays."
-msgstr ""
-"rsync stopte met code %(code)s na %(files)s, bij %(target)s: %(error)s. Wat al is geschreven, "
-"blijft staan."
+msgid "rsync stopped with exit code %(code)s after %(files)s, at %(target)s: %(error)s. What it wrote stays."
+msgstr "rsync stopte met code %(code)s na %(files)s, bij %(target)s: %(error)s. Wat al is geschreven, blijft staan."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -532,12 +450,8 @@ msgstr "Het terugzetten stopte door een fout: %(error)s"
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"A run of task '%(task)s' is going, from the command line: nothing was restored. Try again when it"
-" has finished."
-msgstr ""
-"Er loopt een backup van taak '%(task)s', gestart vanaf de opdrachtregel: er is niets teruggezet. "
-"Probeer het opnieuw als die klaar is."
+msgid "A run of task '%(task)s' is going, from the command line: nothing was restored. Try again when it has finished."
+msgstr "Er loopt een backup van taak '%(task)s', gestart vanaf de opdrachtregel: er is niets teruggezet. Probeer het opnieuw als die klaar is."
 
 #: src/backup_server/messages.py
 msgid "all tasks"
@@ -594,9 +508,7 @@ msgstr "SMTP_LOGIN is 'none' zonder SMTP_HOST: Gmail vraagt een aanmelding."
 
 #: src/backup_server/messages.py
 msgid "No mail server is set: set SMTP_HOST and SMTP_PASSWORD, or GMAIL_PASSWORD to send through Gmail."
-msgstr ""
-"Er is geen mailserver ingesteld: stel SMTP_HOST en SMTP_PASSWORD in, of GMAIL_PASSWORD om via "
-"Gmail te versturen."
+msgstr "Er is geen mailserver ingesteld: stel SMTP_HOST en SMTP_PASSWORD in, of GMAIL_PASSWORD om via Gmail te versturen."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -604,12 +516,8 @@ msgid "SMTP_SECURITY must be 'ssl', 'starttls' or 'none', not '%(value)s'."
 msgstr "SMTP_SECURITY moet 'ssl', 'starttls' of 'none' zijn, niet '%(value)s'."
 
 #: src/backup_server/messages.py
-msgid ""
-"SMTP_SECURITY is 'none' without SMTP_LOGIN=none: a password is not sent over a connection that is"
-" not encrypted."
-msgstr ""
-"SMTP_SECURITY is 'none' zonder SMTP_LOGIN=none: een wachtwoord gaat niet over een verbinding die "
-"niet versleuteld is."
+msgid "SMTP_SECURITY is 'none' without SMTP_LOGIN=none: a password is not sent over a connection that is not encrypted."
+msgstr "SMTP_SECURITY is 'none' zonder SMTP_LOGIN=none: een wachtwoord gaat niet over een verbinding die niet versleuteld is."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -627,12 +535,8 @@ msgid "SMTP_LOGIN is 'none', but %(settings)s are set: remove one or the other."
 msgstr "SMTP_LOGIN is 'none', maar %(settings)s zijn ook ingesteld: haal het een of het ander weg."
 
 #: src/backup_server/messages.py
-msgid ""
-"SMTP_HOST is set without SMTP_PASSWORD or SMTP_PASSWORD_FILE. For a server that needs no login, "
-"set SMTP_LOGIN=none."
-msgstr ""
-"SMTP_HOST is ingesteld zonder SMTP_PASSWORD of SMTP_PASSWORD_FILE. Gebruik SMTP_LOGIN=none voor "
-"een server zonder aanmelding."
+msgid "SMTP_HOST is set without SMTP_PASSWORD or SMTP_PASSWORD_FILE. For a server that needs no login, set SMTP_LOGIN=none."
+msgstr "SMTP_HOST is ingesteld zonder SMTP_PASSWORD of SMTP_PASSWORD_FILE. Gebruik SMTP_LOGIN=none voor een server zonder aanmelding."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -653,9 +557,7 @@ msgstr "NOTIFY_URL moet een adres zonder ? of # zijn."
 
 #: src/backup_server/messages.py
 msgid "NOTIFY_URL needs the topic of ntfy after the server, as in https://ntfy.example.org/topic."
-msgstr ""
-"In NOTIFY_URL moet na de server het onderwerp (topic) van ntfy staan, zoals in "
-"https://ntfy.example.org/topic."
+msgstr "In NOTIFY_URL moet na de server het onderwerp (topic) van ntfy staan, zoals in https://ntfy.example.org/topic."
 
 #: src/backup_server/messages.py
 msgid "Gotify needs the token of an application: set NOTIFY_TOKEN or NOTIFY_TOKEN_FILE."
@@ -687,12 +589,8 @@ msgstr "In %(setting)s mogen geen aanmeldgegevens staan."
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"The server sends on to another address (%(code)s): set NOTIFY_URL to that address, such as the "
-"one with https."
-msgstr ""
-"De server stuurt door naar een ander adres (%(code)s): zet dat adres in NOTIFY_URL, bijvoorbeeld "
-"het adres met https."
+msgid "The server sends on to another address (%(code)s): set NOTIFY_URL to that address, such as the one with https."
+msgstr "De server stuurt door naar een ander adres (%(code)s): zet dat adres in NOTIFY_URL, bijvoorbeeld het adres met https."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -736,9 +634,7 @@ msgstr "Geen verbinding met de server: controleer NOTIFY_URL, en of deze server 
 #: src/backup_server/messages.py
 #, python-format
 msgid "%(field)s is set without %(missing)s: fill in both, or leave out both to send no email."
-msgstr ""
-"%(field)s is ingevuld zonder %(missing)s: vul ze allebei in, of laat ze allebei weg om geen "
-"e-mail te versturen."
+msgstr "%(field)s is ingevuld zonder %(missing)s: vul ze allebei in, of laat ze allebei weg om geen e-mail te versturen."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -760,12 +656,8 @@ msgid "store_warning_days must be a whole number of days, 1 or more."
 msgstr "store_warning_days moet een heel aantal dagen zijn, 1 of meer."
 
 #: src/backup_server/messages.py
-msgid ""
-"retention must have numbers of its own, such as daily: 7, each on a line that starts further to "
-"the right."
-msgstr ""
-"retention moet eigen getallen hebben, zoals daily: 7, elk op een regel die verder naar rechts "
-"begint."
+msgid "retention must have numbers of its own, such as daily: 7, each on a line that starts further to the right."
+msgstr "retention moet eigen getallen hebben, zoals daily: 7, elk op een regel die verder naar rechts begint."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -841,9 +733,7 @@ msgstr "Taak '%(task)s': name moet tekst zijn; zet het tussen aanhalingstekens."
 #: src/backup_server/messages.py
 #, python-format
 msgid "Task '%(task)s': name must be the name of a folder: not empty, without a slash, and not . or .."
-msgstr ""
-"Taak '%(task)s': name moet de naam van een map kunnen zijn: niet leeg, zonder schuine streep, en "
-"niet . of .."
+msgstr "Taak '%(task)s': name moet de naam van een map kunnen zijn: niet leeg, zonder schuine streep, en niet . of .."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -857,12 +747,8 @@ msgstr "Taak '%(task)s': dir_source moet een map zijn, zoals /home/me of user@ho
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"Task '%(task)s': dir_source is the folder where its snapshots go; choose the folder with your own"
-" files."
-msgstr ""
-"Taak '%(task)s': dir_source is de map waar de snapshots van deze taak komen; kies de map met je "
-"eigen bestanden."
+msgid "Task '%(task)s': dir_source is the folder where its snapshots go; choose the folder with your own files."
+msgstr "Taak '%(task)s': dir_source is de map waar de snapshots van deze taak komen; kies de map met je eigen bestanden."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -871,19 +757,13 @@ msgstr "Taak '%(task)s': %(field)s heeft een leeg item: haal het streepje (-) we
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"Task '%(task)s': %(field)s must be a list of names, each on a line of its own that starts with a "
-"dash (-)."
-msgstr ""
-"Taak '%(task)s': %(field)s moet een lijst met namen zijn, elk op een eigen regel die met een "
-"streepje (-) begint."
+msgid "Task '%(task)s': %(field)s must be a list of names, each on a line of its own that starts with a dash (-)."
+msgstr "Taak '%(task)s': %(field)s moet een lijst met namen zijn, elk op een eigen regel die met een streepje (-) begint."
 
 #: src/backup_server/messages.py
 #, python-format
 msgid "Task '%(task)s': %(field)s has '%(value)s', which is not text; put it in quotes."
-msgstr ""
-"Taak '%(task)s': %(field)s heeft '%(value)s', en dat is geen tekst; zet het tussen "
-"aanhalingstekens."
+msgstr "Taak '%(task)s': %(field)s heeft '%(value)s', en dat is geen tekst; zet het tussen aanhalingstekens."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -892,12 +772,8 @@ msgstr "Taak '%(task)s': stale_after_days moet een heel aantal dagen zijn, 1 of 
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"Task '%(task)s': retention must have numbers of its own, such as daily: 7, each on a line that "
-"starts further to the right."
-msgstr ""
-"Taak '%(task)s': retention moet eigen getallen hebben, zoals daily: 7, elk op een regel die "
-"verder naar rechts begint."
+msgid "Task '%(task)s': retention must have numbers of its own, such as daily: 7, each on a line that starts further to the right."
+msgstr "Taak '%(task)s': retention moet eigen getallen hebben, zoals daily: 7, elk op een regel die verder naar rechts begint."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -907,27 +783,17 @@ msgstr "Taak '%(task)s': retention heeft geen instelling '%(name)s'; wel %(allow
 #: src/backup_server/messages.py
 #, python-format
 msgid "Task '%(task)s': retention: %(name)s must be a whole number of %(least)s or more, not '%(value)s'."
-msgstr ""
-"Taak '%(task)s': retention: %(name)s moet een heel getal van %(least)s of meer zijn, niet "
-"'%(value)s'."
+msgstr "Taak '%(task)s': retention: %(name)s moet een heel getal van %(least)s of meer zijn, niet '%(value)s'."
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"sync_bandwidth_limit must be a speed such as 500K or 5M (bytes per second, at least 512), or 0 "
-"for no limit, not '%(value)s'."
-msgstr ""
-"sync_bandwidth_limit moet een snelheid zijn, zoals 500K of 5M (bytes per seconde, minstens 512), "
-"of 0 voor geen limiet, niet '%(value)s'."
+msgid "sync_bandwidth_limit must be a speed such as 500K or 5M (bytes per second, at least 512), or 0 for no limit, not '%(value)s'."
+msgstr "sync_bandwidth_limit moet een snelheid zijn, zoals 500K of 5M (bytes per seconde, minstens 512), of 0 voor geen limiet, niet '%(value)s'."
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"Task '%(task)s': sync_bandwidth_limit must be a speed such as 500K or 5M (bytes per second, at "
-"least 512), or 0 for no limit, not '%(value)s'."
-msgstr ""
-"Taak '%(task)s': sync_bandwidth_limit moet een snelheid zijn, zoals 500K of 5M (bytes per "
-"seconde, minstens 512), of 0 voor geen limiet, niet '%(value)s'."
+msgid "Task '%(task)s': sync_bandwidth_limit must be a speed such as 500K or 5M (bytes per second, at least 512), or 0 for no limit, not '%(value)s'."
+msgstr "Taak '%(task)s': sync_bandwidth_limit moet een snelheid zijn, zoals 500K of 5M (bytes per seconde, minstens 512), of 0 voor geen limiet, niet '%(value)s'."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -937,9 +803,7 @@ msgstr "Taak '%(task)s': before_backup is een lege lijst; laat het weg om niets 
 #: src/backup_server/messages.py
 #, python-format
 msgid "Task '%(task)s': %(before)s must be a command (text), or a database with its settings."
-msgstr ""
-"Taak '%(task)s': %(before)s moet een opdracht (tekst) zijn, of een database met de instellingen "
-"ervan."
+msgstr "Taak '%(task)s': %(before)s moet een opdracht (tekst) zijn, of een database met de instellingen ervan."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -953,28 +817,18 @@ msgstr "Taak '%(task)s': before_backup_timeout is ingevuld zonder before_backup.
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"Task '%(task)s': %(before)s would write over the dump of number %(count)s, %(dest)s; set 'to' to "
-"another name or folder."
-msgstr ""
-"Taak '%(task)s': %(before)s zou de dump van nummer %(count)s, %(dest)s, overschrijven; geef met "
-"'to' een andere naam of map op."
+msgid "Task '%(task)s': %(before)s would write over the dump of number %(count)s, %(dest)s; set 'to' to another name or folder."
+msgstr "Taak '%(task)s': %(before)s zou de dump van nummer %(count)s, %(dest)s, overschrijven; geef met 'to' een andere naam of map op."
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"Task '%(task)s': %(before)s would write over the database file of number %(count)s; set 'to' to "
-"another name or folder."
-msgstr ""
-"Taak '%(task)s': %(before)s zou het databasebestand van nummer %(count)s overschrijven; geef met "
-"'to' een andere naam of map op."
+msgid "Task '%(task)s': %(before)s would write over the database file of number %(count)s; set 'to' to another name or folder."
+msgstr "Taak '%(task)s': %(before)s zou het databasebestand van nummer %(count)s overschrijven; geef met 'to' een andere naam of map op."
 
 #: src/backup_server/messages.py
 #, python-format
 msgid "Task '%(task)s': %(before)s must be a command, or one of %(allowed)s with its settings."
-msgstr ""
-"Taak '%(task)s': %(before)s moet een opdracht zijn, of een van deze met de instellingen ervan: "
-"%(allowed)s."
+msgstr "Taak '%(task)s': %(before)s moet een opdracht zijn, of een van deze met de instellingen ervan: %(allowed)s."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -993,39 +847,23 @@ msgstr "Taak '%(task)s': %(before)s: %(kind)s heeft '%(name)s' nodig."
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"Task '%(task)s': %(before)s: %(kind)s needs 'container' for a database in Docker, or 'database' "
-"for one on the host, not both."
-msgstr ""
-"Taak '%(task)s': %(before)s: %(kind)s heeft 'container' nodig voor een database in Docker, of "
-"'database' voor een op de machine zelf, niet allebei."
+msgid "Task '%(task)s': %(before)s: %(kind)s needs 'container' for a database in Docker, or 'database' for one on the host, not both."
+msgstr "Taak '%(task)s': %(before)s: %(kind)s heeft 'container' nodig voor een database in Docker, of 'database' voor een op de machine zelf, niet allebei."
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"Task '%(task)s': %(before)s: %(kind)s %(name)s must be a name of letters, digits, '_', '.' and "
-"'-', not '%(value)s'."
-msgstr ""
-"Taak '%(task)s': %(before)s: %(kind)s: %(name)s moet een naam zijn van letters, cijfers, '_', '.'"
-" en '-', niet '%(value)s'."
+msgid "Task '%(task)s': %(before)s: %(kind)s %(name)s must be a name of letters, digits, '_', '.' and '-', not '%(value)s'."
+msgstr "Taak '%(task)s': %(before)s: %(kind)s: %(name)s moet een naam zijn van letters, cijfers, '_', '.' en '-', niet '%(value)s'."
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"Task '%(task)s': %(before)s: sqlite file must be the database file's full path, such as "
-"/srv/app/app.db, without quotes."
-msgstr ""
-"Taak '%(task)s': %(before)s: sqlite: file moet het volledige pad van het databasebestand zijn, "
-"zoals /srv/app/app.db, zonder aanhalingstekens."
+msgid "Task '%(task)s': %(before)s: sqlite file must be the database file's full path, such as /srv/app/app.db, without quotes."
+msgstr "Taak '%(task)s': %(before)s: sqlite: file moet het volledige pad van het databasebestand zijn, zoals /srv/app/app.db, zonder aanhalingstekens."
 
 #: src/backup_server/messages.py
 #, python-format
-msgid ""
-"Task '%(task)s': %(before)s: %(kind)s to must be a name or folder within dir_source, such as "
-"app.dump or dumps/, not '%(value)s'."
-msgstr ""
-"Taak '%(task)s': %(before)s: %(kind)s: to moet een naam of map binnen dir_source zijn, zoals "
-"app.dump of dumps/, niet '%(value)s'."
+msgid "Task '%(task)s': %(before)s: %(kind)s to must be a name or folder within dir_source, such as app.dump or dumps/, not '%(value)s'."
+msgstr "Taak '%(task)s': %(before)s: %(kind)s: to moet een naam of map binnen dir_source zijn, zoals app.dump of dumps/, niet '%(value)s'."
 
 #: src/backup_server/messages.py
 #, python-format
@@ -1372,9 +1210,12 @@ msgstr "%(free)s vrij van %(size)s, en er komt ongeveer %(pace)s per dag bij."
 msgid "Sent by Mnemosynce &mdash; your backup is in good hands."
 msgstr "Verstuurd door Mnemosynce &mdash; je backup is in goede handen."
 
-#: src/backup_server/templates/_layout.html src/backup_server/templates/check_template.txt
-#: src/backup_server/templates/stale_template.txt src/backup_server/templates/status_template.txt
-#: src/backup_server/templates/store_template.txt src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/_layout.html
+#: src/backup_server/templates/check_template.txt
+#: src/backup_server/templates/stale_template.txt
+#: src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/store_template.txt
+#: src/backup_server/templates/summary_template.txt
 msgid "Hi there,"
 msgstr "Hallo,"
 
@@ -1392,40 +1233,39 @@ msgstr "Snapshot %(snapshot)s van %(task)s, vergeleken met %(against)s"
 msgid "The monthly check, %(when)s"
 msgstr "De maandelijkse controle, %(when)s"
 
-#: src/backup_server/templates/check_template.html src/backup_server/templates/check_template.txt
+#: src/backup_server/templates/check_template.html
+#: src/backup_server/templates/check_template.txt
 #, python-format
 msgid "… and %(count)s more; the run history lists them."
 msgstr "… en nog %(count)s; in de geschiedenis staan ze allemaal."
 
-#: src/backup_server/templates/check_template.html src/backup_server/templates/check_template.txt
-msgid ""
-"Missing, extra or different means the copy on the remote store is not the same as the snapshot. "
-"Damaged means a file has the size and time of the source but other content: one of the two copies"
-" changed without a program writing it. Restore a good copy over it, and check the disk."
-msgstr ""
-"Bij ontbreekt, extra of anders is de kopie op de externe opslag niet gelijk aan de snapshot. Bij "
-"beschadigd heeft een bestand de grootte en tijd van de bron, maar een andere inhoud: een van de "
-"twee is veranderd zonder dat een programma erin schreef. Zet er een goede versie overheen, en "
-"controleer de schijf."
+#: src/backup_server/templates/check_template.html
+#: src/backup_server/templates/check_template.txt
+msgid "Missing, extra or different means the copy on the remote store is not the same as the snapshot. Damaged means a file has the size and time of the source but other content: one of the two copies changed without a program writing it. Restore a good copy over it, and check the disk."
+msgstr "Bij ontbreekt, extra of anders is de kopie op de externe opslag niet gelijk aan de snapshot. Bij beschadigd heeft een bestand de grootte en tijd van de bron, maar een andere inhoud: een van de twee is veranderd zonder dat een programma erin schreef. Zet er een goede versie overheen, en controleer de schijf."
 
-#: src/backup_server/templates/check_template.html src/backup_server/templates/check_template.txt
-#: src/backup_server/templates/stale_template.txt src/backup_server/templates/status_template.txt
-#: src/backup_server/templates/store_template.txt src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/check_template.html
+#: src/backup_server/templates/check_template.txt
+#: src/backup_server/templates/stale_template.txt
+#: src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/store_template.txt
+#: src/backup_server/templates/summary_template.txt
 msgid "Kind regards,"
 msgstr "Met vriendelijke groet,"
 
-#: src/backup_server/templates/check_template.html src/backup_server/templates/check_template.txt
-#: src/backup_server/templates/stale_template.txt src/backup_server/templates/status_template.txt
-#: src/backup_server/templates/store_template.txt src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/check_template.html
+#: src/backup_server/templates/check_template.txt
+#: src/backup_server/templates/stale_template.txt
+#: src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/store_template.txt
+#: src/backup_server/templates/summary_template.txt
 msgid "Your back-up system"
 msgstr "Je backupsysteem"
 
 #: src/backup_server/templates/check_template.txt
 #, python-format
 msgid "Snapshot %(snapshot)s of %(task)s, checked against %(against)s by the monthly check on %(when)s:"
-msgstr ""
-"Snapshot %(snapshot)s van %(task)s, door de maandelijkse controle vergeleken met %(against)s op "
-"%(when)s:"
+msgstr "Snapshot %(snapshot)s van %(task)s, door de maandelijkse controle vergeleken met %(against)s op %(when)s:"
 
 #: src/backup_server/templates/check_template.txt
 #, python-format
@@ -1444,24 +1284,21 @@ msgstr "Langer dan de grens geen gelukte backup"
 msgid "A successful backup again:"
 msgstr "Weer een gelukte backup:"
 
-#: src/backup_server/templates/stale_template.html src/backup_server/templates/stale_template.txt
+#: src/backup_server/templates/stale_template.html
+#: src/backup_server/templates/stale_template.txt
 #, python-format
 msgid "(the limit is %(num)s day)"
 msgid_plural "(the limit is %(num)s days)"
 msgstr[0] "(de grens is %(num)s dag)"
 msgstr[1] "(de grens is %(num)s dagen)"
 
-#: src/backup_server/templates/stale_template.html src/backup_server/templates/stale_template.txt
-msgid ""
-"A successful backup means the whole task: backup, retention and the copy to the remote store. "
-"Check the dashboard and the last report for what went wrong. You will be reminded every three "
-"days while a task stays late."
-msgstr ""
-"Een backup is pas gelukt als de hele taak is gelukt: de backup, het opruimen en de kopie naar de "
-"externe opslag. Kijk op het dashboard en in het laatste rapport wat er misging. Je krijgt elke "
-"drie dagen een herinnering zolang een taak te laat is."
+#: src/backup_server/templates/stale_template.html
+#: src/backup_server/templates/stale_template.txt
+msgid "A successful backup means the whole task: backup, retention and the copy to the remote store. Check the dashboard and the last report for what went wrong. You will be reminded every three days while a task stays late."
+msgstr "Een backup is pas gelukt als de hele taak is gelukt: de backup, het opruimen en de kopie naar de externe opslag. Kijk op het dashboard en in het laatste rapport wat er misging. Je krijgt elke drie dagen een herinnering zolang een taak te laat is."
 
-#: src/backup_server/templates/stale_template.html src/backup_server/templates/store_template.html
+#: src/backup_server/templates/stale_template.html
+#: src/backup_server/templates/store_template.html
 msgid "Backup warning"
 msgstr "Waarschuwing"
 
@@ -1530,28 +1367,35 @@ msgstr "Verstuurt alles via SSH naar de externe opslag"
 msgid "Days since the last fully successful run"
 msgstr "Dagen sinds de laatste backup die helemaal gelukt is"
 
-#: src/backup_server/templates/status_template.html src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/status_template.html
+#: src/backup_server/templates/status_template.txt
 msgid "Earlier runs that did not complete"
 msgstr "Eerdere backups die niet zijn afgemaakt"
 
-#: src/backup_server/templates/status_template.html src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/status_template.html
+#: src/backup_server/templates/status_template.txt
 msgid "Snapshot checks since the last report"
 msgstr "Controles van snapshots sinds het laatste rapport"
 
-#: src/backup_server/templates/status_template.html src/backup_server/templates/status_template.txt
-#: src/backup_server/templates/summary_template.html src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/status_template.html
+#: src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/summary_template.html
+#: src/backup_server/templates/summary_template.txt
 msgid "What went wrong"
 msgstr "Wat er misging"
 
-#: src/backup_server/templates/status_template.html src/backup_server/templates/summary_template.html
+#: src/backup_server/templates/status_template.html
+#: src/backup_server/templates/summary_template.html
 msgid "Task"
 msgstr "Taak"
 
-#: src/backup_server/templates/status_template.html src/backup_server/templates/summary_template.html
+#: src/backup_server/templates/status_template.html
+#: src/backup_server/templates/summary_template.html
 msgid "Last success"
 msgstr "Laatst gelukt"
 
-#: src/backup_server/templates/status_template.html src/backup_server/templates/summary_template.html
+#: src/backup_server/templates/status_template.html
+#: src/backup_server/templates/summary_template.html
 #, python-format
 msgid "<strong>%(snapshot)s</strong> against %(against)s, %(when)s"
 msgstr "<strong>%(snapshot)s</strong> vergeleken met %(against)s, %(when)s"
@@ -1590,16 +1434,19 @@ msgstr "Gelukt: nee"
 msgid "Run duration: %(time)s"
 msgstr "Duur: %(time)s"
 
-#: src/backup_server/templates/status_template.txt src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/summary_template.txt
 #, python-format
 msgid "%(snapshot)s against %(against)s (%(when)s)"
 msgstr "%(snapshot)s vergeleken met %(against)s (%(when)s)"
 
-#: src/backup_server/templates/status_template.txt src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/summary_template.txt
 msgid "OK"
 msgstr "GOED"
 
-#: src/backup_server/templates/status_template.txt src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/summary_template.txt
 msgid "PROBLEM"
 msgstr "PROBLEEM"
 
@@ -1647,38 +1494,28 @@ msgstr "De externe opslag heeft weer ruimte:"
 msgid "at its current pace it is not full within the warning's limit."
 msgstr "in het huidige tempo is die niet vol binnen de grens van de waarschuwing."
 
-#: src/backup_server/templates/store_template.html src/backup_server/templates/store_template.txt
+#: src/backup_server/templates/store_template.html
+#: src/backup_server/templates/store_template.txt
 #, python-format
 msgid "Backups take %(backups)s, other data on the same disk %(other)s"
 msgstr "Backups gebruiken %(backups)s, andere gegevens op dezelfde schijf %(other)s"
 
-#: src/backup_server/templates/store_template.html src/backup_server/templates/store_template.txt
-msgid ""
-"When it is full, backups fail. Make room on the disk, or move the store to a larger one. You will"
-" be reminded every three days while it stays this close to full."
-msgstr ""
-"Als de opslag vol is, mislukken backups. Maak ruimte op de schijf, of verplaats de opslag naar "
-"een grotere. Je krijgt elke drie dagen een herinnering zolang de opslag bijna vol is."
+#: src/backup_server/templates/store_template.html
+#: src/backup_server/templates/store_template.txt
+msgid "When it is full, backups fail. Make room on the disk, or move the store to a larger one. You will be reminded every three days while it stays this close to full."
+msgstr "Als de opslag vol is, mislukken backups. Maak ruimte op de schijf, of verplaats de opslag naar een grotere. Je krijgt elke drie dagen een herinnering zolang de opslag bijna vol is."
 
 #: src/backup_server/templates/store_template.txt
 #, python-format
-msgid ""
-"At the pace it has filled up over the last %(days)s days, the local backup store is full in about"
-" %(num)s day."
-msgid_plural ""
-"At the pace it has filled up over the last %(days)s days, the local backup store is full in about"
-" %(num)s days."
+msgid "At the pace it has filled up over the last %(days)s days, the local backup store is full in about %(num)s day."
+msgid_plural "At the pace it has filled up over the last %(days)s days, the local backup store is full in about %(num)s days."
 msgstr[0] "In het tempo van de laatste %(days)s dagen is de lokale opslag over ongeveer %(num)s dag vol."
 msgstr[1] "In het tempo van de laatste %(days)s dagen is de lokale opslag over ongeveer %(num)s dagen vol."
 
 #: src/backup_server/templates/store_template.txt
 #, python-format
-msgid ""
-"At the pace it has filled up over the last %(days)s days, the remote backup store is full in "
-"about %(num)s day."
-msgid_plural ""
-"At the pace it has filled up over the last %(days)s days, the remote backup store is full in "
-"about %(num)s days."
+msgid "At the pace it has filled up over the last %(days)s days, the remote backup store is full in about %(num)s day."
+msgid_plural "At the pace it has filled up over the last %(days)s days, the remote backup store is full in about %(num)s days."
 msgstr[0] "In het tempo van de laatste %(days)s dagen is de externe opslag over ongeveer %(num)s dag vol."
 msgstr[1] "In het tempo van de laatste %(days)s dagen is de externe opslag over ongeveer %(num)s dagen vol."
 
@@ -1693,20 +1530,12 @@ msgid "Fills up by about %(pace)s a day"
 msgstr "Er komt ongeveer %(pace)s per dag bij"
 
 #: src/backup_server/templates/store_template.txt
-msgid ""
-"The local backup store has room again: at its current pace it is not full within the warning's "
-"limit."
-msgstr ""
-"De lokale opslag heeft weer ruimte: in het huidige tempo is die niet vol binnen de grens van de "
-"waarschuwing."
+msgid "The local backup store has room again: at its current pace it is not full within the warning's limit."
+msgstr "De lokale opslag heeft weer ruimte: in het huidige tempo is die niet vol binnen de grens van de waarschuwing."
 
 #: src/backup_server/templates/store_template.txt
-msgid ""
-"The remote backup store has room again: at its current pace it is not full within the warning's "
-"limit."
-msgstr ""
-"De externe opslag heeft weer ruimte: in het huidige tempo is die niet vol binnen de grens van de "
-"waarschuwing."
+msgid "The remote backup store has room again: at its current pace it is not full within the warning's limit."
+msgstr "De externe opslag heeft weer ruimte: in het huidige tempo is die niet vol binnen de grens van de waarschuwing."
 
 #: src/backup_server/templates/summary_template.html
 msgid "Weekly Summary"
@@ -1725,16 +1554,19 @@ msgstr "Backups"
 msgid "Succeeded"
 msgstr "Gelukt"
 
-#: src/backup_server/templates/summary_template.html src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/summary_template.html
+#: src/backup_server/templates/summary_template.txt
 #, python-format
 msgid "Here is the summary of your back-ups from %(start)s to %(end)s."
 msgstr "Dit is het overzicht van je backups van %(start)s tot %(end)s."
 
-#: src/backup_server/templates/summary_template.html src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/summary_template.html
+#: src/backup_server/templates/summary_template.txt
 msgid "Snapshot checks"
 msgstr "Controles van snapshots"
 
-#: src/backup_server/templates/summary_template.html src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/summary_template.html
+#: src/backup_server/templates/summary_template.txt
 #, python-format
 msgid "(%(count)s stopped)"
 msgstr "(%(count)s gestopt)"
@@ -1796,4 +1628,3 @@ msgid "Weekly back-up summary · %(num)s run succeeded"
 msgid_plural "Weekly back-up summary · all %(num)s runs succeeded"
 msgstr[0] "Weekoverzicht van je backups · %(num)s backup gelukt"
 msgstr[1] "Weekoverzicht van je backups · alle %(num)s backups gelukt"
-

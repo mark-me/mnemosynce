@@ -16,6 +16,7 @@ translated is what the script ends with.
 
 import argparse
 from dataclasses import dataclass
+from io import BytesIO
 from pathlib import Path
 
 from babel.messages.catalog import Catalog, Message
@@ -74,10 +75,12 @@ def read(part: Part, language: str) -> Catalog:
 
 def write(part: Part, language: str, catalog: Catalog) -> None:
     part.path(language).parent.mkdir(parents=True, exist_ok=True)
-    catalog.header_comment = HEADER.format(part.name)
-    with part.path(language).open("wb") as file:
-        write_po(file, catalog, width=100, sort_by_file=True, ignore_obsolete=True,
-                 include_lineno=False)
+    file = BytesIO()
+    # As Weblate writes it, with a line as long as its text and no empty one at the end: else a
+    # translation there would change the whole file, and this script would change it back
+    write_po(file, catalog, width=0, sort_by_file=True, ignore_obsolete=True,
+             include_lineno=False)
+    part.path(language).write_bytes(file.getvalue().rstrip(b"\n") + b"\n")
 
 
 def is_translated(message: Message) -> bool:
@@ -107,7 +110,8 @@ def update(part: Part, language: str, found: Catalog) -> int:
         catalog = Catalog(
             locale=language, project="Mnemosynce", version=part.name, fuzzy=False,
             msgid_bugs_address="https://github.com/mark-me/mnemosynce/issues",
-            last_translator="", language_team="", revision_date="")
+            last_translator="", language_team="", revision_date="",
+            header_comment=HEADER.format(part.name))
         catalog.update(found, no_fuzzy_matching=True)
     write(part, language, catalog)
     return sum(1 for m in catalog if m.id and not is_translated(m))

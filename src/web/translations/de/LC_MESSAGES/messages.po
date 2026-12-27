@@ -1,0 +1,4712 @@
+# The web UI of Mnemosynce. See "Languages" in the developer guide.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Mnemosynce The web UI\n"
+"Report-Msgid-Bugs-To: https://github.com/mark-me/mnemosynce/issues\n"
+"POT-Creation-Date: 2026-12-27 14:21+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: de\n"
+"Language-Team: de <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: src/web/auth.py
+#, python-format
+msgid "Too many failed logins. Try again in %(num)s minute."
+msgid_plural "Too many failed logins. Try again in %(num)s minutes."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/auth.py
+msgid "Invalid username or password."
+msgstr ""
+
+#: src/web/config_file.py
+msgid "The configuration must be made of settings, each written as name: value."
+msgstr ""
+
+#: src/web/config_file.py
+msgid "The configuration file is not text in UTF-8: save it as UTF-8 on the server."
+msgstr ""
+
+#: src/web/config_file.py
+msgid "The configuration file cannot be read: check on the server that it is a file, and that Mnemosynce may read it."
+msgstr ""
+
+#: src/web/config_file.py
+msgid "The configuration has a value that cannot be read, such as a date that does not exist."
+msgstr ""
+
+#: src/web/config_file.py
+msgid "YAML syntax error: the text is not valid YAML."
+msgstr ""
+
+#: src/web/config_file.py
+#, python-format
+msgid "YAML syntax error on line %(line)s, column %(column)s: check the indentation, a missing colon, or a quote that is not closed."
+msgstr ""
+
+#: src/web/config_forms.py
+msgid "Fill in who the emails are from and who gets the reports, or switch email off."
+msgstr ""
+
+#: src/web/config_forms.py
+msgid "Fill in the time of the weekly summary."
+msgstr ""
+
+#: src/web/config_forms.py
+msgid "The settings cannot be written into the configuration as it is. Change them in the configuration editor."
+msgstr ""
+
+#: src/web/config_forms.py
+#, python-format
+msgid "The snapshots stay in %(old)s: they are not moved, and Mnemosynce no longer shows or cleans them up. The next backup starts from nothing in %(new)s and copies every file again."
+msgstr ""
+
+#: src/web/config_forms.py
+#, python-format
+msgid "The second copies stay in %(old)s: they are not moved, and no longer cleaned up. The next backup sends every snapshot of the local store to %(new)s, which can take long."
+msgstr ""
+
+#: src/web/config_forms.py
+#, python-format
+msgid "There is no task '%(task)s' in the configuration any more."
+msgstr ""
+
+#: src/web/config_forms.py
+msgid "The task cannot be written into the configuration as it is. Open the configuration editor to fix the file."
+msgstr ""
+
+#: src/web/config_forms.py
+#, python-format
+msgid "Mnemosynce has no trusted host key for %(host)s yet: trust it and test the connection."
+msgstr ""
+
+#: src/web/config_forms.py src/web/routes/setup_wizard.py
+#: src/web/templates/web/base.html src/web/templates/web/machines.html
+#: src/web/templates/web/wizard_machines.html
+msgid "Machines"
+msgstr ""
+
+#: src/web/config_history.py
+msgid "Configuration editor"
+msgstr ""
+
+#: src/web/config_history.py
+msgid "Setup wizard"
+msgstr ""
+
+#: src/web/config_history.py
+msgid "Task form"
+msgstr ""
+
+#: src/web/config_history.py
+msgid "General page"
+msgstr ""
+
+#: src/web/config_history.py
+msgid "Imported from another server"
+msgstr ""
+
+#: src/web/config_history.py
+msgid "Schedule page"
+msgstr ""
+
+#: src/web/config_history.py
+msgid "Put back from an earlier version"
+msgstr ""
+
+#: src/web/config_history.py
+msgid "Changed outside Mnemosynce"
+msgstr ""
+
+#: src/web/config_history.py
+msgid "As it was before the history began"
+msgstr ""
+
+#: src/web/config_save.py
+#, python-format
+msgid "These settings are missing: %(keys)s"
+msgstr ""
+
+#: src/web/config_save.py
+#, python-format
+msgid "Each task needs a name of its own; used more than once: %(names)s."
+msgstr ""
+
+#: src/web/config_save.py
+#, python-format
+msgid "Task %(number)s must be made of settings, each written as name: value."
+msgstr ""
+
+#: src/web/config_save.py
+#, python-format
+msgid "Task '%(task)s' lacks the setting '%(key)s'."
+msgstr ""
+
+#: src/web/config_save.py
+#, python-format
+msgid "Task '%(task)s': its schedule"
+msgstr ""
+
+#: src/web/config_save.py
+msgid "'tasks' must be a list, in which each task starts with a dash (-)."
+msgstr ""
+
+#: src/web/config_save.py
+#, python-format
+msgid "%(what)s needs a cron expression, such as cron: \"0 3 * * *\"."
+msgstr ""
+
+#: src/web/config_save.py
+#, python-format
+msgid "%(what)s: the cron expression '%(cron)s' needs exactly 5 fields: minute hour day month weekday."
+msgstr ""
+
+#: src/web/config_save.py
+#, python-format
+msgid "%(what)s: the cron expression '%(cron)s' is not valid: each field takes a number in its range, a list, a range or *: minute 0-59, hour 0-23, day 1-31, month 1-12, weekday 0-6."
+msgstr ""
+
+#: src/web/config_save.py
+#, python-format
+msgid "%(what)s needs enabled: true to run, or enabled: false to keep it without running."
+msgstr ""
+
+#: src/web/config_save.py
+#, python-format
+msgid "Folder not found: \"%(path)s\" (%(field)s). Check the path, and in Docker that the folder is mounted in the container."
+msgstr ""
+
+#: src/web/config_save.py
+#, python-format
+msgid "Folder not found: \"%(path)s\" (task \"%(task)s\"). Check the path, and in Docker that the folder is mounted in the container."
+msgstr ""
+
+#: src/web/config_save.py
+msgid "Configuration saved. It names other machines than before: test the connections below again."
+msgstr ""
+
+#: src/web/config_save.py
+msgid "Configuration saved successfully."
+msgstr ""
+
+#: src/web/config_save.py src/web/templates/web/task_form.html
+msgid "The global schedule"
+msgstr ""
+
+#: src/web/csrf.py
+msgid "The page was open too long or came from elsewhere. Reload it and try again."
+msgstr ""
+
+#: src/web/dashboard_data.py
+msgid "remote store"
+msgstr ""
+
+#: src/web/dashboard_data.py
+msgid "source"
+msgstr ""
+
+#: src/web/dashboard_data.py src/web/static/js/run_status.js
+#, python-format
+msgid "%(secs)s s"
+msgstr ""
+
+#: src/web/dashboard_data.py src/web/static/js/run_status.js
+#, python-format
+msgid "%(mins)s min"
+msgstr ""
+
+#: src/web/dashboard_data.py src/web/static/js/run_status.js
+#, python-format
+msgid "%(hours)s h %(mins)s min"
+msgstr ""
+
+#: src/web/dashboard_now.py
+#, python-format
+msgid "%(num)s task needs a look: %(tasks)s."
+msgid_plural "%(num)s tasks need a look: %(tasks)s."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/dashboard_now.py
+#, python-format
+msgid "%(num)s task has a good backup."
+msgid_plural "%(num)s tasks have a good backup."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/dashboard_now.py
+#, python-format
+msgid "All %(num)s tasks have a good backup."
+msgstr ""
+
+#: src/web/dashboard_now.py
+#, python-format
+msgid "The first backup is still to come: %(tasks)s."
+msgstr ""
+
+#: src/web/dashboard_now.py
+msgid "The local and the remote store need a look."
+msgstr ""
+
+#: src/web/dashboard_now.py
+msgid "The local store needs a look."
+msgstr ""
+
+#: src/web/dashboard_now.py
+msgid "The remote store needs a look."
+msgstr ""
+
+#: src/web/dashboard_now.py
+msgid "No backup is planned."
+msgstr ""
+
+#: src/web/dashboard_now.py
+#, python-format
+msgid "Next: %(when)s (%(tasks)s)."
+msgstr ""
+
+#: src/web/dashboard_now.py
+#, python-format
+msgid "today at %(time)s"
+msgstr ""
+
+#: src/web/dashboard_now.py
+#, python-format
+msgid "tomorrow at %(time)s"
+msgstr ""
+
+#: src/web/found_in_source.py
+#, python-format
+msgid "Could not look in the source: %(error)s"
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "It did not look everywhere: the time was up."
+msgstr ""
+
+#: src/web/found_in_source.py
+#, python-format
+msgid "It did not look everywhere: it may not read %(folders)s."
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "How this works"
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "Use this"
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "Filled in below. Look at it, and save the task to keep it."
+msgstr ""
+
+#: src/web/found_in_source.py
+#, python-format
+msgid "%(name)s in %(path)s"
+msgstr ""
+
+#: src/web/found_in_source.py
+#, python-format
+msgid "%(name)s: the source itself"
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "A copy of these files while it runs may not work after a restore."
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "It makes a dump of its database by itself, every night at 02:00 unless you changed that. Run this task after it, and leave out what it can make again."
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "Its database takes a script on that machine, which is in the guide."
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "It makes an export of itself, and a task backs up that folder: the guide has it."
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "Mnemosynce runs without Docker and database tools on this server, so it cannot make the dump here. Give the source as a folder on another machine, with a login on this same server."
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "The source is its data folder, which has no place for a dump. Make a folder for the dumps, and use that as the source."
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "Its container has no user and database of its own in its settings, which the dump needs: the guide has the command to adapt."
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "Its name or folder has a character that the settings do not take: the guide has the command to adapt."
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "A Redis that is only a cache needs no dump."
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "Mnemosynce can make a consistent copy before each backup, and leave the files themselves out."
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "Mnemosynce can make a consistent copy before each backup. The name of the container in the command is an example: change it to yours."
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "The name of its container is not known, as this login may not use Docker. The dump needs that right, which is as much as root on that machine."
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "There is no Docker on that machine for this login: without a container, the dump runs on the machine itself."
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "No running container was found that uses this folder."
+msgstr ""
+
+#: src/web/found_in_source.py
+msgid "Dump to"
+msgstr ""
+
+#: src/web/found_in_source.py src/web/large_in_source.py
+#, python-format
+msgid "And %(num)s more."
+msgid_plural "And %(num)s more."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/found_in_source.py src/web/static/js/tasks_look.js
+msgid "No database, app or large changing file found that needs something."
+msgstr ""
+
+#: src/web/found_in_source.py src/web/templates/web/_before_block.html
+msgid "Container"
+msgstr ""
+
+#: src/web/found_in_source.py src/web/templates/web/_before_block.html
+msgid "Database"
+msgstr ""
+
+#: src/web/found_in_source.py src/web/templates/web/_before_block.html
+#: src/web/templates/web/_connection_tests.html
+#: src/web/templates/web/_machines.html
+msgid "User"
+msgstr ""
+
+#: src/web/found_in_source.py src/web/templates/web/_help.html
+#, python-format
+msgid "%(title)s (in English)"
+msgstr ""
+
+#: src/web/found_in_source.py src/web/templates/web/_task_fields.html
+msgid "Leave out"
+msgstr ""
+
+#: src/web/keeping_less.py
+#, python-format
+msgid "%(task)s: the next backup removes %(num)s snapshot. You see which before it is saved."
+msgid_plural "%(task)s: the next backup removes %(num)s snapshots. You see which before it is saved."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/large_in_source.py
+msgid "Not decided yet"
+msgstr ""
+
+#: src/web/large_in_source.py
+msgid "You keep it"
+msgstr ""
+
+#: src/web/large_in_source.py
+#, python-format
+msgid "%(changed)s of the last %(compared)s snapshots"
+msgstr ""
+
+#: src/web/large_in_source.py
+#, python-format
+msgid "%(path)s is kept again and again"
+msgstr ""
+
+#: src/web/large_in_source.py
+#, python-format
+msgid "It takes %(size)s, and changed in %(changed)s of the last %(compared)s snapshots. Its copies take %(copies)s on the local store, and as much on the remote store."
+msgstr ""
+
+#: src/web/large_in_source.py
+#, python-format
+msgid "%(path)s is a virtual disk"
+msgstr ""
+
+#: src/web/large_in_source.py
+#, python-format
+msgid "It is %(size)s, and probably changes every day. Each snapshot then keeps it as a whole: %(week)s in a week, on each store."
+msgstr ""
+
+#: src/web/large_in_source.py
+msgid "Do you want to leave it out? There is then no backup of this file. Snapshots that have it keep it until they are removed."
+msgstr ""
+
+#: src/web/large_in_source.py
+msgid "What else you can do"
+msgstr ""
+
+#: src/web/large_in_source.py
+msgid "Leave it out"
+msgstr ""
+
+#: src/web/large_in_source.py
+msgid "Left out once you save the task: there is then no backup of this file."
+msgstr ""
+
+#: src/web/large_in_source.py
+msgid "Keep it"
+msgstr ""
+
+#: src/web/large_in_source.py
+msgid "Kept once you save the task, and not asked again."
+msgstr ""
+
+#: src/web/missed_runs.py
+msgid "the server was not running"
+msgstr ""
+
+#: src/web/missed_runs.py
+msgid "the server would have started it more than five minutes late"
+msgstr ""
+
+#: src/web/missed_runs.py
+msgid "the previous run of the task was still going"
+msgstr ""
+
+#: src/web/missed_runs.py
+msgid "the previous run of the task was still waiting for another task's run to finish"
+msgstr ""
+
+#: src/web/more_settings.py
+msgid "Everything as standard"
+msgstr ""
+
+#: src/web/more_settings.py
+#, python-format
+msgid "%(num)s day"
+msgid_plural "%(num)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/more_settings.py
+#, python-format
+msgid "%(num)s week"
+msgid_plural "%(num)s weeks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/more_settings.py
+#, python-format
+msgid "%(num)s month"
+msgid_plural "%(num)s months"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/more_settings.py
+#, python-format
+msgid "%(num)s year"
+msgid_plural "%(num)s years"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/more_settings.py
+#, python-format
+msgid "Keeps %(what)s"
+msgstr ""
+
+#: src/web/more_settings.py
+msgid "No speed limit"
+msgstr ""
+
+#: src/web/more_settings.py
+#, python-format
+msgid "Speed limit %(limit)s"
+msgstr ""
+
+#: src/web/more_settings.py
+#, python-format
+msgid "Late after %(num)s day"
+msgid_plural "Late after %(num)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/more_settings.py
+#, python-format
+msgid "Warns %(num)s day before the store is full"
+msgid_plural "Warns %(num)s days before the store is full"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/more_settings.py
+msgid "No monthly check"
+msgstr ""
+
+#: src/web/more_settings.py src/web/templates/web/general.html
+msgid "Warn before the local store is full, in days"
+msgstr ""
+
+#: src/web/more_settings.py src/web/templates/web/task_form.html
+msgid "Late after, in days"
+msgstr ""
+
+#: src/web/routes/activity.py
+msgid "Every backup counts again."
+msgstr ""
+
+#: src/web/routes/activity.py
+msgid "The backups are counted from now. They are all still in the history."
+msgstr ""
+
+#: src/web/routes/config_editor.py
+msgid "Your changes are discarded: this is the saved version again."
+msgstr ""
+
+#: src/web/routes/config_editor.py
+msgid "The earlier version is put back."
+msgstr ""
+
+#: src/web/routes/connections.py
+#, python-format
+msgid "'%(name)s' is not a user name: it cannot start with a dash, or have a / or : in it."
+msgstr ""
+
+#: src/web/routes/connections.py
+#, python-format
+msgid "'%(name)s' is not the name or address of a machine: it cannot start with a dash, or have a space, / or @ in it."
+msgstr ""
+
+#: src/web/routes/connections.py
+#, python-format
+msgid "Ping %(host)s"
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "No answer (SSH may still work)"
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "SSH login failed"
+msgstr ""
+
+#: src/web/routes/connections.py
+#, python-format
+msgid "No answer to ping and no SSH connection: %(error)s"
+msgstr ""
+
+#: src/web/routes/connections.py
+#, python-format
+msgid "SSH login as %(user)s@%(host)s"
+msgstr ""
+
+#: src/web/routes/connections.py
+#, python-format
+msgid "Folder %(path)s"
+msgstr ""
+
+#. after the name of a folder: the folder is there
+#: src/web/routes/connections.py
+msgid "exists"
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "Not found: make the folder on that machine first"
+msgstr ""
+
+#: src/web/routes/connections.py
+#, python-format
+msgid "Connect to %(server)s"
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "No connection: check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, and that this server can reach the mail server."
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "No encrypted connection: check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, and that this server can reach the mail server."
+msgstr ""
+
+#: src/web/routes/connections.py
+#, python-format
+msgid "Log in as %(user)s"
+msgstr ""
+
+#: src/web/routes/connections.py
+#, python-format
+msgid "Send test email to %(address)s"
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "The mail server refused the message: it may need a login, or not take mail from this machine, from email_sender or for this recipient."
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "Logging in failed: check email_sender and the Gmail app password."
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "Logging in failed: check SMTP_USER and SMTP_PASSWORD."
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "Sending the test email failed; the server log has the details."
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "Save result"
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "The test passed, but the result could not be saved; the server log has the details."
+msgstr ""
+
+#: src/web/routes/connections.py
+#, python-format
+msgid "The host key of '%(host)s' is trusted already."
+msgstr ""
+
+#: src/web/routes/connections.py
+#, python-format
+msgid "No host key found for '%(host)s': check the name, and that the machine is on and SSH runs there. The server log has the details."
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "Could not write the trusted host keys file; the server log has the details."
+msgstr ""
+
+#: src/web/routes/connections.py
+#, python-format
+msgid "The host key of '%(host)s' is trusted from now on."
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "User, host and key are required."
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "Password is required to install the key for the first time."
+msgstr ""
+
+#: src/web/routes/connections.py
+#, python-format
+msgid "Host '%(host)s' is not yet trusted. Use 'Trust host key' first."
+msgstr ""
+
+#: src/web/routes/connections.py
+#, python-format
+msgid "Connecting to %(host)s took too long"
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "sshpass is not installed in the container."
+msgstr ""
+
+#: src/web/routes/connections.py
+#, python-format
+msgid "Public key added to %(user)s@%(host)s:~/.ssh/authorized_keys."
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "Failed to copy key"
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "User, host and folder are required."
+msgstr ""
+
+#: src/web/routes/connections.py
+#, python-format
+msgid "Created %(path)s on %(host)s."
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "The folder could not be made"
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "Set email_sender in the configuration first."
+msgstr ""
+
+#: src/web/routes/connections.py
+msgid "Notifications are off: set the environment variables NOTIFY_SERVICE and NOTIFY_URL."
+msgstr ""
+
+#: src/web/routes/connections.py
+#, python-format
+msgid "Send a test notification through %(service)s"
+msgstr ""
+
+#: src/web/routes/connections.py src/web/routes/machines.py
+#: src/web/static/js/machines.js
+msgid "Host is required."
+msgstr ""
+
+#: src/web/routes/connections.py src/web/static/js/machines.js
+msgid "User and Host are required."
+msgstr ""
+
+#: src/web/routes/dashboard.py
+#, python-format
+msgid "The next backup uses %(store)s as it is."
+msgstr ""
+
+#: src/web/routes/dashboard.py
+#, python-format
+msgid "The next backup of %(task)s makes a snapshot, also when the source has no files."
+msgstr ""
+
+#: src/web/routes/general.py
+msgid "General settings saved."
+msgstr ""
+
+#: src/web/routes/machines.py
+#, python-format
+msgid "There is a key for %(host)s already."
+msgstr ""
+
+#: src/web/routes/machines.py
+msgid "A mounted key reaches the remote store; it is not replaced here."
+msgstr ""
+
+#: src/web/routes/machines.py
+#, python-format
+msgid "Key '%(name)s' made for %(host)s: install it there, then test it."
+msgstr ""
+
+#: src/web/routes/machines.py src/web/routes/ssh_keys.py
+#, python-format
+msgid "Not a host name or address: %(hosts)s."
+msgstr ""
+
+#: src/web/routes/machines.py src/web/routes/ssh_keys.py
+#, python-format
+msgid "A key named '%(name)s' already exists. Delete it first."
+msgstr ""
+
+#: src/web/routes/progress.py
+msgid "Nothing was stopped: that run has ended."
+msgstr ""
+
+#: src/web/routes/progress.py
+msgid "The progress is open in too many places; try again in a moment."
+msgstr ""
+
+#: src/web/routes/schedule.py
+msgid "Cron expression must have exactly 5 fields: minute hour day month weekday"
+msgstr ""
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid "Invalid cron expression: %(error)s"
+msgstr ""
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid "Global schedule saved and active: %(cron)s"
+msgstr ""
+
+#: src/web/routes/schedule.py
+msgid "Global schedule saved, but disabled."
+msgstr ""
+
+#: src/web/routes/schedule.py
+msgid "Not saved: the configuration could not be read or written. The server log has the details."
+msgstr ""
+
+#: src/web/routes/schedule.py
+msgid "Not saved: the configuration cannot be changed as it is."
+msgstr ""
+
+#: src/web/routes/schedule.py
+msgid "Not saved, as the configuration has a mistake."
+msgstr ""
+
+#: src/web/routes/schedule.py
+msgid "Global schedule removed."
+msgstr ""
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid "The mail server %(server)s refused the login of %(user)s: the password in the environment variables is wrong, or no longer valid."
+msgstr ""
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid "Cannot reach the mail server %(server)s: %(error)s"
+msgstr ""
+
+#: src/web/routes/schedule.py
+msgid "A backup run is already in progress."
+msgstr ""
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid "Cannot start a task: %(error)s"
+msgstr ""
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid "There is no task named '%(task)s' in the configuration."
+msgstr ""
+
+#: src/web/routes/schedule.py
+#, python-format
+msgid "Fix the mail settings, and test them in <a href=\"%(url)s\" class=\"alert-link\">Settings → General</a> before running a backup."
+msgstr ""
+
+#: src/web/routes/schedule.py src/web/templates/web/general.html
+#: src/web/templates/web/machines.html
+msgid "Open the configuration editor"
+msgstr ""
+
+#: src/web/routes/setup_wizard.py
+msgid "Setup is not finished yet: there is no task to back up."
+msgstr ""
+
+#: src/web/routes/setup_wizard.py
+msgid "Setup could not be saved as finished: the data folder is not writable. The server log has the details."
+msgstr ""
+
+#: src/web/routes/setup_wizard.py
+msgid "Fill in the folder of the local store."
+msgstr ""
+
+#: src/web/routes/setup_wizard.py
+msgid "Fill in the folder of the remote store."
+msgstr ""
+
+#: src/web/routes/setup_wizard.py
+msgid "Fill in the login and the machine of the remote store."
+msgstr ""
+
+#: src/web/routes/setup_wizard.py
+msgid "The stores and the email addresses are saved."
+msgstr ""
+
+#: src/web/routes/setup_wizard.py
+msgid "Fill in a name for the task."
+msgstr ""
+
+#: src/web/routes/setup_wizard.py
+msgid "Fill in the login and the machine of the source."
+msgstr ""
+
+#: src/web/routes/setup_wizard.py
+msgid "Fill in the folder to back up."
+msgstr ""
+
+#: src/web/routes/setup_wizard.py src/web/routes/tasks.py
+#, python-format
+msgid "Task '%(task)s' saved."
+msgstr ""
+
+#: src/web/routes/setup_wizard.py src/web/templates/web/base.html
+#: src/web/templates/web/dashboard.html src/web/templates/web/schedule.html
+#: src/web/templates/web/task_form.html src/web/templates/web/tasks.html
+#: src/web/templates/web/transfer_review.html
+#: src/web/templates/web/wizard_tasks.html
+msgid "Tasks"
+msgstr ""
+
+#: src/web/routes/setup_wizard.py src/web/templates/web/base.html
+#: src/web/templates/web/schedule.html src/web/templates/web/task_form.html
+#: src/web/templates/web/tasks.html src/web/templates/web/wizard_schedule.html
+msgid "Schedule"
+msgstr ""
+
+#: src/web/routes/setup_wizard.py src/web/templates/web/base.html
+#: src/web/templates/web/wizard_stores.html
+msgid "Stores and email"
+msgstr ""
+
+#: src/web/routes/snapshots.py
+#, python-format
+msgid "%(count)s folders are being downloaded already; try again when one has finished."
+msgstr ""
+
+#: src/web/routes/snapshots.py
+#, python-format
+msgid "Give part of a file name, at most %(count)s characters, without a slash."
+msgstr ""
+
+#: src/web/routes/snapshots.py
+msgid "Another search is running; try again when it has finished."
+msgstr ""
+
+#: src/web/routes/snapshots.py
+msgid "Another search or comparison is running; try again when it has finished."
+msgstr ""
+
+#: src/web/routes/snapshots.py
+msgid "Choose what to check the snapshot against."
+msgstr ""
+
+#: src/web/routes/snapshots.py
+msgid "A backup, a restore or a check is running; try again when it has finished."
+msgstr ""
+
+#: src/web/routes/snapshots.py
+msgid "A backup, a restore or a check of this task is running; try again when it has finished."
+msgstr ""
+
+#: src/web/routes/snapshots.py
+#, python-format
+msgid "The pin could not be saved: Mnemosynce may not write in %(folder)s."
+msgstr ""
+
+#: src/web/routes/snapshots.py
+#, python-format
+msgid "Snapshot %(name)s is pinned."
+msgstr ""
+
+#: src/web/routes/snapshots.py
+#, python-format
+msgid "Snapshot %(name)s is no longer pinned."
+msgstr ""
+
+#: src/web/routes/snapshots.py
+msgid "Choose what happens to the current version."
+msgstr ""
+
+#: src/web/routes/snapshots.py
+msgid "A backup or a restore is running; try again when it has finished."
+msgstr ""
+
+#: src/web/routes/ssh_keys.py
+msgid "Key name is required."
+msgstr ""
+
+#: src/web/routes/ssh_keys.py
+msgid "The name of a key must not contain spaces, dots or slashes."
+msgstr ""
+
+#: src/web/routes/ssh_keys.py
+#, python-format
+msgid "Key '%(name)s' generated successfully."
+msgstr ""
+
+#: src/web/routes/ssh_keys.py
+msgid "No key name provided."
+msgstr ""
+
+#: src/web/routes/ssh_keys.py
+#, python-format
+msgid "Deleted: %(files)s"
+msgstr ""
+
+#: src/web/routes/ssh_keys.py
+#, python-format
+msgid "No files found for key '%(name)s'."
+msgstr ""
+
+#: src/web/routes/ssh_keys.py
+msgid "There is no such key."
+msgstr ""
+
+#: src/web/routes/ssh_keys.py
+#, python-format
+msgid "Key '%(name)s' is now offered to %(hosts)s only."
+msgstr ""
+
+#: src/web/routes/ssh_keys.py
+#, python-format
+msgid "Key '%(name)s' is now offered to every host."
+msgstr ""
+
+#: src/web/routes/ssh_keys.py
+msgid "There is no key of a remote store to offer."
+msgstr ""
+
+#: src/web/routes/ssh_keys.py
+#, python-format
+msgid "The remote store's key is now offered to %(host)s."
+msgstr ""
+
+#: src/web/routes/tasks.py
+#, python-format
+msgid "Own: %(cron)s"
+msgstr ""
+
+#: src/web/routes/tasks.py
+#, python-format
+msgid "Global: %(cron)s"
+msgstr ""
+
+#: src/web/routes/tasks.py
+#, python-format
+msgid "Renaming starts the task afresh as '%(new)s': a new task folder and a new run history. The snapshots of '%(old)s' stay where they are, under the old name, until you remove them."
+msgstr ""
+
+#: src/web/routes/tasks.py
+#, python-format
+msgid "Task '%(task)s' deleted; its snapshots are kept."
+msgstr ""
+
+#: src/web/routes/tasks.py src/web/templates/web/schedule.html
+#: src/web/templates/web/task_form.html
+msgid "Not scheduled"
+msgstr ""
+
+#: src/web/routes/transfer.py
+msgid "ADMIN_USER and ADMIN_PASSWORD, the login of the web UI"
+msgstr ""
+
+#: src/web/routes/transfer.py
+msgid "The mail server: SMTP_HOST with SMTP_USER and SMTP_PASSWORD or SMTP_PASSWORD_FILE, or with SMTP_LOGIN; or GMAIL_PASSWORD"
+msgstr ""
+
+#: src/web/routes/transfer.py
+msgid "The notifications: NOTIFY_SERVICE with NOTIFY_URL and NOTIFY_TOKEN, or their _FILE variants, and WEB_URL"
+msgstr ""
+
+#: src/web/routes/transfer.py
+msgid "SECRET_KEY, which signs the logins"
+msgstr ""
+
+#: src/web/routes/transfer.py
+msgid "TZ, the time zone the schedules run in"
+msgstr ""
+
+#: src/web/routes/transfer.py
+msgid "The mounts of the stores and of the local sources, at the paths the configuration names"
+msgstr ""
+
+#: src/web/routes/transfer.py
+msgid "The two passwords are not the same."
+msgstr ""
+
+#: src/web/routes/transfer.py
+msgid "The file is larger than an export can be."
+msgstr ""
+
+#: src/web/routes/transfer.py
+msgid "Choose the export file."
+msgstr ""
+
+#: src/web/routes/transfer.py
+msgid "A backup, a restore or a check is running: import when it is done."
+msgstr ""
+
+#: src/web/routes/transfer.py
+msgid "The import is cancelled; nothing was changed."
+msgstr ""
+
+#: src/web/scheduler.py
+#, python-format
+msgid "'tasks' in %(file)s is not a list"
+msgstr ""
+
+#: src/web/scheduler.py
+#, python-format
+msgid "A task in %(file)s has no name"
+msgstr ""
+
+#: src/web/scheduler.py
+#, python-format
+msgid "Task name '%(task)s' is used more than once in %(file)s"
+msgstr ""
+
+#: src/web/scheduler.py
+#, python-format
+msgid "Cron must have 5 fields, got: %(text)s"
+msgstr ""
+
+#: src/web/scheduler.py
+#, python-format
+msgid "Weekday range runs backwards: %(text)s"
+msgstr ""
+
+#: src/web/scheduler.py
+#, python-format
+msgid "A weekday step must be at least 1, got %(text)s"
+msgstr ""
+
+#: src/web/scheduler.py
+#, python-format
+msgid "A weekday is 0–7 (0 and 7 are Sunday), got %(text)s"
+msgstr ""
+
+#: src/web/scheduler.py
+#, python-format
+msgid "Not a weekday: %(text)s"
+msgstr ""
+
+#: src/web/snapshot_browser.py
+#, python-format
+msgid "a symbolic link, to %(place)s"
+msgstr ""
+
+#: src/web/snapshot_browser.py
+msgid "not a regular file"
+msgstr ""
+
+#: src/web/snapshot_browser.py
+msgid "Left out of this archive:"
+msgstr ""
+
+#: src/web/snapshot_browser.py
+msgid "cannot be read"
+msgstr ""
+
+#: src/web/snapshot_chart.py
+#, python-format
+msgid "%(name)s: %(size)s added"
+msgstr ""
+
+#: src/web/snapshot_chart.py
+#, python-format
+msgid "As a full copy: %(size)s"
+msgstr ""
+
+#: src/web/snapshot_chart.py
+#, python-format
+msgid "Freed when deleted: %(size)s"
+msgstr ""
+
+#: src/web/snapshot_chart.py
+msgid "Pinned: kept until you unpin it"
+msgstr ""
+
+#: src/web/snapshot_chart.py
+#, python-format
+msgid "Kept until %(day)s"
+msgstr ""
+
+#. the rule that keeps a snapshot of each day, and the ones after it for a
+#. week, month and year
+#: src/web/snapshot_chart.py src/web/templates/web/_kept.html
+msgid "Daily"
+msgstr ""
+
+#: src/web/snapshot_chart.py src/web/templates/web/_kept.html
+msgid "Weekly"
+msgstr ""
+
+#: src/web/snapshot_chart.py src/web/templates/web/_kept.html
+msgid "Monthly"
+msgstr ""
+
+#: src/web/snapshot_chart.py src/web/templates/web/_kept.html
+msgid "Yearly"
+msgstr ""
+
+#: src/web/snapshot_chart.py src/web/templates/web/_kept.html
+msgid "Pinned"
+msgstr ""
+
+#: src/web/snapshot_chart.py src/web/templates/web/_kept.html
+msgid "Goes at the next backup"
+msgstr ""
+
+#: src/web/ssh_keys.py
+msgid "Key generation failed; the server log has the details."
+msgstr ""
+
+#: src/web/static/js/checked_form.js
+#, python-format
+msgid "Next runs: %(times)s"
+msgstr ""
+
+#: src/web/static/js/config_editor.js
+msgid "Unsaved changes"
+msgstr ""
+
+#: src/web/static/js/connection_steps.js
+#, python-format
+msgid "Request failed: %(error)s"
+msgstr ""
+
+#: src/web/static/js/connection_steps.js
+msgid "Passed:"
+msgstr ""
+
+#: src/web/static/js/connection_steps.js
+msgid "Warning:"
+msgstr ""
+
+#: src/web/static/js/connection_steps.js
+msgid "Failed:"
+msgstr ""
+
+#: src/web/static/js/connection_steps.js src/web/static/js/wizard_machines.js
+msgid "Testing…"
+msgstr ""
+
+#: src/web/static/js/connection_steps.js
+#: src/web/templates/web/_connection_tests.html
+msgid "Run test"
+msgstr ""
+
+#: src/web/static/js/copy_key.js
+msgid "Copied to the clipboard."
+msgstr ""
+
+#: src/web/static/js/dashboard.js
+#, python-format
+msgid "started %(time)s"
+msgstr ""
+
+#: src/web/static/js/dashboard.js
+#, python-format
+msgid "ended %(time)s"
+msgstr ""
+
+#. a step of a run that has not started yet
+#: src/web/static/js/dashboard.js src/web/static/js/progress.js
+msgid "Waiting"
+msgstr ""
+
+#: src/web/static/js/dashboard.js src/web/static/js/progress.js
+#: src/web/templates/web/_history.html src/web/templates/web/activity.html
+#: src/web/templates/web/dashboard.html
+#: src/web/templates/web/snapshot_check.html
+msgid "Running"
+msgstr ""
+
+#: src/web/static/js/dashboard.js src/web/static/js/progress.js
+#: src/web/templates/web/activity.html src/web/templates/web/dashboard.html
+msgid "Stopping…"
+msgstr ""
+
+#: src/web/static/js/dashboard.js src/web/templates/web/dashboard.html
+#: src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_list.html src/web/templates/web/tasks.html
+msgid "Stop"
+msgstr ""
+
+#: src/web/static/js/found_in_tasks.js
+#, python-format
+msgid "In the source of %(task)s"
+msgstr ""
+
+#: src/web/static/js/found_in_tasks.js
+msgid "A copy of a database that is in use may not work after a restore."
+msgstr ""
+
+#: src/web/static/js/found_in_tasks.js
+msgid "See what to do in the task"
+msgstr ""
+
+#: src/web/static/js/found_in_tasks.js src/web/static/js/look_in_source.js
+#: src/web/static/js/tasks_look.js
+msgid "Could not look in the source."
+msgstr ""
+
+#: src/web/static/js/found_in_tasks.js src/web/templates/web/task_space.html
+msgid "Each snapshot keeps a large file that changed again as a whole."
+msgstr ""
+
+#: src/web/static/js/look_in_source.js
+#, python-format
+msgid "Found %(num)s database or app in the source."
+msgid_plural "Found %(num)s databases and apps in the source."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/static/js/look_in_source.js
+#, python-format
+msgid "Found %(num)s large file to decide about."
+msgid_plural "Found %(num)s large files to decide about."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/static/js/look_in_source.js
+msgid "Looking for databases and large files in the source…"
+msgstr ""
+
+#: src/web/static/js/machines.js
+msgid "Enter the password of that machine to install the key."
+msgstr ""
+
+#: src/web/static/js/machines.js
+msgid "Make the folder"
+msgstr ""
+
+#: src/web/static/js/machines.js
+msgid "Scanning…"
+msgstr ""
+
+#: src/web/static/js/machines.js src/web/static/js/progress.js
+#: src/web/static/js/wizard_machines.js src/web/templates/web/_history.html
+#: src/web/templates/web/activity.html src/web/templates/web/dashboard.html
+msgid "Failed"
+msgstr ""
+
+#: src/web/static/js/machines.js src/web/templates/web/_machines.html
+msgid "Tested"
+msgstr ""
+
+#: src/web/static/js/machines.js src/web/templates/web/_machines.html
+#: src/web/templates/web/machines.html
+msgid "Trust host key"
+msgstr ""
+
+#: src/web/static/js/machines.js src/web/templates/web/csrf_error.html
+msgid "Not saved"
+msgstr ""
+
+#: src/web/static/js/progress.js
+msgid "The mail server refused the login: fix the mail settings and try again."
+msgstr ""
+
+#: src/web/static/js/progress.js
+msgid "A folder of the backup was not found: check the configuration."
+msgstr ""
+
+#: src/web/static/js/progress.js
+msgid "The remote store could not be reached: test the connections."
+msgstr ""
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "Ended %(time)s"
+msgstr ""
+
+#: src/web/static/js/progress.js
+msgid "Done"
+msgstr ""
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "Done in %(time)s"
+msgstr ""
+
+#: src/web/static/js/progress.js
+msgid "Did not run"
+msgstr ""
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "taking longer than usual (%(time)s, usually %(usual)s)"
+msgstr ""
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "snapshot %(current)s of %(total)s (%(name)s)"
+msgstr ""
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "%(num)s file · %(size)s sent"
+msgid_plural "%(num)s files · %(size)s sent"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "(limit %(speed)s/s)"
+msgstr ""
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "%(done)s of %(num)s snapshot sent"
+msgid_plural "%(done)s of %(num)s snapshots sent"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "%(num)s snapshot failed"
+msgid_plural "%(num)s snapshots failed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "%(run)s · task %(index)s of %(total)s: %(task)s"
+msgstr ""
+
+#. the file that is being put back now
+#: src/web/static/js/progress.js
+#, python-format
+msgid "at %(path)s"
+msgstr ""
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "%(done)s of %(total)s"
+msgstr ""
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "Task %(index)s of %(total)s: %(task)s"
+msgstr ""
+
+#: src/web/static/js/progress.js
+#, python-format
+msgid "Task: %(task)s"
+msgstr ""
+
+#: src/web/static/js/progress.js src/web/static/js/run_status.js
+#, python-format
+msgid "%(time)s · no estimate yet"
+msgstr ""
+
+#: src/web/static/js/progress.js src/web/static/js/run_status.js
+#, python-format
+msgid "about %(time)s left"
+msgstr ""
+
+#: src/web/static/js/progress.js src/web/static/js/run_status.js
+msgid "Checking the remote store"
+msgstr ""
+
+#: src/web/static/js/progress.js src/web/static/js/run_status.js
+msgid "No snapshots to send"
+msgstr ""
+
+#: src/web/static/js/progress.js src/web/static/js/run_status.js
+msgid "Counting the snapshot"
+msgstr ""
+
+#: src/web/static/js/progress.js src/web/static/js/run_status.js
+msgid "Checking the source"
+msgstr ""
+
+#: src/web/static/js/progress.js src/web/templates/web/_history.html
+msgid "Skipped"
+msgstr ""
+
+#: src/web/static/js/progress.js src/web/templates/web/_history.html
+#: src/web/templates/web/activity.html src/web/templates/web/dashboard.html
+#: src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_list.html
+msgid "Stopped"
+msgstr ""
+
+#: src/web/static/js/progress.js src/web/templates/web/activity.html
+#, python-format
+msgid "%(num)s line"
+msgid_plural "%(num)s lines"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/static/js/progress.js src/web/templates/web/activity.html
+msgid "Completed"
+msgstr ""
+
+#: src/web/static/js/progress.js src/web/templates/web/activity.html
+#, python-format
+msgid "Started %(time)s"
+msgstr ""
+
+#: src/web/static/js/progress.js src/web/templates/web/activity.html
+msgid "Stop the check"
+msgstr ""
+
+#: src/web/static/js/progress.js src/web/templates/web/activity.html
+msgid "Stop the backup"
+msgstr ""
+
+#. the name of a step: copying a source into a new snapshot
+#: src/web/static/js/run_status.js
+msgid "backup"
+msgstr ""
+
+#. the name of a step: removing the snapshots that no rule keeps
+#: src/web/static/js/run_status.js
+msgid "retention"
+msgstr ""
+
+#. the name of a step: copying the snapshots to the remote store
+#: src/web/static/js/run_status.js
+msgid "sync"
+msgstr ""
+
+#. the name of a step: counting what the snapshots take
+#: src/web/static/js/run_status.js
+msgid "space"
+msgstr ""
+
+#. the name of a step: putting something back from a snapshot
+#: src/web/static/js/run_status.js
+msgid "restore"
+msgstr ""
+
+#. the name of a step: reading a snapshot again and comparing it
+#: src/web/static/js/run_status.js
+msgid "check"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Backup finished"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Backup stopped"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Backup failed"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Backup ended"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Restore running"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Restore finished"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Restore stopped"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Restore failed"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Restore ended"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Check running"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Check finished"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Check stopped"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Check failed"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Check ended"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "A restore is running"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "A check is running"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "%(done)s of %(num)s file"
+msgid_plural "%(done)s of %(num)s files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/static/js/run_status.js
+msgid "Starting"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "taking longer than usual (usually %(time)s)"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "snapshot %(current)s of %(total)s"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Removing old snapshots"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "%(task)s · task %(index)s of %(total)s"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Restored"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "The restore failed: see Details"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "Stopped: %(done)s of %(total)s tasks checked, no fault found so far"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Stopped: no fault found so far"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "No faults found"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Faults found, or the check did not complete: see the history"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "The backup run stopped with an error"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "%(count)s of %(total)s tasks failed: %(tasks)s"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "%(task)s failed"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "Stopped: %(done)s of %(total)s tasks finished"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Stopped while counting the space: the backup is complete"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Stopped: earlier snapshots are as they were"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "All %(total)s tasks succeeded"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Stop the check? It only reads: nothing changes."
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Stop this backup?"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "The snapshot of %(task)s that is being made is removed. Earlier snapshots stay as they are."
+msgstr ""
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "Removing old snapshots of %(task)s finishes first. The new snapshot stays, and the next run sends it to the remote store."
+msgstr ""
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "The new snapshot of %(task)s stays on the local store. The next run sends what is not on the remote store yet."
+msgstr ""
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "The backup of %(task)s is complete; only counting its space stops."
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Snapshots that are complete stay as they are."
+msgstr ""
+
+#: src/web/static/js/run_status.js
+#, python-format
+msgid "This task does not run: %(tasks)s."
+msgid_plural "These tasks do not run: %(tasks)s."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/static/js/run_status.js
+msgid "The schedule does not change."
+msgstr ""
+
+#: src/web/static/js/run_status.js src/web/templates/web/_history.html
+#: src/web/templates/web/dashboard.html
+msgid "Succeeded"
+msgstr ""
+
+#: src/web/static/js/run_status.js src/web/templates/web/activity.html
+msgid "pending"
+msgstr ""
+
+#: src/web/static/js/run_status.js src/web/templates/web/activity.html
+#: src/web/templates/web/dashboard.html
+msgid "running"
+msgstr ""
+
+#: src/web/static/js/run_status.js src/web/templates/web/activity.html
+#: src/web/templates/web/dashboard.html
+msgid "succeeded"
+msgstr ""
+
+#: src/web/static/js/run_status.js src/web/templates/web/activity.html
+#: src/web/templates/web/dashboard.html
+msgid "failed"
+msgstr ""
+
+#: src/web/static/js/run_status.js src/web/templates/web/activity.html
+#: src/web/templates/web/dashboard.html
+msgid "stopped"
+msgstr ""
+
+#: src/web/static/js/run_status.js src/web/templates/web/activity.html
+#: src/web/templates/web/dashboard.html
+msgid "skipped"
+msgstr ""
+
+#: src/web/static/js/run_status.js src/web/templates/web/base.html
+msgid "A backup is running"
+msgstr ""
+
+#: src/web/static/js/run_status.js src/web/templates/web/dashboard.html
+msgid "Backup running"
+msgstr ""
+
+#. a link to a folder in the older of two snapshots
+#: src/web/static/js/snapshot_compare.js
+msgid "before"
+msgstr ""
+
+#: src/web/static/js/snapshot_compare.js
+msgid "Its folder in the older snapshot"
+msgstr ""
+
+#. a link to a folder in the newer of two snapshots
+#: src/web/static/js/snapshot_compare.js
+msgid "after"
+msgstr ""
+
+#: src/web/static/js/snapshot_compare.js
+msgid "Its folder in the newer snapshot"
+msgstr ""
+
+#: src/web/static/js/snapshot_compare.js
+msgid "history"
+msgstr ""
+
+#: src/web/static/js/snapshot_compare.js
+msgid "Find it in all snapshots"
+msgstr ""
+
+#: src/web/static/js/snapshot_compare.js
+#, python-format
+msgid "%(num)s file changed, in %(count)s files and folders compared."
+msgid_plural "%(num)s files changed, in %(count)s files and folders compared."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/static/js/snapshot_compare.js
+#, python-format
+msgid "Nothing changed, in %(count)s files and folders compared."
+msgstr ""
+
+#: src/web/static/js/snapshot_compare.js
+msgid "rights or owner only"
+msgstr ""
+
+#: src/web/static/js/snapshot_compare.js
+#, python-format
+msgid "%(count)s more not listed: open a folder below to see its own."
+msgstr ""
+
+#: src/web/static/js/snapshot_compare.js
+msgid "Files in this folder"
+msgstr ""
+
+#: src/web/static/js/snapshot_compare.js
+msgid "The comparison did not start: log in again, and try once more."
+msgstr ""
+
+#: src/web/static/js/snapshot_compare.js
+#, python-format
+msgid "Comparing: %(count)s files and folders…"
+msgstr ""
+
+#: src/web/static/js/snapshot_compare.js
+msgid "The comparison broke off; try again."
+msgstr ""
+
+#: src/web/static/js/snapshot_compare.js src/web/static/js/tasks_look.js
+msgid "Stopped."
+msgstr ""
+
+#: src/web/static/js/snapshot_find.js
+#, python-format
+msgid "%(text)s, snapshot %(name)s"
+msgstr ""
+
+#: src/web/static/js/snapshot_find.js
+#, python-format
+msgid "%(first)s to %(last)s"
+msgstr ""
+
+#: src/web/static/js/snapshot_find.js
+#, python-format
+msgid "changed %(when)s"
+msgstr ""
+
+#: src/web/static/js/snapshot_find.js
+msgid "folder"
+msgstr ""
+
+#: src/web/static/js/snapshot_find.js
+msgid "download"
+msgstr ""
+
+#: src/web/static/js/snapshot_find.js
+#, python-format
+msgid "Searching %(name)s, snapshot %(at)s of %(total)s…"
+msgstr ""
+
+#: src/web/static/js/snapshot_find.js
+#, python-format
+msgid "Searching %(name)s: %(count)s files and folders…"
+msgstr ""
+
+#: src/web/static/js/snapshot_find.js
+#, python-format
+msgid "%(num)s file found in %(where)s."
+msgid_plural "%(num)s files found in %(where)s."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/static/js/snapshot_find.js
+#, python-format
+msgid "%(num)s more matched and is not listed: give more of the name."
+msgid_plural "%(num)s more matched and are not listed: give more of the name."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/static/js/snapshot_find.js
+msgid "Searching…"
+msgstr ""
+
+#: src/web/static/js/snapshot_find.js
+msgid "The search did not start: log in again, and try once more."
+msgstr ""
+
+#: src/web/static/js/snapshot_find.js
+#, python-format
+msgid "Stopped. %(num)s file found until then."
+msgid_plural "Stopped. %(num)s files found until then."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/static/js/snapshot_find.js
+msgid "The search broke off; try again."
+msgstr ""
+
+#: src/web/static/js/snapshot_find.js src/web/templates/web/_confirm_save.html
+#: src/web/templates/web/task_space.html
+#, python-format
+msgid "%(num)s snapshot"
+msgid_plural "%(num)s snapshots"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/static/js/tasks_look.js
+msgid "Done."
+msgstr ""
+
+#: src/web/static/js/tasks_look.js
+#, python-format
+msgid "Found something in %(num)s task."
+msgid_plural "Found something in %(num)s tasks."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/static/js/tasks_look.js
+#, python-format
+msgid "Could not look in %(num)s task."
+msgid_plural "Could not look in %(num)s tasks."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/static/js/tasks_look.js
+#, python-format
+msgid "Looking in %(task)s, task %(at)s of %(total)s…"
+msgstr ""
+
+#: src/web/static/js/wizard_machines.js
+msgid "Passed"
+msgstr ""
+
+#: src/web/static/js/wizard_machines.js
+msgid "Looking for databases and large files in the tasks on this machine…"
+msgstr ""
+
+#. a button: go to the next step of the setup
+#: src/web/static/js/wizard_machines.js
+#: src/web/templates/web/wizard_config.html
+#: src/web/templates/web/wizard_machines.html
+#: src/web/templates/web/wizard_stores.html
+#: src/web/templates/web/wizard_tasks.html
+msgid "Next"
+msgstr ""
+
+#: src/web/static/js/wizard_schedule.js
+msgid "Every day at 02:00"
+msgstr ""
+
+#: src/web/static/js/wizard_schedule.js
+msgid "Every Sunday at 03:00"
+msgstr ""
+
+#: src/web/static/js/wizard_schedule.js
+msgid "1st of every month at 04:00"
+msgstr ""
+
+#: src/web/static/js/wizard_schedule.js
+msgid "Every 6 hours"
+msgstr ""
+
+#: src/web/static/js/wizard_schedule.js
+msgid "Custom schedule"
+msgstr ""
+
+#. before the number of a command, as in: Number 2
+#: src/web/templates/web/_before_block.html
+msgid "Number"
+msgstr ""
+
+#: src/web/templates/web/_before_block.html
+msgid "What runs before the backup"
+msgstr ""
+
+#. the choice that nothing runs before the backup
+#: src/web/templates/web/_before_block.html
+msgid "Nothing"
+msgstr ""
+
+#: src/web/templates/web/_before_block.html
+msgid "A database dump"
+msgstr ""
+
+#: src/web/templates/web/_before_block.html
+msgid "A command"
+msgstr ""
+
+#: src/web/templates/web/_before_block.html
+msgid "Command"
+msgstr ""
+
+#: src/web/templates/web/_before_block.html
+#: src/web/templates/web/_connection_tests.html
+#: src/web/templates/web/_keys.html src/web/templates/web/_machines.html
+#: src/web/templates/web/snapshot_pin.html
+msgid "(optional)"
+msgstr ""
+
+#: src/web/templates/web/_before_block.html src/web/templates/web/_history.html
+#: src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_restore.html
+msgid "To"
+msgstr ""
+
+#: src/web/templates/web/_before_block.html src/web/templates/web/schedule.html
+#: src/web/templates/web/wizard_schedule.html
+msgid "Remove"
+msgstr ""
+
+#: src/web/templates/web/_before_block.html
+#: src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/task_space.html
+msgid "File"
+msgstr ""
+
+#: src/web/templates/web/_before_fields.html
+msgid "Before the backup"
+msgstr ""
+
+#: src/web/templates/web/_before_fields.html
+msgid "Add another"
+msgstr ""
+
+#: src/web/templates/web/_before_fields.html
+msgid "They run in this order. When one fails, nothing is backed up."
+msgstr ""
+
+#: src/web/templates/web/_before_fields.html
+msgid "Time limit, in seconds"
+msgstr ""
+
+#: src/web/templates/web/_before_fields.html
+msgid "Runs on the machine of the source, right before the backup copies."
+msgstr ""
+
+#: src/web/templates/web/_before_fields.html
+#: src/web/templates/web/config_editor.html
+msgid "Database settings in the documentation"
+msgstr ""
+
+#: src/web/templates/web/_config_change.html
+msgid "removed"
+msgstr ""
+
+#: src/web/templates/web/_config_change.html
+msgid "added"
+msgstr ""
+
+#: src/web/templates/web/_config_change.html
+msgid "No change."
+msgstr ""
+
+#: src/web/templates/web/_confirm_save.html
+msgid "Not saved yet: you change where the snapshots go. Above is what that means for the ones you have."
+msgstr ""
+
+#: src/web/templates/web/_confirm_save.html
+msgid "Not saved yet: after this, the next backup of each task below removes these snapshots, from both stores. Nothing brings them back."
+msgstr ""
+
+#: src/web/templates/web/_confirm_save.html
+msgid "Save both changes"
+msgstr ""
+
+#: src/web/templates/web/_confirm_save.html
+msgid "Save with the changed store"
+msgstr ""
+
+#: src/web/templates/web/_confirm_save.html
+msgid "Save and keep less"
+msgstr ""
+
+#: src/web/templates/web/_confirm_save.html
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Changing a store in the documentation"
+msgstr ""
+
+#: src/web/templates/web/_confirm_save.html
+#: src/web/templates/web/config_editor.html
+#: src/web/templates/web/snapshot_pin.html
+#: src/web/templates/web/task_delete.html src/web/templates/web/task_form.html
+#: src/web/templates/web/transfer_review.html
+msgid "Cancel"
+msgstr ""
+
+#: src/web/templates/web/_confirm_save.html src/web/templates/web/general.html
+#: src/web/templates/web/task_form.html
+msgid "What is kept in the documentation"
+msgstr ""
+
+#: src/web/templates/web/_connection_tests.html
+msgid "Host"
+msgstr ""
+
+#: src/web/templates/web/_connection_tests.html
+msgid "The mail server in the documentation"
+msgstr ""
+
+#: src/web/templates/web/_connection_tests.html
+#, python-format
+msgid "Sends a test email through %(server)s, the mail server set in the environment variables."
+msgstr ""
+
+#: src/web/templates/web/_connection_tests.html
+msgid "Sends a test email through the mail server set in the environment variables. Its settings are not complete yet: the test says which one is missing."
+msgstr ""
+
+#: src/web/templates/web/_connection_tests.html
+msgid "The login and password come from there: you fill in nothing here."
+msgstr ""
+
+#: src/web/templates/web/_connection_tests.html
+msgid "It uses the addresses as they were saved."
+msgstr ""
+
+#: src/web/templates/web/_connection_tests.html
+msgid "Send test email to"
+msgstr ""
+
+#: src/web/templates/web/_connection_tests.html
+msgid "(leave blank to use sender)"
+msgstr ""
+
+#: src/web/templates/web/_connection_tests.html
+#: src/web/templates/web/_location_fields.html
+#: src/web/templates/web/_machines.html
+#: src/web/templates/web/snapshot_compare.html
+msgid "Folder"
+msgstr ""
+
+#: src/web/templates/web/_connection_tests.html
+#: src/web/templates/web/_machines.html
+msgid "Not tested"
+msgstr ""
+
+#: src/web/templates/web/_connection_tests.html
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Email"
+msgstr ""
+
+#: src/web/templates/web/_help.html
+msgid "Cron expressions in the documentation"
+msgstr ""
+
+#: src/web/templates/web/_help.html src/web/templates/web/base.html
+msgid "Help"
+msgstr ""
+
+#: src/web/templates/web/_help.html src/web/templates/web/base.html
+msgid "Documentation about this page"
+msgstr ""
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "<strong>%(count)s</strong> backup"
+msgid_plural "<strong>%(count)s</strong> backups"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "<strong>%(count)s</strong> successful"
+msgstr ""
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "<strong>%(count)s</strong> failed"
+msgstr ""
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "<strong>%(count)s</strong> stopped"
+msgstr ""
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "Success rate: %(rate)s%%"
+msgstr ""
+
+#: src/web/templates/web/_history.html
+msgid "Without the runs that were stopped"
+msgstr ""
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "Counted since %(when)s."
+msgstr ""
+
+#: src/web/templates/web/_history.html
+msgid "Every backup counts."
+msgstr ""
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "%(task)s since %(when)s."
+msgstr ""
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "%(task)s from the start."
+msgstr ""
+
+#: src/web/templates/web/_history.html
+msgid "Counting from a moment in the documentation"
+msgstr ""
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "Count the backups of %(task)s from now? No backup is deleted: they all stay in the history."
+msgstr ""
+
+#: src/web/templates/web/_history.html
+msgid "Count the backups of all tasks from now? No backup is deleted: they all stay in the history."
+msgstr ""
+
+#: src/web/templates/web/_history.html
+msgid "Count again from now"
+msgstr ""
+
+#: src/web/templates/web/_history.html
+msgid "Count every backup"
+msgstr ""
+
+#: src/web/templates/web/_history.html
+msgid "A file or folder put back in the source."
+msgstr ""
+
+#: src/web/templates/web/_history.html
+msgid "A snapshot read again and compared with another copy."
+msgstr ""
+
+#: src/web/templates/web/_history.html
+msgid "Step"
+msgstr ""
+
+#: src/web/templates/web/_history.html
+msgid "Result"
+msgstr ""
+
+#: src/web/templates/web/_history.html
+msgid "Started"
+msgstr ""
+
+#. how long a step took
+#: src/web/templates/web/_history.html
+msgid "Elapsed"
+msgstr ""
+
+#: src/web/templates/web/_history.html
+msgid "What the check found, file by file"
+msgstr ""
+
+#. a link to the page with the runs that are newer
+#: src/web/templates/web/_history.html
+msgid "Newer"
+msgstr ""
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "Page %(page)s"
+msgstr ""
+
+#. a link to the page with the runs that are older
+#: src/web/templates/web/_history.html
+msgid "Older"
+msgstr ""
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "No runs recorded for task <strong>%(task_name)s</strong> yet."
+msgstr ""
+
+#: src/web/templates/web/_history.html
+msgid "No runs recorded yet."
+msgstr ""
+
+#: src/web/templates/web/_history.html src/web/templates/web/dashboard.html
+#: src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_list.html
+msgid "Interrupted"
+msgstr ""
+
+#: src/web/templates/web/_history.html src/web/templates/web/general.html
+msgid "Monthly check"
+msgstr ""
+
+#: src/web/templates/web/_history.html
+#: src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_list.html
+msgid "OK"
+msgstr ""
+
+#. the folder a step reads; the header of a column, next to To
+#: src/web/templates/web/_history.html
+#: src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_restore.html
+msgid "From"
+msgstr ""
+
+#: src/web/templates/web/_history.html src/web/templates/web/snapshot_list.html
+msgid "All tasks"
+msgstr ""
+
+#: src/web/templates/web/_kept.html
+msgid "until you unpin it"
+msgstr ""
+
+#: src/web/templates/web/_kept.html
+#, python-format
+msgid "until %(day)s"
+msgstr ""
+
+#: src/web/templates/web/_kept.html
+#, python-format
+msgid "a snapshot of the last %(num)s day"
+msgid_plural "a snapshot of the last %(num)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/_kept.html
+#, python-format
+msgid "the first of each week, for %(num)s week"
+msgid_plural "the first of each week, for %(num)s weeks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/_kept.html
+#, python-format
+msgid "the first of each month, for %(num)s month"
+msgid_plural "the first of each month, for %(num)s months"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/_kept.html
+#, python-format
+msgid "the first of each year, for %(num)s year"
+msgid_plural "the first of each year, for %(num)s years"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/_kept.html
+msgid "A snapshot no rule keeps any more goes at the next backup."
+msgstr ""
+
+#. the machines that an SSH key is offered to; a list follows
+#: src/web/templates/web/_key_hosts.html
+msgid "Offered to"
+msgstr ""
+
+#: src/web/templates/web/_key_hosts.html
+msgid "Which hosts a key is offered to in the documentation"
+msgstr ""
+
+#: src/web/templates/web/_key_hosts.html
+msgid "The hosts this key is for, separated by spaces; empty: every host."
+msgstr ""
+
+#: src/web/templates/web/_key_hosts.html src/web/templates/web/_keys.html
+msgid "Every host"
+msgstr ""
+
+#: src/web/templates/web/_key_hosts.html
+#: src/web/templates/web/config_editor.html src/web/templates/web/general.html
+#: src/web/templates/web/schedule.html src/web/templates/web/task_form.html
+msgid "Save"
+msgstr ""
+
+#: src/web/templates/web/_keys.html
+msgid "Key name"
+msgstr ""
+
+#: src/web/templates/web/_keys.html
+msgid "Letters, numbers, hyphens and underscores only"
+msgstr ""
+
+#. the machine that the SSH key is for; the label of a field
+#: src/web/templates/web/_keys.html
+msgid "For"
+msgstr ""
+
+#. the text at the end of an SSH key, which tells whose it is
+#: src/web/templates/web/_keys.html
+msgid "Comment"
+msgstr ""
+
+#. a button: make a new SSH key
+#: src/web/templates/web/_keys.html
+msgid "Generate"
+msgstr ""
+
+#: src/web/templates/web/_keys.html
+#, python-format
+msgid "Keys are saved to <code>%(folder)s</code>. Name must contain only letters, numbers, hyphens and underscores."
+msgstr ""
+
+#: src/web/templates/web/_keys.html
+#, python-format
+msgid "Delete key '%(name)s'? This cannot be undone."
+msgstr ""
+
+#: src/web/templates/web/_keys.html
+msgid "Public key: copy this to <code>~/.ssh/authorized_keys</code> on the other machine:"
+msgstr ""
+
+#: src/web/templates/web/_keys.html
+msgid "Copying the key in the documentation"
+msgstr ""
+
+#: src/web/templates/web/_keys.html
+#, python-format
+msgid "The public key %(name)s"
+msgstr ""
+
+#: src/web/templates/web/_keys.html
+msgid "Copy to clipboard"
+msgstr ""
+
+#: src/web/templates/web/_keys.html
+#, python-format
+msgid "Copy the public key %(name)s"
+msgstr ""
+
+#: src/web/templates/web/_keys.html
+msgid "The file of the private key was not found: this key may not work."
+msgstr ""
+
+#: src/web/templates/web/_keys.html src/web/templates/web/task_form.html
+msgid "Delete"
+msgstr ""
+
+#: src/web/templates/web/_location_fields.html
+msgid "A folder on this server"
+msgstr ""
+
+#: src/web/templates/web/_location_fields.html
+msgid "A folder on another machine"
+msgstr ""
+
+#: src/web/templates/web/_location_fields.html
+msgid "Login and machine"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+msgid "Password on that machine"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+msgid "Install the key"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+#, python-format
+msgid "Installs the key <code>%(key)s</code>. The password is used once, never stored."
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+#, python-format
+msgid "Source of %(tasks)s"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+msgid "Not in the configuration"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+msgid "No key"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+msgid "Host key not trusted"
+msgstr ""
+
+#. the machine has passed all its tests
+#: src/web/templates/web/_machines.html
+msgid "Ready"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+msgid "1. The key"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+msgid "There is one"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+msgid "No key yet"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+msgid "The remote store's key in the documentation"
+msgstr ""
+
+#. the source is on a drive of another machine that is connected to this server
+#. as a folder
+#: src/web/templates/web/_machines.html
+msgid "Mounted"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+msgid "A mounted key is set up outside Mnemosynce, and is not replaced here."
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+#, python-format
+msgid "The key is not offered to %(host)s, the store's host now."
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+#, python-format
+msgid "Offer it to %(host)s"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+#, python-format
+msgid "It is kept in the data folder and offered to %(host)s only."
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+msgid "2. The host key"
+msgstr ""
+
+#. the host key of the machine is trusted
+#: src/web/templates/web/_machines.html
+msgid "Trusted"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+msgid "Not trusted yet"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+msgid "Trusting host keys in the documentation"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+msgid "3. The test"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+msgid "Testing a connection in the documentation"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+#, python-format
+msgid "Test %(login)s"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+msgid "Test"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+#, python-format
+msgid "The password of %(login)s"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+msgid "No task copies from it and it is not the remote store, so the user to log in with is not known here."
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+#, python-format
+msgid "Your password on %(host)s"
+msgstr ""
+
+#: src/web/templates/web/_machines.html
+#: src/web/templates/web/_stores_email_fields.html
+#: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
+msgid "Remote store"
+msgstr ""
+
+#: src/web/templates/web/_machines.html src/web/templates/web/machines.html
+msgid "Make a key for it"
+msgstr ""
+
+#: src/web/templates/web/_more.html
+msgid "More settings"
+msgstr ""
+
+#: src/web/templates/web/_retention_fields.html
+msgid "Days"
+msgstr ""
+
+#: src/web/templates/web/_retention_fields.html
+msgid "Weeks"
+msgstr ""
+
+#: src/web/templates/web/_retention_fields.html
+msgid "Months"
+msgstr ""
+
+#: src/web/templates/web/_retention_fields.html
+msgid "Years"
+msgstr ""
+
+#: src/web/templates/web/_schedule_form_fields.html
+msgid "Daily 04:00"
+msgstr ""
+
+#: src/web/templates/web/_schedule_form_fields.html
+msgid "Daily 22:00"
+msgstr ""
+
+#: src/web/templates/web/_schedule_form_fields.html
+msgid "Monthly 1st"
+msgstr ""
+
+#: src/web/templates/web/_schedule_form_fields.html
+#: src/web/templates/web/wizard_schedule.html
+msgid "When, as a cron expression"
+msgstr ""
+
+#: src/web/templates/web/_schedule_form_fields.html
+#: src/web/templates/web/wizard_schedule.html
+msgid "Ready-made schedules"
+msgstr ""
+
+#: src/web/templates/web/_schedule_form_fields.html
+#: src/web/templates/web/wizard_schedule.html
+msgid "Weekly Sun 03:00"
+msgstr ""
+
+#: src/web/templates/web/_schedule_form_fields.html
+#: src/web/templates/web/wizard_schedule.html
+msgid "Make backups by this schedule"
+msgstr ""
+
+#. the local and the remote store together; a heading
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Stores"
+msgstr ""
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "The folder on this server where the snapshots are kept, best on a drive of its own."
+msgstr ""
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Fields for all tasks in the documentation"
+msgstr ""
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Where the remote store is"
+msgstr ""
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Where the second copy goes: another machine, over SSH, or another drive."
+msgstr ""
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Send reports and warnings by email"
+msgstr ""
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Switched off, saving takes the addresses out of the configuration."
+msgstr ""
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Working without email in the documentation"
+msgstr ""
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Emails come from"
+msgstr ""
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Also the mail login, unless SMTP_USER is set."
+msgstr ""
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Reports go to"
+msgstr ""
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Who gets the reports and warnings."
+msgstr ""
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Copy when something failed (optional)"
+msgstr ""
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Gets a copy of each warning too."
+msgstr ""
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "Language of emails and notifications"
+msgstr ""
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "For everyone who gets them. The web UI follows each browser."
+msgstr ""
+
+#: src/web/templates/web/_stores_email_fields.html
+msgid "The language of what is sent in the documentation"
+msgstr ""
+
+#: src/web/templates/web/_stores_email_fields.html
+#: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
+msgid "Local store"
+msgstr ""
+
+#: src/web/templates/web/_task_fields.html
+msgid "Names its folder, its history and its reports. No two tasks share one."
+msgstr ""
+
+#: src/web/templates/web/_task_fields.html
+msgid "Task fields in the documentation"
+msgstr ""
+
+#: src/web/templates/web/_task_fields.html
+msgid "Where the source is"
+msgstr ""
+
+#: src/web/templates/web/_task_fields.html
+msgid "What is backed up. Another machine is reached over SSH."
+msgstr ""
+
+#: src/web/templates/web/_task_fields.html
+msgid "Source paths in the documentation"
+msgstr ""
+
+#: src/web/templates/web/_task_fields.html
+msgid "Look again"
+msgstr ""
+
+#: src/web/templates/web/_task_fields.html
+msgid "Nothing left out"
+msgstr ""
+
+#: src/web/templates/web/_task_fields.html
+msgid "One pattern per line: *.tmp for files, cache/ for a folder."
+msgstr ""
+
+#: src/web/templates/web/_task_fields.html
+msgid "Large files to keep"
+msgstr ""
+
+#: src/web/templates/web/_task_fields.html
+msgid "Backed up, and not asked again. Remove a line to be asked again."
+msgstr ""
+
+#: src/web/templates/web/_task_fields.html
+#: src/web/templates/web/snapshot_browse.html
+msgid "Name"
+msgstr ""
+
+#: src/web/templates/web/_task_fields.html
+#: src/web/templates/web/task_space.html
+msgid "Large files in the documentation"
+msgstr ""
+
+#: src/web/templates/web/_task_fields.html src/web/templates/web/tasks.html
+msgid "Source"
+msgstr ""
+
+#: src/web/templates/web/_yaml_editor.html
+msgid "This is not right yet:"
+msgstr ""
+
+#: src/web/templates/web/_yaml_editor.html
+msgid "The configuration, as YAML"
+msgstr ""
+
+#: src/web/templates/web/_yaml_editor.html
+msgid "Tab indents. To leave the editor with the keyboard: <kbd>Esc</kbd>, then <kbd>Tab</kbd>."
+msgstr ""
+
+#: src/web/templates/web/activity.html
+msgid "Nothing is running."
+msgstr ""
+
+#: src/web/templates/web/activity.html
+msgid "Restore or check progress"
+msgstr ""
+
+#: src/web/templates/web/activity.html
+msgid "Backup"
+msgstr ""
+
+#: src/web/templates/web/activity.html
+msgid "Backup progress"
+msgstr ""
+
+#: src/web/templates/web/activity.html
+msgid "Sync"
+msgstr ""
+
+#: src/web/templates/web/activity.html
+msgid "Sync progress"
+msgstr ""
+
+#: src/web/templates/web/activity.html
+msgid "The last run encountered errors."
+msgstr ""
+
+#: src/web/templates/web/activity.html
+msgid "Test connections"
+msgstr ""
+
+#. what a run writes while it is busy
+#: src/web/templates/web/activity.html
+msgid "Log"
+msgstr ""
+
+#: src/web/templates/web/activity.html
+msgid "log output"
+msgstr ""
+
+#: src/web/templates/web/activity.html
+msgid "Follow the newest line"
+msgstr ""
+
+#: src/web/templates/web/activity.html
+msgid "Clear the log shown here"
+msgstr ""
+
+#: src/web/templates/web/activity.html
+msgid "Log output"
+msgstr ""
+
+#: src/web/templates/web/activity.html
+msgid "History"
+msgstr ""
+
+#: src/web/templates/web/activity.html src/web/templates/web/base.html
+msgid "Activity"
+msgstr ""
+
+#: src/web/templates/web/activity.html src/web/templates/web/dashboard.html
+msgid "Edit configuration"
+msgstr ""
+
+#: src/web/templates/web/activity.html src/web/templates/web/dashboard.html
+#: src/web/templates/web/schedule.html
+msgid "Run now"
+msgstr ""
+
+#: src/web/templates/web/activity.html
+#: src/web/templates/web/snapshot_restore.html
+msgid "Restore"
+msgstr ""
+
+#: src/web/templates/web/base.html
+msgid "Skip to the content"
+msgstr ""
+
+#: src/web/templates/web/base.html
+msgid "Main"
+msgstr ""
+
+#: src/web/templates/web/base.html
+msgid "Open or close the menu"
+msgstr ""
+
+#: src/web/templates/web/base.html
+msgid "Settings"
+msgstr ""
+
+#: src/web/templates/web/base.html
+msgid "For advanced users"
+msgstr ""
+
+#: src/web/templates/web/base.html
+msgid "Language"
+msgstr ""
+
+#: src/web/templates/web/base.html
+msgid "Dark theme"
+msgstr ""
+
+#: src/web/templates/web/base.html
+msgid "Logout"
+msgstr ""
+
+#: src/web/templates/web/base.html
+msgid "Release notes"
+msgstr ""
+
+#: src/web/templates/web/base.html
+msgid "Version"
+msgstr ""
+
+#: src/web/templates/web/base.html src/web/templates/web/config_editor.html
+msgid "Configuration file (YAML)"
+msgstr ""
+
+#: src/web/templates/web/base.html src/web/templates/web/config_editor.html
+#: src/web/templates/web/config_history.html
+#: src/web/templates/web/config_version.html
+#: src/web/templates/web/transfer_review.html
+msgid "Earlier settings"
+msgstr ""
+
+#: src/web/templates/web/base.html src/web/templates/web/dashboard.html
+msgid "Close"
+msgstr ""
+
+#: src/web/templates/web/base.html src/web/templates/web/dashboard.html
+#: src/web/templates/web/task_space.html
+msgid "Dashboard"
+msgstr ""
+
+#. the name of the page with the settings for all tasks
+#: src/web/templates/web/base.html src/web/templates/web/general.html
+msgid "General"
+msgstr ""
+
+#: src/web/templates/web/base.html src/web/templates/web/snapshot_browse.html
+#: src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_pin.html src/web/templates/web/snapshots.html
+#: src/web/templates/web/task_space.html
+msgid "Snapshots"
+msgstr ""
+
+#: src/web/templates/web/base.html src/web/templates/web/transfer.html
+msgid "Move to another server"
+msgstr ""
+
+#: src/web/templates/web/config_editor.html
+#, python-format
+msgid "This is the file behind <a href=\"%(general)s\">General</a>, <a href=\"%(tasks)s\">Tasks</a> and <a href=\"%(schedule)s\">Schedule</a>. You do not need to edit it: those pages write it for you. It is <code>%(path)s</code>."
+msgstr ""
+
+#: src/web/templates/web/config_editor.html
+msgid "Discard all unsaved edits?"
+msgstr ""
+
+#: src/web/templates/web/config_editor.html
+msgid "Discard changes"
+msgstr ""
+
+#: src/web/templates/web/config_editor.html
+msgid "Commands before the backup"
+msgstr ""
+
+#: src/web/templates/web/config_editor.html
+msgid "Made from the database settings of these tasks: each runs on the machine of the task's source, right before its backup."
+msgstr ""
+
+#: src/web/templates/web/config_editor.html
+#: src/web/templates/web/wizard_config.html
+msgid "Saved"
+msgstr ""
+
+#: src/web/templates/web/config_editor.html
+#: src/web/templates/web/wizard_config.html
+msgid "Not saved yet"
+msgstr ""
+
+#: src/web/templates/web/config_history.html
+#, python-format
+msgid "The settings after each save, newest first, with what changed in the file. When a change turns out wrong, go back to a version before it. They are kept in <code>%(folder)s/config_history</code>."
+msgstr ""
+
+#. this version of the configuration is the one in use
+#: src/web/templates/web/config_history.html
+msgid "Current"
+msgstr ""
+
+#: src/web/templates/web/config_history.html
+msgid "The first version kept: the whole file."
+msgstr ""
+
+#: src/web/templates/web/config_history.html
+msgid "Back to this version"
+msgstr ""
+
+#: src/web/templates/web/config_history.html
+msgid "No version kept yet: the first save keeps one."
+msgstr ""
+
+#: src/web/templates/web/config_version.html
+#, python-format
+msgid "Version of %(when)s"
+msgstr ""
+
+#: src/web/templates/web/config_version.html
+msgid "This version no longer passes the checks:"
+msgstr ""
+
+#: src/web/templates/web/config_version.html
+msgid "Open it in the editor to fix it; nothing is written until you save."
+msgstr ""
+
+#: src/web/templates/web/config_version.html
+msgid "What putting it back changes in the configuration as it is now"
+msgstr ""
+
+#: src/web/templates/web/config_version.html
+msgid "Put this version back"
+msgstr ""
+
+#: src/web/templates/web/config_version.html
+msgid "Open in the editor"
+msgstr ""
+
+#: src/web/templates/web/csrf_error.html
+msgid "A form only counts when it comes from a page Mnemosynce showed in this session. Nothing was changed."
+msgstr ""
+
+#: src/web/templates/web/csrf_error.html
+msgid "Back to Mnemosynce"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Not run yet"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Before it:"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Full history"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "All is well"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Something is wrong"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Not complete yet"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Setup checklist"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "The setup checklist in the documentation"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "SSH Key"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Connection tested"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Schedule set"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Not yet tested:"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Go to the machines"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Set schedule"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Details"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Progress of the current step"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "The backup of %(when)s did not run: %(reason)s."
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "A backup is already running"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "Run the backup of %(when)s now"
+msgstr ""
+
+#. a button: do not show this message any more
+#: src/web/templates/web/dashboard.html
+msgid "Dismiss"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "<strong>You will not hear when a backup fails:</strong> neither email nor notifications are set, so only this page shows it."
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "How you hear that something is wrong in the documentation"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Notifications are not sent:"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "%(count)s task without a successful backup for longer than its limit:"
+msgid_plural "%(count)s tasks without a successful backup for longer than their limit:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Is the drive of the local store mounted?"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Is the drive of the remote store mounted?"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "<code>%(path)s</code> is not the store used before: the file <code>.mnemosynce-store</code> is not there. No backup has been written to it since %(since)s."
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "A drive that is not mounted in the documentation"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Mount the drive and run the backup again. Did you replace or empty the store yourself? Then use it as it is."
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Use the local store as it is"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Use the remote store as it is"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "Is the drive of the source of %(task)s mounted?"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "<code>%(path)s</code> has no files, while the newest snapshot has. No backup has been made of it since %(since)s; the snapshots stay as they are."
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "A source without files in the documentation"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Mount the drive and run the backup again. Did you empty the source yourself? Then back it up as it is."
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "Back up %(task)s without files"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "The local store is full in about %(days)s day"
+msgid_plural "The local store is full in about %(days)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "The remote store is full in about %(days)s day"
+msgid_plural "The remote store is full in about %(days)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "at the pace it filled up over the last %(days)s days: %(free)s free, and about %(pace)s more a day."
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "The remote store in the documentation"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "of %(size)s, %(share)s%% used"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Not enough history yet to tell how fast it fills"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "Not filling up over the last %(days)s days"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "About %(pace)s a day: full in about %(days)s day"
+msgid_plural "About %(pace)s a day: full in about %(days)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Backups"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Other data"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "Backups %(size)s"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "Other data %(size)s"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Not all could be counted for"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "The task list in the configuration cannot be read, so tasks cannot be started here:"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Last result"
+msgstr ""
+
+#. how long a backup of the task usually takes; the header of a column
+#: src/web/templates/web/dashboard.html
+msgid "Usually takes"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "The middle one of the last five successful runs"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "What its snapshots take on the disk, each file counted once"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "The limit is %(num)s day"
+msgid_plural "The limit is %(num)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Not in the configuration any more"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "As full copies: %(size)s"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "Start %(task)s now"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "History of %(task)s"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "Recent runs"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "See all"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "Stopped after %(time)s"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "interrupted"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "not run"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "No backup runs recorded yet."
+msgstr ""
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/general.html
+msgid "Push notifications in the documentation"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/general.html
+msgid "The local store in the documentation"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/schedule.html
+#: src/web/templates/web/snapshot_browse.html
+#: src/web/templates/web/snapshot_list.html src/web/templates/web/tasks.html
+msgid "Actions"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/schedule.html
+#: src/web/templates/web/tasks.html
+msgid "Task"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#: src/web/templates/web/snapshot_list.html
+#, python-format
+msgid "Snapshots of %(task)s"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/task_form.html
+msgid "A backup that stopped in the documentation"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
+#, python-format
+msgid "Counted %(when)s"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
+#, python-format
+msgid "%(size)s free"
+msgstr ""
+
+#. what a task takes on the disk; the header of a column
+#: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
+msgid "Space"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#: src/web/templates/web/wizard_config.html
+msgid "Configuration"
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "The settings that concern every task."
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "The settings cannot be shown or changed here, as the configuration has a mistake."
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "Email reports"
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "Email reports in the documentation"
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "Email is off: this choice counts once it is on."
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "When to email"
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "After every run"
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "A report of each run, also when all went well."
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "Only when something failed"
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "A task or step failed, or a run was interrupted or missed."
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "A weekly summary"
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "The runs of the week, plus a report right away when something failed."
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "Weekly summary on"
+msgstr ""
+
+#. before a time, as in: the weekly summary, on Monday at 08:00
+#: src/web/templates/web/general.html
+msgid "at"
+msgstr ""
+
+#: src/web/templates/web/general.html
+#, python-format
+msgid "Counted at the pace the store fills up. Empty: %(days)s days."
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "No limit"
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "Per second, such as 500K or 5M, for each task without a limit of its own. Empty: no limit."
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "The first of each week, month and year stays; 0 for none. Empty: the number shown."
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "Compares the newest snapshots with their copy in the remote store. On by default."
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "The monthly check in the documentation"
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "When tasks run"
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "Set it on the Schedule page"
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "Mail server and notifications"
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "The mail server and the notifications are set in the environment variables of Mnemosynce, as they hold passwords."
+msgstr ""
+
+#: src/web/templates/web/general.html
+#, python-format
+msgid "Sends a test notification through %(service)s, the service set in the environment variables. You get one when a backup failed or something else needs a look."
+msgstr ""
+
+#: src/web/templates/web/general.html
+#, python-format
+msgid "No notifications are sent, as their environment variables are not right: %(problem)s"
+msgstr ""
+
+#: src/web/templates/web/general.html
+msgid "Notifications are off. With ntfy, Gotify or a webhook set in the environment variables you get a message when a backup failed or something else needs a look."
+msgstr ""
+
+#: src/web/templates/web/general.html src/web/templates/web/task_form.html
+msgid "Speed limit of the sync"
+msgstr ""
+
+#: src/web/templates/web/general.html src/web/templates/web/task_form.html
+msgid "The speed of the sync in the documentation"
+msgstr ""
+
+#: src/web/templates/web/general.html src/web/templates/web/task_form.html
+msgid "What is kept"
+msgstr ""
+
+#: src/web/templates/web/general.html
+#: src/web/templates/web/wizard_machines.html
+msgid "Notifications"
+msgstr ""
+
+#: src/web/templates/web/login.html
+msgid "Log in"
+msgstr ""
+
+#: src/web/templates/web/login.html
+msgid "Username"
+msgstr ""
+
+#: src/web/templates/web/login.html src/web/templates/web/transfer.html
+msgid "Password"
+msgstr ""
+
+#: src/web/templates/web/machines.html
+msgid "The other machines this server logs in to, for a source or the remote store. Each needs three things: a key instead of a password, a host key you trust, and a test that passes. A folder on this server needs none of them."
+msgstr ""
+
+#: src/web/templates/web/machines.html
+msgid "Nothing in your configuration is on another machine, so no key is needed."
+msgstr ""
+
+#: src/web/templates/web/machines.html
+msgid "The configuration cannot be used, so the machines in it do not show here."
+msgstr ""
+
+#: src/web/templates/web/machines.html
+msgid "Another machine"
+msgstr ""
+
+#: src/web/templates/web/machines.html
+msgid "For a machine that is not in the configuration yet, so it is ready before its task is. Its key gets it a place in the list above."
+msgstr ""
+
+#: src/web/templates/web/machines.html
+msgid "Other keys"
+msgstr ""
+
+#: src/web/templates/web/machines.html
+msgid "Keys that none of the machines above uses. Tie one to a host, or delete it."
+msgstr ""
+
+#: src/web/templates/web/machines.html
+msgid "Every key is with its machine above."
+msgstr ""
+
+#: src/web/templates/web/machines.html
+msgid "No SSH keys yet."
+msgstr ""
+
+#: src/web/templates/web/machines.html
+msgid "Make a key with a name of your own"
+msgstr ""
+
+#: src/web/templates/web/schedule.html
+msgid "Start all tasks right away, whatever the schedule."
+msgstr ""
+
+#: src/web/templates/web/schedule.html
+msgid "Backup is running…"
+msgstr ""
+
+#: src/web/templates/web/schedule.html
+#, python-format
+msgid "Set a global schedule for all tasks, and give a task a schedule of its own where it needs one. All times are in the server's time zone, <strong>%(time_zone)s</strong>."
+msgstr ""
+
+#: src/web/templates/web/schedule.html
+msgid "Global schedule"
+msgstr ""
+
+#: src/web/templates/web/schedule.html
+msgid "For every task without a schedule of its own."
+msgstr ""
+
+#: src/web/templates/web/schedule.html
+msgid "Remove the global schedule?"
+msgstr ""
+
+#: src/web/templates/web/schedule.html
+msgid "Next run"
+msgstr ""
+
+#. the task has a schedule of its own; the other one is the schedule for all
+#. tasks
+#: src/web/templates/web/schedule.html
+msgid "own schedule"
+msgstr ""
+
+#: src/web/templates/web/schedule.html
+msgid "global schedule"
+msgstr ""
+
+#: src/web/templates/web/schedule.html
+#, python-format
+msgid "Edit the schedule of %(task)s"
+msgstr ""
+
+#: src/web/templates/web/schedule.html src/web/templates/web/task_form.html
+msgid "A schedule for one task in the documentation"
+msgstr ""
+
+#: src/web/templates/web/schedule.html src/web/templates/web/tasks.html
+msgid "No tasks yet: add the first one."
+msgstr ""
+
+#: src/web/templates/web/schedule.html src/web/templates/web/tasks.html
+#: src/web/templates/web/wizard_tasks.html
+msgid "Edit"
+msgstr ""
+
+#. the schedule for all tasks is switched on
+#: src/web/templates/web/schedule.html
+#: src/web/templates/web/wizard_schedule.html
+msgid "Active"
+msgstr ""
+
+#: src/web/templates/web/schedule.html
+#: src/web/templates/web/wizard_schedule.html
+msgid "Disabled"
+msgstr ""
+
+#: src/web/templates/web/snapshot_browse.html
+msgid "This folder in another snapshot"
+msgstr ""
+
+#: src/web/templates/web/snapshot_browse.html
+#, python-format
+msgid "The first %(shown)s of %(total)s files and folders"
+msgstr ""
+
+#: src/web/templates/web/snapshot_browse.html
+#, python-format
+msgid "%(total)s file or folder"
+msgid_plural "%(total)s files and folders"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/snapshot_browse.html
+msgid "Download this folder"
+msgstr ""
+
+#: src/web/templates/web/snapshot_browse.html
+msgid "Restore this folder"
+msgstr ""
+
+#. when a file was last changed; the header of a column
+#: src/web/templates/web/snapshot_browse.html
+msgid "Modified"
+msgstr ""
+
+#: src/web/templates/web/snapshot_browse.html
+msgid "(a link, not followed)"
+msgstr ""
+
+#: src/web/templates/web/snapshot_browse.html
+msgid "(not a regular file)"
+msgstr ""
+
+#: src/web/templates/web/snapshot_browse.html
+msgid "Cannot be read by Mnemosynce"
+msgstr ""
+
+#: src/web/templates/web/snapshot_browse.html
+#, python-format
+msgid "Download %(name)s as a zip"
+msgstr ""
+
+#: src/web/templates/web/snapshot_browse.html
+#, python-format
+msgid "Download %(name)s"
+msgstr ""
+
+#: src/web/templates/web/snapshot_browse.html
+#, python-format
+msgid "Restore %(name)s where it came from"
+msgstr ""
+
+#: src/web/templates/web/snapshot_browse.html
+#, python-format
+msgid "Restore %(name)s"
+msgstr ""
+
+#: src/web/templates/web/snapshot_browse.html
+msgid "This folder is empty."
+msgstr ""
+
+#: src/web/templates/web/snapshot_browse.html
+#: src/web/templates/web/snapshot_check.html
+msgid "Path"
+msgstr ""
+
+#: src/web/templates/web/snapshot_browse.html
+#: src/web/templates/web/snapshot_compare.html
+msgid "All snapshots"
+msgstr ""
+
+#: src/web/templates/web/snapshot_browse.html
+#: src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/task_space.html
+msgid "Size"
+msgstr ""
+
+#: src/web/templates/web/snapshot_browse.html
+#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/task_space.html
+msgid "Snapshot"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+#, python-format
+msgid "Check of %(name)s"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Missing"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Not on the remote store"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Extra"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "On the remote store, not in the snapshot"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Different"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Other content on the remote store"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Damaged"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "The size and time of the source, other content: one copy changed without a program writing it"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Changed in the source since the backup"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "In the source, not in the snapshot: new since the backup"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "In the snapshot, no longer in the source"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+#, python-format
+msgid "Check of <span class=\"font-monospace\">%(name)s</span>"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Faults found"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Not completed"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Against the remote store"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Against the source"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "by the monthly check"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+#, python-format
+msgid "%(files)s file, %(size)s read."
+msgid_plural "%(files)s files, %(size)s read."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Every difference with the remote store is a fault: the copy there is not the snapshot."
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "A file changed, added or removed since the backup differs, as it should; only a damaged file is a fault."
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Browse the snapshot"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+#, python-format
+msgid "Differences: the first %(shown)s, of %(total)s"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+msgid "Differences"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_compare.html
+msgid "Changed"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_compare.html
+msgid "Removed"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/task_space.html
+msgid "Added"
+msgstr ""
+
+#. the file or folder that is put back
+#: src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_restore.html
+msgid "What"
+msgstr ""
+
+#: src/web/templates/web/snapshot_compare.html
+#, python-format
+msgid "Changes of %(task)s %(old)s to %(new)s"
+msgstr ""
+
+#: src/web/templates/web/snapshot_compare.html
+msgid "Changes"
+msgstr ""
+
+#: src/web/templates/web/snapshot_compare.html
+msgid "Only the folder"
+msgstr ""
+
+#: src/web/templates/web/snapshot_compare.html
+msgid "such as photos/2026"
+msgstr ""
+
+#: src/web/templates/web/snapshot_compare.html
+msgid "Comparing…"
+msgstr ""
+
+#: src/web/templates/web/snapshot_compare.html
+msgid "By folder, largest first"
+msgstr ""
+
+#: src/web/templates/web/snapshot_compare.html
+msgid "Where to find it"
+msgstr ""
+
+#: src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_list.html
+msgid "Compare"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Find a file in all snapshots"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Finding a file in the documentation"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Part of a file name, such as invoice or .xlsx"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Find"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Versions: the snapshots that hold it"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "What changed between two snapshots"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "What changed between two snapshots in the documentation"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "What each snapshot added"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "New or changed since the snapshot before it. A weekly or monthly bar is often longer because it covers the changes of more days."
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "In the oldest snapshot everything is new; its bar is cut off."
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "The size of the snapshots in the documentation"
+msgstr ""
+
+#. the snapshot is removed at the next backup
+#: src/web/templates/web/snapshot_list.html
+msgid "Goes next"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid ", bar cut off"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Not counted yet"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "New or changed since the snapshot before, as last counted"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Checked"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Checking a snapshot in the documentation"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+#, python-format
+msgid "%(n)s damaged"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+#, python-format
+msgid "%(n)s difference"
+msgid_plural "%(n)s differences"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Not checked"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "against the remote store"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "against the source"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+#, python-format
+msgid "Check, pin or download %(name)s"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Check, pin or download"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Check against the remote store"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "(not sent yet)"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Check against the source"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "A backup, a restore or a check is running: a check can start when it has finished."
+msgstr ""
+
+#. a button: keep this snapshot until you unpin it
+#: src/web/templates/web/snapshot_list.html
+msgid "Pin"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Unpin, or change the note"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Download as a zip"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "No snapshots yet: the first backup makes one."
+msgstr ""
+
+#. the header of a column: which rules keep the snapshot, and until when
+#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/task_space.html
+msgid "Kept"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/task_space.html
+msgid "The retention policy in the documentation"
+msgstr ""
+
+#: src/web/templates/web/snapshot_pin.html
+#, python-format
+msgid "Pinned: %(name)s"
+msgstr ""
+
+#: src/web/templates/web/snapshot_pin.html
+#, python-format
+msgid "Pin %(name)s"
+msgstr ""
+
+#: src/web/templates/web/snapshot_pin.html
+msgid "A pinned snapshot stays in both stores until you unpin it, whatever the retention says. It keeps the space it takes."
+msgstr ""
+
+#: src/web/templates/web/snapshot_pin.html
+msgid "This is the snapshot of today. While it is pinned, the task makes no other backup today, by the schedule or by hand."
+msgstr ""
+
+#: src/web/templates/web/snapshot_pin.html
+msgid "Note"
+msgstr ""
+
+#: src/web/templates/web/snapshot_pin.html
+msgid "Such as: before the upgrade"
+msgstr ""
+
+#: src/web/templates/web/snapshot_pin.html
+msgid "Save the note"
+msgstr ""
+
+#: src/web/templates/web/snapshot_pin.html
+msgid "Pin the snapshot"
+msgstr ""
+
+#: src/web/templates/web/snapshot_pin.html
+msgid "Unpin"
+msgstr ""
+
+#: src/web/templates/web/snapshot_pin.html
+#, python-format
+msgid "The retention then keeps it until %(day)s, by the numbers of the task as they are now."
+msgstr ""
+
+#: src/web/templates/web/snapshot_pin.html
+msgid "No rule of the retention keeps this snapshot any more: once unpinned, the next backup removes it from both stores. Nothing brings it back."
+msgstr ""
+
+#: src/web/templates/web/snapshot_pin.html
+msgid "The next backup of today replaces it."
+msgstr ""
+
+#: src/web/templates/web/snapshot_pin.html
+msgid "Unpin the snapshot"
+msgstr ""
+
+#: src/web/templates/web/snapshot_restore.html
+#, python-format
+msgid "Restore %(path)s"
+msgstr ""
+
+#: src/web/templates/web/snapshot_restore.html
+msgid "Back to the snapshot"
+msgstr ""
+
+#: src/web/templates/web/snapshot_restore.html
+msgid "Put this folder of the snapshot back where it came from, the way the backup took it: with its content, rights and times."
+msgstr ""
+
+#: src/web/templates/web/snapshot_restore.html
+msgid "Put this file of the snapshot back where it came from, the way the backup took it: with its content, rights and times."
+msgstr ""
+
+#: src/web/templates/web/snapshot_restore.html
+#, python-format
+msgid "<span class=\"font-monospace\">%(target)s</span> on <span class=\"font-monospace\">%(where)s</span>, over SSH as <span class=\"font-monospace\">%(user)s</span>"
+msgstr ""
+
+#: src/web/templates/web/snapshot_restore.html
+#, python-format
+msgid "<span class=\"font-monospace\">%(target)s</span> on this machine"
+msgstr ""
+
+#: src/web/templates/web/snapshot_restore.html
+#, python-format
+msgid "%(files)s file, %(size)s"
+msgid_plural "%(files)s files, %(size)s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/snapshot_restore.html
+#, python-format
+msgid "At least %(files)s file, %(size)s (still counting when the page was made)"
+msgid_plural "At least %(files)s files, %(size)s (still counting when the page was made)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/snapshot_restore.html
+msgid "The current version"
+msgstr ""
+
+#: src/web/templates/web/snapshot_restore.html
+msgid "Replace it"
+msgstr ""
+
+#: src/web/templates/web/snapshot_restore.html
+msgid "The snapshot's files are written over the ones there."
+msgstr ""
+
+#: src/web/templates/web/snapshot_restore.html
+msgid "Files in the folder that are not in the snapshot stay."
+msgstr ""
+
+#: src/web/templates/web/snapshot_restore.html
+msgid "Keep it beside the restored one"
+msgstr ""
+
+#: src/web/templates/web/snapshot_restore.html
+#, python-format
+msgid "The current folder is renamed first, to <span class=\"font-monospace text-break\">%(aside)s</span> or the time the restore starts, and the snapshot's version takes its place, exactly as it was."
+msgstr ""
+
+#: src/web/templates/web/snapshot_restore.html
+#, python-format
+msgid "The current file is renamed first, to <span class=\"font-monospace text-break\">%(aside)s</span> or the time the restore starts, and the snapshot's version takes its place."
+msgstr ""
+
+#: src/web/templates/web/snapshot_restore.html
+msgid "Mnemosynce first checks that it can write there; when it cannot, it changes nothing and says why. The snapshot is not changed."
+msgstr ""
+
+#: src/web/templates/web/snapshot_restore.html
+#, python-format
+msgid "A database dump put back is not the database put back: <a href=\"%(url)s\" target=\"_blank\" rel=\"noopener\" hreflang=\"en\">the recipes</a> say how to load one."
+msgstr ""
+
+#: src/web/templates/web/snapshot_restore.html
+msgid "A backup or a restore is running: a restore can start when it has finished."
+msgstr ""
+
+#: src/web/templates/web/snapshots.html
+msgid "The configuration has no local store (<code>dir_backup_local</code>)."
+msgstr ""
+
+#: src/web/templates/web/snapshots.html
+#, python-format
+msgid "Tasks in <span class=\"font-monospace\">%(store)s</span>"
+msgstr ""
+
+#: src/web/templates/web/snapshots.html
+#, python-format
+msgid "%(count)s snapshot, newest %(newest)s"
+msgid_plural "%(count)s snapshots, newest %(newest)s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/snapshots.html
+msgid "No snapshots yet"
+msgstr ""
+
+#: src/web/templates/web/snapshots.html
+msgid "The configuration has no tasks."
+msgstr ""
+
+#: src/web/templates/web/task_delete.html
+#, python-format
+msgid "Delete the task %(name)s"
+msgstr ""
+
+#: src/web/templates/web/task_delete.html
+msgid "The task is taken out of the configuration: it no longer runs, and is no longer on the dashboard."
+msgstr ""
+
+#: src/web/templates/web/task_delete.html
+msgid "<strong>Its snapshots are kept.</strong> They stay where they are until you remove them by hand:"
+msgstr ""
+
+#: src/web/templates/web/task_delete.html
+msgid "A task added later with the same name continues with those snapshots."
+msgstr ""
+
+#: src/web/templates/web/task_delete.html
+msgid "Delete the task"
+msgstr ""
+
+#: src/web/templates/web/task_delete.html src/web/templates/web/tasks.html
+#, python-format
+msgid "Delete %(name)s"
+msgstr ""
+
+#: src/web/templates/web/task_form.html
+msgid "When the task runs"
+msgstr ""
+
+#: src/web/templates/web/task_form.html
+msgid "A schedule of its own"
+msgstr ""
+
+#: src/web/templates/web/task_form.html
+msgid "No global schedule is enabled: the task runs only when you start it."
+msgstr ""
+
+#: src/web/templates/web/task_form.html
+msgid "When, as a cron expression in the server's time zone"
+msgstr ""
+
+#: src/web/templates/web/task_form.html
+msgid "Not scheduled: the task runs only when you start it."
+msgstr ""
+
+#: src/web/templates/web/task_form.html
+msgid "The limit for all tasks, if any"
+msgstr ""
+
+#: src/web/templates/web/task_form.html
+msgid "Per second, such as 500K or 5M; 0 for no limit. Empty: the limit for all tasks."
+msgstr ""
+
+#: src/web/templates/web/task_form.html
+msgid "The first of each week, month and year stays; 0 for none. Empty: as for all tasks."
+msgstr ""
+
+#: src/web/templates/web/task_form.html
+msgid "From its schedule"
+msgstr ""
+
+#: src/web/templates/web/task_form.html
+msgid "Warns after this long without a successful run. Empty: from its schedule."
+msgstr ""
+
+#: src/web/templates/web/task_form.html src/web/templates/web/tasks.html
+#: src/web/templates/web/wizard_schedule.html
+#: src/web/templates/web/wizard_task_form.html
+msgid "Add a task"
+msgstr ""
+
+#: src/web/templates/web/task_form.html
+#: src/web/templates/web/wizard_task_form.html
+#, python-format
+msgid "Edit %(task)s"
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+#, python-format
+msgid "Space of %(task_name)s"
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+#, python-format
+msgid "Space of %(task_name)s on the remote store"
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+msgid "Store"
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+msgid "Not everything could be counted"
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+#, python-format
+msgid "The space of %(task_name)s has not been counted yet. It is counted after each backup."
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+#, python-format
+msgid "The space of %(task_name)s on the remote store has not been counted yet. It is counted after each sync that succeeds."
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+msgid "Not everything could be counted on the remote store; a dash marks what is missing."
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+msgid "On the disk"
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+msgid "As full copies"
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+msgid "Each snapshot counted on its own"
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+msgid "Saved by sharing files"
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+#, python-format
+msgid "%(share)s%% of the full copies"
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+#, python-format
+msgid "of %(size)s"
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+msgid "Large files that keep changing"
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+msgid "Decide in the task"
+msgstr ""
+
+#. the header of a column that says: 6 of the last 7 snapshots
+#: src/web/templates/web/task_space.html
+msgid "Changed in"
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+msgid "All copies"
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+msgid "Your choice"
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+msgid "New or changed since the snapshot before: the space this backup took"
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+msgid "Freed when deleted"
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+msgid "The files no other snapshot holds"
+msgstr ""
+
+#: src/web/templates/web/task_space.html
+msgid "No snapshots yet."
+msgstr ""
+
+#: src/web/templates/web/tasks.html
+msgid "Look for databases and large files"
+msgstr ""
+
+#: src/web/templates/web/tasks.html
+#, python-format
+msgid "The configuration is not valid YAML, so its tasks cannot be shown. <a href=\"%(url)s\" class=\"alert-link\">Open the configuration editor</a> to fix it."
+msgstr ""
+
+#: src/web/templates/web/tasks.html
+msgid "Runs a command before the backup"
+msgstr ""
+
+#: src/web/templates/web/tasks.html
+msgid "Found in the sources"
+msgstr ""
+
+#: src/web/templates/web/tasks.html
+msgid "Databases and apps in the documentation"
+msgstr ""
+
+#: src/web/templates/web/transfer.html
+msgid "An export holds the configuration and its history, the SSH keys made here with the hosts they are for, the trusted host keys and the run history. Not the snapshots: they move with their disks, or stay where they are and the new server mounts them."
+msgstr ""
+
+#: src/web/templates/web/transfer.html
+msgid "Export this server"
+msgstr ""
+
+#: src/web/templates/web/transfer.html
+msgid "The file holds the private keys to every machine that is backed up, so it is always encrypted, with a password you choose now. Without it the file is of no use: keep it apart from the file."
+msgstr ""
+
+#: src/web/templates/web/transfer.html
+msgid "The password again"
+msgstr ""
+
+#: src/web/templates/web/transfer.html
+#, python-format
+msgid "At least %(count)s characters."
+msgstr ""
+
+#: src/web/templates/web/transfer.html
+msgid "Download the export"
+msgstr ""
+
+#: src/web/templates/web/transfer.html
+msgid "The export of the other server, and the password it was made with."
+msgstr ""
+
+#: src/web/templates/web/transfer.html
+msgid "Before anything is written, you see what it holds and what it replaces."
+msgstr ""
+
+#: src/web/templates/web/transfer.html
+msgid "Before anything is written, you see what it holds."
+msgstr ""
+
+#: src/web/templates/web/transfer.html
+msgid "Export file"
+msgstr ""
+
+#: src/web/templates/web/transfer.html
+msgid "Open the export"
+msgstr ""
+
+#: src/web/templates/web/transfer.html src/web/templates/web/wizard_stores.html
+msgid "Import from another server"
+msgstr ""
+
+#: src/web/templates/web/transfer_done.html
+msgid "Imported"
+msgstr ""
+
+#: src/web/templates/web/transfer_done.html
+msgid "The configuration, the keys and the history of the other server are in place. Test the connections next: they prove this server reaches every machine."
+msgstr ""
+
+#: src/web/templates/web/transfer_done.html
+msgid "Not found on this server:"
+msgstr ""
+
+#: src/web/templates/web/transfer_done.html
+msgid "Not in an export: set these on this server"
+msgstr ""
+
+#: src/web/templates/web/transfer_done.html
+#, python-format
+msgid "The mounted key <code>%(key)s</code>"
+msgstr ""
+
+#: src/web/templates/web/transfer_done.html
+msgid "Test the connections"
+msgstr ""
+
+#: src/web/templates/web/transfer_review.html
+msgid "Import"
+msgstr ""
+
+#: src/web/templates/web/transfer_review.html
+msgid "Import this export?"
+msgstr ""
+
+#: src/web/templates/web/transfer_review.html
+#, python-format
+msgid "Made by Mnemosynce %(version)s on %(when)s"
+msgstr ""
+
+#: src/web/templates/web/transfer_review.html
+msgid "None"
+msgstr ""
+
+#: src/web/templates/web/transfer_review.html
+msgid "SSH keys"
+msgstr ""
+
+#: src/web/templates/web/transfer_review.html
+msgid "Trusted host keys"
+msgstr ""
+
+#: src/web/templates/web/transfer_review.html
+msgid "Run history"
+msgstr ""
+
+#: src/web/templates/web/transfer_review.html
+#, python-format
+msgid "%(num)s task run"
+msgid_plural "%(num)s task runs"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/transfer_review.html
+#, python-format
+msgid "%(num)s version"
+msgid_plural "%(num)s versions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/transfer_review.html
+#, python-format
+msgid "The other server also had mounted keys, which an export does not hold: <code>%(keys)s</code>. Mount them here too."
+msgstr ""
+
+#: src/web/templates/web/transfer_review.html
+#, python-format
+msgid "<strong>This server has a configuration.</strong> The import replaces it, and its run history; the configuration it replaces stays in the <a href=\"%(url)s\" class=\"alert-link\">earlier settings</a>. Keys of the same name are replaced; other keys stay."
+msgstr ""
+
+#: src/web/templates/web/transfer_review.html
+msgid "A run is going on: import when it is done."
+msgstr ""
+
+#: src/web/templates/web/wizard_base.html
+msgid "Setup steps"
+msgstr ""
+
+#: src/web/templates/web/wizard_base.html
+msgid "done"
+msgstr ""
+
+#: src/web/templates/web/wizard_config.html
+#, python-format
+msgid "Write under <code>tasks</code> below which folders to back up, and click <strong>Save configuration</strong>. There is an example of a task to change. It is the file <code>%(path)s</code>."
+msgstr ""
+
+#: src/web/templates/web/wizard_config.html
+#, python-format
+msgid "Fill in below which folders to back up, where the backups go, and who gets the emails, and click <strong>Save configuration</strong>. It is the file <code>%(path)s</code>."
+msgstr ""
+
+#: src/web/templates/web/wizard_config.html
+msgid "The fields of a task in the documentation"
+msgstr ""
+
+#: src/web/templates/web/wizard_config.html
+msgid "Save configuration"
+msgstr ""
+
+#. the first setup of Mnemosynce, in the title of a page
+#: src/web/templates/web/wizard_config.html
+#: src/web/templates/web/wizard_machines.html
+#: src/web/templates/web/wizard_schedule.html
+#: src/web/templates/web/wizard_stores.html
+#: src/web/templates/web/wizard_task_form.html
+#: src/web/templates/web/wizard_tasks.html
+msgid "Setup"
+msgstr ""
+
+#. a button: go to the step before
+#: src/web/templates/web/wizard_config.html
+#: src/web/templates/web/wizard_machines.html
+#: src/web/templates/web/wizard_schedule.html
+#: src/web/templates/web/wizard_task_form.html
+#: src/web/templates/web/wizard_tasks.html
+msgid "Back"
+msgstr ""
+
+#: src/web/templates/web/wizard_machines.html
+msgid "This server logs in to the machines of your sources and the remote store. Make a key for each, trust its host key, install the key there and test it."
+msgstr ""
+
+#: src/web/templates/web/wizard_machines.html
+#, python-format
+msgid "Sends a test notification through %(service)s, the service set in the environment variables."
+msgstr ""
+
+#: src/web/templates/web/wizard_machines.html
+msgid "The environment variables of the notifications are not right: the test says what is wrong."
+msgstr ""
+
+#: src/web/templates/web/wizard_machines.html
+msgid "Every machine is ready: you can continue."
+msgstr ""
+
+#: src/web/templates/web/wizard_machines.html
+msgid "Skip for now"
+msgstr ""
+
+#: src/web/templates/web/wizard_schedule.html
+msgid "Choose when backups are made by themselves. You can also skip this for now, and start backups yourself on the dashboard."
+msgstr ""
+
+#: src/web/templates/web/wizard_schedule.html
+msgid "All is well: setup is complete."
+msgstr ""
+
+#: src/web/templates/web/wizard_schedule.html
+msgid "Go to dashboard"
+msgstr ""
+
+#: src/web/templates/web/wizard_schedule.html
+#, python-format
+msgid "Times are in the server's time zone, %(time_zone)s."
+msgstr ""
+
+#: src/web/templates/web/wizard_schedule.html
+msgid "Daily 02:00"
+msgstr ""
+
+#: src/web/templates/web/wizard_schedule.html
+msgid "Monthly 1st 04:00"
+msgstr ""
+
+#: src/web/templates/web/wizard_schedule.html
+msgid "Every 6 h"
+msgstr ""
+
+#: src/web/templates/web/wizard_schedule.html
+msgid "Save schedule"
+msgstr ""
+
+#: src/web/templates/web/wizard_schedule.html
+msgid "Remove the schedule?"
+msgstr ""
+
+#: src/web/templates/web/wizard_schedule.html
+msgid "Status"
+msgstr ""
+
+#: src/web/templates/web/wizard_schedule.html
+#, python-format
+msgid "Next run: <strong>%(when)s</strong>"
+msgstr ""
+
+#: src/web/templates/web/wizard_schedule.html
+msgid "Schedule saved but not active."
+msgstr ""
+
+#: src/web/templates/web/wizard_schedule.html
+msgid "No schedule set yet."
+msgstr ""
+
+#: src/web/templates/web/wizard_schedule.html
+msgid "Finish setup"
+msgstr ""
+
+#: src/web/templates/web/wizard_schedule.html
+msgid "There is no task yet, so there is nothing to back up. Add one first."
+msgstr ""
+
+#: src/web/templates/web/wizard_schedule.html
+msgid "Everything looks good. Go to the dashboard to monitor your backups."
+msgstr ""
+
+#: src/web/templates/web/wizard_schedule.html
+msgid "You can finish setup now and do the rest later, in the Settings menu."
+msgstr ""
+
+#: src/web/templates/web/wizard_schedule.html
+msgid "Finish setup anyway"
+msgstr ""
+
+#: src/web/templates/web/wizard_stores.html
+msgid "Start fresh"
+msgstr ""
+
+#: src/web/templates/web/wizard_stores.html
+msgid "Fill in the form below, and go on with what to back up."
+msgstr ""
+
+#: src/web/templates/web/wizard_stores.html
+msgid "The export of a Mnemosynce you move from: its configuration, keys and history."
+msgstr ""
+
+#: src/web/templates/web/wizard_stores.html
+msgid "Where the backups go, and who gets the emails about them. You can change it later, on the General page."
+msgstr ""
+
+#: src/web/templates/web/wizard_stores.html
+msgid "Save and go on"
+msgstr ""
+
+#: src/web/templates/web/wizard_stores.html
+#: src/web/templates/web/wizard_task_form.html
+#: src/web/templates/web/wizard_tasks.html
+msgid "Write the YAML yourself"
+msgstr ""
+
+#: src/web/templates/web/wizard_task_form.html
+msgid "The first task"
+msgstr ""
+
+#: src/web/templates/web/wizard_task_form.html
+msgid "A task backs up one folder. A database dump and the other settings of a task can be added later, on the Tasks page."
+msgstr ""
+
+#: src/web/templates/web/wizard_task_form.html
+msgid "Save task"
+msgstr ""
+
+#: src/web/templates/web/wizard_tasks.html
+msgid "What is backed up. Add another task, or go on: more tasks can be added later too."
+msgstr ""
+
+#: src/web/templates/web/wizard_tasks.html
+msgid "Add another task"
+msgstr ""
+
+#: src/web/transfer.py
+#, python-format
+msgid "The password needs at least %(count)s characters."
+msgstr ""
+
+#: src/web/transfer.py
+msgid "This is not a Mnemosynce export, or the file is damaged."
+msgstr ""
+
+#: src/web/transfer.py
+#, python-format
+msgid "This export is of a newer format than this version of Mnemosynce reads (%(running)s): update Mnemosynce first."
+msgstr ""
+
+#: src/web/transfer.py
+#, python-format
+msgid "This export comes from Mnemosynce %(exported)s, newer than this one (%(running)s): update Mnemosynce to %(exported)s or later first."
+msgstr ""
+
+#: src/web/transfer.py
+msgid "The password is not the one this export was made with, or the file is damaged."
+msgstr ""
+
+#: src/web/transfer.py
+msgid "The export is damaged: its contents cannot be read."
+msgstr ""
+
+#: src/web/transfer.py
+msgid "The export is damaged: it says nothing of what it holds."
+msgstr ""
