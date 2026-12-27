@@ -38,7 +38,6 @@ logger = logging.getLogger(__name__)
 HEARTBEAT_FILE = "heartbeat"
 HEARTBEAT_SECONDS = 60
 _HEARTBEAT_JOB = "heartbeat"
-_TASK_JOB_PREFIX = "backup_task_"
 # A schedule that fires every minute during a month of downtime has 43,200
 # fire times; stop counting well beyond that.
 _MAX_FIRE_TIMES = 1_000_000
@@ -187,10 +186,12 @@ def on_job_not_run(app, event) -> None:
       its previous run is still going (``busy``), or still waits for the run of
       other tasks to finish (``queued``), as only one backup runs at a time.
     """
+    from web.scheduler import TASK_JOB_PREFIX
+
     job_id = getattr(event, "job_id", "") or ""
-    if not job_id.startswith(_TASK_JOB_PREFIX):
+    if not job_id.startswith(TASK_JOB_PREFIX):
         return
-    task = job_id[len(_TASK_JOB_PREFIX):]
+    task = job_id[len(TASK_JOB_PREFIX):]
     if event.code == EVENT_JOB_MAX_INSTANCES:
         reason = _busy_or_queued(task)
         times = event.scheduled_run_times

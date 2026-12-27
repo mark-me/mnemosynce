@@ -25,7 +25,6 @@ The snapshot is only read. The task's ``before_backup`` command does not run.
 
 import logging
 import os
-import shlex
 import subprocess
 import threading
 import time
@@ -34,7 +33,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .remote import remote, why_not_used
-from .shell import SSH_OPTIONS
+from .shell import SSH_OPTIONS, as_text, command
 
 logger = logging.getLogger(__name__)
 
@@ -311,7 +310,7 @@ class Restore:
         if result.returncode != 0:
             return {}, (f"Could not reach {self.where} to check {self.target}: "
                         f"{_last_line(result.stderr)}. Nothing was changed.")
-        found = dict(line.split("=", 1) for line in _text(result.stdout).splitlines()
+        found = dict(line.split("=", 1) for line in as_text(result.stdout).splitlines()
                      if "=" in line)
         kind, folder = found.get("kind", "none"), found.get("folder", "/")
         if found.get("folder_is_dir") != "1":
@@ -399,14 +398,7 @@ class Restore:
 
     def _sh(self, script: str, *args: str) -> subprocess.CompletedProcess:
         """Run *script* with sh on the machine of the source."""
-        if self.login:
-            cmd = ["ssh"]
-            if self.ssh_config_file:
-                cmd += ["-F", str(self.ssh_config_file)]
-            remote = "sh -s -- " + " ".join(shlex.quote(a) for a in args)
-            cmd += [*SSH_OPTIONS, self.login, remote]
-        else:
-            cmd = ["sh", "-s", "--", *args]
+        cmd = command(remote(self.dir_source), list(args), self.ssh_config_file)
         try:
             return self.runner(cmd, input=script, capture_output=True, text=True,
                                errors="replace")
@@ -439,7 +431,7 @@ def _item(line: str) -> tuple[str, bool, int, str] | None:
 def rsync_reason(stderr: str) -> str:
     """The error rsync gave: its last line that is not its closing summary
     ("rsync error: some files/attrs were not transferred …")."""
-    lines = [line.strip() for line in _text(stderr).splitlines() if line.strip()]
+    lines = [line.strip() for line in as_text(stderr).splitlines() if line.strip()]
     errors = [line for line in lines if not line.startswith("rsync error:")]
     return (errors or lines or ["no reason given"])[-1]
 
@@ -453,13 +445,5 @@ def _read_only(folder: str) -> bool:
 
 
 def _last_line(text: str | bytes | None) -> str:
-    lines = [line for line in _text(text).splitlines() if line.strip()]
+    lines = [line for line in as_text(text).splitlines() if line.strip()]
     return lines[-1].strip() if lines else "no reason given"
-
-
-def _text(output: str | bytes | None) -> str:
-    if output is None:
-        return ""
-    if isinstance(output, bytes):
-        return output.decode("utf-8", errors="replace")
-    return output
