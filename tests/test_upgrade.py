@@ -11,7 +11,9 @@ snapshots the release made. See "What stays stable" in the user guide.
 
 from __future__ import annotations
 
+import base64
 import json
+import secrets
 import shutil
 from datetime import date, timedelta
 from pathlib import Path
@@ -20,11 +22,13 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from backup_server import export_file, pins, settings_copy
 from backup_server import main as engine
 from backup_server.config_file import ConfigFile
 from backup_server.database import LogDB
 from config import key_hosts
 from config.config import TestConfig
+from config.version import app_version
 from web import scheduler
 from web.app import create_app
 from web.config_history import versions
@@ -35,6 +39,7 @@ from web.setup_state import get_setup_status
 UPGRADE = Path(__file__).parent / "upgrade"
 RELEASES = sorted(p.name for p in UPGRADE.iterdir() if (p / "expected.json").is_file())
 ROOT_MARK = "@ROOT@"
+KEY_MARK = "@KEY@"
 
 needs_rsync = pytest.mark.skipif(shutil.which("rsync") is None, reason="rsync is not installed")
 
@@ -64,6 +69,11 @@ def _install(release: str, root: Path) -> dict:
         private.chmod(0o600)
         public.write_bytes(key.public_key().public_bytes(
             serialization.Encoding.OpenSSH, serialization.PublicFormat.OpenSSH) + b" mnemosynce\n")
+    # Nor is the key of the copy of the settings: another one, as if that was chosen
+    copy = root / "data" / settings_copy.FILE
+    if copy.exists():
+        assert KEY_MARK in (text := copy.read_text())
+        copy.write_text(text.replace(KEY_MARK, base64.b64encode(secrets.token_bytes(32)).decode()))
     return json.loads((root / "expected.json").read_text())
 
 
@@ -118,6 +128,9 @@ def test_the_run_history_is_still_there(upgraded):
     assert _runs(cfg, "backup") == expected["task_runs"]
     assert _runs(cfg, "restore") == expected["restores"]
     assert _runs(cfg, "check") == expected["checks"]
+    # What a release before it did not leave is not in its data
+    assert _runs(cfg, "trial") == {
+        task or "The copy of the settings": n for task, n in expected.get("trials", {}).items()}
     failed: dict[str, int] = {}
     for run in get_task_history(cfg.DB_PATH, limit=1000):
         if run["kind"] == "backup" and not run["success"]:
@@ -125,6 +138,33 @@ def test_the_run_history_is_still_there(upgraded):
     assert failed == expected["failed_runs"]
     with LogDB(str(cfg.DB_PATH)) as log_db:
         assert [m["task"] for m in log_db.missed_runs()] == ["documents"]
+
+
+def test_the_trials_still_say_how_they_went(upgraded):
+    _app, cfg, _root, expected = upgraded
+    with LogDB(str(cfg.DB_PATH)) as log_db:
+        latest = log_db.trials.latest()
+    assert set(latest) == set(expected.get("trials", {}))
+    for task, trial in latest.items():
+        assert trial["success"] and trial["completed"], (task, trial["message"])
+
+
+def test_the_pins_still_show(upgraded):
+    app, _cfg, root, expected = upgraded
+    for task, pinned in expected.get("pins", {}).items():
+        assert pins.read(root / "store" / task) == pinned
+        page = app.test_client().get(f"/snapshots/{task}/").get_data(as_text=True)
+        assert all(note in page for note in pinned.values())
+
+
+def test_the_copy_of_the_settings_is_still_chosen(upgraded):
+    app, cfg, _root, expected = upgraded
+    kept = settings_copy.load(cfg.DATA_ROOT)
+    assert bool(kept) is expected.get("settings_copy", False)
+    page = app.test_client().get("/transfer/").get_data(as_text=True)
+    if kept:
+        assert kept.made and kept.error is None
+        assert kept.name in page, "the file to look for on the day the server is lost"
 
 
 def test_the_history_of_the_configuration_is_still_there(upgraded):
@@ -174,6 +214,7 @@ def test_every_task_still_runs(upgraded, monkeypatch):
         while day < date.today():
             (root / "store" / task / day.isoformat()).mkdir()
             day += timedelta(days=300)
+    before = settings_copy.load(cfg.DATA_ROOT)
     sent = []
     monkeypatch.setattr(engine, "send_message", lambda *a, **k: sent.append(a) or True,
                         raising=False)
@@ -191,5 +232,16 @@ def test_every_task_still_runs(upgraded, monkeypatch):
         assert (root / "remote" / task).is_dir()
     for store in ("store", "remote"):
         assert (root / store / ".mnemosynce-store").is_file()
+        # What was pinned still is, in both stores
+        for task, pinned in expected.get("pins", {}).items():
+            assert pins.read(root / store / task) == pinned
+            assert all((root / store / task / snapshot).is_dir() for snapshot in pinned)
+    # The copy of the settings was made again, with the key that was there
+    if before:
+        kept = settings_copy.load(cfg.DATA_ROOT)
+        assert (kept.key, kept.name, kept.error) == (before.key, before.name, None)
+        assert kept.made > before.made
+        assert export_file.decrypt((root / "remote" / kept.name).read_bytes(), kept.key,
+                                   app_version()), "it opens"
     assert _runs(cfg, "backup") == {t: n + 1 for t, n in expected["task_runs"].items()}
     assert not sent

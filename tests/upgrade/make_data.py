@@ -8,7 +8,9 @@ It checks the tag out in a git worktree and runs that release's own code, in
 its own environment, to set Mnemosynce up as a user would end up with it: a
 configuration with its history, a schedule, a finished setup, an SSH key tied
 to a host and a trusted host key, and a run history made by real backups of
-local folders, with a failed run, a missed run, a restore and a check. The
+local folders, with a failed run, a missed run, a restore and a check. A
+release that has them also leaves a pinned snapshot, a copy of the settings on
+the remote store, and a trial of a restore of each task and of that copy. The
 result is kept in ``tests/upgrade/<tag>/``:
 
 - ``data/``: the data folder (``DATA_ROOT``), as the release left it.
@@ -19,15 +21,19 @@ result is kept in ``tests/upgrade/<tag>/``:
 
 The folder the release ran in is written as ``@ROOT@`` in every text file,
 and the private SSH keys are left out, so no key is committed: the test puts
-a new key pair where they were. The run history keeps the paths it stored,
+a new key pair where they were. So is the key of the copy of the settings, for
+which ``@KEY@`` is there; its password is random and kept nowhere, so nobody
+can open the copy. The run history keeps the paths it stored,
 as a user's does after a move.
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
+import secrets
 import shutil
 import sqlite3
 import subprocess
@@ -39,6 +45,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 ROOT_MARK = "@ROOT@"
+KEY_MARK = "@KEY@"
+PIN_NOTE = "Before the move"
 
 # The configuration the release starts with, and the edit that follows it
 CONFIG = """\
@@ -84,6 +92,11 @@ def _sources(root: Path) -> None:
         path = root / "sources" / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
+
+
+def _has(module: str) -> bool:
+    """Whether the release has *module*: what an older one did not have, it cannot leave behind."""
+    return importlib.util.find_spec(module) is not None
 
 
 def inside(root: Path, src: Path) -> None:
@@ -142,6 +155,11 @@ def inside(root: Path, src: Path) -> None:
         mark_connection_tested(HOST)
         mark_setup_complete()
 
+    # A recovery password, so each backup below sends a copy of the settings
+    if _has("backup_server.settings_copy"):
+        from backup_server import settings_copy
+        settings_copy.choose(data, secrets.token_urlsafe(), "upgrade-test")
+
     # Real backups of both tasks, twice, the engine's way
     engine.get_config = lambda: cfg
     for _ in range(2):
@@ -172,12 +190,25 @@ def inside(root: Path, src: Path) -> None:
                       ssh_config_file=None, monthly=True)
         id_check = log_db.start_check("photos", check.now(), snapshot, REMOTE, monthly=True)
         log_db.end_check(id_check, check.run())
+        if _has("web.trials"):
+            from web.config_file import read_config
+            from web.trials import trials
+            for trial in trials(app, read_config(app)):
+                id_trial = log_db.trials.start(trial.task, trial.now(), monthly=True)
+                log_db.trials.end(id_trial, trial.run())
+
+    # After the backups: while the snapshot of today is pinned, there is no new one
+    if _has("backup_server.pins"):
+        from backup_server import pins
+        pins.write(root / "store" / "photos", {snapshot: PIN_NOTE})
 
 
 def _counts(db: Path) -> dict:
     con = sqlite3.connect(db)
     try:
         def per_task(table: str) -> dict:
+            if not con.execute("SELECT 1 FROM sqlite_master WHERE name = ?", (table,)).fetchone():
+                return {}
             return dict(con.execute(
                 f"SELECT id_task, COUNT(*) FROM {table} GROUP BY id_task").fetchall())
         return {
@@ -190,6 +221,7 @@ def _counts(db: Path) -> dict:
                 "WHERE success_task = 0 GROUP BY id_task").fetchall()),
             "restores": per_task("restore_run"),
             "checks": per_task("check_run"),
+            "trials": per_task("trial_run"),
         }
     finally:
         con.close()
@@ -197,13 +229,18 @@ def _counts(db: Path) -> dict:
 
 def _keep(root: Path, out: Path, version: str) -> None:
     """Copy what the release made in *root* to *out*, with *root* written as
-    ``@ROOT@`` and without the private keys."""
+    ``@ROOT@`` and without the private keys and the key of the copy of the settings."""
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     for part in ("data", "store", "remote", "sources"):
         shutil.copytree(root / part, out / part, symlinks=True)
-    (out / "data" / ".setup_state.lock").unlink(missing_ok=True)
+    for lock in (out / "data").glob(".*.lock"):
+        lock.unlink()
+    copy = out / "data" / "settings_copy.json"
+    settings = json.loads(copy.read_text()) if copy.exists() else None
+    if settings:
+        copy.write_text(json.dumps({**settings, "key": KEY_MARK}, indent=2) + "\n")
     ssh = out / "data" / "ssh"
     for public in ssh.glob("*.pub"):
         public.with_suffix("").unlink()
@@ -231,6 +268,9 @@ def _keep(root: Path, out: Path, version: str) -> None:
         "snapshots": {task: sorted(p.name for p in (root / "store" / task).iterdir()
                                    if p.is_dir() and p.name[:1].isdigit())
                       for task in ("photos", "documents")},
+        "pins": {path.parent.name: json.loads(path.read_text())
+                 for path in sorted((root / "store").glob("*/pins.json"))},
+        "settings_copy": bool(settings),
         **_counts(data / "log.db"),
     }
     (out / "expected.json").write_text(json.dumps(expected, indent=2, sort_keys=True) + "\n")
