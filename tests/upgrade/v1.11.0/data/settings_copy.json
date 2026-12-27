@@ -1,0 +1,17 @@
+{
+  "key": "@KEY@",
+  "salt": "29+mBdYjmWaSJwUHgp+mzA==",
+  "kdf": {
+    "name": "scrypt",
+    "n": 131072,
+    "r": 8,
+    "p": 1
+  },
+  "server": "upgrade-test",
+  "number": "ccac",
+  "made": 1798409331.8248448,
+  "store": "@ROOT@/remote",
+  "size": 5616,
+  "error": null,
+  "replaces": false
+}

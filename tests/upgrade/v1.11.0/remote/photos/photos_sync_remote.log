@@ -1,8 +1,8 @@
-===== Sync photos to @ROOT@/remote/photos zo 27 dec 2026 21:16:55 UTC =====
-2026/12/27 21:16:55 [3742560] building file list
-2026/12/27 21:16:55 [3742560] .d..t...... photos/
-2026/12/27 21:16:55 [3742560] >f.st...... photos/backup.log
-2026/12/27 21:16:55 [3742560] >f..t...... photos/excludes.lst
-2026/12/27 21:16:55 [3742560] >f..t...... photos/kept.lst
-2026/12/27 21:16:55 [3742560] >f.st...... photos/photos_backup.log
-2026/12/27 21:16:55 [3742560] >f..t...... photos/photos_remove_old.log
+===== Sync photos to @ROOT@/remote/photos zo 27 dec 2026 22:08:51 UTC =====
+2026/12/27 22:08:51 [4103276] building file list
+2026/12/27 22:08:51 [4103276] .d..t...... photos/
+2026/12/27 22:08:51 [4103276] >f.st...... photos/backup.log
+2026/12/27 22:08:51 [4103276] >f..t...... photos/excludes.lst
+2026/12/27 22:08:51 [4103276] >f..t...... photos/kept.lst
+2026/12/27 22:08:51 [4103276] >f.st...... photos/photos_backup.log
+2026/12/27 22:08:51 [4103276] >f..t...... photos/photos_remove_old.log

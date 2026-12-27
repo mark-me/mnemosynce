@@ -42,4 +42,3 @@ None at the moment.
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
 | Pillow, the package the script for the user guide's screenshots uses, can crash on a crafted image in its `ImageMath` part ([CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)). There is no Pillow release with a fix yet. | Low | None for a running Mnemosynce: Pillow is not in the Docker image, and the script does not use `ImageMath`. | [#180](https://github.com/mark-me/mnemosynce/issues/180) |
-| The upgrade test does not cover all that a release leaves behind: trials of a restore and the copy of the settings, both since v1.11.0, and pinned snapshots, since v1.9.0. | Low | None for a running Mnemosynce. An update that loses one of these would not be noticed by this test. | [The upgrade test](../developer/testing.md#the-upgrade-test), [#471](https://github.com/mark-me/mnemosynce/issues/471) |

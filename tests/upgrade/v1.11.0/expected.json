@@ -11,6 +11,11 @@
       "pc.example"
     ]
   },
+  "pins": {
+    "photos": {
+      "2026-12-27": "Before the move"
+    }
+  },
   "restores": {
     "photos": 1
   },
@@ -18,6 +23,7 @@
     "documents": "30 4 * * 0",
     "photos": "0 3 * * *"
   },
+  "settings_copy": true,
   "snapshots": {
     "documents": [
       "2026-12-27"
@@ -34,6 +40,11 @@
     "photos",
     "documents"
   ],
+  "trials": {
+    "": 1,
+    "documents": 1,
+    "photos": 1
+  },
   "trusted_hosts": [
     "pc.example"
   ],
