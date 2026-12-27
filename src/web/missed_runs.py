@@ -27,8 +27,8 @@ from pathlib import Path
 
 from apscheduler.events import EVENT_JOB_MAX_INSTANCES, EVENT_JOB_MISSED
 
-from backup_server.backup_task import task_lock_held
 from backup_server.database import LogDB
+from backup_server.task_lock import task_lock_held
 from config.files import write_whole
 from web.clock import show_unix
 from web.i18n import _

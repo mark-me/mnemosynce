@@ -12,9 +12,9 @@ import pytest
 import yaml
 
 from backup_server import restore as restoring
-from backup_server.backup_task import hold_task_lock
 from backup_server.database import INTERRUPTED_RESTORE, LogDB
 from backup_server.restore import Count, Restore, count, target_of
+from backup_server.task_lock import hold_task_lock
 from web import runs
 from web.dashboard_data import get_task_history
 from web.run_state import state

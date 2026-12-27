@@ -5,9 +5,9 @@ the run slot, stopping and the progress are the same for both, and in ``web.runs
 
 from abc import ABC, abstractmethod
 
-from backup_server.backup_task import hold_task_lock
 from backup_server.check import REMOTE, Check
 from backup_server.database import LogDB
+from backup_server.task_lock import hold_task_lock
 from backup_server.trial_report import about
 from backup_server.trial_run import TrialRun
 from web.checks import tell_checks

@@ -93,8 +93,8 @@ An arrow says that a group uses another. One that the other arrows lead to alrea
 | **Restore and check** | Getting something back, and looking whether that works | Base, Machines, Stores, Settings, Recognise | `check`, `export_file`, `remote_download`, `remote_restore`, `remote_snapshots`, `restore`, `settings_copy`, `settings_trial`, `sqlite_trial`, `trial`, `trial_run` |
 | **Messages** | The emails and notifications | Base, Stores, Settings | `check_report`, `config_problem`, `email_message`, `email_report`, `mail_server`, `notify`, `run_warning`, `stale_warning`, `store_warning`, `trial_report`, `weekly_summary` |
 | **Recognise** | What is in a source: databases, apps and large files | Base, Machines, Stores, Settings | `large_file_choices`, `look`, `look_in_source`, `proposals`, `recognise`, `virtual_disks` |
-| **Settings** | What the configuration says | Base, Machines, Stores | `config_file`, `dumps`, `locations` |
-| **Stores** | What is kept: the run history, the snapshots and what is known of them | Base, Machines | `database`, `large_files`, `pins`, `retention`, `snapshot_entries`, `space`, `store_marker`, `trial_log` |
+| **Settings** | What the configuration says | Base, Machines, Stores | `config_file`, `dumps`, `excludes`, `locations` |
+| **Stores** | What is kept: the run history, the snapshots and what is known of them | Base, Machines | `database`, `large_files`, `pins`, `retention`, `snapshot_entries`, `space`, `store_marker`, `task_lock`, `trial_log` |
 | **Machines** | Reaching another machine and running a script there | Base | `remote`, `shell` |
 | **Base** | What every part needs: the language, the texts, stopping, the settings of the app itself | – | `backup_server`, `language`, `logging_config`, `messages`, `stop`, `config`, `config.config`, `config.files`, `config.key_hosts`, `config.version` |
 
@@ -102,7 +102,6 @@ An arrow says that a group uses another. One that the other arrows lead to alrea
 
 | Modules | Use | Why it is so |
 | ------- | --- | ------------ |
-| `backup_server.large_file_choices`, `backup_server.look_in_source`, `backup_server.look`, `backup_server.remote_download`, `backup_server.remote_snapshots`, `backup_server.restore`, `backup_server.settings_copy`, `backup_server.shell`, `backup_server.trial` | `backup_server.backup_task` | Something general that happens to be in `backup_task.py`; it moves out with #463 |
 | `backup_server.check_report` | `backup_server.check` | The email names the kinds of difference that a check finds, which are in `check.py` |
 | `backup_server.trial_report` | `backup_server.sqlite_trial` | The email tells which databases failed, by a constant of the trial |
 | `web.messages` | `backup_server.trial_report` | What a trial tried has one name in the emails and on the pages |

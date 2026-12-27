@@ -11,9 +11,9 @@ import re
 from collections.abc import Iterable
 from pathlib import Path
 
-from .backup_task import task_excludes
 from .config_file import text_list
 from .dumps import dump_errors, dump_path, each_before, is_dump_settings, rsync_literal, source_dir
+from .excludes import task_excludes
 from .large_files import ChangingFile
 from .look_in_source import list_source, only_these
 from .recognise import is_of_database

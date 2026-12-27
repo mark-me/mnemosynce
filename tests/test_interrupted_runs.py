@@ -12,9 +12,10 @@ import time
 import yaml
 
 from backup_server import main as main_module
-from backup_server.backup_task import BackupTask, task_lock_held
+from backup_server.backup_task import BackupTask
 from backup_server.database import INTERRUPTED_STEP, NOT_REACHED_STEP, LogDB
 from backup_server.email_report import EmailReport
+from backup_server.task_lock import task_lock_held
 from tests.email_samples import parts
 
 

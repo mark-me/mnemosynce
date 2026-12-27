@@ -24,7 +24,6 @@ import pytest
 import yaml
 
 from backup_server import check as checking
-from backup_server.backup_task import hold_task_lock
 from backup_server.check import (
     ADDED,
     CHANGED,
@@ -43,6 +42,7 @@ from backup_server.config_file import monthly_check_errors
 from backup_server.database import INTERRUPTED_CHECK, LogDB
 from backup_server.email_report import EmailReport
 from backup_server.retention import retention
+from backup_server.task_lock import hold_task_lock
 from backup_server.weekly_summary import summarise
 from web import checks, monthly_check, run_kinds, runs
 from web.clock import server_zone

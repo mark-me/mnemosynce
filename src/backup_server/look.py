@@ -11,8 +11,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .backup_task import task_excludes
 from .dumps import dump_errors, each_before, is_dump_settings
+from .excludes import task_excludes
 from .look_in_source import FOR_SCRIPT, MOST_FILES, TIME_LIMIT, ask, list_source, rules, script
 from .recognise import (
     BEGINNINGS,

@@ -45,10 +45,10 @@ GROUPS = (
           ("Base",)),
     Group("Stores", "What is kept: the run history, the snapshots and what is known of them",
           _in("backup_server", "database large_files pins retention snapshot_entries space "
-              "store_marker trial_log"),
+              "store_marker task_lock trial_log"),
           ("Base", "Machines")),
     Group("Settings", "What the configuration says",
-          _in("backup_server", "config_file dumps locations"),
+          _in("backup_server", "config_file dumps excludes locations"),
           ("Base", "Machines", "Stores")),
     Group("Recognise", "What is in a source: databases, apps and large files",
           _in("backup_server", "large_file_choices look look_in_source proposals recognise "
@@ -95,20 +95,10 @@ GROUPS = (
           (*_ENGINE, "Web base", "Forms", "Show", "Run and schedule")),
 )
 
-_GENERAL = "Something general that happens to be in `backup_task.py`; it moves out with #463"
 _NOTIFICATIONS = "The card for the notifications is on the General page and in the wizard"
 
 #: What does not fit today: the module, what it uses, and why it is so. The list only gets shorter
 EXCEPTIONS = {
-    ("backup_server.shell", "backup_server.backup_task"): _GENERAL,
-    ("backup_server.look", "backup_server.backup_task"): _GENERAL,
-    ("backup_server.look_in_source", "backup_server.backup_task"): _GENERAL,
-    ("backup_server.large_file_choices", "backup_server.backup_task"): _GENERAL,
-    ("backup_server.remote_download", "backup_server.backup_task"): _GENERAL,
-    ("backup_server.remote_snapshots", "backup_server.backup_task"): _GENERAL,
-    ("backup_server.restore", "backup_server.backup_task"): _GENERAL,
-    ("backup_server.settings_copy", "backup_server.backup_task"): _GENERAL,
-    ("backup_server.trial", "backup_server.backup_task"): _GENERAL,
     ("backup_server.check_report", "backup_server.check"):
         "The email names the kinds of difference that a check finds, which are in `check.py`",
     ("backup_server.trial_report", "backup_server.sqlite_trial"):

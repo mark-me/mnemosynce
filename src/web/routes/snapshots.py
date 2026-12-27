@@ -44,9 +44,9 @@ from markupsafe import escape
 from backup_server import check as checking
 from backup_server import pins
 from backup_server import restore as restoring
-from backup_server.backup_task import hold_task_lock
 from backup_server.database import LogDB
 from backup_server.retention import policy_of, retention
+from backup_server.task_lock import hold_task_lock
 from web import restore_start, runs, snapshot_chart, snapshot_compare
 from web import snapshot_browser as browser
 from web.auth import login_required

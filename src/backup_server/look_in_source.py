@@ -22,10 +22,9 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .backup_task import SSH_OPTIONS, what_went_wrong
 from .dumps import rsync_literal, source_dir
 from .remote import remote
-from .shell import run_script
+from .shell import SSH_OPTIONS, run_script, what_went_wrong
 from .stop import StopSignal
 
 #: How many seconds a look may take, and what of it is kept for the script

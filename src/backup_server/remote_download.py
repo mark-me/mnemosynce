@@ -21,11 +21,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import BinaryIO
 
-from .backup_task import what_went_wrong
 from .remote import remote, why_not_used
 from .remote_snapshots import TIME_LIMIT, TO_ENTRY, CannotLook, entry_of, refused
 from .retention import SNAPSHOT_RE
-from .shell import command
+from .shell import command, what_went_wrong
 from .snapshot_entries import NotInSnapshot, split_path
 
 #: How many seconds nothing may come once it started, such as from a machine that went off

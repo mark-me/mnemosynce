@@ -33,8 +33,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .backup_task import SSH_OPTIONS
 from .remote import remote, why_not_used
+from .shell import SSH_OPTIONS
 
 logger = logging.getLogger(__name__)
 
