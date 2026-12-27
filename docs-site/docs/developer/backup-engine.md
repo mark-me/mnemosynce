@@ -308,7 +308,7 @@ An error that no step expects, such as a setting of the task that cannot be used
 
 ### Trying a restore — `trial.py` {#trial}
 
-`Trial.run()` fetches a few files of a task from the remote store and compares them with the snapshot here. It never raises, and returns a status as a check does, with `nothing` for a task that has nothing to try yet, which is a success. It takes the lock of the task itself, so the caller must not hold it.
+`Trial.run()` fetches a few files of a task from the remote store and compares them with the snapshot here. As every `TrialRun` (`trial_run.py`) it never raises, and returns a status as a check does, with `nothing` for a task that has nothing to try yet, which is a success. It takes the lock of the task itself, so the caller must not hold it.
 
 1. The newest snapshot on the remote store that is also here and in `synced_remote.lst`. One that was made again here and not sent yet is passed over: a difference would be no fault.
 2. `_choose()` picks from the snapshot **here**, so a file that is gone there is found. Every file that is not too large has the same chance to be one of 500; of those, in random order, it takes what fits in `MAX_FILES` and `MAX_BYTES`.
@@ -327,6 +327,8 @@ A trial is not given the source of the task, so it cannot write there.
 - A journal can name a file of another database, for a write to several at once. SQLite would look for that file where the app has it, and can remove it, so such a copy is not opened.
 
 `status["databases"]` has each with its `state` and a `message` of its own, which says what to do; `differences` holds the files only, and `faults` counts both.
+
+**The copy of the settings** has a trial of its own, `SettingsTrial` in `settings_trial.py`, as there is one per server and not per task. It fetches [the copy](#settings-copy) and opens it with the key in `settings_copy.json`: the key was made from the recovery password, so that opens it too. It says how many tasks, SSH keys and runs are in it, and uses nothing of it. A copy that is missing, does not open or has no task in it is a fault. Without a copy there is `nothing` to try, also when the remote store or the recovery password changed after the last one. It holds the lock for sending while it fetches, so no copy with a new key comes in between.
 
 ### Counting the space — `space.py`
 

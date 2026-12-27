@@ -545,6 +545,42 @@ msgid "A run of task '%(task)s' is going, from the command line: nothing was tri
 msgstr "Taak '%(task)s' draait al vanaf de opdrachtregel: er is niets geprobeerd. Probeer het opnieuw als die klaar is."
 
 #: src/backup_server/messages.py
+msgid "There is no copy of the settings on the remote store yet, so there is nothing to try."
+msgstr "Er staat nog geen kopie van de instellingen op de externe opslag, dus er is niets te proberen."
+
+#: src/backup_server/messages.py
+msgid "The copy of the settings on the remote store still has the recovery password before this one, so there is nothing to try until the next copy."
+msgstr "De kopie van de instellingen op de externe opslag heeft nog het vorige herstelwachtwoord, dus er is niets te proberen tot de volgende kopie."
+
+#: src/backup_server/messages.py
+msgid "The copy of the settings is missing on the remote store. The next backup sends a new one."
+msgstr "De kopie van de instellingen ontbreekt op de externe opslag. De volgende backup stuurt een nieuwe."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The copy of the settings on the remote store does not open: %(error)s"
+msgstr "De kopie van de instellingen op de externe opslag gaat niet open: %(error)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The copy of the settings could not be fetched from the remote store: %(error)s"
+msgstr "De kopie van de instellingen kon niet van de externe opslag worden opgehaald: %(error)s"
+
+#: src/backup_server/messages.py
+msgid "The copy of the settings came back and opens, but there is no task in it: look at the configuration."
+msgstr "De kopie van de instellingen is teruggekomen en gaat open, maar er zit geen taak in: kijk naar de configuratie."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The copy of the settings came back and opens: %(tasks)s, %(keys)s and %(runs)s"
+msgstr "De kopie van de instellingen is teruggekomen en gaat open: %(tasks)s, %(keys)s en %(runs)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "the file %(file)s is not there, so its drive may not be mounted"
+msgstr "het bestand %(file)s is er niet, dus de schijf is misschien niet aangekoppeld"
+
+#: src/backup_server/messages.py
 #, python-format
 msgid "%(name)s opens and is sound: %(tables)s, %(size)s"
 msgstr "%(name)s gaat open en is in orde: %(tables)s, %(size)s"
@@ -1274,6 +1310,21 @@ msgid "%(count)s task"
 msgid_plural "%(count)s tasks"
 msgstr[0] "%(count)s taak"
 msgstr[1] "%(count)s taken"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s SSH key"
+msgid_plural "%(count)s SSH keys"
+msgstr[0] "%(count)s SSH-sleutel"
+msgstr[1] "%(count)s SSH-sleutels"
+
+#. runs of a task that are in the history
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s run"
+msgid_plural "%(count)s runs"
+msgstr[0] "%(count)s run"
+msgstr[1] "%(count)s runs"
 
 #: src/backup_server/messages.py
 msgid "this machine"

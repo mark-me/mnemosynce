@@ -114,6 +114,10 @@ class Server:
         return self.db.parent
 
 
+class NoAnswer(Exception):
+    """The remote store did not say what was asked; the text says why."""
+
+
 class CopyFailed(Exception):
     """There is no new copy; the text says why, and is one of ``backup_server.messages``."""
 
@@ -154,7 +158,7 @@ def _save(data: Path, kept: Kept) -> None:
 
 
 @contextlib.contextmanager
-def _alone(data: Path, what: str) -> Iterator[None]:
+def one_at_a_time(data: Path, what: str) -> Iterator[None]:
     """One at a time, also between the web UI and a run from the command line."""
     with open(data / f".settings_copy.{what}.lock", "w", encoding="utf-8") as fh:
         fcntl.flock(fh, fcntl.LOCK_EX)
@@ -185,7 +189,7 @@ def choose(data: Path, password: str, server: str = "") -> Kept:
         export_file.ExportError: The password is too short.
     """
     key = make_key(password)
-    with _alone(data, "file"):
+    with one_at_a_time(data, "file"):
         before = load(data)
         if before:
             kept = replace(before, key=key, error=None,
@@ -205,7 +209,7 @@ def opens(kept: Kept, password: str) -> bool:
 def do_without(data: Path) -> None:
     """Remember that a person wants no copy. Choosing a password later undoes it; a password that
     was chosen already stays."""
-    with _alone(data, "file"):
+    with one_at_a_time(data, "file"):
         if load(data) is None:
             write_whole(data / FILE, json.dumps(_WITHOUT).encode())
 
@@ -234,7 +238,7 @@ def make(server: Server, backup: dict, stop: StopSignal | None = None) -> str | 
     """
     if load(server.data) is None:
         return None
-    with _alone(server.data, "send"):
+    with one_at_a_time(server.data, "send"):
         kept = load(server.data)
         store = str(backup.get("dir_backup_remote") or "")
         if kept is None or not store:
@@ -257,13 +261,36 @@ def make(server: Server, backup: dict, stop: StopSignal | None = None) -> str | 
 def _ended(data: Path, used: Kept, **outcome) -> None:
     """Keep how it went. Meanwhile another password can have been chosen: then what arrived is of
     the one before, and is still to be replaced."""
-    with _alone(data, "file"):
+    with one_at_a_time(data, "file"):
         now = load(data)
         if now is None:
             return
         if now.key != used.key:
             outcome["replaces"] = now.replaces or "made" in outcome
         _save(data, replace(now, **outcome))
+
+
+def in_store(store: str, script: str, args: list[str], ssh: Path | None, stop: StopSignal) -> str:
+    """The last line that *script* says on the machine of the remote store, with the folder of the
+    store as ``$1`` and then *args*.
+
+    Raises:
+        NoAnswer: It did not run, or not whole.
+        Stopped: It was asked to stop.
+    """
+    there = remote(store)
+    stop.check()
+    try:
+        result = run_script(there, script, [there.path if there else store, *args], ssh, stop,
+                            ANSWER_LIMIT)
+    except subprocess.TimeoutExpired:
+        raise NoAnswer(f"no answer within {ANSWER_LIMIT} seconds") from None
+    except OSError as exc:
+        raise NoAnswer(exc.strerror or str(exc)) from None
+    stop.check()
+    if result.returncode != 0:
+        raise NoAnswer(what_went_wrong(result))
+    return (result.stdout.strip().splitlines() or [""])[-1]
 
 
 def _send(server: Server, backup: dict, store: str, kept: Kept, stop: StopSignal) -> int:
@@ -276,18 +303,10 @@ def _send(server: Server, backup: dict, store: str, kept: Kept, stop: StopSignal
     ssh = ssh_config if ssh_config.exists() else None
 
     def ask(script: str, *args: str) -> str:
-        """The last line that *script* says in the store."""
-        stop.check()
         try:
-            result = run_script(there, script, [folder, *args], ssh, stop, ANSWER_LIMIT)
-        except subprocess.TimeoutExpired:
-            raise CopyFailed(_not_sent(f"no answer within {ANSWER_LIMIT} seconds")) from None
-        except OSError as exc:
-            raise CopyFailed(_not_sent(exc.strerror or str(exc))) from None
-        stop.check()
-        if result.returncode != 0:
-            raise CopyFailed(_not_sent(what_went_wrong(result)))
-        return (result.stdout.strip().splitlines() or [""])[-1]
+            return in_store(store, script, list(args), ssh, stop)
+        except NoAnswer as exc:
+            raise CopyFailed(_not_sent(str(exc))) from None
 
     if ask(_LOOK) != "ready":
         raise CopyFailed(

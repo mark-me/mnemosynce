@@ -263,8 +263,12 @@ def read_header(blob: bytes) -> tuple[dict, bytes, bytes]:
     return header, blob[:end + 1], blob[end + 1:]
 
 
-def decrypt(blob: bytes, password: str, running: str) -> bytes:
+def decrypt(blob: bytes, password: str | Key, running: str) -> bytes:
     """The payload of an export, as a gzipped tar.
+
+    Args:
+        password: The password, or the key that was made from it.
+        running: The version of this Mnemosynce.
 
     Raises:
         ExportError: For a file that is not an export or is damaged, one from
@@ -278,7 +282,8 @@ def decrypt(blob: bytes, password: str, running: str) -> bytes:
     if newer(exported, running):
         raise ExportError(f"This export comes from Mnemosynce {exported}, newer than this one "
                           f"({running}): update Mnemosynce to that version or later first.")
-    key = derive(password, base64.b64decode(header["salt"]), header["kdf"])
+    key = password.key if isinstance(password, Key) \
+        else derive(password, base64.b64decode(header["salt"]), header["kdf"])
     try:
         return AESGCM(key).decrypt(base64.b64decode(header["nonce"]), ciphertext, header_bytes)
     except InvalidTag:
