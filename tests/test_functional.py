@@ -29,6 +29,7 @@ from backup_server.check import ADDED, DIFFERENT, REMOTE, SOURCE, Check
 from backup_server.database import LogDB
 from backup_server.look import look
 from backup_server.remote_download import Download
+from backup_server.remote_restore import RemoteRestore, fetch_in
 from backup_server.restore import Restore
 from backup_server.snapshot_entries import NotInSnapshot
 from backup_server.stop import StopSignal
@@ -574,6 +575,42 @@ def test_a_file_and_a_folder_are_restored_to_a_remote_source(ssh_server, tmp_pat
     aside = status["aside"].rsplit("/", 1)[1]
     assert ssh_server.sh(f"ls '{source}/my docs'").split() == ["a.txt"]
     assert ssh_server.sh(f"ls '{source}/{aside}'").split() == ["a.txt", "new.txt"]
+
+
+def test_a_file_and_a_folder_go_back_from_the_remote_store(ssh_server, tmp_path):
+    """The source and the store on another machine, and nothing left in the local store."""
+    name = f"fetch-{tmp_path.name}"
+    source = f"/data/{name}"
+    ssh_server.sh(f"mkdir -p '{source}/my docs' && echo first > '{source}/my docs/a*.txt' && "
+                  f"chmod 640 '{source}/my docs/a*.txt' && echo b > {source}/b.txt")
+    assert _run_task(ssh_server, tmp_path, {"name": name,
+                                            "dir_source": ssh_server.location(source)})["success"]
+    shutil.rmtree(tmp_path / "local" / name)
+
+    def restore(path: str, keep: bool = False) -> dict:
+        data = tmp_path / "data"
+        data.mkdir(exist_ok=True)
+        status = RemoteRestore(
+            ssh_server.location("/store"), fetch_in(tmp_path / "local", name, data), task=name,
+            snapshot=_today(), path=path, dir_source=ssh_server.location(source), keep=keep,
+            ssh_config_file=ssh_server.ssh_config).run()
+        assert not (tmp_path / "local" / name).exists() and not list(data.iterdir())
+        return status
+
+    ssh_server.sh(f"echo changed > '{source}/my docs/a*.txt' && rm {source}/b.txt && "
+                  f"echo new > '{source}/my docs/new.txt'")
+    status = restore("my docs")
+    assert status["success"], status["message"]
+    assert ssh_server.sh(f"cat '{source}/my docs/a*.txt'") == "first\n"
+    assert ssh_server.sh(f"stat -c %a '{source}/my docs/a*.txt'") == "640\n"
+    assert ssh_server.sh(f"ls '{source}/my docs'").split() == ["a*.txt", "new.txt"]
+    assert restore("b.txt")["success"]
+    assert ssh_server.sh(f"cat {source}/b.txt") == "b\n"
+
+    status = restore("my docs", keep=True)
+    assert status["success"], status["message"]
+    assert ssh_server.sh(f"ls '{source}/my docs'").split() == ["a*.txt"]
+    assert restore("nothing")["message"].startswith("nothing is not in snapshot")
 
 
 @pytest.mark.parametrize("home", ["~/", ""])

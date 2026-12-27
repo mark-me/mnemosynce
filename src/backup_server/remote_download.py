@@ -23,7 +23,7 @@ from typing import BinaryIO
 
 from .backup_task import what_went_wrong
 from .remote import remote, why_not_used
-from .remote_snapshots import INTO_TASK, TIME_LIMIT, CannotLook, entry_of, refused
+from .remote_snapshots import TIME_LIMIT, TO_ENTRY, CannotLook, entry_of, refused
 from .retention import SNAPSHOT_RE
 from .shell import command
 from .snapshot_entries import NotInSnapshot, split_path
@@ -35,19 +35,10 @@ _HEAD = b"mnemosynce-sends "
 _END_RE = re.compile(rb"\0{1024}mnemosynce-end [0-2]\n")
 _END_LENGTH = 1024 + len(b"mnemosynce-end 0\n")
 
-# $3 is the folder with it, the snapshot in front, and $4 its name there; for the snapshot itself
-# $3 is empty. A file is opened before it is looked at, so a link that takes its place later is
-# not followed. BusyBox has no --hard-dereference: it sends a second name of a file as a link.
-_SEND = INTO_TASK + r"""
-task=$(here)
-if [ -n "$3" ]; then
-    cd -- "./$3" 2>/dev/null || {
-        if [ -d "./$3" ]; then fail unread; else fail gone; fi
-    }
-fi
-now=$(here)
-[ "${now%??}" = "${task%??}${3:+/$3}" ] || fail gone
-[ -L "./$4" ] && fail gone
+# The arguments are those of TO_ENTRY. A file is opened before it is looked at, so a link that
+# takes its place later is not followed. BusyBox has no --hard-dereference: it sends a second name
+# of a file as a link.
+_SEND = TO_ENTRY + r"""
 if [ -d "./$4" ]; then
     cd -- "./$4" 2>/dev/null || fail unread
     in=$(here)

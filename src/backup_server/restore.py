@@ -27,6 +27,7 @@ import logging
 import os
 import shlex
 import subprocess
+import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -253,7 +254,7 @@ class Restore:
 
     def _done_text(self) -> str:
         s = self.status
-        text = f"Restored {_files(s['files'])} to {self.target} on {self.where}"
+        text = f"Restored {files_text(s['files'])} to {self.target} on {self.where}"
         same = s["files"] - s["written"]
         if same and same == s["files"]:
             text += "; it was the same already" if same == 1 else "; all were the same already"
@@ -275,7 +276,7 @@ class Restore:
             return error
         if total is None:
             total = count(self.place)
-        logger.info("%s, %d bytes, to restore", _files(total.files), total.size)
+        logger.info("%s, %d bytes, to restore", files_text(total.files), total.size)
         if on_count:
             on_count(total)
 
@@ -339,34 +340,51 @@ class Restore:
         cmd += [f"{self.place}/" if self.is_dir else str(self.place), dest]
         logger.info("Running rsync to %s", dest)
         last = ""
-        with self.popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                        errors="replace") as proc:
-            for line in proc.stdout:
-                item = _item(line.rstrip("\n"))
-                if item is None:
-                    continue
-                kind, changed, size, name = item
-                last = name
-                if kind == "f":
-                    self.status["files"] += 1
-                    self.status["bytes"] += size
-                    if changed:
-                        self.status["written"] += 1
-                if self.on_progress:
-                    self.on_progress(self.status["files"], self.status["bytes"], name)
-            stderr = proc.stderr.read()
-            code = proc.wait()
-        for line in stderr.splitlines():
-            if line.strip():
-                logger.error(line)
+
+        def on_item(kind: str, changed: bool, size: int, name: str) -> None:
+            nonlocal last
+            last = name
+            if kind == "f":
+                self.status["files"] += 1
+                self.status["bytes"] += size
+                if changed:
+                    self.status["written"] += 1
+            if self.on_progress:
+                self.on_progress(self.status["files"], self.status["bytes"], name)
+
+        code, stderr = self._follow(cmd, on_item)
         if code == 0:
             return None
         files = self.status["files"]
         at = ""
         if last:
             at = f", at {self.target}/{last.rstrip('/')}" if self.is_dir else f", at {self.target}"
-        return (f"rsync stopped with exit code {code} after {_files(files)}"
-                f"{at}: {_rsync_reason(stderr)}. What it wrote stays.")
+        return (f"rsync stopped with exit code {code} after {files_text(files)}"
+                f"{at}: {rsync_reason(stderr)}. What it wrote stays.")
+
+    def _follow(self, cmd: list[str], on_item: Callable[[str, bool, int, str], None],
+                **options) -> tuple[int, str]:
+        """Run rsync with ``-ii --out-format='%i %l %n'`` and give *on_item* what it deals with
+        (``_item()``); returns its exit code and what it said of errors, which is logged too."""
+        said: list[str] = []
+        with self._start(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                         errors="replace", **options) as proc:
+            # Read meanwhile: rsync waits when nobody reads its errors
+            reader = threading.Thread(target=lambda: said.extend(proc.stderr), daemon=True)
+            reader.start()
+            for line in proc.stdout:
+                if item := _item(line.rstrip("\n")):
+                    on_item(*item)
+            code = proc.wait()
+            reader.join(timeout=5)  # before the with closes what it reads
+        stderr = "".join(said)
+        for line in stderr.splitlines():
+            if line.strip():
+                logger.error(line)
+        return code, stderr
+
+    def _start(self, cmd: list[str], **options) -> subprocess.Popen:
+        return self.popen(cmd, **options)
 
     def _sh(self, script: str, *args: str) -> subprocess.CompletedProcess:
         """Run *script* with sh on the machine of the source."""
@@ -390,7 +408,7 @@ class Restore:
         logger.log(level, message, extra={"progress": progress})
 
 
-def _files(n: int) -> str:
+def files_text(n: int) -> str:
     return f"{n} file{'' if n == 1 else 's'}"
 
 
@@ -407,7 +425,7 @@ def _item(line: str) -> tuple[str, bool, int, str] | None:
     return flags[1], flags[0] != ".", int(size), name
 
 
-def _rsync_reason(stderr: str) -> str:
+def rsync_reason(stderr: str) -> str:
     """The error rsync gave: its last line that is not its closing summary
     ("rsync error: some files/attrs were not transferred …")."""
     lines = [line.strip() for line in _text(stderr).splitlines() if line.strip()]

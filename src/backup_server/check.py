@@ -320,7 +320,7 @@ class Check:
 
     def _done_text(self) -> str:
         s = self.status
-        read = f"{_files(s['files'])}, {_size(s['bytes'])}"
+        read = f"{_files(s['files'])}, {size_text(s['bytes'])}"
         if self.against == REMOTE:
             if not s["faults"]:
                 return f"The same as on the remote store: {read} read on both sides"
@@ -361,7 +361,7 @@ def _files(n: int) -> str:
     return f"{n:,} file{'' if n == 1 else 's'}"
 
 
-def _size(n: int) -> str:
+def size_text(n: int) -> str:
     for unit in ("bytes", "kB", "MB", "GB", "TB"):
         if n < 1000 or unit == "TB":
             return f"{n:,} {unit}" if unit == "bytes" else f"{n:.1f} {unit}"

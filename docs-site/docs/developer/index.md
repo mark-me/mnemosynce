@@ -33,6 +33,7 @@ mnemosynce/
 │   │   ├── retention.py               # Which snapshots are kept, for the script and the pages
 │   │   ├── pins.py                    # The pinned snapshots of a task, for the scripts and the pages
 │   │   ├── restore.py                 # Puts a file or folder of a snapshot back in its source
+│   │   ├── remote_restore.py          # The same from the remote store, which it fetches first
 │   │   ├── check.py                   # Checks a snapshot against the remote store or the source
 │   │   ├── stop.py                    # Stops a run that is going, from the web UI
 │   │   ├── mail_server.py             # Gmail or any SMTP server, from the environment

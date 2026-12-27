@@ -77,6 +77,7 @@ _TEXTS = (
     N_("ssh could not be started: %(error)s"),
     N_("the connection was closed too early"),
     N_("The folder %(folder)s cannot be opened there"),
+    N_("rsync there gave no count"),
     # A check (backup_server.check)
     N_("Snapshot %(snapshot)s of %(task)s is not in the local store."),
     N_("Snapshot %(snapshot)s was not sent to the remote store completely yet, so it was not "
@@ -119,6 +120,17 @@ _TEXTS = (
     N_("The restore stopped on an error: %(error)s"),
     N_("A run of task '%(task)s' is going, from the command line: nothing was restored. "
        "Try again when it has finished."),
+    # A restore from the remote store (backup_server.remote_restore)
+    N_("The restore was stopped before everything was fetched from the remote store. Nothing "
+       "was changed."),
+    N_("%(target)s is not in snapshot %(snapshot)s on the remote store. Nothing was changed."),
+    N_("The remote store does not let Mnemosynce read all of %(target)s. Nothing was changed."),
+    N_("Could not look on the remote store: %(error)s. Nothing was changed."),
+    N_("There is too little room in %(folder)s to fetch it from the remote store: it needs "
+       "%(size)s, and %(free)s is free. Nothing was changed."),
+    N_("Could not make a folder in %(folder)s to fetch to: %(error)s. Nothing was changed."),
+    N_("Fetching from the remote store stopped with exit code %(code)s after %(files)s: "
+       "%(error)s. Nothing was changed."),
     # What the progress view calls a run (web.runs and web.monthly_check)
     N_("all tasks"),
     N_("Restore of %(target)s (%(snapshot)s) to %(task)s"),
@@ -249,6 +261,7 @@ _VALUES = {
     "earlier": r"\d{4}-\d\d-\d\d",
     "figure": r"[^:]+",
     "files": r"[\d,]+ files?",
+    "free": r"[\d,.]+ (?:bytes|kB|MB|GB|TB)",
     "found": r"[Nn]o difference found so far|\d+ differences?: [^;.]+",
     "later": r"\d{4}-\d\d-\d\d",
     "reason": r"there is no such file|it is a folder|Mnemosynce may not read it|"
@@ -364,11 +377,13 @@ def _dump(text: str) -> str:
 
 
 def _error(text: str) -> str:
-    return _("no reason given") if text == "no reason given" else text
+    """Why, which can be a message of the engine as well."""
+    return _("no reason given") if text == "no reason given" else translated(text)
 
 
 _SHOWN = {"before": _before, "count": lambda text: number(int(text)), "damaged": _damaged,
           "dump": _dump, "error": _error, "figure": _figure, "files": _files, "found": _found,
+          "free": _size,
           "reason": _reason, "same": _same, "settings": _settings, "size": _size,
           "tasks": _tasks, "where": _where}
 

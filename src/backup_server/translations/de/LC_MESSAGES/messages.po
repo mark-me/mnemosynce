@@ -334,6 +334,10 @@ msgid "The folder %(folder)s cannot be opened there"
 msgstr ""
 
 #: src/backup_server/messages.py
+msgid "rsync there gave no count"
+msgstr ""
+
+#: src/backup_server/messages.py
 #, python-format
 msgid "Snapshot %(snapshot)s of %(task)s is not in the local store."
 msgstr ""
@@ -470,6 +474,40 @@ msgstr ""
 #: src/backup_server/messages.py
 #, python-format
 msgid "A run of task '%(task)s' is going, from the command line: nothing was restored. Try again when it has finished."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "The restore was stopped before everything was fetched from the remote store. Nothing was changed."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(target)s is not in snapshot %(snapshot)s on the remote store. Nothing was changed."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The remote store does not let Mnemosynce read all of %(target)s. Nothing was changed."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not look on the remote store: %(error)s. Nothing was changed."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "There is too little room in %(folder)s to fetch it from the remote store: it needs %(size)s, and %(free)s is free. Nothing was changed."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not make a folder in %(folder)s to fetch to: %(error)s. Nothing was changed."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Fetching from the remote store stopped with exit code %(code)s after %(files)s: %(error)s. Nothing was changed."
 msgstr ""
 
 #: src/backup_server/messages.py

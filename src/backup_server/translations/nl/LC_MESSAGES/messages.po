@@ -334,6 +334,10 @@ msgid "The folder %(folder)s cannot be opened there"
 msgstr "De map %(folder)s kan daar niet worden geopend"
 
 #: src/backup_server/messages.py
+msgid "rsync there gave no count"
+msgstr "rsync gaf daar geen telling"
+
+#: src/backup_server/messages.py
 #, python-format
 msgid "Snapshot %(snapshot)s of %(task)s is not in the local store."
 msgstr "Snapshot %(snapshot)s van %(task)s staat niet in de lokale opslag."
@@ -471,6 +475,40 @@ msgstr "Het terugzetten stopte door een fout: %(error)s"
 #, python-format
 msgid "A run of task '%(task)s' is going, from the command line: nothing was restored. Try again when it has finished."
 msgstr "Er loopt een backup van taak '%(task)s', gestart vanaf de opdrachtregel: er is niets teruggezet. Probeer het opnieuw als die klaar is."
+
+#: src/backup_server/messages.py
+msgid "The restore was stopped before everything was fetched from the remote store. Nothing was changed."
+msgstr "Het terugzetten is gestopt voordat alles van de externe opslag was opgehaald. Er is niets veranderd."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(target)s is not in snapshot %(snapshot)s on the remote store. Nothing was changed."
+msgstr "%(target)s staat niet in snapshot %(snapshot)s op de externe opslag. Er is niets veranderd."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The remote store does not let Mnemosynce read all of %(target)s. Nothing was changed."
+msgstr "Mnemosynce mag op de externe opslag niet alles van %(target)s lezen. Er is niets veranderd."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not look on the remote store: %(error)s. Nothing was changed."
+msgstr "Kon niet op de externe opslag kijken: %(error)s. Er is niets veranderd."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "There is too little room in %(folder)s to fetch it from the remote store: it needs %(size)s, and %(free)s is free. Nothing was changed."
+msgstr "Er is te weinig ruimte in %(folder)s om het van de externe opslag op te halen: er is %(size)s nodig, en %(free)s vrij. Er is niets veranderd."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Could not make a folder in %(folder)s to fetch to: %(error)s. Nothing was changed."
+msgstr "Kon in %(folder)s geen map maken om naar op te halen: %(error)s. Er is niets veranderd."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Fetching from the remote store stopped with exit code %(code)s after %(files)s: %(error)s. Nothing was changed."
+msgstr "Het ophalen van de externe opslag stopte met code %(code)s na %(files)s: %(error)s. Er is niets veranderd."
 
 #: src/backup_server/messages.py
 msgid "all tasks"
