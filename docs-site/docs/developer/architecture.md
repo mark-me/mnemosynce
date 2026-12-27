@@ -8,68 +8,113 @@ icon: lucide/layers
 
 ```mermaid
 flowchart TD
-    subgraph Browser
-        UI[Web UI\nBootstrap 5 + SSE]
-    end
+    UI["Web UI in the browser<br>Bootstrap 5 + SSE"]
+    WEB["Web app<br>Flask + APScheduler"]
+    ENGINE["Backup engine"]
+    SH["Shell scripts<br>backup, retention, sync"]
+    DATA[("Storage<br>/data")]
 
-    subgraph Flask["Flask application (src/web/)"]
-        APP[app.py\nfactory]
-        AUTH[auth.py]
-        GUARD[setup_guard.py]
-        STATE[setup_state.py]
-        SCHED[scheduler.py\nAPScheduler]
-        RUNS[runs.py\none run at a time]
-        RS[run_state.py\nRunState singleton]
-        ROUTES[Blueprint routes]
-    end
-
-    subgraph Engine["Backup engine (src/backup_server/)"]
-        MAIN[main.py]
-        TASK[backup_task.py]
-        CFG[config_file.py]
-        DB[database.py\nLogDB]
-        EMAIL[email_report.py]
-        SH["Shell scripts\nbackup.sh\ndelete_old_backups.sh\nsync_backup_to_remote.sh"]
-    end
-
-    subgraph Storage["Persistent storage (/data)"]
-        YML[backup_config.yml]
-        SQLITE[(log.db)]
-        HISTORY[config_history/]
-        KEYS[ssh/]
-    end
-
-    UI -->|HTTP / SSE| ROUTES
-    ROUTES --> AUTH
-    ROUTES --> GUARD
-    GUARD --> STATE
-    STATE -->|reads| YML
-    STATE -->|reads| KEYS
-    STATE -->|reads/writes| SETUPJSON[setup_state.json]
-
-    SCHED -->|starts| RUNS
-    RUNS -->|calls| MAIN
-    MAIN --> CFG --> YML
-    MAIN --> TASK --> SH
-    MAIN --> DB --> SQLITE
-    MAIN --> EMAIL
-
-    RUNS -->|pushes lines| RS
-    RS -->|SSE stream| UI
-
-    ROUTES -->|reads| SQLITE
-    ROUTES -->|writes| YML
-    ROUTES -->|keeps versions in| HISTORY
+    UI -->|"HTTP / SSE"| WEB
+    WEB -->|calls| ENGINE
+    ENGINE -->|runs| SH
+    WEB --> DATA
+    ENGINE --> DATA
 ```
+
+| In `/data` | The web app (`src/web`) | The engine (`src/backup_server`) |
+| ---------- | ----------------------- | -------------------------------- |
+| `backup_config.yml` | reads and writes | reads |
+| `log.db` | reads | reads and writes |
+| `config_history/` | keeps versions of the configuration | reads, for an export |
+| `setup_state.json` | reads and writes | – |
+| `ssh/` | reads and writes | reads |
+
+What the web app and the engine are made of is in [the groups of modules](#groups).
 
 ## The groups of modules {#groups}
 
-Every module in `src` is in one group, such as *Stores*, *Backup*, *Forms* or *Routes*, and per group it is written down which others it may use. That is in `tests/code_groups.py`, with what each group is for. `tests/test_code_groups.py` reads the imports and keeps to it, on every pull request; an import inside a function counts too.
+Every module in `src` is in one group, such as *Stores*, *Backup*, *Forms* or *Routes*, and per group it is written down which others it may use. That is in `tests/code_groups.py`. `tests/test_code_groups.py` reads the imports and keeps to it, on every pull request; an import inside a function counts too.
 
 - **A group only uses groups above it** in that list. So the groups themselves form no circle.
 - **The engine uses nothing of the web app**, and a route uses no other route.
 - **Modules do not use each other in a circle**, also not inside one group.
 - **What does not fit today** is on the lists `EXCEPTIONS` and `CIRCLES`, each with its reason. They only get shorter: the test also fails when one on it is no longer needed.
+
+The diagram and the tables below are made from the code. When the test says that they are out of date: `uv run python -m tests.code_diagram`.
+
+<!-- Made by tests/code_diagram.py: do not change by hand -->
+
+```mermaid
+flowchart TD
+    subgraph WEB["The web app"]
+        G12["Routes"]
+        G11["Run and schedule"]
+        G10["Show"]
+        G9["Forms"]
+        G8["Web base"]
+    end
+    subgraph ENGINE["The engine"]
+        G7["Backup"]
+        G6["Restore and check"]
+        G5["Messages"]
+        G4["Recognise"]
+        G3["Settings"]
+        G2["Stores"]
+        G1["Machines"]
+        G0["Base"]
+    end
+    G12 --> G11
+    G11 --> G10
+    G11 --> G7
+    G10 --> G9
+    G9 --> G8
+    G9 --> G6
+    G8 --> G0
+    G7 --> G6
+    G7 --> G5
+    G6 --> G4
+    G5 --> G3
+    G4 --> G3
+    G3 --> G2
+    G3 --> G1
+    G1 --> G0
+```
+
+An arrow says that a group uses another. One that the other arrows lead to already is left out, so the table has what each group may use.
+
+| Group | What it is for | May use | Modules |
+| ----- | -------------- | ------- | ------- |
+| **Routes** | Reading a request and giving the answer. No route uses another | the whole engine, Web base, Forms, Show, Run and schedule | `app`, `routes`, `routes.activity`, `routes.config_editor`, `routes.connections`, `routes.dashboard`, `routes.general`, `routes.machines`, `routes.main`, `routes.progress`, `routes.remote_snapshots`, `routes.schedule`, `routes.settings_copy`, `routes.setup_wizard`, `routes.snapshots`, `routes.ssh_keys`, `routes.tasks`, `routes.transfer`, `routes.trials` |
+| **Run and schedule** | Starting work, by hand or by the clock, and telling how it went | the whole engine, Web base, Forms, Show | `checks`, `health`, `mail`, `missed_runs`, `monthly_check`, `restore_start`, `run_kinds`, `run_state`, `runs`, `scheduler`, `settings_copy`, `stale`, `store`, `tell`, `trials`, `weekly_summary` |
+| **Show** | Working out what a page shows | the whole engine, Web base, Forms | `dashboard_data`, `dashboard_now`, `found_in_source`, `large_in_source`, `remote_browser`, `snapshot_browser`, `snapshot_chart`, `snapshot_compare`, `snapshot_folder`, `snapshot_stores` |
+| **Forms** | Reading and saving what a person fills in | the whole engine, Web base | `config_file`, `config_forms`, `config_history`, `config_save`, `config_text`, `keeping_less`, `machines`, `more_settings`, `retention_form`, `settings_form`, `setup_guard`, `setup_state`, `ssh_keys`, `task_form`, `transfer` |
+| **Web base** | What every page needs: the language, the login, the clock, the help | Base | `web`, `auth`, `clock`, `csrf`, `docs`, `i18n`, `login_limit`, `messages`, `redirects`, `translations.update`, `vendor`, `version`, `zip_archive` |
+| **Backup** | Making a backup, from the first step to the report | Base, Machines, Stores, Settings, Messages, Restore and check | `backup_task`, `main` |
+| **Restore and check** | Getting something back, and looking whether that works | Base, Machines, Stores, Settings, Recognise | `check`, `export_file`, `remote_download`, `remote_restore`, `remote_snapshots`, `restore`, `settings_copy`, `settings_trial`, `sqlite_trial`, `trial`, `trial_run` |
+| **Messages** | The emails and notifications | Base, Stores, Settings | `check_report`, `config_problem`, `email_message`, `email_report`, `mail_server`, `notify`, `run_warning`, `stale_warning`, `store_warning`, `trial_report`, `weekly_summary` |
+| **Recognise** | What is in a source: databases, apps and large files | Base, Machines, Stores, Settings | `large_file_choices`, `look`, `look_in_source`, `proposals`, `recognise`, `virtual_disks` |
+| **Settings** | What the configuration says | Base, Machines, Stores | `config_file`, `dumps`, `locations` |
+| **Stores** | What is kept: the run history, the snapshots and what is known of them | Base, Machines | `database`, `large_files`, `pins`, `retention`, `snapshot_entries`, `space`, `store_marker`, `trial_log` |
+| **Machines** | Reaching another machine and running a script there | Base | `remote`, `shell` |
+| **Base** | What every part needs: the language, the texts, stopping, the settings of the app itself | – | `backup_server`, `language`, `logging_config`, `messages`, `stop`, `config`, `config.config`, `config.files`, `config.key_hosts`, `config.version` |
+
+### What does not fit today {#what-does-not-fit}
+
+| Modules | Use | Why it is so |
+| ------- | --- | ------------ |
+| `backup_server.large_file_choices`, `backup_server.look_in_source`, `backup_server.look`, `backup_server.remote_download`, `backup_server.remote_snapshots`, `backup_server.restore`, `backup_server.settings_copy`, `backup_server.shell`, `backup_server.trial` | `backup_server.backup_task` | Something general that happens to be in `backup_task.py`; it moves out with #463 |
+| `backup_server.check_report` | `backup_server.check` | The email names the kinds of difference that a check finds, which are in `check.py` |
+| `backup_server.trial_report` | `backup_server.sqlite_trial` | The email tells which databases failed, by a constant of the trial |
+| `web.messages` | `backup_server.trial_report` | What a trial tried has one name in the emails and on the pages |
+| `web.config_save` | `web.scheduler` | Saving the configuration registers the jobs again |
+| `web.config_save` | `web.settings_copy` | Saving the configuration sends a new copy of the settings |
+| `web.keeping_less` | `web.snapshot_browser` | A save that keeps less names the snapshots that would go |
+| `web.routes.general`, `web.routes.setup_wizard` | `web.routes.connections` | The card for the notifications is on the General page and in the wizard |
+| `web.routes.config_editor` | `web.routes.setup_wizard` | Both show a configuration that cannot be used in the same way |
+
+- In a circle: `web.missed_runs`, `web.monthly_check`, `web.scheduler`, `web.stale`
+
+<!-- End of what tests/code_diagram.py makes -->
 
 ### Adding a module {#adding-a-module}
 
@@ -84,7 +129,7 @@ It names the module and the line, what is used there, and why that is not allowe
 3. **Choose another group**, when the module turns out to be about something else than its group.
 4. **Change what a group may use**, or add an exception. Both are choices about the architecture: say why in the pull request.
 
-When it says that an exception fits now, take it off the list.
+When it says that an exception fits now, take it off the list. After a change of the groups, [make the diagram again](#groups).
 
 ## Request lifecycle
 
