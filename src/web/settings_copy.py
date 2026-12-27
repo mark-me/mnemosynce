@@ -6,7 +6,6 @@ goes wrong is kept for the pages, and tried again by the next run.
 """
 
 import logging
-import os
 import shlex
 import threading
 from pathlib import Path
@@ -15,6 +14,7 @@ from backup_server import settings_copy
 from backup_server.database import LogDB
 from backup_server.remote import remote
 from config import key_hosts
+from web import not_exported
 from web.clock import show_unix
 from web.config_file import read_config, tasks_of
 from web.dashboard_data import format_bytes
@@ -24,12 +24,6 @@ logger = logging.getLogger(__name__)
 
 #: How many days the copy may be older than the last backup before the dashboard says so
 MAX_BEHIND_DAYS = 7
-#: What Mnemosynce is started with, and no export holds. Only the names are ever shown
-_ENVIRONMENT = ("SECRET_KEY", "ADMIN_USER", "ADMIN_PASSWORD", "TZ", "TRUSTED_PROXIES", "WEB_URL",
-                "SMTP_HOST", "SMTP_PORT", "SMTP_SECURITY", "SMTP_USER", "SMTP_PASSWORD",
-                "SMTP_PASSWORD_FILE", "SMTP_LOGIN", "GMAIL_ADDRESS", "GMAIL_PASSWORD",
-                "GMAIL_PASSWORD_FILE", "NOTIFY_SERVICE", "NOTIFY_URL", "NOTIFY_URL_FILE",
-                "NOTIFY_TOKEN", "NOTIFY_TOKEN_FILE")
 
 
 class _Sender:
@@ -115,7 +109,7 @@ def shown(app) -> dict | None:
         "machine": there.host if there else None, "user": there.user if there else None,
         "folder": there.path if there else store,
         "command": f"{'scp' if there else 'cp'} {shlex.quote(place)} .",
-        "environment": [name for name in _ENVIRONMENT if os.environ.get(name)],
+        "environment": not_exported.set_here(),
         "mounted_keys": [str(path) for path in key_hosts.mounted_keys()],
     }
 

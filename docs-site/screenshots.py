@@ -433,12 +433,12 @@ def make_settings_copy() -> None:
     the environment."""
     from backup_server.export_file import Key
     from backup_server.settings_copy import Kept, _save
-    from web.settings_copy import _ENVIRONMENT
+    from web.not_exported import VARIABLES
 
     _save(DATA, Kept(Key(b"k" * 32, b"s" * 16), "homeserver", "4f1c",
                      made=(NOW.replace(hour=3, minute=41)).timestamp(),
                      store="backup@nas.example:/volume1/backups", size=1_240_000))
-    for name in _ENVIRONMENT:
+    for name in VARIABLES:
         os.environ.pop(name, None)
     os.environ.update({"SECRET_KEY": "demo", "ADMIN_PASSWORD": "demo", "TZ": ZONE,
                        "SMTP_HOST": "demo", "SMTP_USER": "demo", "SMTP_PASSWORD": "demo"})

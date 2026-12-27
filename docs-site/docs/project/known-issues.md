@@ -31,9 +31,7 @@ None at the moment.
 
 ## 🌐 Web UI {#web-ui}
 
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| The pages that say what an export of the settings does not hold leave out some environment variables: `DOCS_URL`, and on the page for exporting and importing also `TRUSTED_PROXIES`. | Low | Who moves to a new server is not told to set them again. No backup is affected. | [Environment variables](../user/docker.md), [#467](https://github.com/mark-me/mnemosynce/issues/467) |
+None at the moment.
 
 ## 🐳 Docker image {#docker}
 

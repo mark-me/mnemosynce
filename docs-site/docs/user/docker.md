@@ -289,7 +289,7 @@ The page lists what you need on the day the server is gone. Write it down, on pa
 
 **What an export does not hold**, so set it on the new server yourself:
 
-- The environment variables: the login (`ADMIN_USER`, `ADMIN_PASSWORD`), the mail server (`SMTP_*` or `GMAIL_PASSWORD`), `SECRET_KEY` and `TZ`.
+- The [environment variables](#environment-variables), such as the login, the mail server, the notifications, `TZ` and `TRUSTED_PROXIES`. The import lists them.
 - The mounts of the stores and of the local sources.
 - Mounted keys, such as `/root/.ssh/id_ed25519_backup`: they come from outside Mnemosynce. The import names those the old server had.
 

@@ -67,6 +67,7 @@ flowchart TD
     G11 --> G10
     G11 --> G7
     G10 --> G9
+    G10 --> G5
     G9 --> G8
     G9 --> G6
     G8 --> G0
@@ -86,7 +87,7 @@ An arrow says that a group uses another. One that the other arrows lead to alrea
 | ----- | -------------- | ------- | ------- |
 | **Routes** | Reading a request and giving the answer. No route uses another | the whole engine, Web base, Forms, Show, Run and schedule | `app`, `routes`, `routes.activity`, `routes.config_editor`, `routes.connections`, `routes.dashboard`, `routes.general`, `routes.machines`, `routes.main`, `routes.progress`, `routes.remote_snapshots`, `routes.schedule`, `routes.settings_copy`, `routes.setup_wizard`, `routes.snapshots`, `routes.ssh_keys`, `routes.tasks`, `routes.transfer`, `routes.trials` |
 | **Run and schedule** | Starting work, by hand or by the clock, and telling how it went | the whole engine, Web base, Forms, Show | `checks`, `health`, `mail`, `missed_runs`, `monthly_check`, `restore_start`, `run_kinds`, `run_state`, `runs`, `scheduler`, `settings_copy`, `stale`, `store`, `tell`, `trials`, `weekly_summary` |
-| **Show** | Working out what a page shows | the whole engine, Web base, Forms | `dashboard_data`, `dashboard_now`, `found_in_source`, `large_in_source`, `remote_browser`, `snapshot_browser`, `snapshot_chart`, `snapshot_compare`, `snapshot_folder`, `snapshot_stores` |
+| **Show** | Working out what a page shows | the whole engine, Web base, Forms | `dashboard_data`, `dashboard_now`, `found_in_source`, `large_in_source`, `not_exported`, `remote_browser`, `snapshot_browser`, `snapshot_chart`, `snapshot_compare`, `snapshot_folder`, `snapshot_stores` |
 | **Forms** | Reading and saving what a person fills in | the whole engine, Web base | `config_file`, `config_forms`, `config_history`, `config_save`, `config_text`, `keeping_less`, `machines`, `more_settings`, `retention_form`, `settings_form`, `setup_guard`, `setup_state`, `ssh_keys`, `task_form`, `transfer` |
 | **Web base** | What every page needs: the language, the login, the clock, the help | Base | `web`, `auth`, `clock`, `csrf`, `docs`, `i18n`, `login_limit`, `messages`, `redirects`, `translations.update`, `vendor`, `version`, `zip_archive` |
 | **Backup** | Making a backup, from the first step to the report | Base, Machines, Stores, Settings, Messages, Restore and check | `backup_task`, `main` |
