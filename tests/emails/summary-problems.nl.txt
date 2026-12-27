@@ -1,0 +1,49 @@
+Subject: Weekoverzicht van je backups · 3 problemen
+
+Hallo,
+
+Dit is het overzicht van je backups van 7 mrt 2027 21:40 UTC tot 14 mrt 2027 21:40 UTC.
+
+Wat er misging:
+    - 11 mrt 2027 21:40 UTC, photos: De geplande backup van 11 mrt 2027 21:40 UTC is niet gemaakt: Mnemosynce draaide niet
+    - 13 mrt 2027 21:40 UTC, docs: De stap versturen is mislukt: De externe opslag is niet bereikbaar: nas
+    - 14 mrt 2027 09:40 UTC, docs: De stap backup is mislukt
+
+Controles van snapshots:
+    - docs 2027-03-14 vergeleken met de externe opslag (13 mrt 2027 21:40 UTC): PROBLEEM. Vergeleken met de externe opslag: 15 verschillen: 1 ontbrekend, 1 extra, 1 anders (de eerste 3 staan in de lijst); 1.234 bestanden, 1,2 GB gelezen
+    - docs 2027-03-13 vergeleken met de bron (13 mrt 2027 21:40 UTC): GOED. Gelijk aan de bron: 1.234 bestanden, 1,2 GB aan beide kanten gelezen
+
+Per taak:
+    - docs: 1 van 4 backups gelukt (1 gestopt); laatste gelukte backup: 12 mrt 2027 21:40 UTC
+    - photos: 0 van 0 backups gelukt; laatste gelukte backup: nog nooit
+
+Met vriendelijke groet,
+Je backupsysteem
+
+=== The HTML ===
+
+Mnemosynce — Weekoverzicht
+Mnemosynce
+Weekoverzicht
+Hallo,
+Dit is het overzicht van je backups van 7 mrt 2027 21:40 UTC tot 14 mrt 2027 21:40 UTC.
+Wat er misging
+photos — 11 mrt 2027 21:40 UTC: De geplande backup van 11 mrt 2027 21:40 UTC is niet gemaakt: Mnemosynce draaide niet
+docs — 13 mrt 2027 21:40 UTC: De stap versturen is mislukt: De externe opslag is niet bereikbaar: nas
+docs — 14 mrt 2027 09:40 UTC: De stap backup is mislukt
+Controles van snapshots
+docs 2027-03-14 vergeleken met de externe opslag, 13 mrt 2027 21:40 UTC — Vergeleken met de externe opslag: 15 verschillen: 1 ontbrekend, 1 extra, 1 anders (de eerste 3 staan in de lijst); 1.234 bestanden, 1,2 GB gelezen
+docs 2027-03-13 vergeleken met de bron, 13 mrt 2027 21:40 UTC — Gelijk aan de bron: 1.234 bestanden, 1,2 GB aan beide kanten gelezen
+Taak
+Backups
+Gelukt
+Laatst gelukt
+docs
+4 (1 gestopt)
+1
+12 mrt 2027 21:40 UTC
+photos
+0
+0
+nog nooit
+Verstuurd door Mnemosynce — je backup is in goede handen.

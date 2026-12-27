@@ -165,7 +165,7 @@ After adding or changing a text:
 uv run python src/web/translations/update.py
 ```
 
-This adds the new texts to every `messages.po`, of the web UI and of the engine, without a translation, and takes out those that are gone; write the translations in the file. `tests/test_translations.py` fails on a text that is missing in a language, on a translation that lost a value or markup, and on a text in a template, script or message that does not go through `_()`.
+This adds the new texts to every `messages.po`, of the web UI and of the engine, without a translation, and takes out those that are gone; write the translations in the file. `tests/test_translations.py` fails on a text that is missing in a language, on a translation that lost a value or markup, and on a text in a template of a page or an email, a script or a message that does not go through `_()`.
 
 **To add a language**, such as German, run the same with `--add de` and translate the two files, one for the web UI and one for the engine. Nothing in the code changes: the menu offers it, and so does the language of what is sent, and the tests check it. Someone who speaks the language well reads it before it is added.
 
@@ -336,7 +336,7 @@ When a summary cannot be sent, `_not_sent()` gives a notification once per momen
 
 ## Telling the owner — `tell.py`
 
-`tell(app, config, what, compose, note)` sends a warning by email, to `email_report` and `email_admin` when the configuration has addresses, and as a [notification](backup-engine.md#push-notifications-notifypy) when that is set. It returns whether either got through; `check_stale()`, `check_one()` and `tell_checks()` go by that, so a warning is not repeated every hour while one of the two is down. `nobody_told(app)` gives the dashboard its warning: `"nowhere"` when neither is set, or what is wrong with the settings of the notifications.
+`tell(app, config, what, compose, notice)` makes a warning in the [language](backup-engine.md#language) of the configuration, and sends it by email, to `email_report` and `email_admin` when the configuration has addresses, and as a [notification](backup-engine.md#push-notifications-notifypy) when that is set. It returns whether either got through; `check_stale()`, `check_one()` and `tell_checks()` go by that, so a warning is not repeated every hour while one of the two is down. `nobody_told(app)` gives the dashboard its warning: `"nowhere"` when neither is set, or what is wrong with the settings of the notifications.
 
 `POST /connections/notification` sends a test notification and answers with one step, as the email test does; the General page and, when notifications are set, the wizard have a card for it. On the General page `message_tests.js` runs both tests, with what it shares with the Machines page in `connection_steps.js`.
 

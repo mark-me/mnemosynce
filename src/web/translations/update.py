@@ -23,8 +23,9 @@ from babel.messages.pofile import read_po, write_po
 HERE = Path(__file__).resolve().parent
 SRC = HERE.parents[1]
 METHODS = [("**.py", "python"), ("**.js", "javascript"),
-           ("templates/**.html", "jinja2")]
+           ("templates/**.html", "jinja2"), ("templates/**.txt", "jinja2")]
 OPTIONS = {"templates/**.html": {"trimmed": "true", "silent": "false"},
+           "templates/**.txt": {"trimmed": "true", "silent": "false"},
            "**.js": {"parse_template_string": True}}
 KEYWORDS = {"_": None, "gettext": None, "ngettext": (1, 2), "N_": None}
 HEADER = "# {} of Mnemosynce. See \"Languages\" in the developer guide.\n#"

@@ -1,17 +1,25 @@
-Hi there,
+{{ _("Hi there,") }}
 
 {% if store %}
-At the pace it has filled up over the last {{ store.window_days }} days, the {{ which }} backup store is full in about {{ store.days_left }} days.
+{% if which == "local" %}
+{{ ngettext("At the pace it has filled up over the last %(days)s days, the local backup store is full in about %(num)s day.", "At the pace it has filled up over the last %(days)s days, the local backup store is full in about %(num)s days.", store.days_left, days=store.window_days) }}
+{% else %}
+{{ ngettext("At the pace it has filled up over the last %(days)s days, the remote backup store is full in about %(num)s day.", "At the pace it has filled up over the last %(days)s days, the remote backup store is full in about %(num)s days.", store.days_left, days=store.window_days) }}
+{% endif %}
 
-    - Free: {{ store.free_text }} of {{ store.size_text }}
-    - Fills up by about {{ store.pace_text }} a day
-    - Backups take {{ store.backups_text }}, other data on the same disk {{ store.other_text }}
+    - {{ _("Free: %(free)s of %(size)s", free=store.free_text, size=store.size_text) }}
+    - {{ _("Fills up by about %(pace)s a day", pace=store.pace_text) }}
+    - {{ _("Backups take %(backups)s, other data on the same disk %(other)s", backups=store.backups_text, other=store.other_text) }}
 
-When it is full, backups fail. Make room on the disk, or move the store to a larger one. You will be reminded every three days while it stays this close to full.
+{{ _("When it is full, backups fail. Make room on the disk, or move the store to a larger one. You will be reminded every three days while it stays this close to full.") }}
 
 {% else %}
-The {{ which }} backup store has room again: at its current pace it is not full within the warning's limit.
+{% if which == "local" %}
+{{ _("The local backup store has room again: at its current pace it is not full within the warning's limit.") }}
+{% else %}
+{{ _("The remote backup store has room again: at its current pace it is not full within the warning's limit.") }}
+{% endif %}
 
 {% endif %}
-Kind regards,
-Your back-up system
+{{ _("Kind regards,") }}
+{{ _("Your back-up system") }}

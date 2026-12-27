@@ -1,0 +1,8 @@
+Subject: Er kan geen backup draaien: er zit een fout in de configuratie
+
+Er kan geen backup draaien: er zit een fout in de configuratie.
+
+- 'tasks' moet een lijst zijn, waarin elke taak met een streepje (-) begint.
+- In het bestand 'backup_config.yml' ontbreken ['dir_backup_remote']
+
+Herstel dit in de webinterface, onder Instellingen, of in backup_config.yml zelf. Zolang dat niet is gebeurd, krijg je dit bericht hooguit één keer per dag.

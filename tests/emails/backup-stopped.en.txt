@@ -1,0 +1,23 @@
+Subject: Backups stopped: docs — no backup for 3 days
+
+Hi there,
+
+These tasks have had no successful backup for longer than their limit:
+
+    - docs: No backup for 3 days (the limit is 2 days)
+
+A successful backup means the whole task: backup, retention and the copy to the remote store. Check the dashboard and the last report for what went wrong. You will be reminded every three days while a task stays late.
+
+Kind regards,
+Your back-up system
+
+=== The HTML ===
+
+Mnemosynce — Backups stopped
+Mnemosynce
+Backup warning
+Hi there,
+No successful backup for longer than the limit
+docs — No backup for 3 days (the limit is 2 days)
+A successful backup means the whole task: backup, retention and the copy to the remote store. Check the dashboard and the last report for what went wrong. You will be reminded every three days while a task stays late.
+Sent by Mnemosynce — your backup is in good hands.

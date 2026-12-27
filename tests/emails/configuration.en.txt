@@ -1,0 +1,8 @@
+Subject: No backup can run: the configuration has a mistake
+
+No backup can run: the configuration has a mistake.
+
+- 'tasks' must be a list, in which each task starts with a dash (-).
+- Missing entries ['dir_backup_remote'] in file 'backup_config.yml'
+
+Correct it in the web UI, under Settings, or in backup_config.yml itself. While it is not, you get this message once a day at most.

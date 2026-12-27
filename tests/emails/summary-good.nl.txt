@@ -1,0 +1,33 @@
+Subject: Weekoverzicht van je backups · alle 3 backups gelukt
+
+Hallo,
+
+Dit is het overzicht van je backups van 7 mrt 2027 21:40 UTC tot 14 mrt 2027 21:40 UTC.
+
+Per taak:
+    - docs: 2 van 2 backups gelukt; laatste gelukte backup: 13 mrt 2027 21:40 UTC
+    - photos: 1 van 1 backup gelukt; laatste gelukte backup: 13 mrt 2027 21:40 UTC
+
+Met vriendelijke groet,
+Je backupsysteem
+
+=== The HTML ===
+
+Mnemosynce — Weekoverzicht
+Mnemosynce
+Weekoverzicht
+Hallo,
+Dit is het overzicht van je backups van 7 mrt 2027 21:40 UTC tot 14 mrt 2027 21:40 UTC.
+Taak
+Backups
+Gelukt
+Laatst gelukt
+docs
+2
+2
+13 mrt 2027 21:40 UTC
+photos
+1
+1
+13 mrt 2027 21:40 UTC
+Verstuurd door Mnemosynce — je backup is in goede handen.

@@ -90,7 +90,7 @@ def _tell(title: str, problems: list[str], config, settings: Mapping[str, str],
                                 tuple(translated(problem) for problem in problems))
         emailed = None
         if isinstance(config, dict) and (addresses := email_addresses(config)):
-            emailed = _email(addresses, config.get("email_admin"), title, problems, settings)
+            emailed = _email(addresses, config, title, problems, settings)
             if not emailed:
                 note = note.without_email()
         if notify(settings, note) or emailed:
@@ -108,7 +108,18 @@ def _told(state: Path) -> str | None:
         return None
 
 
-def _email(addresses: tuple, admin, title: str, problems: list[str],
+def compose(title: str, problems: list[str], sender: str, recipients: list[str]) -> MIMEText:
+    """The email about *problems*, in the language in use."""
+    message = MIMEText("\n".join([
+        f"{_(title)}.", "", *(f"- {translated(problem)}" for problem in problems), "",
+        _("Correct it in the web UI, under Settings, or in backup_config.yml itself. While it is "
+          "not, you get this message once a day at most."), ""]))
+    message["From"], message["To"] = sender, ", ".join(recipients)
+    message["Subject"] = _(title)
+    return message
+
+
+def _email(addresses: tuple, config: dict, title: str, problems: list[str],
            settings: Mapping[str, str]) -> bool:
     """Email the problems; True when it was sent."""
     sender, report = addresses
@@ -120,13 +131,9 @@ def _email(addresses: tuple, admin, title: str, problems: list[str],
     except MailSettingsError as exc:
         logger.error("Could not email about the configuration: %s", exc)
         return False
-    recipients = [report]
+    recipients, admin = [report], config.get("email_admin")
     if isinstance(admin, str) and admin and admin != report:
         recipients.append(admin)
-    message = MIMEText("\n".join([
-        f"{title}.", "", *(f"- {problem}" for problem in problems), "",
-        "Correct it in the web UI, under Settings, or in backup_config.yml itself. While it is "
-        "not, you get this message once a day at most.", ""]))
-    message["From"], message["To"] = sender, ", ".join(recipients)
-    message["Subject"] = title
+    with speaking(of_config(config)):
+        message = compose(title, problems, sender, recipients)
     return send_message(server.send, sender, recipients, message.as_string(), "configuration")

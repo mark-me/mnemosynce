@@ -1,0 +1,25 @@
+Subject: Snapshot check could not be done: docs 2027-03-14
+
+Hi there,
+
+Snapshot 2027-03-14 of docs, checked against the remote store by the monthly check on 2027-03-14 21:40 UTC:
+ssh: connect to host nas port 22: No route to host
+
+
+Missing, extra or different means the copy on the remote store is not the same as the snapshot. Damaged means a file has the size and time of the source but other content: one of the two copies changed without a program writing it. Restore a good copy over it, and check the disk.
+
+Kind regards,
+Your back-up system
+
+=== The HTML ===
+
+Mnemosynce — Snapshot check
+Mnemosynce
+Snapshot check
+Hi there,
+Snapshot 2027-03-14 of docs, against the remote store
+ssh: connect to host nas port 22: No route to host
+The monthly check, 2027-03-14 21:40 UTC
+Missing, extra or different means the copy on the remote store is not the same as the snapshot. Damaged means a file has the size and time of the source but other content: one of the two copies changed without a program writing it. Restore a good copy over it, and check the disk.
+Kind regards, Your back-up system
+Sent by Mnemosynce — your backup is in good hands.

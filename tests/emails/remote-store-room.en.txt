@@ -1,0 +1,17 @@
+Subject: Remote backup store has room again
+
+Hi there,
+
+The remote backup store has room again: at its current pace it is not full within the warning's limit.
+
+Kind regards,
+Your back-up system
+
+=== The HTML ===
+
+Mnemosynce — The remote store
+Mnemosynce
+Backup warning
+Hi there,
+The remote store has room again: at its current pace it is not full within the warning's limit.
+Sent by Mnemosynce — your backup is in good hands.

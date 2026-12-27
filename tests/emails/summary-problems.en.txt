@@ -1,0 +1,49 @@
+Subject: Weekly back-up summary · 3 problems
+
+Hi there,
+
+Here is the summary of your back-ups from 2027-03-07 21:40 UTC to 2027-03-14 21:40 UTC.
+
+What went wrong:
+    - 2027-03-11 21:40 UTC, photos: The scheduled run of 2027-03-11 21:40 UTC did not run: Mnemosynce was not running
+    - 2027-03-13 21:40 UTC, docs: The sync step failed: Remote destination not reachable: nas
+    - 2027-03-14 09:40 UTC, docs: The backup step failed
+
+Snapshot checks:
+    - docs 2027-03-14 against the remote store (2027-03-13 21:40 UTC): PROBLEM. 15 differences: 1 missing, 1 extra, 1 different (the first 3 listed) with the remote store; 1,234 files, 1.2 GB read
+    - docs 2027-03-13 against the source (2027-03-13 21:40 UTC): OK. The same as the source: 1,234 files, 1.2 GB read on both sides
+
+Per task:
+    - docs: 1 of 4 runs succeeded (1 stopped); last successful backup: 2027-03-12 21:40 UTC
+    - photos: 0 of 0 runs succeeded; last successful backup: never
+
+Kind regards,
+Your back-up system
+
+=== The HTML ===
+
+Mnemosynce — Weekly Summary
+Mnemosynce
+Weekly summary
+Hi there,
+Here is the summary of your back-ups from 2027-03-07 21:40 UTC to 2027-03-14 21:40 UTC.
+What went wrong
+photos — 2027-03-11 21:40 UTC: The scheduled run of 2027-03-11 21:40 UTC did not run: Mnemosynce was not running
+docs — 2027-03-13 21:40 UTC: The sync step failed: Remote destination not reachable: nas
+docs — 2027-03-14 09:40 UTC: The backup step failed
+Snapshot checks
+docs 2027-03-14 against the remote store, 2027-03-13 21:40 UTC — 15 differences: 1 missing, 1 extra, 1 different (the first 3 listed) with the remote store; 1,234 files, 1.2 GB read
+docs 2027-03-13 against the source, 2027-03-13 21:40 UTC — The same as the source: 1,234 files, 1.2 GB read on both sides
+Task
+Runs
+Succeeded
+Last success
+docs
+4 (1 stopped)
+1
+2027-03-12 21:40 UTC
+photos
+0
+0
+never
+Sent by Mnemosynce — your backup is in good hands.

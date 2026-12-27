@@ -9,12 +9,10 @@ from email.mime.text import MIMEText
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from jinja2 import Environment, FileSystemLoader
-
 from .check_report import describe_checks
 from .database import LogDB
-from .email_message import TEMPLATES
-from .language import N_, _, moment
+from .email_message import environment
+from .language import N_, _, unix_moment
 from .messages import step_name
 from .space import SPACE_STEP
 from .stop import PREVIOUS_FAILED
@@ -78,8 +76,7 @@ def describe_notices(notices: list) -> list[dict]:
     """
     lines = []
     for notice in notices:
-        local = datetime.fromtimestamp(notice["dt"]).astimezone()
-        when = f"{moment(local)} {local.strftime('%Z')}"
+        when = unix_moment(notice["dt"])
         if notice["kind"] == "interrupted":
             text = _("The run that started at %(when)s was interrupted during the %(step)s step",
                      when=when, step=step_name(notice["detail"]))
@@ -173,7 +170,7 @@ class EmailReport:
         self._db_log = db_log
         self._send = send
         self._app_log = app_log or Path("log.json").resolve()
-        env = Environment(loader=FileSystemLoader(str(TEMPLATES)))
+        env = environment()
         self._templates = {
             "html": env.get_template("status_template.html"),
             "plain": env.get_template("status_template.txt"),

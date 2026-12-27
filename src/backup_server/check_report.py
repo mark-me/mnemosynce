@@ -5,17 +5,21 @@ that ended is in the next report of a run, or in the weekly summary
 (``describe_checks``), whatever it found.
 """
 
-from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 
-from .check import REMOTE
+from .check import ADDED, CHANGED, DAMAGED, DIFFERENT, EXTRA, MISSING, REMOTE, REMOVED
 from .email_message import make_message
-from .language import _, moment, ngettext
+from .language import N_, _, ngettext, unix_moment
 from .messages import translated
 from .notify import Notification
 
 # How many differences an email lists by path, per check; the history has them all
 LISTED_IN_EMAIL = 50
+
+# What a difference is, before its path
+_KINDS = {MISSING: N_("missing"), EXTRA: N_("extra"), DIFFERENT: N_("different"),
+          DAMAGED: N_("damaged"), CHANGED: N_("changed"), ADDED: N_("added"),
+          REMOVED: N_("removed")}
 
 
 def describe_checks(checks: list[dict]) -> list[dict]:
@@ -31,12 +35,11 @@ def describe_checks(checks: list[dict]) -> list[dict]:
     """
     lines = []
     for check in checks:
-        started = datetime.fromtimestamp(check["dt_start"]).astimezone()
         lines.append({
             "task": check["task"],
             "snapshot": check["snapshot"],
             "against": _("the remote store") if check["against"] == REMOTE else _("the source"),
-            "when": f"{moment(started)} {started.strftime('%Z')}",
+            "when": unix_moment(check["dt_start"]),
             "ok": bool(check["success"]),
             "monthly": bool(check.get("monthly")),
             "text": translated(check.get("message")),
@@ -92,7 +95,9 @@ def compose(checks: list[dict], sender: str, recipients: list[str]) -> MIMEMulti
     lines = []
     for check, line in zip(checks, describe_checks(checks), strict=True):
         differences = check.get("differences") or []
-        lines.append({**line, "differences": differences[:LISTED_IN_EMAIL],
+        listed = [{"kind": _(_KINDS.get(d["kind"], d["kind"])), "path": d["path"]}
+                  for d in differences[:LISTED_IN_EMAIL]]
+        lines.append({**line, "differences": listed,
                       "unlisted": max(0, len(differences) - LISTED_IN_EMAIL)
                       + (check.get("more") or 0)})
     return make_message("check", subject(checks), sender, recipients, checks=lines)

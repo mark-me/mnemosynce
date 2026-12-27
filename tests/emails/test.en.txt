@@ -1,0 +1,5 @@
+Subject: Mnemosynce — connection test
+
+This is a test email from your Mnemosynce web UI.
+
+It was sent through mail.example.com:587 (STARTTLS), the mail server the reports go through.

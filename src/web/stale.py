@@ -21,7 +21,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from backup_server.database import LogDB
-from backup_server.language import of_config, speaking
+from backup_server.language import speaking
 from backup_server.stale_warning import compose, late_text, notice
 from web.clock import server_zone
 from web.config_file import read_config
@@ -200,7 +200,6 @@ def check_stale(app, now: float | None = None) -> bool:
 def _tell(app, config: dict, late: dict, late_names: list[str], back: list[str]) -> bool:
     """Tell about *late_names* and *back*; True when an email or notification was sent."""
     lines = [{"task": task, **late[task]} for task in late_names]
-    with speaking(of_config(config)):
-        note = notice(lines, back)
     return tell(app, config, "late backups",
-                lambda sender, recipients: compose(lines, back, sender, recipients), note)
+                lambda sender, recipients: compose(lines, back, sender, recipients),
+                lambda: notice(lines, back))

@@ -40,9 +40,12 @@ def compose(which: str, store: dict | None, sender: str,
 
     Args:
         which: The store, ``local`` or ``remote``.
-        store: The store as ``web.store.store()`` gives it, with display
-            texts, when it fills up; None when it has room again.
+        store: The store as ``web.store.store()`` gives it, when it fills up;
+            None when it has room again.
         recipients: The To address, then the copy for the admin, if any.
     """
+    if store is not None:
+        store = {**store, **{f"{part}_text": size(round(store[part]))
+                             for part in ("size", "free", "backups", "other", "pace")}}
     return make_message("store", subject(which, store), sender, recipients,
                         which=which, store=store)

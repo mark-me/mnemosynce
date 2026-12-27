@@ -26,7 +26,6 @@ from pathlib import Path
 
 from backup_server.config_file import DEFAULT_STORE_WARNING_DAYS
 from backup_server.database import LOCAL, REMOTE, LogDB
-from backup_server.language import of_config, speaking
 from backup_server.store_warning import compose, notice
 from web.clock import show_unix
 from web.config_file import read_config
@@ -185,7 +184,6 @@ def _tell(app, which: str, found: dict | None) -> bool:
     """Tell that the store *which* fills up (*found*) or has room again
     (None); True when an email or notification was sent."""
     config = read_config(app)
-    with speaking(of_config(config)):
-        note = notice(which, found)
     return tell(app, config, f"the {which} store",
-                lambda sender, recipients: compose(which, found, sender, recipients), note)
+                lambda sender, recipients: compose(which, found, sender, recipients),
+                lambda: notice(which, found))

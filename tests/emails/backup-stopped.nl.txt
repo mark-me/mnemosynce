@@ -1,0 +1,23 @@
+Subject: Backups blijven uit: docs — al 3 dagen geen backup
+
+Hallo,
+
+Deze taken hebben langer dan hun grens geen gelukte backup:
+
+    - docs: Al 3 dagen geen backup (de grens is 2 dagen)
+
+Een backup is pas gelukt als de hele taak is gelukt: de backup, het opruimen en de kopie naar de externe opslag. Kijk op het dashboard en in het laatste rapport wat er misging. Je krijgt elke drie dagen een herinnering zolang een taak te laat is.
+
+Met vriendelijke groet,
+Je backupsysteem
+
+=== The HTML ===
+
+Mnemosynce — Backups blijven uit
+Mnemosynce
+Waarschuwing
+Hallo,
+Langer dan de grens geen gelukte backup
+docs — Al 3 dagen geen backup (de grens is 2 dagen)
+Een backup is pas gelukt als de hele taak is gelukt: de backup, het opruimen en de kopie naar de externe opslag. Kijk op het dashboard en in het laatste rapport wat er misging. Je krijgt elke drie dagen een herinnering zolang een taak te laat is.
+Verstuurd door Mnemosynce — je backup is in goede handen.
