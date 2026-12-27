@@ -1120,6 +1120,11 @@ msgstr "ruimte"
 msgid "restore"
 msgstr "terugzetten"
 
+#. the name of a step: copying something from the remote store to this server
+#: src/backup_server/messages.py
+msgid "fetch"
+msgstr "ophalen"
+
 #. the name of a step: reading a snapshot again and comparing it
 #: src/backup_server/messages.py
 msgid "check"

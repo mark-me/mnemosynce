@@ -5,6 +5,7 @@ These run the scripts and rsync in folders on this machine, with an ``ssh`` that
 ``test_functional.py`` has a server of its own.
 """
 
+import logging
 import os
 import shutil
 import threading
@@ -18,7 +19,6 @@ from backup_server.messages import translated
 from backup_server.remote_restore import (
     FETCH,
     FETCHED,
-    PUT_BACK,
     RemoteRestore,
     fetch_in,
     remove_fetched,
@@ -150,14 +150,36 @@ def test_only_the_file_that_was_asked_for_goes_back(store, disk, room, source, n
     assert _all(source / "odd") == {name: "this one"}
 
 
-def test_the_steps_and_their_progress(away, room, source):
+class _Watch(logging.Handler):
+    """Gives each progress event."""
+
+    def __init__(self, give) -> None:
+        super().__init__()
+        self.give = give
+
+    def emit(self, record) -> None:
+        if event := getattr(record, "progress", None):
+            self.give(event)
+
+
+def test_the_steps_and_their_progress(away, room, source, caplog):
     seen = []
-    _restore(away, room, source, "work", on_step=seen.append,
-             on_progress=lambda files, size, _name: seen.append((files, size))).run(
-                 on_count=seen.append)
+    watch = _Watch(lambda event: seen.append((event["step"], event["event"])))
+    logger = logging.getLogger("backup_server")
+    logger.addHandler(watch)
+    caplog.set_level(logging.INFO, "backup_server")
+    try:
+        _restore(away, room, source, "work",
+                 on_progress=lambda files, size, _name: seen.append((files, size))).run(
+                     on_count=seen.append)
+    finally:
+        logger.removeHandler(watch)
     total = Count(files=2, size=12)
-    assert [s for s in seen if not isinstance(s, tuple)] == [FETCH, total, PUT_BACK, total]
-    assert seen[seen.index(PUT_BACK) - 1] == seen[-1] == (2, 12)
+    at = [i for i, one in enumerate(seen) if not (isinstance(one, tuple) and one[0] in range(9))]
+    assert [seen[i] for i in at] == [
+        (FETCH, "step_start"), total, (FETCH, "step_end"), ("restore", "step_start"), total,
+        ("restore", "step_end")]
+    assert seen[at[2] - 1] == seen[at[5] - 1] == (2, 12)
 
 
 def test_a_store_on_this_server_needs_no_room(disk, room, source, monkeypatch):
@@ -379,10 +401,10 @@ def test_stopped_before_it_starts(away, room, source):
 def test_once_it_puts_back_it_finishes(store, room, source):
     answers = []
 
-    def on_step(step):
-        if step == PUT_BACK:
+    def on_progress(*_how):
+        if restore.step == "restore":
             answers.append(restore.stop())
 
-    restore = _restore(store, room, source, "work", on_step=on_step)
+    restore = _restore(store, room, source, "work", on_progress=on_progress)
     status = restore.run()
-    assert answers == [False] and status["success"], status["message"]
+    assert set(answers) == {False} and status["success"], status["message"]

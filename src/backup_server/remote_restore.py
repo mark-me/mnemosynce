@@ -22,17 +22,16 @@ from pathlib import Path
 from .check import size_text
 from .remote import remote, why_not_used
 from .remote_snapshots import CannotLook, measure
-from .restore import Count, Restore, files_text, rsync_reason, rsync_ssh_command
-from .snapshot_entries import NotInSnapshot
+from .restore import STEP, Count, Restore, files_text, rsync_reason, rsync_ssh_command
+from .snapshot_entries import NotInSnapshot, split_path
 from .stop import Stopped, StopSignal
 
 logger = logging.getLogger(__name__)
 
 #: The folder that is fetched to, in the one the caller gives
 FETCHED = ".in-progress-restore"
-#: The steps, as ``on_step`` gets them
+#: The step before the one of a restore
 FETCH = "fetch"
-PUT_BACK = "put back"
 #: How many seconds the remote store may take to count a folder: there may be millions of files
 COUNT_LIMIT = 3600
 #: How many seconds nothing may come while fetching, such as from a machine that went off
@@ -40,8 +39,8 @@ STALL_LIMIT = 120
 #: What a file takes on the disk besides its contents, at most: the rest of its last block
 _PER_FILE = 4096
 
-_STOPPED = ("The restore was stopped before everything was fetched from the remote store. "
-            "Nothing was changed.")
+STOPPED_RESTORE = ("The restore was stopped before everything was fetched from the remote store. "
+                   "Nothing was changed.")
 
 
 def fetch_in(store: Path | None, task: str, data: Path) -> Path:
@@ -95,26 +94,33 @@ def remove_fetched(folder: Path) -> None:
 
 class RemoteRestore(Restore):
     """One restore from the remote store. ``run()`` and ``refuse()`` are those of ``Restore``;
-    the status has ``stopped`` too, whether it was stopped before anything changed."""
+    the status has ``stopped`` too, whether it was stopped before anything changed. Its progress
+    events are of ``FETCH`` first, and ``on_count`` and ``on_progress`` are called for each step,
+    from the start."""
 
-    def __init__(self, store: str, folder: Path,
-                 on_step: Callable[[str], None] | None = None, **restore) -> None:
+    def __init__(self, store: str, folder: Path, **restore) -> None:
         """
         Args:
             store: ``dir_backup_remote``.
             folder: Where to fetch to (``fetch_in()``).
-            on_step: Called with ``FETCH`` and ``PUT_BACK`` as each starts. ``on_count`` and
-                ``on_progress`` are then called for that step, from the start.
             restore: What ``Restore`` takes, but for ``place``, which follows from the rest.
         """
-        super().__init__(place=folder / FETCHED / restore["path"], **restore)
+        super().__init__(place=folder / FETCHED, **restore)
         self.store = store
         self.folder = folder
-        self.on_step = on_step
+        self.is_dir = False
+        if remote(store):
+            self.steps = (FETCH, STEP)
+            self.step = FETCH
         self._stop = StopSignal()
         self._lock = threading.Lock()
         self._proc = None
         self._can_stop = True
+
+    @property
+    def fetches(self) -> bool:
+        """Whether it fetches first; not from a store that is a folder on this server."""
+        return FETCH in self.steps
 
     def stop(self) -> bool:
         """Stop the restore, unless it is putting back: then it finishes.
@@ -130,17 +136,6 @@ class RemoteRestore(Restore):
                 self._proc.terminate()
             return True
 
-    def measure(self, timeout: float) -> Count:
-        """How much there is to restore, as the remote store says.
-
-        Raises:
-            NotInSnapshot, PermissionError, CannotLook, Stopped: As ``remote_snapshots.measure()``.
-        """
-        kind, total = measure(self.store, self.task, self.snapshot, self.path,
-                              self.ssh_config_file, self._stop, timeout)
-        self.is_dir = kind == "dir"
-        return total
-
     # ------------------------------------------------------------------
 
     def _restore(self, total: Count | None,
@@ -150,15 +145,16 @@ class RemoteRestore(Restore):
             return self._fetch_and_put_back(on_count)
         except Stopped:
             self.status["stopped"] = True
-            return _STOPPED
+            return STOPPED_RESTORE
 
     def _fetch_and_put_back(self, on_count: Callable[[Count], None] | None) -> str | None:
         """Both steps; returns why it failed, or None."""
         if reason := why_not_used(self.store) or why_not_used(self.dir_source):
             return reason
-        self._step(FETCH)
+        self._stop.check()
         try:
-            total = self.measure(COUNT_LIMIT)
+            kind, total = measure(self.store, self.task, self.snapshot, self.path,
+                                  self.ssh_config_file, self._stop, COUNT_LIMIT)
         except NotInSnapshot:
             return self._not_there()
         except PermissionError:
@@ -166,9 +162,10 @@ class RemoteRestore(Restore):
                     "Nothing was changed.")
         except CannotLook as exc:
             return f"Could not look on the remote store: {exc}. Nothing was changed."
-        if not remote(self.store):
-            self.place = Path(self.store, self.task, self.snapshot, self.path)
-            return self._put_back(total, on_count)
+        self.is_dir = kind == "dir"
+        if not self.fetches:
+            return self._found(Path(self.store, self.task), self.snapshot) or \
+                self._put_back(total, on_count)
 
         # Before everything is fetched for nothing
         _found, error = self._check()
@@ -196,16 +193,14 @@ class RemoteRestore(Restore):
         finally:
             self._tidy(made)
 
-    def _step(self, step: str) -> None:
-        self._stop.check()
-        if self.on_step:
-            self.on_step(step)
-
     def _put_back(self, total: Count, on_count: Callable[[Count], None] | None) -> str | None:
         with self._lock:
             self._stop.check()
             self._can_stop = False
-        self._step(PUT_BACK)
+        if self.fetches:
+            self._event(f"Fetched {files_text(total.files)}", "step_end", success=True)
+            self.step = STEP
+            self._event(f"Putting it back at {self.target} on {self.where}", "step_start")
         return super()._restore(total, on_count)
 
     def _fetch(self) -> str | None:
@@ -235,11 +230,24 @@ class RemoteRestore(Restore):
         if code != 0:
             return (f"Fetching from the remote store stopped with exit code {code} after "
                     f"{files_text(done.files)}: {rsync_reason(stderr)}. Nothing was changed.")
-        # It can have been replaced there since it was counted
-        if self.place.is_symlink() or not (self.place.is_dir() if self.is_dir
-                                           else self.place.is_file()):
+        return self._found(self.folder / FETCHED)
+
+    def _found(self, folder: Path, *before: str) -> str | None:
+        """Take the path in *folder* as the place to put back from; *before* are the names to
+        go through first. It can have been replaced since it was counted. The names are those
+        that the folders have, so nothing leads outside them.
+
+        Returns:
+            That it is not there, or None.
+        """
+        for name in (*before, *split_path(self.path)):
+            names = os.listdir(folder) if folder.is_dir() and not folder.is_symlink() else []
+            if name not in names:
+                return self._not_there()
+            folder = folder / names[names.index(name)]
+        if folder.is_symlink() or not (folder.is_dir() if self.is_dir else folder.is_file()):
             return self._not_there()
-        logger.info("Fetched %s, %d bytes", files_text(done.files), done.size)
+        self.place = folder
         return None
 
     def _start(self, cmd: list[str], **options):

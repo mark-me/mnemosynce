@@ -38,6 +38,14 @@ class CannotLook(Exception):
     """The remote store did not answer, or refused: the text says why."""
 
 
+class TookTooLong(CannotLook):
+    """The time was up. ``lines`` is what it had said by then."""
+
+    def __init__(self, timeout: float, said: str) -> None:
+        super().__init__(f"no answer within {timeout:g} seconds")
+        self.lines = said.split("\n")[:-1]
+
+
 @dataclass
 class Snapshots:
     """The snapshots of a task on the remote store."""
@@ -178,9 +186,14 @@ def folder(store: str, task: str, snapshot: str, path: str = "", ssh_config: Pat
 
 
 def measure(store: str, task: str, snapshot: str, path: str, ssh_config: Path | None = None,
-            stop: StopSignal | None = None, timeout: float = TIME_LIMIT) -> tuple[str, Count]:
+            stop: StopSignal | None = None, timeout: float = TIME_LIMIT,
+            must_count: bool = True) -> tuple[str, Count]:
     """Whether *path* is a ``file`` or a ``dir``, and how many files of what size are in it. The
-    arguments are those of ``folder()``, and *path* is not empty.
+    other arguments are those of ``folder()``, and *path* is not empty.
+
+    Args:
+        must_count: When False, and the time is up while a large folder is counted, the count is
+            not ``complete`` and says nothing.
 
     Raises:
         NotInSnapshot: It is not there, is something else, or a link is on the way.
@@ -190,7 +203,12 @@ def measure(store: str, task: str, snapshot: str, path: str, ssh_config: Path | 
     if not SNAPSHOT_RE.fullmatch(snapshot):
         raise NotInSnapshot(snapshot)
     *folders, name = [snapshot, *split_path(path)]
-    lines = _look(store, _MEASURE, [task, "/".join(folders), name], ssh_config, stop, timeout)
+    try:
+        lines = _look(store, _MEASURE, [task, "/".join(folders), name], ssh_config, stop, timeout)
+    except TookTooLong as exc:
+        if must_count or "kind dir" not in exc.lines:
+            raise
+        return "dir", Count(complete=False)
     if lines is None:
         raise NotInSnapshot(path)
     said = "\n".join(lines)
@@ -230,7 +248,7 @@ def _look(store: str, script: str, args: list[str], ssh_config: Path | None,
         result = run_script(there, script, [there.path if there else store, *args], ssh_config,
                             stop, timeout)
     except subprocess.TimeoutExpired as exc:
-        raise CannotLook(f"no answer within {timeout:g} seconds") from exc
+        raise TookTooLong(timeout, exc.stdout or "") from exc
     except OSError as exc:
         raise CannotLook(f"ssh could not be started: {exc}") from exc
     stop.check()

@@ -32,6 +32,7 @@ from backup_server.database import (
     NOT_REACHED_STEP,
 )
 from backup_server.pins import PINNED_TODAY
+from backup_server.remote_restore import STOPPED_RESTORE
 from backup_server.space import NO_SNAPSHOT
 from backup_server.stop import NOT_RUN_STEP, PREVIOUS_FAILED, STOPPED_SPACE, STOPPED_STEP
 from web.clock import show_unix
@@ -254,15 +255,17 @@ def _restore_runs(db_path: Path, task_name: str | None, limit: int) -> list[dict
                             "AND name = 'restore_run'").fetchone():
             return []
         rows = conn.execute(
-            f"""SELECT id_task, dt_start, dt_end, success, snapshot, path, dir_to, mode,
-                       files, message
-                FROM restore_run {where} ORDER BY dt_start DESC LIMIT ?""",
+            f"SELECT * FROM restore_run {where} ORDER BY dt_start DESC LIMIT ?",
             (*params, limit),
         ).fetchall()
     runs = []
     for r in rows:
         going = r["success"] is None
         interrupted = r["message"] == INTERRUPTED_RESTORE
+        stopped = r["message"] == STOPPED_RESTORE
+        place = f"{r['snapshot']}/{r['path']}"
+        # Not in a database that this version did not write to yet
+        remote = "remote" in r.keys() and bool(r["remote"])  # noqa: SIM118 (a Row, no dict)
         elapsed = (format_duration_hms(r["dt_end"] - r["dt_start"])
                    if r["dt_end"] is not None else "—")
         step = {
@@ -270,12 +273,13 @@ def _restore_runs(db_path: Path, task_name: str | None, limit: int) -> list[dict
             "success": bool(r["success"]),
             "started": _ts(r["dt_start"]),
             "elapsed": elapsed,
-            "dir_from": f"{r['snapshot']}/{r['path']}",
+            "dir_from": _("%(place)s on the remote store", place=place) if remote else place,
             "dir_to": r["dir_to"] or "—",
             # The message is the reason when it failed, and what it did when not
             "skip_reason": None if r["success"] else (r["message"] or None),
             "message": r["message"],
             "interrupted": interrupted,
+            "stopped": stopped,
             "going": going,
         }
         runs.append({
@@ -285,9 +289,11 @@ def _restore_runs(db_path: Path, task_name: str | None, limit: int) -> list[dict
             "elapsed": elapsed,
             "success": bool(r["success"]),
             "interrupted": interrupted,
+            "stopped": stopped,
             "going": going,
             "steps": [step],
             "kind": "restore",
+            "remote": remote,
             "mode": r["mode"],
             "dt": r["dt_start"],
         })

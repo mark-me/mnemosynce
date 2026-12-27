@@ -48,7 +48,7 @@ from backup_server import restore as restoring
 from backup_server.backup_task import hold_task_lock
 from backup_server.database import LogDB
 from backup_server.retention import policy_of, retention
-from web import runs, snapshot_chart, snapshot_compare
+from web import restore_start, runs, snapshot_chart, snapshot_compare
 from web import snapshot_browser as browser
 from web.auth import login_required
 from web.clock import show_unix
@@ -57,7 +57,7 @@ from web.dashboard_data import format_bytes
 from web.i18n import _
 from web.setup_guard import setup_complete_required
 from web.snapshot_folder import as_page, can_be_asked, download_headers, download_name
-from web.snapshot_stores import is_gone, local_store, task_names
+from web.snapshot_stores import is_gone, local_store, ssh_config, task_names
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("snapshots", __name__, url_prefix="/snapshots")
@@ -329,11 +329,10 @@ def check_start(task: str, snapshot: str):
     remote = read_config(current_app).get("dir_backup_remote")
     if not isinstance(remote, str) or not remote:
         abort(404)
-    ssh_config = Path(current_app.config["SSH_CONFIG_PATH"])
     check = checking.Check(
         task=task_dir.name, snapshot=snapshot, against=against, task_dir=task_dir,
         dir_source=_task_config(task_dir.name)["dir_source"], dir_remote=remote,
-        ssh_config_file=ssh_config if ssh_config.is_file() else None,
+        ssh_config_file=ssh_config(),
     )
     if not runs.try_reserve_run():
         flash(_("A backup, a restore or a check is running; try again when it has finished."),
@@ -470,14 +469,12 @@ def _restore_of(task: str, snapshot: str, path: str) -> tuple[restoring.Restore,
     source = (task_named(config, task) or {}).get("dir_source")
     if not isinstance(source, str) or not source:
         abort(404)
-    # The SSH settings of the backups (see main), where there are any
-    ssh_config = Path(current_app.config["SSH_CONFIG_PATH"])
     # The names as the store has them, not as asked for
     snapshot_name, *names = place.relative_to(task_dir).parts
     restore = restoring.Restore(
         task=task_dir.name, snapshot=snapshot_name, path="/".join(names),
         place=place, dir_source=source,
-        ssh_config_file=ssh_config if ssh_config.is_file() else None,
+        ssh_config_file=ssh_config(),
     )
     return restore, task_dir
 
@@ -506,24 +503,8 @@ def restore(task: str, snapshot: str):
 @bp.route("/<task>/<snapshot>/restore", methods=["POST"])
 @login_required
 @setup_complete_required
-def restore_start(task: str, snapshot: str):
+def start_restore(task: str, snapshot: str):
     """Start a restore in the background, and show its progress."""
-    path = request.form.get("path", "").strip("/")
-    mode = request.form.get("mode", "")
-    plan, task_dir = _restore_of(task, snapshot, path)
-    back = url_for("snapshots.restore", task=plan.task, snapshot=plan.snapshot, path=path)
-    if mode not in restoring.MODES:
-        flash(_("Choose what happens to the current version."), "warning")
-        return redirect(back)
-    plan.keep = mode == restoring.KEEP
-    if not runs.try_reserve_run():
-        flash(_("A backup or a restore is running; try again when it has finished."), "warning")
-        return redirect(back)
-    app = current_app._get_current_object()
-    try:
-        threading.Thread(target=runs.run_restore, args=(app, plan, task_dir),
-                         daemon=True, name="restore").start()
-    except Exception:
-        runs.release_run()
-        raise
-    return redirect(url_for("activity.index"))
+    plan, task_dir = _restore_of(task, snapshot, request.form.get("path", "").strip("/"))
+    return restore_start.start(plan, task_dir, url_for(
+        "snapshots.restore", task=plan.task, snapshot=plan.snapshot, path=plan.path))

@@ -28,11 +28,12 @@ MAX_LINES = 2000
 
 # Step names in execution order — used to derive status badges
 STEP_NAMES = ("backup", "retention", "sync", "space")
-# The one step of a restore (see backup_server.restore), and of a check of a
-# snapshot (see backup_server.check)
-RESTORE_STEPS = ("restore",)
+# The steps of a restore: one from the local store (see backup_server.restore)
+# has no "fetch" (see backup_server.remote_restore). And the one step of a check
+# of a snapshot (see backup_server.check)
+RESTORE_STEPS = ("fetch", "restore")
 CHECK_STEPS = ("check",)
-_KIND_STEPS = {"restore": RESTORE_STEPS, "check": CHECK_STEPS}
+_KIND_STEPS = {"restore": ("restore",), "check": CHECK_STEPS}
 
 
 @dataclass
@@ -107,8 +108,7 @@ class RunState:
     # A restore's or a check's progress: files and bytes dealt with, of how
     # many, and the path rsync is at
     _restore: dict | None = None
-    # Whether a person asked to stop the run (a restore cannot be stopped), and
-    # whether the backup or the check that ended was
+    # Whether a person asked to stop the run, and whether the one that ended was
     stopping: bool = False
     stopped: bool = False
     _lines: list = field(default_factory=list)
@@ -123,6 +123,7 @@ class RunState:
         progress_file: str | None = None,
         tasks: list[str] | None = None,
         kind: str = "backup",
+        steps: tuple[str, ...] | None = None,
     ) -> None:
         """Begin tracking a new backup run with an initial clean state.
 
@@ -140,6 +141,8 @@ class RunState:
             kind (str): "backup", "restore" or "check": a restore has the one
                 step ``restore``, a check the one step ``check``, each with
                 its progress (``restore_started``, ``check_started``).
+            steps (tuple[str, ...] | None): The steps of this run, when they
+                are not those of its kind: of a restore that fetches first.
         """
         with self._lock:
             self.active = True
@@ -149,7 +152,8 @@ class RunState:
             self.started = _now()
             self.ended = None
             self.success = None
-            self.steps = [StepStatus(name=s) for s in _KIND_STEPS.get(kind, STEP_NAMES)]
+            self.steps = [StepStatus(name=s)
+                          for s in steps or _KIND_STEPS.get(kind, STEP_NAMES)]
             self.current_task = None
             self.task_index = 0
             self.tasks_total = 0
@@ -257,6 +261,8 @@ class RunState:
             step_name (str): The logical name of the step entering the running state.
         """
         with self._lock:
+            if self.kind == "restore":
+                self._restore = None  # each of its steps counts from the start
             for s in self.steps:
                 if s.name == step_name:
                     s.state = "running"
@@ -327,12 +333,18 @@ class RunState:
                 "restore": dict(self._restore) if self._restore and self.kind == "restore"
                 else None,
                 "check": dict(self._restore) if self._restore and self.kind == "check" else None,
-                "stoppable": self.active and self.kind in ("backup", "check"),
+                "stoppable": self.active and self._can_stop(),
                 "stopping": self.stopping,
                 "stopped": self.stopped,
                 "now": time.time(),
                 "seq": self._seq,
             }
+
+    def _can_stop(self) -> bool:
+        """Whether the run can be stopped now: a restore only while it fetches. The caller holds
+        the lock."""
+        return self.kind != "restore" or any(
+            s.name == "fetch" and s.state in ("pending", "running") for s in self.steps)
 
     def _sync_started(self) -> bool:
         """Whether the current task's sync step started; the caller holds the lock."""

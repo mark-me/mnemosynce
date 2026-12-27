@@ -434,6 +434,8 @@ def step_name(name: str) -> str:
         "space": _("space"),
         # i18n: the name of a step: putting something back from a snapshot
         "restore": _("restore"),
+        # i18n: the name of a step: copying something from the remote store to this server
+        "fetch": _("fetch"),
         # i18n: the name of a step: reading a snapshot again and comparing it
         "check": _("check"),
     }

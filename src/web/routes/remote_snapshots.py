@@ -2,19 +2,24 @@
 
 GET /snapshots/<task>/remote/                        — the snapshots there
 GET /snapshots/<task>/remote/<snapshot>/?path=<path> — a folder of one
+GET /snapshots/<task>/remote/<snapshot>/restore?path=<path> — what a restore of it does
+POST /snapshots/<task>/remote/<snapshot>/restore     — start it
 GET /snapshots/<task>/remote/<snapshot>/download?path=<path> — a file, or a folder as zip
 
-The first two give a page without what is on the remote store, so it opens at once, also when the
+The first three give a page without what is on the remote store, so it opens at once, also when the
 other machine is off. Its script (``static/js/remote_snapshots.js``) asks the same address with
 ``look=<a name for the open page>`` for that part; when it cannot be had, the answer is the reason
-as text. A download that cannot start leads back to the folder, which says why. All only read;
-``web.remote_browser`` does the looking.
+as text. A download that cannot start leads back to the folder, which says why. Only the
+restore writes, at the source; ``web.remote_browser`` does the looking.
 """
+
+from pathlib import Path
 
 from flask import (
     Blueprint,
     Response,
     abort,
+    current_app,
     flash,
     redirect,
     render_template,
@@ -24,14 +29,18 @@ from flask import (
 )
 from markupsafe import escape
 
+from backup_server.remote_restore import RemoteRestore, fetch_in, room_free, room_needed
+from backup_server.restore import Count, aside_name
 from backup_server.retention import SNAPSHOT_RE
 from backup_server.snapshot_entries import NotInSnapshot, split_path
-from web import remote_browser
+from web import remote_browser, restore_start, runs
 from web import snapshot_browser as browser
 from web.auth import login_required
+from web.config_file import read_config, task_named
+from web.dashboard_data import format_bytes
 from web.setup_guard import setup_complete_required
 from web.snapshot_folder import as_page, download_headers
-from web.snapshot_stores import is_gone, local_store, remote_store, task_names
+from web.snapshot_stores import is_gone, local_store, remote_store, ssh_config, task_names
 
 bp = Blueprint("remote_snapshots", __name__, url_prefix="/snapshots/<task>/remote")
 
@@ -74,7 +83,7 @@ def task(task: str):
 
 def _place(task: str, snapshot: str) -> tuple[str, str]:
     """The task, and the path in the snapshot that is asked for; 404 when they cannot be."""
-    path = request.args.get("path", "").strip("/")
+    path = request.values.get("path", "").strip("/")
     try:
         split_path(path)
     except NotInSnapshot:
@@ -96,6 +105,59 @@ def browse(task: str, snapshot: str):
                      **as_page(entries, total, path, lambda inside: url_for(
                          "remote_snapshots.browse", task=name, snapshot=snapshot, path=inside)))
     return render_template("web/snapshot_remote.html", task=name, store=remote_store())
+
+
+def _restore_of(task: str, snapshot: str) -> RemoteRestore:
+    """The restore of the path that is asked for; 404 for the snapshot itself, and for a task
+    without a source."""
+    name, path = _place(task, snapshot)
+    source = (task_named(read_config(current_app), name) or {}).get("dir_source")
+    if not path or not isinstance(source, str) or not source:
+        abort(404)
+    store = local_store()
+    here = None if store is None or is_gone(store) else store
+    return RemoteRestore(
+        remote_store(), fetch_in(here, name, Path(current_app.config["DB_PATH"]).parent),
+        task=name, snapshot=snapshot, path=path, dir_source=source, ssh_config_file=ssh_config())
+
+
+def _room(plan: RemoteRestore, total: Count) -> dict | None:
+    """The room that fetching takes and that there is; None when nothing is fetched."""
+    if not plan.fetches:
+        return None
+    needed, free = room_needed(total), room_free(plan.folder)
+    return {"needed": format_bytes(needed) if total.complete else None,
+            "free": format_bytes(free), "folder": plan.folder, "short": needed > free}
+
+
+@bp.route("/<snapshot>/restore")
+@login_required
+@setup_complete_required
+def restore(task: str, snapshot: str):
+    """What a restore of a file or folder does, before it starts."""
+    plan = _restore_of(task, snapshot)
+    if not (page := request.args.get("look")):
+        return render_template("web/snapshot_remote.html", task=plan.task, store=remote_store())
+    kind, total = remote_browser.measure(plan.task, snapshot, plan.path, page)
+    return _part(
+        "web/_remote_restore.html", task=plan.task, snapshot=snapshot, path=plan.path,
+        remote=True, fetches=plan.fetches, is_dir=kind == "dir", target=plan.target,
+        where=plan.where, login=plan.login, files=total.files if total.complete else None,
+        size=format_bytes(total.size), complete=total.complete, room=_room(plan, total),
+        aside=aside_name(plan.target, plan.now()).rsplit("/", 1)[-1],
+        running=runs.is_run_active())
+
+
+@bp.route("/<snapshot>/restore", methods=["POST"])
+@login_required
+@setup_complete_required
+def start_restore(task: str, snapshot: str):
+    """Start a restore in the background, and show its progress."""
+    plan = _restore_of(task, snapshot)
+    # The folder names the lock of the task, also when it is not there
+    work_dir = (local_store() or plan.folder) / plan.task
+    return restore_start.start(plan, work_dir, url_for(
+        "remote_snapshots.restore", task=plan.task, snapshot=snapshot, path=plan.path))
 
 
 @bp.route("/<snapshot>/download")

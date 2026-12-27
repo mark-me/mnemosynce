@@ -1,4 +1,4 @@
-/* The snapshots of a task on the remote store, and their folders.
+/* The snapshots of a task on the remote store, their folders, and what a restore from them does.
  *
  * The page opens without them. This asks for them at the address of the page, with look=<a name
  * for this open page>, and gets a part of HTML that the server made

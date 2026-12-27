@@ -31,6 +31,12 @@ def task_names() -> list[str]:
             if isinstance(t, dict) and isinstance(t.get("name"), str)]
 
 
+def ssh_config() -> Path | None:
+    """The SSH settings of the backups (``backup_server.main``); None where there are none."""
+    config = Path(current_app.config["SSH_CONFIG_PATH"])
+    return config if config.is_file() else None
+
+
 def is_gone(store: Path) -> bool:
     """Whether the local store was in use and is not there now, such as a drive that is not
     mounted (``backup_server.store_marker``)."""

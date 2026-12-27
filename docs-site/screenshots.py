@@ -385,6 +385,7 @@ def make_remote_store() -> None:
     (STORE / MARKER).touch()
 
     snapshots, folder = remote_snapshots.snapshots, remote_snapshots.folder
+    measure = remote_snapshots.measure
 
     def one_more(_store, *args):
         found = snapshots(str(STORE), *args)
@@ -393,6 +394,7 @@ def make_remote_store() -> None:
 
     remote_snapshots.snapshots = one_more
     remote_snapshots.folder = lambda _store, *args: folder(str(STORE), *args)
+    remote_snapshots.measure = lambda _store, *args, **more: measure(str(STORE), *args, **more)
 
 
 def start_app() -> tuple[str, object]:
@@ -791,6 +793,8 @@ def screens(app) -> list[Screen]:
         Screen("changes", f"/snapshots/documents/compare?old={docs[-8]}&new={docs[-1]}",
                wait="#compare-result:not([hidden])"),
         Screen("restore", f"/snapshots/documents/{docs[-2]}/restore?path=taxes/2026"),
+        Screen("restore-remote", f"/snapshots/documents/remote/{docs[-2]}/restore?path=taxes/2026",
+               wait="#restore-plan"),
         Screen("pin", f"/snapshots/documents/{docs[-6]}/pin"),
         Screen("check", f"/snapshots/nextcloud/checks/{id_check}"),
         Screen("editor", "/config/"),

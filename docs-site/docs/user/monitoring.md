@@ -67,7 +67,7 @@ The schedule does not change. A task with a schedule of its own that was waiting
 !!! note "A command before the backup"
     A [command before the backup](configuration.md#databases-and-other-data-that-changes-while-it-is-copied) on this server is ended. One on a remote source may go on there until it is done, as only the SSH connection to it is ended.
 
-A backup started from the command line is stopped there, and a restore cannot be stopped: it could leave a folder half replaced.
+A backup started from the command line is stopped there, and a restore cannot be stopped once it puts files back: it could leave a folder half replaced. One [from the remote store](restoring.md#putting-back-from-the-remote-store) can be stopped while it fetches.
 
 ### When a backup is cut short
 
@@ -190,7 +190,7 @@ A card shows how far the task that is running has got. A run of all tasks says w
 - **Backup** — the time the backup step has been running, against how long it took in the task's last five successful runs (the middle value, so one unusually slow run does not count much). It shows about how long is left, or once the usual time has passed *taking longer than usual*, with how long it has been running and how long it usually takes. A task that has never finished a backup has no estimate yet: the bar is striped and only shows how long it has been running.
 - **Sync** — the snapshots sent to the remote store, out of the snapshots this run has to send. That number is known before the first one goes: snapshots that are already complete on the remote are not counted, while after a failed sync or a new destination the run has more to send. Below the bar, a counter shows the files and bytes sent so far for the snapshot being sent, and the speed, with the [limit](configuration.md#the-bandwidth-of-the-sync) when one is set: *1.0 MB/s (limit 1.0 MB/s)*. A snapshot that fails to send is counted apart, and turns the bar orange.
 
-- **Restore** — for a [restore](restoring.md#putting-a-file-back-where-it-came-from), instead of the two bars above: the files and bytes it has done, of all it puts back, and below the bar the path it is at. Files that are the same already count as done.
+- **Restore** — for a [restore](restoring.md#putting-a-file-back-where-it-came-from), instead of the two bars above: the files and bytes it has done, of all it puts back, and below the bar the path it is at. Files that are the same already count as done. One [from the remote store](restoring.md#putting-back-from-the-remote-store) fetches first, with a bar of its own, and **:lucide-square: Stop the restore** ends it until then.
 - **Check** — for a [check of a snapshot](checking.md): the files and bytes of the snapshot read, of all it holds, which it counts first. The monthly check says which task it is on. **:lucide-square: Stop the check**, above the bar, ends it, and the tasks after it in a monthly check.
 
 **:lucide-square: Stop the backup**, above the bars, [stops the run](#stopping-a-backup).
@@ -219,7 +219,7 @@ Below what runs now is every run, which you can filter by task. **Full history**
 ![The run history of all tasks, a restore among the backups](../images/screens/history-light.webp#only-light){ .screenshot loading=lazy }
 ![The run history of all tasks, a restore among the backups](../images/screens/history-dark.webp#only-dark){ .screenshot loading=lazy }
 
-A [restore](restoring.md#putting-a-file-back-where-it-came-from) is in the history too, marked *Restore*, with one step: from which snapshot and path, to where, and what it did or why it failed. A restore does not count as a run of the task: not in its success rate, not for the [warning when backups stopped](#a-backup-that-stopped), and not in the reports.
+A [restore](restoring.md#putting-a-file-back-where-it-came-from) is in the history too, marked *Restore*, with one step: from which snapshot and path, and whether of the remote store, to where, and what it did or why it failed. A restore does not count as a run of the task: not in its success rate, not for the [warning when backups stopped](#a-backup-that-stopped), and not in the reports.
 
 A [check of a snapshot](checking.md) is in the history as well, marked *Check*, or *Monthly check* for the one that runs by itself: which snapshot against what, the files and bytes read, and what it found, with a link to each difference by path. It does not count as a run of the task either.
 

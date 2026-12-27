@@ -6,7 +6,7 @@ icon: lucide/cloud-download
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.10.0](../roadmap.md#v1100) | In progress | [#342](https://github.com/mark-me/mnemosynce/issues/342) | [Restore to the source](restore-to-source.md), [Browse the remote store](browse-the-remote-store.md), [Restoring files](../../user/restoring.md) |
+| [v1.10.0](../roadmap.md#v1100) | Done | [#342](https://github.com/mark-me/mnemosynce/issues/342) | [Restore to the source](restore-to-source.md), [Browse the remote store](browse-the-remote-store.md), [Restoring files](../../user/restoring.md) |
 
 ## Why
 
@@ -45,10 +45,10 @@ A file or folder of the local store goes back to where it came from with two cli
 
 ## Done when
 
-- [ ] A file and a folder go back from the remote store to a source on this server and on another machine, replacing the current version or keeping it beside
-- [ ] A connection that drops while fetching leaves the source as it was, with a test
-- [ ] Too little room is told before anything is fetched, and the temporary folder is gone afterwards, also after a failure or a restart
-- [ ] It works while the local store cannot be used
-- [ ] It can be stopped while it fetches, and never runs next to a backup of the task
-- [ ] It works with the keyboard, a screen reader and on a phone
-- [ ] The guide describes it, with screenshots, and the web UI has it in Dutch
+- [x] A file and a folder go back from the remote store to a source on this server and on another machine, replacing the current version or keeping it beside
+- [x] A connection that drops while fetching leaves the source as it was, with a test
+- [x] Too little room is told before anything is fetched, and the temporary folder is gone afterwards, also after a failure or a restart
+- [x] It works while the local store cannot be used
+- [x] It can be stopped while it fetches, and never runs next to a backup of the task
+- [x] It works with the keyboard, a screen reader and on a phone
+- [x] The guide describes it, with screenshots, and the web UI has it in Dutch

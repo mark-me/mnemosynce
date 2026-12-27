@@ -1,0 +1,16 @@
+{#- A restore from the remote store before it starts: the part that js/remote_snapshots.js puts in
+    the page, as _remote_snapshots.html. -#}
+{% import "web/_help.html" as help %}
+{% set title %}{% trans path=path %}Restore {{ path }}{% endtrans %}{% endset %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h2 class="h5 mb-0" tabindex="-1" data-title="{{ title }}">
+    <i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>{{ _("Restore") }}
+    {{ help.page_help("user/restoring", "putting-back-from-the-remote-store") }}
+  </h2>
+  <a href="{{ url_for('remote_snapshots.browse', task=task, snapshot=snapshot, path=path.rpartition('/')[0] or none) }}"
+     class="btn btn-sm btn-outline-secondary ms-auto">
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Back to the snapshot") }}
+  </a>
+</div>
+{% set start_url = url_for("remote_snapshots.start_restore", task=task, snapshot=snapshot) %}
+{% include "web/_restore_card.html" %}
