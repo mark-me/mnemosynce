@@ -49,10 +49,7 @@
   </div>
   {% call(e) folder.entries(entries) %}
             {{ folder.download(e, url_for('snapshots.download', task=task, snapshot=snapshot, path=e.path)) }}
-            <a href="{{ url_for('snapshots.restore', task=task, snapshot=snapshot, path=e.path) }}"
-               class="btn btn-outline-secondary btn-sm"
-               title="{{ _('Restore %(name)s where it came from', name=e.name) }}"
-               aria-label="{{ _('Restore %(name)s', name=e.name) }}"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></a>
+            {{ folder.restore(e, url_for('snapshots.restore', task=task, snapshot=snapshot, path=e.path)) }}
   {% endcall %}
 </div>
 {% endblock %}

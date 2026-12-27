@@ -13,16 +13,15 @@ import threading
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
-from flask import current_app
-
 from backup_server import remote_snapshots
 from backup_server.remote_download import Download
 from backup_server.remote_snapshots import CannotLook, Snapshots
+from backup_server.restore import Count
 from backup_server.snapshot_entries import Entry, NotInSnapshot
 from backup_server.stop import Stopped, StopSignal
 from web.i18n import _
 from web.messages import stored
-from web.snapshot_stores import remote_store
+from web.snapshot_stores import remote_store, ssh_config
 from web.zip_archive import ZipArchive
 
 logger = logging.getLogger(__name__)
@@ -57,11 +56,18 @@ def folder(task: str, snapshot: str, path: str, page: str) -> tuple[list[Entry],
                                                             *how))
 
 
+def measure(task: str, snapshot: str, path: str, page: str) -> tuple[str, Count]:
+    """Whether *path* is a ``file`` or a ``dir`` there, and how much is in it; the count is not
+    ``complete`` when that took too long. The rest is as for ``snapshots()``."""
+    return _look(page, lambda *how: remote_snapshots.measure(
+        remote_store(), task, snapshot, path, *how, must_count=False))
+
+
 def download(task: str, snapshot: str, path: str) -> Download:
     """A file or a folder of a snapshot there, of which it is known now what comes. It has a
     place as a look has for as long as that takes. ``NoLook`` when it cannot."""
-    return _look(f"download {secrets.token_hex(8)}", lambda ssh_config, _stop: Download(
-        remote_store(), task, snapshot, path, ssh_config))
+    return _look(f"download {secrets.token_hex(8)}", lambda config, _stop: Download(
+        remote_store(), task, snapshot, path, config))
 
 
 def file_stream(sent: Download) -> Iterator[bytes]:
@@ -102,7 +108,6 @@ def _logged() -> Iterator[None]:
 
 
 def _look[Found](page: str, look: Callable[[Path | None, StopSignal], Found]) -> Found:
-    ssh_config = Path(current_app.config["SSH_CONFIG_PATH"])
     stop = StopSignal()
     with _lock:
         before = _going.get(page)
@@ -114,7 +119,7 @@ def _look[Found](page: str, look: Callable[[Path | None, StopSignal], Found]) ->
             raise NoLook(_("Other pages are looking on the remote store already; try again when "
                            "they have finished."), 429)
         try:
-            return look(ssh_config if ssh_config.is_file() else None, stop)
+            return look(ssh_config(), stop)
         finally:
             _places.release()
     except CannotLook as exc:

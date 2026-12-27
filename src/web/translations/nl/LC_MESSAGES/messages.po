@@ -205,6 +205,11 @@ msgid "The page was open too long or came from elsewhere. Reload it and try agai
 msgstr "De pagina stond te lang open of kwam ergens anders vandaan. Laad de pagina opnieuw en probeer het nog eens."
 
 #: src/web/dashboard_data.py
+#, python-format
+msgid "%(place)s on the remote store"
+msgstr "%(place)s op de externe opslag"
+
+#: src/web/dashboard_data.py
 msgid "remote store"
 msgstr "externe opslag"
 
@@ -590,6 +595,14 @@ msgstr "Deze map staat niet, of niet meer, op de externe opslag."
 msgid "Stopped: the page asked for something else."
 msgstr "Gestopt: de pagina vroeg om iets anders."
 
+#: src/web/restore_start.py
+msgid "Choose what happens to the current version."
+msgstr "Kies wat er met de huidige versie gebeurt."
+
+#: src/web/restore_start.py
+msgid "A backup or a restore is running; try again when it has finished."
+msgstr "Er wordt een backup gemaakt of iets teruggezet; probeer het opnieuw als dat klaar is."
+
 #: src/web/routes/activity.py
 msgid "Every backup counts again."
 msgstr "Alle backups tellen weer mee."
@@ -824,6 +837,10 @@ msgid "A key named '%(name)s' already exists. Delete it first."
 msgstr "Er is al een sleutel '%(name)s'. Verwijder die eerst."
 
 #: src/web/routes/progress.py
+msgid "Nothing was stopped: the files are being put back already, and that finishes."
+msgstr "Er is niets gestopt: de bestanden worden al teruggezet, en dat gaat door tot het klaar is."
+
+#: src/web/routes/progress.py
 msgid "Nothing was stopped: that run has ended."
 msgstr "Er is niets gestopt: die was al klaar."
 
@@ -998,14 +1015,6 @@ msgstr "Snapshot %(name)s is vastgezet."
 #, python-format
 msgid "Snapshot %(name)s is no longer pinned."
 msgstr "Snapshot %(name)s is niet meer vastgezet."
-
-#: src/web/routes/snapshots.py
-msgid "Choose what happens to the current version."
-msgstr "Kies wat er met de huidige versie gebeurt."
-
-#: src/web/routes/snapshots.py
-msgid "A backup or a restore is running; try again when it has finished."
-msgstr "Er wordt een backup gemaakt of iets teruggezet; probeer het opnieuw als dat klaar is."
 
 #: src/web/routes/ssh_keys.py
 msgid "Key name is required."
@@ -1443,7 +1452,7 @@ msgstr[1] "%(num)s snapshots mislukt"
 msgid "%(run)s · task %(index)s of %(total)s: %(task)s"
 msgstr "%(run)s · taak %(index)s van %(total)s: %(task)s"
 
-#. the file that is being put back now
+#. the file that is being copied now
 #: src/web/static/js/progress.js
 #, python-format
 msgid "at %(path)s"
@@ -1482,14 +1491,6 @@ msgstr "De externe opslag bekijken"
 msgid "No snapshots to send"
 msgstr "Geen snapshots te versturen"
 
-#: src/web/static/js/progress.js src/web/static/js/run_status.js
-msgid "Counting the snapshot"
-msgstr "De snapshot tellen"
-
-#: src/web/static/js/progress.js src/web/static/js/run_status.js
-msgid "Checking the source"
-msgstr "De bron bekijken"
-
 #: src/web/static/js/progress.js src/web/templates/web/_history.html
 msgid "Skipped"
 msgstr "Overgeslagen"
@@ -1520,6 +1521,10 @@ msgstr "Begonnen om %(time)s"
 #: src/web/static/js/progress.js src/web/templates/web/activity.html
 msgid "Stop the check"
 msgstr "Stop de controle"
+
+#: src/web/static/js/progress.js src/web/templates/web/activity.html
+msgid "Stop the restore"
+msgstr "Stop het terugzetten"
 
 #: src/web/static/js/progress.js src/web/templates/web/activity.html
 msgid "Stop the backup"
@@ -1557,6 +1562,11 @@ msgstr "ruimte"
 #: src/web/static/js/run_status.js
 msgid "restore"
 msgstr "terugzetten"
+
+#. the name of a step: copying something from the remote store to this server
+#: src/web/static/js/run_status.js
+msgid "fetch"
+msgstr "ophalen"
 
 #. the name of a step: reading a snapshot again and comparing it
 #: src/web/static/js/run_status.js
@@ -1635,6 +1645,14 @@ msgstr[0] "%(done)s van %(num)s bestand"
 msgstr[1] "%(done)s van %(num)s bestanden"
 
 #: src/web/static/js/run_status.js
+msgid "Checking the source"
+msgstr "De bron bekijken"
+
+#: src/web/static/js/run_status.js
+msgid "Counting the snapshot"
+msgstr "De snapshot tellen"
+
+#: src/web/static/js/run_status.js
 msgid "Starting"
 msgstr "Begint"
 
@@ -1656,6 +1674,10 @@ msgstr "Oude snapshots opruimen"
 #, python-format
 msgid "%(task)s · task %(index)s of %(total)s"
 msgstr "%(task)s · taak %(index)s van %(total)s"
+
+#: src/web/static/js/run_status.js
+msgid "Stopped: nothing was changed"
+msgstr "Gestopt: er is niets veranderd"
 
 #: src/web/static/js/run_status.js
 msgid "Restored"
@@ -1717,6 +1739,10 @@ msgstr "Alle %(total)s taken gelukt"
 #: src/web/static/js/run_status.js
 msgid "Stop the check? It only reads: nothing changes."
 msgstr "De controle stoppen? Die leest alleen: er verandert niets."
+
+#: src/web/static/js/run_status.js
+msgid "Stop the restore? It is still fetching, so nothing at the source has changed."
+msgstr "Het terugzetten stoppen? Het is nog aan het ophalen, dus bij de bron is niets veranderd."
 
 #: src/web/static/js/run_status.js
 msgid "Stop this backup?"
@@ -2039,9 +2065,9 @@ msgid "(optional)"
 msgstr "(optioneel)"
 
 #: src/web/templates/web/_before_block.html src/web/templates/web/_history.html
+#: src/web/templates/web/_restore_card.html
 #: src/web/templates/web/snapshot_compare.html
 #: src/web/templates/web/snapshot_list.html
-#: src/web/templates/web/snapshot_restore.html
 msgid "To"
 msgstr "Naar"
 
@@ -2205,6 +2231,16 @@ msgid "Download %(name)s"
 msgstr "%(name)s downloaden"
 
 #: src/web/templates/web/_folder.html
+#, python-format
+msgid "Restore %(name)s where it came from"
+msgstr "%(name)s terugzetten waar het vandaan kwam"
+
+#: src/web/templates/web/_folder.html
+#, python-format
+msgid "Restore %(name)s"
+msgstr "%(name)s terugzetten"
+
+#: src/web/templates/web/_folder.html
 msgid "Files and folders"
 msgstr "Bestanden en mappen"
 
@@ -2333,6 +2369,10 @@ msgid "Count every backup"
 msgstr "Alle backups tellen"
 
 #: src/web/templates/web/_history.html
+msgid "A file or folder of the remote store put back in the source."
+msgstr "Een bestand of map van de externe opslag die is teruggezet in de bron."
+
+#: src/web/templates/web/_history.html
 msgid "A file or folder put back in the source."
 msgstr "Een bestand of map die is teruggezet in de bron."
 
@@ -2385,6 +2425,13 @@ msgstr "Er is nog niets gedaan voor taak <strong>%(task_name)s</strong>."
 msgid "No runs recorded yet."
 msgstr "Er is nog niets gedaan."
 
+#. the folder a step reads; the header of a column, next to To
+#: src/web/templates/web/_history.html src/web/templates/web/_restore_card.html
+#: src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_list.html
+msgid "From"
+msgstr "Van"
+
 #: src/web/templates/web/_history.html src/web/templates/web/dashboard.html
 #: src/web/templates/web/snapshot_check.html
 #: src/web/templates/web/snapshot_list.html
@@ -2400,14 +2447,6 @@ msgstr "Maandelijkse controle"
 #: src/web/templates/web/snapshot_list.html
 msgid "OK"
 msgstr "OK"
-
-#. the folder a step reads; the header of a column, next to To
-#: src/web/templates/web/_history.html
-#: src/web/templates/web/snapshot_compare.html
-#: src/web/templates/web/snapshot_list.html
-#: src/web/templates/web/snapshot_restore.html
-msgid "From"
-msgstr "Van"
 
 #: src/web/templates/web/_history.html src/web/templates/web/snapshot_list.html
 #: src/web/templates/web/snapshot_remote.html
@@ -2699,9 +2738,31 @@ msgstr "Deze map downloaden"
 
 #: src/web/templates/web/_remote_folder.html
 #: src/web/templates/web/snapshot_browse.html
+msgid "Restore this folder"
+msgstr "Deze map terugzetten"
+
+#: src/web/templates/web/_remote_folder.html
+#: src/web/templates/web/snapshot_browse.html
 #: src/web/templates/web/snapshot_compare.html
 msgid "All snapshots"
 msgstr "Alle snapshots"
+
+#: src/web/templates/web/_remote_restore.html
+#: src/web/templates/web/_restore_card.html src/web/templates/web/activity.html
+#: src/web/templates/web/snapshot_restore.html
+msgid "Restore"
+msgstr "Terugzetten"
+
+#: src/web/templates/web/_remote_restore.html
+#: src/web/templates/web/snapshot_restore.html
+#, python-format
+msgid "Restore %(path)s"
+msgstr "%(path)s terugzetten"
+
+#: src/web/templates/web/_remote_restore.html
+#: src/web/templates/web/snapshot_restore.html
+msgid "Back to the snapshot"
+msgstr "Terug naar de snapshot"
 
 #: src/web/templates/web/_remote_snapshots.html
 msgid "Snapshots on the remote store"
@@ -2732,6 +2793,119 @@ msgstr "Snapshot"
 #, python-format
 msgid "Snapshots of %(task)s on the remote store"
 msgstr "Snapshots van %(task)s op de externe opslag"
+
+#: src/web/templates/web/_restore_card.html
+msgid "Put this folder of the snapshot back where it came from, the way the backup took it: with its content, rights and times."
+msgstr "Zet deze map uit de snapshot terug waar hij vandaan kwam, zoals de backup hem heeft bewaard: met inhoud, rechten en tijden."
+
+#: src/web/templates/web/_restore_card.html
+msgid "Put this file of the snapshot back where it came from, the way the backup took it: with its content, rights and times."
+msgstr "Zet dit bestand uit de snapshot terug waar het vandaan kwam, zoals de backup het heeft bewaard: met inhoud, rechten en tijden."
+
+#: src/web/templates/web/_restore_card.html
+msgid "Everything is fetched from the remote store first. Until all of it is here, nothing at the source changes and you can stop it."
+msgstr "Eerst wordt alles van de externe opslag opgehaald. Tot alles hier is, verandert er niets bij de bron en kun je het stoppen."
+
+#: src/web/templates/web/_restore_card.html
+#, python-format
+msgid "<span class=\"font-monospace\">%(place)s</span> on the remote store"
+msgstr "<span class=\"font-monospace\">%(place)s</span> op de externe opslag"
+
+#: src/web/templates/web/_restore_card.html
+#, python-format
+msgid "<span class=\"font-monospace\">%(target)s</span> on <span class=\"font-monospace\">%(where)s</span>, over SSH as <span class=\"font-monospace\">%(user)s</span>"
+msgstr "<span class=\"font-monospace\">%(target)s</span> op <span class=\"font-monospace\">%(where)s</span>, via SSH als <span class=\"font-monospace\">%(user)s</span>"
+
+#: src/web/templates/web/_restore_card.html
+#, python-format
+msgid "<span class=\"font-monospace\">%(target)s</span> on this machine"
+msgstr "<span class=\"font-monospace\">%(target)s</span> op deze machine"
+
+#: src/web/templates/web/_restore_card.html
+msgid "Not counted: that took too long. The restore counts it first."
+msgstr "Niet geteld: dat duurde te lang. Het terugzetten telt het eerst."
+
+#: src/web/templates/web/_restore_card.html
+#, python-format
+msgid "%(files)s file, %(size)s"
+msgid_plural "%(files)s files, %(size)s"
+msgstr[0] "%(files)s bestand, %(size)s"
+msgstr[1] "%(files)s bestanden, %(size)s"
+
+#: src/web/templates/web/_restore_card.html
+#, python-format
+msgid "At least %(files)s file, %(size)s (still counting when the page was made)"
+msgid_plural "At least %(files)s files, %(size)s (still counting when the page was made)"
+msgstr[0] "Minstens %(files)s bestand, %(size)s (het tellen was nog bezig toen de pagina werd gemaakt)"
+msgstr[1] "Minstens %(files)s bestanden, %(size)s (het tellen was nog bezig toen de pagina werd gemaakt)"
+
+#. the space on the disk
+#: src/web/templates/web/_restore_card.html
+msgid "Room"
+msgstr "Ruimte"
+
+#: src/web/templates/web/_restore_card.html
+#, python-format
+msgid "%(needed)s on this server while it runs, of %(free)s free in <span class=\"font-monospace\">%(folder)s</span>"
+msgstr "%(needed)s op deze server zolang het duurt, van %(free)s vrij in <span class=\"font-monospace\">%(folder)s</span>"
+
+#: src/web/templates/web/_restore_card.html
+#, python-format
+msgid "%(free)s free in <span class=\"font-monospace\">%(folder)s</span> on this server"
+msgstr "%(free)s vrij in <span class=\"font-monospace\">%(folder)s</span> op deze server"
+
+#: src/web/templates/web/_restore_card.html
+msgid "The current version"
+msgstr "De huidige versie"
+
+#: src/web/templates/web/_restore_card.html
+msgid "Replace it"
+msgstr "Vervangen"
+
+#: src/web/templates/web/_restore_card.html
+msgid "The snapshot's files are written over the ones there."
+msgstr "De bestanden uit de snapshot worden over de bestaande heen geschreven."
+
+#: src/web/templates/web/_restore_card.html
+msgid "Files in the folder that are not in the snapshot stay."
+msgstr "Bestanden in de map die niet in de snapshot zitten, blijven staan."
+
+#: src/web/templates/web/_restore_card.html
+msgid "Keep it beside the restored one"
+msgstr "Bewaren naast de teruggezette versie"
+
+#: src/web/templates/web/_restore_card.html
+#, python-format
+msgid "The current folder is renamed first, to <span class=\"font-monospace text-break\">%(aside)s</span> or the time the restore starts, and the snapshot's version takes its place, exactly as it was."
+msgstr "De huidige map krijgt eerst een andere naam, <span class=\"font-monospace text-break\">%(aside)s</span> of de tijd waarop het terugzetten begint, en de versie uit de snapshot komt ervoor in de plaats, precies zoals die was."
+
+#: src/web/templates/web/_restore_card.html
+#, python-format
+msgid "The current file is renamed first, to <span class=\"font-monospace text-break\">%(aside)s</span> or the time the restore starts, and the snapshot's version takes its place."
+msgstr "Het huidige bestand krijgt eerst een andere naam, <span class=\"font-monospace text-break\">%(aside)s</span> of de tijd waarop het terugzetten begint, en de versie uit de snapshot komt ervoor in de plaats."
+
+#: src/web/templates/web/_restore_card.html
+msgid "Mnemosynce first checks that it can write there; when it cannot, it changes nothing and says why. The snapshot is not changed."
+msgstr "Mnemosynce controleert eerst of het daar kan schrijven; als dat niet kan, verandert er niets en zie je waarom. De snapshot blijft ongewijzigd."
+
+#: src/web/templates/web/_restore_card.html
+#, python-format
+msgid "A database dump put back is not the database put back: <a href=\"%(url)s\" target=\"_blank\" rel=\"noopener\" hreflang=\"en\">the recipes</a> say how to load one."
+msgstr "Met het terugzetten van een databasedump is de database zelf nog niet teruggezet: in <a href=\"%(url)s\" target=\"_blank\" rel=\"noopener\" hreflang=\"en\">de recepten (in het Engels)</a> staat hoe je een dump inlaadt."
+
+#: src/web/templates/web/_restore_card.html
+msgid "A backup or a restore is running: a restore can start when it has finished."
+msgstr "Er wordt een backup gemaakt of iets teruggezet: terugzetten kan als dat klaar is."
+
+#: src/web/templates/web/_restore_card.html
+msgid "There is too little room to fetch it. Restore a smaller folder, or make room on this server."
+msgstr "Er is te weinig ruimte om het op te halen. Zet een kleinere map terug, of maak ruimte op deze server."
+
+#. the file or folder that is put back
+#: src/web/templates/web/_restore_card.html
+#: src/web/templates/web/snapshot_check.html
+msgid "What"
+msgstr "Wat"
 
 #: src/web/templates/web/_retention_fields.html
 msgid "Days"
@@ -2999,11 +3173,6 @@ msgstr "Configuratie bewerken"
 #: src/web/templates/web/schedule.html
 msgid "Run now"
 msgstr "Nu starten"
-
-#: src/web/templates/web/activity.html
-#: src/web/templates/web/snapshot_restore.html
-msgid "Restore"
-msgstr "Terugzetten"
 
 #: src/web/templates/web/base.html
 msgid "Skip to the content"
@@ -3749,20 +3918,6 @@ msgstr "Uitgeschakeld"
 msgid "This folder in another snapshot"
 msgstr "Deze map in een andere snapshot"
 
-#: src/web/templates/web/snapshot_browse.html
-msgid "Restore this folder"
-msgstr "Deze map terugzetten"
-
-#: src/web/templates/web/snapshot_browse.html
-#, python-format
-msgid "Restore %(name)s where it came from"
-msgstr "%(name)s terugzetten waar het vandaan kwam"
-
-#: src/web/templates/web/snapshot_browse.html
-#, python-format
-msgid "Restore %(name)s"
-msgstr "%(name)s terugzetten"
-
 #: src/web/templates/web/snapshot_check.html
 #, python-format
 msgid "Check of %(name)s"
@@ -3881,12 +4036,6 @@ msgstr "Verwijderd"
 #: src/web/templates/web/task_space.html
 msgid "Added"
 msgstr "Toegevoegd"
-
-#. the file or folder that is put back
-#: src/web/templates/web/snapshot_check.html
-#: src/web/templates/web/snapshot_restore.html
-msgid "What"
-msgstr "Wat"
 
 #: src/web/templates/web/snapshot_compare.html
 #, python-format
@@ -4139,90 +4288,6 @@ msgstr "Test de verbinding"
 #, python-format
 msgid "Looking in <span class=\"font-monospace text-break\">%(store)s</span>…"
 msgstr "Bezig met kijken in <span class=\"font-monospace text-break\">%(store)s</span>…"
-
-#: src/web/templates/web/snapshot_restore.html
-#, python-format
-msgid "Restore %(path)s"
-msgstr "%(path)s terugzetten"
-
-#: src/web/templates/web/snapshot_restore.html
-msgid "Back to the snapshot"
-msgstr "Terug naar de snapshot"
-
-#: src/web/templates/web/snapshot_restore.html
-msgid "Put this folder of the snapshot back where it came from, the way the backup took it: with its content, rights and times."
-msgstr "Zet deze map uit de snapshot terug waar hij vandaan kwam, zoals de backup hem heeft bewaard: met inhoud, rechten en tijden."
-
-#: src/web/templates/web/snapshot_restore.html
-msgid "Put this file of the snapshot back where it came from, the way the backup took it: with its content, rights and times."
-msgstr "Zet dit bestand uit de snapshot terug waar het vandaan kwam, zoals de backup het heeft bewaard: met inhoud, rechten en tijden."
-
-#: src/web/templates/web/snapshot_restore.html
-#, python-format
-msgid "<span class=\"font-monospace\">%(target)s</span> on <span class=\"font-monospace\">%(where)s</span>, over SSH as <span class=\"font-monospace\">%(user)s</span>"
-msgstr "<span class=\"font-monospace\">%(target)s</span> op <span class=\"font-monospace\">%(where)s</span>, via SSH als <span class=\"font-monospace\">%(user)s</span>"
-
-#: src/web/templates/web/snapshot_restore.html
-#, python-format
-msgid "<span class=\"font-monospace\">%(target)s</span> on this machine"
-msgstr "<span class=\"font-monospace\">%(target)s</span> op deze machine"
-
-#: src/web/templates/web/snapshot_restore.html
-#, python-format
-msgid "%(files)s file, %(size)s"
-msgid_plural "%(files)s files, %(size)s"
-msgstr[0] "%(files)s bestand, %(size)s"
-msgstr[1] "%(files)s bestanden, %(size)s"
-
-#: src/web/templates/web/snapshot_restore.html
-#, python-format
-msgid "At least %(files)s file, %(size)s (still counting when the page was made)"
-msgid_plural "At least %(files)s files, %(size)s (still counting when the page was made)"
-msgstr[0] "Minstens %(files)s bestand, %(size)s (het tellen was nog bezig toen de pagina werd gemaakt)"
-msgstr[1] "Minstens %(files)s bestanden, %(size)s (het tellen was nog bezig toen de pagina werd gemaakt)"
-
-#: src/web/templates/web/snapshot_restore.html
-msgid "The current version"
-msgstr "De huidige versie"
-
-#: src/web/templates/web/snapshot_restore.html
-msgid "Replace it"
-msgstr "Vervangen"
-
-#: src/web/templates/web/snapshot_restore.html
-msgid "The snapshot's files are written over the ones there."
-msgstr "De bestanden uit de snapshot worden over de bestaande heen geschreven."
-
-#: src/web/templates/web/snapshot_restore.html
-msgid "Files in the folder that are not in the snapshot stay."
-msgstr "Bestanden in de map die niet in de snapshot zitten, blijven staan."
-
-#: src/web/templates/web/snapshot_restore.html
-msgid "Keep it beside the restored one"
-msgstr "Bewaren naast de teruggezette versie"
-
-#: src/web/templates/web/snapshot_restore.html
-#, python-format
-msgid "The current folder is renamed first, to <span class=\"font-monospace text-break\">%(aside)s</span> or the time the restore starts, and the snapshot's version takes its place, exactly as it was."
-msgstr "De huidige map krijgt eerst een andere naam, <span class=\"font-monospace text-break\">%(aside)s</span> of de tijd waarop het terugzetten begint, en de versie uit de snapshot komt ervoor in de plaats, precies zoals die was."
-
-#: src/web/templates/web/snapshot_restore.html
-#, python-format
-msgid "The current file is renamed first, to <span class=\"font-monospace text-break\">%(aside)s</span> or the time the restore starts, and the snapshot's version takes its place."
-msgstr "Het huidige bestand krijgt eerst een andere naam, <span class=\"font-monospace text-break\">%(aside)s</span> of de tijd waarop het terugzetten begint, en de versie uit de snapshot komt ervoor in de plaats."
-
-#: src/web/templates/web/snapshot_restore.html
-msgid "Mnemosynce first checks that it can write there; when it cannot, it changes nothing and says why. The snapshot is not changed."
-msgstr "Mnemosynce controleert eerst of het daar kan schrijven; als dat niet kan, verandert er niets en zie je waarom. De snapshot blijft ongewijzigd."
-
-#: src/web/templates/web/snapshot_restore.html
-#, python-format
-msgid "A database dump put back is not the database put back: <a href=\"%(url)s\" target=\"_blank\" rel=\"noopener\" hreflang=\"en\">the recipes</a> say how to load one."
-msgstr "Met het terugzetten van een databasedump is de database zelf nog niet teruggezet: in <a href=\"%(url)s\" target=\"_blank\" rel=\"noopener\" hreflang=\"en\">de recepten (in het Engels)</a> staat hoe je een dump inlaadt."
-
-#: src/web/templates/web/snapshot_restore.html
-msgid "A backup or a restore is running: a restore can start when it has finished."
-msgstr "Er wordt een backup gemaakt of iets teruggezet: terugzetten kan als dat klaar is."
 
 #: src/web/templates/web/snapshots.html
 msgid "The snapshots on the remote store can still be opened."

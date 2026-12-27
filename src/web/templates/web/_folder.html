@@ -25,6 +25,13 @@
                aria-label="{{ _('Download %(name)s', name=e.name) }}"><i class="bi {{ 'bi-file-earmark-zip' if e.kind == 'dir' else 'bi-download' }}" aria-hidden="true"></i></a>
 {%- endmacro %}
 
+{% macro restore(e, url) -%}
+<a href="{{ url }}"
+               class="btn btn-outline-secondary btn-sm"
+               title="{{ _('Restore %(name)s where it came from', name=e.name) }}"
+               aria-label="{{ _('Restore %(name)s', name=e.name) }}"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></a>
+{%- endmacro %}
+
 {# What is called with an entry gives its buttons, when it can have any #}
 {% macro entries(rows) -%}
   {# There may be nothing in it for the keyboard, which then scrolls it itself #}

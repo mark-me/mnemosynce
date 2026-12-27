@@ -83,7 +83,7 @@
     <div id="{{ run_id }}" class="accordion-collapse collapse">
       <div class="accordion-body p-0">
         {% if run.kind in ("restore", "check") %}
-        <p class="small text-body-secondary px-3 pt-2 mb-2">{{ _("A file or folder put back in the source.") if run.kind == "restore" else _("A snapshot read again and compared with another copy.") }}</p>
+        <p class="small text-body-secondary px-3 pt-2 mb-2">{{ _("A file or folder of the remote store put back in the source.") if run.remote else _("A file or folder put back in the source.") if run.kind == "restore" else _("A snapshot read again and compared with another copy.") }}</p>
         {% endif %}
         <div class="table-responsive">
         <table class="table table-sm mb-0 small">

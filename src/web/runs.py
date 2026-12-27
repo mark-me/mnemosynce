@@ -148,11 +148,11 @@ def run_restore(app, restore, work_dir: Path) -> None:
     waits for it, and the task's lock (``hold_task_lock``), so a backup of the
     task from the command line does not run at the same time. It is written
     down in the restores of the run history as it starts, and again as it
-    ends.
+    ends. One from the remote store can be stopped until all is fetched.
 
     Args:
         app: The Flask application.
-        restore: The restore to run.
+        restore: The restore to run, or a ``RemoteRestore``.
         work_dir: The task's folder in the local store, which names its lock.
     """
     try:
@@ -163,12 +163,17 @@ def run_restore(app, restore, work_dir: Path) -> None:
 
 def _run_restore_locked(app, restore, work_dir: Path) -> None:
     """Body of ``run_restore``; the caller holds the run slot."""
+    global _current_restore
     from backup_server.backup_task import hold_task_lock
     from backup_server.database import LogDB
+    from backup_server.remote_restore import RemoteRestore
 
     with app.app_context():
-        state.start(task_name=f"Restore of {restore.path} ({restore.snapshot}) to "
-                              f"{restore.task}", kind="restore")
+        # It can be stopped from the moment it shows
+        with _stop_lock:
+            state.start(task_name=f"Restore of {restore.path} ({restore.snapshot}) to "
+                                  f"{restore.task}", kind="restore", steps=restore.steps)
+            _current_restore = restore
         restore.on_progress = state.restore_progress
         handler = _create_state_handler()
         pkg_logger = _configure_backup_logger(handler)
@@ -180,6 +185,7 @@ def _run_restore_locked(app, restore, work_dir: Path) -> None:
                     restore.task, restore.now(), restore.snapshot, restore.path,
                     f"{restore.login}:{restore.target}" if restore.login else restore.target,
                     "keep" if restore.keep else "replace",
+                    remote=isinstance(restore, RemoteRestore),
                 )
                 with hold_task_lock(work_dir) as locked:
                     if locked:
@@ -191,12 +197,16 @@ def _run_restore_locked(app, restore, work_dir: Path) -> None:
                             "line: nothing was restored. Try again when it has finished."
                         )
                 log_db.end_restore(id_restore, status)
-            state.finish(success=bool(status and status["success"]))
+            # As for a backup: a stop is no failure
+            stopped = bool(status.get("stopped"))
+            state.finish(success=status["success"] or stopped, stopped=stopped)
         except Exception as exc:
             state.add_line(f"[ERROR] {exc}")
             state.finish(success=False)
             logger.error("The restore failed: %s", exc, exc_info=True)
         finally:
+            with _stop_lock:
+                _current_restore = None
             pkg_logger.removeHandler(handler)
 
 
@@ -221,11 +231,12 @@ def close_open_restores(app) -> None:
         logger.warning("Cannot store the restores that were interrupted", exc_info=True)
 
 
-# What is running, so a person can stop it: the signal of a backup, or the check
-# that is going and whether more are to come (the monthly check runs one check per
+# What is running, so a person can stop it: the signal of a backup, a restore, or the
+# check that is going and whether more are to come (the monthly check runs one check per
 # task), with whether they asked to stop the whole run
 _stop_lock = threading.Lock()
 _current_backup: StopSignal | None = None
+_current_restore = None
 _current_check = None
 _checks_left = False
 _stop_checks = threading.Event()
@@ -259,7 +270,8 @@ def run_checks(app, checks: list, *, reserved: bool = True, label: str | None = 
 
 
 def stop_run(run: str | None = None) -> bool:
-    """Stop the backup or the check that is running, with the tasks after it.
+    """Stop the backup or the check that is running, with the tasks after it, or the restore that
+    is still fetching.
 
     Returns at once: the run ends when the step it is on has ended (see
     ``backup_server.stop``).
@@ -279,6 +291,11 @@ def stop_run(run: str | None = None) -> bool:
             state.stop_requested()
             _current_backup.stop()
             return True
+        if _current_restore is not None:
+            stops = _current_restore.stop()
+            if stops:
+                state.stop_requested()
+            return stops
         if _current_check is None and not _checks_left:
             return False
         _stop_checks.set()

@@ -193,6 +193,10 @@ class Restore:
     now: Callable[[], float] = time.time
     status: dict = field(default_factory=dict)
 
+    #: The steps it has, for the progress view, and the one it is at
+    steps = (STEP,)
+    step = STEP
+
     def __post_init__(self) -> None:
         self.login, self.target = target_of(self.dir_source, self.path)
         self.is_dir = self.place.is_dir() and not self.place.is_symlink()
@@ -201,6 +205,11 @@ class Restore:
     def where(self) -> str:
         """The machine of the source, for messages."""
         return self.login.rsplit("@", 1)[1] if self.login else "this machine"
+
+    def stop(self) -> bool:
+        """Ask it to stop; returns whether it does. It finishes, as the source would be left
+        halfway."""
+        return False
 
     def refuse(self, reason: str) -> dict:
         """The status of a restore that does not start, for *reason*; it is
@@ -247,6 +256,8 @@ class Restore:
         if message is None:
             message = self._done_text()
             self._event(message, "step_end", success=True)
+        elif self.status.get("stopped"):
+            self._event(message, "step_end", success=False, stopped=True)
         else:
             self._event(message, "step_end", success=False, level=logging.ERROR)
         self.status["message"] = message
@@ -404,7 +415,7 @@ class Restore:
 
     def _event(self, message: str, event: str, level: int = logging.INFO, **fields) -> None:
         """Log *message* with a progress event, as ``BackupTask._event`` does."""
-        progress = {"event": event, "task": self.task, "step": STEP, **fields}
+        progress = {"event": event, "task": self.task, "step": self.step, **fields}
         logger.log(level, message, extra={"progress": progress})
 
 

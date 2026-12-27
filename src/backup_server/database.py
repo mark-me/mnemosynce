@@ -22,8 +22,8 @@ STEPS = ("backup", "retention", "sync")
 
 # Columns added after the first release, with their type: _migrate adds them
 # to an older database.
-_ADDED_COLUMNS = {"skip_reason": "TEXT", "interrupted": "INTEGER",
-                  "stopped": "INTEGER"}
+_ADDED_COLUMNS = (("task_run", "skip_reason", "TEXT"), ("task_run", "interrupted", "INTEGER"),
+                  ("task_run", "stopped", "INTEGER"), ("restore_run", "remote", "INTEGER"))
 
 _COLUMNS = (
     "id_task, dt_task_start, dt_task_end, success_task, id_step, dt_step_start, "
@@ -251,7 +251,8 @@ class LogDB:
                 mode            TEXT,
                 files           INTEGER,
                 bytes           INTEGER,
-                message         TEXT
+                message         TEXT,
+                remote          INTEGER
             )"""
         )
         # Checks of a snapshot against the remote store or the source (see
@@ -298,23 +299,23 @@ class LogDB:
         ALTER TABLE run in one write transaction: BEGIN IMMEDIATE takes SQLite's
         write lock, so a second caller waits, then finds the column present.
         """
-        if all(self._has_column(column) for column in _ADDED_COLUMNS):
+        if all(self._has_column(table, column) for table, column, _kind in _ADDED_COLUMNS):
             return
         self.db.commit()  # BEGIN fails inside an open transaction
         cursor = self.db.cursor()
         cursor.execute("BEGIN IMMEDIATE")
         try:
-            for column, kind in _ADDED_COLUMNS.items():
-                if not self._has_column(column):
-                    cursor.execute(f"ALTER TABLE task_run ADD COLUMN {column} {kind}")
+            for table, column, kind in _ADDED_COLUMNS:
+                if not self._has_column(table, column):
+                    cursor.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
             self.db.commit()
         except BaseException:
             self.db.rollback()
             raise
 
-    def _has_column(self, column: str) -> bool:
-        """Return True when the task_run table has *column*."""
-        rows = self.db.execute("PRAGMA table_info(task_run)")
+    def _has_column(self, table: str, column: str) -> bool:
+        """Return True when *table* has *column*."""
+        rows = self.db.execute(f"PRAGMA table_info({table})")
         return any(row[1] == column for row in rows)
 
     def add_task_run(self, task_status: dict, interrupted: bool = False) -> None:
@@ -885,13 +886,15 @@ class LogDB:
     # ------------------------------------------------------------------
 
     def start_restore(self, task: str, dt_start: float, snapshot: str, path: str,
-                      dir_to: str, mode: str) -> int:
-        """Write down a restore as it starts; returns its id for ``end_restore``."""
+                      dir_to: str, mode: str, remote: bool = False) -> int:
+        """Write down a restore as it starts, *remote* when it is from the remote store; returns
+        its id for ``end_restore``."""
         with self.db:
             cursor = self.db.execute(
-                """INSERT INTO restore_run (id_task, dt_start, snapshot, path, dir_to, mode)
-                   VALUES (?, ?, ?, ?, ?, ?)""",
-                (task, dt_start, snapshot, path, dir_to, mode),
+                """INSERT INTO restore_run (id_task, dt_start, snapshot, path, dir_to, mode,
+                                            remote)
+                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                (task, dt_start, snapshot, path, dir_to, mode, 1 if remote else 0),
             )
         return cursor.lastrowid
 

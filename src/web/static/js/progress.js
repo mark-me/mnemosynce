@@ -291,22 +291,24 @@
   const stopButton    = document.getElementById("stop-button");
   const backupRows    = document.getElementById("backup-rows");
 
-  // A restore, or a check of snapshots: one step, with the files and bytes
-  // dealt with of all there are
+  // A restore, or a check of snapshots: the step it is at, with the files and
+  // bytes dealt with of all there are. Only a restore can have two: first it
+  // fetches from the remote store
   function renderRestore(snap) {
     const check = snap.kind === "check";
     progressCard.style.display = "";
     backupRows.style.display = "none";
     restoreRow.style.setProperty("display", "flex", "important");
-    restoreLabel.textContent = RunStatus.stepLabel(snap.kind);
+    const steps = snap.steps || [];
+    const step = steps.findLast(s => s.state !== "pending") || steps[0];
+    restoreLabel.textContent = RunStatus.stepLabel(step ? step.name : snap.kind);
     const task = snap.task || {};
     progressTask.textContent = task.total > 1
       ? _("%(run)s · task %(index)s of %(total)s: %(task)s",
           { run: snap.task_name, index: task.index, total: task.total, task: task.name })
       : snap.task_name || RunStatus.stepLabel(snap.kind);
-    const step = (snap.steps || []).find(s => s.name === (check ? "check" : "restore"));
     const r = check ? snap.check : snap.restore;
-    // i18n: the file that is being put back now
+    // i18n: the file that is being copied now
     restoreDetail.textContent = r && r.at ? _("at %(path)s", { path: r.at }) : "";
     if (step && setFinished(step, restoreFill, restoreText, snap)) {
       if (r) restoreText.textContent += ` · ${RunStatus.filesText(r)}`;
@@ -314,7 +316,7 @@
     }
     if (!r) {
       setBar(restoreFill, null);
-      restoreText.textContent = check ? _("Counting the snapshot") : _("Checking the source");
+      restoreText.textContent = RunStatus.beforeCount(step ? step.name : snap.kind);
       return;
     }
     const pct = r.bytes_total ? 100 * r.bytes / r.bytes_total
@@ -332,7 +334,8 @@
     stopButton.disabled = !!(snap && snap.stopping);
     stopButton.querySelector("span").textContent =
       snap && snap.stopping ? _("Stopping…")
-        : snap && snap.kind === "check" ? _("Stop the check") : _("Stop the backup");
+        : { check: _("Stop the check"), restore: _("Stop the restore") }[snap && snap.kind]
+          || _("Stop the backup");
     if (snap && (snap.kind === "restore" || snap.kind === "check")) {
       renderRestore(snap);
       return;

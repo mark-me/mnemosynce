@@ -252,9 +252,9 @@ The engine logs a `progress` dict with the records the web app's progress view f
 
 ### From the remote store — `remote_restore.py` {#remote-restore}
 
-rsync does not copy from one machine to another, so `RemoteRestore`, a `Restore` that takes the remote store in place of a file on disk, has two steps: `FETCH` gets everything to a folder on this server, and `PUT_BACK` is `Restore` as above, from there. `on_step` is called as each starts.
+rsync does not copy from one machine to another, so `RemoteRestore`, a `Restore` that takes the remote store in place of a file on disk, has two steps, each with its [progress events](#progress-events) and its own count: `fetch` gets everything to a folder on this server, and `restore` is `Restore` as above, from there. `Restore.steps` names the steps, and `step` the one it is at.
 
-1. `remote_snapshots.measure()` tells whether it is a file or a folder, and how many files of what size there are, with a dry run of rsync there. It keeps to the snapshot as a look does. `COUNT_LIMIT` is how long that may take; a page gives `RemoteRestore.measure()` a shorter time.
+1. `remote_snapshots.measure()` tells whether it is a file or a folder, and how many files of what size there are, with a dry run of rsync there. It keeps to the snapshot as a look does. `COUNT_LIMIT` is how long that may take; a page gives it less, and with `must_count=False` a folder that takes too long is not an error.
 2. The check of the source comes next, so nothing is fetched for a source that cannot be written. `Restore` does it again once everything is there.
 3. `room_needed()`, the size and a block of the disk for every file, is compared with `room_free()`. With too little nothing is fetched.
 4. rsync fetches to `.in-progress-restore` (`FETCHED`). The path goes in a list, `--files-from=-`, as rsync takes a `*` in an argument for a pattern. Any exit code but 0 ends the restore, also when only one file could not be read. The source has not been touched until then.
@@ -263,7 +263,7 @@ rsync does not copy from one machine to another, so `RemoteRestore`, a `Restore`
 
 **A store that is a folder on this server** is put back from directly, without fetching.
 
-**`stop()`** ends the count or rsync, from another thread, and the status then has `stopped`. Once `PUT_BACK` starts it returns False and the restore finishes, as the source would otherwise be left halfway.
+**`stop()`** ends the count or rsync, from another thread, and the status then has `stopped`. Once `restore` starts it returns False and the restore finishes, as the source would otherwise be left halfway.
 
 ## Checking a snapshot — `check.py`
 

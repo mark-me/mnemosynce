@@ -6,7 +6,7 @@ the dot in the menu.
 GET  /progress/          — moved to the Activity page
 GET  /progress/stream    — SSE stream of log lines and state updates
 GET  /progress/state     — JSON snapshot of the current run state
-POST /progress/stop      — stop the backup or the check that is running
+POST /progress/stop      — stop the backup, the check or the restore that is running
 """
 
 import json
@@ -58,15 +58,21 @@ def index():
 @login_required
 @setup_complete_required
 def stop():
-    """Stop the backup or the check that is running (``runs.stop_run``). A
-    restore cannot be stopped.
+    """Stop the backup, the check or the restore that is running
+    (``runs.stop_run``). A restore that puts back already finishes.
 
     The form names the run its page showed (``run``), so a click that comes
     after that run ended does not stop the next one. ``from`` says which page
     to go back to: ``dashboard``, or the Activity page.
     """
-    if not runs.stop_run(request.form.get("run") or None):
-        flash(_("Nothing was stopped: that run has ended."), "info")
+    run = request.form.get("run") or None
+    if not runs.stop_run(run):
+        now = state.snapshot()
+        if now["active"] and now["kind"] == "restore" and run in (None, now["run"]):
+            flash(_("Nothing was stopped: the files are being put back already, and that "
+                    "finishes."), "info")
+        else:
+            flash(_("Nothing was stopped: that run has ended."), "info")
     back = "dashboard.index" if request.form.get("from") == "dashboard" else "activity.index"
     return redirect(url_for(back))
 

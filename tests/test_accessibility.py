@@ -57,6 +57,8 @@ PAGES = {
     "browse": (DOCS + "2027-03-14/", "snapshots.browse"),
     "snapshots-remote": (DOCS + "remote/", "remote_snapshots.task"),
     "browse-remote": (DOCS + "remote/2027-03-14/?path=taxes/2026", "remote_snapshots.browse"),
+    "restore-remote": (DOCS + "remote/2027-03-14/restore?path=taxes/2026",
+                       "remote_snapshots.restore"),
     "changes": (DOCS + "compare?old=2027-03-08&new=2027-03-15", "snapshots.compare"),
     "restore": (DOCS + "2027-03-14/restore?path=taxes/2026", "snapshots.restore"),
     "pin": (DOCS + "2027-03-15/pin", "snapshots.pin"),
@@ -208,7 +210,7 @@ def _open(page, demo, name: str) -> None:
     if name == "changes":
         page.wait_for_selector("#compare-result:not([hidden])")
     if name.endswith("-remote") and name != "space-remote":
-        page.wait_for_selector("#remote-part table")
+        page.wait_for_selector("#remote-part [data-title]")
     if name == "found":
         page.wait_for_selector("#found tbody tr")
         page.wait_for_selector("#find-stop", state="hidden")

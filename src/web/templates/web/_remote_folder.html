@@ -4,17 +4,24 @@
 <h2 class="visually-hidden" tabindex="-1" data-title="{{ task }} {{ snapshot }}{% if path %} /{{ path }}{% endif %}">{{ snapshot }}{% if path %} /{{ path }}{% endif %}</h2>
 {{ folder.path_bar(snapshot, url_for("remote_snapshots.browse", task=task, snapshot=snapshot), crumbs) }}
 <div class="card shadow-sm">
-  <div class="card-header d-flex align-items-center small">
+  <div class="card-header d-flex flex-wrap align-items-center gap-2 small">
     <span class="text-body-secondary">{{ folder.how_many(shown, total) }}</span>
     <a href="{{ url_for('remote_snapshots.download', task=task, snapshot=snapshot, path=path or none) }}" data-direct
        class="btn btn-sm btn-outline-secondary ms-auto" id="download-folder">
       <i class="bi bi-file-earmark-zip me-1" aria-hidden="true"></i>{{ _("Download this folder") }}
     </a>
-    <a href="{{ url_for('remote_snapshots.task', task=task) }}" class="btn btn-sm btn-outline-secondary ms-2">
+    {% if path %}
+    <a href="{{ url_for('remote_snapshots.restore', task=task, snapshot=snapshot, path=path) }}"
+       class="btn btn-sm btn-outline-secondary" id="restore-folder">
+      <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>{{ _("Restore this folder") }}
+    </a>
+    {% endif %}
+    <a href="{{ url_for('remote_snapshots.task', task=task) }}" class="btn btn-sm btn-outline-secondary">
       <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("All snapshots") }}
     </a>
   </div>
   {% call(e) folder.entries(entries) %}
   {{ folder.download(e, url_for('remote_snapshots.download', task=task, snapshot=snapshot, path=e.path)) }}
+  {{ folder.restore(e, url_for('remote_snapshots.restore', task=task, snapshot=snapshot, path=e.path)) }}
   {% endcall %}
 </div>

@@ -130,14 +130,14 @@
   <div class="card-body py-2">
     <div class="d-flex align-items-center gap-2 mb-2">
       <span class="small fw-semibold" id="progress-task"></span>
-      <!-- A backup and a check can be stopped, a restore cannot -->
+      <!-- A backup and a check can be stopped, and a restore while it fetches -->
       <form method="post" action="{{ url_for('progress.stop') }}" id="stop-form" class="m-0 ms-auto"
             {% if not snap.stoppable %}hidden{% endif %}>
         {{ csrf_field() }}
         <input type="hidden" name="run" value="{{ snap.run or '' }}">
         <button type="submit" class="btn btn-sm btn-outline-danger py-0" id="stop-button"
                 {% if snap.stopping %}disabled{% endif %}>
-          <i class="bi bi-stop-fill me-1" aria-hidden="true"></i><span>{{ _("Stopping…") if snap.stopping else (_("Stop the check") if snap.kind == "check" else _("Stop the backup")) }}</span>
+          <i class="bi bi-stop-fill me-1" aria-hidden="true"></i><span>{{ _("Stopping…") if snap.stopping else {"check": _("Stop the check"), "restore": _("Stop the restore")}.get(snap.kind, _("Stop the backup")) }}</span>
         </button>
       </form>
     </div>

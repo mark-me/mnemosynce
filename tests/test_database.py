@@ -144,7 +144,7 @@ def test_migrate_rechecks_after_another_connection_added_column(tmp_path, monkey
     real_has_column = LogDB._has_column
     calls = {"n": 0}
 
-    def stale_first_check(self, column):
+    def stale_first_check(self, table, column):
         calls["n"] += 1
         if calls["n"] == 1:
             other = sqlite3.connect(file_db)
@@ -152,7 +152,7 @@ def test_migrate_rechecks_after_another_connection_added_column(tmp_path, monkey
             other.commit()
             other.close()
             return False
-        return real_has_column(self, column)
+        return real_has_column(self, table, column)
 
     monkeypatch.setattr(LogDB, "_has_column", stale_first_check)
     with LogDB(str(file_db)) as db:

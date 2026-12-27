@@ -11,6 +11,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### ✨ Added
 
 - **Look on the remote store**: the snapshots of the second copy and their folders open in the web UI, from the Snapshots page and the space page of a task, also when the drive of the local store is not mounted. A file downloads as it is and a folder as a zip, without needing room on this server. It connects only when you choose it, and says why when it cannot ([#341](https://github.com/mark-me/mnemosynce/issues/341))
+- **Restore from the remote store**: a file or folder of the second copy goes back to where it came from in the web UI, also when the local store cannot be used. Everything is fetched to this server first, so when the connection drops nothing at the source has changed, and until then you can stop it. The page says how much room that takes and how much there is ([#342](https://github.com/mark-me/mnemosynce/issues/342))
 
 ### 🩹 Fixed
 
