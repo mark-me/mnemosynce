@@ -13,8 +13,8 @@
     {{ help.page_help(help_page, help_anchor) }}
   </h1>
   {{ choice.store_choice(url_for("snapshots.task", task=task), url_for("remote_snapshots.task", task=task), "remote") }}
-  <a href="{{ url_for('snapshots.index') }}" class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-arrow-left me-1 d-none d-sm-inline" aria-hidden="true"></i>{{ _("All tasks") }}
+  <a href="{{ url_for('snapshots.index') }}" class="btn btn-sm btn-outline-secondary ms-auto" aria-label="{{ _('All tasks') }}">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">{{ _("All tasks") }}</span>
   </a>
 </div>
 
