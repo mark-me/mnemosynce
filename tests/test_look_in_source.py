@@ -29,7 +29,8 @@ def source(tmp_path):
 def test_only_what_was_asked_for_is_listed(source):
     listing = list_source(str(source), ["/b.img"], rules(["conf/app.ini"], ["*.img"]), None,
                           StopSignal(), 5)
-    assert listing.files == {ODD, "c.img", "d.img", "vm/e.img", "vm/conf/app.ini"}
+    assert set(listing.files) == {ODD, "c.img", "d.img", "vm/e.img", "vm/conf/app.ini"}
+    assert listing.files[ODD] == 6 and listing.files["d.img"] == 0
     assert listing.folders == {"", "vm", "vm/conf"}
     assert listing.in_time and not listing.error
 

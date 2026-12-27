@@ -17,8 +17,8 @@ import pytest
 
 from backup_server.backup_task import BackupTask
 from backup_server.config_file import before_backup_errors
+from backup_server.look import look
 from backup_server.proposals import propose
-from backup_server.recognise import look
 from tests.test_dump_settings_databases import IMAGES, docker  # noqa: F401 (fixture)
 
 pytestmark = pytest.mark.functional

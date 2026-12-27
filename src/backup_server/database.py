@@ -5,6 +5,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
+from .large_files import ChangingFile
 from .space import SPACE_STEP
 
 LOCAL = "local"
@@ -153,7 +154,20 @@ class LogDB:
                 PRIMARY KEY (id_task, snapshot)
             )"""
         )
-        # The same for the remote store, as far as it could be counted over
+        # The large files that keep changing (see large_files.py), found in that
+        # count of the local store
+        cursor.execute(
+            """CREATE TABLE IF NOT EXISTS changing_file
+            (   id_task         TEXT,
+                path            TEXT,
+                size            INTEGER,
+                changed         INTEGER,
+                compared        INTEGER,
+                copies          INTEGER,
+                PRIMARY KEY (id_task, path)
+            )"""
+        )
+        # The space again for the remote store, as far as it could be counted over
         # SSH: a figure it could not count is NULL, with the reasons in errors
         # (a JSON list of sentences)
         cursor.execute(
@@ -347,6 +361,14 @@ class LogDB:
             [(task, s["name"], s["added"], s["freed"], s["full_copy"], space["dt_counted"])
              for s in space["snapshots"]],
         )
+        if store == LOCAL:
+            self.db.execute("DELETE FROM changing_file WHERE id_task = ?", (task,))
+            self.db.executemany(
+                "INSERT INTO changing_file (id_task, path, size, changed, compared, copies) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                [(task, f["path"], f["size"], f["changed"], f["compared"], f["copies"])
+                 for f in space.get("changing", [])],
+            )
 
     def last_space(self, store: str = LOCAL) -> dict[str, dict]:
         """Per task its last counting of the space on *store*: ``used``,
@@ -489,6 +511,14 @@ class LogDB:
         ).fetchall()
         keys = ("snapshot", "added", "freed", "full_copy", "dt_counted")
         return [dict(zip(keys, row, strict=True)) for row in rows]
+
+    def changing_files(self, task: str) -> list[ChangingFile]:
+        """The large files of the task that keep changing, as last counted, the
+        ones that take the most first."""
+        rows = self.db.execute(
+            "SELECT path, size, changed, compared, copies FROM changing_file "
+            "WHERE id_task = ? ORDER BY copies DESC, path", (task,))
+        return [ChangingFile(*row) for row in rows]
 
     def _insert_run(self, task_status: dict, interrupted: bool) -> None:
         """Insert one row per step of a run; the caller commits."""

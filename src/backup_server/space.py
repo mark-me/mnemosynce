@@ -66,11 +66,11 @@ def _blocks(st: os.stat_result) -> int:
     return st.st_blocks * 512
 
 
-def _walk(path: str, on_entry: Callable[[os.stat_result], None]) -> None:
-    """Call *on_entry* with the ``lstat`` of *path* and of everything under
+def _walk(path: str, on_entry: Callable[[os.stat_result, str], None]) -> None:
+    """Call *on_entry* with the ``lstat`` and the path of *path* and of everything under
     it, without following symbolic links."""
     st = os.lstat(path)
-    on_entry(st)
+    on_entry(st, path)
     if not stat.S_ISDIR(st.st_mode):
         return
     stack = [path]
@@ -78,13 +78,14 @@ def _walk(path: str, on_entry: Callable[[os.stat_result], None]) -> None:
         with os.scandir(stack.pop()) as entries:
             for entry in entries:
                 st = entry.stat(follow_symlinks=False)
-                on_entry(st)
+                on_entry(st, entry.path)
                 if stat.S_ISDIR(st.st_mode):
                     stack.append(entry.path)
 
 
 def count_task(task_dir: Path, on_snapshot: Callable[[int, int], None] | None = None,
-               check: Callable[[], None] | None = None) -> TaskSpace:
+               check: Callable[[], None] | None = None,
+               on_file: Callable[[str, str, os.stat_result], None] | None = None) -> TaskSpace:
     """Count the space of a task folder.
 
     Args:
@@ -94,6 +95,8 @@ def count_task(task_dir: Path, on_snapshot: Callable[[int, int], None] | None = 
             snapshot is done, for the progress view.
         check: Called for every file; ends the count by raising, as
             ``stop.StopSignal.check`` does.
+        on_file: Called for every file in a snapshot, with the snapshot, the
+            path and the ``lstat``, for what else wants to know about them.
 
     Returns:
         The task's space, with its snapshots oldest first.
@@ -107,7 +110,7 @@ def count_task(task_dir: Path, on_snapshot: Callable[[int, int], None] | None = 
     result = TaskSpace(dt_counted=time.time())
     seen: set[tuple[int, int]] = set()
 
-    def add_used(st: os.stat_result) -> bool:
+    def add_used(st: os.stat_result, _path: str = "") -> bool:
         """Count *st* once for the folder; whether it was new."""
         if check:
             check()
@@ -125,7 +128,8 @@ def count_task(task_dir: Path, on_snapshot: Callable[[int, int], None] | None = 
         links: Counter = Counter()
         sizes: dict[tuple[int, int], tuple[int, int]] = {}
 
-        def on_entry(st: os.stat_result, snapshot=snapshot, links=links, sizes=sizes) -> None:
+        def on_entry(st: os.stat_result, path: str, snapshot=snapshot, links=links,
+                     sizes=sizes) -> None:
             size = _blocks(st)
             snapshot.full_copy += size
             if add_used(st):
@@ -137,6 +141,8 @@ def count_task(task_dir: Path, on_snapshot: Callable[[int, int], None] | None = 
                 key = (st.st_dev, st.st_ino)
                 links[key] += 1
                 sizes[key] = (st.st_nlink, size)
+            if on_file and stat.S_ISREG(st.st_mode):
+                on_file(snapshot.name, path, st)
 
         _walk(str(task_dir / name), on_entry)
         snapshot.freed += sum(size for key, (nlink, size) in sizes.items() if links[key] >= nlink)

@@ -1,11 +1,9 @@
-"""Look in the source of a task for databases and apps whose files cannot just be copied.
+"""Which databases and apps, whose files cannot just be copied, are in the source of a task.
 
-``look(task, stores)`` only reads, by ``look_in_source.py``: it lists the files that tell
-something, reads the first bytes of the ones that can be SQLite databases, and asks Docker which
-container uses which folder. Of a container's settings it takes only the ones in ``_SETTINGS``, by
-name: a password is never asked for.
-
-It ends within ``TIME_LIMIT`` and says what it did not see: ``Look.in_time`` and ``Look.unread``.
+``look.look()`` looks in the source, for what is asked here: the files that tell something
+(``SIGNS``, ``SQLITE_NAMES``), how an SQLite database begins (``BEGINNINGS``), and which container
+uses which folder (``DOCKER``). ``databases()`` says what is there by what it saw. Of a
+container's settings only the ones in ``_SETTINGS`` are asked for, by name: never a password.
 """
 
 import fnmatch
@@ -13,27 +11,10 @@ import json
 import posixpath
 import re
 import shlex
-import time
-from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
-from pathlib import Path
 
-from .backup_task import task_excludes
-from .dumps import dump_errors, dump_path, each_before, is_dump_settings, source_dir
-from .look_in_source import (
-    FOR_SCRIPT,
-    MOST_FILES,
-    TIME_LIMIT,
-    Answer,
-    Listing,
-    ask,
-    is_near,
-    list_source,
-    rules,
-    script,
-)
-from .remote import why_not_used
-from .stop import StopSignal
+from .dumps import dump_path, each_before, source_dir
+from .look_in_source import Answer, Listing, is_near
 
 
 @dataclass(frozen=True)
@@ -80,7 +61,9 @@ KINDS: dict[str, _Kind] = {
                    data=("/data",), command=("redis-cli",)),
 }
 #: The names an SQLite database can have; its first bytes say whether it is one
-_SQLITE_NAMES = ("*.db", "*.db3", "*.sqlite", "*.sqlite3", "*.s3db", "*.sl3")
+SQLITE_NAMES = ("*.db", "*.db3", "*.sqlite", "*.sqlite3", "*.s3db", "*.sl3")
+#: The files and folders that say what is there, for ``look_in_source.rules()``
+SIGNS = {sign for kind in KINDS.values() for sign in kind.files}
 _SAME_FAMILY = {"mysql": "mariadb"}
 
 #: The settings of a container that are read: names, and nothing that is secret
@@ -95,8 +78,11 @@ _FORMAT = (
     + "}}setting {{json .}}\n{{end}}{{end}}"
 )
 
-#: Run on the machine of the source: which files are SQLite, and what Docker runs there
-SCRIPT = script({"sqlite": "SQLite format 3"}, f"""
+#: How an SQLite database begins
+BEGINNINGS = {"sqlite": "SQLite format 3"}
+
+#: Run on the machine of the source: what Docker runs there
+DOCKER = f"""
 if ! command -v docker >/dev/null 2>&1; then
     echo "docker none"
 elif ids=$(docker ps -q 2>/dev/null </dev/null); then
@@ -108,7 +94,7 @@ else
         *) echo "docker off" ;;
     esac
 fi
-""")
+"""
 
 
 @dataclass(frozen=True)
@@ -136,55 +122,27 @@ class Found:
     parts: tuple[str, ...] = ()
 
 
+def can_be_sqlite(listing: Listing) -> list[str]:
+    """The files with the name of an SQLite database, to read how they begin; the ones that are
+    the least deep first."""
+    return [path for path in sorted(listing.files, key=lambda path: (path.count("/"), path))
+            if is_near(posixpath.dirname(path)) and
+            any(fnmatch.fnmatchcase(posixpath.basename(path), name) for name in SQLITE_NAMES)]
+
+
 @dataclass(frozen=True)
-class Look:
-    """What a look in a source found, and what it did not see."""
+class Databases:
+    """The databases and apps in a source, and what could not be seen of them."""
 
     found: list[Found]
-    #: Whether it was done in time
-    in_time: bool = True
-    #: The folders and files it may not read, from the source
-    unread: list[str] = field(default_factory=list)
-    #: Why the source could not be looked in at all
-    error: str | None = None
-    #: ``yes``, ``none`` without Docker, ``refused`` when the login may not use it, ``off`` when
-    #: it does not answer, "" when it was not asked
-    docker: str = ""
-    #: The full path of the source on its machine
-    root: str = ""
+    unread: list[str]
+    #: What Docker said, see ``look.Look``
+    docker: str
 
 
-def look(task: dict, stores: Iterable[str] = (), ssh_config: Path | None = None,
-         stop: StopSignal | None = None, time_limit: float = TIME_LIMIT) -> Look:
-    """Look in the source of a task for databases and apps.
-
-    Args:
-        task: The task; it may be half filled in, but for its ``dir_source``.
-        stores: The local and the remote store, which are left out when they lie in the source.
-        ssh_config: The SSH config that reaches the other machine.
-        stop: Ends the look when it is asked to stop.
-        time_limit: How many seconds it may take.
-
-    Raises:
-        backup_server.stop.Stopped: It was asked to stop.
-    """
-    source = task["dir_source"]
-    if why := why_not_used(source):
-        return Look([], error=why)
-    stop = stop or StopSignal()
-    ends = time.monotonic() + time_limit
-    task = _without_errors(task)
-    only = rules({sign for kind in KINDS.values() for sign in kind.files}, _SQLITE_NAMES)
-    listing = list_source(source, task_excludes(task, stores), only, ssh_config, stop,
-                          time_limit - min(FOR_SCRIPT, time_limit / 2))
-    if listing.error:
-        return Look([], in_time=listing.in_time, error=listing.error)
-
-    files = [path for path in sorted(listing.files, key=lambda path: (path.count("/"), path))
-             if is_near(posixpath.dirname(path)) and
-             any(fnmatch.fnmatchcase(posixpath.basename(path), name) for name in _SQLITE_NAMES)]
-    answer = ask(source, files[:MOST_FILES], SCRIPT, ssh_config, stop,
-                 max(ends - time.monotonic(), 1))
+def databases(listing: Listing, answer: Answer, task: dict) -> Databases:
+    """The databases and apps in what a look saw of the source of *task*, without what the task
+    makes a dump of already."""
     machine = _read_machine(answer)
     found = _by_files(listing)
     unread = [path for path in listing.unread if is_near(path)]
@@ -196,17 +154,7 @@ def look(task: dict, stores: Iterable[str] = (), ssh_config: Path | None = None,
     found += [Found("sqlite", path) for path in answer.begins.get("sqlite", [])]
     found = [one for one in _apps_first(found) if not _is_arranged(one, task)]
     found.sort(key=lambda one: (one.path.count("/"), one.path))
-    return Look(found, in_time=listing.in_time and answer.in_time and len(files) <= MOST_FILES,
-                unread=unread, docker=machine.docker, root=answer.root)
-
-
-def _without_errors(task: dict) -> dict:
-    """The task with only what is right of its ``before_backup``, which can be half typed."""
-    before = [one["before_backup"] for one in each_before(task)]
-    right = [one for one in before
-             if (is_dump_settings(one) and not dump_errors({**task, "before_backup": one}))
-             or (isinstance(one, str) and one.strip())]
-    return {**task, "before_backup": right}
+    return Databases(found, unread, machine.docker)
 
 
 # --- what the machine says ----------------------------------------------------
@@ -256,7 +204,7 @@ def _in(path: str, folder: str) -> bool:
 
 def _by_files(listing: Listing) -> list[Found]:
     """The databases and apps that the files say are there."""
-    there = listing.files | {f"{folder}/" for folder in listing.folders}
+    there = set(listing.files) | {f"{folder}/" for folder in listing.folders}
     found: dict[str, Found] = {}
     for name, kind in KINDS.items():
         folders = [{path[:-len(sign)].rstrip("/") for path in there

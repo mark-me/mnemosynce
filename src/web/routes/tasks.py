@@ -213,7 +213,7 @@ def check():
 @setup_complete_required
 def look():
     """The databases and apps in the source of the form as typed, with what to do about them;
-    null without a source. It only reads, and takes up to ``recognise.TIME_LIMIT`` seconds."""
+    null without a source. It only reads, and takes up to ``look.TIME_LIMIT`` seconds."""
     values = task_form.task_values(request.form)
     return jsonify(look_in({name: value for name, value in values.items() if value is not None}))
 

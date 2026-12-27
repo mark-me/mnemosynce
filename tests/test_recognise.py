@@ -14,7 +14,7 @@ import time
 import pytest
 
 from backup_server import recognise
-from backup_server.recognise import SCRIPT, look
+from backup_server.look import SCRIPT, look
 from backup_server.stop import Stopped, StopSignal
 from tests.test_dump_settings import needs_rsync
 

@@ -167,17 +167,27 @@ What looks in the source of a task, on this machine or over SSH, does so with th
 
 A look takes at most `TIME_LIMIT` seconds, of which `FOR_SCRIPT` are kept for the script. The list that came by then counts. `StopSignal.run()` runs both, so a look can be stopped.
 
+### One look for everything — `look.py` {#look}
+
+`look.look(task, stores, ssh_config, stop)` looks in the source of a task for everything at once, with one list and one login: the databases and apps of [`recognise.py`](#recognise) and the large [virtual disks](#large-files). It gives a `Look`: what it `found`, the `disks`, whether it was `in_time`, what it could not read (`unread`), what Docker said, or the `error` why it could not look at all. The task form shows it. The modules it asks for say what to list and which first bytes to read, and judge what was seen; they do not look themselves.
+
 ### Looking for databases and apps {#recognise}
 
-`recognise.look(task, stores, ssh_config, stop)` looks in the source of a task for databases and apps whose files cannot just be copied. It only reads, and gives a `Look`: what it `found`, whether it was `in_time`, what it could not read (`unread`), what Docker said, or the `error` why it could not look at all. The task form shows it.
+`recognise.databases(listing, answer, task)` says which databases and apps, whose files cannot just be copied, are in what the look saw.
 
-1. **The list.** [`list_source()`](#look-in-source) lists the files that tell something, with `task_excludes()`: what the backup of the task leaves out, from the same function.
-2. **The machine.** `SCRIPT`, for `ask()`, reads the first 15 bytes of the files whose names fit an SQLite database, and asks `docker inspect` for the containers that run. Its format prints of a container's settings only those named in `_SETTINGS`, so a password does not leave the machine. A container is that of a folder when its image fits, the closest mount first, or when it is the only one with exactly that folder.
+1. **The list** has the files in `SIGNS` and `SQLITE_NAMES`, without what the backup of the task leaves out: the excludes are from `task_excludes()`, as for the backup.
+2. **The machine.** The script reads the first 15 bytes of the files whose names fit an SQLite database, and `DOCKER` asks `docker inspect` for the containers that run. Its format prints of a container's settings only those named in `_SETTINGS`, so a password does not leave the machine. A container is that of a folder when its image fits, the closest mount first, or when it is the only one with exactly that folder.
 3. **What it is.** `KINDS` has the files that say that a kind is there. A folder that may not be read is known by the container that keeps its data there. A database that belongs to an app is in the `parts` of the app. What the task makes a dump of already is left out: by its dump settings, or by a command that names the container or the file.
 
 `proposals.propose(look, task)` says what to do about each: a `Proposal` with what goes `before` the backup, the `excludes`, what is `missing`, and a `note` for why not or what to know. It has the commands and patterns of the recipes for the apps (`COMMANDS`, `LEAVE_OUT`); `tests/test_proposals.py` compares them with the guide, so change both. Each dump gets a name that no other dump of the task has.
 
 To add a database or an app, give it a line in `KINDS` and one in `LAYOUTS` of `tests/test_recognise.py`, from the files it really writes, a recipe in `RECIPES`, and a name in `web/found_in_source.py`.
+
+### Large files that keep changing — `large_files.py` {#large-files}
+
+A snapshot keeps a file that changed again as a whole. `large_files.Changes` finds the large ones that do so again and again. It sees every file of the snapshots while [the space](#counting-the-space-spacepy) is counted, by `on_file` of `count_task()`, so no snapshot is read an extra time. A file is one when it takes `LARGE` (1 GB) or more on the disk, is in the newest snapshot, and is another file on the disk than in the snapshot before in at least half of the last `LAST` (7) snapshots that have it, and at least twice. The table `changing_file` keeps them per task, written with the count; `LogDB.changing_files(task)` gives them, with what their copies take together.
+
+`virtual_disks.py` has the ones to expect in a source without snapshots: files of 1 GB or more with the name of a virtual disk that also begin as one. That size is the length of the file, from the list of rsync.
 
 ### Remote sync
 

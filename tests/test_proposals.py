@@ -10,8 +10,9 @@ import yaml
 from backup_server import proposals
 from backup_server.config_file import before_backup_errors
 from backup_server.dumps import dump_path, each_before, is_dump_settings
+from backup_server.look import Look
 from backup_server.proposals import COMMANDS, LEAVE_OUT, RECIPES, propose
-from backup_server.recognise import KINDS, Container, Found, Look
+from backup_server.recognise import KINDS, Container, Found
 from web import found_in_source
 from web.found_in_source import NAMES, look_in
 

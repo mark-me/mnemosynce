@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 import time
 from collections.abc import Callable, Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
 
@@ -26,6 +26,7 @@ from .dumps import (
     is_dump_settings,
     source_dir,
 )
+from .large_files import Changes
 from .locations import store_excludes
 from .remote import remote, why_not_used
 from .retention import Policy, doubtful_dates, last_left, remember
@@ -623,7 +624,8 @@ class BackupTask:
 
     def _count_space(self) -> None:
         """Count the space the task's snapshots take (``space.count_task``),
-        as the step ``space``, into ``status["space"]``.
+        as the step ``space``, into ``status["space"]``, with the large files
+        that keep changing (``large_files.Changes``) in its ``changing``.
 
         The step fails when the task folder cannot be read; the task does
         not, as its backup is done. The error goes into the step's log. A run
@@ -639,8 +641,11 @@ class BackupTask:
         self._begin_step(step_name)
         stopped, reason = False, None
         try:
-            space = count_task(task_dir, check=self._stop.check if self._stop else None)
-            self._status["space"] = space.as_dict()
+            changes = Changes(task_dir)
+            space = count_task(task_dir, check=self._stop.check if self._stop else None,
+                               on_file=changes.see)
+            changing = changes.found([snapshot.name for snapshot in space.snapshots])
+            self._status["space"] = {**space.as_dict(), "changing": list(map(asdict, changing))}
             success = True
             logger.info(
                 "Task '%s' takes %d bytes in %d snapshots, %d bytes as full copies",

@@ -45,6 +45,10 @@ erDiagram
         text id_task PK
         real dt_counted PK
     }
+    changing_file {
+        text id_task PK
+        text path PK
+    }
     remote_snapshot_space {
         text id_task PK
         text snapshot PK
@@ -85,6 +89,7 @@ erDiagram
     TASK ||..o{ restore_run : "was restored"
     TASK ||..o{ check_run : "was checked"
     space_count ||..o{ snapshot_space : "last count, per snapshot"
+    space_count ||..o{ changing_file : "last count, per file"
     remote_space_count ||..o{ remote_snapshot_space : "last count, per snapshot"
 ```
 
@@ -106,6 +111,7 @@ The lines are dotted because the database does not enforce them: there is no tab
 | `space_count` | One count of the space a task takes on the local store | `id_task` + `dt_counted` | History |
 | `snapshot_space` | One snapshot of a task, as last counted | `id_task` + `snapshot` | Current: each count replaces the task's rows |
 | `remote_space_count` | As `space_count`, for the remote store | `id_task` + `dt_counted` | History |
+| `changing_file` | A [large file that keeps changing](backup-engine.md#large-files) of a task, as last counted: what it takes, in how many of the snapshots `compared` it `changed`, and what its `copies` take together | `id_task` + `path` | Current: each count replaces the task's rows |
 | `remote_snapshot_space` | As `snapshot_space`, for the remote store | `id_task` + `snapshot` | Current: each count replaces the task's rows |
 | `store_warning_state` | A store (`local` or `remote`), in the warning that it fills up | `store` | Current |
 | `store_marker` | A store by its path: whether it had its marker, whether it was accepted without, and since when it is refused (see [the backup engine](backup-engine.md#whether-a-store-is-the-one-used-before-store_markerpy)) | `store` | Current |
