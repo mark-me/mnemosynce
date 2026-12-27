@@ -64,6 +64,8 @@ PAGES = {
     "pin": (DOCS + "2027-03-15/pin", "snapshots.pin"),
     "pinned": (DOCS + "2027-03-10/pin", "snapshots.pin"),
     "check": ("/snapshots/nextcloud/checks/1", "snapshots.check_result"),
+    "trial": ("/trials/1", "trials.result"),
+    "trial-failed": ("/dashboard/", "dashboard.index"),
     "editor": ("/config/", "config_editor.editor"),
     "config-history": ("/config/history/", "config_editor.history_list"),
     "config-version": (None, "config_editor.history_version"),

@@ -4,8 +4,9 @@ On the first night of every month the newest snapshot of each task that is
 on the remote store is checked against it (``backup_server.check``), one
 task after the other, as one run. It starts at the first whole hour from
 01:00 to 05:00 at which no backup is scheduled, and waits, like a backup,
-while another run holds the run slot. ``monthly_check: false`` at the top of
-the configuration switches it off.
+while another run holds the run slot. After it a restore of each task is tried
+(``web.trials``). ``monthly_check: false`` at the top of the configuration
+switches off both.
 
 A check that finds a fault, or a monthly check that could not be done, is
 told at once, by email and with a notification (``web.tell``); every check that
@@ -24,6 +25,7 @@ from web import snapshot_browser as browser
 from web.clock import server_zone
 from web.config_file import read_config
 from web.tell import tell
+from web.trials import trials
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +49,8 @@ def catch_up(app, sched, now: datetime | None = None) -> datetime | None:
     The planned check lives in the scheduler's memory only, so a restart
     between 00:05 on the 1st and the check loses it. Up to the end of the
     last hour the check may start at (``NIGHT_HOURS``), it is planned again,
-    unless a monthly check started this night already.
+    unless the trial of a restore, which comes after the check, started this
+    night already.
 
     Returns:
         When it runs, or None when nothing was planned.
@@ -57,17 +60,16 @@ def catch_up(app, sched, now: datetime | None = None) -> datetime | None:
     if now.day != 1 or now < midnight + timedelta(minutes=5) \
             or now.hour > max(NIGHT_HOURS):
         return None
-    db = Path(app.config["DB_PATH"])
-    if db.exists():
-        try:
-            with LogDB(str(db)) as log_db:
-                if log_db.monthly_check_since(midnight.timestamp()):
-                    return None
-        except Exception:
-            logger.warning("Cannot read whether the monthly check ran", exc_info=True)
-            return None
-    logger.info("A restart lost this night's monthly check: it is planned again")
-    return plan_monthly_check(app, sched, now)
+    try:
+        checked, tried = _began(app, midnight)
+    except Exception:
+        logger.warning("Cannot read whether the monthly check ran", exc_info=True)
+        return None
+    if tried:
+        return None
+    logger.info("A restart lost this night's monthly %s: it is planned again",
+                "trial of a restore" if checked else "check")
+    return plan_monthly_check(app, sched, now, check=not checked)
 
 
 def enabled(config: dict) -> bool:
@@ -75,8 +77,12 @@ def enabled(config: dict) -> bool:
     return config.get("monthly_check", True) is not False
 
 
-def plan_monthly_check(app, sched, now: datetime | None = None) -> datetime | None:
+def plan_monthly_check(app, sched, now: datetime | None = None,
+                       check: bool = True) -> datetime | None:
     """Add this night's check at the first free hour (``free_hour``).
+
+    Args:
+        check: False for the trial of a restore alone.
 
     Returns:
         When it runs, or None when the monthly check is switched off.
@@ -90,7 +96,7 @@ def plan_monthly_check(app, sched, now: datetime | None = None) -> datetime | No
     # After a restart in the night (catch_up) the free hour may have gone by
     at = max(now.replace(hour=hour, minute=0, second=0, microsecond=0),
              now + timedelta(minutes=1))
-    sched.add_job(run_monthly_check, "date", run_date=at, args=[app], id=_RUN_JOB,
+    sched.add_job(run_monthly_check, "date", run_date=at, args=[app, check], id=_RUN_JOB,
                   replace_existing=True, misfire_grace_time=6 * 3600)
     logger.info("The monthly check runs at %s", at.strftime("%Y-%m-%d %H:%M %Z"))
     return at
@@ -153,22 +159,38 @@ def monthly_checks(app, config: dict | None = None) -> list[Check]:
     return checks
 
 
-def run_monthly_check(app) -> None:
-    """Check the newest snapshot of each task against the remote store,
-    waiting for the run slot as a scheduled backup does."""
+def run_monthly_check(app, check: bool = True) -> None:
+    """Check the newest snapshot of each task against the remote store, and then try a restore of
+    each, waiting for the run slot as a scheduled backup does.
+
+    Args:
+        check: False to try a restore alone, as the check began before a restart.
+    """
     from web import runs
 
     config = read_config(app)
     if not enabled(config):
         return
-    checks = monthly_checks(app, config)
-    if not checks:
-        logger.info("The monthly check found no snapshots to check")
-        return
-    logger.info("The monthly check starts: %d task(s)", len(checks))
-    runs.run_checks(app, checks, reserved=False,
-                         label=f"Monthly check of {len(checks)} task"
-                               f"{'' if len(checks) == 1 else 's'} against the remote store")
+    if check and (checks := monthly_checks(app, config)):
+        logger.info("The monthly check starts: %d task(s)", len(checks))
+        label = (f"Monthly check of {len(checks)} task{'' if len(checks) == 1 else 's'} against "
+                 "the remote store")
+        if not runs.run_checks(app, checks, reserved=False, label=label):
+            logger.info("The monthly check was stopped, so no restore is tried")
+            return
+    if found := trials(app, config, monthly=True):
+        logger.info("The monthly trial of a restore starts")
+        runs.run_trials(app, found, reserved=False, label="Monthly trial of a restore")
+
+
+def _began(app, midnight: datetime) -> tuple[bool, bool]:
+    """Whether the monthly check, and the monthly trial of a restore, began since *midnight*."""
+    db = Path(app.config["DB_PATH"])
+    if not db.exists():
+        return False, False
+    since = midnight.timestamp()
+    with LogDB(str(db)) as log_db:
+        return log_db.monthly_check_since(since), log_db.trials.monthly_since(since)
 
 
 def tell_checks(app, statuses: list[dict]) -> bool:

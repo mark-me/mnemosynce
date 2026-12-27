@@ -248,7 +248,7 @@ def _report(
     new copy of the settings, which the email says when there is one.
     """
     notices = log_db.unreported_notices()
-    checks = log_db.unreported_checks()
+    checks, trials = log_db.unreported_checks(), log_db.trials.unreported()
     chosen = of_config(backup)
     # Made before the report, which adds the steps that did not run
     with speaking(chosen):
@@ -260,7 +260,7 @@ def _report(
         try:
             with speaking(chosen):
                 emailed = _email_report(backup, addresses, settings, log_db, lst_task_status,
-                                        notices, checks, run_log_path, no_copy)
+                                        notices, checks, run_log_path, no_copy, trials)
         except Exception:
             # Such as a full disk, where the logs are zipped: the notification still goes
             logger.exception("Could not make the back-up report")
@@ -274,16 +274,17 @@ def _report(
     nobody = addresses is None and find_notifier(settings) == (None, None)
     if emailed or told or nobody:
         log_db.mark_reported([notice["id"] for notice in notices])
-    # A notification does not name the checks: they wait for an email. A check
-    # that found a fault was told when it ended.
+    # A notification does not name the checks and the trials: they wait for an
+    # email. One that failed was told when it ended.
     if emailed or addresses is None:
         log_db.mark_checks_reported([check["id"] for check in checks])
+        log_db.trials.mark_reported([trial["id"] for trial in trials])
 
 
 def _email_report(
     backup: dict, addresses: tuple[str, str], settings: Mapping[str, str], log_db: LogDB,
     lst_task_status: list, notices: list, checks: list, run_log_path: Path,
-    no_copy: str | None = None,
+    no_copy: str | None = None, trials: list | None = None,
 ) -> bool | None:
     """Email the report of the run, when ``email_when`` asks for one.
 
@@ -317,7 +318,7 @@ def _email_report(
         app_log=run_log_path,
     )
     return email.send_mail(lst_task_status=lst_task_status, notices=notices, checks=checks,
-                           no_copy=no_copy)
+                           no_copy=no_copy, trials=trials)
 
 
 if __name__ == "__main__":

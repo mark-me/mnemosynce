@@ -133,6 +133,7 @@ _TEXTS = (
        "with."),
     N_("Snapshot %(snapshot)s has no file of at most %(size)s, so there is nothing to try."),
     N_("The trial was stopped."),
+    N_("Interrupted: Mnemosynce stopped during the trial"),
     N_("The trial stopped on an error: %(error)s"),
     N_("the login may not read there"),
     N_("A run of task '%(task)s' is going, from the command line: nothing was tried. "
@@ -202,6 +203,9 @@ _TEXTS = (
     N_("Check of %(snapshot)s of %(task)s against the remote store"),
     N_("Check of %(snapshot)s of %(task)s against the source"),
     N_("Monthly check of %(tasks)s against the remote store"),
+    N_("Trial of a restore of %(task)s"),
+    N_("Monthly trial of a restore"),
+    N_("The copy of the settings"),
     # The mail server (backup_server.mail_server)
     N_("%(server)s (not encrypted)"),
     N_("%(server)s (not encrypted, no login)"),
@@ -541,5 +545,7 @@ def step_name(name: str) -> str:
         "fetch": _("fetch"),
         # i18n: the name of a step: reading a snapshot again and comparing it
         "check": _("check"),
+        # i18n: the name of a step: fetching a few files to see whether a restore works
+        "trial": _("trial"),
     }
     return names.get(name, name)

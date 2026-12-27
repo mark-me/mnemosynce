@@ -214,6 +214,23 @@
 </div>
 {% endif %}
 
+{# ── The last trials of a restore: which one did not go well ─────────── #}
+{% if tried and tried.failed %}
+<div class="alert alert-warning d-flex align-items-start gap-2" role="alert" id="trial-failed">
+  <i class="bi bi-life-preserver mt-1" aria-hidden="true"></i>
+  <div class="text-break">
+    <strong>{{ _("The last trial of a restore did not go well:") }}</strong>
+    <ul class="mb-0 ps-3">
+      {% for one in tried.failed %}
+      <li>{{ one.name }}: {{ one.message | stored }}
+        <a href="{{ url_for('trials.result', id_trial=one.id) }}" class="alert-link">{{ _("See the trial") }}</a></li>
+      {% endfor %}
+    </ul>
+    {{ help.help_link("user/checking", "trying-a-restore", _("Trying a restore in the documentation")) }}
+  </div>
+</div>
+{% endif %}
+
 {% if late %}
 <div class="alert alert-danger d-flex align-items-start gap-2" role="alert" id="late-tasks">
   <i class="bi bi-hourglass-bottom mt-1" aria-hidden="true"></i>
@@ -404,6 +421,12 @@
       </tbody>
     </table>
   </div>
+  {% if tried and not tried.failed %}
+  <div class="card-footer small text-body-secondary" id="trial-ok">
+    <i class="bi bi-life-preserver me-1" aria-hidden="true"></i>{% trans when=tried.when %}A restore was last tried on {{ when }}, and it works.{% endtrans %}
+    {{ help.help_link("user/checking", "trying-a-restore", _("Trying a restore in the documentation")) }}
+  </div>
+  {% endif %}
 </div>
 {% endif %}
 

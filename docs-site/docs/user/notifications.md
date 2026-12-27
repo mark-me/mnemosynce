@@ -16,6 +16,7 @@ By email, with a [push notification](#push-notifications) through ntfy, Gotify o
 | [A backup stopped](monitoring.md#a-backup-that-stopped) | Yes | Yes |
 | [A store fills up](space.md#the-local-store) | Yes | Yes |
 | [A check of a snapshot](checking.md) found a fault, or the monthly check could not be done | Yes | Yes |
+| [A trial of a restore](checking.md#trying-a-restore) failed, or the monthly trial could not be done | Yes | Yes |
 | An email could not be sent | | Yes |
 | A run went well, or the week is over | As [`email_when`](#email-reports) says | No |
 
@@ -189,7 +190,7 @@ Mnemosynce can send a short message to your phone or another service when someth
     }
     ```
 
-    `event` is `run_failed`, `configuration`, `backups_stopped`, `store`, `check`, `email_failed` or `test`. `problem` is `false` when a warning is over, and for a test.
+    `event` is `run_failed`, `configuration`, `backups_stopped`, `store`, `check`, `trial`, `email_failed` or `test`. `problem` is `false` when a warning is over, and for a test.
 
 !!! warning "A public server reads along"
 

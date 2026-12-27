@@ -26,6 +26,9 @@ class NothingToTry(Ended):
 class TrialRun:
     """One trial. ``run()`` never raises; ``stop()`` ends it, from another thread."""
 
+    #: The task that is tried, "" for a trial of something else
+    task: str
+
     def __init__(self, monthly: bool, now: Callable[[], float] = time.time) -> None:
         """
         Args:

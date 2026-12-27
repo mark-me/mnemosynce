@@ -22,6 +22,7 @@ The dashboard is the default home after setup. It shows:
 - **A store that is not the one used before** — a warning when the drive of a store may not be mounted (see [A drive that is not mounted](#drive-not-mounted))
 - **A source without files** — a warning when the drive of a task's source may not be mounted (see [A source without files](#source-empty))
 - **Local and remote store** — for each, its free space, what backups and other data take, and how fast it fills (see [the local store](space.md#the-local-store) and [the remote store](space.md#the-remote-store))
+- **A trial of a restore that failed** — a warning with what did not go well (see [Trying a restore](checking.md#trying-a-restore)); when all went well, below the tasks is when it was last tried
 - **Per-task table** — every task in your configuration with the result of its last backup and when that was, how long a run usually takes (the middle value of its last five successful runs; its hint shows each step), the space its snapshots take (see [Where the space goes](space.md)), and buttons to start it and to open its snapshots and its history. A task that has not run yet shows *Not run yet*. A task that is only in the history, as you removed or renamed it, is at the end
 - **Recent runs** — the five most recent task runs, one line each. When a run did not go well, a badge per step says where: the red one is where it went wrong, and a step that did not run because of it is grey
 
@@ -50,9 +51,9 @@ In the task table the task that runs is marked *Running* with its step, and the 
 
 When the run ends, the card says how it went, *Backup finished*, *Backup stopped* or *Backup failed* with the tasks that failed, and the line at the top, the task table and the recent runs show how it went without reloading the page. Close the card with ×.
 
-A [restore](restoring.md#putting-a-file-back-where-it-came-from) shows in the same card, as *Restore running*, with the files it has done of how many, and a [check of a snapshot](checking.md) as *Check running*, with the files it has read.
+A [restore](restoring.md#putting-a-file-back-where-it-came-from) shows in the same card, as *Restore running*, with the files it has done of how many, and a [check of a snapshot](checking.md) as *Check running*, with the files it has read. A [trial of a restore](checking.md#trying-a-restore) shows as *Trial running*.
 
-On every page, a green dot next to **:lucide-activity: Activity** in the menu shows that a backup, a restore or a check is running. The page checks every two seconds while a backup runs, and every fifteen seconds otherwise, so a scheduled run shows up within a quarter of a minute; it does not check while its tab is in the background.
+On every page, a green dot next to **:lucide-activity: Activity** in the menu shows that something is running. The page checks every two seconds while a backup runs, and every fifteen seconds otherwise, so a scheduled run shows up within a quarter of a minute; it does not check while its tab is in the background.
 
 ### Stopping a backup
 
@@ -192,6 +193,7 @@ A card shows how far the task that is running has got. A run of all tasks says w
 
 - **Restore** — for a [restore](restoring.md#putting-a-file-back-where-it-came-from), instead of the two bars above: the files and bytes it has done, of all it puts back, and below the bar the path it is at. Files that are the same already count as done. One [from the remote store](restoring.md#putting-back-from-the-remote-store) fetches first, with a bar of its own, and **:lucide-square: Stop the restore** ends it until then.
 - **Check** — for a [check of a snapshot](checking.md): the files and bytes of the snapshot read, of all it holds, which it counts first. The monthly check says which task it is on. **:lucide-square: Stop the check**, above the bar, ends it, and the tasks after it in a monthly check.
+- **Trial** — for a [trial of a restore](checking.md#trying-a-restore): only that it is fetching and comparing, and which task it is on, as it is usually done in a minute or so. **:lucide-square: Stop the trial** ends it.
 
 **:lucide-square: Stop the backup**, above the bars, [stops the run](#stopping-a-backup).
 
@@ -221,7 +223,7 @@ Below what runs now is every run, which you can filter by task. **Full history**
 
 A [restore](restoring.md#putting-a-file-back-where-it-came-from) is in the history too, marked *Restore*, with one step: from which snapshot and path, and whether of the remote store, to where, and what it did or why it failed. A restore does not count as a run of the task: not in its success rate, not for the [warning when backups stopped](#a-backup-that-stopped), and not in the reports.
 
-A [check of a snapshot](checking.md) is in the history as well, marked *Check*, or *Monthly check* for the one that runs by itself: which snapshot against what, the files and bytes read, and what it found, with a link to each difference by path. It does not count as a run of the task either.
+A [check of a snapshot](checking.md) is in the history as well, marked *Check*, or *Monthly check* for the one that runs by itself: which snapshot against what, the files and bytes read, and what it found, with a link to each difference by path. It does not count as a run of the task either. Nor does a [trial of a restore](checking.md#trying-a-restore), marked *Trial* or *Monthly trial*, with a link to the files and databases that came back.
 
 #### Counting from a moment you choose {#counting-from-a-moment}
 

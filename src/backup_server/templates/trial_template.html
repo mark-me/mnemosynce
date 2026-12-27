@@ -1,0 +1,26 @@
+{% extends "_layout.html" %}
+{% block title %}Mnemosynce — {% trans %}Trial of a restore{% endtrans %}{% endblock %}
+{% block kind %}{% trans %}Trial of a restore{% endtrans %}{% endblock %}
+{% block body %}
+
+              {% for trial in trials %}
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;border-collapse:collapse;border:1px solid #f1aeb5;border-radius:6px;background-color:#f8d7da;">
+                <tr>
+                  <td style="padding:12px 14px;">
+                    <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#58151c;">{{ trial.what }}</p>
+                    <p style="margin:0 0 8px;font-size:13px;color:#58151c;overflow-wrap:anywhere;">{{ trial.text }}</p>
+                    {% for text in trial.databases %}
+                    <p style="margin:0 0 6px;font-size:13px;color:#58151c;overflow-wrap:anywhere;">{{ text }}</p>
+                    {% endfor %}
+                    {% for d in trial.differences %}
+                    <p style="margin:0 0 2px;font-size:12px;color:#58151c;font-family:monospace;overflow-wrap:anywhere;">{{ d.kind }}: {{ d.path }}</p>
+                    {% endfor %}
+                    <p style="margin:8px 0 0;font-size:12px;color:#6c757d;">{% if trial.monthly %}{% trans when=trial.when %}The monthly trial, {{ when }}{% endtrans %}{% else %}{{ trial.when }}{% endif %}</p>
+                  </td>
+                </tr>
+              </table>
+              {% endfor %}
+
+              <p style="margin:0 0 20px;color:#495057;font-size:14px;">{% trans %}Mnemosynce fetched a few files from the remote store, as a restore does. Not everything came back as it should. Nothing was changed: not in the snapshots, and not at the source.{% endtrans %}</p>
+              <p style="margin:0;color:#343a40;font-size:14px;">{% trans %}Kind regards,{% endtrans %}<br>{% trans %}Your back-up system{% endtrans %}</p>
+{% endblock %}

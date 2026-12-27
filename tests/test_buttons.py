@@ -29,6 +29,7 @@ FILLED = {
     "snapshot-tasks": None, "snapshots": "Find", "found": "Find", "browse": None,
     "snapshots-remote": None, "browse-remote": None, "restore-remote": "Restore",
     "changes": "Compare", "restore": "Restore", "check": None,
+    "trial": None, "trial-failed": None,
     "pin": "Pin the snapshot", "pinned": "Save the note",
     "editor": "Save", "config-history": None, "config-version": "Put this version back",
     "general": "Save", "tasks": "Add a task", "tasks-found": "Add a task",

@@ -1,4 +1,4 @@
-{#- What ran: the backups, restores and checks, all or of one task. The Activity page has it, and
+{#- What ran: the backups, restores, checks and trials, all or of one task. The Activity page has it, and
     puts it in again when a run ends (js/activity.js). -#}
 {% import "web/_help.html" as help %}
 <!-- Task filter -->
@@ -20,7 +20,7 @@
 {% endif %}
 
 {% if summary.has_runs %}
-<!-- The backup runs counted; a restore or a check is no backup -->
+<!-- The backup runs counted; a restore, a check or a trial is no backup -->
 <p class="d-flex flex-wrap column-gap-3 row-gap-1 mb-1" id="run-counts">
   <span>{% trans count=summary.total_runs %}<strong>{{ count }}</strong> backup{% pluralize %}<strong>{{ count }}</strong> backups{% endtrans %}</span>
   <span><i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i>{% trans count=summary.successful_runs %}<strong>{{ count }}</strong> successful{% endtrans %}</span>
@@ -72,7 +72,7 @@
           {# Interrupted and stopped have a badge below #}
           {% if not run.interrupted and not run.stopped %}<span class="visually-hidden">{{ _("Succeeded") if run.success else (_("Running") if run.going else _("Failed")) }}:</span>{% endif %}
           <span class="fw-semibold small flex-shrink-0">{{ run.task }}</span>
-          {% if run.kind != "backup" %}<span class="badge text-bg-info">{{ _("Monthly check") if run.monthly else run.kind | step_name | capitalize }}</span>{% endif %}
+          {% if run.kind != "backup" %}<span class="badge text-bg-info">{{ {"check": _("Monthly check"), "trial": _("Monthly trial")}[run.kind] if run.monthly else run.kind | step_name | capitalize }}</span>{% endif %}
           <span class="text-body-secondary small d-none d-sm-inline">{{ run.started }}</span>
           {% if run.interrupted %}<span class="badge bg-warning text-dark">{{ _("Interrupted") }}</span>{% endif %}
           {% if run.stopped %}<span class="badge bg-secondary">{{ _("Stopped") }}</span>{% endif %}
@@ -82,8 +82,8 @@
     </h3>
     <div id="{{ run_id }}" class="accordion-collapse collapse">
       <div class="accordion-body p-0">
-        {% if run.kind in ("restore", "check") %}
-        <p class="small text-body-secondary px-3 pt-2 mb-2">{{ _("A file or folder of the remote store put back in the source.") if run.remote else _("A file or folder put back in the source.") if run.kind == "restore" else _("A snapshot read again and compared with another copy.") }}</p>
+        {% if run.kind != "backup" %}
+        <p class="small text-body-secondary px-3 pt-2 mb-2">{{ _("A file or folder of the remote store put back in the source.") if run.remote else _("A file or folder put back in the source.") if run.kind == "restore" else _("Fetched from the remote store, to see whether a restore works.") if run.kind == "trial" else _("A snapshot read again and compared with another copy.") }}</p>
         {% endif %}
         <div class="table-responsive">
         <table class="table table-sm mb-0 small">
@@ -145,11 +145,16 @@
               <td colspan="6" class="text-body-secondary small ps-4">{{ step.message | stored }}</td>
             </tr>
             {% endif %}
-            {% if step.id_check and not step.going %}
+            {% if step.id and not step.going %}
             <tr>
               <td colspan="6" class="small ps-4">
-                <a href="{{ url_for('snapshots.check_result', task=run.task, id_check=step.id_check) }}">
+                {% if run.kind == "trial" %}
+                <a href="{{ url_for('trials.result', id_trial=step.id) }}">
+                  <i class="bi bi-list-ul me-1" aria-hidden="true"></i>{{ _("What came back") }}</a>
+                {% else %}
+                <a href="{{ url_for('snapshots.check_result', task=run.task, id_check=step.id) }}">
                   <i class="bi bi-list-ul me-1" aria-hidden="true"></i>{{ _("What the check found, file by file") }}</a>
+                {% endif %}
               </td>
             </tr>
             {% endif %}

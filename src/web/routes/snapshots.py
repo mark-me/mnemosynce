@@ -23,7 +23,6 @@ import json
 import logging
 import mimetypes
 import os
-import threading
 from datetime import date
 from pathlib import Path
 
@@ -55,6 +54,7 @@ from web.clock import show_unix
 from web.config_file import read_config, task_named
 from web.dashboard_data import format_bytes
 from web.i18n import _
+from web.messages import busy_text
 from web.setup_guard import setup_complete_required
 from web.snapshot_folder import as_page, can_be_asked, download_headers, download_name
 from web.snapshot_stores import is_gone, local_store, ssh_config, task_names
@@ -334,17 +334,9 @@ def check_start(task: str, snapshot: str):
         dir_source=_task_config(task_dir.name)["dir_source"], dir_remote=remote,
         ssh_config_file=ssh_config(),
     )
-    if not runs.try_reserve_run():
-        flash(_("A backup, a restore or a check is running; try again when it has finished."),
-              "warning")
+    if not runs.start_in_background(runs.run_checks, current_app._get_current_object(), [check]):
+        flash(busy_text(), "warning")
         return redirect(back)
-    app = current_app._get_current_object()
-    try:
-        threading.Thread(target=runs.run_checks, args=(app, [check]),
-                         daemon=True, name="check").start()
-    except Exception:
-        runs.release_run()
-        raise
     return redirect(url_for("activity.index"))
 
 

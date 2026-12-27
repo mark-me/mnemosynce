@@ -1,0 +1,22 @@
+{{ _("Hi there,") }}
+
+{% for trial in trials %}
+{% if trial.monthly %}
+{{ _("%(what)s, by the monthly trial of a restore on %(when)s:", what=trial.what, when=trial.when) }}
+{% else %}
+{{ _("%(what)s, by the trial of a restore on %(when)s:", what=trial.what, when=trial.when) }}
+{% endif %}
+{{ trial.text }}
+
+{% for text in trial.databases %}
+    - {{ text }}
+{% endfor %}
+{% for d in trial.differences %}
+    - {{ d.kind }}: {{ d.path }}
+{% endfor %}
+
+{% endfor %}
+{{ _("Mnemosynce fetched a few files from the remote store, as a restore does. Not everything came back as it should. Nothing was changed: not in the snapshots, and not at the source.") }}
+
+{{ _("Kind regards,") }}
+{{ _("Your back-up system") }}

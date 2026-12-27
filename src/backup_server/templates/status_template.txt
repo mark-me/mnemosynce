@@ -34,6 +34,8 @@
     - {{ _("%(snapshot)s against %(against)s (%(when)s)", snapshot=line.task ~ " " ~ line.snapshot, against=line.against, when=line.when) }}: {{ _("OK") if line.ok else _("PROBLEM") }}. {{ line.text }}
 {% endfor %}
 
+{% endif %}{% if trials %}{% set trials_heading = _("Trials of a restore since the last report") %}
+{% include "_trials.txt" %}
 {% endif %}{% if no_copy %}
 {{ _("No new copy of the settings on the remote store") }}:
     - {{ no_copy }}

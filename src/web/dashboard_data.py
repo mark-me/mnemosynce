@@ -30,13 +30,16 @@ from backup_server.database import (
     INTERRUPTED_RESTORE,
     INTERRUPTED_STEP,
     NOT_REACHED_STEP,
+    REMOTE,
 )
 from backup_server.pins import PINNED_TODAY
 from backup_server.remote_restore import STOPPED_RESTORE
 from backup_server.space import NO_SNAPSHOT
 from backup_server.stop import NOT_RUN_STEP, PREVIOUS_FAILED, STOPPED_SPACE, STOPPED_STEP
+from backup_server.trial_log import INTERRUPTED_TRIAL
 from web.clock import show_unix
 from web.i18n import _, language
+from web.messages import tried_name
 
 # The steps the task table shows how long they usually take
 STEP_ESTIMATES = ("backup", "retention", "sync", "space")
@@ -162,8 +165,8 @@ def get_summary(db_path: Path, task_name: str | None = None) -> dict:
 
 
 def get_last_results(db_path: Path) -> dict[str, dict]:
-    """How the last backup of each task went, for the dashboard. A restore or a check is not a
-    backup.
+    """How the last backup of each task went, for the dashboard. A restore, a check or a
+    trial is not a backup.
 
     Returns:
         dict[str, dict]: Per task that ever ran ``last``, its last run, and ``counts``, the last
@@ -207,9 +210,10 @@ def get_task_history(db_path: Path, task_name: str | None = None, limit: int = 5
         return []
 
     run_rows, step_rows = _fetch_run_and_step_rows(db_path, task_name, limit)
-    restores = _restore_runs(db_path, task_name, limit) + _check_runs(db_path, task_name, limit)
+    others = [run for read in (_restore_runs, _check_runs, _trial_runs)
+              for run in read(db_path, task_name, limit)]
     if not run_rows:
-        return sorted(restores, key=lambda run: run["dt"], reverse=True)[:limit]
+        return sorted(others, key=lambda run: run["dt"], reverse=True)[:limit]
 
     steps_by_run = _index_steps_by_run(step_rows)
 
@@ -239,8 +243,8 @@ def get_task_history(db_path: Path, task_name: str | None = None, limit: int = 5
                 "dt": r["dt_task_start"],
             }
         )
-    if restores:
-        runs = sorted(runs + restores, key=lambda run: run["dt"], reverse=True)[:limit]
+    if others:
+        runs = sorted(runs + others, key=lambda run: run["dt"], reverse=True)[:limit]
     return runs
 
 
@@ -248,18 +252,8 @@ def _restore_runs(db_path: Path, task_name: str | None, limit: int) -> list[dict
     """The latest restores (``LogDB.start_restore``), in the form of the runs
     of ``get_task_history``, with the one step ``restore``; a restore that is
     going has no result yet."""
-    where = "WHERE id_task = ?" if task_name else ""
-    params: tuple[object, ...] = (task_name,) if task_name else ()
-    with _connect(db_path) as conn:
-        if not conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' "
-                            "AND name = 'restore_run'").fetchone():
-            return []
-        rows = conn.execute(
-            f"SELECT * FROM restore_run {where} ORDER BY dt_start DESC LIMIT ?",
-            (*params, limit),
-        ).fetchall()
     runs = []
-    for r in rows:
+    for r in _latest(db_path, "restore_run", task_name, limit):
         going = r["success"] is None
         interrupted = r["message"] == INTERRUPTED_RESTORE
         stopped = r["message"] == STOPPED_RESTORE
@@ -302,54 +296,58 @@ def _restore_runs(db_path: Path, task_name: str | None, limit: int) -> list[dict
 
 def _check_runs(db_path: Path, task_name: str | None, limit: int) -> list[dict]:
     """The latest checks of snapshots (``LogDB.start_check``), in the form of
-    the runs of ``get_task_history``, with the one step ``check``; a check
-    that is going has no result yet."""
+    the runs of ``get_task_history``."""
+    return [_one_step_run(row, "check", interrupted=INTERRUPTED_CHECK, dir_from=row["snapshot"],
+                          dir_to=_("remote store") if row["against"] == REMOTE else _("source"))
+            for row in _latest(db_path, "check_run", task_name, limit)]
+
+
+def _trial_runs(db_path: Path, task_name: str | None, limit: int) -> list[dict]:
+    """The latest trials of a restore (``LogDB.trials``), in the same form."""
+    return [{**_one_step_run(row, "trial", interrupted=INTERRUPTED_TRIAL,
+                             dir_from=_("remote store"), dir_to=_("this server")),
+             "task": tried_name(row["id_task"])}
+            for row in _latest(db_path, "trial_run", task_name, limit)]
+
+
+def _latest(db_path: Path, table: str, task_name: str | None, limit: int) -> list[sqlite3.Row]:
+    """The latest rows of a table with a run each; none when this version did not write to the
+    database yet, and the table is not there."""
     where = "WHERE id_task = ?" if task_name else ""
     params: tuple[object, ...] = (task_name,) if task_name else ()
     with _connect(db_path) as conn:
-        if not conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' "
-                            "AND name = 'check_run'").fetchone():
+        if not conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+                            (table,)).fetchone():
             return []
-        rows = conn.execute(
-            f"""SELECT id, id_task AS task, dt_start, dt_end, success, snapshot, against,
-                       monthly, message
-                FROM check_run {where} ORDER BY dt_start DESC, id DESC LIMIT ?""",
-            (*params, limit),
-        ).fetchall()
-    runs = []
-    for c in rows:
-        going = c["dt_end"] is None and c["success"] is None
-        interrupted = c["message"] == INTERRUPTED_CHECK
-        elapsed = format_duration_hms(c["dt_end"] - c["dt_start"]) if c["dt_end"] else "—"
-        other = _("remote store") if c["against"] == "remote" else _("source")
-        step = {
-            "step": "check",
-            "success": bool(c["success"]),
-            "started": _ts(c["dt_start"]),
-            "elapsed": elapsed,
-            "dir_from": c["snapshot"],
-            "dir_to": other,
-            "skip_reason": None if c["success"] else (c["message"] or None),
-            "message": c["message"],
-            "interrupted": interrupted,
-            "going": going,
-            "id_check": c["id"],
-        }
-        runs.append({
-            "task": c["task"],
-            "started": _ts(c["dt_start"]),
-            "ended": _ts(c["dt_end"]),
-            "elapsed": elapsed,
-            "success": bool(c["success"]),
-            "interrupted": interrupted,
-            "going": going,
-            "steps": [step],
-            "kind": "check",
-            "monthly": bool(c["monthly"]),
-            "id_check": c["id"],
-            "dt": c["dt_start"],
-        })
-    return runs
+        return conn.execute(
+            f"SELECT * FROM {table} {where} ORDER BY dt_start DESC, id DESC LIMIT ?",
+            (*params, limit)).fetchall()
+
+
+def _one_step_run(row: sqlite3.Row, kind: str, interrupted: str, dir_from: str,
+                  dir_to: str) -> dict:
+    """A check or a trial as a run with one step of that name; one that is going has no result
+    yet.
+
+    Args:
+        interrupted: The message of one that a restart interrupted.
+    """
+    success = bool(row["success"])
+    result = {
+        "success": success,
+        "started": _ts(row["dt_start"]),
+        "elapsed": format_duration_hms(row["dt_end"] - row["dt_start"]) if row["dt_end"] else "—",
+        "interrupted": row["message"] == interrupted,
+        "going": row["dt_end"] is None and row["success"] is None,
+    }
+    step = {
+        **result, "step": kind, "dir_from": dir_from, "dir_to": dir_to, "id": row["id"],
+        "skip_reason": None if success else (row["message"] or None), "message": row["message"],
+    }
+    return {
+        **result, "task": row["id_task"], "ended": _ts(row["dt_end"]), "steps": [step],
+        "kind": kind, "monthly": bool(row["monthly"]), "dt": row["dt_start"],
+    }
 
 
 def format_duration_hms(seconds: float) -> str:

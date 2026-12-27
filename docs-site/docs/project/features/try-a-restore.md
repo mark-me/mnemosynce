@@ -6,7 +6,7 @@ icon: lucide/life-buoy
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.11.0](../roadmap.md#v1110) | In progress | [#345](https://github.com/mark-me/mnemosynce/issues/345) | [Check a snapshot](snapshot-check.md), [Restore from the remote store](restore-from-the-remote-store.md), [The settings on the remote store](settings-on-the-remote-store.md), [Recognise a database or an app](recognise-databases.md) |
+| [v1.11.0](../roadmap.md#v1110) | Done | [#345](https://github.com/mark-me/mnemosynce/issues/345) | [Check a snapshot](snapshot-check.md), [Restore from the remote store](restore-from-the-remote-store.md), [The settings on the remote store](settings-on-the-remote-store.md), [Recognise a database or an app](recognise-databases.md) |
 
 ## Why
 
@@ -58,13 +58,13 @@ Many apps at home keep their data in one SQLite file, such as Vaultwarden and Ho
 
 ## Done when
 
-- [ ] A trial fetches files of each task over SSH and from a folder on this server, compares them, and leaves nothing behind, also after a restart
-- [ ] A file that is damaged, missing or not readable on the remote store is found and named, with a test
-- [ ] An SQLite database that is sound passes, and one that is damaged or empty is found and named, over SSH and from a folder on this server, with a test for each
-- [ ] A database with a `-wal` file is tried with the changes in it, and the snapshot is the same afterwards, with a test
-- [ ] A database that is too large to fetch is tried from the snapshot here, and one that cannot be tried is named with the reason and is no failure
-- [ ] A copy of the settings that does not open is found
-- [ ] The dashboard and the history show the last trial, and a failure is emailed and notified
-- [ ] It never writes at a source, with a test
-- [ ] It works with the keyboard, a screen reader and on a phone
-- [ ] The guide describes it, with screenshots, and the web UI has it in Dutch
+- [x] A trial fetches files of each task over SSH and from a folder on this server, compares them, and leaves nothing behind, also after a restart
+- [x] A file that is damaged, missing or not readable on the remote store is found and named, with a test
+- [x] An SQLite database that is sound passes, and one that is damaged or empty is found and named, over SSH and from a folder on this server, with a test for each
+- [x] A database with a `-wal` file is tried with the changes in it, and the snapshot is the same afterwards, with a test
+- [x] A database that is too large to fetch is tried from the snapshot here, and one that cannot be tried is named with the reason and is no failure
+- [x] A copy of the settings that does not open is found
+- [x] The dashboard and the history show the last trial, and a failure is emailed and notified
+- [x] It never writes at a source, with a test
+- [x] It works with the keyboard, a screen reader and on a phone
+- [x] The guide describes it, with screenshots, and the web UI has it in Dutch

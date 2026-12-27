@@ -74,8 +74,8 @@ class Notification:
     """A short message.
 
     ``event`` says what it is about, for a webhook: ``run_failed``,
-    ``configuration``, ``backups_stopped``, ``store``, ``check``, ``email_failed`` or
-    ``test``.
+    ``configuration``, ``backups_stopped``, ``store``, ``check``, ``trial``,
+    ``email_failed`` or ``test``.
     ``problem`` is False for one that says a problem is over.
     ``language`` is the one it is made in, for what is added to it later.
     """

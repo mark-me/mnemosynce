@@ -314,6 +314,37 @@ def make_history(snapshots: dict[str, list[str]]) -> None:
             "faults": 1, "changed": 0, "more": 0, "message": "1 difference: 1 different",
             "differences": [{"path": "data/me/files/Photos/cat.jpg", "kind": "different"}],
         })
+        _try_restores(log_db, snapshots)
+
+
+def _try_restores(log_db, snapshots: dict[str, list[str]]) -> None:
+    """The trials of a restore after that check: each task, and the copy of the settings."""
+    good = {"success": True, "completed": True, "stopped": False, "nothing": False, "faults": 0,
+            "differences": [], "databases": []}
+    files = {
+        "nextcloud": ["data/me/files/Documents/insurance.pdf", "data/me/files/Notes/garden.md",
+                      "data/me/files/Photos/cat.jpg", "data/me/files/Photos/harbour.jpg",
+                      "config/config.php"],
+        "documents": ["taxes/2026/return.pdf", "letters/school.odt", "recipes/bread.md"],
+    }
+    began = NOW - timedelta(days=14) + timedelta(minutes=6)
+    for minutes, (task, paths) in enumerate(files.items()):
+        id_trial = log_db.trials.start(task, (began + timedelta(minutes=minutes)).timestamp(),
+                                  monthly=True)
+        databases = [{"path": "data/me/files/Notes/notes.sqlite3", "state": "sound", "message":
+                      "data/me/files/Notes/notes.sqlite3 opens and is sound: 6 tables, 1.4 MB"}]
+        snapshot = max(one for one in snapshots[task] if one <= began.date().isoformat())
+        text = f"{len(paths)} files came back from snapshot {snapshot}, " \
+               "all the same as here"
+        log_db.trials.end(id_trial, {
+            **good, "dt_end": (began + timedelta(minutes=minutes, seconds=9)).timestamp(),
+            "files": len(paths), "paths": paths,
+            "databases": databases if task == "nextcloud" else [],
+            "message": f"{text}; 1 database: 1 sound" if task == "nextcloud" else text})
+    began += timedelta(minutes=len(files))
+    log_db.trials.end(log_db.trials.start("", began.timestamp(), monthly=True), {
+        **good, "dt_end": began.timestamp() + 2, "message":
+        "The copy of the settings came back and opens: 3 tasks, 2 SSH keys and 41 runs"})
 
 
 def _key_pair(seed: str, comment: str = "") -> tuple[bytes, str]:
@@ -633,6 +664,27 @@ def _no_settings_copy() -> Callable[[], None]:
     return undo
 
 
+def _failed_trial() -> Callable[[], None]:
+    """A database did not come back well this month, and the copy of the settings not at all."""
+    from backup_server.database import LogDB
+
+    failed = {"success": False, "completed": True, "stopped": False, "nothing": False,
+              "dt_end": NOW.timestamp()}
+    with LogDB(str(DATA / "log.db")) as log_db:
+        ids = [log_db.trials.start(task, NOW.timestamp()) for task in ("nextcloud", "")]
+        log_db.trials.end(ids[0], {**failed, "faults": 1, "message":
+                                   "Tried snapshot 2027-03-15: 1 database: 1 damaged"})
+        log_db.trials.end(ids[1], {**failed, "completed": False, "faults": 0, "message":
+                                   "ssh: connect to host nas.example port 22: No route to "
+                                   "host"})
+
+    def undo() -> None:
+        with LogDB(str(DATA / "log.db")) as log_db, log_db.db:
+            log_db.db.executemany("DELETE FROM trial_run WHERE id = ?", [(one,) for one in ids])
+
+    return undo
+
+
 def _missing_figure() -> Callable[[], None]:
     """The last count of nextcloud on the remote store missed what deleting would free."""
     from backup_server.database import LogDB
@@ -811,10 +863,11 @@ def screens(app) -> list[Screen]:
 
     with LogDB(str(DATA / "log.db")) as log_db:
         id_check = log_db.db.execute("SELECT MAX(id) FROM check_run").fetchone()[0]
+        id_trial = log_db.db.execute("SELECT MIN(id) FROM trial_run").fetchone()[0]
     return [
         Screen("dashboard", "/dashboard/"),
-        Screen("store-refused", "/dashboard/", setup=_refused_store),
-        Screen("source-empty", "/dashboard/", setup=_empty_source),
+        Screen("store-refused", "/dashboard/", setup=_refused_store, height=570),
+        Screen("source-empty", "/dashboard/", setup=_empty_source, height=570),
         Screen("activity", "/activity/", setup=_running_backup(app),
                wait="#progress-card:visible"),
         Screen("history", "/activity/"),
@@ -822,7 +875,8 @@ def screens(app) -> list[Screen]:
         Screen("space-large", "/dashboard/space/nextcloud", setup=_large_files_on_the_space_page),
         Screen("space-remote", "/dashboard/space/nextcloud?store=remote", setup=_missing_figure),
         Screen("snapshots", "/snapshots/documents/"),
-        Screen("find", "/snapshots/photos/", prepare=_find, wait="#found:not([hidden])"),
+        Screen("find", "/snapshots/photos/", prepare=_find, wait="#found:not([hidden])",
+               height=600),
         Screen("snapshots-remote", "/snapshots/documents/remote/", wait="#remote-list", height=640),
         # After the other pages with the chart: the browser remembers that it is open
         Screen("snapshot-chart", "/snapshots/documents/", prepare=_chart),
@@ -833,6 +887,8 @@ def screens(app) -> list[Screen]:
                wait="#restore-plan"),
         Screen("pin", f"/snapshots/documents/{docs[-6]}/pin"),
         Screen("check", f"/snapshots/nextcloud/checks/{id_check}"),
+        Screen("trial", f"/trials/{id_trial}", height=620),
+        Screen("trial-failed", "/dashboard/", setup=_failed_trial, picture=False),
         Screen("editor", "/config/"),
         Screen("general", "/general/"),
         Screen("keep-less", "/general/", prepare=_keep_less, wait="#removed-snapshots li"),

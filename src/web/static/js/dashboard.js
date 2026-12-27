@@ -54,7 +54,7 @@
     if (busy) bar.removeAttribute("aria-valuenow");
     else bar.setAttribute("aria-valuenow", String(Math.round(p.pct)));
     bar.setAttribute("aria-valuetext", p.text);
-    $("run-text").textContent = busy || !["backup", "restore", "check"].includes(p.step.name) || p.tone
+    $("run-text").textContent = busy || !["backup", "restore", "check", "trial"].includes(p.step.name) || p.tone
       ? p.text : `${Math.round(p.pct)}% · ${p.text}`;
   }
 

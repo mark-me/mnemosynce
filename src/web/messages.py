@@ -2,13 +2,23 @@
 
 from backup_server import messages
 from backup_server.language import speaking
-from web.i18n import language
+from web.i18n import _, language
 
 
 def stored(message: str | None) -> str:
     """A message of the engine in the language of the page."""
     with speaking(language()):
         return messages.translated(message)
+
+
+def busy_text() -> str:
+    """Why something cannot start now: one thing runs at a time (``web.runs``)."""
+    return _("Another run is going; try again when it has finished.")
+
+
+def tried_name(task: str) -> str:
+    """What a trial of a restore tried: the task, or for ``""`` the copy of the settings."""
+    return task or _("The copy of the settings")
 
 
 def step_name(name: str) -> str:
@@ -18,5 +28,8 @@ def step_name(name: str) -> str:
 
 
 def run_shown(snapshot: dict) -> dict:
-    """The state of a run (``RunState.snapshot``) with its name in the language of the page."""
-    return {**snapshot, "task_name": stored(snapshot["task_name"]) or None}
+    """The state of a run (``RunState.snapshot``) with its names in the language of the page. What
+    is tried next to the tasks is no task: the copy of the settings."""
+    task = snapshot["task"]
+    return {**snapshot, "task_name": stored(snapshot["task_name"]) or None,
+            "task": {**task, "name": stored(task["name"]) or None}}

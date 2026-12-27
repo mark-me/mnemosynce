@@ -158,7 +158,7 @@ def import_apply(token: str):
     """Put the held export in place, and say what comes next."""
     payload = _held_or_404(token)
     if runs.is_run_active():
-        flash(_("A backup, a restore or a check is running: import when it is done."), "warning")
+        flash(_("Another run is going: import when it is done."), "warning")
         return redirect(url_for("transfer.import_review", token=token))
     root, config, ssh_dir, db = _paths()
     transfer.apply(payload, config, ssh_dir, db)

@@ -1,6 +1,5 @@
 """Start a restore that a page asks for, from the local store or the remote one."""
 
-import threading
 from pathlib import Path
 
 from flask import current_app, flash, redirect, request, url_for
@@ -9,6 +8,7 @@ from werkzeug.wrappers import Response
 from backup_server.restore import KEEP, MODES, Restore
 from web import runs
 from web.i18n import _
+from web.messages import busy_text
 
 
 def start(plan: Restore, work_dir: Path, back: str) -> Response:
@@ -24,14 +24,8 @@ def start(plan: Restore, work_dir: Path, back: str) -> Response:
         flash(_("Choose what happens to the current version."), "warning")
         return redirect(back)
     plan.keep = mode == KEEP
-    if not runs.try_reserve_run():
-        flash(_("A backup or a restore is running; try again when it has finished."), "warning")
+    if not runs.start_in_background(runs.run_restore, current_app._get_current_object(), plan,
+                                    work_dir):
+        flash(busy_text(), "warning")
         return redirect(back)
-    app = current_app._get_current_object()
-    try:
-        threading.Thread(target=runs.run_restore, args=(app, plan, work_dir),
-                         daemon=True, name="restore").start()
-    except Exception:
-        runs.release_run()
-        raise
     return redirect(url_for("activity.index"))

@@ -77,6 +77,16 @@ Controles van snapshots sinds het laatste rapport:
 
 
 
+Proeven met terugzetten sinds het vorige rapport:
+
+    - docs (14 mrt 2027 21:40 UTC): GOED. 20 bestanden teruggekomen uit snapshot 2027-03-14, allemaal gelijk aan hier
+
+    - photos (14 mrt 2027 21:40 UTC): PROBLEEM. 20 bestanden van snapshot 2027-03-14 geprobeerd: 1 verschil: 1 ontbrekend; 2 databases: 1 beschadigd, 1 in orde
+
+    - De kopie van de instellingen (14 mrt 2027 21:40 UTC): PROBLEEM. ssh: connect to host nas port 22: No route to host
+
+
+
 Met vriendelijke groet,
 Je backupsysteem
 
@@ -129,6 +139,10 @@ photos — De geplande backup van 13 mrt 2027 21:40 UTC is niet gemaakt: de vori
 Controles van snapshots sinds het laatste rapport
 docs 2027-03-14 vergeleken met de externe opslag, 14 mrt 2027 21:40 UTC — Vergeleken met de externe opslag: 15 verschillen: 1 ontbrekend, 1 extra, 1 anders (de eerste 3 staan in de lijst); 1.234 bestanden, 1,2 GB gelezen
 docs 2027-03-13 vergeleken met de bron, 14 mrt 2027 21:40 UTC — Gelijk aan de bron: 1.234 bestanden, 1,2 GB aan beide kanten gelezen
+Proeven met terugzetten sinds het vorige rapport
+docs, 14 mrt 2027 21:40 UTC — 20 bestanden teruggekomen uit snapshot 2027-03-14, allemaal gelijk aan hier
+photos, 14 mrt 2027 21:40 UTC — 20 bestanden van snapshot 2027-03-14 geprobeerd: 1 verschil: 1 ontbrekend; 2 databases: 1 beschadigd, 1 in orde
+De kopie van de instellingen, 14 mrt 2027 21:40 UTC — ssh: connect to host nas port 22: No route to host
 Uitleg bij de stappen
 Bak — Maakt een lokale snapshot, met hardlinks van rsync
 Opr — Ruimt oude snapshots op volgens de bewaarregels

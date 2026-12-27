@@ -112,6 +112,10 @@
               </table>
               {% endif %}
 
+              {% if trials %}{% set trials_heading = _("Trials of a restore since the last report") %}
+{% include "_trials.html" %}
+              {% endif %}
+
               {% if no_copy %}
               <!-- The copy of the settings failed -->
               <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:20px;border-collapse:collapse;border:1px solid #ffe69c;border-radius:6px;background-color:#fff3cd;">

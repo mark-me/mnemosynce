@@ -15,20 +15,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#. a file that is in the snapshot, and not in the other copy
-#: src/backup_server/check_report.py
-msgid "missing"
-msgstr "ontbreekt"
-
 #. a file that is in the other copy, and not in the snapshot
 #: src/backup_server/check_report.py
 msgid "extra"
 msgstr "extra"
-
-#. a file with other content in the other copy
-#: src/backup_server/check_report.py
-msgid "different"
-msgstr "anders"
 
 #. a file whose content changed without a program writing it
 #: src/backup_server/check_report.py
@@ -88,6 +78,16 @@ msgid "Snapshot check could not be done for %(num)s snapshot"
 msgid_plural "Snapshot check could not be done for %(num)s snapshots"
 msgstr[0] "Controle niet gelukt voor %(num)s snapshot"
 msgstr[1] "Controle niet gelukt voor %(num)s snapshots"
+
+#. a file that is in the snapshot, and not in the other copy
+#: src/backup_server/check_report.py src/backup_server/trial_report.py
+msgid "missing"
+msgstr "ontbreekt"
+
+#. a file with other content in the other copy
+#: src/backup_server/check_report.py src/backup_server/trial_report.py
+msgid "different"
+msgstr "anders"
 
 #: src/backup_server/config_problem.py
 msgid "No backup can run: the configuration has a mistake"
@@ -531,6 +531,10 @@ msgid "The trial was stopped."
 msgstr "De proef is gestopt."
 
 #: src/backup_server/messages.py
+msgid "Interrupted: Mnemosynce stopped during the trial"
+msgstr "Onderbroken: Mnemosynce stopte tijdens de proef"
+
+#: src/backup_server/messages.py
 #, python-format
 msgid "The trial stopped on an error: %(error)s"
 msgstr "De proef stopte door een fout: %(error)s"
@@ -751,6 +755,15 @@ msgstr "Controle van %(snapshot)s van %(task)s met de bron"
 #, python-format
 msgid "Monthly check of %(tasks)s against the remote store"
 msgstr "Maandelijkse controle van %(tasks)s met de externe opslag"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Trial of a restore of %(task)s"
+msgstr "Proef met terugzetten van %(task)s"
+
+#: src/backup_server/messages.py
+msgid "Monthly trial of a restore"
+msgstr "Maandelijkse proef met terugzetten"
 
 #: src/backup_server/messages.py
 #, python-format
@@ -1398,6 +1411,15 @@ msgstr "ophalen"
 msgid "check"
 msgstr "controle"
 
+#. the name of a step: fetching a few files to see whether a restore works
+#: src/backup_server/messages.py
+msgid "trial"
+msgstr "proef"
+
+#: src/backup_server/messages.py src/backup_server/trial_report.py
+msgid "The copy of the settings"
+msgstr "De kopie van de instellingen"
+
 #: src/backup_server/notify.py
 msgid "The email about this could not be sent; the log says why."
 msgstr "De e-mail hierover kon niet worden verstuurd; in het log staat waarom."
@@ -1546,8 +1568,21 @@ msgstr "Verstuurd door Mnemosynce &mdash; je backup is in goede handen."
 #: src/backup_server/templates/status_template.txt
 #: src/backup_server/templates/store_template.txt
 #: src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/trial_template.txt
 msgid "Hi there,"
 msgstr "Hallo,"
+
+#: src/backup_server/templates/_trials.txt
+#: src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/summary_template.txt
+msgid "OK"
+msgstr "GOED"
+
+#: src/backup_server/templates/_trials.txt
+#: src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/summary_template.txt
+msgid "PROBLEM"
+msgstr "PROBLEEM"
 
 #: src/backup_server/templates/check_template.html
 msgid "Snapshot check"
@@ -1580,6 +1615,8 @@ msgstr "Bij ontbreekt, extra of anders is de kopie op de externe opslag niet gel
 #: src/backup_server/templates/status_template.txt
 #: src/backup_server/templates/store_template.txt
 #: src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/trial_template.html
+#: src/backup_server/templates/trial_template.txt
 msgid "Kind regards,"
 msgstr "Met vriendelijke groet,"
 
@@ -1589,6 +1626,8 @@ msgstr "Met vriendelijke groet,"
 #: src/backup_server/templates/status_template.txt
 #: src/backup_server/templates/store_template.txt
 #: src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/trial_template.html
+#: src/backup_server/templates/trial_template.txt
 msgid "Your back-up system"
 msgstr "Je backupsysteem"
 
@@ -1709,6 +1748,11 @@ msgstr "Controles van snapshots sinds het laatste rapport"
 
 #: src/backup_server/templates/status_template.html
 #: src/backup_server/templates/status_template.txt
+msgid "Trials of a restore since the last report"
+msgstr "Proeven met terugzetten sinds het vorige rapport"
+
+#: src/backup_server/templates/status_template.html
+#: src/backup_server/templates/status_template.txt
 msgid "No new copy of the settings on the remote store"
 msgstr "Geen nieuwe kopie van de instellingen op de externe opslag"
 
@@ -1779,16 +1823,6 @@ msgstr "Duur: %(time)s"
 #, python-format
 msgid "%(snapshot)s against %(against)s (%(when)s)"
 msgstr "%(snapshot)s vergeleken met %(against)s (%(when)s)"
-
-#: src/backup_server/templates/status_template.txt
-#: src/backup_server/templates/summary_template.txt
-msgid "OK"
-msgstr "GOED"
-
-#: src/backup_server/templates/status_template.txt
-#: src/backup_server/templates/summary_template.txt
-msgid "PROBLEM"
-msgstr "PROBLEEM"
 
 #: src/backup_server/templates/store_template.html
 msgid "The local store"
@@ -1907,6 +1941,11 @@ msgstr "Controles van snapshots"
 
 #: src/backup_server/templates/summary_template.html
 #: src/backup_server/templates/summary_template.txt
+msgid "Trials of a restore"
+msgstr "Proeven met terugzetten"
+
+#: src/backup_server/templates/summary_template.html
+#: src/backup_server/templates/summary_template.txt
 #, python-format
 msgid "(%(count)s stopped)"
 msgstr "(%(count)s gestopt)"
@@ -1926,6 +1965,59 @@ msgstr[1] "%(succeeded)s van %(num)s backups gelukt"
 #, python-format
 msgid "last successful backup: %(when)s"
 msgstr "laatste gelukte backup: %(when)s"
+
+#: src/backup_server/templates/trial_template.html
+msgid "Trial of a restore"
+msgstr "Proef met terugzetten"
+
+#: src/backup_server/templates/trial_template.html
+#, python-format
+msgid "The monthly trial, %(when)s"
+msgstr "De maandelijkse proef, %(when)s"
+
+#: src/backup_server/templates/trial_template.html
+#: src/backup_server/templates/trial_template.txt
+msgid "Mnemosynce fetched a few files from the remote store, as a restore does. Not everything came back as it should. Nothing was changed: not in the snapshots, and not at the source."
+msgstr "Mnemosynce heeft een paar bestanden van de externe opslag opgehaald, zoals bij terugzetten. Niet alles kwam goed terug. Er is niets veranderd: niet in de snapshots en niet bij de bron."
+
+#: src/backup_server/templates/trial_template.txt
+#, python-format
+msgid "%(what)s, by the monthly trial of a restore on %(when)s:"
+msgstr "%(what)s, bij de maandelijkse proef met terugzetten op %(when)s:"
+
+#: src/backup_server/templates/trial_template.txt
+#, python-format
+msgid "%(what)s, by the trial of a restore on %(when)s:"
+msgstr "%(what)s, bij de proef met terugzetten op %(when)s:"
+
+#. a file that is on the remote store and did not come back
+#: src/backup_server/trial_report.py
+msgid "not readable"
+msgstr "niet leesbaar"
+
+#: src/backup_server/trial_report.py
+#, python-format
+msgid "Trial of a restore failed: %(what)s"
+msgstr "Proef met terugzetten mislukt: %(what)s"
+
+#: src/backup_server/trial_report.py
+#, python-format
+msgid "Trial of a restore could not be done: %(what)s"
+msgstr "Proef met terugzetten kon niet worden gedaan: %(what)s"
+
+#: src/backup_server/trial_report.py
+#, python-format
+msgid "%(num)s trial of a restore failed"
+msgid_plural "%(num)s trials of a restore failed"
+msgstr[0] "%(num)s proef met terugzetten mislukt"
+msgstr[1] "%(num)s proeven met terugzetten mislukt"
+
+#: src/backup_server/trial_report.py
+#, python-format
+msgid "%(num)s trial of a restore could not be done"
+msgid_plural "%(num)s trials of a restore could not be done"
+msgstr[0] "%(num)s proef met terugzetten kon niet worden gedaan"
+msgstr[1] "%(num)s proeven met terugzetten konden niet worden gedaan"
 
 #: src/backup_server/weekly_summary.py
 msgid "The run failed"

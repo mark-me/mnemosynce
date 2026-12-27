@@ -1,0 +1,74 @@
+{% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% set help_page = "user/checking" %}
+{% set help_anchor = "trying-a-restore" %}
+{% block title %}{{ _("Trial of a restore") }} - {{ trial.name }} - Mnemosynce{% endblock %}
+
+{% block content %}
+{# i18n: what became of a file or a database in a trial of a restore #}
+{% set states = {
+  "same": (_("The same as here"), "success"),
+  "sound": (_("Opens and is sound"), "success"),
+  "untried": (_("Not tried"), "secondary"),
+  "missing": (_("Missing"), "danger"),
+  "different": (_("Different"), "danger"),
+  "unreadable": (_("Not readable"), "danger"),
+  "damaged": (_("Damaged"), "danger"),
+  "empty": (_("Empty"), "danger"),
+} %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0">
+    <i class="bi bi-life-preserver me-2" aria-hidden="true"></i>{{ _("Trial of a restore") }}
+    <span class="badge bg-secondary fw-normal ms-1 text-wrap text-break">{{ trial.name }}</span>
+    {{ help.page_help(help_page, help_anchor) }}
+  </h1>
+  {% if has_page %}
+  <a href="{{ url_for('snapshots.task', task=trial.task) }}" class="btn btn-sm btn-outline-secondary ms-auto">
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Snapshots") }}
+  </a>
+  {% endif %}
+</div>
+
+<div class="card shadow-sm mb-4" id="trial-summary">
+  <div class="card-body">
+    <p class="mb-2">
+      {% if trial.nothing %}<span class="badge text-bg-secondary">{{ _("Nothing to try") }}</span>
+      {% elif trial.success %}<span class="badge text-bg-success">{{ _("OK") }}</span>
+      {% elif trial.going %}<span class="badge text-bg-primary">{{ _("Running") }}</span>
+      {% elif trial.faults %}<span class="badge text-bg-danger">{{ _("Faults found") }}</span>
+      {% elif trial.stopped %}<span class="badge text-bg-secondary">{{ _("Stopped") }}</span>
+      {% elif trial.interrupted %}<span class="badge text-bg-warning">{{ _("Interrupted") }}</span>
+      {% else %}<span class="badge text-bg-warning">{{ _("Not completed") }}</span>{% endif %}
+      {{ trial.started }}{% if trial.monthly %}, {{ _("by the monthly trial") }}{% endif %}
+    </p>
+    <p class="mb-2 text-break">{{ trial.message | stored }}</p>
+    <p class="small text-body-secondary mb-0">{{ _("Everything was fetched to a temporary folder, which is gone again. Nothing was changed.") }}</p>
+  </div>
+</div>
+
+{% if trial.databases %}
+<div class="card shadow-sm mb-4">
+  <h2 class="card-header small fw-semibold mb-0">{{ _("SQLite databases") }}</h2>
+  <ul class="list-group list-group-flush" id="databases">
+    {% for one in trial.databases %}
+    <li class="list-group-item small text-break">
+      <span class="badge text-bg-{{ states[one.state][1] }} me-1">{{ states[one.state][0] }}</span>{{ one.message | stored }}
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if trial.files_tried %}
+<div class="card shadow-sm">
+  <h2 class="card-header small fw-semibold mb-0">{{ _("Files, chosen at random") }}</h2>
+  <ul class="list-group list-group-flush" id="files">
+    {% for one in trial.files_tried %}
+    <li class="list-group-item small text-break">
+      <span class="badge text-bg-{{ states[one.state][1] }} me-1">{{ states[one.state][0] }}</span><span class="font-monospace">{{ one.path }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endblock %}

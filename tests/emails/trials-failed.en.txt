@@ -1,0 +1,36 @@
+Subject: 1 trial of a restore failed
+
+Hi there,
+
+photos, by the trial of a restore on 2027-03-14 21:40 UTC:
+Tried 20 files of snapshot 2027-03-14: 1 difference: 1 missing; 2 databases: 1 damaged, 1 sound
+
+    - albums.db is damaged: database disk image is malformed. This can happen when a database is copied while its app uses it: let the task make a copy of it before the backup, or leave it out if it does not matter.
+    - missing: a b.jpg
+
+The copy of the settings, by the monthly trial of a restore on 2027-03-14 21:40 UTC:
+ssh: connect to host nas port 22: No route to host
+
+
+Mnemosynce fetched a few files from the remote store, as a restore does. Not everything came back as it should. Nothing was changed: not in the snapshots, and not at the source.
+
+Kind regards,
+Your back-up system
+
+=== The HTML ===
+
+Mnemosynce — Trial of a restore
+Mnemosynce
+Trial of a restore
+Hi there,
+photos
+Tried 20 files of snapshot 2027-03-14: 1 difference: 1 missing; 2 databases: 1 damaged, 1 sound
+albums.db is damaged: database disk image is malformed. This can happen when a database is copied while its app uses it: let the task make a copy of it before the backup, or leave it out if it does not matter.
+missing: a b.jpg
+2027-03-14 21:40 UTC
+The copy of the settings
+ssh: connect to host nas port 22: No route to host
+The monthly trial, 2027-03-14 21:40 UTC
+Mnemosynce fetched a few files from the remote store, as a restore does. Not everything came back as it should. Nothing was changed: not in the snapshots, and not at the source.
+Kind regards, Your back-up system
+Sent by Mnemosynce — your backup is in good hands.

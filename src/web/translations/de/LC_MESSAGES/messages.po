@@ -217,6 +217,10 @@ msgstr ""
 msgid "source"
 msgstr ""
 
+#: src/web/dashboard_data.py
+msgid "this server"
+msgstr ""
+
 #: src/web/dashboard_data.py src/web/static/js/run_status.js
 #, python-format
 msgid "%(secs)s s"
@@ -481,6 +485,14 @@ msgstr ""
 msgid "Kept once you save the task, and not asked again."
 msgstr ""
 
+#: src/web/messages.py
+msgid "Another run is going; try again when it has finished."
+msgstr ""
+
+#: src/web/messages.py
+msgid "The copy of the settings"
+msgstr ""
+
 #: src/web/missed_runs.py
 msgid "the server was not running"
 msgstr ""
@@ -597,10 +609,6 @@ msgstr ""
 
 #: src/web/restore_start.py
 msgid "Choose what happens to the current version."
-msgstr ""
-
-#: src/web/restore_start.py
-msgid "A backup or a restore is running; try again when it has finished."
 msgstr ""
 
 #: src/web/routes/activity.py
@@ -1030,10 +1038,6 @@ msgid "Choose what to check the snapshot against."
 msgstr ""
 
 #: src/web/routes/snapshots.py
-msgid "A backup, a restore or a check is running; try again when it has finished."
-msgstr ""
-
-#: src/web/routes/snapshots.py
 msgid "A backup, a restore or a check of this task is running; try again when it has finished."
 msgstr ""
 
@@ -1160,11 +1164,15 @@ msgid "Choose the export file."
 msgstr ""
 
 #: src/web/routes/transfer.py
-msgid "A backup, a restore or a check is running: import when it is done."
+msgid "Another run is going: import when it is done."
 msgstr ""
 
 #: src/web/routes/transfer.py
 msgid "The import is cancelled; nothing was changed."
+msgstr ""
+
+#: src/web/routes/trials.py
+msgid "There is no snapshot of this task to try yet."
 msgstr ""
 
 #: src/web/scheduler.py
@@ -1327,7 +1335,7 @@ msgstr ""
 #: src/web/static/js/dashboard.js src/web/static/js/progress.js
 #: src/web/templates/web/_history.html src/web/templates/web/activity.html
 #: src/web/templates/web/dashboard.html
-#: src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/trial.html
 msgid "Running"
 msgstr ""
 
@@ -1530,7 +1538,7 @@ msgstr ""
 #: src/web/static/js/progress.js src/web/templates/web/_history.html
 #: src/web/templates/web/activity.html src/web/templates/web/dashboard.html
 #: src/web/templates/web/snapshot_check.html
-#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_list.html src/web/templates/web/trial.html
 msgid "Stopped"
 msgstr ""
 
@@ -1556,6 +1564,10 @@ msgstr ""
 
 #: src/web/static/js/progress.js src/web/templates/web/activity.html
 msgid "Stop the restore"
+msgstr ""
+
+#: src/web/static/js/progress.js src/web/templates/web/activity.html
+msgid "Stop the trial"
 msgstr ""
 
 #: src/web/static/js/progress.js src/web/templates/web/activity.html
@@ -1603,6 +1615,11 @@ msgstr ""
 #. the name of a step: reading a snapshot again and comparing it
 #: src/web/static/js/run_status.js
 msgid "check"
+msgstr ""
+
+#. the name of a step: fetching a few files to see whether a restore works
+#: src/web/static/js/run_status.js
+msgid "trial"
 msgstr ""
 
 #: src/web/static/js/run_status.js
@@ -1662,11 +1679,35 @@ msgid "Check ended"
 msgstr ""
 
 #: src/web/static/js/run_status.js
+msgid "Trial running"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Trial finished"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Trial stopped"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Trial failed"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Trial ended"
+msgstr ""
+
+#: src/web/static/js/run_status.js
 msgid "A restore is running"
 msgstr ""
 
 #: src/web/static/js/run_status.js
 msgid "A check is running"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "A trial is running"
 msgstr ""
 
 #: src/web/static/js/run_status.js
@@ -1678,6 +1719,10 @@ msgstr[1] ""
 
 #: src/web/static/js/run_status.js
 msgid "Checking the source"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Fetching and comparing"
 msgstr ""
 
 #: src/web/static/js/run_status.js
@@ -1737,6 +1782,14 @@ msgid "Faults found, or the check did not complete: see the history"
 msgstr ""
 
 #: src/web/static/js/run_status.js
+msgid "The restore works"
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "The trial failed: see the history"
+msgstr ""
+
+#: src/web/static/js/run_status.js
 msgid "The backup run stopped with an error"
 msgstr ""
 
@@ -1770,6 +1823,10 @@ msgstr ""
 
 #: src/web/static/js/run_status.js
 msgid "Stop the check? It only reads: nothing changes."
+msgstr ""
+
+#: src/web/static/js/run_status.js
+msgid "Stop the trial? Nothing changes: what was fetched is removed."
 msgstr ""
 
 #: src/web/static/js/run_status.js
@@ -2403,11 +2460,19 @@ msgid "Count every backup"
 msgstr ""
 
 #: src/web/templates/web/_history.html
+msgid "Monthly trial"
+msgstr ""
+
+#: src/web/templates/web/_history.html
 msgid "A file or folder of the remote store put back in the source."
 msgstr ""
 
 #: src/web/templates/web/_history.html
 msgid "A file or folder put back in the source."
+msgstr ""
+
+#: src/web/templates/web/_history.html
+msgid "Fetched from the remote store, to see whether a restore works."
 msgstr ""
 
 #: src/web/templates/web/_history.html
@@ -2429,6 +2494,10 @@ msgstr ""
 #. how long a step took
 #: src/web/templates/web/_history.html
 msgid "Elapsed"
+msgstr ""
+
+#: src/web/templates/web/_history.html
+msgid "What came back"
 msgstr ""
 
 #: src/web/templates/web/_history.html
@@ -2468,7 +2537,7 @@ msgstr ""
 
 #: src/web/templates/web/_history.html src/web/templates/web/dashboard.html
 #: src/web/templates/web/snapshot_check.html
-#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_list.html src/web/templates/web/trial.html
 msgid "Interrupted"
 msgstr ""
 
@@ -2478,7 +2547,7 @@ msgstr ""
 
 #: src/web/templates/web/_history.html
 #: src/web/templates/web/snapshot_check.html
-#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_list.html src/web/templates/web/trial.html
 msgid "OK"
 msgstr ""
 
@@ -2928,7 +2997,7 @@ msgid "A database dump put back is not the database put back: <a href=\"%(url)s\
 msgstr ""
 
 #: src/web/templates/web/_restore_card.html
-msgid "A backup or a restore is running: a restore can start when it has finished."
+msgid "Another run is going: a restore can start when it has finished."
 msgstr ""
 
 #: src/web/templates/web/_restore_card.html
@@ -3406,6 +3475,7 @@ msgstr ""
 #: src/web/templates/web/snapshot_pin.html
 #: src/web/templates/web/snapshot_remote.html
 #: src/web/templates/web/snapshots.html src/web/templates/web/task_space.html
+#: src/web/templates/web/trial.html
 msgid "Snapshots"
 msgstr ""
 
@@ -3617,6 +3687,14 @@ msgid "Do without"
 msgstr ""
 
 #: src/web/templates/web/dashboard.html
+msgid "The last trial of a restore did not go well:"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+msgid "See the trial"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
 #, python-format
 msgid "%(count)s task without a successful backup for longer than its limit:"
 msgid_plural "%(count)s tasks without a successful backup for longer than their limit:"
@@ -3785,6 +3863,11 @@ msgid "History of %(task)s"
 msgstr ""
 
 #: src/web/templates/web/dashboard.html
+#, python-format
+msgid "A restore was last tried on %(when)s, and it works."
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
 msgid "Recent runs"
 msgstr ""
 
@@ -3820,6 +3903,11 @@ msgstr ""
 #: src/web/templates/web/dashboard.html src/web/templates/web/schedule.html
 #: src/web/templates/web/tasks.html
 msgid "Task"
+msgstr ""
+
+#: src/web/templates/web/dashboard.html
+#: src/web/templates/web/snapshot_list.html
+msgid "Trying a restore in the documentation"
 msgstr ""
 
 #: src/web/templates/web/dashboard.html
@@ -3927,7 +4015,7 @@ msgid "The first of each week, month and year stays; 0 for none. Empty: the numb
 msgstr ""
 
 #: src/web/templates/web/general.html
-msgid "Compares the newest snapshots with their copy in the remote store. On by default."
+msgid "Compares the newest snapshots with the remote store and tries a restore. On by default."
 msgstr ""
 
 #: src/web/templates/web/general.html
@@ -4111,10 +4199,6 @@ msgid "Check of %(name)s"
 msgstr ""
 
 #: src/web/templates/web/snapshot_check.html
-msgid "Missing"
-msgstr ""
-
-#: src/web/templates/web/snapshot_check.html
 msgid "Not on the remote store"
 msgstr ""
 
@@ -4127,15 +4211,7 @@ msgid "On the remote store, not in the snapshot"
 msgstr ""
 
 #: src/web/templates/web/snapshot_check.html
-msgid "Different"
-msgstr ""
-
-#: src/web/templates/web/snapshot_check.html
 msgid "Other content on the remote store"
-msgstr ""
-
-#: src/web/templates/web/snapshot_check.html
-msgid "Damaged"
 msgstr ""
 
 #: src/web/templates/web/snapshot_check.html
@@ -4157,14 +4233,6 @@ msgstr ""
 #: src/web/templates/web/snapshot_check.html
 #, python-format
 msgid "Check of <span class=\"font-monospace\">%(name)s</span>"
-msgstr ""
-
-#: src/web/templates/web/snapshot_check.html
-msgid "Faults found"
-msgstr ""
-
-#: src/web/templates/web/snapshot_check.html
-msgid "Not completed"
 msgstr ""
 
 #: src/web/templates/web/snapshot_check.html
@@ -4222,6 +4290,26 @@ msgstr ""
 #: src/web/templates/web/snapshot_list.html
 #: src/web/templates/web/task_space.html
 msgid "Added"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/trial.html
+msgid "Missing"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/trial.html
+msgid "Different"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/trial.html
+msgid "Damaged"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/trial.html
+msgid "Faults found"
+msgstr ""
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/trial.html
+msgid "Not completed"
 msgstr ""
 
 #: src/web/templates/web/snapshot_compare.html
@@ -4377,7 +4465,7 @@ msgid "Check against the source"
 msgstr ""
 
 #: src/web/templates/web/snapshot_list.html
-msgid "A backup, a restore or a check is running: a check can start when it has finished."
+msgid "Another run is going: a check can start when it has finished."
 msgstr ""
 
 #. a button: keep this snapshot until you unpin it
@@ -4395,6 +4483,18 @@ msgstr ""
 
 #: src/web/templates/web/snapshot_list.html
 msgid "No snapshots yet: the first backup makes one."
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Try a restore now"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Another run is going: a trial can start when it has finished."
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Fetches a few files and compares them. Changes nothing."
 msgstr ""
 
 #. the header of a column: which rules keep the snapshot, and until when
@@ -4818,6 +4918,51 @@ msgstr ""
 
 #: src/web/templates/web/transfer_review.html
 msgid "A run is going on: import when it is done."
+msgstr ""
+
+#: src/web/templates/web/trial.html
+msgid "Trial of a restore"
+msgstr ""
+
+#. what became of a file or a database in a trial of a restore
+#: src/web/templates/web/trial.html
+msgid "The same as here"
+msgstr ""
+
+#: src/web/templates/web/trial.html
+msgid "Opens and is sound"
+msgstr ""
+
+#: src/web/templates/web/trial.html
+msgid "Not tried"
+msgstr ""
+
+#: src/web/templates/web/trial.html
+msgid "Not readable"
+msgstr ""
+
+#: src/web/templates/web/trial.html
+msgid "Empty"
+msgstr ""
+
+#: src/web/templates/web/trial.html
+msgid "Nothing to try"
+msgstr ""
+
+#: src/web/templates/web/trial.html
+msgid "by the monthly trial"
+msgstr ""
+
+#: src/web/templates/web/trial.html
+msgid "Everything was fetched to a temporary folder, which is gone again. Nothing was changed."
+msgstr ""
+
+#: src/web/templates/web/trial.html
+msgid "SQLite databases"
+msgstr ""
+
+#: src/web/templates/web/trial.html
+msgid "Files, chosen at random"
 msgstr ""
 
 #: src/web/templates/web/wizard_base.html

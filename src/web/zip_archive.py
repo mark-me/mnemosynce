@@ -17,7 +17,7 @@ from web.i18n import _
 NOT_INCLUDED = "NOT-INCLUDED.txt"
 _CHUNK = 1024 * 1024
 # The earliest time a zip archive can hold
-_EPOCH = time.mktime((1980, 1, 1, 0, 0, 0, 0, 0, -1))
+_FIRST_TIME = (1980, 1, 1, 0, 0, 0)
 
 
 def as_text(name: str) -> str:
@@ -94,4 +94,4 @@ class ZipArchive:
 
 
 def _zip_time(mtime: float) -> tuple:
-    return time.localtime(max(mtime, _EPOCH))[:6]
+    return max(time.localtime(mtime)[:6], _FIRST_TIME)
