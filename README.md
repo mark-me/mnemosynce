@@ -8,11 +8,11 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/images/how-a-backup-works-dark.svg">
-  <img alt="Files from a laptop, the server itself and a Raspberry Pi go to your server, into a folder for each day. From there the folders go to a second copy on another machine or drive, and you get a report." src="assets/images/how-a-backup-works-light.svg">
+  <img alt="Files from a laptop, the server itself and a Raspberry Pi go to your server, into a folder for each day; the older, the fewer folders stay. From there the folders go to a second copy on another machine or drive, and you get a report." src="assets/images/how-a-backup-works-light.svg">
 </picture>
 
 1. **Copy.** What is new or changed goes into a folder with today's date. An unchanged file takes no extra space.
-2. **Tidy up.** The last 7 days stay, then one per week, per month and per year.
+2. **Tidy up.** The older, the fewer folders stay: one per day for a week, then one per week, per month and per year.
 3. **Second copy.** The folders go to another machine, or a second drive.
 4. **Report.** You hear how it went, after every run or only when something failed.
 
