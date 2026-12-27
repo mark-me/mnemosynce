@@ -6,7 +6,7 @@ icon: lucide/component
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.12.0](../roadmap.md#v1120) | In progress | [#459](https://github.com/mark-me/mnemosynce/issues/459) | [One place for each thing in the code](one-place-in-the-code.md), [Architecture](../../developer/architecture.md) |
+| [v1.12.0](../roadmap.md#v1120) | Done | [#459](https://github.com/mark-me/mnemosynce/issues/459) | [One place for each thing in the code](one-place-in-the-code.md), [Architecture](../../developer/architecture.md) |
 
 ## Why
 
@@ -75,10 +75,10 @@ Measured on 2026-12-27, with the imports inside functions: 120 modules with 596 
 
 ## Done when
 
-- [ ] The groups and what each may use are in one place, and every module is in a group
-- [ ] A test fails when a module uses what it may not, and when a new module is in no group
-- [ ] The exceptions of today are on a list with a reason, and the test fails when one is on it that is no longer needed
-- [ ] A check finds circles between modules, also inside one group
-- [ ] The architecture page has a diagram of the groups made from the code, and a test fails when it is out of date
-- [ ] `CLAUDE.md` says when to look at the whole architecture, that it gives issues, and when a module is split
-- [ ] The behaviour of the app is the same
+- [x] The groups and what each may use are in one place, and every module is in a group
+- [x] A test fails when a module uses what it may not, and when a new module is in no group
+- [x] The exceptions of today are on a list with a reason, and the test fails when one is on it that is no longer needed
+- [x] A check finds circles between modules, also inside one group
+- [x] The architecture page has a diagram of the groups made from the code, and a test fails when it is out of date
+- [x] `CLAUDE.md` says when to look at the whole architecture, that it gives issues, and when a module is split
+- [x] The behaviour of the app is the same

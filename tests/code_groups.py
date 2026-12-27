@@ -95,8 +95,8 @@ GROUPS = (
           (*_ENGINE, "Web base", "Forms", "Show", "Run and schedule")),
 )
 
-_GENERAL = "Something general that happens to be in backup_task.py; it moves out with #463"
-_NOTIFICATIONS = "The card for the notifications is on three pages, and its texts are in one route"
+_GENERAL = "Something general that happens to be in `backup_task.py`; it moves out with #463"
+_NOTIFICATIONS = "The card for the notifications is on the General page and in the wizard"
 
 #: What does not fit today: the module, what it uses, and why it is so. The list only gets shorter
 EXCEPTIONS = {
@@ -110,7 +110,7 @@ EXCEPTIONS = {
     ("backup_server.settings_copy", "backup_server.backup_task"): _GENERAL,
     ("backup_server.trial", "backup_server.backup_task"): _GENERAL,
     ("backup_server.check_report", "backup_server.check"):
-        "The email names the kinds of difference that a check finds, which are in check.py",
+        "The email names the kinds of difference that a check finds, which are in `check.py`",
     ("backup_server.trial_report", "backup_server.sqlite_trial"):
         "The email tells which databases failed, by a constant of the trial",
     ("web.messages", "backup_server.trial_report"):
