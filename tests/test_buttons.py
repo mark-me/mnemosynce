@@ -27,6 +27,7 @@ FILLED = {
     "source-empty": "Back up photos without files",
     "activity": "Run now", "activity-idle": "Run now",
     "snapshot-tasks": None, "snapshots": "Find", "found": "Find", "browse": None,
+    "snapshots-remote": None, "browse-remote": None,
     "changes": "Compare", "restore": "Restore", "check": None,
     "pin": "Pin the snapshot", "pinned": "Save the note",
     "editor": "Save", "config-history": None, "config-version": "Put this version back",

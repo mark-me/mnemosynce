@@ -564,6 +564,27 @@ msgstr ""
 msgid "Late after, in days"
 msgstr ""
 
+#: src/web/remote_browser.py
+msgid "Other pages are looking on the remote store already; try again when they have finished."
+msgstr ""
+
+#: src/web/remote_browser.py
+#, python-format
+msgid "Could not look on the remote store: %(error)s"
+msgstr ""
+
+#: src/web/remote_browser.py
+msgid "The login of the remote store may not read this folder."
+msgstr ""
+
+#: src/web/remote_browser.py
+msgid "This folder is not on the remote store, or no longer."
+msgstr ""
+
+#: src/web/remote_browser.py
+msgid "Stopped: the page asked for something else."
+msgstr ""
+
 #: src/web/routes/activity.py
 msgid "Every backup counts again."
 msgstr ""
@@ -1512,6 +1533,14 @@ msgstr ""
 msgid "Stop the backup"
 msgstr ""
 
+#: src/web/static/js/remote_snapshots.js
+msgid "Mnemosynce could not answer; try again."
+msgstr ""
+
+#: src/web/static/js/remote_snapshots.js
+msgid "Mnemosynce did not answer; try again."
+msgstr ""
+
 #. the name of a step: copying a source into a new snapshot
 #: src/web/static/js/run_status.js
 msgid "backup"
@@ -2157,6 +2186,63 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
+#: src/web/templates/web/_folder.html
+#, python-format
+msgid "The first %(shown)s of %(total)s files and folders"
+msgstr ""
+
+#: src/web/templates/web/_folder.html
+#, python-format
+msgid "%(total)s file or folder"
+msgid_plural "%(total)s files and folders"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/web/templates/web/_folder.html
+msgid "Files and folders"
+msgstr ""
+
+#. when a file was last changed; the header of a column
+#: src/web/templates/web/_folder.html
+msgid "Modified"
+msgstr ""
+
+#: src/web/templates/web/_folder.html
+msgid "(a link, not followed)"
+msgstr ""
+
+#: src/web/templates/web/_folder.html
+msgid "(not a regular file)"
+msgstr ""
+
+#: src/web/templates/web/_folder.html
+msgid "Cannot be read by Mnemosynce"
+msgstr ""
+
+#: src/web/templates/web/_folder.html
+msgid "This folder is empty."
+msgstr ""
+
+#: src/web/templates/web/_folder.html src/web/templates/web/_task_fields.html
+msgid "Name"
+msgstr ""
+
+#: src/web/templates/web/_folder.html src/web/templates/web/dashboard.html
+#: src/web/templates/web/schedule.html src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/tasks.html
+msgid "Actions"
+msgstr ""
+
+#: src/web/templates/web/_folder.html src/web/templates/web/snapshot_check.html
+msgid "Path"
+msgstr ""
+
+#: src/web/templates/web/_folder.html
+#: src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/task_space.html
+msgid "Size"
+msgstr ""
+
 #: src/web/templates/web/_help.html
 msgid "Cron expressions in the documentation"
 msgstr ""
@@ -2318,6 +2404,7 @@ msgid "From"
 msgstr ""
 
 #: src/web/templates/web/_history.html src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_remote.html
 msgid "All tasks"
 msgstr ""
 
@@ -2585,6 +2672,7 @@ msgid "Your password on %(host)s"
 msgstr ""
 
 #: src/web/templates/web/_machines.html
+#: src/web/templates/web/_store_choice.html
 #: src/web/templates/web/_stores_email_fields.html
 #: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
 msgid "Remote store"
@@ -2596,6 +2684,42 @@ msgstr ""
 
 #: src/web/templates/web/_more.html
 msgid "More settings"
+msgstr ""
+
+#: src/web/templates/web/_remote_folder.html
+#: src/web/templates/web/snapshot_browse.html
+#: src/web/templates/web/snapshot_compare.html
+msgid "All snapshots"
+msgstr ""
+
+#: src/web/templates/web/_remote_snapshots.html
+msgid "Snapshots on the remote store"
+msgstr ""
+
+#: src/web/templates/web/_remote_snapshots.html
+msgid "Only on the remote store"
+msgstr ""
+
+#: src/web/templates/web/_remote_snapshots.html
+msgid "No snapshots of this task there yet: a sync that succeeds sends them."
+msgstr ""
+
+#: src/web/templates/web/_remote_snapshots.html
+#: src/web/templates/web/dashboard.html
+msgid "Details"
+msgstr ""
+
+#: src/web/templates/web/_remote_snapshots.html
+#: src/web/templates/web/snapshot_browse.html
+#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/task_space.html
+msgid "Snapshot"
+msgstr ""
+
+#: src/web/templates/web/_remote_snapshots.html
+#: src/web/templates/web/snapshot_remote.html
+#, python-format
+msgid "Snapshots of %(task)s on the remote store"
 msgstr ""
 
 #: src/web/templates/web/_retention_fields.html
@@ -2644,6 +2768,25 @@ msgstr ""
 #: src/web/templates/web/_schedule_form_fields.html
 #: src/web/templates/web/wizard_schedule.html
 msgid "Make backups by this schedule"
+msgstr ""
+
+#: src/web/templates/web/_store_choice.html
+msgid "Store"
+msgstr ""
+
+#: src/web/templates/web/_store_choice.html
+#: src/web/templates/web/_stores_email_fields.html
+#: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
+msgid "Local store"
+msgstr ""
+
+#: src/web/templates/web/_store_gone.html
+#, python-format
+msgid "The local store <span class=\"font-monospace text-break\">%(store)s</span> is not there now: its drive may not be mounted."
+msgstr ""
+
+#: src/web/templates/web/_store_gone.html src/web/templates/web/dashboard.html
+msgid "A drive that is not mounted in the documentation"
 msgstr ""
 
 #. the local and the remote store together; a heading
@@ -2715,11 +2858,6 @@ msgstr ""
 msgid "The language of what is sent in the documentation"
 msgstr ""
 
-#: src/web/templates/web/_stores_email_fields.html
-#: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
-msgid "Local store"
-msgstr ""
-
 #: src/web/templates/web/_task_fields.html
 msgid "Names its folder, its history and its reports. No two tasks share one."
 msgstr ""
@@ -2758,11 +2896,6 @@ msgstr ""
 
 #: src/web/templates/web/_task_fields.html
 msgid "Backed up, and not asked again. Remove a line to be asked again."
-msgstr ""
-
-#: src/web/templates/web/_task_fields.html
-#: src/web/templates/web/snapshot_browse.html
-msgid "Name"
 msgstr ""
 
 #: src/web/templates/web/_task_fields.html
@@ -2929,8 +3062,9 @@ msgstr ""
 #: src/web/templates/web/base.html src/web/templates/web/snapshot_browse.html
 #: src/web/templates/web/snapshot_check.html
 #: src/web/templates/web/snapshot_list.html
-#: src/web/templates/web/snapshot_pin.html src/web/templates/web/snapshots.html
-#: src/web/templates/web/task_space.html
+#: src/web/templates/web/snapshot_pin.html
+#: src/web/templates/web/snapshot_remote.html
+#: src/web/templates/web/snapshots.html src/web/templates/web/task_space.html
 msgid "Snapshots"
 msgstr ""
 
@@ -3081,10 +3215,6 @@ msgid "Set schedule"
 msgstr ""
 
 #: src/web/templates/web/dashboard.html
-msgid "Details"
-msgstr ""
-
-#: src/web/templates/web/dashboard.html
 msgid "Progress of the current step"
 msgstr ""
 
@@ -3137,10 +3267,6 @@ msgstr ""
 #: src/web/templates/web/dashboard.html
 #, python-format
 msgid "<code>%(path)s</code> is not the store used before: the file <code>.mnemosynce-store</code> is not there. No backup has been written to it since %(since)s."
-msgstr ""
-
-#: src/web/templates/web/dashboard.html
-msgid "A drive that is not mounted in the documentation"
 msgstr ""
 
 #: src/web/templates/web/dashboard.html
@@ -3322,12 +3448,6 @@ msgstr ""
 
 #: src/web/templates/web/dashboard.html src/web/templates/web/general.html
 msgid "The local store in the documentation"
-msgstr ""
-
-#: src/web/templates/web/dashboard.html src/web/templates/web/schedule.html
-#: src/web/templates/web/snapshot_browse.html
-#: src/web/templates/web/snapshot_list.html src/web/templates/web/tasks.html
-msgid "Actions"
 msgstr ""
 
 #: src/web/templates/web/dashboard.html src/web/templates/web/schedule.html
@@ -3619,40 +3739,11 @@ msgid "This folder in another snapshot"
 msgstr ""
 
 #: src/web/templates/web/snapshot_browse.html
-#, python-format
-msgid "The first %(shown)s of %(total)s files and folders"
-msgstr ""
-
-#: src/web/templates/web/snapshot_browse.html
-#, python-format
-msgid "%(total)s file or folder"
-msgid_plural "%(total)s files and folders"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/web/templates/web/snapshot_browse.html
 msgid "Download this folder"
 msgstr ""
 
 #: src/web/templates/web/snapshot_browse.html
 msgid "Restore this folder"
-msgstr ""
-
-#. when a file was last changed; the header of a column
-#: src/web/templates/web/snapshot_browse.html
-msgid "Modified"
-msgstr ""
-
-#: src/web/templates/web/snapshot_browse.html
-msgid "(a link, not followed)"
-msgstr ""
-
-#: src/web/templates/web/snapshot_browse.html
-msgid "(not a regular file)"
-msgstr ""
-
-#: src/web/templates/web/snapshot_browse.html
-msgid "Cannot be read by Mnemosynce"
 msgstr ""
 
 #: src/web/templates/web/snapshot_browse.html
@@ -3673,32 +3764,6 @@ msgstr ""
 #: src/web/templates/web/snapshot_browse.html
 #, python-format
 msgid "Restore %(name)s"
-msgstr ""
-
-#: src/web/templates/web/snapshot_browse.html
-msgid "This folder is empty."
-msgstr ""
-
-#: src/web/templates/web/snapshot_browse.html
-#: src/web/templates/web/snapshot_check.html
-msgid "Path"
-msgstr ""
-
-#: src/web/templates/web/snapshot_browse.html
-#: src/web/templates/web/snapshot_compare.html
-msgid "All snapshots"
-msgstr ""
-
-#: src/web/templates/web/snapshot_browse.html
-#: src/web/templates/web/snapshot_compare.html
-#: src/web/templates/web/task_space.html
-msgid "Size"
-msgstr ""
-
-#: src/web/templates/web/snapshot_browse.html
-#: src/web/templates/web/snapshot_list.html
-#: src/web/templates/web/task_space.html
-msgid "Snapshot"
 msgstr ""
 
 #: src/web/templates/web/snapshot_check.html
@@ -3858,6 +3923,10 @@ msgstr ""
 #: src/web/templates/web/snapshot_compare.html
 #: src/web/templates/web/snapshot_list.html
 msgid "Compare"
+msgstr ""
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Open the snapshots on the remote store"
 msgstr ""
 
 #: src/web/templates/web/snapshot_list.html
@@ -4061,6 +4130,19 @@ msgstr ""
 msgid "Unpin the snapshot"
 msgstr ""
 
+#: src/web/templates/web/snapshot_remote.html
+msgid "Try again"
+msgstr ""
+
+#: src/web/templates/web/snapshot_remote.html
+msgid "Test the connection"
+msgstr ""
+
+#: src/web/templates/web/snapshot_remote.html
+#, python-format
+msgid "Looking in <span class=\"font-monospace text-break\">%(store)s</span>…"
+msgstr ""
+
 #: src/web/templates/web/snapshot_restore.html
 #, python-format
 msgid "Restore %(path)s"
@@ -4146,12 +4228,20 @@ msgid "A backup or a restore is running: a restore can start when it has finishe
 msgstr ""
 
 #: src/web/templates/web/snapshots.html
+msgid "The snapshots on the remote store can still be opened."
+msgstr ""
+
+#: src/web/templates/web/snapshots.html
 msgid "The configuration has no local store (<code>dir_backup_local</code>)."
 msgstr ""
 
 #: src/web/templates/web/snapshots.html
 #, python-format
 msgid "Tasks in <span class=\"font-monospace\">%(store)s</span>"
+msgstr ""
+
+#: src/web/templates/web/snapshots.html
+msgid "On the remote store"
 msgstr ""
 
 #: src/web/templates/web/snapshots.html
@@ -4255,10 +4345,6 @@ msgstr ""
 #: src/web/templates/web/task_space.html
 #, python-format
 msgid "Space of %(task_name)s on the remote store"
-msgstr ""
-
-#: src/web/templates/web/task_space.html
-msgid "Store"
 msgstr ""
 
 #: src/web/templates/web/task_space.html

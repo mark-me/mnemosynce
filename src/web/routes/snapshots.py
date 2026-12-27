@@ -57,23 +57,16 @@ from web.config_file import read_config, task_named
 from web.dashboard_data import format_bytes
 from web.i18n import _
 from web.setup_guard import setup_complete_required
+from web.snapshot_folder import as_page
+from web.snapshot_stores import is_gone, local_store, task_names
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("snapshots", __name__, url_prefix="/snapshots")
 
 
-def _tasks() -> tuple[Path | None, list[str]]:
-    """The local store and the names of the tasks in the configuration."""
-    config = read_config(current_app)
-    store = config.get("dir_backup_local")
-    names = [t["name"] for t in config.get("tasks") or []
-             if isinstance(t, dict) and isinstance(t.get("name"), str)]
-    return (Path(store) if isinstance(store, str) and store else None), names
-
-
 def _task_dir(task: str) -> Path:
     """The folder of a configured task in the local store; 404 for another."""
-    store, names = _tasks()
+    store, names = local_store(), task_names()
     if store is None or task not in names:
         abort(404)
     # The name as the configuration has it, not as asked for
@@ -94,13 +87,15 @@ def _spaces(task: str) -> dict[str, dict]:
 @login_required
 @setup_complete_required
 def index():
-    """The tasks of the configuration, each with its snapshots."""
-    store, names = _tasks()
+    """The tasks of the configuration, each with its snapshots, or with the way to those on the
+    remote store when the local one is not there."""
+    store = local_store()
     tasks = []
-    for name in names:
+    for name in task_names():
         found = browser.snapshots(store / name) if store else []
         tasks.append({"name": name, "count": len(found), "newest": found[0] if found else None})
-    return render_template("web/snapshots.html", tasks=tasks, store=store)
+    return render_template("web/snapshots.html", tasks=tasks, store=store,
+                           gone=store is not None and is_gone(store))
 
 
 @bp.route("/<task>/")
@@ -130,7 +125,8 @@ def task(task: str):
              "pin": pinned.get(n)} for n in found]
     return render_template("web/snapshot_list.html", task=task, snapshots=rows,
                            chart=snapshot_chart.chart(found, spaces, kept, pinned),
-                           policy=policy, pins_problem=problem, running=runs.is_run_active())
+                           policy=policy, pins_problem=problem, running=runs.is_run_active(),
+                           store=task_dir.parent, gone=is_gone(task_dir.parent))
 
 
 def _last_checks(task: str) -> dict[str, dict]:
@@ -162,17 +158,10 @@ def browse(task: str, snapshot: str):
         entries, total = browser.list_folder(place)
     except OSError:
         abort(403)
-    rows = [{
-        "name": e.name, "kind": e.kind, "readable": e.readable, "target": e.target,
-        "path": f"{path}/{e.name}" if path else e.name,
-        "size": format_bytes(e.size) if e.size is not None else "",
-        "mtime": show_unix(e.mtime),
-    } for e in entries]
-    names = path.split("/") if path else []
-    crumbs = [{"name": n, "path": "/".join(names[:i + 1])} for i, n in enumerate(names)]
     return render_template("web/snapshot_browse.html", task=task, snapshot=snapshot,
-                           path=path, crumbs=crumbs, entries=rows, total=total,
-                           shown=len(rows), snapshots=browser.snapshots(_task_dir(task)))
+                           snapshots=browser.snapshots(_task_dir(task)),
+                           **as_page(entries, total, path, lambda inside: url_for(
+                               "snapshots.browse", task=task, snapshot=snapshot, path=inside)))
 
 
 @bp.route("/<task>/<snapshot>/download")

@@ -1,6 +1,8 @@
 {% extends "web/base.html" %}
 {% import "web/_help.html" as help %}
 {% import "web/_kept.html" as retention %}
+{% import "web/_store_choice.html" as choice %}
+{% import "web/_store_gone.html" as missing %}
 {% set help_page = "user/restoring" %}
 {% set help_anchor = "browsing-a-snapshot-in-the-web-ui" %}
 {% block title %}{% trans task=task %}Snapshots of {{ task }}{% endtrans %} - Mnemosynce{% endblock %}
@@ -15,10 +17,15 @@
     <span class="badge bg-secondary fw-normal ms-1">{{ task }}</span>
     {{ help.page_help(help_page, help_anchor) }}
   </h1>
-  <a href="{{ url_for('snapshots.index') }}" class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("All tasks") }}
+  {{ choice.store_choice(url_for("snapshots.task", task=task), url_for("remote_snapshots.task", task=task), "local") }}
+  <a href="{{ url_for('snapshots.index') }}" class="btn btn-sm btn-outline-secondary ms-auto" aria-label="{{ _('All tasks') }}">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">{{ _("All tasks") }}</span>
   </a>
 </div>
+
+{% if gone %}
+{% call missing.alert(store) %}<a href="{{ url_for('remote_snapshots.task', task=task) }}" class="alert-link">{{ _("Open the snapshots on the remote store") }}</a>{% endcall %}
+{% endif %}
 
 <div class="mb-3" id="find">
   <form class="d-flex flex-wrap align-items-center gap-2" id="find-form" role="search"

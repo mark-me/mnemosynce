@@ -48,7 +48,7 @@ When the store would be full within `store_warning_days` (two weeks by default; 
 
 After a sync that succeeded, the space step also counts the task's folder on the remote store: it logs in there and uses tools that every Linux system has. When the sync did not succeed there is nothing new to count, and the task's page keeps the figures of the last count.
 
-**On the task's page**, under **Remote store**, the same figures as for the local store: what the task takes, as full copies, the free space, and per snapshot what it added, what deleting it would free, and how long the retention keeps it (the sync mirrors the local snapshots, so the same rules apply). A file that is linked twice within one snapshot, which only happens when the source has hard links of its own, is not counted as freed on the remote store.
+**On the task's page**, under **Remote store**, the same figures as for the local store: what the task takes, as full copies, the free space, and per snapshot what it added, what deleting it would free, and how long the retention keeps it (the sync mirrors the local snapshots, so the same rules apply). A date opens [its files there](restoring.md#looking-on-the-remote-store). A file that is linked twice within one snapshot, which only happens when the source has hard links of its own, is not counted as freed on the remote store.
 
 ![The space of a task on the remote store, with what could not be counted above the figures](../images/screens/space-remote-light.webp#only-light){ .screenshot loading=lazy }
 ![The space of a task on the remote store, with what could not be counted above the figures](../images/screens/space-remote-dark.webp#only-dark){ .screenshot loading=lazy }

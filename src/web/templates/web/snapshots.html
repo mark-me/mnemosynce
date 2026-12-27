@@ -1,5 +1,6 @@
 {% extends "web/base.html" %}
 {% import "web/_help.html" as help %}
+{% import "web/_store_gone.html" as missing %}
 {% set help_page = "user/restoring" %}
 {% set help_anchor = "browsing-a-snapshot-in-the-web-ui" %}
 {% block title %}{{ _("Snapshots") }} - Mnemosynce{% endblock %}
@@ -12,6 +13,9 @@
   </h1>
 </div>
 
+{% if gone %}
+{% call missing.alert(store) %}{{ _("The snapshots on the remote store can still be opened.") }}{% endcall %}
+{% endif %}
 {% if not store %}
 <div class="alert alert-secondary" id="no-store">{% trans %}The configuration has no local store (<code>dir_backup_local</code>).{% endtrans %}</div>
 {% else %}
@@ -21,12 +25,13 @@
   </div>
   <div class="list-group list-group-flush" id="snapshot-tasks">
     {% for t in tasks %}
-    <a href="{{ url_for('snapshots.task', task=t.name) }}"
+    <a href="{{ url_for('remote_snapshots.task' if gone else 'snapshots.task', task=t.name) }}"
        class="list-group-item list-group-item-action d-flex align-items-center gap-2">
       <i class="bi bi-folder text-body-secondary" aria-hidden="true"></i>
       <span class="fw-semibold">{{ t.name }}</span>
       <span class="ms-auto small text-body-secondary">
-        {% if t.count %}{% trans count=t.count, newest=t.newest %}{{ count }} snapshot, newest {{ newest }}{% pluralize %}{{ count }} snapshots, newest {{ newest }}{% endtrans %}
+        {% if gone %}{{ _("On the remote store") }}
+        {% elif t.count %}{% trans count=t.count, newest=t.newest %}{{ count }} snapshot, newest {{ newest }}{% pluralize %}{{ count }} snapshots, newest {{ newest }}{% endtrans %}
         {% else %}{{ _("No snapshots yet") }}{% endif %}
       </span>
     </a>

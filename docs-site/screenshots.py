@@ -376,6 +376,25 @@ def make_config(app) -> None:
 # --- the app ------------------------------------------------------------------
 
 
+def make_remote_store() -> None:
+    """A look on the remote store finds what the local one has, and one snapshot more. The
+    local one is there: it has its marker."""
+    from backup_server import remote_snapshots
+    from backup_server.store_marker import MARKER
+
+    (STORE / MARKER).touch()
+
+    snapshots, folder = remote_snapshots.snapshots, remote_snapshots.folder
+
+    def one_more(_store, *args):
+        found = snapshots(str(STORE), *args)
+        found.names = sorted([*found.names, "2027-02-08"], reverse=True)
+        return found
+
+    remote_snapshots.snapshots = one_more
+    remote_snapshots.folder = lambda _store, *args: folder(str(STORE), *args)
+
+
 def start_app() -> tuple[str, object]:
     """Start the web app on the demo data, in a thread; its address."""
     from werkzeug.serving import make_server
@@ -408,6 +427,7 @@ def start_app() -> tuple[str, object]:
     make_sources()
     snapshots = make_snapshots()
     make_history(snapshots)
+    make_remote_store()
     scheduler.refresh_jobs(app)
     server = make_server("127.0.0.1", 0, app, threaded=True)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -765,6 +785,7 @@ def screens(app) -> list[Screen]:
         Screen("space-remote", "/dashboard/space/nextcloud?store=remote", setup=_missing_figure),
         Screen("snapshots", "/snapshots/documents/"),
         Screen("find", "/snapshots/photos/", prepare=_find, wait="#found:not([hidden])"),
+        Screen("snapshots-remote", "/snapshots/documents/remote/", wait="#remote-list", height=640),
         # After the other pages with the chart: the browser remembers that it is open
         Screen("snapshot-chart", "/snapshots/documents/", prepare=_chart),
         Screen("changes", f"/snapshots/documents/compare?old={docs[-8]}&new={docs[-1]}",

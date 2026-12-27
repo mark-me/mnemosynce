@@ -564,6 +564,27 @@ msgstr "Waarschuwen voordat de lokale opslag vol is, in dagen"
 msgid "Late after, in days"
 msgstr "Te laat na, in dagen"
 
+#: src/web/remote_browser.py
+msgid "Other pages are looking on the remote store already; try again when they have finished."
+msgstr "Andere pagina's kijken al op de externe opslag; probeer het opnieuw als ze klaar zijn."
+
+#: src/web/remote_browser.py
+#, python-format
+msgid "Could not look on the remote store: %(error)s"
+msgstr "Kan niet op de externe opslag kijken: %(error)s"
+
+#: src/web/remote_browser.py
+msgid "The login of the remote store may not read this folder."
+msgstr "De login van de externe opslag mag deze map niet lezen."
+
+#: src/web/remote_browser.py
+msgid "This folder is not on the remote store, or no longer."
+msgstr "Deze map staat niet, of niet meer, op de externe opslag."
+
+#: src/web/remote_browser.py
+msgid "Stopped: the page asked for something else."
+msgstr "Gestopt: de pagina vroeg om iets anders."
+
 #: src/web/routes/activity.py
 msgid "Every backup counts again."
 msgstr "Alle backups tellen weer mee."
@@ -1512,6 +1533,14 @@ msgstr "Stop de controle"
 msgid "Stop the backup"
 msgstr "Stop de backup"
 
+#: src/web/static/js/remote_snapshots.js
+msgid "Mnemosynce could not answer; try again."
+msgstr "Mnemosynce kon geen antwoord geven; probeer het opnieuw."
+
+#: src/web/static/js/remote_snapshots.js
+msgid "Mnemosynce did not answer; try again."
+msgstr "Mnemosynce gaf geen antwoord; probeer het opnieuw."
+
 #. the name of a step: copying a source into a new snapshot
 #: src/web/static/js/run_status.js
 msgid "backup"
@@ -2157,6 +2186,63 @@ msgstr "Niet getest"
 msgid "Email"
 msgstr "E-mail"
 
+#: src/web/templates/web/_folder.html
+#, python-format
+msgid "The first %(shown)s of %(total)s files and folders"
+msgstr "De eerste %(shown)s van %(total)s bestanden en mappen"
+
+#: src/web/templates/web/_folder.html
+#, python-format
+msgid "%(total)s file or folder"
+msgid_plural "%(total)s files and folders"
+msgstr[0] "%(total)s bestand of map"
+msgstr[1] "%(total)s bestanden en mappen"
+
+#: src/web/templates/web/_folder.html
+msgid "Files and folders"
+msgstr "Bestanden en mappen"
+
+#. when a file was last changed; the header of a column
+#: src/web/templates/web/_folder.html
+msgid "Modified"
+msgstr "Gewijzigd"
+
+#: src/web/templates/web/_folder.html
+msgid "(a link, not followed)"
+msgstr "(een link, niet gevolgd)"
+
+#: src/web/templates/web/_folder.html
+msgid "(not a regular file)"
+msgstr "(geen gewoon bestand)"
+
+#: src/web/templates/web/_folder.html
+msgid "Cannot be read by Mnemosynce"
+msgstr "Mnemosynce kan dit niet lezen"
+
+#: src/web/templates/web/_folder.html
+msgid "This folder is empty."
+msgstr "Deze map is leeg."
+
+#: src/web/templates/web/_folder.html src/web/templates/web/_task_fields.html
+msgid "Name"
+msgstr "Naam"
+
+#: src/web/templates/web/_folder.html src/web/templates/web/dashboard.html
+#: src/web/templates/web/schedule.html src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/tasks.html
+msgid "Actions"
+msgstr "Acties"
+
+#: src/web/templates/web/_folder.html src/web/templates/web/snapshot_check.html
+msgid "Path"
+msgstr "Pad"
+
+#: src/web/templates/web/_folder.html
+#: src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/task_space.html
+msgid "Size"
+msgstr "Grootte"
+
 #: src/web/templates/web/_help.html
 msgid "Cron expressions in the documentation"
 msgstr "Cron-expressies, in de documentatie"
@@ -2318,6 +2404,7 @@ msgid "From"
 msgstr "Van"
 
 #: src/web/templates/web/_history.html src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_remote.html
 msgid "All tasks"
 msgstr "Alle taken"
 
@@ -2585,6 +2672,7 @@ msgid "Your password on %(host)s"
 msgstr "Je wachtwoord op %(host)s"
 
 #: src/web/templates/web/_machines.html
+#: src/web/templates/web/_store_choice.html
 #: src/web/templates/web/_stores_email_fields.html
 #: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
 msgid "Remote store"
@@ -2597,6 +2685,42 @@ msgstr "Maak er een sleutel voor"
 #: src/web/templates/web/_more.html
 msgid "More settings"
 msgstr "Meer instellingen"
+
+#: src/web/templates/web/_remote_folder.html
+#: src/web/templates/web/snapshot_browse.html
+#: src/web/templates/web/snapshot_compare.html
+msgid "All snapshots"
+msgstr "Alle snapshots"
+
+#: src/web/templates/web/_remote_snapshots.html
+msgid "Snapshots on the remote store"
+msgstr "Snapshots op de externe opslag"
+
+#: src/web/templates/web/_remote_snapshots.html
+msgid "Only on the remote store"
+msgstr "Alleen op de externe opslag"
+
+#: src/web/templates/web/_remote_snapshots.html
+msgid "No snapshots of this task there yet: a sync that succeeds sends them."
+msgstr "Daar staan nog geen snapshots van deze taak: ze komen er als het versturen lukt."
+
+#: src/web/templates/web/_remote_snapshots.html
+#: src/web/templates/web/dashboard.html
+msgid "Details"
+msgstr "Details"
+
+#: src/web/templates/web/_remote_snapshots.html
+#: src/web/templates/web/snapshot_browse.html
+#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/task_space.html
+msgid "Snapshot"
+msgstr "Snapshot"
+
+#: src/web/templates/web/_remote_snapshots.html
+#: src/web/templates/web/snapshot_remote.html
+#, python-format
+msgid "Snapshots of %(task)s on the remote store"
+msgstr "Snapshots van %(task)s op de externe opslag"
 
 #: src/web/templates/web/_retention_fields.html
 msgid "Days"
@@ -2645,6 +2769,25 @@ msgstr "Wekelijks zo 03:00"
 #: src/web/templates/web/wizard_schedule.html
 msgid "Make backups by this schedule"
 msgstr "Backups maken volgens dit schema"
+
+#: src/web/templates/web/_store_choice.html
+msgid "Store"
+msgstr "Opslag"
+
+#: src/web/templates/web/_store_choice.html
+#: src/web/templates/web/_stores_email_fields.html
+#: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
+msgid "Local store"
+msgstr "Lokale opslag"
+
+#: src/web/templates/web/_store_gone.html
+#, python-format
+msgid "The local store <span class=\"font-monospace text-break\">%(store)s</span> is not there now: its drive may not be mounted."
+msgstr "De lokale opslag <span class=\"font-monospace text-break\">%(store)s</span> is er nu niet: misschien is de schijf niet aangekoppeld."
+
+#: src/web/templates/web/_store_gone.html src/web/templates/web/dashboard.html
+msgid "A drive that is not mounted in the documentation"
+msgstr "Een schijf die niet is aangekoppeld, in de documentatie"
 
 #. the local and the remote store together; a heading
 #: src/web/templates/web/_stores_email_fields.html
@@ -2715,11 +2858,6 @@ msgstr "Voor iedereen die ze krijgt. De webinterface volgt elke browser."
 msgid "The language of what is sent in the documentation"
 msgstr "De taal van wat wordt verstuurd, in de documentatie"
 
-#: src/web/templates/web/_stores_email_fields.html
-#: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
-msgid "Local store"
-msgstr "Lokale opslag"
-
 #: src/web/templates/web/_task_fields.html
 msgid "Names its folder, its history and its reports. No two tasks share one."
 msgstr "Ook de naam van de map en de rapporten. Elke taak een eigen naam."
@@ -2759,11 +2897,6 @@ msgstr "Grote bestanden om te houden"
 #: src/web/templates/web/_task_fields.html
 msgid "Backed up, and not asked again. Remove a line to be asked again."
 msgstr "Gaan mee in de backup zonder vraag. Haal een regel weg voor een nieuwe vraag."
-
-#: src/web/templates/web/_task_fields.html
-#: src/web/templates/web/snapshot_browse.html
-msgid "Name"
-msgstr "Naam"
 
 #: src/web/templates/web/_task_fields.html
 #: src/web/templates/web/task_space.html
@@ -2929,8 +3062,9 @@ msgstr "Algemeen"
 #: src/web/templates/web/base.html src/web/templates/web/snapshot_browse.html
 #: src/web/templates/web/snapshot_check.html
 #: src/web/templates/web/snapshot_list.html
-#: src/web/templates/web/snapshot_pin.html src/web/templates/web/snapshots.html
-#: src/web/templates/web/task_space.html
+#: src/web/templates/web/snapshot_pin.html
+#: src/web/templates/web/snapshot_remote.html
+#: src/web/templates/web/snapshots.html src/web/templates/web/task_space.html
 msgid "Snapshots"
 msgstr "Snapshots"
 
@@ -3081,10 +3215,6 @@ msgid "Set schedule"
 msgstr "Schema instellen"
 
 #: src/web/templates/web/dashboard.html
-msgid "Details"
-msgstr "Details"
-
-#: src/web/templates/web/dashboard.html
 msgid "Progress of the current step"
 msgstr "Voortgang van de huidige stap"
 
@@ -3138,10 +3268,6 @@ msgstr "Is de schijf van de externe opslag aangekoppeld?"
 #, python-format
 msgid "<code>%(path)s</code> is not the store used before: the file <code>.mnemosynce-store</code> is not there. No backup has been written to it since %(since)s."
 msgstr "<code>%(path)s</code> is niet de opslag van eerder: het bestand <code>.mnemosynce-store</code> staat er niet. Sinds %(since)s is er geen backup naartoe geschreven."
-
-#: src/web/templates/web/dashboard.html
-msgid "A drive that is not mounted in the documentation"
-msgstr "Een schijf die niet is aangekoppeld, in de documentatie"
 
 #: src/web/templates/web/dashboard.html
 msgid "Mount the drive and run the backup again. Did you replace or empty the store yourself? Then use it as it is."
@@ -3323,12 +3449,6 @@ msgstr "Pushmeldingen, in de documentatie"
 #: src/web/templates/web/dashboard.html src/web/templates/web/general.html
 msgid "The local store in the documentation"
 msgstr "De lokale opslag, in de documentatie"
-
-#: src/web/templates/web/dashboard.html src/web/templates/web/schedule.html
-#: src/web/templates/web/snapshot_browse.html
-#: src/web/templates/web/snapshot_list.html src/web/templates/web/tasks.html
-msgid "Actions"
-msgstr "Acties"
 
 #: src/web/templates/web/dashboard.html src/web/templates/web/schedule.html
 #: src/web/templates/web/tasks.html
@@ -3619,41 +3739,12 @@ msgid "This folder in another snapshot"
 msgstr "Deze map in een andere snapshot"
 
 #: src/web/templates/web/snapshot_browse.html
-#, python-format
-msgid "The first %(shown)s of %(total)s files and folders"
-msgstr "De eerste %(shown)s van %(total)s bestanden en mappen"
-
-#: src/web/templates/web/snapshot_browse.html
-#, python-format
-msgid "%(total)s file or folder"
-msgid_plural "%(total)s files and folders"
-msgstr[0] "%(total)s bestand of map"
-msgstr[1] "%(total)s bestanden en mappen"
-
-#: src/web/templates/web/snapshot_browse.html
 msgid "Download this folder"
 msgstr "Deze map downloaden"
 
 #: src/web/templates/web/snapshot_browse.html
 msgid "Restore this folder"
 msgstr "Deze map terugzetten"
-
-#. when a file was last changed; the header of a column
-#: src/web/templates/web/snapshot_browse.html
-msgid "Modified"
-msgstr "Gewijzigd"
-
-#: src/web/templates/web/snapshot_browse.html
-msgid "(a link, not followed)"
-msgstr "(een link, niet gevolgd)"
-
-#: src/web/templates/web/snapshot_browse.html
-msgid "(not a regular file)"
-msgstr "(geen gewoon bestand)"
-
-#: src/web/templates/web/snapshot_browse.html
-msgid "Cannot be read by Mnemosynce"
-msgstr "Mnemosynce kan dit niet lezen"
 
 #: src/web/templates/web/snapshot_browse.html
 #, python-format
@@ -3674,32 +3765,6 @@ msgstr "%(name)s terugzetten waar het vandaan kwam"
 #, python-format
 msgid "Restore %(name)s"
 msgstr "%(name)s terugzetten"
-
-#: src/web/templates/web/snapshot_browse.html
-msgid "This folder is empty."
-msgstr "Deze map is leeg."
-
-#: src/web/templates/web/snapshot_browse.html
-#: src/web/templates/web/snapshot_check.html
-msgid "Path"
-msgstr "Pad"
-
-#: src/web/templates/web/snapshot_browse.html
-#: src/web/templates/web/snapshot_compare.html
-msgid "All snapshots"
-msgstr "Alle snapshots"
-
-#: src/web/templates/web/snapshot_browse.html
-#: src/web/templates/web/snapshot_compare.html
-#: src/web/templates/web/task_space.html
-msgid "Size"
-msgstr "Grootte"
-
-#: src/web/templates/web/snapshot_browse.html
-#: src/web/templates/web/snapshot_list.html
-#: src/web/templates/web/task_space.html
-msgid "Snapshot"
-msgstr "Snapshot"
 
 #: src/web/templates/web/snapshot_check.html
 #, python-format
@@ -3859,6 +3924,10 @@ msgstr "Waar het te vinden is"
 #: src/web/templates/web/snapshot_list.html
 msgid "Compare"
 msgstr "Vergelijken"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Open the snapshots on the remote store"
+msgstr "Open de snapshots op de externe opslag"
 
 #: src/web/templates/web/snapshot_list.html
 msgid "Find a file in all snapshots"
@@ -4061,6 +4130,19 @@ msgstr "De volgende backup van vandaag vervangt hem."
 msgid "Unpin the snapshot"
 msgstr "Snapshot losmaken"
 
+#: src/web/templates/web/snapshot_remote.html
+msgid "Try again"
+msgstr "Opnieuw proberen"
+
+#: src/web/templates/web/snapshot_remote.html
+msgid "Test the connection"
+msgstr "Test de verbinding"
+
+#: src/web/templates/web/snapshot_remote.html
+#, python-format
+msgid "Looking in <span class=\"font-monospace text-break\">%(store)s</span>…"
+msgstr "Bezig met kijken in <span class=\"font-monospace text-break\">%(store)s</span>…"
+
 #: src/web/templates/web/snapshot_restore.html
 #, python-format
 msgid "Restore %(path)s"
@@ -4146,6 +4228,10 @@ msgid "A backup or a restore is running: a restore can start when it has finishe
 msgstr "Er wordt een backup gemaakt of iets teruggezet: terugzetten kan als dat klaar is."
 
 #: src/web/templates/web/snapshots.html
+msgid "The snapshots on the remote store can still be opened."
+msgstr "De snapshots op de externe opslag kun je nog openen."
+
+#: src/web/templates/web/snapshots.html
 msgid "The configuration has no local store (<code>dir_backup_local</code>)."
 msgstr "De configuratie heeft geen lokale opslag (<code>dir_backup_local</code>)."
 
@@ -4153,6 +4239,10 @@ msgstr "De configuratie heeft geen lokale opslag (<code>dir_backup_local</code>)
 #, python-format
 msgid "Tasks in <span class=\"font-monospace\">%(store)s</span>"
 msgstr "Taken in <span class=\"font-monospace\">%(store)s</span>"
+
+#: src/web/templates/web/snapshots.html
+msgid "On the remote store"
+msgstr "Op de externe opslag"
 
 #: src/web/templates/web/snapshots.html
 #, python-format
@@ -4256,10 +4346,6 @@ msgstr "Ruimte van %(task_name)s"
 #, python-format
 msgid "Space of %(task_name)s on the remote store"
 msgstr "Ruimte van %(task_name)s in de externe opslag"
-
-#: src/web/templates/web/task_space.html
-msgid "Store"
-msgstr "Opslag"
 
 #: src/web/templates/web/task_space.html
 msgid "Not everything could be counted"

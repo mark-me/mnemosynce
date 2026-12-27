@@ -6,6 +6,12 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- **Look on the remote store**: the snapshots of the second copy and their folders open in the web UI, from the Snapshots page and the space page of a task, also when the drive of the local store is not mounted. It connects only when you choose it, and says why when it cannot ([#341](https://github.com/mark-me/mnemosynce/issues/341))
+
 ## 📦 v1.9.0 {#v190}
 
 <span class="md-tag">Release</span>
