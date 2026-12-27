@@ -6,7 +6,7 @@ icon: lucide/key-round
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.11.0](../roadmap.md#v1110) | In progress | [#344](https://github.com/mark-me/mnemosynce/issues/344) | [Move to another server](move-server.md), [Try a restore](try-a-restore.md), [Restoring files](../../user/restoring.md) |
+| [v1.11.0](../roadmap.md#v1110) | Done | [#344](https://github.com/mark-me/mnemosynce/issues/344) | [Move to another server](move-server.md), [Try a restore](try-a-restore.md), [Restoring files](../../user/restoring.md) |
 
 ## Why
 
@@ -50,10 +50,10 @@ On the page to move to another server, a part **A copy on the remote store**:
 
 ## Done when
 
-- [ ] A copy reaches the remote store after a run and after a change of the configuration, over SSH and in a folder on this server
-- [ ] The import opens it with the password as it opens an export, on a new installation, and the backups go on
-- [ ] The password is in no file, log, answer of the web UI or export, with a test
-- [ ] A connection that drops leaves the copy before it, and two servers keep their own
-- [ ] The dashboard says when there is no copy or an old one, and can be told to be silent about having none
-- [ ] It works with the keyboard, a screen reader and on a phone
-- [ ] The guide describes it, with what to keep outside the server, and the web UI has it in Dutch
+- [x] A copy reaches the remote store after a run and after a change of the configuration, over SSH and in a folder on this server
+- [x] The import opens it with the password as it opens an export, on a new installation, and the backups go on
+- [x] The password is in no file, log, answer of the web UI or export, with a test
+- [x] A connection that drops leaves the copy before it, and two servers keep their own
+- [x] The dashboard says when there is no copy or an old one, and can be told to be silent about having none
+- [x] It works with the keyboard, a screen reader and on a phone
+- [x] The guide describes it, with what to keep outside the server, and the web UI has it in Dutch

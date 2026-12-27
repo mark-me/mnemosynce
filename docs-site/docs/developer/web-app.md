@@ -114,6 +114,8 @@ The Schedule page has every task once, from `scheduler.get_job_status()`; `sched
 
 A form in the wizard posts to the route of the ordinary page with `?next=` and the step to come back to, one of those in `web/redirects.py`. What the editor of the wizard posts and is refused is shown in the wizard again, by `refused_config()` in `routes/setup_wizard.py`. `tests/test_wizard_and_pages.py` has what each version offers.
 
+**The copy of the settings on the remote store** (`routes/settings_copy.py`, `/transfer/copy`; `web/settings_copy.py`), on the same page. The engine [makes and sends it](backup-engine.md#settings-copy). `sender` does so in a thread of its own, one at a time, and `after_change()` asks for one after each save of the configuration. A page that asks for one waits `WAIT` seconds at most, and then says that it is still going. `shown()` gives the page what there is, with the names of the environment variables that are set and never their values, and `warning()` gives the dashboard its line. No answer holds the password or the key.
+
 **Moving to another server** (`routes/transfer.py`, `/transfer`; `web/transfer.py`). The engine makes and opens [the export](backup-engine.md#export-file), and `apply()` writes each to a path of its own: it keeps the current configuration in the history, adds the other server's versions, writes the keys (private `0600`), adds the host keys, merges the ties, replaces the run history through SQLite's backup, and writes the configuration as source `import`. Between opening and confirming, the decrypted archive is held in `<DATA_ROOT>/.import/<token>` (`0600`, an hour at most); the token is looked up among the files there, never made into a path. The password is never stored.
 
 ### Buttons and their colours {#buttons}
@@ -219,6 +221,7 @@ A form never goes inside another form: the browser leaves the inner one out, and
 | `general` | `/general` | `login_required`, setup finished once |
 | `tasks` | `/tasks` | `login_required`, `setup_complete_required` |
 | `transfer` | `/transfer` | `login_required` |
+| `settings_copy` | `/transfer/copy` | `login_required` + `setup_complete_required` |
 | `machines` | `/machines` | `login_required` |
 | `connections` | `/connections` | `login_required`: the tests and what is done on a machine; the address itself leads to `/machines/` |
 | `ssh_keys` | `/ssh-keys` | `login_required`: the changes to a key; the address itself leads to `/machines/` |

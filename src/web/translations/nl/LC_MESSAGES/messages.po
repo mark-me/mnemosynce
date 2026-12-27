@@ -916,6 +916,42 @@ msgstr "Herstel de mailinstellingen en test ze in <a href=\"%(url)s\" class=\"al
 msgid "Open the configuration editor"
 msgstr "Open de configuratie-editor"
 
+#: src/web/routes/settings_copy.py
+msgid "The copy is still being sent. Open this page again in a moment to see whether it arrived."
+msgstr "De kopie wordt nog verstuurd. Open deze pagina zo opnieuw om te zien of die is aangekomen."
+
+#: src/web/routes/settings_copy.py
+msgid "There is no new copy."
+msgstr "Er is geen nieuwe kopie."
+
+#: src/web/routes/settings_copy.py
+msgid "The copy is on the remote store."
+msgstr "De kopie staat op de externe opslag."
+
+#: src/web/routes/settings_copy.py
+msgid "The recovery password is chosen. Write it down, and keep it away from this server."
+msgstr "Het herstelwachtwoord is gekozen. Schrijf het op en bewaar het niet op deze server."
+
+#: src/web/routes/settings_copy.py
+msgid "This is not the recovery password: it does not open the copy."
+msgstr "Dit is niet het herstelwachtwoord: de kopie gaat er niet mee open."
+
+#: src/web/routes/settings_copy.py
+msgid "This is the recovery password, but the copy on the remote store still opens with the one before it."
+msgstr "Dit is het herstelwachtwoord, maar de kopie op de externe opslag gaat nog open met het vorige."
+
+#: src/web/routes/settings_copy.py
+msgid "This is the recovery password: it opens the copy."
+msgstr "Dit is het herstelwachtwoord: de kopie gaat ermee open."
+
+#: src/web/routes/settings_copy.py
+msgid "The dashboard does not ask for a copy of the settings any more. You can still choose one under Settings, Move to another server."
+msgstr "Het dashboard vraagt niet meer om een kopie van de instellingen. Je kunt er nog altijd voor kiezen onder Instellingen, Verhuizen naar een andere server."
+
+#: src/web/routes/settings_copy.py src/web/routes/transfer.py
+msgid "The two passwords are not the same."
+msgstr "De twee wachtwoorden zijn niet gelijk."
+
 #: src/web/routes/setup_wizard.py
 msgid "Setup is not finished yet: there is no task to back up."
 msgstr "De installatie is nog niet klaar: er is nog geen taak."
@@ -1114,10 +1150,6 @@ msgstr "TZ, de tijdzone van de schema's"
 #: src/web/routes/transfer.py
 msgid "The mounts of the stores and of the local sources, at the paths the configuration names"
 msgstr "De koppelingen van de opslag en de lokale bronnen, op de paden die in de configuratie staan"
-
-#: src/web/routes/transfer.py
-msgid "The two passwords are not the same."
-msgstr "De twee wachtwoorden zijn niet gelijk."
 
 #: src/web/routes/transfer.py
 msgid "The file is larger than an export can be."
@@ -2071,17 +2103,18 @@ msgstr "(optioneel)"
 msgid "To"
 msgstr "Naar"
 
-#: src/web/templates/web/_before_block.html src/web/templates/web/schedule.html
-#: src/web/templates/web/wizard_schedule.html
-msgid "Remove"
-msgstr "Verwijderen"
-
 #: src/web/templates/web/_before_block.html
+#: src/web/templates/web/_settings_copy.html
 #: src/web/templates/web/snapshot_compare.html
 #: src/web/templates/web/snapshot_list.html
 #: src/web/templates/web/task_space.html
 msgid "File"
 msgstr "Bestand"
+
+#: src/web/templates/web/_before_block.html src/web/templates/web/schedule.html
+#: src/web/templates/web/wizard_schedule.html
+msgid "Remove"
+msgstr "Verwijderen"
 
 #: src/web/templates/web/_before_fields.html
 msgid "Before the backup"
@@ -2194,6 +2227,7 @@ msgstr "(leeg: naar de afzender)"
 #: src/web/templates/web/_connection_tests.html
 #: src/web/templates/web/_location_fields.html
 #: src/web/templates/web/_machines.html
+#: src/web/templates/web/_settings_copy.html
 #: src/web/templates/web/snapshot_compare.html
 msgid "Folder"
 msgstr "Map"
@@ -2955,6 +2989,133 @@ msgstr "Wekelijks zo 03:00"
 msgid "Make backups by this schedule"
 msgstr "Backups maken volgens dit schema"
 
+#: src/web/templates/web/_settings_copy.html
+msgid "A copy on the remote store"
+msgstr "Een kopie op de externe opslag"
+
+#: src/web/templates/web/_settings_copy.html
+msgid "The copy on the remote store in the documentation"
+msgstr "De kopie op de externe opslag, in de documentatie"
+
+#: src/web/templates/web/_settings_copy.html
+msgid "For when this server is lost: the same file as an export, encrypted with a recovery password. Mnemosynce makes a new one after each backup and after a change of the configuration."
+msgstr "Voor als deze server verloren gaat: hetzelfde bestand als een export, versleuteld met een herstelwachtwoord. Mnemosynce maakt een nieuwe na elke backup en na een wijziging van de configuratie."
+
+#: src/web/templates/web/_settings_copy.html
+msgid "<strong>Nobody can find a lost recovery password back</strong>, and without it the copy is of no use. Write it down before you go on, and keep it away from this server."
+msgstr "<strong>Een verloren herstelwachtwoord kan niemand terugvinden</strong>, en zonder dat wachtwoord heb je niets aan de kopie. Schrijf het op voor je verdergaat, en bewaar het niet op deze server."
+
+#: src/web/templates/web/_settings_copy.html
+msgid "You chose to do without a copy, so the dashboard does not ask for one."
+msgstr "Je hebt gekozen voor geen kopie, dus het dashboard vraagt er niet om."
+
+#: src/web/templates/web/_settings_copy.html
+msgid "Name of this server"
+msgstr "Naam van deze server"
+
+#: src/web/templates/web/_settings_copy.html
+msgid "Comes in the name of the file."
+msgstr "Komt in de naam van het bestand."
+
+#: src/web/templates/web/_settings_copy.html
+msgid "Recovery password"
+msgstr "Herstelwachtwoord"
+
+#: src/web/templates/web/_settings_copy.html
+msgid "Keep a copy"
+msgstr "Een kopie bewaren"
+
+#: src/web/templates/web/_settings_copy.html
+msgid "The last try failed."
+msgstr "De laatste poging is mislukt."
+
+#: src/web/templates/web/_settings_copy.html
+msgid "The next backup tries it again."
+msgstr "De volgende backup probeert het opnieuw."
+
+#: src/web/templates/web/_settings_copy.html
+msgid "The copy on the remote store still opens with the password before this one. The next copy replaces it."
+msgstr "De kopie op de externe opslag gaat nog open met het vorige wachtwoord. De volgende kopie vervangt die."
+
+#: src/web/templates/web/_settings_copy.html
+msgid "Last copy:"
+msgstr "Laatste kopie:"
+
+#: src/web/templates/web/_settings_copy.html
+msgid "none yet"
+msgstr "nog geen"
+
+#: src/web/templates/web/_settings_copy.html
+msgid "Copy now"
+msgstr "Nu kopiëren"
+
+#: src/web/templates/web/_settings_copy.html
+msgid "What you need on that day"
+msgstr "Wat je op die dag nodig hebt"
+
+#: src/web/templates/web/_settings_copy.html
+msgid "Write this down, and keep it away from this server."
+msgstr "Schrijf dit op en bewaar het niet op deze server."
+
+#: src/web/templates/web/_settings_copy.html
+msgid "Machine"
+msgstr "Machine"
+
+#: src/web/templates/web/_settings_copy.html
+msgid "Login"
+msgstr "Gebruiker"
+
+#: src/web/templates/web/_settings_copy.html
+msgid "with its password or a key of your own: the key of this server is lost then too"
+msgstr "met het wachtwoord daarvan of een eigen sleutel: de sleutel van deze server is dan ook weg"
+
+#: src/web/templates/web/_settings_copy.html
+msgid "the one you chose; Mnemosynce does not have it"
+msgstr "het wachtwoord dat je hebt gekozen; Mnemosynce heeft het niet"
+
+#: src/web/templates/web/_settings_copy.html
+msgid "This gets the file. Then import it on the new server, with the recovery password."
+msgstr "Hiermee haal je het bestand op. Importeer het daarna op de nieuwe server, met het herstelwachtwoord."
+
+#: src/web/templates/web/_settings_copy.html
+msgid "The copy does not hold these, which Mnemosynce is started with. Keep them yourself:"
+msgstr "Deze gegevens krijgt Mnemosynce bij het starten mee en staan niet in de kopie. Bewaar ze zelf:"
+
+#: src/web/templates/web/_settings_copy.html
+msgid "Try the password"
+msgstr "Probeer het wachtwoord"
+
+#: src/web/templates/web/_settings_copy.html
+msgid "Try"
+msgstr "Probeer"
+
+#: src/web/templates/web/_settings_copy.html
+msgid "Choose another password"
+msgstr "Kies een ander wachtwoord"
+
+#: src/web/templates/web/_settings_copy.html
+msgid "The copies with the password before it are replaced."
+msgstr "De kopieën met het vorige wachtwoord worden vervangen."
+
+#: src/web/templates/web/_settings_copy.html
+msgid "New recovery password"
+msgstr "Nieuw herstelwachtwoord"
+
+#: src/web/templates/web/_settings_copy.html
+msgid "Use this password"
+msgstr "Gebruik dit wachtwoord"
+
+#: src/web/templates/web/_settings_copy.html
+#: src/web/templates/web/transfer.html
+msgid "The password again"
+msgstr "Het wachtwoord nog een keer"
+
+#: src/web/templates/web/_settings_copy.html
+#: src/web/templates/web/transfer.html
+#, python-format
+msgid "At least %(count)s characters."
+msgstr "Minstens %(count)s tekens."
+
 #: src/web/templates/web/_store_choice.html
 msgid "Store"
 msgstr "Opslag"
@@ -3428,6 +3589,32 @@ msgstr "Hoe je hoort dat er iets mis is, in de documentatie"
 #: src/web/templates/web/dashboard.html
 msgid "Notifications are not sent:"
 msgstr "Er worden geen meldingen verstuurd:"
+
+#: src/web/templates/web/dashboard.html
+msgid "The remote store has no copy of your settings and keys, for when this server is lost."
+msgstr "Op de externe opslag staat geen kopie van je instellingen en sleutels, voor als deze server verloren gaat."
+
+#: src/web/templates/web/dashboard.html
+msgid "Keep a copy there"
+msgstr "Bewaar daar een kopie"
+
+#: src/web/templates/web/dashboard.html
+msgid "There is no copy of the settings on the remote store yet."
+msgstr "Er staat nog geen kopie van de instellingen op de externe opslag."
+
+#: src/web/templates/web/dashboard.html
+#, python-format
+msgid "The copy of the settings on the remote store is of %(when)s, more than a week older than the last backup."
+msgstr "De kopie van de instellingen op de externe opslag is van %(when)s, meer dan een week ouder dan de laatste backup."
+
+#: src/web/templates/web/dashboard.html
+msgid "See the copy"
+msgstr "Bekijk de kopie"
+
+#. a button: I want no copy of the settings, do not ask again
+#: src/web/templates/web/dashboard.html
+msgid "Do without"
+msgstr "Geen kopie"
 
 #: src/web/templates/web/dashboard.html
 #, python-format
@@ -4522,15 +4709,6 @@ msgstr "Deze server exporteren"
 #: src/web/templates/web/transfer.html
 msgid "The file holds the private keys to every machine that is backed up, so it is always encrypted, with a password you choose now. Without it the file is of no use: keep it apart from the file."
 msgstr "In het bestand zitten de privésleutels van elke machine waarvan een backup wordt gemaakt. Daarom is het altijd versleuteld, met een wachtwoord dat je nu kiest. Zonder dat wachtwoord heb je niets aan het bestand: bewaar het ergens anders dan het bestand."
-
-#: src/web/templates/web/transfer.html
-msgid "The password again"
-msgstr "Het wachtwoord nog een keer"
-
-#: src/web/templates/web/transfer.html
-#, python-format
-msgid "At least %(count)s characters."
-msgstr "Minstens %(count)s tekens."
 
 #: src/web/templates/web/transfer.html
 msgid "Download the export"

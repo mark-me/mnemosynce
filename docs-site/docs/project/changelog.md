@@ -6,6 +6,12 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- **A copy of the settings on the remote store**: an encrypted copy of the configuration, the SSH keys and the run history, made after each backup and each change of the configuration, for when the server is lost. You choose a recovery password on the page *Move to another server*, which also says what to keep outside the server. The dashboard says when there is no copy or an old one; [the guide](../user/docker.md#a-copy-on-the-remote-store) has the rest ([#344](https://github.com/mark-me/mnemosynce/issues/344))
+
 ## 📦 v1.10.0 {#v1100}
 
 <span class="md-tag">Release</span>

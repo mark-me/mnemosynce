@@ -77,6 +77,8 @@ PAGES = {
     "schedule": ("/schedule/", "schedule.index"),
     "machines": ("/machines/", "machines.index"),
     "transfer": ("/transfer/", "transfer.index"),
+    "copy-choose": ("/transfer/", "transfer.index"),
+    "copy-none": ("/dashboard/", "dashboard.index"),
     "import": (None, "transfer.import_review"),
     "wizard-stores": ("/setup/stores", "setup.step_stores"),
     "wizard-task": ("/setup/tasks", "setup.step_tasks"),

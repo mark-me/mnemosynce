@@ -19,6 +19,7 @@ from flask import Blueprint, current_app, flash, redirect, render_template, requ
 
 from backup_server.database import LOCAL, REMOTE, LogDB
 from backup_server.retention import Policy, policy_of, retention
+from web import settings_copy
 from web.auth import login_required
 from web.clock import show_unix
 from web.config_file import read_config, task_named
@@ -92,6 +93,7 @@ def index():
         refused_stores=refused_stores,
         empty_sources=empty_sources,
         nobody_told=nobody_told(current_app._get_current_object()),
+        settings_copy=_settings_copy(),
     )
 
 
@@ -103,6 +105,16 @@ def _late_tasks() -> dict[str, dict]:
     except Exception:
         logger.warning("Cannot work out which tasks are late", exc_info=True)
         return {}
+
+
+def _settings_copy() -> dict | None:
+    """What there is to say of the copy of the settings on the remote store (see
+    ``web.settings_copy``); None when it cannot be read, as the page must show."""
+    try:
+        return settings_copy.warning(current_app._get_current_object())
+    except Exception:
+        logger.warning("Cannot work out how old the copy of the settings is", exc_info=True)
+        return None
 
 
 def _stores() -> list[dict]:

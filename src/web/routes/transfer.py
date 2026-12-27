@@ -71,9 +71,11 @@ def _paths() -> tuple[Path, Path, Path, Path]:
 def index():
     """Export this server, or import another's export."""
     config = _paths()[1]
+    app = current_app._get_current_object()
+    complete = is_setup_complete(app)
     return render_template("web/transfer.html", has_config=config.exists(),
-                           min_password=export_file.MIN_PASSWORD,
-                           setup_complete=is_setup_complete(current_app._get_current_object()))
+                           min_password=export_file.MIN_PASSWORD, setup_complete=complete,
+                           copy=settings_copy.shown(app) if complete else None)
 
 
 @bp.route("/export", methods=["POST"])
