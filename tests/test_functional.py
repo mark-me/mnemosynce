@@ -22,11 +22,13 @@ from pathlib import Path
 
 import pytest
 
+from backup_server import remote_snapshots
 from backup_server.backup_task import BackupTask
 from backup_server.check import ADDED, DIFFERENT, REMOTE, SOURCE, Check
 from backup_server.database import LogDB
 from backup_server.look import look
 from backup_server.restore import Restore
+from backup_server.snapshot_entries import NotInSnapshot
 from backup_server.stop import StopSignal
 from backup_server.store_marker import MARKER
 
@@ -281,6 +283,37 @@ def test_a_look_in_a_source_on_another_machine(ssh_server, tmp_path):
     gone = look({**task, "dir_source": ssh_server.location("/nope")},
                 ssh_config=ssh_server.ssh_config)
     assert "No such file" in gone.error
+
+
+def test_the_snapshots_on_the_remote_store_after_a_sync(ssh_server, tmp_path):
+    """#421: what the sync sent is there, with BusyBox on the other side."""
+    name, source = f"look at 'it' {tmp_path.name}", tmp_path / "source"
+    odd = ["it's \"q\" $HOME", "new\nline", "-dash", " lead", "a -> b", "é"]
+    (source / "sub").mkdir(parents=True)
+    for one in odd:
+        (source / one).write_text("12345")
+    (source / "link").symlink_to("/etc")
+    status = _run_task(ssh_server, tmp_path, {"name": name, "dir_source": str(source)})
+    assert status["success"], status
+    store, config = ssh_server.location("/store"), ssh_server.ssh_config
+    assert remote_snapshots.snapshots(store, name, config).names == [_today()]
+    entries, total = remote_snapshots.folder(store, name, _today(), "", config)
+    assert total == len(odd) + 2
+    assert {e.name for e in entries if (e.kind, e.size) == ("file", 5)} == set(odd)
+    assert [(e.name, e.target) for e in entries if e.kind == "link"] == [("link", "/etc")]
+    ssh_server.sh(f"""cd "/store/{name}/{_today()}" && touch secret && chmod 0 secret &&
+        mkdir shut && chmod 0 shut""")
+    marked = {e.name for e in remote_snapshots.folder(store, name, _today(), "", config)[0]
+              if not e.readable}
+    assert marked == {"secret", "shut"}
+    for path in ("link", "../..", "none"):
+        with pytest.raises(NotInSnapshot):
+            remote_snapshots.folder(store, name, _today(), path, config)
+    with pytest.raises(PermissionError):
+        remote_snapshots.folder(store, name, _today(), "shut", config)
+    with pytest.raises(remote_snapshots.CannotLook, match="Permission denied"):
+        remote_snapshots.snapshots(f"nobody@{ssh_server.ip}:/store", name, config)
+    ssh_server.sh(f'cd "/store/{name}/{_today()}" && chmod 700 shut')
 
 
 def test_a_remote_source_is_backed_up_and_synced_to_the_remote_store(ssh_server, tmp_path):

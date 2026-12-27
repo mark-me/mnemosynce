@@ -38,6 +38,11 @@ A file or folder of the local store goes back to where it came from with two cli
 - A whole snapshot at once, as from the local store.
 - Restoring to another place than the source.
 
+## In parts
+
+1. The engine: fetching, the room it takes, stopping and tidying up, and putting back.
+2. The restore page, the progress and the run history.
+
 ## Done when
 
 - [ ] A file and a folder go back from the remote store to a source on this server and on another machine, replacing the current version or keeping it beside

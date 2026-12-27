@@ -6,7 +6,7 @@ icon: lucide/folder-search
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.10.0](../roadmap.md#v1100) | Planned | [#341](https://github.com/mark-me/mnemosynce/issues/341) | [Browse a snapshot](snapshot-browser.md), [Restore from the remote store](restore-from-the-remote-store.md), [Restoring files](../../user/restoring.md) |
+| [v1.10.0](../roadmap.md#v1100) | In progress | [#341](https://github.com/mark-me/mnemosynce/issues/341) | [Browse a snapshot](snapshot-browser.md), [Restore from the remote store](restore-from-the-remote-store.md), [Restoring files](../../user/restoring.md) |
 
 ## Why
 
@@ -46,6 +46,12 @@ On the Snapshots page of a task, a choice between **This server** and **The remo
 - Finding a file in all snapshots, comparing two, and the chart of what each added. They walk every snapshot, which takes long over SSH.
 - The tasks that are on the remote store and not in the configuration. Taking those over belongs to [version 2](../roadmap.md#v200).
 - Removing a snapshot there.
+
+## In parts
+
+1. The engine: which snapshots there are, and what is in a folder.
+2. The Snapshots page, the folders and the link from the space page.
+3. Downloading.
 
 ## Done when
 

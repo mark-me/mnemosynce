@@ -25,6 +25,7 @@ from pathlib import Path
 from .backup_task import SSH_OPTIONS, what_went_wrong
 from .dumps import rsync_literal, source_dir
 from .remote import remote
+from .shell import run_script
 from .stop import StopSignal
 
 #: How many seconds a look may take, and what of it is kept for the script
@@ -129,7 +130,7 @@ def list_source(source: str, excludes: list[str], only: list[str], ssh_config: P
         lines = lines[:-1]  # cut off in the middle
     for line in lines:
         if match := _ENTRY_RE.fullmatch(line):
-            path = re.sub(r"\\#([0-7]{3})", lambda code: chr(int(code[1], 8)), match[3])
+            path = name_in_list(match[3])
             if match[1] == "d":
                 listing.folders.add("" if path == "." else path)
             else:
@@ -148,6 +149,13 @@ def list_source(source: str, excludes: list[str], only: list[str], ssh_config: P
         listing.unread += rest[:1]
     listing.unread.sort()
     return listing
+
+
+def name_in_list(text: str) -> str:
+    """A name as it is, from a list of rsync, which writes a byte that is no text as a number."""
+    name = re.sub(rb"\\#([0-3][0-7]{2})", lambda code: bytes([int(code[1], 8)]),
+                  text.encode(errors="surrogateescape"))
+    return name.decode(errors="surrogateescape")
 
 
 def _rsync_ssh(ssh_config: Path | None) -> str:
@@ -209,16 +217,10 @@ done
 def ask(source: str, files: list[str], text: str, ssh_config: Path | None, stop: StopSignal,
         timeout: float) -> Answer:
     """Run a script of ``script()`` on the machine of the source, for these files in it."""
-    args = " ".join(shlex.quote(arg) for arg in (source_dir(source), *(f"./{f}" for f in files)))
-    if there := remote(source):
-        config = ["-F", str(ssh_config)] if ssh_config else []
-        cmd = ["ssh", *config, *SSH_OPTIONS, there.login, f"sh -s -- {args}"]
-    else:
-        cmd = ["sh", "-c", f"sh -s -- {args}"]
     in_time = True
     try:
-        output = stop.run(cmd, input=text, text=True, errors="surrogateescape",
-                          timeout=timeout).stdout
+        output = run_script(remote(source), text, [source_dir(source), *(f"./{f}" for f in files)],
+                            ssh_config, stop, timeout).stdout
     except subprocess.TimeoutExpired as exc:
         output, in_time = exc.stdout or "", False
     except OSError:

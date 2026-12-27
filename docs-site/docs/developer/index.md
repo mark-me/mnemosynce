@@ -20,6 +20,9 @@ mnemosynce/
 │   │   ├── dumps.py                   # Writes the dump command from a database and its names
 │   │   ├── look.py                    # One look in a source, for all that is looked for
 │   │   ├── look_in_source.py          # Lists a source and reads first bytes, here and over SSH
+│   │   ├── remote_snapshots.py        # Lists the snapshots and folders on the remote store
+│   │   ├── snapshot_entries.py        # What is in a folder of a snapshot, in either store
+│   │   ├── shell.py                   # Runs a script here or over SSH
 │   │   ├── recognise.py               # Finds the databases and apps in a source
 │   │   ├── proposals.py               # What to do about each of those
 │   │   ├── virtual_disks.py           # Finds the large virtual disks in a source
