@@ -1,9 +1,9 @@
 """The language of the web UI, and dates, times and numbers as is usual in it.
 
 The texts in the code are the English ones. A translation is a file,
-``translations/<language>/LC_MESSAGES/messages.po``; adding that file adds the
-language. It is read as it is, once per process, so there is nothing to compile. A text
-without a translation shows in English.
+``translations/<language>/LC_MESSAGES/messages.po``. It is read as it is, once per process,
+so there is nothing to compile. A text without a translation shows in English. Which of the
+languages can be chosen is in ``backup_server.language.OFFERED``.
 
 A browser that chose a language carries it in a cookie, so everyone in the house can have
 their own; until then the language is the first one of the browser that there is. Outside a
@@ -46,8 +46,8 @@ def N_(text: str) -> str:  # noqa: N802 - the name gettext uses for a text trans
 
 
 def languages() -> dict[str, str]:
-    """The languages there are, by code, each with its name in that language."""
-    return engine.languages(FOLDER)
+    """The languages to choose from, by code, each with its name in that language."""
+    return engine.languages()
 
 
 def tag(code: str) -> str:
@@ -94,7 +94,7 @@ def _script_texts(code: str) -> dict:
     texts = {}
     for message in catalog:
         used_in_script = any(file.endswith(".js") for file, _line in message.locations)
-        if not message.id or not used_in_script:
+        if not message.id or not used_in_script or message.fuzzy:
             continue
         plural = isinstance(message.id, tuple)
         if all(message.string) if plural else message.string:

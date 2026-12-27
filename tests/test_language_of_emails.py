@@ -18,10 +18,10 @@ import yaml
 import backup_server.main as main_module
 from backup_server.config_problem import STATE_FILE, read_and_tell
 from backup_server.database import LOCAL, REMOTE, LogDB
-from backup_server.language import languages, speaking
+from backup_server.language import speaking
 from backup_server.mail_server import MailServer
 from tests.email_samples import DAY, FAULTS, FOLDER, FULL, NOW, SAMPLES, parts, says
-from tests.helpers import make_step, make_task_status
+from tests.helpers import COMPLETE, make_step, make_task_status
 from web import store as store_module
 from web import weekly_summary
 from web.messages import stored
@@ -32,6 +32,10 @@ from web.store import check_one
 MAIL = {"SMTP_HOST": "mail.example.com", "SMTP_PASSWORD": "pw"}
 
 
+# Not every language: whoever improves a translation into another one has no files to write again
+LANGUAGES = ("en", *COMPLETE)
+
+
 def _file(name: str, code: str):
     return FOLDER / f"{name}.{code}.txt"
 
@@ -39,7 +43,7 @@ def _file(name: str, code: str):
 # --- every email, word for word -----------------------------------------------------
 
 
-@pytest.mark.parametrize("code", ["en", "nl"])
+@pytest.mark.parametrize("code", LANGUAGES)
 @pytest.mark.parametrize("name", SAMPLES)
 def test_an_email_in_each_language(db, name, code):
     with speaking(code):
@@ -52,7 +56,7 @@ def test_an_email_in_each_language(db, name, code):
 
 def test_there_is_no_file_too_many():
     assert {p.name for p in FOLDER.iterdir()} == {
-        _file(name, code).name for name in SAMPLES for code in languages()}
+        _file(name, code).name for name in SAMPLES for code in LANGUAGES}
 
 
 def test_without_a_language_an_email_is_in_english(db):
@@ -231,7 +235,7 @@ def test_a_mistake_in_the_configuration_is_emailed_in_the_language_it_names(
 if __name__ == "__main__":
     FOLDER.mkdir(exist_ok=True)
     for sample, make in SAMPLES.items():
-        for each in languages():
+        for each in LANGUAGES:
             with LogDB(":memory:") as empty, speaking(each):
                 _file(sample, each).write_text(says(make(empty)), encoding="utf-8")
-    print(f"{len(SAMPLES)} emails in {len(languages())} languages")
+    print(f"{len(SAMPLES)} emails in {len(LANGUAGES)} languages")

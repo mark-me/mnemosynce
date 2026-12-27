@@ -9,14 +9,16 @@ is sent or shown::
 Each of the two has its own ``messages.po`` per language (``PARTS``): the engine uses nothing of the
 web UI, which takes the engine's texts from there. The script adds the new texts to each file,
 without a translation, and takes out the ones that are gone. The translations go
-into the file by hand. ``tests/test_translations.py`` fails as long as one is missing.
+into the file by hand. ``tests/test_translations.py`` fails as long as a Dutch one is missing;
+another language may fall behind, and shows the text in English. How much of each language is
+translated is what the script ends with.
 """
 
 import argparse
 from dataclasses import dataclass
 from pathlib import Path
 
-from babel.messages.catalog import Catalog
+from babel.messages.catalog import Catalog, Message
 from babel.messages.extract import extract_from_dir
 from babel.messages.pofile import read_po, write_po
 
@@ -78,6 +80,21 @@ def write(part: Part, language: str, catalog: Catalog) -> None:
                  include_lineno=False)
 
 
+def is_translated(message: Message) -> bool:
+    """Whether a text has its translation, in each plural form, and nobody marked it as doubtful."""
+    there = all(message.string) if message.pluralizable else message.string
+    return bool(there) and not message.fuzzy
+
+
+def share(language: str) -> float:
+    """How much of the texts in the code is translated, from 0 to 1, of all parts together."""
+    wanted = [(part, {m.id for m in texts(part) if m.id}) for part in PARTS]
+    done = sum(m.id in ids and is_translated(m)
+               for part, ids in wanted if part.path(language).exists()
+               for m in read(part, language))
+    return done / sum(len(ids) for _, ids in wanted)
+
+
 def update(part: Part, language: str, found: Catalog) -> int:
     """Bring one language up to date, and tell how many texts lack a translation."""
     if part.path(language).exists():
@@ -93,7 +110,7 @@ def update(part: Part, language: str, found: Catalog) -> int:
             last_translator="", language_team="", revision_date="")
         catalog.update(found, no_fuzzy_matching=True)
     write(part, language, catalog)
-    return sum(1 for m in catalog if m.id and not (all(m.string) if m.pluralizable else m.string))
+    return sum(1 for m in catalog if m.id and not is_translated(m))
 
 
 def main() -> None:
@@ -101,11 +118,15 @@ def main() -> None:
     parser.add_argument("--add", metavar="LANGUAGE", action="append", default=[],
                         help="a new language by its code, such as de or pt_BR")
     added = set(parser.parse_args().add)
+    languages = sorted(WEB.languages() | ENGINE.languages() | added)
     for part in PARTS:
         found = texts(part)
-        for language in sorted(WEB.languages() | ENGINE.languages() | added):
+        for language in languages:
             print(f"{part.name}, {language}: {len(found)} texts, "
                   f"{update(part, language, found)} without a translation")
+    for language in languages:
+        # Rounded down, so 100% is every text
+        print(f"{language}: {int(share(language) * 100)}% translated")
 
 
 if __name__ == "__main__":

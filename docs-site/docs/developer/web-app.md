@@ -144,7 +144,7 @@ Bootstrap's other colours are not used for buttons. Green, yellow and red elsewh
 
 ### Languages — `i18n.py` and `translations` {#languages}
 
-The texts in the code are the English ones; `translations/<language>/LC_MESSAGES/messages.po` holds their translation, and [Flask-Babel](https://python-babel.github.io/flask-babel/) looks them up. The `.po` files are read as they are, once per process, so there is nothing to compile and `languages()` is what there is in the folder. A text without a translation shows in English, and outside a request, as in the log, everything is English. `backup_server.language` reads the files, for the web UI and the engine.
+The texts in the code are the English ones; `translations/<language>/LC_MESSAGES/messages.po` holds their translation, and [Flask-Babel](https://python-babel.github.io/flask-babel/) looks them up. The `.po` files are read as they are, once per process, so there is nothing to compile. `languages()` is what can be chosen: English and what is in [`OFFERED`](#a-new-language). A text without a translation shows in English, and outside a request, as in the log, everything is English. `backup_server.language` reads the files, for the web UI and the engine.
 
 The language of a request is the one in the `language` cookie, which the menu's form sets through `POST /language`, or else the first one the browser asks for that there is.
 
@@ -169,9 +169,17 @@ After adding or changing a text:
 uv run python src/web/translations/update.py
 ```
 
-This adds the new texts to every `messages.po`, of the web UI and of the engine, without a translation, and takes out those that are gone; write the translations in the file. `tests/test_translations.py` fails on a text that is missing in a language, on a translation that lost a value or markup, and on a text in a template of a page or an email, a script or a message that does not go through `_()`.
+This adds the new texts to every `messages.po`, of the web UI and of the engine, without a translation, and takes out those that are gone; write the translations in the file. The script ends with how much of each language is translated. `tests/test_translations.py` fails on a text that has no Dutch, on one that is not in the file of a language, on a translation that lost a value or markup, and on a text in a template of a page or an email, a script or a message that does not go through `_()`.
 
-**To add a language**, such as German, run the same with `--add de` and translate the two files, one for the web UI and one for the engine. Nothing in the code changes: the menu offers it, and so does the language of what is sent, and the tests check it. Someone who speaks the language well reads it before it is added.
+#### A new language {#a-new-language}
+
+**To add a language**, such as German, run the same with `--add de` and translate the two files, one for the web UI and one for the engine. They can go to `main` before they are complete: nobody can choose the language yet.
+
+**To offer it**, put it in `OFFERED` in `backup_server/language.py`, with the number of the release it comes with. The menu then has it, and so does the language of what is sent. That is for when nine tenths of the texts are translated, of both files together, and a second person who speaks the language has read them. A test holds it to the nine tenths until that release.
+
+**After that it stays**, also when it falls behind, as a configuration can name it: `test_a_language_that_is_offered_stays` lists the languages that were in a release.
+
+**A language may fall behind**, except Dutch, which whoever changes a text writes too (`COMPLETE` in `tests/helpers.py`). A text without a translation, or with one marked `fuzzy`, shows in English and fails no test. When the English of a text changes it is a new text, so its old translation is gone. A mistake in a translation that is there, such as a value or markup that is missing, fails in every language. The emails in `tests/emails` are in English and Dutch only, so a better translation needs no new files there.
 
 ## Authentication — `auth.py`
 
