@@ -1,6 +1,7 @@
 {#- How long the retention keeps a snapshot: ``retention.retention()`` per snapshot. -#}
 
 {% macro label(rule) -%}
+{# i18n: the rule that keeps a snapshot of each day, and the ones after it for a week, month and year -#}
 {{ {"daily": _("Daily"), "weekly": _("Weekly"), "monthly": _("Monthly"), "yearly": _("Yearly")}[rule] }}
 {%- endmacro %}
 

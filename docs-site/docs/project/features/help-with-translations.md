@@ -61,6 +61,8 @@ Mnemosynce speaks English and Dutch. Another language needs no change in the cod
 2. The guide for translators, `CONTRIBUTING.md`, the form, and the explanations with the texts.
 3. Weblate, and the call for the first language.
 
+The first language itself has an issue of its own, which is done when a release has it, with the name of the translator in the acknowledgements. No release waits for it, as it depends on somebody else.
+
 It comes after [v1.8.0](../changelog.md#v180), which added the texts of the emails and the notifications and moved some of the others, so nobody does part of the work twice.
 
 ## Open questions
@@ -73,8 +75,8 @@ It comes after [v1.8.0](../changelog.md#v180), which added the texts of the emai
 - [x] A text that is missing in a language other than Dutch no longer fails the tests, and shows in English; a missing Dutch one still fails
 - [x] A language is in the menu only once it is offered, and stays there after that; a test holds it to nine tenths when it is added
 - [x] A translation that lost a value or markup still fails, in every language
-- [ ] The guide for translators is in the docs, and `CONTRIBUTING.md` and the README lead to it
-- [ ] The texts that say too little by themselves have an explanation
-- [ ] The form for a new language is there, and one language is asked for
+- [x] The guide for translators is in the docs, and `CONTRIBUTING.md` and the README lead to it
+- [x] The texts that say too little by themselves have an explanation
+- [x] The form for a new language is there
+- [ ] One language is asked for, in an issue of its own
 - [ ] Translating in the browser works from a changed text to a merged pull request, or the guide says how to do it without
-- [ ] The first language from somebody else is in a release, with their name in the acknowledgements

@@ -189,6 +189,7 @@
 
 {# Folded, as the steps say enough while all goes well #}
 <details class="mb-4" id="log" {% if not snap.active and snap.success is none %}hidden{% endif %}>
+  {# i18n: what a run writes while it is busy #}
   <summary class="mb-2">{{ _("Log") }}
     <span class="small text-body-secondary ms-1" id="line-count">{{ ngettext("%(num)s line", "%(num)s lines", 0) }}</span></summary>
   <div class="card shadow-sm">

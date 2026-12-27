@@ -6,6 +6,8 @@ icon: lucide/code-2
 
 This guide is for contributors and anyone who wants to understand, extend, or deploy Mnemosynce from source. It assumes familiarity with Python, Flask, and basic shell scripting.
 
+Do you want to translate? The [guide for translators](translating.md) needs none of that.
+
 ## Repository layout
 
 ```

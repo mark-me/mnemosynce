@@ -6,6 +6,7 @@
       class="mt-2 key-hosts">
   {{ csrf_field() }}
   <input type="hidden" name="name" value="{{ key.name }}">
+  {# i18n: the machines that an SSH key is offered to; a list follows #}
   <div class="mb-1"><label class="form-label small mb-0" for="hosts-{{ number }}">{{ _("Offered to") }}</label>
     {{ help.help_link("user/ssh-keys", "which-hosts-a-key-is-offered-to", _("Which hosts a key is offered to in the documentation")) }}</div>
   <div class="input-group input-group-sm" style="max-width: 32rem">

@@ -62,6 +62,7 @@
       {{ missing("key", m.has_key, _("No key")) }}
       {{ missing("trust", m.trusted, _("Host key not trusted")) }}
       {{ missing("test", m.tested, _("Not tested")) }}
+      {# i18n: the machine has passed all its tests #}
       <span class="badge bg-success" data-ready{% if not (m.ready and m.logins) %} hidden{% endif %}>{{ _("Ready") }}</span>
     </span>
   </summary>
@@ -73,6 +74,7 @@
       {% if m.store %}{{ help.help_link("user/ssh-keys", "the-remote-stores-key", _("The remote store's key in the documentation")) }}{% endif %}
     </div>
     {% if m.mounted %}
+    {# i18n: the source is on a drive of another machine that is connected to this server as a folder #}
     <div class="small mb-2"><span class="badge text-bg-secondary me-1">{{ _("Mounted") }}</span>
       <code>{{ m.mounted | join(", ") }}</code>.
       {{ _("A mounted key is set up outside Mnemosynce, and is not replaced here.") }}</div>
@@ -107,6 +109,7 @@
     <div class="border-top pt-3 mt-3 mb-3">
       <div class="d-flex flex-wrap align-items-center gap-2 small">
         <span class="fw-semibold">{{ _("2. The host key") }}</span>
+        {# i18n: the host key of the machine is trusted #}
         {{ state("trust", m.trusted, _("Trusted"), _("Not trusted yet")) }}
         {{ help.help_link("user/ssh-keys", "trusting-remote-host-keys", _("Trusting host keys in the documentation")) }}
         {% if not m.trusted %}

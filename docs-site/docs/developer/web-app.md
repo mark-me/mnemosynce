@@ -157,6 +157,8 @@ The language of a request is the one in the `language` cookie, which the menu's 
 | Name of a step | `{{ step.step \| step_name }}`; `RunStatus.stepName()` in a script |
 | Date, size, number | `clock.show()`, `format_bytes()`, `i18n.day()` and `i18n.number()`, the last two as filters too; `num()` in a script. English keeps `2027-03-14` |
 
+**A text that says too little by itself gets an explanation** for the [translators](translating.md), such as a single word on a button. It is a comment that starts with `i18n:`, on the line above the text: `{# i18n: … #}` in a template, `// i18n: …` in a script and `# i18n: …` in Python. It is for the first text on that line only, so give the text a line of its own when there are more.
+
 Translate a whole sentence, never one put together from parts: the order of the words differs per language. Do not translate the name of a task, file or field, or the output of rsync and SSH. A link to the documentation says that it is in English through `help.help_link()`, or `help.in_english()`.
 
 The engine has [translations of its own](backup-engine.md#language), and the web UI takes the engine's texts from there, so each is translated once. `web/messages.py` shows a message of the engine in the language of the page: `stored()` calls `backup_server.messages.translated()` within `speaking(language())`. A figure the engine words, such as for how long a task is late, goes the same way.

@@ -50,7 +50,9 @@
     span.className = "small text-nowrap";
     const folder = folderOf(path);
     const parts = [];
+    // i18n: a link to a folder in the older of two snapshots
     if (group !== "added") parts.push(link(withPath(root.dataset.browseOld, folder), _("before"), _("Its folder in the older snapshot")));
+    // i18n: a link to a folder in the newer of two snapshots
     if (group !== "removed") parts.push(link(withPath(root.dataset.browseNew, folder), _("after"), _("Its folder in the newer snapshot")));
     // Finding a file finds files, not links
     if (!isLink) parts.push(link(`${root.dataset.find}?q=${encodeURIComponent(nameOf(path))}#find`, _("history"), _("Find it in all snapshots")));

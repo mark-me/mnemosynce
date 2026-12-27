@@ -7,12 +7,14 @@
 {% set chosen = values["before_kind" ~ end] %}
 <div class="{% if several %}mt-2 border rounded p-2{% endif %}" role="group" aria-labelledby="before-title{{ id }}" data-before>
   <div data-several {% if not several %}hidden{% endif %}><div class="d-flex align-items-center mb-2">
+    {# i18n: before the number of a command, as in: Number 2 #}
     <span class="small fw-semibold" id="before-title{{ id }}">{{ _("Number") }} <span data-number>{{ number }}</span></span>
     <button type="button" class="btn btn-sm btn-outline-danger ms-auto" id="before-remove{{ id }}"
             aria-labelledby="before-remove{{ id }} before-title{{ id }}" data-remove hidden>
       <i class="bi bi-trash me-1" aria-hidden="true"></i>{{ _("Remove") }}</button>
   </div></div>
   <div class="btn-group btn-group-sm" role="group" aria-label="{{ _('What runs before the backup') }}">
+    {# i18n: the choice that nothing runs before the backup #}
     {% for kind, label in [("none", _("Nothing")), ("dump", _("A database dump")), ("command", _("A command"))] %}
     <input type="radio" class="btn-check" name="before_kind{{ end }}" id="before-{{ kind }}{{ id }}" value="{{ kind }}"
            {% if chosen == kind %}checked{% endif %}>

@@ -34,8 +34,18 @@
   // A step by its name, as the history shows it, and at the start of a line
   function stepName(name) {
     return {
-      backup: _("backup"), retention: _("retention"), sync: _("sync"),
-      space: _("space"), restore: _("restore"), check: _("check"),
+      // i18n: the name of a step: copying a source into a new snapshot
+      backup: _("backup"),
+      // i18n: the name of a step: removing the snapshots that no rule keeps
+      retention: _("retention"),
+      // i18n: the name of a step: copying the snapshots to the remote store
+      sync: _("sync"),
+      // i18n: the name of a step: counting what the snapshots take
+      space: _("space"),
+      // i18n: the name of a step: putting something back from a snapshot
+      restore: _("restore"),
+      // i18n: the name of a step: reading a snapshot again and comparing it
+      check: _("check"),
     }[name] || name;
   }
 

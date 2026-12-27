@@ -716,6 +716,7 @@ msgstr "Aanmelden via SSH als %(user)s@%(host)s"
 msgid "Folder %(path)s"
 msgstr "Map %(path)s"
 
+#. after the name of a folder: the folder is there
 #: src/web/routes/connections.py
 msgid "exists"
 msgstr "bestaat"
@@ -1324,6 +1325,7 @@ msgstr "Vastgezet: blijft tot je hem losmaakt"
 msgid "Kept until %(day)s"
 msgstr "Bewaard tot en met %(day)s"
 
+#. the rule that keeps a snapshot of each day, and the ones after it for a week, month and year
 #: src/web/snapshot_chart.py src/web/templates/web/_kept.html
 msgid "Daily"
 msgstr "Dagelijks"
@@ -1400,6 +1402,7 @@ msgstr "begonnen om %(time)s"
 msgid "ended %(time)s"
 msgstr "klaar om %(time)s"
 
+#. a step of a run that has not started yet
 #: src/web/static/js/dashboard.js src/web/static/js/progress.js
 msgid "Waiting"
 msgstr "Wacht"
@@ -1563,6 +1566,7 @@ msgstr[1] "%(num)s snapshots mislukt"
 msgid "%(run)s · task %(index)s of %(total)s: %(task)s"
 msgstr "%(run)s · taak %(index)s van %(total)s: %(task)s"
 
+#. the file that is being put back now
 #: src/web/static/js/progress.js
 #, python-format
 msgid "at %(path)s"
@@ -1643,26 +1647,32 @@ msgstr "Stop de controle"
 msgid "Stop the backup"
 msgstr "Stop de backup"
 
+#. the name of a step: copying a source into a new snapshot
 #: src/web/static/js/run_status.js
 msgid "backup"
 msgstr "backup"
 
+#. the name of a step: removing the snapshots that no rule keeps
 #: src/web/static/js/run_status.js
 msgid "retention"
 msgstr "opruimen"
 
+#. the name of a step: copying the snapshots to the remote store
 #: src/web/static/js/run_status.js
 msgid "sync"
 msgstr "versturen"
 
+#. the name of a step: counting what the snapshots take
 #: src/web/static/js/run_status.js
 msgid "space"
 msgstr "ruimte"
 
+#. the name of a step: putting something back from a snapshot
 #: src/web/static/js/run_status.js
 msgid "restore"
 msgstr "terugzetten"
 
+#. the name of a step: reading a snapshot again and comparing it
 #: src/web/static/js/run_status.js
 msgid "check"
 msgstr "controle"
@@ -1913,6 +1923,7 @@ msgstr "Er wordt een backup gemaakt"
 msgid "Backup running"
 msgstr "Er wordt een backup gemaakt"
 
+#. a link to a folder in the older of two snapshots
 #: src/web/static/js/snapshot_compare.js
 msgid "before"
 msgstr "ervoor"
@@ -1921,6 +1932,7 @@ msgstr "ervoor"
 msgid "Its folder in the older snapshot"
 msgstr "De map in de oudere snapshot"
 
+#. a link to a folder in the newer of two snapshots
 #: src/web/static/js/snapshot_compare.js
 msgid "after"
 msgstr "erna"
@@ -2084,6 +2096,7 @@ msgstr "Gelukt"
 msgid "Looking for databases and large files in the tasks on this machine…"
 msgstr "Zoekt naar databases en grote bestanden in de taken op deze machine…"
 
+#. a button: go to the next step of the setup
 #: src/web/static/js/wizard_machines.js src/web/templates/web/wizard_config.html
 #: src/web/templates/web/wizard_machines.html src/web/templates/web/wizard_stores.html
 #: src/web/templates/web/wizard_tasks.html
@@ -2110,6 +2123,7 @@ msgstr "Elke 6 uur"
 msgid "Custom schedule"
 msgstr "Aangepast schema"
 
+#. before the number of a command, as in: Number 2
 #: src/web/templates/web/_before_block.html
 msgid "Number"
 msgstr "Nummer"
@@ -2118,6 +2132,7 @@ msgstr "Nummer"
 msgid "What runs before the backup"
 msgstr "Wat er vóór de backup loopt"
 
+#. the choice that nothing runs before the backup
 #: src/web/templates/web/_before_block.html
 msgid "Nothing"
 msgstr "Niets"
@@ -2390,6 +2405,7 @@ msgstr "Resultaat"
 msgid "Started"
 msgstr "Begonnen"
 
+#. how long a step took
 #: src/web/templates/web/_history.html
 msgid "Elapsed"
 msgstr "Duur"
@@ -2398,6 +2414,7 @@ msgstr "Duur"
 msgid "What the check found, file by file"
 msgstr "Wat de controle vond, per bestand"
 
+#. a link to the page with the runs that are newer
 #: src/web/templates/web/_history.html
 msgid "Newer"
 msgstr "Nieuwer"
@@ -2407,6 +2424,7 @@ msgstr "Nieuwer"
 msgid "Page %(page)s"
 msgstr "Pagina %(page)s"
 
+#. a link to the page with the runs that are older
 #: src/web/templates/web/_history.html
 msgid "Older"
 msgstr "Ouder"
@@ -2434,6 +2452,7 @@ msgstr "Maandelijkse controle"
 msgid "OK"
 msgstr "OK"
 
+#. the folder a step reads; the header of a column, next to To
 #: src/web/templates/web/_history.html src/web/templates/web/snapshot_compare.html
 #: src/web/templates/web/snapshot_list.html src/web/templates/web/snapshot_restore.html
 msgid "From"
@@ -2484,6 +2503,7 @@ msgstr[1] "de eerste van elk jaar, %(num)s jaar lang"
 msgid "A snapshot no rule keeps any more goes at the next backup."
 msgstr "Een snapshot die onder geen regel meer valt, gaat weg bij de volgende backup."
 
+#. the machines that an SSH key is offered to; a list follows
 #: src/web/templates/web/_key_hosts.html
 msgid "Offered to"
 msgstr "Aangeboden aan"
@@ -2514,14 +2534,17 @@ msgstr "Naam van de sleutel"
 msgid "Letters, numbers, hyphens and underscores only"
 msgstr "Alleen letters, cijfers, streepjes en lage streepjes"
 
+#. the machine that the SSH key is for; the label of a field
 #: src/web/templates/web/_keys.html
 msgid "For"
 msgstr "Voor"
 
+#. the text at the end of an SSH key, which tells whose it is
 #: src/web/templates/web/_keys.html
 msgid "Comment"
 msgstr "Opmerking"
 
+#. a button: make a new SSH key
 #: src/web/templates/web/_keys.html
 msgid "Generate"
 msgstr "Maken"
@@ -2614,6 +2637,7 @@ msgstr "Geen sleutel"
 msgid "Host key not trusted"
 msgstr "Hostsleutel niet vertrouwd"
 
+#. the machine has passed all its tests
 #: src/web/templates/web/_machines.html
 msgid "Ready"
 msgstr "Klaar voor gebruik"
@@ -2634,6 +2658,7 @@ msgstr "Nog geen sleutel"
 msgid "The remote store's key in the documentation"
 msgstr "De sleutel van de externe opslag, in de documentatie"
 
+#. the source is on a drive of another machine that is connected to this server as a folder
 #: src/web/templates/web/_machines.html
 msgid "Mounted"
 msgstr "Gekoppeld"
@@ -2661,6 +2686,7 @@ msgstr "Hij komt in de datamap en wordt alleen aan %(host)s aangeboden."
 msgid "2. The host key"
 msgstr "2. De hostsleutel"
 
+#. the host key of the machine is trusted
 #: src/web/templates/web/_machines.html
 msgid "Trusted"
 msgstr "Vertrouwd"
@@ -2765,6 +2791,7 @@ msgstr "Wekelijks zo 03:00"
 msgid "Make backups by this schedule"
 msgstr "Backups maken volgens dit schema"
 
+#. the local and the remote store together; a heading
 #: src/web/templates/web/_stores_email_fields.html
 msgid "Stores"
 msgstr "Opslag"
@@ -2934,6 +2961,7 @@ msgstr "Bij de laatste backup ging er iets mis."
 msgid "Test connections"
 msgstr "Verbindingen testen"
 
+#. what a run writes while it is busy
 #: src/web/templates/web/activity.html
 msgid "Log"
 msgstr "Log"
@@ -3034,6 +3062,7 @@ msgstr "Sluiten"
 msgid "Dashboard"
 msgstr "Dashboard"
 
+#. the name of the page with the settings for all tasks
 #: src/web/templates/web/base.html src/web/templates/web/general.html
 msgid "General"
 msgstr "Algemeen"
@@ -3099,6 +3128,7 @@ msgstr ""
 "Blijkt een wijziging verkeerd, ga dan terug naar een versie van daarvoor. Ze worden bewaard in "
 "<code>%(folder)s/config_history</code>."
 
+#. this version of the configuration is the one in use
 #: src/web/templates/web/config_history.html
 msgid "Current"
 msgstr "Huidige"
@@ -3230,6 +3260,7 @@ msgstr "Er wordt al een backup gemaakt"
 msgid "Run the backup of %(when)s now"
 msgstr "Maak de backup van %(when)s nu"
 
+#. a button: do not show this message any more
 #: src/web/templates/web/dashboard.html
 msgid "Dismiss"
 msgstr "Sluiten"
@@ -3405,6 +3436,7 @@ msgstr ""
 msgid "Last result"
 msgstr "Laatste resultaat"
 
+#. how long a backup of the task usually takes; the header of a column
 #: src/web/templates/web/dashboard.html
 msgid "Usually takes"
 msgstr "Duurt normaal"
@@ -3506,6 +3538,7 @@ msgstr "Geteld %(when)s"
 msgid "%(size)s free"
 msgstr "%(size)s vrij"
 
+#. what a task takes on the disk; the header of a column
 #: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
 msgid "Space"
 msgstr "Ruimte"
@@ -3568,6 +3601,7 @@ msgstr "De backups van de week, en meteen een rapport als er iets is mislukt."
 msgid "Weekly summary on"
 msgstr "Wekelijkse samenvatting op"
 
+#. before a time, as in: the weekly summary, on Monday at 08:00
 #: src/web/templates/web/general.html
 msgid "at"
 msgstr "om"
@@ -3752,6 +3786,7 @@ msgstr "Het algemene schema verwijderen?"
 msgid "Next run"
 msgstr "Volgende backup"
 
+#. the task has a schedule of its own; the other one is the schedule for all tasks
 #: src/web/templates/web/schedule.html
 msgid "own schedule"
 msgstr "eigen schema"
@@ -3778,6 +3813,7 @@ msgstr "Nog geen taken: voeg de eerste toe."
 msgid "Edit"
 msgstr "Bewerken"
 
+#. the schedule for all tasks is switched on
 #: src/web/templates/web/schedule.html src/web/templates/web/wizard_schedule.html
 msgid "Active"
 msgstr "Actief"
@@ -3810,6 +3846,7 @@ msgstr "Deze map downloaden"
 msgid "Restore this folder"
 msgstr "Deze map terugzetten"
 
+#. when a file was last changed; the header of a column
 #: src/web/templates/web/snapshot_browse.html
 msgid "Modified"
 msgstr "Gewijzigd"
@@ -3989,6 +4026,7 @@ msgstr "Verwijderd"
 msgid "Added"
 msgstr "Toegevoegd"
 
+#. the file or folder that is put back
 #: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_restore.html
 msgid "What"
 msgstr "Wat"
@@ -4074,6 +4112,7 @@ msgstr "In de oudste snapshot is alles nieuw; die balk is afgekapt."
 msgid "The size of the snapshots in the documentation"
 msgstr "De grootte van de snapshots, in de documentatie"
 
+#. the snapshot is removed at the next backup
 #: src/web/templates/web/snapshot_list.html
 msgid "Goes next"
 msgstr "Gaat weg"
@@ -4149,13 +4188,14 @@ msgstr ""
 "Er wordt een backup gemaakt, iets teruggezet of gecontroleerd: een controle kan beginnen als dat "
 "klaar is."
 
-#: src/web/templates/web/snapshot_list.html
-msgid "Unpin, or change the note"
-msgstr "Losmaken, of de notitie wijzigen"
-
+#. a button: keep this snapshot until you unpin it
 #: src/web/templates/web/snapshot_list.html
 msgid "Pin"
 msgstr "Vastzetten"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Unpin, or change the note"
+msgstr "Losmaken, of de notitie wijzigen"
 
 #: src/web/templates/web/snapshot_list.html
 msgid "Download as a zip"
@@ -4165,6 +4205,7 @@ msgstr "Downloaden als zip"
 msgid "No snapshots yet: the first backup makes one."
 msgstr "Nog geen snapshots: de eerste backup maakt er een."
 
+#. the header of a column: which rules keep the snapshot, and until when
 #: src/web/templates/web/snapshot_list.html src/web/templates/web/task_space.html
 msgid "Kept"
 msgstr "Bewaard"
@@ -4530,6 +4571,7 @@ msgstr "Grote bestanden die steeds veranderen"
 msgid "Decide in the task"
 msgstr "Beslissen in de taak"
 
+#. the header of a column that says: 6 of the last 7 snapshots
 #: src/web/templates/web/task_space.html
 msgid "Changed in"
 msgstr "Veranderd in"
@@ -4778,12 +4820,14 @@ msgstr "De velden van een taak, in de documentatie"
 msgid "Save configuration"
 msgstr "Configuratie opslaan"
 
+#. the first setup of Mnemosynce, in the title of a page
 #: src/web/templates/web/wizard_config.html src/web/templates/web/wizard_machines.html
 #: src/web/templates/web/wizard_schedule.html src/web/templates/web/wizard_stores.html
 #: src/web/templates/web/wizard_task_form.html src/web/templates/web/wizard_tasks.html
 msgid "Setup"
 msgstr "Installatie"
 
+#. a button: go to the step before
 #: src/web/templates/web/wizard_config.html src/web/templates/web/wizard_machines.html
 #: src/web/templates/web/wizard_schedule.html src/web/templates/web/wizard_task_form.html
 #: src/web/templates/web/wizard_tasks.html

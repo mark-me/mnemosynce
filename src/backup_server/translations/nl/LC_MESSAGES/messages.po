@@ -15,30 +15,37 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
+#. a file that is in the snapshot, and not in the other copy
 #: src/backup_server/check_report.py
 msgid "missing"
 msgstr "ontbreekt"
 
+#. a file that is in the other copy, and not in the snapshot
 #: src/backup_server/check_report.py
 msgid "extra"
 msgstr "extra"
 
+#. a file with other content in the other copy
 #: src/backup_server/check_report.py
 msgid "different"
 msgstr "anders"
 
+#. a file whose content changed without a program writing it
 #: src/backup_server/check_report.py
 msgid "damaged"
 msgstr "beschadigd"
 
+#. a file that changed in the source since the backup
 #: src/backup_server/check_report.py
 msgid "changed"
 msgstr "gewijzigd"
 
+#. a file that is new in the source since the backup
 #: src/backup_server/check_report.py
 msgid "added"
 msgstr "toegevoegd"
 
+#. a file that is no longer in the source
 #: src/backup_server/check_report.py
 msgid "removed"
 msgstr "verwijderd"
@@ -1193,26 +1200,32 @@ msgstr "een opdracht"
 msgid "no reason given"
 msgstr "geen reden gegeven"
 
+#. the name of a step: copying a source into a new snapshot
 #: src/backup_server/messages.py
 msgid "backup"
 msgstr "backup"
 
+#. the name of a step: removing the snapshots that no rule keeps
 #: src/backup_server/messages.py
 msgid "retention"
 msgstr "opruimen"
 
+#. the name of a step: copying the snapshots to the remote store
 #: src/backup_server/messages.py
 msgid "sync"
 msgstr "versturen"
 
+#. the name of a step: counting what the snapshots take
 #: src/backup_server/messages.py
 msgid "space"
 msgstr "ruimte"
 
+#. the name of a step: putting something back from a snapshot
 #: src/backup_server/messages.py
 msgid "restore"
 msgstr "terugzetten"
 
+#. the name of a step: reading a snapshot again and comparing it
 #: src/backup_server/messages.py
 msgid "check"
 msgstr "controle"
@@ -1477,14 +1490,17 @@ msgstr "Zo ging je laatste backup."
 msgid "Duration"
 msgstr "Duur"
 
+#. Backup in three letters, as the header of a narrow column
 #: src/backup_server/templates/status_template.html
 msgid "Bak"
 msgstr "Bak"
 
+#. Retention in three letters, as the header of a narrow column
 #: src/backup_server/templates/status_template.html
 msgid "Ret"
 msgstr "Opr"
 
+#. Sync in three letters, as the header of a narrow column
 #: src/backup_server/templates/status_template.html
 msgid "Syn"
 msgstr "Ver"
@@ -1700,6 +1716,7 @@ msgstr "Weekoverzicht"
 msgid "Weekly summary"
 msgstr "Weekoverzicht"
 
+#. how often a task ran this week; the header of a column
 #: src/backup_server/templates/summary_template.html
 msgid "Runs"
 msgstr "Backups"
@@ -1752,6 +1769,7 @@ msgstr "De stap %(step)s is mislukt: %(reason)s"
 msgid "The %(step)s step failed"
 msgstr "De stap %(step)s is mislukt"
 
+#. when the last backup of a task succeeded: it never did
 #: src/backup_server/weekly_summary.py
 msgid "never"
 msgstr "nog nooit"

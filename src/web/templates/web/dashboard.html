@@ -165,6 +165,7 @@
   <form method="post" action="{{ url_for('dashboard.dismiss_missed') }}" class="m-0">
     {{ csrf_field() }}
     {% for id in m.ids %}<input type="hidden" name="id" value="{{ id }}">{% endfor %}
+    {# i18n: a button: do not show this message any more #}
     <button type="submit" class="btn btn-outline-secondary btn-sm">{{ _("Dismiss") }}</button>
   </form>
 </div>
@@ -314,7 +315,9 @@
         <tr>
           <th class="ps-3">{{ _("Task") }}</th>
           <th class="d-none d-sm-table-cell">{{ _("Last result") }}</th>
+          {# i18n: how long a backup of the task usually takes; the header of a column #}
           <th class="text-end d-none d-md-table-cell">{{ help.hint(_("Usually takes"), _("The middle one of the last five successful runs")) }}</th>
+          {# i18n: what a task takes on the disk; the header of a column #}
           <th class="text-end d-none d-lg-table-cell">{{ help.hint(_("Space"), _("What its snapshots take on the disk, each file counted once")) }}</th>
           <th><span class="visually-hidden">{{ _("Actions") }}</span></th>
         </tr>

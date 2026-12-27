@@ -79,7 +79,8 @@ An update within version 1 keeps your settings, history and backups as they are.
 
 - **A bug, or a feature you would like**: open an issue with the [bug or feature form](https://github.com/mark-me/mnemosynce/issues/new/choose).
 - **What is planned**: the [roadmap](https://mark-me.github.io/mnemosynce/project/roadmap/), with a design page per feature.
-- **Working on the code**: the [developer guide](https://mark-me.github.io/mnemosynce/developer/) has the setup, how each part works, and the tests.
+- **A language you speak**: help to translate Mnemosynce, for which you do not need to know how to program. The [guide for translators](https://mark-me.github.io/mnemosynce/developer/translating/) says how.
+- **Working on the code**: [CONTRIBUTING.md](CONTRIBUTING.md) says how to start, and the [developer guide](https://mark-me.github.io/mnemosynce/developer/) has the setup, how each part works, and the tests.
 - **A security problem**: report it privately, as [SECURITY.md](SECURITY.md) describes, not in an issue.
 
 Mnemosynce is built on great open source work: see the [acknowledgements](ACKNOWLEDGEMENTS.md).

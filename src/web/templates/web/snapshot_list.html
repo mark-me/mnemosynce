@@ -87,6 +87,7 @@
       {% for bar in chart.bars %}
       <li class="chart-row" {% if bar.details %}tabindex="0" data-details="{{ bar.details }}"{% endif %}>
         <span class="font-monospace text-nowrap">{{ bar.name }}</span>
+        {# i18n: the snapshot is removed at the next backup #}
         <span class="text-body-secondary text-truncate">{{ _("Goes next") if bar.rule == "none" else bar.label }}</span>
         <span class="chart-track">
           {% if bar.added %}<span class="chart-bar rule-{{ bar.rule }}{% if bar.cut %} chart-bar-cut{% endif %}" style="width: {{ bar.width }}%"></span>
@@ -107,6 +108,7 @@
         <tr>
           <th>{{ _("Snapshot") }}</th>
           <th class="text-end">{{ help.hint(_("Added"), _("New or changed since the snapshot before, as last counted")) }}</th>
+          {# i18n: the header of a column: which rules keep the snapshot, and until when #}
           <th>{{ _("Kept") }}
             {{ help.help_link("user/retention", "retention-policy", _("The retention policy in the documentation")) }}</th>
           <th>{{ _("Checked") }}
@@ -159,7 +161,8 @@
                 <li><hr class="dropdown-divider"></li>
                 {% if not pins_problem %}
                 <li><a class="dropdown-item" href="{{ url_for('snapshots.pin', task=task, snapshot=s.name) }}">
-                  <i class="bi bi-pin-angle me-1" aria-hidden="true"></i>{{ _("Unpin, or change the note") if s.pin is not none else _("Pin") }}</a></li>
+                  {# i18n: a button: keep this snapshot until you unpin it #}
+                  <i class="bi bi-pin-angle me-1" aria-hidden="true"></i>{{ _("Pin") if s.pin is none else _("Unpin, or change the note") }}</a></li>
                 {% endif %}
                 <li><a class="dropdown-item" href="{{ url_for('snapshots.download', task=task, snapshot=s.name) }}">
                   <i class="bi bi-file-earmark-zip me-1" aria-hidden="true"></i>{{ _("Download as a zip") }}</a></li>

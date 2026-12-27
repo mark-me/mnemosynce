@@ -76,6 +76,17 @@ def test_every_text_is_in_the_file(part, language):
     wanted, there = ({m.id for m in c if m.id} for c in (ALL_TEXTS[part], catalog))
     assert wanted - there == set(), "not in the file"
     assert there - wanted == set(), "no longer in the code"
+    assert [m.id for m in ALL_TEXTS[part] if m.id
+            and m.auto_comments != catalog[m.id].auto_comments] == [], "an explanation changed"
+
+
+def test_a_translator_sees_the_explanation_of_a_text():
+    """Written next to the text, as ``i18n:``, in a template, a script and Python."""
+    web, messages = (ALL_TEXTS[part] for part in update.PARTS)
+    assert web["Pin"].auto_comments == ["a button: keep this snapshot until you unpin it"]
+    assert web["before"].auto_comments == ["a link to a folder in the older of two snapshots"]
+    assert web["exists"].auto_comments == ["after the name of a folder: the folder is there"]
+    assert "three letters" in messages["Bak"].auto_comments[0]
 
 
 @pytest.mark.parametrize("language", COMPLETE)

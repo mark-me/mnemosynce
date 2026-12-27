@@ -39,6 +39,7 @@
         <span class="font-monospace">{{ user }}</span>{% endtrans %}
         {% else %}{% trans target=to %}<span class="font-monospace">{{ target }}</span> on this machine{% endtrans %}{% endif %}
       </dd>
+      {# i18n: the file or folder that is put back #}
       <dt class="col-sm-3">{{ _("What") }}</dt>
       <dd class="col-sm-9" id="restore-size">
         {% set shown = files | number %}
