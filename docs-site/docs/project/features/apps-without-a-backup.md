@@ -6,7 +6,7 @@ icon: lucide/package-search
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.12.0](../roadmap.md#v1120) | Planned | [#453](https://github.com/mark-me/mnemosynce/issues/453) | [Recognise a database or an app](recognise-databases.md), [One page for the machines](one-page-for-the-machines.md), [D2](../decisions.md#d2) |
+| [v1.13.0](../roadmap.md#v1130) | Planned | [#453](https://github.com/mark-me/mnemosynce/issues/453) | [Recognise a database or an app](recognise-databases.md), [One page for the machines](one-page-for-the-machines.md), [D2](../decisions.md#d2) |
 
 ## Why
 

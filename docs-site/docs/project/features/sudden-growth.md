@@ -6,7 +6,7 @@ icon: lucide/trending-up
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.12.0](../roadmap.md#v1120) | Planned | [#452](https://github.com/mark-me/mnemosynce/issues/452) | [Where the space goes](storage-insight.md), [Large files that keep changing](large-changing-files.md), [An alarm for unusual changes](unusual-changes.md) |
+| [v1.13.0](../roadmap.md#v1130) | Planned | [#452](https://github.com/mark-me/mnemosynce/issues/452) | [Where the space goes](storage-insight.md), [Large files that keep changing](large-changing-files.md), [An alarm for unusual changes](unusual-changes.md) |
 
 ## Why
 
