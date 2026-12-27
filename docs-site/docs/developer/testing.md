@@ -116,6 +116,7 @@ A secret that was pushed has to be revoked and replaced: removing it in a later 
 | `test_backup_task.py` | `BackupTask` — excludes file, subprocess runner, step status, error handling |
 | `test_code_groups.py` | The [groups of modules](architecture.md#groups) in `code_groups.py`: every module in one, what each uses, the exceptions still needed, and no new circle of modules; and the reading of the imports itself, on code made for it |
 | `test_code_diagram.py` | That the [diagram and the tables of the groups](architecture.md#groups) are those of the code of today, and how `code_diagram.py` makes them |
+| `test_not_exported.py` | The list of what an export of the settings does not hold: every environment variable of the user guide is on it, and a page names a variable without what is in it |
 | `test_config_problem.py` | Telling that the configuration cannot be used: what is told for each mistake, by email and notification, once a day, by a run and when the app starts, and nothing of the file in it |
 | `test_config_reading.py` | What every page does with a configuration that is missing, empty or cannot be used: where it goes, what it says is wrong, and that no save writes over it |
 | `test_config_saves.py` | Every way to save the configuration: the file afterwards, the version in the history, the message, the next page and the jobs; what is refused; and that no page uses the inner functions of another |

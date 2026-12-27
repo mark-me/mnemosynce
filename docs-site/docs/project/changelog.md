@@ -6,6 +6,12 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
+## 🚧 Unreleased
+
+### 🩹 Fixed
+
+- After a move to another server, the page that lists what an export does not hold left out `TRUSTED_PROXIES` and `DOCS_URL`, and the page about the copy of the settings `DOCS_URL` ([#467](https://github.com/mark-me/mnemosynce/issues/467))
+
 ## 📦 v1.11.0 {#v1110}
 
 <span class="md-tag">Release</span>

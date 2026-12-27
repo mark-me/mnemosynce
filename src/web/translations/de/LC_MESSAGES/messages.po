@@ -577,6 +577,38 @@ msgstr ""
 msgid "Late after, in days"
 msgstr ""
 
+#: src/web/not_exported.py
+msgid "SECRET_KEY, which signs the logins"
+msgstr ""
+
+#: src/web/not_exported.py
+msgid "ADMIN_USER and ADMIN_PASSWORD, the login of the web UI"
+msgstr ""
+
+#: src/web/not_exported.py
+msgid "TZ, the time zone the schedules run in"
+msgstr ""
+
+#: src/web/not_exported.py
+msgid "TRUSTED_PROXIES, when there is a reverse proxy in front"
+msgstr ""
+
+#: src/web/not_exported.py
+msgid "DOCS_URL, when the help links go to another copy of the documentation"
+msgstr ""
+
+#: src/web/not_exported.py
+msgid "The mail server: SMTP_HOST with SMTP_USER and SMTP_PASSWORD or SMTP_PASSWORD_FILE, or with SMTP_LOGIN; or GMAIL_PASSWORD"
+msgstr ""
+
+#: src/web/not_exported.py
+msgid "The notifications: NOTIFY_SERVICE with NOTIFY_URL and NOTIFY_TOKEN, or their _FILE variants, and WEB_URL"
+msgstr ""
+
+#: src/web/not_exported.py
+msgid "The mounts of the stores and of the local sources, at the paths the configuration names"
+msgstr ""
+
 #: src/web/remote_browser.py
 #, python-format
 msgid "the same file as %(place)s, which is in the archive"
@@ -1125,30 +1157,6 @@ msgstr ""
 #: src/web/routes/tasks.py src/web/templates/web/schedule.html
 #: src/web/templates/web/task_form.html
 msgid "Not scheduled"
-msgstr ""
-
-#: src/web/routes/transfer.py
-msgid "ADMIN_USER and ADMIN_PASSWORD, the login of the web UI"
-msgstr ""
-
-#: src/web/routes/transfer.py
-msgid "The mail server: SMTP_HOST with SMTP_USER and SMTP_PASSWORD or SMTP_PASSWORD_FILE, or with SMTP_LOGIN; or GMAIL_PASSWORD"
-msgstr ""
-
-#: src/web/routes/transfer.py
-msgid "The notifications: NOTIFY_SERVICE with NOTIFY_URL and NOTIFY_TOKEN, or their _FILE variants, and WEB_URL"
-msgstr ""
-
-#: src/web/routes/transfer.py
-msgid "SECRET_KEY, which signs the logins"
-msgstr ""
-
-#: src/web/routes/transfer.py
-msgid "TZ, the time zone the schedules run in"
-msgstr ""
-
-#: src/web/routes/transfer.py
-msgid "The mounts of the stores and of the local sources, at the paths the configuration names"
 msgstr ""
 
 #: src/web/routes/transfer.py

@@ -113,6 +113,7 @@ mnemosynce/
 │       ├── translations/              # The web UI's texts, and update.py for these and the engine's
 │       ├── config_history.py          # Every version of backup_config.yml, kept on each write
 │       ├── transfer.py                # Puts an export of another server in place
+│       ├── not_exported.py            # What an export of the settings does not hold
 │       ├── settings_copy.py           # Sends the copy of the settings after a change
 │       ├── ssh_keys.py                # The SSH keys there are, and the host keys that are trusted
 │       ├── machines.py                # The other machines, and how far each is, for the Machines page

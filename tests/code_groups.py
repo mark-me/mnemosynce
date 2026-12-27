@@ -80,8 +80,8 @@ GROUPS = (
           (*_ENGINE, "Web base")),
     Group("Show", "Working out what a page shows",
           _in("web", "dashboard_data dashboard_now found_in_source large_in_source "
-              "remote_browser snapshot_browser snapshot_chart snapshot_compare snapshot_folder "
-              "snapshot_stores"),
+              "not_exported remote_browser snapshot_browser snapshot_chart snapshot_compare "
+              "snapshot_folder snapshot_stores"),
           (*_ENGINE, "Web base", "Forms")),
     Group("Run and schedule", "Starting work, by hand or by the clock, and telling how it went",
           _in("web", "checks health mail missed_runs monthly_check restore_start run_kinds "

@@ -577,6 +577,38 @@ msgstr "Waarschuwen voordat de lokale opslag vol is, in dagen"
 msgid "Late after, in days"
 msgstr "Te laat na, in dagen"
 
+#: src/web/not_exported.py
+msgid "SECRET_KEY, which signs the logins"
+msgstr "SECRET_KEY, die de aanmeldingen ondertekent"
+
+#: src/web/not_exported.py
+msgid "ADMIN_USER and ADMIN_PASSWORD, the login of the web UI"
+msgstr "ADMIN_USER en ADMIN_PASSWORD, waarmee je hier inlogt"
+
+#: src/web/not_exported.py
+msgid "TZ, the time zone the schedules run in"
+msgstr "TZ, de tijdzone van de schema's"
+
+#: src/web/not_exported.py
+msgid "TRUSTED_PROXIES, when there is a reverse proxy in front"
+msgstr "TRUSTED_PROXIES, als er een reverse proxy voor staat"
+
+#: src/web/not_exported.py
+msgid "DOCS_URL, when the help links go to another copy of the documentation"
+msgstr "DOCS_URL, als de hulplinks naar een andere kopie van de documentatie gaan"
+
+#: src/web/not_exported.py
+msgid "The mail server: SMTP_HOST with SMTP_USER and SMTP_PASSWORD or SMTP_PASSWORD_FILE, or with SMTP_LOGIN; or GMAIL_PASSWORD"
+msgstr "De mailserver: SMTP_HOST met SMTP_USER en SMTP_PASSWORD of SMTP_PASSWORD_FILE, of met SMTP_LOGIN; of GMAIL_PASSWORD"
+
+#: src/web/not_exported.py
+msgid "The notifications: NOTIFY_SERVICE with NOTIFY_URL and NOTIFY_TOKEN, or their _FILE variants, and WEB_URL"
+msgstr "De meldingen: NOTIFY_SERVICE met NOTIFY_URL en NOTIFY_TOKEN, of de varianten daarvan met _FILE, en WEB_URL"
+
+#: src/web/not_exported.py
+msgid "The mounts of the stores and of the local sources, at the paths the configuration names"
+msgstr "De koppelingen van de opslag en de lokale bronnen, op de paden die in de configuratie staan"
+
 #: src/web/remote_browser.py
 #, python-format
 msgid "the same file as %(place)s, which is in the archive"
@@ -1126,30 +1158,6 @@ msgstr "Taak '%(task)s' is verwijderd; de snapshots blijven bewaard."
 #: src/web/templates/web/task_form.html
 msgid "Not scheduled"
 msgstr "Niet gepland"
-
-#: src/web/routes/transfer.py
-msgid "ADMIN_USER and ADMIN_PASSWORD, the login of the web UI"
-msgstr "ADMIN_USER en ADMIN_PASSWORD, waarmee je hier inlogt"
-
-#: src/web/routes/transfer.py
-msgid "The mail server: SMTP_HOST with SMTP_USER and SMTP_PASSWORD or SMTP_PASSWORD_FILE, or with SMTP_LOGIN; or GMAIL_PASSWORD"
-msgstr "De mailserver: SMTP_HOST met SMTP_USER en SMTP_PASSWORD of SMTP_PASSWORD_FILE, of met SMTP_LOGIN; of GMAIL_PASSWORD"
-
-#: src/web/routes/transfer.py
-msgid "The notifications: NOTIFY_SERVICE with NOTIFY_URL and NOTIFY_TOKEN, or their _FILE variants, and WEB_URL"
-msgstr "De meldingen: NOTIFY_SERVICE met NOTIFY_URL en NOTIFY_TOKEN, of de varianten daarvan met _FILE, en WEB_URL"
-
-#: src/web/routes/transfer.py
-msgid "SECRET_KEY, which signs the logins"
-msgstr "SECRET_KEY, die de aanmeldingen ondertekent"
-
-#: src/web/routes/transfer.py
-msgid "TZ, the time zone the schedules run in"
-msgstr "TZ, de tijdzone van de schema's"
-
-#: src/web/routes/transfer.py
-msgid "The mounts of the stores and of the local sources, at the paths the configuration names"
-msgstr "De koppelingen van de opslag en de lokale bronnen, op de paden die in de configuratie staan"
 
 #: src/web/routes/transfer.py
 msgid "The file is larger than an export can be."

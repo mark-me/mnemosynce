@@ -31,12 +31,12 @@ from markupsafe import escape
 
 from backup_server import export_file
 from config.version import app_version
-from web import runs, scheduler, settings_copy, transfer
+from web import not_exported, runs, scheduler, settings_copy, transfer
 from web.auth import login_required
 from web.clock import show
 from web.config_file import read_config
 from web.config_save import missing_folders
-from web.i18n import N_, _
+from web.i18n import _
 from web.messages import stored
 from web.setup_state import is_setup_complete
 
@@ -45,19 +45,6 @@ bp = Blueprint("transfer", __name__, url_prefix="/transfer")
 
 # The largest export an import takes: the run history of years fits many times
 _MAX_UPLOAD = 512 * 1024 * 1024
-
-# What an export cannot hold, named after an import
-_NOT_IN_THE_FILE = [
-    N_("ADMIN_USER and ADMIN_PASSWORD, the login of the web UI"),
-    N_("The mail server: SMTP_HOST with SMTP_USER and SMTP_PASSWORD or "
-       "SMTP_PASSWORD_FILE, or with SMTP_LOGIN; or GMAIL_PASSWORD"),
-    N_("The notifications: NOTIFY_SERVICE with NOTIFY_URL and NOTIFY_TOKEN, or their _FILE "
-       "variants, and WEB_URL"),
-    N_("SECRET_KEY, which signs the logins"),
-    N_("TZ, the time zone the schedules run in"),
-    N_("The mounts of the stores and of the local sources, at the paths the configuration "
-       "names"),
-]
 
 
 def _paths() -> tuple[Path, Path, Path, Path]:
@@ -171,7 +158,7 @@ def import_apply(token: str):
     missing = missing_folders(read_config(app))
     return render_template(
         "web/transfer_done.html", manifest=payload.manifest, missing=missing,
-        not_in_the_file=[_(item) for item in _NOT_IN_THE_FILE],
+        not_in_the_file=not_exported.to_set(),
         next_url=url_for("machines.index") if is_setup_complete(app)
         else url_for("setup.step_machines"))
 
