@@ -183,24 +183,7 @@ This adds the new texts to every `messages.po`, of the web UI and of the engine,
 
 **A language may fall behind**, except Dutch, which whoever changes a text writes too (`COMPLETE` in `tests/helpers.py`). A text without a translation, or with one marked `fuzzy`, shows in English and fails no test. When the English of a text changes it is a new text, so its old translation is gone. A mistake in a translation that is there, such as a value or markup that is missing, fails in every language. The emails in `tests/emails` are in English and Dutch only, so a better translation needs no new files there.
 
-#### Weblate {#weblate}
-
-The files are made to be translated on [Weblate](https://weblate.org/) too, which reads them from `main` and sends what is translated there as a pull request. It is set up as one project with two components:
-
-| Setting | Value |
-| ------- | ----- |
-| Repository | This one, through the *Hosted Weblate* app on GitHub, with access to this repository only |
-| File mask | `src/web/translations/*/LC_MESSAGES/messages.po` for *Web UI*, and `src/backup_server/translations/*/LC_MESSAGES/messages.po` for *Emails and messages* |
-| File format | gettext PO file, with *Long lines wrapping* on *Only wrap lines at newlines* |
-| Monolingual base language file, template for new translations | Empty |
-| Adding new translation | *Contact maintainers*: `update.py --add` makes the files |
-| Manage strings | Off: the texts come from the code |
-| Push branch | `weblate`. The rules of `main` refuse a push, so a translation always goes through a pull request and its checks |
-| Merge style | *Rebase* |
-| Merge pull requests automatically | Off |
-| Translation license | MIT, as the rest |
-
-`update.py` writes the files as Weblate does, with each text on one line. A translation then changes its own lines only. Before you change many texts, merge the pull request of Weblate that is open: both change the same files.
+`update.py` writes each text on one line, however long it is. A tool for translations, such as Weblate, can do the same, so a translation changes its own lines only.
 
 ## Authentication — `auth.py`
 
