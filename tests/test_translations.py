@@ -1,5 +1,6 @@
-"""The languages of the web UI: every text can be translated and has its Dutch, the language
-is the browser's until one is chosen, and dates and numbers are as is usual in it."""
+"""The languages of the web UI: every text can be translated and has its Dutch, another language
+may fall behind and is offered once it is nearly whole, the language is the browser's until one is
+chosen, and dates and numbers are as is usual in it."""
 import ast
 import importlib.util
 import json
@@ -7,14 +8,19 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
+from babel.messages.catalog import Catalog
 from flask import render_template_string
 from jinja2 import Environment, nodes
 
+from backup_server import language as engine
+from backup_server.config_file import language_errors
+from tests.helpers import COMPLETE
 from web import i18n
 from web.clock import show, show_time
 from web.dashboard_data import format_bytes
@@ -29,6 +35,7 @@ update = importlib.util.module_from_spec(_spec)
 sys.modules["update"] = update     # its dataclass looks itself up
 _spec.loader.exec_module(update)
 
+ALL_TEXTS = {part: update.texts(part) for part in update.PARTS}
 TRANSLATED = [(part, language) for part in update.PARTS for language in sorted(part.languages())]
 each_translation = pytest.mark.parametrize(
     "part, language", TRANSLATED, ids=lambda value: getattr(value, "package", value))
@@ -50,10 +57,10 @@ def dutch(app):
 
 
 def _forms(message) -> list[tuple[str, str]]:
-    """Each English text of a message with its translation, per plural form."""
+    """Each English text of a message with its translation, per plural form that has one."""
     if not message.pluralizable:
-        return [(message.id, message.string)]
-    return [(message.id[-1], form) for form in message.string]
+        return [(message.id, message.string)] if message.string else []
+    return [(message.id[-1], form) for form in message.string if form]
 
 
 def test_the_web_ui_and_the_engine_have_the_same_languages():
@@ -62,22 +69,125 @@ def test_the_web_ui_and_the_engine_have_the_same_languages():
 
 
 @each_translation
-def test_every_text_is_translated(part, language):
-    """A missing one? ``uv run python src/web/translations/update.py`` adds it to the file."""
+def test_every_text_is_in_the_file(part, language):
+    """A missing one? ``uv run python src/web/translations/update.py`` adds it to the files of
+    every language, where it can stay without a translation if it is not one of ``COMPLETE``."""
     catalog = update.read(part, language)
-    wanted, there = ({m.id for m in c if m.id} for c in (update.texts(part), catalog))
+    wanted, there = ({m.id for m in c if m.id} for c in (ALL_TEXTS[part], catalog))
     assert wanted - there == set(), "not in the file"
     assert there - wanted == set(), "no longer in the code"
-    assert [m.id for m in catalog if m.id
-            and (m.fuzzy or not all(form for _, form in _forms(m)))] == []
+
+
+@pytest.mark.parametrize("language", COMPLETE)
+@pytest.mark.parametrize("part", update.PARTS, ids=lambda part: part.package)
+def test_every_text_is_translated(part, language):
+    assert [m.id for m in update.read(part, language)
+            if m.id and not update.is_translated(m)] == []
+
+
+def _damaged(catalog) -> list:
+    """The texts whose translation lost a value or markup, or has one too many."""
+    keep = re.compile(r"%\(\w+\)s|</?[a-z][^>]*>|%(?!\()")
+    return [m.id for m in catalog if m.id for english, form in _forms(m)
+            if set(keep.findall(english)) != set(keep.findall(form))]
 
 
 @each_translation
 def test_a_translation_keeps_the_values_and_the_markup(part, language):
-    keep = re.compile(r"%\(\w+\)s|</?[a-z][^>]*>|%(?!\()")
-    wrong = [m.id for m in update.read(part, language) if m.id for english, form in _forms(m)
-             if set(keep.findall(english)) != set(keep.findall(form))]
-    assert wrong == []
+    assert _damaged(update.read(part, language)) == []
+
+
+# --- a language that is not complete ----------------------------------------------
+
+
+def _too_early(offered: dict[str, str], version: str) -> list[str]:
+    """The languages that are to come with a release after *version* and are not ready for it."""
+    def order(release: str) -> list[int]:
+        return [int(number) for number in release.split(".")]
+
+    return [code for code, since in offered.items()
+            if order(since) > order(version) and update.share(code) < 0.9]
+
+
+def test_a_language_is_offered_once_nine_tenths_is_translated():
+    """Only until its release: after that it stays, however far it falls behind."""
+    version = tomllib.loads((REPO / "pyproject.toml").read_text())["project"]["version"]
+    assert _too_early(engine.OFFERED, version) == []
+
+
+def test_a_language_that_is_offered_stays():
+    """One that was in a release is in this list for good."""
+    assert {"nl"} <= set(engine.OFFERED)
+    for code in engine.OFFERED:
+        assert all(part.path(code).exists() for part in update.PARTS)
+
+
+@pytest.fixture
+def german(monkeypatch, tmp_path):
+    """German files with every text and a few translations, one of them doubtful."""
+    monkeypatch.setattr(update, "SRC", tmp_path)
+    monkeypatch.setattr(i18n, "FOLDER", update.WEB.folder)
+    monkeypatch.setattr(engine, "FOLDER", update.ENGINE.folder)
+    caches = (engine.languages, engine.catalog, engine.translations, i18n._script_texts)
+    for part in update.PARTS:
+        catalog = Catalog(locale="de")
+        for message in ALL_TEXTS[part]:
+            if message.id:
+                catalog.add(message.id, locations=message.locations)
+        for text, translation in {"Restore": "Wiederherstellen", "Daily": "Täglich",
+                                  "Searching…": "Suche…"}.items():
+            if text in catalog:
+                catalog[text].string = translation
+        if "Daily" in catalog:
+            catalog["Daily"].flags.add("fuzzy")
+        if "Searching…" in catalog:
+            catalog["Searching…"].flags.add("fuzzy")
+        update.write(part, "de", catalog)
+    for one in caches:
+        one.cache_clear()
+    yield
+    for one in caches:
+        one.cache_clear()
+
+
+def test_a_language_that_is_not_offered_cannot_be_chosen(client, german):
+    client.post("/language", data={"language": "de"})
+    assert client.get_cookie("language") is None
+    page = client.get("/snapshots/", headers={"Accept-Language": "de"})
+    assert _language(page) == "en" and "Deutsch" not in page.text
+    assert engine.of_config({"language": "de"}) == "en"
+    assert language_errors({"language": "de"})
+
+
+def test_what_a_language_misses_shows_in_english(client, app, german, monkeypatch):
+    monkeypatch.setitem(engine.OFFERED, "de", "1.0.0")
+    engine.languages.cache_clear()
+    assert engine.of_config({"language": "de"}) == "de" and not language_errors({"language": "de"})
+    page = client.get("/snapshots/", headers={"Accept-Language": "de"})
+    assert _language(page) == "de" and "Deutsch" in page.text and "Snapshots" in page.text
+    with app.test_request_context(headers={"Accept-Language": "de"}):
+        assert i18n._("Restore") == "Wiederherstellen"
+        assert i18n._("Daily") == "Daily", "a doubtful one counts as missing"
+        assert i18n.ngettext("%(num)s snapshot", "%(num)s snapshots", 2) == "2 snapshots"
+        assert i18n.script_texts()["texts"] == {}
+
+
+def test_a_language_is_too_early_until_its_release(german, monkeypatch):
+    monkeypatch.setattr(update, "texts", ALL_TEXTS.get)
+    assert 0 < update.share("de") < 0.1
+    assert _too_early({"de": "1.10.0"}, "1.9.0") == ["de"]
+    assert _too_early({"de": "1.10.0"}, "1.10.0") == []
+    assert _too_early({"de": "1.10.0", "fr": "1.11.0"}, "1.10.0") == ["fr"], "without a file"
+
+
+def test_a_damaged_translation_is_found_in_a_language_that_is_not_complete():
+    catalog = Catalog(locale="de")
+    catalog.add("Restore %(name)s", "Wiederherstellen")
+    catalog.add("Keep <b>it</b>", "Behalten")
+    catalog.add("Of %(name)s", "Von %(name)s")
+    catalog.add("Not yet %(name)s")
+    catalog.add(("%(num)s day", "%(num)s days"), ("%(num)s Tag", ""))
+    assert _damaged(catalog) == ["Restore %(name)s", "Keep <b>it</b>"]
 
 
 # --- every text can be translated ------------------------------------------------

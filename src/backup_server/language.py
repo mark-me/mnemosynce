@@ -2,7 +2,8 @@
 
 The texts in the code are the English ones. A translation is a file,
 ``translations/<language>/LC_MESSAGES/messages.po``, which is read as it is, once per process.
-A text without a translation shows in English.
+A text without a translation shows in English. A language there is a file for is only used once it
+is in ``OFFERED``.
 
 A notification has no reader yet when it is made, so its language is set in the configuration,
 as ``language`` (``of_config``). What is made within ``with speaking(code):`` is in that language,
@@ -35,6 +36,11 @@ logger = logging.getLogger(__name__)
 FOLDER = Path(__file__).parent / "translations"
 ENGLISH = "en"
 
+#: The languages to choose from next to English, each with the first release that has it whole. One
+#: goes in when nine tenths of its texts are translated and a second person who speaks it has read
+#: them. It never goes out, also when it falls behind: a configuration or a browser can name it.
+OFFERED = {"nl": "1.8.0"}
+
 _language: ContextVar[str] = ContextVar("language", default=ENGLISH)
 
 
@@ -42,10 +48,9 @@ _language: ContextVar[str] = ContextVar("language", default=ENGLISH)
 
 
 @cache
-def languages(folder: Path = FOLDER) -> dict[str, str]:
-    """The languages there are, by code, each with its name in that language."""
-    codes = [ENGLISH, *sorted(p.parts[-3] for p in folder.glob("*/LC_MESSAGES/messages.po"))]
-    return {code: _name(Locale.parse(code)) for code in codes}
+def languages() -> dict[str, str]:
+    """The languages to choose from, by code, each with its name in that language."""
+    return {code: _name(Locale.parse(code)) for code in (ENGLISH, *sorted(OFFERED))}
 
 
 def _name(locale: Locale) -> str:
@@ -56,9 +61,9 @@ def _name(locale: Locale) -> str:
 @cache
 def catalog(folder: Path, code: str) -> Catalog | None:
     """The translations into *code* that *folder* has; None when it has none, as for English."""
-    file = folder / code / "LC_MESSAGES" / "messages.po"
-    if code not in languages(folder) or code == ENGLISH:
+    if code not in OFFERED:
         return None
+    file = folder / code / "LC_MESSAGES" / "messages.po"
     with file.open("rb") as opened:
         return read_po(opened, locale=code)
 
@@ -70,7 +75,7 @@ def translations(folder: Path, code: str) -> Translations:
     if found is None:
         return Translations()
     compiled = io.BytesIO()
-    write_mo(compiled, found)     # leaves out what has no translation
+    write_mo(compiled, found)     # leaves out what has no translation, or a doubtful one
     compiled.seek(0)
     return Translations(compiled)
 

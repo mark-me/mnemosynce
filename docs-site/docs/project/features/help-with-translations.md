@@ -6,7 +6,7 @@ icon: lucide/languages
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.9.0](../roadmap.md#v190) | Planned | [#377](https://github.com/mark-me/mnemosynce/issues/377) | [The web UI in your language](translations.md), [Emails and notifications in your language](emails-in-your-language.md) |
+| [v1.9.0](../roadmap.md#v190) | In progress | [#377](https://github.com/mark-me/mnemosynce/issues/377) | [The web UI in your language](translations.md), [Emails and notifications in your language](emails-in-your-language.md) |
 
 ## Why
 
@@ -70,9 +70,9 @@ It comes after [v1.8.0](../changelog.md#v180), which added the texts of the emai
 
 ## Done when
 
-- [ ] A text that is missing in a language other than Dutch no longer fails the tests, and shows in English; a missing Dutch one still fails
-- [ ] A language is in the menu only once it is offered, and stays there after that; a test holds it to nine tenths when it is added
-- [ ] A translation that lost a value or markup still fails, in every language
+- [x] A text that is missing in a language other than Dutch no longer fails the tests, and shows in English; a missing Dutch one still fails
+- [x] A language is in the menu only once it is offered, and stays there after that; a test holds it to nine tenths when it is added
+- [x] A translation that lost a value or markup still fails, in every language
 - [ ] The guide for translators is in the docs, and `CONTRIBUTING.md` and the README lead to it
 - [ ] The texts that say too little by themselves have an explanation
 - [ ] The form for a new language is there, and one language is asked for

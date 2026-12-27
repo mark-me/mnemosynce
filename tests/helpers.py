@@ -2,6 +2,10 @@
 import time
 from pathlib import Path
 
+#: The languages next to English that every text must have, as whoever changes a text writes them.
+#: Another one is translated by somebody else, and may fall behind.
+COMPLETE = ("nl",)
+
 
 def make_step(name: str, success: bool, file_log: Path = None) -> dict:
     now = time.time()

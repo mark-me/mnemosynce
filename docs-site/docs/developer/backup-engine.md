@@ -348,7 +348,7 @@ The table `check_run` holds the [checks of snapshots](#checking-a-snapshot-check
 
 What Mnemosynce sends is made without a browser, so its language is a setting, `language`. The texts in the code are the English ones; `backup_server/translations/<language>/LC_MESSAGES/messages.po` has the engine's translations, read as they are. The engine uses nothing of the web UI, so a run from the command line sends in the same language.
 
-- **`of_config(config)`** gives the language of a configuration: English without one. A language that does not exist is English too, with a warning in the log; only the editor refuses it (`config_file.language_errors()`), never `ConfigFile.read()`.
+- **`of_config(config)`** gives the language of a configuration: English without one. A language that is not [offered](web-app.md#a-new-language) is English too, with a warning in the log; only the editor refuses it (`config_file.language_errors()`), never `ConfigFile.read()`.
 - **`with speaking(code):`** makes what is in the block in that language, for this thread. Outside it everything is English, so the log and the database stay so without a thought. Make an email or a notification within the block; it keeps its `language` for what is added to it later (`without_email()`, *… and 3 more*).
 - **`_()`, `ngettext()` and `N_()`** are as [in the web UI](web-app.md#languages), and `moment()`, `day()`, `number()` and `size()` write as is usual in the language. A text goes in as a whole sentence, never put together from parts.
 
@@ -366,7 +366,7 @@ What Mnemosynce sends is made without a browser, so its language is a setting, `
 
 `make_message(template, subject, sender, recipients, **values)` makes an email from `<template>_template.txt` and `<template>_template.html`, with HTML escaped only in the HTML part; a second recipient gets a copy. It is in the [language](#language) in use. The weekly summary, the two warnings and the email of a check use it. The report of a run is made in `email_report.py`, as it has attachments, which are next to the text in a `multipart/mixed`. Both make the text with `both_parts()`: plain text first and HTML last, as a mail program shows the last one it can. The logs that are attached stay in English. `trial_email()` is the test email of the General page, and the email about a mistake in the configuration is made by `config_problem.compose()`: both are plain text. Every HTML template extends `_layout.html`, which has the header, the greeting and the footer.
 
-A text in a template goes through `_()`, `ngettext()` or `{% trans %}`, as in the web UI. In a `.txt` template, use the first two at the end of a line: a block tag there takes the line break with it. What each email says is in `tests/emails`, per language; after a change of a text, write those files again with `uv run --extra dev python -m tests.test_language_of_emails` and read the difference.
+A text in a template goes through `_()`, `ngettext()` or `{% trans %}`, as in the web UI. In a `.txt` template, use the first two at the end of a line: a block tag there takes the line break with it. What each email says is in `tests/emails`, in English and Dutch; after a change of a text, write those files again with `uv run --extra dev python -m tests.test_language_of_emails` and read the difference.
 
 ## The weekly summary — `weekly_summary.py`
 
