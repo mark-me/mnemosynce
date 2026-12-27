@@ -123,12 +123,27 @@ class Found:
     parts: tuple[str, ...] = ()
 
 
+def has_sqlite_name(path: str) -> bool:
+    """Whether a file has a name that an SQLite database can have."""
+    return any(fnmatch.fnmatchcase(posixpath.basename(path), name) for name in SQLITE_NAMES)
+
+
+def begins_as_sqlite(file: Path) -> bool:
+    """Whether a file on this machine begins as an SQLite database does; not when it cannot be
+    read."""
+    beginning = BEGINNINGS["sqlite"].encode()
+    try:
+        with open(file, "rb") as opened:
+            return opened.read(len(beginning)) == beginning
+    except OSError:
+        return False
+
+
 def can_be_sqlite(listing: Listing) -> list[str]:
     """The files with the name of an SQLite database, to read how they begin; the ones that are
     the least deep first."""
     return [path for path in sorted(listing.files, key=lambda path: (path.count("/"), path))
-            if is_near(posixpath.dirname(path)) and
-            any(fnmatch.fnmatchcase(posixpath.basename(path), name) for name in SQLITE_NAMES)]
+            if is_near(posixpath.dirname(path)) and has_sqlite_name(path)]
 
 
 @dataclass(frozen=True)
@@ -227,12 +242,7 @@ def is_of_database(source: Path, path: str) -> bool:
             if any(_in(inside, sign.rstrip("/")) for sign in kind.files) if kind.one_of else \
                     all((source / folder / sign).exists() for sign in kind.files):
                 return True
-    beginning = BEGINNINGS["sqlite"].encode()
-    try:
-        with open(source / path, "rb") as file:
-            return file.read(len(beginning)) == beginning
-    except OSError:
-        return False
+    return begins_as_sqlite(source / path)
 
 
 def _fits(container: Container, kind: str) -> bool:

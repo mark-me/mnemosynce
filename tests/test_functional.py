@@ -14,6 +14,7 @@ CI, they fail instead.
 import os
 import shlex
 import shutil
+import sqlite3
 import subprocess
 import time
 import uuid
@@ -27,6 +28,7 @@ from backup_server import export_file, remote_snapshots, settings_copy
 from backup_server.backup_task import BackupTask
 from backup_server.check import ADDED, DIFFERENT, REMOTE, SOURCE, Check
 from backup_server.database import LogDB
+from backup_server.dumps import sqlite_copies
 from backup_server.look import look
 from backup_server.remote_download import Download
 from backup_server.remote_restore import RemoteRestore, fetch_in
@@ -663,6 +665,30 @@ def test_a_few_files_are_tried_from_the_remote_store(ssh_server, tmp_path):
     ssh_server.sh(f"rm \"{there}/0 it's.txt\"; printf 'FILE 1' > \"{there}/1 it's.txt\"")
     status = tried()
     assert [d["kind"] for d in status["differences"]] == ["missing", "different"]
+    assert not list((tmp_path / "local" / name).glob(".in-progress*"))
+
+
+def test_the_databases_are_tried_from_the_remote_store(ssh_server, tmp_path):
+    """After a real backup: the copy that the task makes, and one that was damaged before it."""
+    name = f"databases-{tmp_path.name}"
+    source = tmp_path / "source"
+    source.mkdir()
+    for file in ("app.db", "old.sqlite"):
+        with closing(sqlite3.connect(source / file, isolation_level=None)) as db:
+            db.execute("CREATE TABLE notes (text)")
+            db.executemany("INSERT INTO notes VALUES (?)", [("a note",)] * 5000)
+    with open(source / "old.sqlite", "r+b") as file:
+        file.seek(8192)
+        file.write(b"\x55" * 8192)
+    task = {"name": name, "dir_source": str(source),
+            "before_backup": {"sqlite": {"file": str(source / "app.db")}}}
+    assert _run_task(ssh_server, tmp_path, task)["success"]
+
+    status = Trial(name, tmp_path / "local", ssh_server.location("/store"), tmp_path,
+                   ssh_server.ssh_config, copies=sqlite_copies(task)).run()
+    assert [(one["path"], one["own"], one["state"]) for one in status["databases"]] == [
+        ("dumps/app.db", True, "sound"), ("old.sqlite", False, "damaged")], status["message"]
+    assert not status["success"] and status["faults"] == 1
     assert not list((tmp_path / "local" / name).glob(".in-progress*"))
 
 

@@ -7,6 +7,9 @@ each time: a file that is gone from the remote store is found that way too. They
 restore does (``remote_restore``), also from a store that is a folder on this server, and compared
 by content.
 
+The SQLite databases in the snapshot are tried as well: they are fetched next to those files, and
+SQLite checks the copy that came back (``sqlite_trial``).
+
 Nothing is written but what is fetched, in a folder of its own that is removed afterwards. A
 trial does not know the source of the task. What a restart left behind goes as with a restore.
 """
@@ -16,16 +19,24 @@ import os
 import random
 import stat
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Collection, Iterable
 from pathlib import Path
 
 from .backup_task import hold_task_lock
-from .check import DIFFERENT, MISSING, size_text, synced
+from .check import DIFFERENT, MISSING, UNREADABLE, size_text, synced
 from .remote import remote, why_not_used
 from .remote_restore import FETCHED, STALL_LIMIT, fetch_in, remove_fetched, room_free, room_needed
 from .remote_snapshots import CannotLook, present, snapshots
 from .restore import Count, files_text, rsync_reason, rsync_ssh_command
 from .snapshot_entries import NotInSnapshot
+from .sqlite_trial import (
+    UNTRIED,
+    CannotTry,
+    Database,
+    database_of,
+    look,
+    printable,
+)
 from .stop import Stopped, StopSignal
 
 logger = logging.getLogger(__name__)
@@ -34,10 +45,10 @@ STEP = "trial"
 #: What a trial fetches of a task, at most
 MAX_FILES = 20
 MAX_BYTES = 100_000_000
+#: What it fetches of the databases of a task, at most, next to those files
+MAX_DATABASES = 1_000_000_000
 #: How many files are picked at random first, to have enough that fit together
 _POOL = 500
-#: Next to ``check.MISSING`` and ``check.DIFFERENT``: it is there, and did not come back
-UNREADABLE = "unreadable"
 
 STOPPED_TRIAL = "The trial was stopped."
 
@@ -59,7 +70,8 @@ class Trial:
 
     def __init__(self, task: str, store: Path, dir_remote: str, data: Path,
                  ssh_config_file: Path | None = None, monthly: bool = False,
-                 pick: random.Random | None = None, now: Callable[[], float] = time.time) -> None:
+                 copies: Collection[str] = (), pick: random.Random | None = None,
+                 now: Callable[[], float] = time.time) -> None:
         """
         Args:
             task: The name of the task.
@@ -68,6 +80,8 @@ class Trial:
             data: The data folder, to fetch to when the local store cannot be written in.
             ssh_config_file: The SSH config of the backups.
             monthly: Whether the monthly check started it, rather than a person.
+            copies: The SQLite databases that the task makes a copy of, by their path in the
+                snapshot (``dumps.sqlite_copies``).
             pick: What picks the files.
         """
         self.task = task
@@ -76,6 +90,7 @@ class Trial:
         self.folder = fetch_in(store, task, data)
         self.ssh_config_file = ssh_config_file
         self.monthly = monthly
+        self.copies = copies
         self.now = now
         self.status: dict = {}
         self._pick = pick or random.SystemRandom()
@@ -91,15 +106,16 @@ class Trial:
         Returns:
             The status: ``success`` (no fault was found), ``completed`` (everything was tried),
             ``stopped``, ``nothing`` (there was nothing to try), ``snapshot``, ``paths`` (the
-            files that were tried), ``files`` and ``bytes`` that came back, ``faults`` (how
-            many), ``differences`` (``{"path", "kind"}`` for each), ``message`` and
-            ``dt_start``/``dt_end``.
+            files that were tried), ``files`` and ``bytes`` of those that came back,
+            ``differences`` (``{"path", "kind"}`` for each that is not as it is here),
+            ``databases`` (``sqlite_trial.Database.as_dict()`` for each), ``faults`` (how many
+            files and databases failed), ``message`` and ``dt_start``/``dt_end``.
         """
         s = self.status = {
             "task": self.task, "snapshot": None, "monthly": self.monthly,
             "dt_start": self.now(), "dt_end": None, "success": False, "completed": False,
             "stopped": False, "nothing": False, "paths": [], "files": 0, "bytes": 0,
-            "faults": 0, "differences": [], "message": None}
+            "faults": 0, "differences": [], "databases": [], "message": None}
         self._event(f"Trying to restore files of {self.task} from the remote store", "step_start")
         try:
             with hold_task_lock(self.task_dir) as locked:
@@ -133,14 +149,96 @@ class Trial:
         if reason := why_not_used(self.dir_remote):
             raise _Ended(reason)
         snapshot = self.status["snapshot"] = self._newest()
-        chosen = self._choose(self.task_dir / snapshot)
-        self.status["paths"] = [os.fsencode(path).decode("utf-8", "replace") for path in chosen]
+        chosen, databases = self._choose(self.task_dir / snapshot)
+        self.status["paths"] = [printable(path) for path in chosen]
         try:
-            self._make_room(chosen)
-            self._fetch(snapshot, list(chosen))
-            self._compare(snapshot, list(chosen))
+            if chosen:
+                self._try_files(snapshot, chosen)
+            if databases:
+                self._try_databases(snapshot, databases)
         finally:
             self._tidy()
+
+    def _try_files(self, snapshot: str, chosen: dict[str, int]) -> None:
+        """Fetch the files that were picked, and compare them."""
+        s = self.status
+        self._make_room(chosen)
+        self._fetch(snapshot, list(chosen))
+        found = self._compare(snapshot, chosen)
+        came = [path for path in chosen if found.get(path) not in (MISSING, UNREADABLE)]
+        s["files"] = len(came)
+        s["bytes"] = sum((self.folder / FETCHED / path).lstat().st_size for path in came)
+        s["faults"] += len(found)
+        s["differences"] = [{"path": printable(path), "kind": found[path]}
+                            for path in sorted(found)]
+
+    def _try_databases(self, snapshot: str, databases: list[Database]) -> None:
+        """Try each database: those that fit in what may be fetched come from the remote store,
+        together, and then each that is larger is copied from the snapshot here."""
+        s = self.status
+        try:
+            fetched: list[Database] = []
+            room = MAX_DATABASES
+            free = self._empty_folder()
+            for one in databases:
+                if not one.parts:
+                    one.became(UNTRIED, said=f"it is not in snapshot {snapshot}")
+                elif one.size > room:
+                    one.here = True
+                elif (needed := _needed(one.parts)) > free:
+                    one.became(UNTRIED, said=_no_room(needed, free))
+                else:
+                    fetched.append(one)
+                    room -= one.size
+                    free -= needed
+            if fetched:
+                parts = [part for one in fetched for part in one.parts]
+                self._fetch(snapshot, parts)
+                found = self._compare(snapshot, parts)
+                for one in fetched:
+                    self._look(one, found)
+            for one in databases:
+                if one.here:
+                    self._copy_from_here(snapshot, one)
+        finally:
+            tried = [one for one in databases if one.message]
+            s["databases"] = [one.as_dict() for one in tried]
+            s["faults"] += sum(one.failed for one in tried)
+            for one in tried:
+                logger.log(logging.ERROR if one.failed else logging.INFO, one.message)
+
+    def _copy_from_here(self, snapshot: str, one: Database) -> None:
+        """Try a database that is too large to fetch with a copy of the one in the snapshot here,
+        which the check compares with the remote store."""
+        free = self._empty_folder()
+        if (needed := _needed(one.parts)) > free:
+            one.became(UNTRIED, said=_no_room(needed, free))
+            return
+        for part in one.parts:
+            copy = self.folder / FETCHED / part
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            result = self._stop.run(["cp", "--", self.task_dir / snapshot / part, copy])
+            self._stop.check()
+            if result.returncode:
+                said = result.stderr.decode("utf-8", "replace").strip()
+                one.became(UNTRIED, said=said or f"cp stopped with exit code {result.returncode}")
+                return
+            copy.chmod(0o600)
+        self._look(one, {})
+
+    def _look(self, one: Database, found: dict[str, str]) -> None:
+        """Have SQLite check the copy of a database, unless what came back differs already."""
+        for part in one.parts:
+            if part in found:
+                one.became(found[part], of=part)
+                break
+        else:
+            try:
+                state, tables, said = look(self.folder / FETCHED / one.path, self._stop)
+            except CannotTry as exc:
+                one.became(UNTRIED, said=str(exc))
+            else:
+                one.became(state, tables, said)
 
     def _newest(self) -> str:
         """The newest snapshot on the remote store that the sync sent from here as it is now."""
@@ -158,12 +256,17 @@ class Trial:
         raise _NothingToTry(f"No snapshot of {self.task} is whole in both stores yet, so there is "
                             "nothing to compare with.")
 
-    def _choose(self, snapshot: Path) -> dict[str, int]:
+    def _choose(self, snapshot: Path) -> tuple[dict[str, int], list[Database]]:
         """The files to fetch, each with its size: picked at random, passing over what does not
-        fit with those before it."""
+        fit with those before it. And every database, which is not among those: the copies that
+        the task makes first, and then the smallest, as most fit in what may be fetched."""
+        databases = {path: Database(path, own=True) for path in self.copies}
         pool: list[tuple[str, int]] = []
         seen = 0
         for path, size in self._files(snapshot):
+            if (base := database_of(snapshot, path, self.copies)) is not None:
+                databases.setdefault(base, Database(base)).parts[path] = size
+                continue
             if size > MAX_BYTES:
                 continue
             seen += 1
@@ -180,10 +283,12 @@ class Trial:
                 room -= size
             if len(chosen) == MAX_FILES:
                 break
-        if not chosen:
+        if not chosen and not any(one.parts for one in databases.values()):
             raise _NothingToTry(f"Snapshot {snapshot.name} has no file of at most "
                                 f"{size_text(MAX_BYTES)}, so there is nothing to try.")
-        return chosen
+        for path in [path for path, one in databases.items() if path not in one.parts]:
+            databases[path].parts.clear()  # only what was next to it
+        return chosen, sorted(databases.values(), key=lambda one: (not one.own, one.size, one.path))
 
     def _files(self, snapshot: Path):
         """Each regular file of the snapshot, by its path in it, with its size."""
@@ -204,14 +309,18 @@ class Trial:
 
     def _make_room(self, chosen: dict[str, int]) -> None:
         """An empty folder to fetch to, when there is room for it."""
+        free = self._empty_folder()
+        if (needed := _needed(chosen)) > free:
+            raise _Ended(f"There is too little room in {self.folder} to fetch it from the "
+                         f"remote store: it needs {size_text(needed)}, and {size_text(free)} "
+                         "is free. Nothing was changed.")
+
+    def _empty_folder(self) -> int:
+        """Make the folder to fetch to, without what was in it. Returns how much room there is."""
         try:
             remove_fetched(self.folder)
-            needed = room_needed(Count(len(chosen), sum(chosen.values())))
-            if needed > (free := room_free(self.folder)):
-                raise _Ended(f"There is too little room in {self.folder} to fetch it from the "
-                             f"remote store: it needs {size_text(needed)}, and {size_text(free)} "
-                             "is free. Nothing was changed.")
             (self.folder / FETCHED).mkdir(mode=0o700)
+            return room_free(self.folder)
         except OSError as exc:
             raise _Ended(f"Could not make a folder in {self.folder} to fetch to: "
                          f"{exc.strerror or exc}. Nothing was changed.") from exc
@@ -242,9 +351,12 @@ class Trial:
                          f"{result.returncode} after {files_text(came)}: {rsync_reason(said)}. "
                          "Nothing was changed.")
 
-    def _compare(self, snapshot: str, paths: list[str]) -> None:
-        """Compare each file with the one here, and find out why one did not come."""
-        s = self.status
+    def _compare(self, snapshot: str, paths: Iterable[str]) -> dict[str, str]:
+        """Compare each file with the one here, and find out why one did not come.
+
+        Returns:
+            What is wrong with each file that is not as it is here.
+        """
         found: dict[str, str] = {}
         gone = []
         for path in paths:
@@ -259,8 +371,6 @@ class Trial:
                 logger.warning("Cannot read %s: %s", path, exc.strerror)
                 found[path] = UNREADABLE
                 continue
-            s["files"] += 1
-            s["bytes"] += back.lstat().st_size
             if not same:
                 found[path] = DIFFERENT
         if gone:
@@ -273,10 +383,7 @@ class Trial:
                 raise self._cannot_look(exc) from exc
             found |= {path: UNREADABLE if at in there else MISSING
                       for at, path in enumerate(gone)}
-        s["faults"] = len(found)
-        s["differences"] = [
-            {"path": os.fsencode(path).decode("utf-8", "replace"), "kind": found[path]}
-            for path in sorted(found)]
+        return found
 
     def _same(self, here: Path, back: Path) -> bool:
         """Whether two files hold the same. What came back can be something else than a file."""
@@ -293,13 +400,16 @@ class Trial:
 
     def _done_text(self) -> str:
         s = self.status
-        if not s["faults"]:
-            return (f"{files_text(s['files'])} came back from snapshot {s['snapshot']}, "
+        databases = _counted("database", [one["state"] for one in s["databases"]])
+        if not s["paths"]:
+            return f"Tried snapshot {s['snapshot']}: {databases}"
+        if s["differences"]:
+            found = _counted("difference", [one["kind"] for one in s["differences"]])
+            text = f"Tried {files_text(len(s['paths']))} of snapshot {s['snapshot']}: {found}"
+        else:
+            text = (f"{files_text(s['files'])} came back from snapshot {s['snapshot']}, "
                     f"{'the same as here' if s['files'] == 1 else 'all the same as here'}")
-        kinds = [d["kind"] for d in s["differences"]]
-        words = ", ".join(f"{kinds.count(kind)} {kind}" for kind in dict.fromkeys(kinds))
-        total = f"{s['faults']} difference{'' if s['faults'] == 1 else 's'}"
-        return f"Tried {files_text(len(s['paths']))} of snapshot {s['snapshot']}: {total}: {words}"
+        return f"{text}; {databases}" if databases else text
 
     @staticmethod
     def _cannot_look(exc: Exception) -> _Ended:
@@ -316,3 +426,22 @@ class Trial:
         """Log *message* with a progress event, as ``BackupTask._event`` does."""
         progress = {"event": event, "task": self.task, "step": STEP, **fields}
         logger.log(level, message, extra={"progress": progress})
+
+
+def _needed(files: dict[str, int]) -> int:
+    """How much room fetching *files* takes, by the size of each."""
+    return room_needed(Count(len(files), sum(files.values())))
+
+
+def _no_room(needed: int, free: int) -> str:
+    return (f"there is too little room for it on this server: it needs {size_text(needed)}, and "
+            f"{size_text(free)} is free")
+
+
+def _counted(what: str, kinds: list[str]) -> str:
+    """How many of *what* there are, and of each kind: ``2 differences: 1 missing, 1 different``;
+    nothing for none."""
+    if not kinds:
+        return ""
+    words = ", ".join(f"{kinds.count(kind)} {kind}" for kind in dict.fromkeys(kinds))
+    return f"{len(kinds)} {what}{'' if len(kinds) == 1 else 's'}: {words}"

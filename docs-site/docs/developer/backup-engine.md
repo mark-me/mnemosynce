@@ -315,7 +315,18 @@ An error that no step expects, such as a setting of the task that cannot be used
 3. rsync fetches them to the folder a [restore](#remote-restore) uses, which is tidied up the same way. From a store on this server it copies too, unlike a restore, as reading the file is what is tried. Exit code 23 means that some files did not come: the others are compared.
 4. Each file is compared byte by byte. For one that did not come, `remote_snapshots.present()` tells `missing` from `unreadable`.
 
+5. The SQLite databases are tried after that, each time all of them, see below.
+
 A trial is not given the source of the task, so it cannot write there.
+
+**The databases** are found in the same walk that picks the files, and are not among the files picked. `sqlite_trial.database_of()` takes a file for one when it is a copy the task makes (`copies`, from `dumps.sqlite_copies()`), or when it has such a name and begins as one (`recognise.has_sqlite_name()` and `begins_as_sqlite()`, which the look in a source uses too). Its `-wal` and `-journal` files are parts of it.
+
+- The copies of the task go first, and then the smallest. What fits in `MAX_DATABASES` is fetched with one rsync and compared like the files. One that differs, or did not come whole, is not opened.
+- A database that is too large for what is left is copied from the snapshot here with `cp`, one at a time, and has `here`. Without room for a database, that one is `untried` and the others go on.
+- `sqlite_trial.look()` opens the copy and runs `integrity_check`. Only the errors `SQLITE_CORRUPT` and `SQLITE_NOTADB`, and what the check finds, are damage. Any other error, such as a collation or function of the app, is `CannotTry`, which is no failure. SQLite asks every few thousand steps whether the trial was stopped.
+- A journal can name a file of another database, for a write to several at once. SQLite would look for that file where the app has it, and can remove it, so such a copy is not opened.
+
+`status["databases"]` has each with its `state` and a `message` of its own, which says what to do; `differences` holds the files only, and `faults` counts both.
 
 ### Counting the space — `space.py`
 

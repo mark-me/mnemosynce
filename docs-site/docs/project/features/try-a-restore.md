@@ -40,12 +40,12 @@ A backup is only as good as the restore. The [monthly check](../../user/checking
 Many apps at home keep their data in one SQLite file, such as Vaultwarden and Home Assistant. Mnemosynce can open such a file by itself, without the app, a server or Docker.
 
 - **Which ones**: the copies that a task makes with its [settings for SQLite](../../user/databases/sqlite.md), and the other files in the snapshot that have the name of an SQLite database and begin as one. That covers the copy a command of your own makes, as in the recipe for Vaultwarden.
-- **All of them, each time**, next to the 20 files: at most 1 GB per task is fetched, the copies the task makes first. A larger database is taken from the snapshot here, which the monthly check compares with the remote store, and the result says so.
+- **All of them, each time**, next to the 20 files: at most 1 GB per task is fetched, the copies the task makes first and then the smallest. A larger database is taken from the snapshot here, which the monthly check compares with the remote store, and the result says so.
 - **Only ever a copy is opened**, in the temporary folder, never the file in the snapshot. Opening a database can change the files next to it, and a file in a snapshot is shared with the earlier ones.
-- **A `-wal` file next to it comes along**, as it holds the last changes. Without it the database can open well and miss them.
+- **A `-wal` file next to it comes along**, as it holds the last changes. Without it the database can open well and miss them. So does a `-journal` file, without which a database that was copied halfway through a write is damaged.
 - **It passes** when it opens, SQLite's own `integrity_check` finds nothing, and there is at least one table in it. An empty database is sound to SQLite, and is no backup of anything.
 - **It fails** when it is damaged or empty, and is told as a file that differs is. The message names the database and says what to do: for a copy the task made, look at the database of the app itself; for a file that was copied while the app ran, use the [recipe](../../user/databases/index.md), or leave it out when it does not matter.
-- **What cannot be tried is no failure**: a database that needs an extension Mnemosynce does not have, or one there is no room for on this server. The result names it and says why.
+- **What cannot be tried is no failure**: a database that needs an extension Mnemosynce does not have, a copy of the task that is not in the snapshot yet, or one there is no room for on this server. The result names it and says why.
 - **What it does not say**: that everything you expect is in it, or that the app starts with it. The text never promises more than that the database opens and is sound.
 
 ## Not included
