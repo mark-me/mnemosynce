@@ -14,7 +14,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ### 🩹 Fixed
 
-- A folder of a snapshot with a file name that is not UTF-8, such as of an old camera, did not open and did not download; nor did a file with a line break in its name ([#341](https://github.com/mark-me/mnemosynce/issues/341))
+- A folder of a snapshot with a file name that is not UTF-8, such as of an old camera, did not open and did not download; nor did a file with a line break in its name. Finding a file and comparing two snapshots broke off at such a name ([#341](https://github.com/mark-me/mnemosynce/issues/341), [#430](https://github.com/mark-me/mnemosynce/issues/430))
 
 ## 📦 v1.9.0 {#v190}
 

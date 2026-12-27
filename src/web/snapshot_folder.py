@@ -33,7 +33,7 @@ def as_page(entries: list[Entry], total: int, path: str, url: Callable[[str], st
 
 
 def _row(e: Entry, path: str, url: Callable[[str], str]) -> dict:
-    asked = _can_be_asked(e.name)
+    asked = can_be_asked(e.name)
     return {
         "name": as_text(e.name), "kind": e.kind, "readable": e.readable,
         "target": as_text(e.target) if e.target is not None else None,
@@ -45,12 +45,14 @@ def _row(e: Entry, path: str, url: Callable[[str], str]) -> dict:
     }
 
 
-def _can_be_asked(name: str) -> bool:
+def can_be_asked(path: str) -> bool:
+    """Whether an address can name a path in a snapshot: not with a name that is not UTF-8, or that
+    ``split_path`` refuses."""
     try:
-        split_path(name)
+        split_path(path)
     except NotInSnapshot:
         return False
-    return as_text(name) == name
+    return as_text(path) == path
 
 
 def download_name(name: str) -> str:
