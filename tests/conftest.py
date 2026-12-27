@@ -18,6 +18,7 @@ from backup_server.check import Check
 from backup_server.database import LogDB
 from backup_server.messages import recognized
 from backup_server.restore import Restore
+from backup_server.trial import Trial
 from config.config import TestConfig
 from tests.other_machine import OtherMachine
 from web import runs, scheduler
@@ -58,6 +59,7 @@ def _messages_can_be_translated(monkeypatch):
     for owner in (Check, Restore):
         watch(owner, "run", lambda status: status["message"])
         watch(owner, "refuse", lambda status: status["message"])
+    watch(Trial, "run", lambda status: status["message"])
     for name in ("start", "refuse"):
         watch(BackupTask, name, lambda status: next(
             (s["skip_reason"] for s in status["steps"]

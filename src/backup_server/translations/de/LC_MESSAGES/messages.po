@@ -478,6 +478,54 @@ msgstr ""
 
 #: src/backup_server/messages.py
 #, python-format
+msgid "%(files)s came back from snapshot %(snapshot)s, all the same as here"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(files)s came back from snapshot %(snapshot)s, the same as here"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Tried %(files)s of snapshot %(snapshot)s: %(found)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "There is no snapshot of %(task)s on the remote store yet, so there is nothing to try."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "No snapshot of %(task)s is whole in both stores yet, so there is nothing to compare with."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Snapshot %(snapshot)s has no file of at most %(size)s, so there is nothing to try."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "The trial was stopped."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The trial stopped on an error: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "the login may not read there"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "A run of task '%(task)s' is going, from the command line: nothing was tried. Try again when it has finished."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
 msgid "The password needs at least %(count)s characters."
 msgstr ""
 
@@ -1048,6 +1096,11 @@ msgstr ""
 #: src/backup_server/messages.py
 #, python-format
 msgid "%(count)s removed"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s not readable"
 msgstr ""
 
 #: src/backup_server/messages.py

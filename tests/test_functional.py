@@ -34,6 +34,7 @@ from backup_server.restore import Restore
 from backup_server.snapshot_entries import NotInSnapshot
 from backup_server.stop import StopSignal
 from backup_server.store_marker import MARKER
+from backup_server.trial import Trial
 from config.version import app_version
 
 pytestmark = pytest.mark.functional
@@ -641,6 +642,28 @@ def test_a_file_and_a_folder_go_back_from_the_remote_store(ssh_server, tmp_path)
     assert status["success"], status["message"]
     assert ssh_server.sh(f"ls '{source}/my docs'").split() == ["a*.txt"]
     assert restore("nothing")["message"].startswith("nothing is not in snapshot")
+
+
+def test_a_few_files_are_tried_from_the_remote_store(ssh_server, tmp_path):
+    """After a real sync: all is well, and then one file is damaged and one is gone there."""
+    name = f"trial-{tmp_path.name}"
+    source = tmp_path / "source"
+    (source / "a folder").mkdir(parents=True)
+    for n in range(4):
+        (source / "a folder" / f"{n} it's.txt").write_text(f"file {n}")
+    assert _run_task(ssh_server, tmp_path, {"name": name, "dir_source": str(source)})["success"]
+
+    def tried() -> dict:
+        return Trial(name, tmp_path / "local", ssh_server.location("/store"), tmp_path,
+                     ssh_server.ssh_config).run()
+
+    status = tried()
+    assert status["success"] and status["files"] == 4, status["message"]
+    there = f"/store/{name}/{_today()}/a folder"
+    ssh_server.sh(f"rm \"{there}/0 it's.txt\"; printf 'FILE 1' > \"{there}/1 it's.txt\"")
+    status = tried()
+    assert [d["kind"] for d in status["differences"]] == ["missing", "different"]
+    assert not list((tmp_path / "local" / name).glob(".in-progress*"))
 
 
 @pytest.mark.parametrize("home", ["~/", ""])

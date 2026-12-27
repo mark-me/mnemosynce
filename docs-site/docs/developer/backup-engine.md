@@ -306,6 +306,17 @@ A step succeeds when its script ends with exit code 0, and fails otherwise; what
 
 An error that no step expects, such as a setting of the task that cannot be used, or a bug, ends only that task. `ended_by_error(status, exc)` makes a failed run of what there is: the steps that ended keep their result, the step it was on gets the error as its reason, and those after it did not run. `BackupTask.start()` calls it for an error in the run, and `main()` for one before the task could start; the run is stored and told as any other, the tasks after it run, and the whole traceback goes to the log. Output of a command that is not in the encoding of the machine is no error: what cannot be read of it is replaced. An email report that cannot be made, such as on a full disk, does not hold back the notification.
 
+### Trying a restore — `trial.py` {#trial}
+
+`Trial.run()` fetches a few files of a task from the remote store and compares them with the snapshot here. It never raises, and returns a status as a check does, with `nothing` for a task that has nothing to try yet, which is a success. It takes the lock of the task itself, so the caller must not hold it.
+
+1. The newest snapshot on the remote store that is also here and in `synced_remote.lst`. One that was made again here and not sent yet is passed over: a difference would be no fault.
+2. `_choose()` picks from the snapshot **here**, so a file that is gone there is found. Every file that is not too large has the same chance to be one of 500; of those, in random order, it takes what fits in `MAX_FILES` and `MAX_BYTES`.
+3. rsync fetches them to the folder a [restore](#remote-restore) uses, which is tidied up the same way. From a store on this server it copies too, unlike a restore, as reading the file is what is tried. Exit code 23 means that some files did not come: the others are compared.
+4. Each file is compared byte by byte. For one that did not come, `remote_snapshots.present()` tells `missing` from `unreadable`.
+
+A trial is not given the source of the task, so it cannot write there.
+
 ### Counting the space — `space.py`
 
 The step `space` (`SPACE_STEP`) runs after the sync, also when retention or the sync failed, whenever the backup made a snapshot; otherwise it is skipped with *No new snapshot to count*. `status["success"]` is settled before it, so the count never changes whether the task succeeded, and `email_report.run_failed()` ignores it. When the task folder cannot be read the step fails and its log, `<task>_space.log`, says why; the result goes into `status["space"]` only when it succeeded.
