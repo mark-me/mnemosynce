@@ -6,7 +6,7 @@ icon: lucide/life-buoy
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.11.0](../roadmap.md#v1110) | Done | [#345](https://github.com/mark-me/mnemosynce/issues/345) | [Check a snapshot](snapshot-check.md), [Restore from the remote store](restore-from-the-remote-store.md), [The settings on the remote store](settings-on-the-remote-store.md), [Recognise a database or an app](recognise-databases.md) |
+| [v1.11.0](../changelog.md#v1110) | Released | [#345](https://github.com/mark-me/mnemosynce/issues/345) | [Check a snapshot](snapshot-check.md), [Restore from the remote store](restore-from-the-remote-store.md), [The settings on the remote store](settings-on-the-remote-store.md), [Recognise a database or an app](recognise-databases.md) |
 
 ## Why
 

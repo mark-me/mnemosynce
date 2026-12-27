@@ -6,7 +6,13 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
-## 🚧 Unreleased
+## 📦 v1.11.0 {#v1110}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-27
+
+Ready for the day it goes wrong. What a new server needs can be on the remote store before the old one is gone, and Mnemosynce shows each month that things really come back. An update asks nothing of you: the restore is tried by itself after the monthly check. The copy of the settings starts when you choose a recovery password; until then the dashboard says that there is none, unless you say that you want no copy.
 
 ### ✨ Added
 
