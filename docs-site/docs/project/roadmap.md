@@ -27,6 +27,7 @@ A release for the code, small and without new features. What each part may use o
 
 - Groups of modules with a test that keeps them apart, a diagram made from the code, and a look at the whole architecture now and then · [Design](features/parts-of-the-code.md) · [#459](https://github.com/mark-me/mnemosynce/issues/459)
 - What is not about making a backup out of `backup_task.py`, which takes away half of what does not fit in the groups today · [Design](features/parts-of-the-code.md#first-exceptions) · [#463](https://github.com/mark-me/mnemosynce/issues/463)
+- One list of the environment variables that an export of the settings does not hold, so the pages name them all · [Known issue](known-issues.md#web-ui) · [#467](https://github.com/mark-me/mnemosynce/issues/467)
 
 ### 🚨 v1.13.0 · Notice it in time {#v1130}
 
