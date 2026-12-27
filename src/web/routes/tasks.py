@@ -5,7 +5,8 @@ GET  /tasks/new              — the form for a new task
 GET  /tasks/<name>/edit      — the form for a task
 POST /tasks/save             — write the task (``old_name`` empty for a new one)
 POST /tasks/check            — the form checked as it is typed, as JSON
-POST /tasks/look             — the databases and apps in the source of the form, as JSON
+POST /tasks/look             — the databases, apps and large files in the source, as JSON
+POST /tasks/known            — the large files that the snapshots tell of, as JSON
 POST /tasks/<name>/look      — the same for a task in the configuration
 GET  /tasks/<name>/delete    — what deleting a task means, to confirm
 POST /tasks/<name>/delete    — delete it
@@ -48,7 +49,7 @@ from web.config_forms import (
     written_task,
 )
 from web.config_save import config_errors, save_config
-from web.found_in_source import look_in
+from web.found_in_source import known_of, look_in
 from web.i18n import _
 from web.redirects import next_endpoint
 from web.scheduler import cron_trigger, schedule_of
@@ -212,18 +213,31 @@ def check():
 @login_required
 @setup_complete_required
 def look():
-    """The databases and apps in the source of the form as typed, with what to do about them;
-    null without a source. It only reads, and takes up to ``look.TIME_LIMIT`` seconds."""
+    """The databases, apps and large files in the source of the form as typed, with what to do
+    about them; null without a source. It only reads, and takes up to ``look.TIME_LIMIT``
+    seconds."""
+    return jsonify(look_in(_typed_task(), request.form.get("old_name")))
+
+
+@bp.route("/known", methods=["POST"])
+@login_required
+@setup_complete_required
+def known():
+    """What the snapshots of the task say about its large files, which is there at once."""
+    return jsonify({"found": known_of(_typed_task(), request.form.get("old_name"))})
+
+
+def _typed_task() -> dict:
     values = task_form.task_values(request.form)
-    return jsonify(look_in({name: value for name, value in values.items() if value is not None}))
+    return {name: value for name, value in values.items() if value is not None}
 
 
 @bp.route("/<name>/look", methods=["POST"])
 @login_required
 @setup_complete_required
 def look_in_saved(name: str):
-    """The same for a task in the configuration, for *Look for databases* on the Tasks page."""
-    return jsonify(look_in(task_or_404(read_config(current_app), name)))
+    """The same for a task in the configuration, for the button on the Tasks page."""
+    return jsonify(look_in(task_or_404(read_config(current_app), name), name))
 
 
 # ----------------------------------------------------------------------------

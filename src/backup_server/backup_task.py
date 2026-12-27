@@ -14,7 +14,7 @@ from datetime import date
 from pathlib import Path
 
 from . import pins
-from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT, exclude_list
+from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT, text_list
 from .database import REMOTE, STEPS, LogDB
 from .dumps import (
     before_name,
@@ -98,7 +98,7 @@ def _all_before(task: dict) -> list[_Before]:
 def task_excludes(task: dict, stores: Iterable[str]) -> list[str]:
     """What the backup of a task with valid dump settings leaves out: its ``excludes``, the
     *stores* that lie in its source, and the SQLite files it makes a copy of."""
-    excludes = list(exclude_list(task.get("excludes")))
+    excludes = list(text_list(task.get("excludes")))
     by_itself = store_excludes(task["dir_source"], list(stores))
     for one in each_before(task):
         if is_dump_settings(one["before_backup"]):

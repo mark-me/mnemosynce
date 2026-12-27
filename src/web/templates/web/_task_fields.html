@@ -1,5 +1,6 @@
 {# The name, the source and what to leave out of a task: in the task form and in the setup
-   wizard. It needs values and logins, and look_url to look for databases in the source. #}
+   wizard. It needs values and logins, look_url to look for databases and large files in the
+   source, and known_url for what the snapshots tell of those. #}
 {% import "web/_help.html" as help %}
 {% from "web/_location_fields.html" import location_fields %}
 <div class="card shadow-sm mb-3">
@@ -21,7 +22,7 @@
         {{ help.field_hint("source-hint", _("What is backed up. Another machine is reached over SSH."),
                 "user/configuration", "source-path-formats", _("Source paths in the documentation")) }}
         {% if look_url %}
-        <div id="found-in-source" class="mt-2" data-look-url="{{ look_url }}" hidden>
+        <div id="found-in-source" class="mt-2" data-look-url="{{ look_url }}"{% if known_url %} data-known-url="{{ known_url }}"{% endif %} hidden>
           <div class="d-flex flex-wrap align-items-center gap-2">
             <span class="small" role="status" tabindex="-1" data-status></span>
             <button type="button" class="btn btn-sm btn-outline-secondary" data-look-again hidden>
@@ -40,6 +41,17 @@
                   placeholder="{{ _('Nothing left out') }}">{{ values.excludes }}</textarea>
         {{ help.field_hint("excludes-hint", _("One pattern per line: *.tmp for files, cache/ for a folder."),
                 "user/configuration", "task-fields", _("Task fields in the documentation")) }}
+      </div>
+    </div>
+
+    {# Shown once there is one: "Keep it" at a large file puts it here #}
+    <div class="row mt-3" id="keep-row"{% if not values.keep_large_files %} hidden{% endif %}>
+      <label class="col-sm-3 col-form-label fw-semibold" for="keep-large-files">{{ _("Large files to keep") }}</label>
+      <div class="col-sm-9">
+        <textarea class="form-control font-monospace" id="keep-large-files" name="keep_large_files" rows="2"
+                  aria-describedby="keep-hint">{{ values.keep_large_files }}</textarea>
+        {{ help.field_hint("keep-hint", _("Backed up, and not asked again. Remove a line to be asked again."),
+                "user/large-files", "keep-it", _("Large files in the documentation")) }}
       </div>
     </div>
   </div>

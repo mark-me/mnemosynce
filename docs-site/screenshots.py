@@ -638,6 +638,23 @@ def _databases_in_the_source() -> Callable[[], None]:
     return undo
 
 
+def _a_large_file_in_the_snapshots() -> Callable[[], None]:
+    """The snapshots of a task keep the disk of a virtual machine again and again."""
+    from backup_server.large_files import ChangingFile
+    from backup_server.look import Look
+    from web import found_in_source, large_in_source
+
+    look, in_snapshots = found_in_source.look, found_in_source.in_snapshots
+    found_in_source.look = lambda *_args: Look([])
+    found_in_source.in_snapshots = lambda *_args: [large_in_source._changing(
+        ChangingFile("vm/windows.qcow2", 60 * 10**9, 6, 7, 410 * 10**9))]
+
+    def undo() -> None:
+        found_in_source.look, found_in_source.in_snapshots = look, in_snapshots
+
+    return undo
+
+
 def _databases_in_the_tasks() -> Callable[[], None]:
     """The same in the task of the laptop only; the others have none."""
     from backup_server.look import Look
@@ -714,6 +731,8 @@ def screens(app) -> list[Screen]:
         Screen("task-form", "/tasks/nextcloud/edit", wait="[data-look-again]:visible"),
         Screen("task-found", "/tasks/photos/edit", setup=_databases_in_the_source,
                wait="[data-found] li:visible", prepare=_the_source, height=760),
+        Screen("task-large", "/tasks/documents/edit", setup=_a_large_file_in_the_snapshots,
+               wait="[data-look-again]:visible", prepare=_the_source, height=760),
         Screen("tasks-found", "/tasks/", setup=_databases_in_the_tasks,
                prepare=_look_in_every_task, wait="#look-list li:visible", height=880),
         Screen("config-history", "/config/history/"),

@@ -1,6 +1,6 @@
 /* The Machines step of the setup wizard, next to js/machines.js, which has the cards of the
  * machines: the tests of the email and the notifications, going on once every machine is ready,
- * and the databases and apps in the tasks on a machine whose test passed
+ * and the databases, apps and large files in the tasks on a machine whose test passed
  * (web/found_in_source.py), with a link to the form of the task. */
 
 function setCardBadge(card, text, colour) {
@@ -47,7 +47,7 @@ async function lookOn(row) {
   looks.get(row)?.abort();
   const controller = new AbortController();
   looks.set(row, controller);
-  const looking = el("div", "text-body-secondary", _("Looking for databases in the tasks on this machine…"));
+  const looking = el("div", "text-body-secondary", _("Looking for databases and large files in the tasks on this machine…"));
   box.replaceChildren(looking);
   box.hidden = false;
   await lookInTasks(JSON.parse(box.dataset.tasks), controller.signal, {

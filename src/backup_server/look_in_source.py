@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .backup_task import SSH_OPTIONS, what_went_wrong
-from .dumps import source_dir
+from .dumps import rsync_literal, source_dir
 from .remote import remote
 from .stop import StopSignal
 
@@ -93,10 +93,19 @@ def rules(signs: Iterable[str], names: Iterable[str]) -> list[str]:
     ]
 
 
+def only_these(files: Iterable[str]) -> list[str]:
+    """The rsync rules to list these files alone, each by its path from the source."""
+    keep = set()
+    for path in files:
+        parts = path.split("/")
+        keep |= {"/".join(parts[:number]) + "/" for number in range(1, len(parts))} | {path}
+    return [*(f"--include=/{rsync_literal(path)}" for path in sorted(keep)), "--exclude=*"]
+
+
 def list_source(source: str, excludes: list[str], only: list[str], ssh_config: Path | None,
                 stop: StopSignal, timeout: float) -> Listing:
-    """The folders and the files that ``only``, from ``rules()``, asks for, as rsync would copy
-    them without *excludes*."""
+    """The folders and the files that ``only`` asks for, from ``rules()`` or ``only_these()``, as
+    rsync would copy them without *excludes*."""
     listing = Listing()
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".lst") as file:
         file.write("\n".join(map(str, excludes)))

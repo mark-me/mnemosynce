@@ -332,5 +332,8 @@ def _sql_quote(path: str) -> str:
 
 def rsync_literal(pattern: str) -> str:
     """*pattern* with rsync's wildcard characters escaped, so it matches only
-    the file of that name."""
+    the file of that name. Without a wildcard in it, rsync takes a backslash
+    as it is, so there is nothing to escape then."""
+    if not re.search(r"[*?\[]", pattern):
+        return pattern
     return re.sub(r"([*?\[\]\\])", r"\\\1", pattern)

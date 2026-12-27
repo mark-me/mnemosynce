@@ -10,7 +10,7 @@
   <div class="ms-auto d-flex flex-wrap gap-2">
     {% if tasks and not broken %}
     <button type="button" class="btn btn-sm btn-outline-secondary" id="look-start">
-      <i class="bi bi-search me-1" aria-hidden="true"></i>{{ _("Look for databases") }}
+      <i class="bi bi-search me-1" aria-hidden="true"></i>{{ _("Look for databases and large files") }}
     </button>
     {% endif %}
     {% if not broken %}
@@ -57,10 +57,10 @@
 </div>
 
 {% if tasks %}
-{# Shown by js/tasks_look.js after "Look for databases" #}
+{# Shown by js/tasks_look.js after "Look for databases and large files" #}
 <section class="card shadow-sm mt-3" id="look-result" aria-labelledby="look-title" data-tasks="{{ look_in | tojson | forceescape }}" hidden>
   <div class="card-header d-flex flex-wrap align-items-center gap-2">
-    <h2 class="h6 mb-0" id="look-title">{{ _("Databases and apps in the sources") }}
+    <h2 class="h6 mb-0" id="look-title">{{ _("Found in the sources") }}
       {{ help.help_link("user/databases/index", "look-in-every-task", _("Databases and apps in the documentation")) }}</h2>
     <button type="button" class="btn btn-sm btn-outline-danger ms-auto" id="look-stop" hidden>
       <i class="bi bi-stop-fill me-1" aria-hidden="true"></i>{{ _("Stop") }}</button>

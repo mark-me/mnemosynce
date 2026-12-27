@@ -4,7 +4,7 @@ icon: lucide/chef-hat
 
 # Databases and apps
 
-Copying the files of a running database does not give a backup you can rely on: rsync copies them while the database is writing to them, and a restore of such a copy can be damaged. The same goes for anything that keeps changing files while it runs, such as a mail server's index or a virtual machine's disk.
+Copying the files of a running database does not give a backup you can rely on: rsync copies them while the database is writing to them, and a restore of such a copy can be damaged. The same goes for anything that keeps changing files while it runs, such as a mail server's index or a virtual machine's disk (see [large files that keep changing](../large-files.md)).
 
 Back up a **dump** instead: a consistent export the database makes of itself. A task's `before_backup` makes the dump right before the backup, and the backup then copies the dump like any other file. For PostgreSQL, MySQL, MariaDB, SQLite, MongoDB and Redis it takes the database and a few names, and Mnemosynce writes the command; see [ready-made dump settings](#ready-made-dump-settings). Otherwise it is a command of your own. The pages in this section are recipes for both: one per database and one per app, each tested with a backup by Mnemosynce and a restore into an empty database or a new install.
 
@@ -27,10 +27,10 @@ For Nextcloud, Paperless-ngx and Forgejo there is no *Use this* for the dump: Ne
 
 ### In the tasks you have already {#look-in-every-task}
 
-**Look for databases**, on **Settings → Tasks**, looks in the source of every task, one after the other. It starts only when you click it.
+**Look for databases and large files**, on **Settings → Tasks**, looks in the source of every task, one after the other. It names [large files that keep changing](../large-files.md) too. It starts only when you click it.
 
-![The Tasks page after Look for databases, with what was found per task](../../images/screens/tasks-found-light.webp#only-light){ .screenshot loading=lazy }
-![The Tasks page after Look for databases, with what was found per task](../../images/screens/tasks-found-dark.webp#only-dark){ .screenshot loading=lazy }
+![The Tasks page after Look for databases and large files, with what was found per task](../../images/screens/tasks-found-light.webp#only-light){ .screenshot loading=lazy }
+![The Tasks page after Look for databases and large files, with what was found per task](../../images/screens/tasks-found-dark.webp#only-dark){ .screenshot loading=lazy }
 
 - **Each result shows as it comes.** **See what to do in the task** opens the form of the task, where **Use this** is.
 - **A machine that cannot be reached** is named, with the reason, and the other tasks go on.

@@ -174,6 +174,7 @@ def test_an_unknown_task_or_a_broken_file_is_refused():
 
 def test_the_form_reads_a_task_and_writes_it_back_the_same():
     task = {"name": "db", "dir_source": "jan@pc:/srv/app", "excludes": ["a", "b"],
+            "keep_large_files": ["vm/a b.img"],
             "before_backup": {"postgres": {"container": "app-db", "database": "app"}},
             "before_backup_timeout": 600, "schedule": {"cron": "0 2 * * *", "enabled": True},
             "sync_bandwidth_limit": "5M", "retention": {"monthly": 2, "yearly": 0},

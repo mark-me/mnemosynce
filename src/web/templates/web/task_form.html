@@ -21,6 +21,7 @@
   <input type="hidden" name="old_name" value="{{ old_name or '' }}">
 
   {% set look_url = url_for("tasks.look") %}
+  {% set known_url = url_for("tasks.known") if old_name else none %}
   {% include "web/_task_fields.html" %}
 
   {% include "web/_before_fields.html" %}

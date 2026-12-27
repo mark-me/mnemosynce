@@ -206,7 +206,7 @@ def test_what_the_form_gets(client, config, monkeypatch):
     assert one["title"] == "PostgreSQL in shop/db"
     assert {"label": "Container", "value": "shop-db"} in one["details"]
     assert one["link"].endswith("user/databases/postgresql/")
-    use = one["use"]
+    [use] = one["actions"]
     assert use["excludes"] == ["/shop/db/"] and use["missing"] == ""
     assert use["before"]["before_kind"] == "dump" and use["before"]["dump_database"] == "shop"
     assert (result["says"], result["more"], result["unseen"]) == ("", "", [])
@@ -215,7 +215,8 @@ def test_what_the_form_gets(client, config, monkeypatch):
 def test_what_it_says_when_there_is_less(client, config, monkeypatch):
     _found_there(monkeypatch)
     result = client.post("/tasks/look", data=FORM).json
-    assert result["found"] == [] and "No database or app found" in result["says"]
+    assert result["found"] == []
+    assert "No database, app or large changing file found" in result["says"]
     _found_there(monkeypatch, in_time=False, unread=["a", "b", "c", "d"])
     assert client.post("/tasks/look", data=FORM).json["unseen"] == [
         "It did not look everywhere: the time was up.",
@@ -227,7 +228,7 @@ def test_what_it_says_when_there_is_less(client, config, monkeypatch):
     assert len(result["found"]) == 10 and result["more"] == "And 2 more."
     _found_there(monkeypatch, Found("postgres", "db"), docker="refused")
     [one] = client.post("/tasks/look", data=FORM).json["found"]
-    assert "may not use Docker" in one["text"] and one["use"]["missing"] == "dump_container"
+    assert "may not use Docker" in one["text"] and one["actions"][0]["missing"] == "dump_container"
 
 
 @pytest.mark.parametrize("form", [

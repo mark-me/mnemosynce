@@ -328,8 +328,8 @@ msgstr "morgen om %(time)s"
 
 #: src/web/found_in_source.py
 #, python-format
-msgid "Could not look for databases in the source: %(error)s"
-msgstr "Kon niet naar databases in de bron zoeken: %(error)s"
+msgid "Could not look in the source: %(error)s"
+msgstr "Kon niet in de bron zoeken: %(error)s"
 
 #: src/web/found_in_source.py
 #, python-format
@@ -350,6 +350,14 @@ msgstr "Er is niet overal gekeken: %(folders)s is niet te lezen."
 #: src/web/found_in_source.py
 msgid "How this works"
 msgstr "Hoe dit werkt"
+
+#: src/web/found_in_source.py
+msgid "Use this"
+msgstr "Gebruik dit"
+
+#: src/web/found_in_source.py
+msgid "Filled in below. Look at it, and save the task to keep it."
+msgstr "Hieronder ingevuld. Bekijk het en sla de taak op om het te bewaren."
 
 #: src/web/found_in_source.py
 #, python-format
@@ -457,8 +465,8 @@ msgid "Dump to"
 msgstr "Dump naar"
 
 #: src/web/found_in_source.py src/web/static/js/tasks_look.js
-msgid "No database or app found that needs something."
-msgstr "Geen database of app gevonden waar iets voor nodig is."
+msgid "No database, app or large changing file found that needs something."
+msgstr "Geen database, app of groot veranderend bestand gevonden waar iets voor nodig is."
 
 #: src/web/found_in_source.py src/web/templates/web/_before_block.html
 msgid "Container"
@@ -492,6 +500,62 @@ msgstr[0] ""
 msgstr[1] ""
 "%(task)s: de volgende backup verwijdert %(num)s snapshots. Je ziet welke voordat het wordt "
 "opgeslagen."
+
+#: src/web/large_in_source.py
+#, python-format
+msgid "%(path)s is kept again and again"
+msgstr "%(path)s wordt steeds opnieuw bewaard"
+
+#: src/web/large_in_source.py
+#, python-format
+msgid ""
+"It takes %(size)s, and changed in %(changed)s of the last %(compared)s snapshots. Its copies take"
+" %(copies)s on the local store, and as much on the remote store."
+msgstr ""
+"Het neemt %(size)s in, en was veranderd in %(changed)s van de laatste %(compared)s snapshots. De "
+"kopieën nemen %(copies)s in op de lokale opslag, en net zoveel op de externe opslag."
+
+#: src/web/large_in_source.py
+#, python-format
+msgid "%(path)s is a virtual disk"
+msgstr "%(path)s is een virtuele schijf"
+
+#: src/web/large_in_source.py
+#, python-format
+msgid ""
+"It is %(size)s, and probably changes every day. Each snapshot then keeps it as a whole: %(week)s "
+"in a week, on each store."
+msgstr ""
+"Het is %(size)s, en verandert waarschijnlijk elke dag. Elke snapshot bewaart het dan in zijn "
+"geheel: %(week)s in een week, op elke opslag."
+
+#: src/web/large_in_source.py
+msgid ""
+"Do you want to leave it out? There is then no backup of this file. Snapshots that have it keep it"
+" until they are removed."
+msgstr ""
+"Wil je het weglaten? Dan is er geen backup van dit bestand. Snapshots die het hebben, houden het "
+"tot ze worden opgeruimd."
+
+#: src/web/large_in_source.py
+msgid "What else you can do"
+msgstr "Wat je nog meer kunt doen"
+
+#: src/web/large_in_source.py
+msgid "Leave it out"
+msgstr "Weglaten"
+
+#: src/web/large_in_source.py
+msgid "Left out once you save the task: there is then no backup of this file."
+msgstr "Weggelaten zodra je de taak opslaat: er is dan geen backup van dit bestand."
+
+#: src/web/large_in_source.py
+msgid "Keep it"
+msgstr "Houden"
+
+#: src/web/large_in_source.py
+msgid "Kept once you save the task, and not asked again."
+msgstr "Blijft in de backup zodra je de taak opslaat, en wordt niet opnieuw gevraagd."
 
 #: src/web/missed_runs.py
 msgid "the server was not running"
@@ -1354,25 +1418,17 @@ msgid "A copy of a database that is in use may not work after a restore."
 msgstr "Een kopie van een database die in gebruik is, werkt na terugzetten misschien niet."
 
 #: src/web/static/js/found_in_tasks.js
+msgid "Each snapshot keeps a large file that changed again as a whole."
+msgstr "Elke snapshot bewaart een groot bestand dat veranderde opnieuw in zijn geheel."
+
+#: src/web/static/js/found_in_tasks.js
 msgid "See what to do in the task"
 msgstr "Bekijk in de taak wat je kunt doen"
 
 #: src/web/static/js/found_in_tasks.js src/web/static/js/look_in_source.js
 #: src/web/static/js/tasks_look.js
-msgid "Could not look for databases in the source."
-msgstr "Kon niet naar databases in de bron zoeken."
-
-#: src/web/static/js/look_in_source.js
-msgid "Filled in below. Look at it, and save the task to keep it."
-msgstr "Hieronder ingevuld. Bekijk het en sla de taak op om het te bewaren."
-
-#: src/web/static/js/look_in_source.js
-msgid "Use this"
-msgstr "Gebruik dit"
-
-#: src/web/static/js/look_in_source.js
-msgid "Looking for databases in the source…"
-msgstr "Zoekt naar databases in de bron…"
+msgid "Could not look in the source."
+msgstr "Kon niet in de bron zoeken."
 
 #: src/web/static/js/look_in_source.js
 #, python-format
@@ -1380,6 +1436,17 @@ msgid "Found %(num)s database or app in the source."
 msgid_plural "Found %(num)s databases and apps in the source."
 msgstr[0] "%(num)s database of app gevonden in de bron."
 msgstr[1] "%(num)s databases en apps gevonden in de bron."
+
+#: src/web/static/js/look_in_source.js
+#, python-format
+msgid "Found %(num)s large file to decide about."
+msgid_plural "Found %(num)s large files to decide about."
+msgstr[0] "%(num)s groot bestand gevonden om over te beslissen."
+msgstr[1] "%(num)s grote bestanden gevonden om over te beslissen."
+
+#: src/web/static/js/look_in_source.js
+msgid "Looking for databases and large files in the source…"
+msgstr "Zoekt naar databases en grote bestanden in de bron…"
 
 #: src/web/static/js/machines.js
 msgid "Enter the password of that machine to install the key."
@@ -2001,8 +2068,8 @@ msgid "Passed"
 msgstr "Gelukt"
 
 #: src/web/static/js/wizard_machines.js
-msgid "Looking for databases in the tasks on this machine…"
-msgstr "Zoekt naar databases in de taken op deze machine…"
+msgid "Looking for databases and large files in the tasks on this machine…"
+msgstr "Zoekt naar databases en grote bestanden in de taken op deze machine…"
 
 #: src/web/static/js/wizard_machines.js src/web/templates/web/wizard_config.html
 #: src/web/templates/web/wizard_machines.html src/web/templates/web/wizard_stores.html
@@ -2789,6 +2856,18 @@ msgstr "Niets wordt overgeslagen"
 #: src/web/templates/web/_task_fields.html
 msgid "One pattern per line: *.tmp for files, cache/ for a folder."
 msgstr "Eén patroon per regel: *.tmp voor bestanden, cache/ voor een map."
+
+#: src/web/templates/web/_task_fields.html
+msgid "Large files to keep"
+msgstr "Grote bestanden om te houden"
+
+#: src/web/templates/web/_task_fields.html
+msgid "Backed up, and not asked again. Remove a line to be asked again."
+msgstr "Gaan mee in de backup zonder vraag. Haal een regel weg voor een nieuwe vraag."
+
+#: src/web/templates/web/_task_fields.html
+msgid "Large files in the documentation"
+msgstr "Grote bestanden, in de documentatie"
 
 #: src/web/templates/web/_task_fields.html src/web/templates/web/snapshot_browse.html
 msgid "Name"
@@ -4446,8 +4525,8 @@ msgid "No snapshots yet."
 msgstr "Nog geen snapshots."
 
 #: src/web/templates/web/tasks.html
-msgid "Look for databases"
-msgstr "Databases zoeken"
+msgid "Look for databases and large files"
+msgstr "Databases en grote bestanden zoeken"
 
 #: src/web/templates/web/tasks.html
 #, python-format
@@ -4463,8 +4542,8 @@ msgid "Runs a command before the backup"
 msgstr "Voert vóór de backup een opdracht uit"
 
 #: src/web/templates/web/tasks.html
-msgid "Databases and apps in the sources"
-msgstr "Databases en apps in de bronnen"
+msgid "Found in the sources"
+msgstr "Gevonden in de bronnen"
 
 #: src/web/templates/web/tasks.html
 msgid "Databases and apps in the documentation"

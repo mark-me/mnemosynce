@@ -21,7 +21,7 @@ be missing. ``before_blocks()`` gives these ends.
 
 import re
 
-from backup_server.config_file import exclude_list
+from backup_server.config_file import text_list
 from backup_server.dumps import DATABASES, each_before
 from web import retention_form
 from web.config_text import (
@@ -34,11 +34,13 @@ from web.config_text import (
 )
 
 # The task fields the form shows, in the order a new task gets them
-FIELDS = ("name", "dir_source", "excludes", "before_backup", "before_backup_timeout",
-          "schedule", "sync_bandwidth_limit", "retention", "stale_after_days")
+FIELDS = ("name", "dir_source", "excludes", "keep_large_files", "before_backup",
+          "before_backup_timeout", "schedule", "sync_bandwidth_limit", "retention",
+          "stale_after_days")
 
 # The fields the setup wizard asks for
-SETUP_FIELDS = ("name", "dir_source", "excludes", "before_backup", "before_backup_timeout")
+SETUP_FIELDS = ("name", "dir_source", "excludes", "keep_large_files", "before_backup",
+                "before_backup_timeout")
 
 # What the form asks of each ready-made dump, in the order it shows them
 DUMP_FIELDS = ("container", "database", "user", "file", "to")
@@ -135,8 +137,9 @@ def task_values(form, current: dict | None = None, global_cron: str | None = Non
     values["dir_source"] = join_location(get("source_kind"), get("source_login"),
                                          get("source_path"))
 
-    excludes = [line.strip() for line in (form.get("excludes") or "").splitlines()]
-    values["excludes"] = [e for e in excludes if e] or None
+    for field in ("excludes", "keep_large_files"):
+        lines = [line.strip() for line in (form.get(field) or "").splitlines()]
+        values[field] = [line for line in lines if line] or None
 
     blocks = before_blocks(form)
     before = [value for end in blocks if (value := _before_value(form, end)) is not None]
@@ -203,7 +206,8 @@ def form_values(task: dict | None) -> dict:
         "source_kind": kind,
         "source_login": login,
         "source_path": path,
-        "excludes": "\n".join(str(e) for e in exclude_list(task.get("excludes"))),
+        **{field: "\n".join(map(str, text_list(task.get(field))))
+           for field in ("excludes", "keep_large_files")},
         "before_timeout": str(task.get("before_backup_timeout") or ""),
         "schedule_kind": "global",
         "cron": DEFAULT_CRON,

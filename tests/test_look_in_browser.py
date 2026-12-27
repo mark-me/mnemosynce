@@ -1,7 +1,8 @@
 """The databases and apps in the source, on the task form in a browser (#325): "Use this" with the
 keyboard, what it fills in and what it leaves as it is, and looking again; and in the setup
-wizard (#326), at the Tasks step and at the Machines step. "Look for databases" on the Tasks
-page (#327) looks in every task, also when a machine is off, and stops when asked.
+wizard (#326), at the Tasks step and at the Machines step. "Look for databases and large files"
+on the Tasks page (#327) looks in every task, also when a machine is off, and stops when asked.
+And the choice about a large file (#381).
 
 These run with the accessibility tests, which have Chromium, and are skipped or fail without it
 as they do. What is found is real: SQLite files and a Vaultwarden folder on this machine.
@@ -106,7 +107,7 @@ def test_use_this_adds_to_what_is_there(form):
     assert task["before_backup"] == ["echo hi", {"sqlite": {"file": str(apps / "notes/notes.db")}}]
     assert "- tmp   # not needed" in config.read_text()
     page.goto("/tasks/Apps/edit")
-    _wait(page, "No database or app found that needs something.")
+    _wait(page, "No database, app or large changing file found that needs something.")
 
 
 def test_it_looks_again_when_the_source_changes(form):
@@ -120,7 +121,7 @@ def test_it_looks_again_when_the_source_changes(form):
     assert "login on this same server" in page.inner_text("[data-found]"), "without Docker"
     page.fill("#source-path", str(apps / "nothing"))
     page.keyboard.press("Tab")
-    _wait(page, "Could not look for databases in the source")
+    _wait(page, "Could not look in the source")
     page.fill("#source-path", "")
     page.keyboard.press("Tab")
     page.wait_for_selector("#found-in-source", state="hidden")
@@ -130,7 +131,7 @@ def test_a_task_is_saved_while_it_still_looks(form):
     page, _apps, _config = form
     page.route("**/tasks/look", lambda route: None)
     page.goto("/tasks/Apps/edit")
-    _wait(page, "Looking for databases in the source")
+    _wait(page, "Looking for databases and large files in the source")
     page.click("#task-form button[type=submit]")
     page.wait_for_url("**/tasks/")
 
@@ -201,6 +202,7 @@ def test_the_machines_step_of_the_wizard(wizard, pc):
 def tasks_page(form, pc):
     """The Tasks page with a database, a folder without one, and a machine that is off."""
     page, apps, config = form
+    _wait(page, "Found 1")          # else its form still looks when the page goes away
     (apps.parent / "photos").mkdir()
     pc.set(on=False)
     config.write_text(f"""dir_backup_local: {apps.parent}/local
@@ -233,7 +235,7 @@ def test_the_tasks_page_looks_in_every_task(tasks_page):
     assert page.text_content("#announcer") == page.inner_text("#look-status")
     laptop, photos, apps = page.locator("#look-list li.list-group-item").all_inner_texts()
     assert "me@pc" in laptop and "Could not look" in laptop
-    assert "No database or app found" in photos
+    assert "No database, app or large changing file found" in photos
     assert "SQLite in notes/notes.db" in apps
     assert page.evaluate("document.activeElement.id") == "look-start"
     assert _axe(page) == []
@@ -259,3 +261,40 @@ def test_looking_in_every_task_can_be_stopped(tasks_page):
     page.click("#look-start")
     page.wait_for_selector("#look-status:has-text('Done.')")
     assert page.locator("#look-list > li").count() == 3
+
+
+def test_a_large_file_with_the_keyboard(form):
+    """#381: leaving one out and keeping another, and nothing is saved by itself."""
+    page, apps, config = form
+    for name in ("a b.qcow2", "win.qcow2"):
+        with open(apps / name, "wb") as file:
+            file.write(b"QFI\xfb")
+            file.truncate(2 * 10**9)
+    before = config.read_text()
+    page.set_viewport_size({"width": 390, "height": 800})
+    page.click("[data-look-again]")
+    _wait(page, "Found 1 database or app in the source. Found 2 large files to decide about.")
+    assert not page.is_visible("#keep-large-files")
+    assert _axe(page) == []
+    page.get_by_role("button", name="Leave it out: a b.qcow2 is a virtual disk").focus()
+    page.keyboard.press("Enter")
+    assert page.evaluate("document.activeElement.id") == "excludes"
+    assert page.input_value("#excludes") == "tmp\n/a b.qcow2"
+    page.get_by_role("button", name="Keep it: win.qcow2 is a virtual disk").focus()
+    page.keyboard.press("Enter")
+    assert page.evaluate("document.activeElement.id") == "keep-large-files"
+    assert page.input_value("#keep-large-files") == "win.qcow2"
+    assert "there is then no backup of this file" in page.inner_text("[data-found]")
+    assert _axe(page) == []
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert config.read_text() == before
+    page.click("#task-form button[type=submit]")
+    page.wait_for_url("**/tasks/")
+    task = yaml.safe_load(config.read_text())["tasks"][0]
+    assert task["excludes"] == ["tmp", "/a b.qcow2"] and task["keep_large_files"] == ["win.qcow2"]
+    page.goto("/tasks/Apps/edit")
+    _wait(page, "Found 1 database or app in the source.")
+    assert page.inner_text("[data-status]") == "Found 1 database or app in the source."
+    page.fill("#keep-large-files", "")
+    page.click("[data-look-again]")
+    _wait(page, "Found 1 large file to decide about.")
