@@ -6,7 +6,7 @@ icon: lucide/activity
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.8.0](../roadmap.md#v180) | Done | [#373](https://github.com/mark-me/mnemosynce/issues/373) | [A menu that follows what you do](clearer-menu.md), [A running backup on the dashboard](running-backup.md), [Stop a backup](stop-backup.md) |
+| [v1.8.0](../changelog.md#v180) | Released in v1.8.0: [#387](https://github.com/mark-me/mnemosynce/pull/387) | [#373](https://github.com/mark-me/mnemosynce/issues/373) | [A menu that follows what you do](clearer-menu.md), [A running backup on the dashboard](running-backup.md), [Stop a backup](stop-backup.md) |
 
 ## Why
 

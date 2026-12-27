@@ -61,7 +61,7 @@ Mnemosynce speaks English and Dutch. Another language needs no change in the cod
 2. The guide for translators, `CONTRIBUTING.md`, the form, and the explanations with the texts.
 3. Weblate, and the call for the first language.
 
-It comes after [v1.8.0](../roadmap.md#v180), which adds the texts of the emails and the notifications and moves some of the others: who starts before that does part of the work twice.
+It comes after [v1.8.0](../changelog.md#v180), which added the texts of the emails and the notifications and moved some of the others, so nobody does part of the work twice.
 
 ## Open questions
 

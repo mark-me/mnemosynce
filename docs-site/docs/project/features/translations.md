@@ -34,7 +34,7 @@ The web UI was in English only. Restoring a file is something others in the hous
 
 - The documentation and the help: they stay in English, and the web UI says so where it links to them.
 - The log.
-- The emails and [push notifications](push-notifications.md): they are sent without a browser, so they need a language in the configuration. That is [planned](emails-in-your-language.md) for v1.8.0.
+- The emails and [push notifications](push-notifications.md): they are sent without a browser, so they need a language in the configuration. That [came with v1.8.0](emails-in-your-language.md).
 
 ## In parts
 

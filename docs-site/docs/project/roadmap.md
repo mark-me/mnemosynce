@@ -14,14 +14,6 @@ Mnemosynce orchestrates rsync for one home server, and stays that small: snapsho
 
 Each release has a theme. The order can change, and a feature may move to another release when that makes sense. ✅ marks what is on `main` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mnemosynce project](https://github.com/users/mark-me/projects/2) shows where each one stands. A known issue without a release is under [Not planned yet](#not-planned).
 
-### 📬 v1.8.0 · In your language {#v180}
-
-What Mnemosynce sends is in the language you choose, as the web UI is already. What it is doing and what it did are on one page.
-
-- ✅ Emails and notifications in Dutch or English, with a setting for it · [Design](features/emails-in-your-language.md) · [#350](https://github.com/mark-me/mnemosynce/issues/350)
-- ✅ One page, *Activity*, for the run that is going and the history · [Design](features/activity-page.md) · [#373](https://github.com/mark-me/mnemosynce/issues/373)
-- ✅ The report by email shows its table in every mail program, with its logs as attachments · [#394](https://github.com/mark-me/mnemosynce/issues/394)
-
 ### 🗓️ v1.9.0 · Choose what is kept {#v190}
 
 How long a snapshot stays is fixed, and the same for everything. You decide it, per task when you want to, and set the ones that matter apart. Next to it, others can help with more languages.
