@@ -12,6 +12,13 @@ Things being considered, and not planned in a release yet. Some will happen, som
 - **A retention policy of its own for the remote store**, such as keeping more there than on this server. The sync sends what the local store has, so it would have to work in another way
 - **An encrypted remote store**, for a store at someone else's house. Without a format of its own, so a layer such as gocryptfs on the remote side. Restoring from it then takes more than `cp`, so [D1](decisions.md#d1) is looked at first. It goes with more than one remote store, below
 - **More than one remote store**, and a choice of stores per task: a copy at home and one at another address, or a task that stays on the server. It has a [design](features/more-remote-stores.md) with its use cases, and waits for someone who needs one of them
+- <span id="share-unchanged-parts"></span>**Only the changed parts of a large file**, such as the disk of a virtual machine, on a file system where files can share their parts (*reflinks*), such as Btrfs, or XFS when it is made with them. A snapshot stays a plain folder, so it fits [D1](decisions.md#d1). The new snapshot starts with a reflink of the version before, and rsync writes only what changed into it. To look at first:
+    - It must never write into a file that an earlier snapshot shares through a hard link, as that would change the earlier snapshot too
+    - The remote store needs such a file system as well, and the sync has to work the same way there, as rsync does not pass on what files share
+    - Where the space goes counts whole files, and would show more than is used
+    - On another file system, such as ext4, everything stays as it is now
+
+    It waits until [finding these files](features/large-changing-files.md) shows how much they take. Sharing the parts afterwards, with a tool such as duperemove, may be enough, and is tried first
 
 ## 🛟 Restoring {#restoring}
 
@@ -26,7 +33,7 @@ Bringing back the whole server is where [version 2](roadmap.md#v200) is heading.
 
 ## 🗑️ Considered and dropped
 
-- **Deduplication across tasks or within files**, as restic and Borg do: it needs a format of its own, and snapshots would no longer be plain folders to restore with `cp`
+- **A deduplication engine**, across tasks or within files, as restic and Borg have: it needs a format of its own, and snapshots would no longer be plain folders to restore with `cp`
 - **An agent on the machines that are backed up**: a remote source needs an SSH server and rsync, which most Linux machines have or get from their package manager; an agent would be one more thing to install, update and secure on each of them
 
 ---
