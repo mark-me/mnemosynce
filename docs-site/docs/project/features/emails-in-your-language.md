@@ -52,5 +52,5 @@ The web UI is in Dutch or English, but what it sends is in English only. The ema
 - [x] Without the setting, every email and notification is the same as before, with a test
 - [x] What a webhook gets keeps its fields and its `event`, in every language
 - [x] A test fails on a text without a Dutch translation, and a message of the engine is translated in one place
-- [ ] The owner has read the Dutch emails, one of each kind
+- [x] The owner has read the Dutch emails, one of each kind
 - [x] The guide describes the setting, and what an older version does with it
