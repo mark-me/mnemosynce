@@ -6,7 +6,7 @@ icon: lucide/languages
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.9.0](../roadmap.md#v190) | In progress | [#377](https://github.com/mark-me/mnemosynce/issues/377) | [The web UI in your language](translations.md), [Emails and notifications in your language](emails-in-your-language.md) |
+| [v1.9.0](../roadmap.md#v190) | Done | [#377](https://github.com/mark-me/mnemosynce/issues/377) | [The web UI in your language](translations.md), [Emails and notifications in your language](emails-in-your-language.md) |
 
 ## Why
 
@@ -17,7 +17,7 @@ Mnemosynce speaks English and Dutch. Another language needs no change in the cod
 - **A guide for translators** in the docs: how to start, the tone, the words that are always the same, and what stays in English. It asks for no knowledge of Python.
 - **`CONTRIBUTING.md`**, which GitHub shows to whoever opens an issue or a pull request, leads to that guide and to the developer guide.
 - **A form to propose a language** among the issue forms, and an issue labelled `help wanted` for each language that is asked for.
-- **Translating in the browser**, on [Weblate](https://weblate.org/), with the English text and its explanation next to the translation. What is translated there arrives as a pull request. Changing the file and opening a pull request yourself works too.
+- **Translating by pull request**, with a program such as Poedit, or by attaching the files to the issue of the language.
 - **In Mnemosynce**, a new language in the menu once it is good enough to use.
 
 ## Rules
@@ -43,7 +43,9 @@ Mnemosynce speaks English and Dutch. Another language needs no change in the cod
 - **A translation by a machine is a start, not a result.** It may go in when the pull request says so, and counts as translated once somebody who speaks the language has read each text.
 - **Whoever translates is named** in the acknowledgements, when they want that.
 
-### Weblate
+### Weblate {#weblate}
+
+Translating in the browser, on [Weblate](https://weblate.org/), is not part of this release: it has [#418](https://github.com/mark-me/mnemosynce/issues/418). The rules for it:
 
 - **It has the texts of the web UI, the emails and the notifications, and nothing else**: they are public already. It gets nothing from an installation, and Mnemosynce never connects to it, so there is still [no cloud service in between](../decisions.md#d4).
 - **It changes only the files with translations, through a pull request** that runs the same checks as any other. It cannot write to `main`.
@@ -59,16 +61,11 @@ Mnemosynce speaks English and Dutch. Another language needs no change in the cod
 
 1. A language may fall behind: the tests, and which languages the menu and the setting offer.
 2. The guide for translators, `CONTRIBUTING.md`, the form, and the explanations with the texts.
-3. Weblate, and the call for the first language.
+3. The files as Weblate writes them, those for German, and the call for the first language.
 
 The first language itself has an issue of its own, which is done when a release has it, with the name of the translator in the acknowledgements. No release waits for it, as it depends on somebody else.
 
 It comes after [v1.8.0](../changelog.md#v180), which added the texts of the emails and the notifications and moved some of the others, so nobody does part of the work twice.
-
-## Open questions
-
-- Which language is asked for first. One at a time gives each the attention it needs; German is the proposal.
-- Whether Weblate hosts the project for free. It does so for public projects with a free licence, on request; when it says no, translating goes by pull request alone.
 
 ## Done when
 
@@ -78,5 +75,5 @@ It comes after [v1.8.0](../changelog.md#v180), which added the texts of the emai
 - [x] The guide for translators is in the docs, and `CONTRIBUTING.md` and the README lead to it
 - [x] The texts that say too little by themselves have an explanation
 - [x] The form for a new language is there
-- [ ] One language is asked for, in an issue of its own
-- [ ] Translating in the browser works from a changed text to a merged pull request, or the guide says how to do it without
+- [x] One language is asked for, in an issue of its own: German, in [#417](https://github.com/mark-me/mnemosynce/issues/417)
+- [x] The guide says how to translate without a service such as Weblate

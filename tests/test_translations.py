@@ -193,8 +193,8 @@ def test_a_language_is_too_early_until_its_release(german, monkeypatch):
     assert _too_early({"de": "1.10.0", "fr": "1.11.0"}, "1.10.0") == ["fr"], "without a file"
 
 
-def test_a_file_is_written_as_weblate_does(german):
-    """A line is not wrapped, or each translation there would change the whole file."""
+def test_a_line_in_a_file_is_not_wrapped(german):
+    """As Weblate writes it, or each translation there would change the whole file."""
     catalog = Catalog(locale="de", header_comment="# Translated by somebody")
     catalog.add("A long text " * 20, "Ein langer Text " * 20)
     update.write(update.WEB, "de", catalog)
