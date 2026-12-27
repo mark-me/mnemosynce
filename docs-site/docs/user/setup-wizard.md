@@ -31,6 +31,7 @@ Otherwise, fill in the form:
 - **Local store**: the folder on this server where the snapshots are kept, best on a drive of its own. In Docker, it is the path in the container.
 - **Remote store**: where the second copy of the snapshots goes. Choose **A folder on another machine** for one that is reached over SSH, and give its login and name, such as `backup@nas`, and the folder there.
 - **Email**: who the reports and warnings are from, and who gets them. Switch it off to go without; see [without email](notifications.md#without-email).
+- **Language of emails and notifications**: it starts with the one you use the wizard in; see [the language](notifications.md#language).
 
 **:lucide-save: Save and go on** checks the form, saves it and goes to the next step. The other settings have a default; you find them later on [the General page](configuration.md#the-general-page), with these.
 

@@ -2,13 +2,14 @@
 the engine makes is known, the fixture ``_messages_can_be_translated`` checks in all tests."""
 import pytest
 
-from backup_server import check, database, space, stop
+from backup_server import check, database, messages, space, stop
 from backup_server.check import REMOTE, SOURCE, Check
 from backup_server.database import LogDB
 from backup_server.dumps import dump_errors
+from backup_server.language import speaking
+from backup_server.messages import recognized
 from backup_server.space import parse_remote
-from web import messages
-from web.messages import recognized, stored
+from web.messages import stored
 from web.run_state import state
 
 
@@ -32,7 +33,8 @@ def test_what_the_remote_store_could_not_count(dutch):
     for error in parse_remote("\n".join([*lines, "error used", "used x"]), 0)["errors"]:
         assert recognized(error), error
     for figure in space._FIGURES.values():
-        assert messages._figure(figure) != figure
+        with speaking("nl"):
+            assert messages._figure(figure) != figure
 
 
 def _done(against: str, kinds: list[str], tmp_path) -> str:

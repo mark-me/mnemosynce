@@ -26,8 +26,8 @@ from pathlib import Path
 
 from backup_server.config_file import DEFAULT_STORE_WARNING_DAYS
 from backup_server.database import LOCAL, REMOTE, LogDB
-from backup_server.notify import Notification
-from backup_server.store_warning import compose, subject
+from backup_server.language import of_config, speaking
+from backup_server.store_warning import compose, notice
 from web.clock import show_unix
 from web.config_file import read_config
 from web.dashboard_data import format_bytes
@@ -184,9 +184,8 @@ def check_one(app, which: str, now: float | None = None) -> bool:
 def _tell(app, which: str, found: dict | None) -> bool:
     """Tell that the store *which* fills up (*found*) or has room again
     (None); True when an email or notification was sent."""
-    lines = () if found is None else (
-        f"{found['free_text']} free of {found['size_text']}, "
-        f"and about {found['pace_text']} more a day.",)
-    note = Notification("store", subject(which, found), lines, problem=found is not None)
-    return tell(app, read_config(app), f"the {which} store",
+    config = read_config(app)
+    with speaking(of_config(config)):
+        note = notice(which, found)
+    return tell(app, config, f"the {which} store",
                 lambda sender, recipients: compose(which, found, sender, recipients), note)

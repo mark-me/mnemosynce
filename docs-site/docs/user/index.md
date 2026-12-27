@@ -68,7 +68,7 @@ Everything in the web UI works without a mouse:
 
 The web UI is in English and Dutch. It starts in the language of your browser. Choose another one in the menu, next to **Help**; the login page has the choice too. Each browser keeps its own, so someone else in the house can restore a file in Dutch while you work in English.
 
-This guide, the emails, the notifications and the log are in English only. The fields of the configuration file, and what rsync and SSH say, are the same in every language.
+What Mnemosynce sends has [a language of its own](notifications.md#language), as it is sent without a browser. This guide and the log are in English only. The fields of the configuration file, and what rsync and SSH say, are the same in every language.
 
 ## :lucide-footprints: Steps at a glance
 

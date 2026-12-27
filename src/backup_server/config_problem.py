@@ -15,9 +15,11 @@ from pathlib import Path
 
 import yaml
 
-from .config_file import ConfigFile, email_addresses
+from .config_file import ConfigFile, SettingsError, email_addresses
 from .email_report import send_message
+from .language import N_, _, of_config, speaking
 from .mail_server import MailSettingsError, mail_server
+from .messages import translated
 from .notify import Notification, notify
 
 logger = logging.getLogger(__name__)
@@ -27,8 +29,8 @@ STATE_FILE = "config_problem"
 # Under a day, so a schedule that runs every day tells them every day
 _REPEAT_SECONDS = 23 * 3600
 
-NOTHING_RUNS = "No backup can run: the configuration has a mistake"
-NOT_ALL_RUN = "Not every task can run: the configuration has a mistake"
+NOTHING_RUNS = N_("No backup can run: the configuration has a mistake")
+NOT_ALL_RUN = N_("Not every task can run: the configuration has a mistake")
 
 
 def read_and_tell(file_config: str, settings: Mapping[str, str], data: Path) -> ConfigFile:
@@ -46,9 +48,9 @@ def read_and_tell(file_config: str, settings: Mapping[str, str], data: Path) -> 
     try:
         config.read()
     except Exception as exc:
-        problem = _in_words(exc)
-        logger.error("The configuration cannot be used: %s", problem)
-        _tell(NOTHING_RUNS, [problem], config.backup_config, settings, data / STATE_FILE)
+        problems = exc.errors if isinstance(exc, SettingsError) else [_in_words(exc)]
+        logger.error("The configuration cannot be used: %s", " ".join(problems))
+        _tell(NOTHING_RUNS, problems, config.backup_config, settings, data / STATE_FILE)
         raise
     if config.problems:
         _tell(NOT_ALL_RUN if config.backup_config["tasks"] else NOTHING_RUNS, config.problems,
@@ -82,7 +84,10 @@ def _tell(title: str, problems: list[str], config, settings: Mapping[str, str],
         if _told(state) == text:
             logger.info("Told already: %s", title)
             return
-        note = Notification("configuration", title, tuple(problems))
+        # In the language it still names; a file that cannot be read names none
+        with speaking(of_config(config)):
+            note = Notification("configuration", _(title),
+                                tuple(translated(problem) for problem in problems))
         emailed = None
         if isinstance(config, dict) and (addresses := email_addresses(config)):
             emailed = _email(addresses, config.get("email_admin"), title, problems, settings)

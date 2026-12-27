@@ -140,7 +140,7 @@ Bootstrap's other colours are not used for buttons. Green, yellow and red elsewh
 
 ### Languages — `i18n.py` and `translations` {#languages}
 
-The texts in the code are the English ones; `translations/<language>/LC_MESSAGES/messages.po` holds their translation, and [Flask-Babel](https://python-babel.github.io/flask-babel/) looks them up. The `.po` files are read as they are, once per process, so there is nothing to compile and `languages()` is what there is in the folder. A text without a translation shows in English, and outside a request, as in the emails and the log, everything is English.
+The texts in the code are the English ones; `translations/<language>/LC_MESSAGES/messages.po` holds their translation, and [Flask-Babel](https://python-babel.github.io/flask-babel/) looks them up. The `.po` files are read as they are, once per process, so there is nothing to compile and `languages()` is what there is in the folder. A text without a translation shows in English, and outside a request, as in the log, everything is English. `backup_server.language` reads the files, for the web UI and the engine.
 
 The language of a request is the one in the `language` cookie, which the menu's form sets through `POST /language`, or else the first one the browser asks for that there is.
 
@@ -155,7 +155,7 @@ The language of a request is the one in the `language` cookie, which the menu's 
 
 Translate a whole sentence, never one put together from parts: the order of the words differs per language. Do not translate the name of a task, file or field, or the output of rsync and SSH. A link to the documentation says that it is in English through `help.help_link()`, or `help.in_english()`.
 
-The engine writes English to the database and knows no languages: a run has no reader yet, and an earlier run must show in a language that comes later. `web/messages.py` holds the texts of its messages, with `%(name)s` for what differs each time. `stored()` finds the text a message was made from, and puts the values into the translation; a message it does not know stays as it is. A test in which the engine makes a message that is not in the list fails. The progress view's name for a run, such as *Check of … against the source*, goes the same way, and so does what it says is wrong with a setting of the mail server, the notifications or the configuration. So a new or changed message of the engine goes into `messages.py`, and the old text stays there as long as a database can hold it.
+The engine has [translations of its own](backup-engine.md#language), and the web UI takes the engine's texts from there, so each is translated once. `web/messages.py` shows a message of the engine in the language of the page: `stored()` calls `backup_server.messages.translated()` within `speaking(language())`. A figure the engine words, such as for how long a task is late, goes the same way.
 
 A page's script is a file in `static/js`, as only the texts in those files are found; a script in a template gets its texts from the page, such as `data-confirm="{{ _("…") }}"`, the question a form or its button asks first (`confirm.js`). A flash message is shown as HTML, as some hold a link: `escape()` what comes from the request or the configuration.
 
@@ -165,9 +165,9 @@ After adding or changing a text:
 uv run python src/web/translations/update.py
 ```
 
-This adds the new texts to every `messages.po`, without a translation, and takes out those that are gone; write the translations in the file. `tests/test_translations.py` fails on a text that is missing in a language, on a translation that lost a value or markup, and on a text in a template, script or message that does not go through `_()`.
+This adds the new texts to every `messages.po`, of the web UI and of the engine, without a translation, and takes out those that are gone; write the translations in the file. `tests/test_translations.py` fails on a text that is missing in a language, on a translation that lost a value or markup, and on a text in a template, script or message that does not go through `_()`.
 
-**To add a language**, such as German, run the same with `--add de` and translate the file. Nothing in the code changes: the menu offers it, and the tests check it. Someone who speaks the language well reads it before it is added.
+**To add a language**, such as German, run the same with `--add de` and translate the two files, one for the web UI and one for the engine. Nothing in the code changes: the menu offers it, and so does the language of what is sent, and the tests check it. Someone who speaks the language well reads it before it is added.
 
 ## Authentication — `auth.py`
 

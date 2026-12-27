@@ -10,13 +10,16 @@ from email.mime.multipart import MIMEMultipart
 
 from .check import REMOTE
 from .email_message import make_message
+from .language import _, moment, ngettext
+from .messages import translated
+from .notify import Notification
 
 # How many differences an email lists by path, per check; the history has them all
 LISTED_IN_EMAIL = 50
 
 
 def describe_checks(checks: list[dict]) -> list[dict]:
-    """A line per check, for a report or summary.
+    """A line per check, for a report, a summary or a notification, in the language in use.
 
     Args:
         checks: From ``LogDB.unreported_checks`` or ``LogDB.checks_between``.
@@ -26,16 +29,19 @@ def describe_checks(checks: list[dict]) -> list[dict]:
         ``ok`` (it compared everything and found no fault), ``monthly`` and
         ``text``: what it found, or why it did not complete.
     """
-    return [{
-        "task": check["task"],
-        "snapshot": check["snapshot"],
-        "against": "the remote store" if check["against"] == REMOTE else "the source",
-        "when": datetime.fromtimestamp(check["dt_start"]).astimezone().strftime(
-            "%Y-%m-%d %H:%M %Z"),
-        "ok": bool(check["success"]),
-        "monthly": bool(check.get("monthly")),
-        "text": check.get("message") or "",
-    } for check in checks]
+    lines = []
+    for check in checks:
+        started = datetime.fromtimestamp(check["dt_start"]).astimezone()
+        lines.append({
+            "task": check["task"],
+            "snapshot": check["snapshot"],
+            "against": _("the remote store") if check["against"] == REMOTE else _("the source"),
+            "when": f"{moment(started)} {started.strftime('%Z')}",
+            "ok": bool(check["success"]),
+            "monthly": bool(check.get("monthly")),
+            "text": translated(check.get("message")),
+        })
+    return lines
 
 
 def needs_email(check: dict) -> bool:
@@ -52,16 +58,29 @@ def subject(checks: list[dict]) -> str:
     faults = [c for c in checks if c.get("faults")]
     if len(checks) == 1:
         c = checks[0]
-        if c.get("faults"):
-            n = c["faults"]
-            other = "the remote store" if c["against"] == REMOTE else "the source"
-            what = (f"{n} difference{'s' if n > 1 else ''} with {other}" if c["against"] == REMOTE
-                    else f"{n} damaged file{'s' if n > 1 else ''}")
-            return f"Snapshot check: {what} in {c['task']} {c['snapshot']}"
-        return f"Snapshot check could not be done: {c['task']} {c['snapshot']}"
+        which = {"task": c["task"], "snapshot": c["snapshot"]}
+        if not faults:
+            return _("Snapshot check could not be done: %(task)s %(snapshot)s", **which)
+        if c["against"] == REMOTE:
+            return ngettext(
+                "Snapshot check: %(num)s difference with the remote store in %(task)s %(snapshot)s",
+                "Snapshot check: %(num)s differences with the remote store in %(task)s "
+                "%(snapshot)s", c["faults"], **which)
+        return ngettext("Snapshot check: %(num)s damaged file in %(task)s %(snapshot)s",
+                        "Snapshot check: %(num)s damaged files in %(task)s %(snapshot)s",
+                        c["faults"], **which)
     if faults:
-        return f"Snapshot check: differences in {len(faults)} of {len(checks)} snapshots"
-    return f"Snapshot check could not be done for {len(checks)} snapshots"
+        return _("Snapshot check: differences in %(count)s of %(total)s snapshots",
+                 count=len(faults), total=len(checks))
+    return ngettext("Snapshot check could not be done for %(num)s snapshot",
+                    "Snapshot check could not be done for %(num)s snapshots", len(checks))
+
+
+def notice(checks: list[dict]) -> Notification:
+    """The notification about *checks* (statuses of ``Check.run``)."""
+    return Notification("check", subject(checks), tuple(
+        f"{line['task']} {line['snapshot']}: {line['text']}"
+        for line in describe_checks(checks)))
 
 
 def compose(checks: list[dict], sender: str, recipients: list[str]) -> MIMEMultipart:

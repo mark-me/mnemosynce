@@ -17,6 +17,7 @@ from backup_server.config_file import (
     bandwidth_limit_errors,
     email_address_errors,
     email_errors,
+    language_errors,
     monthly_check_errors,
     store_warning_errors,
     task_errors,
@@ -51,8 +52,8 @@ def config_errors(raw_yaml: str) -> list[str]:
     missing = [k for k in REQUIRED_KEYS if k not in parsed]
     if missing:
         errors.append(_("These settings are missing: %(keys)s", keys=", ".join(missing)))
-    for check in (email_address_errors, email_errors, store_warning_errors,
-                  monthly_check_errors):
+    for check in (email_address_errors, email_errors, language_errors,
+                  store_warning_errors, monthly_check_errors):
         errors.extend(stored(error) for error in check(parsed))
     errors.extend(stored(error) for error in bandwidth_limit_errors({**parsed, "tasks": []}))
     errors.extend(_schedule_errors(parsed.get("schedule"), _("The global schedule")))

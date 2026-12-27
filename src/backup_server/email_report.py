@@ -14,6 +14,8 @@ from jinja2 import Environment, FileSystemLoader
 from .check_report import describe_checks
 from .database import LogDB
 from .email_message import TEMPLATES
+from .language import N_, _, moment
+from .messages import step_name
 from .space import SPACE_STEP
 from .stop import PREVIOUS_FAILED
 
@@ -49,22 +51,23 @@ def enrich_task_status(lst_task_status: list, db_log: LogDB) -> list:
 
         # Fill in steps that were never reached so templates always see all three
         present = {step["step"] for step in status["steps"]}
-        for step_name in _EXPECTED_STEPS:
-            if step_name not in present:
-                status["steps"].append({"step": step_name, "success": False, "time_elapsed": "N/A"})
+        for name in _EXPECTED_STEPS:
+            if name not in present:
+                status["steps"].append({"step": name, "success": False, "time_elapsed": "N/A"})
     return lst_task_status
 
 
 _MISSED_REASONS = {
-    "down": "Mnemosynce was not running",
-    "late": "Mnemosynce would have started it more than five minutes late",
-    "busy": "the previous run of the task was still going",
-    "queued": "the previous run of the task was still waiting for another task's run to finish",
+    "down": N_("Mnemosynce was not running"),
+    "late": N_("Mnemosynce would have started it more than five minutes late"),
+    "busy": N_("the previous run of the task was still going"),
+    "queued": N_("the previous run of the task was still waiting for another task's run to "
+                 "finish"),
 }
 
 
 def describe_notices(notices: list) -> list[dict]:
-    """Interrupted and missed runs as lines for the report.
+    """Interrupted and missed runs as lines, in the language in use.
 
     Args:
         notices (list): From ``LogDB.unreported_notices``.
@@ -75,13 +78,14 @@ def describe_notices(notices: list) -> list[dict]:
     """
     lines = []
     for notice in notices:
-        when = datetime.fromtimestamp(notice["dt"]).astimezone().strftime("%Y-%m-%d %H:%M %Z")
+        local = datetime.fromtimestamp(notice["dt"]).astimezone()
+        when = f"{moment(local)} {local.strftime('%Z')}"
         if notice["kind"] == "interrupted":
-            step = notice["detail"]
-            text = f"The run that started at {when} was interrupted during the {step} step"
+            text = _("The run that started at %(when)s was interrupted during the %(step)s step",
+                     when=when, step=step_name(notice["detail"]))
         else:
-            reason = _MISSED_REASONS.get(notice["detail"], notice["detail"])
-            text = f"The scheduled run of {when} did not run: {reason}"
+            text = _("The scheduled run of %(when)s did not run: %(reason)s", when=when,
+                     reason=_(_MISSED_REASONS.get(notice["detail"], notice["detail"])))
         lines.append({"task": notice["task"], "when": when, "text": text})
     return lines
 

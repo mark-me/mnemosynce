@@ -42,6 +42,9 @@ email_report: you@example.com
 # Gets a copy when something failed. Omit or set equal to email_report to disable.
 email_admin: admin@example.com
 
+# The language of the notifications: en (default) or nl
+language: nl
+
 # When reports are emailed: every_run (default), failures or weekly
 email_when: weekly
 email_summary_day: monday     # the day of the weekly summary
@@ -104,6 +107,7 @@ tasks:
 | `email_sender` | No | The address reports are from. Leave it out together with `email_report` to [send no email](notifications.md#without-email). It is also the login of the [mail server](notifications.md#the-mail-server), unless `SMTP_USER` is set |
 | `email_report` | No | Address that receives the reports. One of the two without the other is refused |
 | `email_admin` | No | Gets a copy (CC) of a report when something failed, and of each warning. Leave it out when that is not needed |
+| `language` | No | The [language](notifications.md#language) of the notifications: `en` (the default) or `nl` |
 | `email_when` | No | When reports are emailed: `every_run` (the default), `failures` or `weekly`. See [email reports](notifications.md#email-reports) |
 | `email_summary_day` | No | The day of the weekly summary, such as `friday`. Default `monday` |
 | `email_summary_time` | No | The time of the weekly summary, in quotes, such as `"18:30"`. Default `"08:00"` |

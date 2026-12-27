@@ -5,6 +5,7 @@ from pathlib import Path
 import yaml
 
 from .dumps import before_name, dump_errors, each_before, is_dump_settings, list_errors
+from .language import languages
 from .locations import own_snapshots
 
 logger = logging.getLogger(__name__)
@@ -144,6 +145,19 @@ def monthly_check_errors(config: dict) -> list[str]:
     """
     if "monthly_check" in config and not isinstance(config["monthly_check"], bool):
         return [f"monthly_check must be true or false, not '{config['monthly_check']}'."]
+    return []
+
+
+def language_errors(config: dict) -> list[str]:
+    """Check ``language``: the language of the emails and notifications. Optional. Only the
+    editor refuses one that does not exist: a run goes on in English
+    (``backup_server.language.of_config``).
+
+    Returns:
+        Human-readable errors; empty when it is absent or valid.
+    """
+    if "language" in config and config["language"] not in list(languages()):
+        return [f"language must be one of {', '.join(languages())}, not '{config['language']}'."]
     return []
 
 
@@ -346,6 +360,14 @@ def task_errors(config: dict, task: dict) -> list[str]:
             + bandwidth_limit_errors({"tasks": [task]}))
 
 
+class SettingsError(ValueError):
+    """Settings that concern every task and cannot be used; *errors* says what is wrong."""
+
+    def __init__(self, errors: list[str]):
+        super().__init__(" ".join(errors))
+        self.errors = errors
+
+
 class ConfigFile:
     """Load and validate backup configuration from a YAML file on disk.
 
@@ -441,9 +463,8 @@ class ConfigFile:
             + bandwidth_limit_errors({**self.backup_config, "tasks": []})
             + monthly_check_errors(self.backup_config)
         ):
-            msg = " ".join(errors)
-            logger.error(msg)
-            raise ValueError(msg)
+            logger.error(" ".join(errors))
+            raise SettingsError(errors)
 
     def _check_tasks_structure(self) -> None:
         """Validate the structure of each task entry in the backup configuration.

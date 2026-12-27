@@ -14,7 +14,8 @@ import backup_server.main as main_module
 from backup_server.config_file import ConfigFile, email_address_errors
 from backup_server.database import LOCAL, LogDB
 from backup_server.mail_server import MailServer
-from backup_server.notify import Notification, email_failed, failed_run, find_notifier, notify
+from backup_server.notify import Notification, email_failed, find_notifier, notify
+from backup_server.run_warning import failed_run
 from tests.helpers import make_step, make_task_status
 from web import store as store_module
 from web import weekly_summary
@@ -331,15 +332,15 @@ def test_a_warning_nobody_got_is_tried_again(told, service):
 
 def test_a_store_that_fills_up_and_has_room_again(told, service, monkeypatch):
     app = told()
-    found = {"warning": True, "days_left": 5, "free_text": "5 GB", "size_text": "1 TB",
-             "pace_text": "1 GB"}
+    found = {"warning": True, "days_left": 5, "free": 5_000_000_000,
+             "size": 1_000_000_000_000, "pace": 1e9}
     monkeypatch.setattr(store_module, "store", lambda *a, **k: found)
     assert check_one(app, LOCAL, NOW)
     found["warning"] = False
     assert check_one(app, LOCAL, NOW + DAY)
     full, room = (body for _, _, body in service.got)
     assert full["title"] == "Local backup store almost full: full in about 5 days"
-    assert full["message"] == "5 GB free of 1 TB, and about 1 GB more a day."
+    assert full["message"] == "5.0 GB free of 1.0 TB, and about 1.0 GB more a day."
     assert (room["title"], room["problem"]) == ("Local backup store has room again", False)
 
 
@@ -360,7 +361,7 @@ def test_a_summary_that_cannot_be_sent_is_said_once(told, service, mail, monkeyp
     for hours in (0, 2, 4):
         assert not weekly_summary.check_summary(app, NOW + 7 * DAY + hours * 3600)
     assert _titles(service) == ["Email not sent: weekly summary"]
-    assert email_failed("weekly summary").event == "email_failed"
+    assert email_failed("summary").event == "email_failed"
 
 
 # --- email is optional --------------------------------------------------------------

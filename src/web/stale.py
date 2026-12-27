@@ -21,11 +21,11 @@ from functools import lru_cache
 from pathlib import Path
 
 from backup_server.database import LogDB
-from backup_server.notify import Notification
-from backup_server.stale_warning import compose, subject
+from backup_server.language import of_config, speaking
+from backup_server.stale_warning import compose, late_text, notice
 from web.clock import server_zone
 from web.config_file import read_config
-from web.i18n import ngettext
+from web.i18n import language
 from web.tell import tell
 
 logger = logging.getLogger(__name__)
@@ -118,12 +118,17 @@ def late_tasks(app, now: float | None = None) -> dict[str, dict]:
     if not task_limits or not db_path.exists():
         return {}
     with LogDB(str(db_path)) as db:
-        return _late(db, task_limits, now)[0]
+        late = _late(db, task_limits, now)[0]
+    with speaking(language()):
+        return {task: {"days": found["days"], "limit": found["limit"],
+                       "text": late_text(found["days"], found["copy_only"])}
+                for task, found in late.items()}
 
 
 def _late(db: LogDB, task_limits: dict[str, int], now: float) -> tuple[dict, dict]:
-    """The late tasks, as ``late_tasks``, and the state of every task, with
-    ``first_seen`` filled in for a task that is new to the warning."""
+    """The late tasks, and the state of every task, with ``first_seen`` filled in for a task
+    that is new to the warning. Of a late task ``days``, ``limit`` and ``copy_only``: whether the
+    backup itself succeeded since, and only its copy on the remote store is late."""
     successes = db.last_success_ends()
     first_runs = db.first_run_starts()
     states = db.stale_states()
@@ -139,12 +144,8 @@ def _late(db: LogDB, task_limits: dict[str, int], now: float) -> tuple[dict, dic
         if now - since <= limit * _DAY:
             continue
         days = int((now - since) // _DAY)
-        if backup is not None and backup > since:
-            text = ngettext("No copy on the remote store for %(num)s day",
-                            "No copy on the remote store for %(num)s days", days)
-        else:
-            text = ngettext("No backup for %(num)s day", "No backup for %(num)s days", days)
-        late[task] = {"days": days, "limit": limit, "text": text}
+        late[task] = {"days": days, "limit": limit,
+                      "copy_only": backup is not None and backup > since}
     return late, states
 
 
@@ -199,11 +200,7 @@ def check_stale(app, now: float | None = None) -> bool:
 def _tell(app, config: dict, late: dict, late_names: list[str], back: list[str]) -> bool:
     """Tell about *late_names* and *back*; True when an email or notification was sent."""
     lines = [{"task": task, **late[task]} for task in late_names]
-    note = Notification(
-        "backups_stopped", subject(lines, back),
-        (*(f"{line['task']}: {line['text']}" for line in lines),
-         *(f"{task}: has a successful backup again" for task in back)),
-        problem=bool(lines),
-    )
+    with speaking(of_config(config)):
+        note = notice(lines, back)
     return tell(app, config, "late backups",
                 lambda sender, recipients: compose(lines, back, sender, recipients), note)

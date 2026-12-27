@@ -1,16 +1,19 @@
 """Bring the translations up to date with the texts in the code.
 
-Run from the repository, after adding or changing a text of the web UI::
+Run from the repository, after adding or changing a text of the web UI, or one of the engine that
+is sent or shown::
 
     uv run python src/web/translations/update.py            # every language there is
     uv run python src/web/translations/update.py --add de   # and a new one
 
-It adds the new texts to each ``messages.po``, without a translation, and takes out the ones
-that are gone. The translations go into the file by hand. ``tests/test_translations.py`` fails
-as long as one is missing.
+Each of the two has its own ``messages.po`` per language (``PARTS``): the engine uses nothing of the
+web UI, which takes the engine's texts from there. The script adds the new texts to each file,
+without a translation, and takes out the ones that are gone. The translations go
+into the file by hand. ``tests/test_translations.py`` fails as long as one is missing.
 """
 
 import argparse
+from dataclasses import dataclass
 from pathlib import Path
 
 from babel.messages.catalog import Catalog
@@ -18,59 +21,77 @@ from babel.messages.extract import extract_from_dir
 from babel.messages.pofile import read_po, write_po
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[2]
-WEB = HERE.parent
+SRC = HERE.parents[1]
 METHODS = [("**.py", "python"), ("**.js", "javascript"),
            ("templates/**.html", "jinja2")]
 OPTIONS = {"templates/**.html": {"trimmed": "true", "silent": "false"},
            "**.js": {"parse_template_string": True}}
 KEYWORDS = {"_": None, "gettext": None, "ngettext": (1, 2), "N_": None}
-HEADER = "# The web UI of Mnemosynce. See \"Languages\" in the developer guide.\n#"
+HEADER = "# {} of Mnemosynce. See \"Languages\" in the developer guide.\n#"
 
 
-def texts() -> Catalog:
-    """Every text of the web UI that can be translated, with the files it is in."""
+@dataclass(frozen=True)
+class Part:
+    """A part of Mnemosynce with translations of its own, in its folder ``translations``."""
+
+    package: str
+    name: str
+
+    @property
+    def folder(self) -> Path:
+        return SRC / self.package / "translations"
+
+    def path(self, language: str) -> Path:
+        return self.folder / language / "LC_MESSAGES" / "messages.po"
+
+    def languages(self) -> set[str]:
+        return {p.parts[-3] for p in self.folder.glob("*/LC_MESSAGES/messages.po")}
+
+
+WEB, ENGINE = Part("web", "The web UI"), Part("backup_server", "The messages")
+PARTS = (WEB, ENGINE)
+
+
+def texts(part: Part) -> Catalog:
+    """Every text of *part* that can be translated, with the files it is in."""
     catalog = Catalog(project="Mnemosynce")
     for file, _line, message, comments, context in extract_from_dir(
-            WEB, METHODS, OPTIONS, KEYWORDS, comment_tags=("i18n:",), strip_comment_tags=True,
+            SRC / part.package, METHODS, OPTIONS, KEYWORDS, comment_tags=("i18n:",),
+            strip_comment_tags=True,
             directory_filter=lambda folder: Path(folder).name not in ("vendor", "translations")):
-        name = (Path("src/web") / file).as_posix()
+        name = (Path("src") / part.package / file).as_posix()
         catalog.add(message, locations=[(name, None)], auto_comments=comments, context=context)
     return catalog
 
 
-def path(language: str) -> Path:
-    return HERE / language / "LC_MESSAGES" / "messages.po"
-
-
-def read(language: str) -> Catalog:
-    with path(language).open("rb") as file:
+def read(part: Part, language: str) -> Catalog:
+    with part.path(language).open("rb") as file:
         return read_po(file, locale=language)
 
 
-def write(language: str, catalog: Catalog) -> None:
-    path(language).parent.mkdir(parents=True, exist_ok=True)
-    catalog.header_comment = HEADER
-    with path(language).open("wb") as file:
+def write(part: Part, language: str, catalog: Catalog) -> None:
+    part.path(language).parent.mkdir(parents=True, exist_ok=True)
+    catalog.header_comment = HEADER.format(part.name)
+    with part.path(language).open("wb") as file:
         write_po(file, catalog, width=100, sort_by_file=True, ignore_obsolete=True,
                  include_lineno=False)
 
 
-def update(language: str, found: Catalog) -> int:
+def update(part: Part, language: str, found: Catalog) -> int:
     """Bring one language up to date, and tell how many texts lack a translation."""
-    if path(language).exists():
-        catalog = read(language)
+    if part.path(language).exists():
+        catalog = read(part, language)
         created = catalog.creation_date
         # No guesses from texts that look like it: a wrong one would go unnoticed
         catalog.update(found, no_fuzzy_matching=True, update_creation_date=False)
         catalog.creation_date = created
     else:
         catalog = Catalog(
-            locale=language, project="Mnemosynce", version="web UI", fuzzy=False,
+            locale=language, project="Mnemosynce", version=part.name, fuzzy=False,
             msgid_bugs_address="https://github.com/mark-me/mnemosynce/issues",
             last_translator="", language_team="", revision_date="")
         catalog.update(found, no_fuzzy_matching=True)
-    write(language, catalog)
+    write(part, language, catalog)
     return sum(1 for m in catalog if m.id and not (all(m.string) if m.pluralizable else m.string))
 
 
@@ -78,10 +99,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--add", metavar="LANGUAGE", action="append", default=[],
                         help="a new language by its code, such as de or pt_BR")
-    found = texts()
-    for language in sorted({p.parts[-3] for p in HERE.glob("*/LC_MESSAGES/messages.po")}
-                           | set(parser.parse_args().add)):
-        print(f"{language}: {len(found)} texts, {update(language, found)} without a translation")
+    added = set(parser.parse_args().add)
+    for part in PARTS:
+        found = texts(part)
+        for language in sorted(WEB.languages() | ENGINE.languages() | added):
+            print(f"{part.name}, {language}: {len(found)} texts, "
+                  f"{update(part, language, found)} without a translation")
 
 
 if __name__ == "__main__":

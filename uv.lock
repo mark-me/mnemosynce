@@ -107,6 +107,7 @@ version = "1.7.0"
 source = { editable = "." }
 dependencies = [
     { name = "apscheduler" },
+    { name = "babel" },
     { name = "cryptography" },
     { name = "dotenv" },
     { name = "flask" },
@@ -146,6 +147,7 @@ screenshots = [
 [package.metadata]
 requires-dist = [
     { name = "apscheduler", specifier = ">=3.10.4" },
+    { name = "babel", specifier = ">=2.12" },
     { name = "cryptography", specifier = ">=44.0.0" },
     { name = "dotenv", specifier = "==0.9.9" },
     { name = "flask", specifier = ">=3.1.0" },
