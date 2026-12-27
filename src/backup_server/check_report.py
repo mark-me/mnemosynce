@@ -17,9 +17,22 @@ from .notify import Notification
 LISTED_IN_EMAIL = 50
 
 # What a difference is, before its path
-_KINDS = {MISSING: N_("missing"), EXTRA: N_("extra"), DIFFERENT: N_("different"),
-          DAMAGED: N_("damaged"), CHANGED: N_("changed"), ADDED: N_("added"),
-          REMOVED: N_("removed")}
+_KINDS = {
+    # i18n: a file that is in the snapshot, and not in the other copy
+    MISSING: N_("missing"),
+    # i18n: a file that is in the other copy, and not in the snapshot
+    EXTRA: N_("extra"),
+    # i18n: a file with other content in the other copy
+    DIFFERENT: N_("different"),
+    # i18n: a file whose content changed without a program writing it
+    DAMAGED: N_("damaged"),
+    # i18n: a file that changed in the source since the backup
+    CHANGED: N_("changed"),
+    # i18n: a file that is new in the source since the backup
+    ADDED: N_("added"),
+    # i18n: a file that is no longer in the source
+    REMOVED: N_("removed"),
+}
 
 
 def describe_checks(checks: list[dict]) -> list[dict]:

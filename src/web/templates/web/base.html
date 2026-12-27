@@ -106,6 +106,7 @@
               <i class="bi bi-gear me-1" aria-hidden="true"></i>{{ _("Settings") }}
             </a>
             <ul class="dropdown-menu" id="settings-menu">
+              {# i18n: the name of the page with the settings for all tasks #}
               {{ settings_item("general.index", "sliders", _("General"), at.startswith("general.")) }}
               {{ settings_item("tasks.index", "list-check", _("Tasks"), at.startswith("tasks.")) }}
               {{ settings_item("schedule.index", "calendar-week", _("Schedule"), at.startswith("schedule.")) }}

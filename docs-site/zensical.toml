@@ -60,6 +60,7 @@ nav = [
     { "Web application"   = "developer/web-app.md" },
     { "Setup wizard"      = "developer/setup-wizard.md" },
     { "Testing"           = "developer/testing.md" },
+    { "Translating"       = "developer/translating.md" },
     { "Configuration ref" = "developer/config-reference.md" },
   ]},
   { "Project" = [

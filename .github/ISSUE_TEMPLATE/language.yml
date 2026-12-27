@@ -1,0 +1,42 @@
+name: Language
+description: Mnemosynce in another language, which you want to help translate
+title: "Translate Mnemosynce into "
+labels: ["feature"]
+projects: ["mark-me/2"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! You do not need to know how to program: the [guide for translators](https://mark-me.github.io/mnemosynce/developer/translating/) says how it works.
+
+        Look first whether there is [an issue for your language](https://github.com/mark-me/mnemosynce/issues?q=is%3Aissue+Translate+Mnemosynce+into) already, and say there that you want to help.
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: If it differs per country, say which one, such as Portuguese as spoken in Brazil.
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: How well do you speak it?
+      options:
+        - It is my first language
+        - I use it every day
+        - Less than that
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: What would you like to do?
+      options:
+        - label: Translate the texts
+        - label: Read what somebody else translated
+        - label: Translate new texts later, before a release
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Such as a question, or that you know somebody who can read along.

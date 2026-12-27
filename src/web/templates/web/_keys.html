@@ -20,6 +20,7 @@
     </div>
     <div class="col-12 col-sm-3">
       <label class="form-label small mb-1" for="key-hosts">
+        {# i18n: the machine that the SSH key is for; the label of a field #}
         {{ _("For") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
       </label>
       <input type="text" class="form-control form-control-sm font-monospace"
@@ -28,6 +29,7 @@
     </div>
     <div class="col-12 col-sm-3">
       <label class="form-label small mb-1" for="key-comment">
+        {# i18n: the text at the end of an SSH key, which tells whose it is #}
         {{ _("Comment") }} <span class="text-body-secondary">{{ _("(optional)") }}</span>
       </label>
       <input type="text" class="form-control form-control-sm"
@@ -36,6 +38,7 @@
     </div>
     <div class="col-12 col-sm-3">
       <button type="submit" class="btn btn-outline-secondary btn-sm w-100">
+        {# i18n: a button: make a new SSH key #}
         <i class="bi bi-key me-1" aria-hidden="true"></i>{{ _("Generate") }}
       </button>
     </div>

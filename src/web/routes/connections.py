@@ -153,6 +153,7 @@ def _add_remote_dir_step(steps: list[dict], user: str, host: str, path: str) -> 
         {
             "label": _("Folder %(path)s", path=path),
             "ok": dir_ok,
+            # i18n: after the name of a folder: the folder is there
             "detail": _("exists") if dir_ok
             else _("Not found: make the folder on that machine first"),
             # For the button that makes it

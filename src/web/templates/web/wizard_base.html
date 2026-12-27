@@ -88,6 +88,7 @@
           {{ loop.index }}
         {% endif %}
       </div>
+      {# i18n: a step of the setup that is finished; only a screen reader says it #}
       <span class="wz-label {{ state }}">{{ _(step.label) }}{% if step.done %}<span class="visually-hidden">, {{ _("done") }}</span>{% endif %}</span>
     </li>
 

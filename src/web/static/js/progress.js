@@ -199,6 +199,7 @@
       text.textContent = _("Skipped");
     } else if (step.state === "pending") {
       setBar(fill, 0);
+      // i18n: a step of a run that has not started yet
       text.textContent = snap.active ? _("Waiting") : _("Did not run");
     } else if (!snap.active) {
       setBar(fill, 100, "secondary");
@@ -305,6 +306,7 @@
       : snap.task_name || RunStatus.stepLabel(snap.kind);
     const step = (snap.steps || []).find(s => s.name === (check ? "check" : "restore"));
     const r = check ? snap.check : snap.restore;
+    // i18n: the file that is being put back now
     restoreDetail.textContent = r && r.at ? _("at %(path)s", { path: r.at }) : "";
     if (step && setFinished(step, restoreFill, restoreText, snap)) {
       if (r) restoreText.textContent += ` · ${RunStatus.filesText(r)}`;

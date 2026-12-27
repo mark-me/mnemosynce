@@ -61,6 +61,7 @@ def summarise(db: LogDB, tasks: list[str], start: float, end: float) -> dict:
             "runs": len(own),
             "succeeded": succeeded,
             "stopped": stopped,
+            # i18n: when the last backup of a task succeeded: it never did
             "last_success": unix_moment(last) if last else _("never"),
             "ok": succeeded > 0 and succeeded + stopped == len(own),
         })
