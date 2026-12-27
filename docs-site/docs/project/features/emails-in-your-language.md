@@ -6,7 +6,7 @@ icon: lucide/mails
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.8.0](../roadmap.md#v180) | In progress | [#350](https://github.com/mark-me/mnemosynce/issues/350) | [The web UI in your language](translations.md), [Push notifications](push-notifications.md), [Email reports](email-reports.md) |
+| [v1.8.0](../roadmap.md#v180) | Done | [#350](https://github.com/mark-me/mnemosynce/issues/350) | [The web UI in your language](translations.md), [Push notifications](push-notifications.md), [Email reports](email-reports.md) |
 
 ## Why
 
@@ -47,10 +47,10 @@ The web UI is in Dutch or English, but what it sends is in English only. The ema
 
 ## Done when
 
-- [ ] The language is set on the *General* page and in the setup wizard, and a value that is not right is refused
-- [ ] Every email and every notification is in that language, from the web UI and from the command line
-- [ ] Without the setting, every email and notification is the same as before, with a test
-- [ ] What a webhook gets keeps its fields and its `event`, in every language
-- [ ] A test fails on a text without a Dutch translation, and a message of the engine is translated in one place
-- [ ] The owner has read the Dutch emails, one of each kind
-- [ ] The guide describes the setting, and what an older version does with it
+- [x] The language is set on the *General* page and in the setup wizard, and a value that is not right is refused
+- [x] Every email and every notification is in that language, from the web UI and from the command line
+- [x] Without the setting, every email and notification is the same as before, with a test
+- [x] What a webhook gets keeps its fields and its `event`, in every language
+- [x] A test fails on a text without a Dutch translation, and a message of the engine is translated in one place
+- [x] The owner has read the Dutch emails, one of each kind
+- [x] The guide describes the setting, and what an older version does with it

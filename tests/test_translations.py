@@ -36,6 +36,7 @@ each_translation = pytest.mark.parametrize(
 # The same in every language: names, and the examples in empty fields
 NAMES = {"Mnemosynce", "crontab.guru", "SSH — @", "backup_config.yml",
          "me", "laptop", "nas", "home/me", "data/photos", "mnt/backup",
+         "Mnemosynce — 8px",     # the title, and a style that a block of the layout sets
          "backup-server/laptop", "user@host", "you@example.com"}
 
 
@@ -141,9 +142,7 @@ def test_a_page_has_no_text_that_cannot_be_translated(page):
     assert found == []
 
 
-# The report after a run is not translated yet (#358)
-@pytest.mark.parametrize("template", sorted(
-    p.name for p in EMAILS.iterdir() if not p.name.startswith("status_")))
+@pytest.mark.parametrize("template", sorted(p.name for p in EMAILS.iterdir()))
 def test_an_email_has_no_text_that_cannot_be_translated(template):
     assert _plain_texts((EMAILS / template).read_text(encoding="utf-8")) == []
 

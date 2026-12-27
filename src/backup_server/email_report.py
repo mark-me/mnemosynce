@@ -12,8 +12,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from .check_report import describe_checks
 from .database import LogDB
 from .email_message import environment
-from .language import N_, _, unix_moment
-from .messages import step_name
+from .language import N_, _, ngettext, unix_moment
+from .messages import step_name, translated
 from .space import SPACE_STEP
 from .stop import PREVIOUS_FAILED
 
@@ -51,7 +51,7 @@ def enrich_task_status(lst_task_status: list, db_log: LogDB) -> list:
         present = {step["step"] for step in status["steps"]}
         for name in _EXPECTED_STEPS:
             if name not in present:
-                status["steps"].append({"step": name, "success": False, "time_elapsed": "N/A"})
+                status["steps"].append({"step": name, "success": False, "time_elapsed": N_("N/A")})
     return lst_task_status
 
 
@@ -88,9 +88,10 @@ def describe_notices(notices: list) -> list[dict]:
 
 
 def describe_failures(lst_task_status: list) -> list[dict]:
-    """Why steps failed, as lines for the report: ``task``, ``step`` and
-    ``text``. Without the steps after one that failed, which did not run."""
-    return [{"task": task["name"], "step": step["step"], "text": step["skip_reason"]}
+    """Why steps failed, as lines for the report, in the language in use: ``task``,
+    ``step`` and ``text``. Without the steps after one that failed, which did not run."""
+    return [{"task": task["name"], "step": step_name(step["step"]),
+             "text": translated(step["skip_reason"])}
             for task in lst_task_status for step in task["steps"]
             if step_failed(step) and step.get("skip_reason") not in (None, PREVIOUS_FAILED)]
 
@@ -170,15 +171,10 @@ class EmailReport:
         self._db_log = db_log
         self._send = send
         self._app_log = app_log or Path("log.json").resolve()
-        env = environment()
-        self._templates = {
-            "html": env.get_template("status_template.html"),
-            "plain": env.get_template("status_template.txt"),
-        }
 
     def send_mail(self, lst_task_status: list, notices: list | None = None,
                   checks: list | None = None) -> bool:
-        """Create and send an email reporting on the task execution.
+        """Create and send an email reporting on the task execution, in the language in use.
 
         Args:
             lst_task_status (list): Dictionaries for each task execution.
@@ -217,15 +213,18 @@ class EmailReport:
         message["To"] = self._email_recipient
         if not backup_success and self._email_admin:
             message["CC"] = self._email_admin
-        subject = "Back-up succeeded" if backup_success else "Backup FAILED"
+        subject = _("Back-up succeeded") if backup_success else _("Backup FAILED")
         if not_completed:
-            count = len(not_completed)
-            subject += f" · {count} earlier run{'s' if count > 1 else ''} did not complete"
+            subject += " · " + ngettext("%(num)s earlier run did not complete",
+                                        "%(num)s earlier runs did not complete",
+                                        len(not_completed))
         message["Subject"] = subject
 
-        for mime_subtype, template in self._templates.items():
-            content = template.render(tasks=lst_task_status, failures=failures,
-                                      not_completed=not_completed, checks=lines_checks)
+        env = environment()
+        for mime_subtype, suffix in (("html", "html"), ("plain", "txt")):
+            content = env.get_template(f"status_template.{suffix}").render(
+                tasks=lst_task_status, failures=failures, not_completed=not_completed,
+                checks=lines_checks, step_name=step_name)
             message.attach(MIMEText(content, mime_subtype))
 
         self._add_attachment(message, self._app_log)

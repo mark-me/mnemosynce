@@ -1,0 +1,137 @@
+Subject: Backup MISLUKT · 2 eerdere backups niet afgemaakt
+
+Hallo,
+
+Dit is het rapport van je backup. Elke taak heeft drie stappen:
+* Backup - Maakt een snapshot.
+* Opruimen - Verwijdert oude snapshots volgens de bewaarregels.
+* Versturen - Verstuurt alle snapshots naar de externe opslag.
+
+Taak: docs
+
+    - backup
+        - Gelukt: ja
+        - Duur: 00:01:05
+
+    - opruimen
+        - Gelukt: ja
+        - Duur: 00:01:05
+
+    - versturen
+        - Gelukt: nee
+        - Duur: 00:01:05
+
+
+Taak: photos
+
+    - backup
+        - Gelukt: nee
+        - Duur: 00:01:05
+
+    - opruimen
+        - Gelukt: nee
+        - Duur: 00:01:05
+
+    - versturen
+        - Gelukt: nee
+        - Duur: n.v.t.
+
+
+Taak: music
+
+    - backup
+        - Gelukt: ja
+        - Duur: 00:01:05
+
+    - opruimen
+        - Gelukt: ja
+        - Duur: 00:01:05
+
+    - versturen
+        - Gelukt: ja
+        - Duur: 00:01:05
+
+
+
+Wat er misging:
+
+    - docs, versturen: De externe opslag is niet bereikbaar: nas
+
+    - photos, backup: De stap is mislukt: rsync: [sender] send_files failed to open "/data/a & b.jpg": Permission denied (13)
+
+
+
+Eerdere backups die niet zijn afgemaakt:
+
+    - music: De backup die begon op 13 mrt 2027 21:40 UTC is onderbroken tijdens de stap versturen
+
+    - photos: De geplande backup van 13 mrt 2027 21:40 UTC is niet gemaakt: de vorige backup van de taak liep nog
+
+
+
+Controles van snapshots sinds het laatste rapport:
+
+    - docs 2027-03-14 vergeleken met de externe opslag (14 mrt 2027 21:40 UTC): PROBLEEM. Vergeleken met de externe opslag: 15 verschillen: 1 ontbrekend, 1 extra, 1 anders (de eerste 3 staan in de lijst); 1.234 bestanden, 1,2 GB gelezen
+
+    - docs 2027-03-13 vergeleken met de bron (14 mrt 2027 21:40 UTC): GOED. Gelijk aan de bron: 1.234 bestanden, 1,2 GB aan beide kanten gelezen
+
+
+
+Met vriendelijke groet,
+Je backupsysteem
+
+=== The HTML ===
+
+Mnemosynce — Backuprapport
+Mnemosynce
+Backuprapport
+Hallo,
+Zo ging je laatste backup.
+Taak
+Duur
+Bak
+Opr
+Ver
+Laatst gelukt
+docs
+00:02:00
+✓
+00:01:05
+✓
+00:01:05
+✗
+00:01:05
+0 d
+photos
+00:02:00
+✗
+00:01:05
+✗
+00:01:05
+✗
+n.v.t.
+5 d
+music
+00:02:00
+✓
+00:01:05
+✓
+00:01:05
+✓
+00:01:05
+0 d
+Wat er misging
+docs, versturen — De externe opslag is niet bereikbaar: nas
+photos, backup — De stap is mislukt: rsync: [sender] send_files failed to open "/data/a & b.jpg": Permission denied (13)
+Eerdere backups die niet zijn afgemaakt
+music — De backup die begon op 13 mrt 2027 21:40 UTC is onderbroken tijdens de stap versturen
+photos — De geplande backup van 13 mrt 2027 21:40 UTC is niet gemaakt: de vorige backup van de taak liep nog
+Controles van snapshots sinds het laatste rapport
+docs 2027-03-14 vergeleken met de externe opslag, 14 mrt 2027 21:40 UTC — Vergeleken met de externe opslag: 15 verschillen: 1 ontbrekend, 1 extra, 1 anders (de eerste 3 staan in de lijst); 1.234 bestanden, 1,2 GB gelezen
+docs 2027-03-13 vergeleken met de bron, 14 mrt 2027 21:40 UTC — Gelijk aan de bron: 1.234 bestanden, 1,2 GB aan beide kanten gelezen
+Uitleg bij de stappen
+Bak — Maakt een lokale snapshot, met hardlinks van rsync
+Opr — Ruimt oude snapshots op volgens de bewaarregels
+Ver — Verstuurt alles via SSH naar de externe opslag
+Laatst gelukt — Dagen sinds de laatste backup die helemaal gelukt is
+Verstuurd door Mnemosynce — je backup is in goede handen.

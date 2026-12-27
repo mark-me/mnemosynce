@@ -1,25 +1,30 @@
 """The language of the emails: each one word for word in English and Dutch, and who sends them
-uses the ``language`` of the configuration. The report after a run is in ``test_email_reports``.
+uses the ``language`` of the configuration.
 
 ``tests/emails`` has what each email says. After a change of a text, write them again and read what
 is different::
 
     uv run --extra dev python -m tests.test_language_of_emails
 """
+import io
 import re
+import zipfile
 from email import message_from_string
 from email.header import decode_header, make_header
 
 import pytest
 import yaml
 
+import backup_server.main as main_module
 from backup_server.config_problem import STATE_FILE, read_and_tell
 from backup_server.database import LOCAL, REMOTE, LogDB
 from backup_server.language import languages, speaking
 from backup_server.mail_server import MailServer
 from tests.email_samples import DAY, FAULTS, FOLDER, FULL, NOW, SAMPLES, parts, says
+from tests.helpers import make_step, make_task_status
 from web import store as store_module
 from web import weekly_summary
+from web.messages import stored
 from web.monthly_check import tell_checks
 from web.stale import check_stale
 from web.store import check_one
@@ -155,6 +160,50 @@ def test_the_weekly_summary_is_in_the_language(app_in, sent, monkeypatch, caplog
     assert weekly_summary.check_summary(app, NOW)
     assert _subjects(sent) == [subject] and last in parts(sent[0])[0]
     assert "overzicht" not in caplog.text
+
+
+def _attached(mail) -> dict[str, dict[str, bytes]]:
+    """The files that are attached, with what each has in it."""
+    found = {}
+    for part in mail.get_payload():
+        if part.get_content_maintype() == "application":
+            with zipfile.ZipFile(io.BytesIO(part.get_payload(decode=True))) as packed:
+                found[part.get_param("Name")] = {n: packed.read(n) for n in packed.namelist()}
+    return found
+
+
+WHY = "Remote destination not reachable: nas"
+RSYNC = 'The step failed: rsync: [sender] send_files failed to open "/a": Permission denied (13)'
+
+
+@pytest.mark.parametrize("code, subject, line", [
+    (None, "Backup FAILED", f"docs, sync: {WHY}"),
+    ("nl", "Backup MISLUKT", "docs, versturen: De externe opslag is niet bereikbaar: nas"),
+    ("xx", "Backup FAILED", f"docs, sync: {WHY}")])
+def test_the_report_is_in_the_language_and_the_attached_logs_are_not(
+        app, tmp_path, sent, caplog, code, subject, line):
+    """As ``main()`` does it, from the web UI and from the command line."""
+    caplog.set_level("INFO")
+    log, run = tmp_path / "sync.log", tmp_path / "run.json"
+    log.write_text("rsync said this")
+    run.write_text('{"message": "The sync failed"}')
+    status = make_task_status("docs", False, [
+        {**make_step("backup", False), "skip_reason": RSYNC},
+        {**make_step("sync", False, log), "skip_reason": WHY}])
+    config = {"email_sender": "me@example.com", "email_report": "you@example.com",
+              "email_admin": "", "language": code}
+    with LogDB(str(tmp_path / "log.db")) as db:
+        main_module._report(config, MAIL, db, [status], run)
+    assert _subjects(sent) == [subject]
+    plain, html = parts(sent[0])
+    assert line in plain and line.split(": ", 1)[1] in html
+    assert "[sender] send_files failed to open" in plain
+    assert _attached(sent[0]) == {"sync.zip": {"sync.log": b"rsync said this"},
+                                  "run.zip": {"run.json": b'{"message": "The sync failed"}'}}
+    assert "mislukt" not in caplog.text.lower() and "Sent back-up report" in caplog.text
+    if code == "nl":        # the same words as in the web UI
+        with app.test_request_context(headers={"Accept-Language": "nl"}):
+            assert stored(WHY) in plain and stored(RSYNC) in plain
 
 
 @pytest.mark.parametrize("code, subject, line, end", [
