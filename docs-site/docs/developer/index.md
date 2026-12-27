@@ -16,9 +16,12 @@ mnemosynce/
 │   │   ├── config_file.py             # Reads and validates backup_config.yml
 │   │   ├── database.py                # The run history in SQLite (LogDB)
 │   │   ├── dumps.py                   # Writes the dump command from a database and its names
+│   │   ├── look.py                    # One look in a source, for all that is looked for
 │   │   ├── look_in_source.py          # Lists a source and reads first bytes, here and over SSH
 │   │   ├── recognise.py               # Finds the databases and apps in a source
 │   │   ├── proposals.py               # What to do about each of those
+│   │   ├── virtual_disks.py           # Finds the large virtual disks in a source
+│   │   ├── large_files.py             # Finds the large files that keep changing in the snapshots
 │   │   ├── space.py                   # Counts where the space goes, locally and over SSH
 │   │   ├── retention.py               # Which snapshots are kept, for the script and the pages
 │   │   ├── pins.py                    # The pinned snapshots of a task, for the scripts and the pages

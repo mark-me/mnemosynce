@@ -42,7 +42,7 @@ Below the source in the task form, next to the databases that were found:
 
 ### What is a candidate
 
-- **From the snapshots, once there are at least 3.** A file of 1 GB or more that differs from the snapshot before in at least half of the last 7. This is what really happened, so it needs no guess, and it tells what the copies take.
+- **From the snapshots, once there are at least 3.** A file of 1 GB or more that differs from the snapshot before in at least half of the last 7, and at least twice. Of a file that is newer than that, only the snapshots that have it count. This is what really happened, so it needs no guess, and it tells what the copies take.
 - **From the source, when there are fewer.** A file of 1 GB or more that is a virtual disk, by its name and its first bytes, such as `.qcow2`, `.vmdk`, `.vdi` or `.vhdx`. It then says that the file *probably* changes every day, and what it would take in a week.
 - **Large and new is not enough.** A film that came yesterday is large and changed lately, and will never change again. It is not named.
 - **A file with another name each day** is not one either, such as an export with the date in its name: the retention removes those as it does everything.

@@ -1,7 +1,7 @@
 """What to do about a database or an app in a source: a dump or a command before the backup, and
 what to leave out, from the recipes of the user guide.
 
-``propose(look, task)`` gives a ``Proposal`` for each that ``recognise.look()`` found, for the
+``propose(look, task)`` gives a ``Proposal`` for each that ``look.look()`` found, for the
 task form to show and to fill in. ``tests/test_proposals.py`` keeps the commands and the
 patterns here the same as in the guide.
 """
@@ -10,7 +10,8 @@ import posixpath
 from dataclasses import dataclass, field
 
 from .dumps import DATABASES, dump_errors, dump_path, each_before, is_dump_settings, rsync_literal
-from .recognise import KINDS, Found, Look
+from .look import Look
+from .recognise import KINDS, Found
 from .remote import remote
 
 # The page of the user guide with the recipe of each

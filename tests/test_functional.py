@@ -25,7 +25,7 @@ import pytest
 from backup_server.backup_task import BackupTask
 from backup_server.check import ADDED, DIFFERENT, REMOTE, SOURCE, Check
 from backup_server.database import LogDB
-from backup_server.recognise import look
+from backup_server.look import look
 from backup_server.restore import Restore
 from backup_server.stop import StopSignal
 from backup_server.store_marker import MARKER
@@ -267,13 +267,15 @@ def test_a_look_in_a_source_on_another_machine(ssh_server, tmp_path):
     make = "import sqlite3, sys; sqlite3.connect(sys.argv[1]).execute('CREATE TABLE t (a)')"
     ssh_server.sh(f"""mkdir -p "{source}/shop/global" "{source}/notes" "{source}/shut" &&
         touch "{source}/shop/PG_VERSION" "{source}/shop/global/pg_control" &&
-        python3 -c "{make}" "{source}/notes/my notes.db" && chmod 0 "{source}/shut" """)
+        python3 -c "{make}" "{source}/notes/my notes.db" && chmod 0 "{source}/shut" &&
+        printf 'QFI\\373' > "{source}/my vm.qcow2" && truncate -s 3G "{source}/my vm.qcow2" """)
     task = {"name": "x", "dir_source": ssh_server.location(source)}
     result = look(task, ssh_config=ssh_server.ssh_config)
     assert result.error is None and result.in_time and result.docker == "none"
     assert [(one.kind, one.path) for one in result.found] == [
         ("postgres", "shop"), ("sqlite", "notes/my notes.db")]
     assert result.unread == ["shut"]
+    assert [(disk.path, disk.size) for disk in result.disks] == [("my vm.qcow2", 3 * 1024 ** 3)]
     left_out = look({**task, "excludes": ["/shop/", "*.db"]}, ssh_config=ssh_server.ssh_config)
     assert left_out.found == []
     gone = look({**task, "dir_source": ssh_server.location("/nope")},

@@ -620,7 +620,8 @@ def _empty_source() -> Callable[[], None]:
 
 def _databases_in_the_source() -> Callable[[], None]:
     """A look in the source of a task finds two databases, as over SSH with the use of Docker."""
-    from backup_server.recognise import Container, Found, Look
+    from backup_server.look import Look
+    from backup_server.recognise import Container, Found
     from web import found_in_source
 
     look = found_in_source.look
@@ -639,7 +640,7 @@ def _databases_in_the_source() -> Callable[[], None]:
 
 def _databases_in_the_tasks() -> Callable[[], None]:
     """The same in the task of the laptop only; the others have none."""
-    from backup_server.recognise import Look
+    from backup_server.look import Look
     from web import found_in_source
 
     undo = _databases_in_the_source()

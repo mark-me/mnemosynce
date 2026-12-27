@@ -1,7 +1,7 @@
 """Look in the source of a task, on this machine or another: which folders and files are there,
 and what the first bytes of some files are. It only reads.
 
-What is looked for is up to the caller, such as ``recognise.py`` for databases and apps:
+What is looked for is up to the caller, such as ``look.py``:
 
 - ``rules(signs, names)`` and ``list_source()``: rsync lists the source with what the task leaves
   out, so the list is of what a backup would copy, on this machine and over SSH alike; rsync is
@@ -50,7 +50,8 @@ def is_near(folder: str) -> bool:
 class Listing:
     """What is in a source, each path from there."""
 
-    files: set[str] = field(default_factory=set)
+    #: With the length of each in bytes
+    files: dict[str, int] = field(default_factory=dict)
     #: "" is the source itself
     folders: set[str] = field(default_factory=set)
     #: The folders that may not be read
@@ -62,7 +63,7 @@ class Listing:
 
 
 # drwxr-xr-x          4,096 2026/12/26 17:00:00 the name
-_ENTRY_RE = re.compile(r"([-d])\S{9,} +[\d,.]+ \d{4}/\d\d/\d\d \d\d:\d\d:\d\d (.+)")
+_ENTRY_RE = re.compile(r"([-d])\S{9,} +([\d,.]+) \d{4}/\d\d/\d\d \d\d:\d\d:\d\d (.+)")
 _UNREAD_RE = re.compile(r'rsync: .*opendir "(.*)" failed: Permission denied')
 
 
@@ -119,8 +120,11 @@ def list_source(source: str, excludes: list[str], only: list[str], ssh_config: P
         lines = lines[:-1]  # cut off in the middle
     for line in lines:
         if match := _ENTRY_RE.fullmatch(line):
-            path = re.sub(r"\\#([0-7]{3})", lambda code: chr(int(code[1], 8)), match[2])
-            (listing.folders if match[1] == "d" else listing.files).add("" if path == "." else path)
+            path = re.sub(r"\\#([0-7]{3})", lambda code: chr(int(code[1], 8)), match[3])
+            if match[1] == "d":
+                listing.folders.add("" if path == "." else path)
+            else:
+                listing.files[path] = int(re.sub(r"\D", "", match[2]))
     if not listing.folders:
         listing.error = (what_went_wrong(result) if listing.in_time
                          else f"no answer within {timeout:g} seconds")

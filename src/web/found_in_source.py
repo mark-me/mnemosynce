@@ -1,7 +1,7 @@
 """What was found in the source of a task, for a page: the databases and apps in it with what to
 do about them, in the language of the page.
 
-``backup_server.recognise`` looks and ``backup_server.proposals`` says what to do; the texts are
+``backup_server.look`` looks and ``backup_server.proposals`` says what to do; the texts are
 here. ``look_in(task)`` gives what ``static/js/look_in_source.js`` shows on the task form.
 """
 
@@ -11,8 +11,8 @@ from flask import current_app
 
 from backup_server import proposals
 from backup_server.config_file import exclude_list
+from backup_server.look import Look, look
 from backup_server.proposals import Proposal, propose
-from backup_server.recognise import Look, look
 from backup_server.remote import remote
 from web.config_file import read_config
 from web.docs import docs_url
