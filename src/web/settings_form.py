@@ -23,6 +23,7 @@ from backup_server.config_file import (
     summary_time,
 )
 from backup_server.language import ENGLISH, languages
+from web import retention_form
 from web.config_text import join_location, number, set_settings, split_location
 
 # The settings the form shows, in the order a file has them
@@ -30,7 +31,8 @@ EMAIL_FIELDS = ("email_sender", "email_report", "email_admin")
 REPORT_DEFAULTS = {"email_when": DEFAULT_EMAIL_WHEN, "email_summary_day": DEFAULT_SUMMARY_DAY,
                    "email_summary_time": DEFAULT_SUMMARY_TIME}
 FIELDS = ("dir_backup_local", "dir_backup_remote", *EMAIL_FIELDS, "language",
-          "store_warning_days", "sync_bandwidth_limit", "monthly_check", *REPORT_DEFAULTS)
+          "store_warning_days", "sync_bandwidth_limit", "retention", "monthly_check",
+          *REPORT_DEFAULTS)
 
 
 # The settings the first step of the setup wizard asks for
@@ -118,6 +120,7 @@ def settings_values(form, current: dict | None = None) -> dict:
     values["store_warning_days"] = number(get("store_warning_days"))
     limit = get("sync_bandwidth_limit")
     values["sync_bandwidth_limit"] = 0 if limit == "0" else (limit or None)
+    values["retention"] = retention_form.setting(form, current or {})
     if not get("monthly_check"):
         values["monthly_check"] = False
     else:
@@ -172,6 +175,7 @@ def form_values(config: dict | None) -> dict:
         "language": language if (language := text("language")) in languages() else ENGLISH,
         "store_warning_days": text("store_warning_days"),
         "sync_bandwidth_limit": text("sync_bandwidth_limit"),
+        **retention_form.form_values(config),
         "monthly_check": "" if config.get("monthly_check", True) is False else "on",
         **_shown_report_values(config),
     }

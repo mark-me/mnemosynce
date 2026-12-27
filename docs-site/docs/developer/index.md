@@ -70,6 +70,8 @@ mnemosynce/
 │       ├── config_file.py             # Reading backup_config.yml, and what is wrong with it
 │       ├── config_save.py             # Checking and saving the configuration, for every page
 │       ├── config_forms.py            # What the forms do around that, for their page and the wizard
+│       ├── keeping_less.py            # The snapshots that go when the configuration keeps less
+│       ├── retention_form.py          # The numbers of the retention as form fields
 │       ├── config_text.py             # Writing settings into the file, and what the forms share
 │       ├── i18n.py                    # The language of a page, dates and numbers
 │       ├── messages.py                # What the engine says, in the language of the page

@@ -43,6 +43,10 @@
   {{ csrf_field() }}
   {{ editor.field(raw_yaml) }}
 
+  {% if confirm %}
+  {% set cancel_url = url_for("setup.step_config") %}
+  {% include "web/_confirm_save.html" %}
+  {% else %}
   <div class="d-flex flex-wrap gap-2 align-items-center">
     {% if back_to_forms %}
     <a href="{{ url_for('setup.step_stores') }}" class="btn btn-outline-secondary">
@@ -58,6 +62,7 @@
       </a>
     {% endif %}
   </div>
+  {% endif %}
 </form>
 {% endblock %}
 

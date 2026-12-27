@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.9.0](../roadmap.md#v190) | In progress | [#334](https://github.com/mark-me/mnemosynce/issues/334) | [Retention policy](../../user/retention.md), [How long a snapshot is kept](retention-in-snapshots.md), [Pin a snapshot](pin-a-snapshot.md) |
+| [v1.9.0](../roadmap.md#v190) | Done | [#334](https://github.com/mark-me/mnemosynce/issues/334) | [Retention policy](../../user/retention.md), [How long a snapshot is kept](retention-in-snapshots.md), [Pin a snapshot](pin-a-snapshot.md) |
 
 ## Why
 
@@ -69,10 +69,10 @@ tasks:
 
 ## Done when
 
-- [ ] A configuration without `retention` keeps exactly the same snapshots as before, on every day of several years, in a test
-- [ ] The policy for all tasks and that of a task decide what is removed, here and on the remote store
-- [ ] The rules are in one place, and every page that shows them follows the policy of the task
-- [ ] A clock that is far ahead is noticed with every policy, and a policy with few snapshots gives no false alarm
-- [ ] The General page and the task form set it, and name what would be removed before a save, with a keyboard and a screen reader too
-- [ ] The configuration editor and putting a version back name it as well
-- [ ] The guide describes it, with screenshots, and the web UI has it in Dutch
+- [x] A configuration without `retention` keeps exactly the same snapshots as before, on every day of several years, in a test
+- [x] The policy for all tasks and that of a task decide what is removed, here and on the remote store
+- [x] The rules are in one place, and every page that shows them follows the policy of the task
+- [x] A clock that is far ahead is noticed with every policy, and a policy with few snapshots gives no false alarm
+- [x] The General page and the task form set it, and name what would be removed before a save, with a keyboard and a screen reader too
+- [x] The configuration editor and putting a version back name it as well
+- [x] The guide describes it, with screenshots, and the web UI has it in Dutch

@@ -15,7 +15,12 @@ Old snapshots are removed by themselves, so the disk does not fill up. After eac
 
 ## :lucide-sliders-horizontal: Your own numbers {#your-own-numbers}
 
-`retention` in the [configuration](configuration.md) says how many days, weeks, months and years count, for all tasks and for one:
+How many days, weeks, months and years count, you set under **What is kept**, in *More settings*:
+
+- on [the General page](configuration.md#the-general-page), for all tasks;
+- in [the task form](configuration.md#the-task-form), for one task.
+
+An empty field shows the number that counts. In the [configuration](configuration.md) it is `retention`:
 
 ```yaml
 retention:          # for every task
@@ -41,9 +46,14 @@ tasks:
 - **A period without a backup counts too**: `daily: 7` is the last 7 days, not the last 7 snapshots.
 - **Something else than a whole number is refused**, when you save and when a backup starts.
 
-!!! warning "Keeping less removes snapshots for good"
+### Before you keep less {#keeping-less}
 
-    The next backup of the task removes every snapshot that no rule keeps any more, from the local store and then from the remote store. Until that backup runs you can put the old numbers back. After it, higher numbers bring nothing back: they count from the snapshots there are.
+A save that keeps less first names, per task, the snapshots that the next backup removes. Nothing is saved until you click **Save and keep less**. The General page, the task form, the YAML editor and putting [an earlier version](configuration.md#the-history-of-the-configuration) back all ask it. A save that removes nothing does not ask.
+
+![The question before a save that keeps less, with the snapshots that would go per task](../images/screens/keep-less-light.webp#only-light){ .screenshot loading=lazy }
+![The question before a save that keeps less, with the snapshots that would go per task](../images/screens/keep-less-dark.webp#only-dark){ .screenshot loading=lazy }
+
+The save itself removes nothing either. The next backup of the task does, from the local store and then from the remote store. Until it runs, you can put the old numbers back. After it, higher numbers bring nothing back: they count from the snapshots there are.
 
 !!! warning "Going back to a version before v1.9.0"
 

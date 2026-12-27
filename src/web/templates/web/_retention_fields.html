@@ -1,0 +1,14 @@
+{# How many snapshots stay: the fields web.retention_form reads. counts are the numbers that
+   count for an empty field (a backup_server.retention.Policy). #}
+{% macro retention_fields(values, counts, hint_id) -%}
+<div class="row g-2" style="max-width: 32rem">
+  {% for rule, label in [("daily", _("Days")), ("weekly", _("Weeks")), ("monthly", _("Months")), ("yearly", _("Years"))] %}
+  <div class="col-6 col-sm-3">
+    <label class="form-label small mb-1" for="keep-{{ rule }}">{{ label }}</label>
+    <input type="text" inputmode="numeric" class="form-control" id="keep-{{ rule }}" name="keep_{{ rule }}"
+           value="{{ values['keep_' ~ rule] }}" placeholder="{{ counts[rule] }}" autocomplete="off"
+           aria-describedby="{{ hint_id }}">
+  </div>
+  {% endfor %}
+</div>
+{%- endmacro %}

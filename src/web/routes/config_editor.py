@@ -29,7 +29,7 @@ from web.config_file import (
     read_file,
     tasks_of,
 )
-from web.config_forms import editor_text
+from web.config_forms import editor_text, to_confirm
 from web.config_save import config_errors, save_config, why_not_saved
 from web.i18n import _
 from web.routes.setup_wizard import refused_config
@@ -89,7 +89,8 @@ def save():
     """Validate and persist posted YAML configuration from the editor form.
 
     This runs structural checks on the submitted YAML, redisplaying the
-    editor with error messages when validation fails, or writes the new
+    editor with error messages when validation fails, or with the snapshots
+    that would go when it keeps less, or writes the new
     configuration to disk and redirects back to the editor on success. The
     editor of the setup wizard posts here too, and is shown again itself.
 
@@ -98,9 +99,11 @@ def save():
         for invalid input, or a redirect response after a successful save.
     """
     raw = request.form.get("raw_yaml", "")
-    if errors := why_not_saved(raw):
+    errors = why_not_saved(raw)
+    confirm = None if errors else to_confirm(raw)
+    if errors or confirm:
         if request.args.get("next") == "setup.step_config":
-            return refused_config(raw, errors)
+            return refused_config(raw, errors, confirm)
         for error in errors:
             flash(escape(error), "danger")
         return render_template(
@@ -108,6 +111,7 @@ def save():
             raw_yaml=raw,
             file_exists=_config_path().exists(),
             errors=errors,
+            confirm=confirm,
             dump_commands=_dump_commands(raw),
         ), 422
 
@@ -157,14 +161,20 @@ def _version_or_404(version_id: str) -> str:
 @login_required
 def history_version(version_id: str):
     """A version: what putting it back changes in the configuration as it is
-    now, and whether it still passes the checks."""
+    now, whether it still passes the checks, and the snapshots that would go."""
     text = _version_or_404(version_id)
+    errors = config_errors(text)
+    confirm = None if errors else to_confirm(text)
+    return _render_version(version_id, text, errors, confirm and {**confirm, "first": True})
+
+
+def _render_version(version_id: str, text: str, errors: list[str], confirm: dict | None):
     config = _config_path()
     now = read_file(current_app).text
     version = next(v for v in history.versions(config) if v["id"] == version_id)
     version["shown"] = show_unix(version["time"], seconds=True)
     return render_template("web/config_version.html", version=version, raw_yaml=text,
-                           change=history.change(now, text), errors=config_errors(text))
+                           change=history.change(now, text), errors=errors, confirm=confirm)
 
 
 @bp.route("/history/<version_id>/restore", methods=["POST"])
@@ -176,6 +186,8 @@ def history_restore(version_id: str):
         for error in errors:
             flash(escape(error), "danger")
         return redirect(url_for("config_editor.history_version", version_id=version_id))
+    if confirm := to_confirm(text):
+        return _render_version(version_id, text, [], confirm), 422
     return save_config(text, "restore", _("The earlier version is put back."),
                        done="config_editor.history_list")
 

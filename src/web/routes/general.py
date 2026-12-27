@@ -7,8 +7,8 @@ POST /general/check   — the form checked as it is typed, as JSON
 As the task form, it writes the file through the checks and the save of the
 configuration editor (``web.config_save``).
 ``web.settings_form`` writes the settings into the file and leaves the rest of
-it as it was. Another store has consequences for the snapshots: the page says
-them, and asks before it writes one.
+it as it was. Another store and keeping less have consequences for the snapshots: the page says
+them, and asks before it writes that.
 
 The page also opens when setup was finished once and the file cannot be used
 any more, as it says what is wrong with it.
@@ -28,10 +28,11 @@ from flask import (
 )
 
 from backup_server.config_file import DEFAULT_STORE_WARNING_DAYS, WEEKDAYS
+from backup_server.retention import Policy
 from web import more_settings, settings_form
 from web.auth import login_required
 from web.config_file import read_file
-from web.config_forms import settings_notes, store_to_confirm, written_settings
+from web.config_forms import removal_notes, settings_notes, to_confirm, written_settings
 from web.config_save import save_config
 from web.i18n import _
 from web.mail import server_label
@@ -62,13 +63,14 @@ def _render(values: dict | None, errors: list[str], status: int = 200,
         "web/general.html",
         values=shown,
         more_text=more_settings.of_settings(shown),
-        more_open=_more_is_wrong(shown, errors),
+        more_open=_more_is_wrong(shown, errors) or bool(confirm and confirm["removed"]),
         errors=errors,
         confirm=confirm,
         problem={"text": file.problem, "line": file.line} if file.error else None,
         logins=[location["target"] for location in remote_locations(file.settings)],
         default_days=DEFAULT_STORE_WARNING_DAYS,
         weekdays=WEEKDAYS,
+        counts=Policy(),
         mail_server=server_label(app),
         **notifications(app),
     ), status
@@ -90,14 +92,14 @@ def index():
 @login_required
 @_finished_once
 def save():
-    """Write the settings, checked as a save in the editor is. Another store
-    is written only after it was confirmed."""
+    """Write the settings, checked as a save in the editor is. Another store,
+    and numbers that keep less, are written only after that was confirmed."""
     written, errors = written_settings(request.form)
     values = {key: request.form.get(key, "") for key in settings_form.form_values(None)}
     if written is None or errors:
         return _render(values, errors, 422)
-    if confirm := store_to_confirm(written):
-        return _render(values, [], 422, confirm)
+    if confirm := to_confirm(written, stores=True):
+        return _render(values, [], 422, {**confirm, "notes": settings_notes(written)})
     return save_config(written, "settings_form", _("General settings saved."), done="general.index")
 
 
@@ -111,4 +113,5 @@ def check():
     return jsonify({"errors": errors, "next_runs": [],
                     "more": {"text": more_settings.of_settings(request.form),
                              "wrong": _more_is_wrong(request.form, errors)},
-                    "notes": settings_notes(written) if written and not errors else []})
+                    "notes": settings_notes(written) + removal_notes(written)
+                    if written and not errors else []})

@@ -146,16 +146,16 @@ With `enabled: false` the schedule is kept but does not run. In a task, that swi
 
 ## :lucide-sliders-horizontal: The General page
 
-**Settings → :lucide-sliders-horizontal: General** has a form for the settings that concern every task: the local and the remote store, the email addresses, when reports are emailed, the days before the local store is full at which you are warned, the bandwidth limit of the sync and the monthly check. Each has a short line on how to fill it in; the question mark behind it leads to more.
+**Settings → :lucide-sliders-horizontal: General** has a form for the settings that concern every task: the local and the remote store, the email addresses, when reports are emailed, the days before the local store is full at which you are warned, the bandwidth limit of the sync, how many snapshots stay and the monthly check. Each has a short line on how to fill it in; the question mark behind it leads to more.
 
 ![The General page, with the form for the settings of every task](../images/screens/general-light.webp#only-light){ .screenshot loading=lazy }
 ![The General page, with the form for the settings of every task](../images/screens/general-dark.webp#only-dark){ .screenshot loading=lazy }
 
-- **More settings** holds what you rarely set: the warning before the store is full, the bandwidth limit of the sync and the monthly check. It is folded, says what is set in it, such as *Speed limit 5M*, or *Everything as standard*, and opens by itself when something in it is wrong.
+- **More settings** holds what you rarely set: the warning before the store is full, the bandwidth limit of the sync, [what is kept](retention.md#your-own-numbers) and the monthly check. It is folded, says what is set in it, such as *Speed limit 5M*, or *Everything as standard*, and opens by itself when something in it is wrong.
 - **Email** can be switched off: no email is sent then, and a save takes the addresses out of the configuration.
 - **A field left empty** is taken out of the configuration, so its default counts.
 - **The remote store** is a folder on this server, or a login and a folder on another machine; the machines already in the configuration are offered. Another machine leads to the connection test after the save.
-- **A changed store** is written only after you confirm it, as [the snapshots do not move along](#another-store).
+- **A changed store** is written only after you confirm it, as [the snapshots do not move along](#another-store). So are numbers that [keep less](retention.md#keeping-less).
 - **When reports are emailed** can be chosen while email is off too: the choice counts once email is on. The day and time are for the weekly summary. See [email reports](notifications.md#email-reports).
 - **When the tasks run** is set on the [Schedule page](scheduling.md).
 - **The mail server and the notifications** have a card below the form, which names what is set and tests it. The test email uses the addresses as they were saved, so save a changed address first. You change the server and the service [where you start Mnemosynce](notifications.md#the-mail-server).
@@ -179,7 +179,7 @@ sudo rsync -aH --numeric-ids /old/store/ /new/store/
 
 ## :lucide-square-pen: The task form
 
-**Settings → :lucide-list-checks: Tasks** lists the tasks, each with **Edit**, and **Add a task**. The form shows every field of a task, each with a short line on how to fill it in: the name, the source, the excludes, what runs before the backup and the schedule, and under **More settings** the bandwidth limit of its sync and when it counts as late. It writes the same `backup_config.yml` as the YAML editor, so a task saved in the form is in the editor, and the other way round.
+**Settings → :lucide-list-checks: Tasks** lists the tasks, each with **Edit**, and **Add a task**. The form shows every field of a task, each with a short line on how to fill it in: the name, the source, the excludes, what runs before the backup and the schedule, and under **More settings** the bandwidth limit of its sync, [what is kept](retention.md#your-own-numbers) and when it counts as late. It writes the same `backup_config.yml` as the YAML editor, so a task saved in the form is in the editor, and the other way round.
 
 ![The task form, editing a task](../images/screens/task-form-light.webp#only-light){ .screenshot loading=lazy }
 ![The task form, editing a task](../images/screens/task-form-dark.webp#only-dark){ .screenshot loading=lazy }
@@ -188,9 +188,9 @@ sudo rsync -aH --numeric-ids /old/store/ /new/store/
 - **Databases and apps in the source** are named below it, with [what to do about them](databases/index.md#found-in-the-source): *Use this* fills in the dump and what to leave out.
 - **Before the backup**: nothing, a [ready-made database dump](databases/index.md#ready-made-dump-settings), with only the names that database takes, or a command of your own, with a time limit. A dump makes a consistent copy of a database, which the backup then takes. **Add another** is for [more than one](databases/index.md#more-than-one), and **Remove** takes one out; they run in the order they are in, and the time limit is for all of them.
 - **The schedule**: the global one, one of its own, which goes before the global one, or none, so the task runs only when you start it. The next runs show below it.
-- **More settings** is folded, as most tasks need nothing in it. It says what is set in it, such as *Late after 3 days*, and opens by itself when something in it is wrong. Closed, it is saved the same.
+- **More settings** is folded, as most tasks need nothing in it. It says what is set in it, such as *Late after 3 days*, and opens by itself when something in it is wrong. Closed, it is saved the same. An empty number under *What is kept* follows the General page, and shows the number that counts.
 
-**Checked as you type**, with the same checks and messages as a save in the YAML editor: a name another task has, a value that is not valid. The form also says when a local folder is not there, and when Mnemosynce has no trusted host key for the machine yet, with a link to the Machines page. A save is refused for the same reasons as in the editor.
+**Checked as you type**, with the same checks and messages as a save in the YAML editor: a name another task has, a value that is not valid. The form also says when a local folder is not there, and when Mnemosynce has no trusted host key for the machine yet, with a link to the Machines page. A save is refused for the same reasons as in the editor, and one that [keeps less](retention.md#keeping-less) is confirmed first.
 
 **The rest of the file stays as it was**: its comments, the order of the tasks and fields, and fields the form does not show, also within the task. Only what you changed is written again, in a list only the items you changed. Going from one command or database before the backup to more, or back to one, writes that field again, without the comments within it. A comment on a line of its own stays when you delete the task below it.
 
@@ -285,7 +285,7 @@ Every save of the configuration is kept: from the editor, the General page, the 
 ![The history of the configuration: each version with what it changed](../images/screens/config-history-light.webp#only-light){ .screenshot loading=lazy }
 ![The history of the configuration: each version with what it changed](../images/screens/config-history-dark.webp#only-dark){ .screenshot loading=lazy }
 
-**:lucide-rotate-ccw: Back to this version** shows what putting that version back changes in the configuration as it is now. **Put this version back** then saves it, with the same checks as a save in the editor: it becomes the newest version, and can be undone in its turn. A version that no longer passes the checks, for example because a field it uses has since been renamed, shows why and cannot be put back as it is; **Open in the editor** opens it to fix, and nothing is written until you save.
+**:lucide-rotate-ccw: Back to this version** shows what putting that version back changes in the configuration as it is now. **Put this version back** then saves it, with the same checks as a save in the editor. When that version [keeps less](retention.md#keeping-less), the page names the snapshots that would go. Once put back, it is the newest version, and can be undone in its turn. A version that no longer passes the checks, for example because a field it uses has since been renamed, shows why and cannot be put back as it is; **Open in the editor** opens it to fix, and nothing is written until you save.
 
 An edit of `backup_config.yml` outside Mnemosynce, such as with a text editor on the server, is kept too: before the next save, a file that differs from the last version kept is kept first, marked *Changed outside Mnemosynce*. The first save keeps the file as it was found, before the history began.
 

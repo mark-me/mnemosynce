@@ -1,6 +1,7 @@
 {% extends "web/base.html" %}
 {% import "web/_help.html" as help %}
 {% import "web/_more.html" as more %}
+{% from "web/_retention_fields.html" import retention_fields %}
 {% import "web/_connection_tests.html" as tests %}
 {% set help_page = "user/configuration" %}
 {% set help_anchor = "the-general-page" %}
@@ -83,6 +84,12 @@
     {{ help.field_hint("bandwidth-hint", _("Per second, such as 500K or 5M, for each task without a limit of its own. Empty: no limit."),
             "user/configuration", "the-bandwidth-of-the-sync", _("The speed of the sync in the documentation")) }}
   </div>
+  <fieldset class="mb-3" id="retention">
+    <legend class="form-label fw-semibold fs-6">{{ _("What is kept") }}</legend>
+    {{ retention_fields(values, counts, "retention-hint") }}
+    {{ help.field_hint("retention-hint", _("The first of each week, month and year stays; 0 for none. Empty: the number shown."),
+            "user/retention", "your-own-numbers", _("What is kept in the documentation")) }}
+  </fieldset>
   <div>
     <div class="form-check form-switch mb-1">
       <input class="form-check-input" type="checkbox" role="switch" id="monthly-check" name="monthly_check" value="on"

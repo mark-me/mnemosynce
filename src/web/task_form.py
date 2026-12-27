@@ -23,6 +23,7 @@ import re
 
 from backup_server.config_file import exclude_list
 from backup_server.dumps import DATABASES, each_before
+from web import retention_form
 from web.config_text import (
     add_task,
     delete_task,
@@ -34,7 +35,7 @@ from web.config_text import (
 
 # The task fields the form shows, in the order a new task gets them
 FIELDS = ("name", "dir_source", "excludes", "before_backup", "before_backup_timeout",
-          "schedule", "sync_bandwidth_limit", "stale_after_days")
+          "schedule", "sync_bandwidth_limit", "retention", "stale_after_days")
 
 # The fields the setup wizard asks for
 SETUP_FIELDS = ("name", "dir_source", "excludes", "before_backup", "before_backup_timeout")
@@ -159,6 +160,7 @@ def task_values(form, current: dict | None = None, global_cron: str | None = Non
 
     limit = get("sync_bandwidth_limit")
     values["sync_bandwidth_limit"] = 0 if limit == "0" else (limit or None)
+    values["retention"] = retention_form.setting(form, current)
     values["stale_after_days"] = number(get("stale_after_days"))
     return values
 
@@ -207,6 +209,7 @@ def form_values(task: dict | None) -> dict:
         "cron": DEFAULT_CRON,
         "sync_bandwidth_limit": str(task["sync_bandwidth_limit"])
         if task.get("sync_bandwidth_limit") is not None else "",
+        **retention_form.form_values(task),
         "stale_after_days": str(task.get("stale_after_days") or ""),
     }
     before = [one["before_backup"] for one in each_before(task)] or [None]
