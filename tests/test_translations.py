@@ -77,7 +77,9 @@ def test_every_text_is_in_the_file(part, language):
     assert wanted - there == set(), "not in the file"
     assert there - wanted == set(), "no longer in the code"
     assert [m.id for m in ALL_TEXTS[part] if m.id
-            and m.auto_comments != catalog[m.id].auto_comments] == [], "an explanation changed"
+            # A long one is on more lines in the file
+            and " ".join(m.auto_comments) != " ".join(catalog[m.id].auto_comments)
+            ] == [], "an explanation changed"
 
 
 def test_a_translator_sees_the_explanation_of_a_text():
@@ -189,6 +191,17 @@ def test_a_language_is_too_early_until_its_release(german, monkeypatch):
     assert _too_early({"de": "1.10.0"}, "1.9.0") == ["de"]
     assert _too_early({"de": "1.10.0"}, "1.10.0") == []
     assert _too_early({"de": "1.10.0", "fr": "1.11.0"}, "1.10.0") == ["fr"], "without a file"
+
+
+def test_a_file_is_written_as_weblate_does(german):
+    """A line is not wrapped, or each translation there would change the whole file."""
+    catalog = Catalog(locale="de", header_comment="# Translated by somebody")
+    catalog.add("A long text " * 20, "Ein langer Text " * 20)
+    update.write(update.WEB, "de", catalog)
+    written = update.WEB.path("de").read_text(encoding="utf-8")
+    assert f'msgstr "{"Ein langer Text " * 20}"\n' in written
+    assert written.startswith("# Translated by somebody\n"), "who is named in it stays"
+    assert written.endswith('"\n') and not written.endswith("\n\n")
 
 
 def test_a_damaged_translation_is_found_in_a_language_that_is_not_complete():

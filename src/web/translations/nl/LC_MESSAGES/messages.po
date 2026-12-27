@@ -35,12 +35,8 @@ msgid "The configuration file is not text in UTF-8: save it as UTF-8 on the serv
 msgstr "Het configuratiebestand is geen tekst in UTF-8: sla het op de server op als UTF-8."
 
 #: src/web/config_file.py
-msgid ""
-"The configuration file cannot be read: check on the server that it is a file, and that Mnemosynce"
-" may read it."
-msgstr ""
-"Het configuratiebestand is niet te lezen: controleer op de server of het een bestand is, en of "
-"Mnemosynce het mag lezen."
+msgid "The configuration file cannot be read: check on the server that it is a file, and that Mnemosynce may read it."
+msgstr "Het configuratiebestand is niet te lezen: controleer op de server of het een bestand is, en of Mnemosynce het mag lezen."
 
 #: src/web/config_file.py
 msgid "The configuration has a value that cannot be read, such as a date that does not exist."
@@ -52,12 +48,8 @@ msgstr "Fout in de YAML: de tekst is geen geldige YAML."
 
 #: src/web/config_file.py
 #, python-format
-msgid ""
-"YAML syntax error on line %(line)s, column %(column)s: check the indentation, a missing colon, or"
-" a quote that is not closed."
-msgstr ""
-"Fout in de YAML op regel %(line)s, kolom %(column)s: let op het inspringen, een ontbrekende "
-"dubbele punt of een aanhalingsteken dat niet is gesloten."
+msgid "YAML syntax error on line %(line)s, column %(column)s: check the indentation, a missing colon, or a quote that is not closed."
+msgstr "Fout in de YAML op regel %(line)s, kolom %(column)s: let op het inspringen, een ontbrekende dubbele punt of een aanhalingsteken dat niet is gesloten."
 
 #: src/web/config_forms.py
 msgid "Fill in who the emails are from and who gets the reports, or switch email off."
@@ -68,31 +60,18 @@ msgid "Fill in the time of the weekly summary."
 msgstr "Vul de tijd van de wekelijkse samenvatting in."
 
 #: src/web/config_forms.py
-msgid ""
-"The settings cannot be written into the configuration as it is. Change them in the configuration "
-"editor."
-msgstr ""
-"De instellingen kunnen niet in de configuratie worden geschreven zoals die nu is. Wijzig ze in de"
-" configuratie-editor."
+msgid "The settings cannot be written into the configuration as it is. Change them in the configuration editor."
+msgstr "De instellingen kunnen niet in de configuratie worden geschreven zoals die nu is. Wijzig ze in de configuratie-editor."
 
 #: src/web/config_forms.py
 #, python-format
-msgid ""
-"The snapshots stay in %(old)s: they are not moved, and Mnemosynce no longer shows or cleans them "
-"up. The next backup starts from nothing in %(new)s and copies every file again."
-msgstr ""
-"De snapshots blijven in %(old)s staan: ze worden niet verplaatst, en Mnemosynce toont ze niet "
-"meer en ruimt ze niet meer op. De volgende backup begint in %(new)s bij nul en kopieert elk "
-"bestand opnieuw."
+msgid "The snapshots stay in %(old)s: they are not moved, and Mnemosynce no longer shows or cleans them up. The next backup starts from nothing in %(new)s and copies every file again."
+msgstr "De snapshots blijven in %(old)s staan: ze worden niet verplaatst, en Mnemosynce toont ze niet meer en ruimt ze niet meer op. De volgende backup begint in %(new)s bij nul en kopieert elk bestand opnieuw."
 
 #: src/web/config_forms.py
 #, python-format
-msgid ""
-"The second copies stay in %(old)s: they are not moved, and no longer cleaned up. The next backup "
-"sends every snapshot of the local store to %(new)s, which can take long."
-msgstr ""
-"De tweede kopieën blijven in %(old)s staan: ze worden niet verplaatst en niet meer opgeruimd. De "
-"volgende backup stuurt elke snapshot van de lokale opslag naar %(new)s, en dat kan lang duren."
+msgid "The second copies stay in %(old)s: they are not moved, and no longer cleaned up. The next backup sends every snapshot of the local store to %(new)s, which can take long."
+msgstr "De tweede kopieën blijven in %(old)s staan: ze worden niet verplaatst en niet meer opgeruimd. De volgende backup stuurt elke snapshot van de lokale opslag naar %(new)s, en dat kan lang duren."
 
 #: src/web/config_forms.py
 #, python-format
@@ -100,22 +79,17 @@ msgid "There is no task '%(task)s' in the configuration any more."
 msgstr "Taak '%(task)s' staat niet meer in de configuratie."
 
 #: src/web/config_forms.py
-msgid ""
-"The task cannot be written into the configuration as it is. Open the configuration editor to fix "
-"the file."
-msgstr ""
-"De taak kan niet in de configuratie worden gezet zoals die nu is. Open de configuratie-editor om "
-"het bestand te herstellen."
+msgid "The task cannot be written into the configuration as it is. Open the configuration editor to fix the file."
+msgstr "De taak kan niet in de configuratie worden gezet zoals die nu is. Open de configuratie-editor om het bestand te herstellen."
 
 #: src/web/config_forms.py
 #, python-format
 msgid "Mnemosynce has no trusted host key for %(host)s yet: trust it and test the connection."
-msgstr ""
-"Mnemosynce heeft nog geen vertrouwde hostsleutel voor %(host)s: vertrouw die en test de "
-"verbinding."
+msgstr "Mnemosynce heeft nog geen vertrouwde hostsleutel voor %(host)s: vertrouw die en test de verbinding."
 
-#: src/web/config_forms.py src/web/routes/setup_wizard.py src/web/templates/web/base.html
-#: src/web/templates/web/machines.html src/web/templates/web/wizard_machines.html
+#: src/web/config_forms.py src/web/routes/setup_wizard.py
+#: src/web/templates/web/base.html src/web/templates/web/machines.html
+#: src/web/templates/web/wizard_machines.html
 msgid "Machines"
 msgstr "Machines"
 
@@ -196,43 +170,27 @@ msgstr "%(what)s: de cron-expressie '%(cron)s' moet precies 5 velden hebben: min
 
 #: src/web/config_save.py
 #, python-format
-msgid ""
-"%(what)s: the cron expression '%(cron)s' is not valid: each field takes a number in its range, a "
-"list, a range or *: minute 0-59, hour 0-23, day 1-31, month 1-12, weekday 0-6."
-msgstr ""
-"%(what)s: de cron-expressie '%(cron)s' klopt niet: in elk veld komt een getal binnen het bereik, "
-"een lijst, een reeks of *: minuut 0-59, uur 0-23, dag 1-31, maand 1-12, weekdag 0-6."
+msgid "%(what)s: the cron expression '%(cron)s' is not valid: each field takes a number in its range, a list, a range or *: minute 0-59, hour 0-23, day 1-31, month 1-12, weekday 0-6."
+msgstr "%(what)s: de cron-expressie '%(cron)s' klopt niet: in elk veld komt een getal binnen het bereik, een lijst, een reeks of *: minuut 0-59, uur 0-23, dag 1-31, maand 1-12, weekdag 0-6."
 
 #: src/web/config_save.py
 #, python-format
 msgid "%(what)s needs enabled: true to run, or enabled: false to keep it without running."
-msgstr ""
-"%(what)s heeft enabled: true nodig om te lopen, of enabled: false om het te bewaren zonder dat "
-"het loopt."
+msgstr "%(what)s heeft enabled: true nodig om te lopen, of enabled: false om het te bewaren zonder dat het loopt."
 
 #: src/web/config_save.py
 #, python-format
-msgid ""
-"Folder not found: \"%(path)s\" (%(field)s). Check the path, and in Docker that the folder is "
-"mounted in the container."
-msgstr ""
-"Map niet gevonden: \"%(path)s\" (%(field)s). Controleer het pad, en in Docker of de map aan de "
-"container is gekoppeld."
+msgid "Folder not found: \"%(path)s\" (%(field)s). Check the path, and in Docker that the folder is mounted in the container."
+msgstr "Map niet gevonden: \"%(path)s\" (%(field)s). Controleer het pad, en in Docker of de map aan de container is gekoppeld."
 
 #: src/web/config_save.py
 #, python-format
-msgid ""
-"Folder not found: \"%(path)s\" (task \"%(task)s\"). Check the path, and in Docker that the folder"
-" is mounted in the container."
-msgstr ""
-"Map niet gevonden: \"%(path)s\" (taak \"%(task)s\"). Controleer het pad, en in Docker of de map "
-"aan de container is gekoppeld."
+msgid "Folder not found: \"%(path)s\" (task \"%(task)s\"). Check the path, and in Docker that the folder is mounted in the container."
+msgstr "Map niet gevonden: \"%(path)s\" (taak \"%(task)s\"). Controleer het pad, en in Docker of de map aan de container is gekoppeld."
 
 #: src/web/config_save.py
 msgid "Configuration saved. It names other machines than before: test the connections below again."
-msgstr ""
-"De configuratie is opgeslagen. Er staan andere machines in dan eerst: test hieronder de "
-"verbindingen opnieuw."
+msgstr "De configuratie is opgeslagen. Er staan andere machines in dan eerst: test hieronder de verbindingen opnieuw."
 
 #: src/web/config_save.py
 msgid "Configuration saved successfully."
@@ -244,9 +202,7 @@ msgstr "Het algemene schema"
 
 #: src/web/csrf.py
 msgid "The page was open too long or came from elsewhere. Reload it and try again."
-msgstr ""
-"De pagina stond te lang open of kwam ergens anders vandaan. Laad de pagina opnieuw en probeer het"
-" nog eens."
+msgstr "De pagina stond te lang open of kwam ergens anders vandaan. Laad de pagina opnieuw en probeer het nog eens."
 
 #: src/web/dashboard_data.py
 msgid "remote store"
@@ -367,12 +323,8 @@ msgid "A copy of these files while it runs may not work after a restore."
 msgstr "Een kopie van deze bestanden terwijl het draait, werkt na terugzetten misschien niet."
 
 #: src/web/found_in_source.py
-msgid ""
-"It makes a dump of its database by itself, every night at 02:00 unless you changed that. Run this"
-" task after it, and leave out what it can make again."
-msgstr ""
-"Immich maakt zelf een dump van de database, elke nacht om 02:00 tenzij je dat hebt veranderd. "
-"Laat deze taak daarna lopen, en sla over wat Immich opnieuw kan maken."
+msgid "It makes a dump of its database by itself, every night at 02:00 unless you changed that. Run this task after it, and leave out what it can make again."
+msgstr "Immich maakt zelf een dump van de database, elke nacht om 02:00 tenzij je dat hebt veranderd. Laat deze taak daarna lopen, en sla over wat Immich opnieuw kan maken."
 
 #: src/web/found_in_source.py
 msgid "Its database takes a script on that machine, which is in the guide."
@@ -380,42 +332,23 @@ msgstr "De database vraagt een script op die machine; dat staat in de documentat
 
 #: src/web/found_in_source.py
 msgid "It makes an export of itself, and a task backs up that folder: the guide has it."
-msgstr ""
-"De app maakt een export van zichzelf en een taak maakt een backup van die map: zie de "
-"documentatie."
+msgstr "De app maakt een export van zichzelf en een taak maakt een backup van die map: zie de documentatie."
 
 #: src/web/found_in_source.py
-msgid ""
-"Mnemosynce runs without Docker and database tools on this server, so it cannot make the dump "
-"here. Give the source as a folder on another machine, with a login on this same server."
-msgstr ""
-"Mnemosynce draait op deze server zonder Docker en databaseprogramma's en kan de dump hier dus "
-"niet maken. Geef de bron op als een map op een andere machine, met een login op deze zelfde "
-"server."
+msgid "Mnemosynce runs without Docker and database tools on this server, so it cannot make the dump here. Give the source as a folder on another machine, with a login on this same server."
+msgstr "Mnemosynce draait op deze server zonder Docker en databaseprogramma's en kan de dump hier dus niet maken. Geef de bron op als een map op een andere machine, met een login op deze zelfde server."
 
 #: src/web/found_in_source.py
-msgid ""
-"The source is its data folder, which has no place for a dump. Make a folder for the dumps, and "
-"use that as the source."
-msgstr ""
-"De bron is de gegevensmap van de database, en daarin is geen plaats voor een dump. Maak een map "
-"voor de dumps en gebruik die als bron."
+msgid "The source is its data folder, which has no place for a dump. Make a folder for the dumps, and use that as the source."
+msgstr "De bron is de gegevensmap van de database, en daarin is geen plaats voor een dump. Maak een map voor de dumps en gebruik die als bron."
 
 #: src/web/found_in_source.py
-msgid ""
-"Its container has no user and database of its own in its settings, which the dump needs: the "
-"guide has the command to adapt."
-msgstr ""
-"De container heeft geen eigen gebruiker en database in de instellingen, en die heeft de dump "
-"nodig: in de documentatie staat de opdracht om aan te passen."
+msgid "Its container has no user and database of its own in its settings, which the dump needs: the guide has the command to adapt."
+msgstr "De container heeft geen eigen gebruiker en database in de instellingen, en die heeft de dump nodig: in de documentatie staat de opdracht om aan te passen."
 
 #: src/web/found_in_source.py
-msgid ""
-"Its name or folder has a character that the settings do not take: the guide has the command to "
-"adapt."
-msgstr ""
-"In de naam of de map staat een teken dat de instellingen niet aannemen: in de documentatie staat "
-"de opdracht om aan te passen."
+msgid "Its name or folder has a character that the settings do not take: the guide has the command to adapt."
+msgstr "In de naam of de map staat een teken dat de instellingen niet aannemen: in de documentatie staat de opdracht om aan te passen."
 
 #: src/web/found_in_source.py
 msgid "A Redis that is only a cache needs no dump."
@@ -426,28 +359,16 @@ msgid "Mnemosynce can make a consistent copy before each backup, and leave the f
 msgstr "Mnemosynce kan vóór elke backup een kloppende kopie maken en de bestanden zelf overslaan."
 
 #: src/web/found_in_source.py
-msgid ""
-"Mnemosynce can make a consistent copy before each backup. The name of the container in the "
-"command is an example: change it to yours."
-msgstr ""
-"Mnemosynce kan vóór elke backup een kloppende kopie maken. De naam van de container in de "
-"opdracht is een voorbeeld: verander die in de jouwe."
+msgid "Mnemosynce can make a consistent copy before each backup. The name of the container in the command is an example: change it to yours."
+msgstr "Mnemosynce kan vóór elke backup een kloppende kopie maken. De naam van de container in de opdracht is een voorbeeld: verander die in de jouwe."
 
 #: src/web/found_in_source.py
-msgid ""
-"The name of its container is not known, as this login may not use Docker. The dump needs that "
-"right, which is as much as root on that machine."
-msgstr ""
-"De naam van de container is niet bekend, want deze login mag Docker niet gebruiken. De dump heeft"
-" dat recht nodig, en dat is evenveel als root op die machine."
+msgid "The name of its container is not known, as this login may not use Docker. The dump needs that right, which is as much as root on that machine."
+msgstr "De naam van de container is niet bekend, want deze login mag Docker niet gebruiken. De dump heeft dat recht nodig, en dat is evenveel als root op die machine."
 
 #: src/web/found_in_source.py
-msgid ""
-"There is no Docker on that machine for this login: without a container, the dump runs on the "
-"machine itself."
-msgstr ""
-"Er is op die machine geen Docker voor deze login: zonder container loopt de dump op de machine "
-"zelf."
+msgid "There is no Docker on that machine for this login: without a container, the dump runs on the machine itself."
+msgstr "Er is op die machine geen Docker voor deze login: zonder container loopt de dump op de machine zelf."
 
 #: src/web/found_in_source.py
 msgid "No running container was found that uses this folder."
@@ -477,7 +398,8 @@ msgid "Database"
 msgstr "Database"
 
 #: src/web/found_in_source.py src/web/templates/web/_before_block.html
-#: src/web/templates/web/_connection_tests.html src/web/templates/web/_machines.html
+#: src/web/templates/web/_connection_tests.html
+#: src/web/templates/web/_machines.html
 msgid "User"
 msgstr "Gebruiker"
 
@@ -494,12 +416,8 @@ msgstr "Overslaan"
 #, python-format
 msgid "%(task)s: the next backup removes %(num)s snapshot. You see which before it is saved."
 msgid_plural "%(task)s: the next backup removes %(num)s snapshots. You see which before it is saved."
-msgstr[0] ""
-"%(task)s: de volgende backup verwijdert %(num)s snapshot. Je ziet welke voordat het wordt "
-"opgeslagen."
-msgstr[1] ""
-"%(task)s: de volgende backup verwijdert %(num)s snapshots. Je ziet welke voordat het wordt "
-"opgeslagen."
+msgstr[0] "%(task)s: de volgende backup verwijdert %(num)s snapshot. Je ziet welke voordat het wordt opgeslagen."
+msgstr[1] "%(task)s: de volgende backup verwijdert %(num)s snapshots. Je ziet welke voordat het wordt opgeslagen."
 
 #: src/web/large_in_source.py
 msgid "Not decided yet"
@@ -521,12 +439,8 @@ msgstr "%(path)s wordt steeds opnieuw bewaard"
 
 #: src/web/large_in_source.py
 #, python-format
-msgid ""
-"It takes %(size)s, and changed in %(changed)s of the last %(compared)s snapshots. Its copies take"
-" %(copies)s on the local store, and as much on the remote store."
-msgstr ""
-"Het neemt %(size)s in, en was veranderd in %(changed)s van de laatste %(compared)s snapshots. De "
-"kopieën nemen %(copies)s in op de lokale opslag, en net zoveel op de externe opslag."
+msgid "It takes %(size)s, and changed in %(changed)s of the last %(compared)s snapshots. Its copies take %(copies)s on the local store, and as much on the remote store."
+msgstr "Het neemt %(size)s in, en was veranderd in %(changed)s van de laatste %(compared)s snapshots. De kopieën nemen %(copies)s in op de lokale opslag, en net zoveel op de externe opslag."
 
 #: src/web/large_in_source.py
 #, python-format
@@ -535,20 +449,12 @@ msgstr "%(path)s is een virtuele schijf"
 
 #: src/web/large_in_source.py
 #, python-format
-msgid ""
-"It is %(size)s, and probably changes every day. Each snapshot then keeps it as a whole: %(week)s "
-"in a week, on each store."
-msgstr ""
-"Het is %(size)s, en verandert waarschijnlijk elke dag. Elke snapshot bewaart het dan in zijn "
-"geheel: %(week)s in een week, op elke opslag."
+msgid "It is %(size)s, and probably changes every day. Each snapshot then keeps it as a whole: %(week)s in a week, on each store."
+msgstr "Het is %(size)s, en verandert waarschijnlijk elke dag. Elke snapshot bewaart het dan in zijn geheel: %(week)s in een week, op elke opslag."
 
 #: src/web/large_in_source.py
-msgid ""
-"Do you want to leave it out? There is then no backup of this file. Snapshots that have it keep it"
-" until they are removed."
-msgstr ""
-"Wil je het weglaten? Dan is er geen backup van dit bestand. Snapshots die het hebben, houden het "
-"tot ze worden opgeruimd."
+msgid "Do you want to leave it out? There is then no backup of this file. Snapshots that have it keep it until they are removed."
+msgstr "Wil je het weglaten? Dan is er geen backup van dit bestand. Snapshots die het hebben, houden het tot ze worden opgeruimd."
 
 #: src/web/large_in_source.py
 msgid "What else you can do"
@@ -681,12 +587,8 @@ msgstr "'%(name)s' is geen gebruikersnaam: die begint niet met een streepje, en 
 
 #: src/web/routes/connections.py
 #, python-format
-msgid ""
-"'%(name)s' is not the name or address of a machine: it cannot start with a dash, or have a space,"
-" / or @ in it."
-msgstr ""
-"'%(name)s' is geen naam of adres van een machine: dat begint niet met een streepje, en er staat "
-"geen spatie, / of @ in."
+msgid "'%(name)s' is not the name or address of a machine: it cannot start with a dash, or have a space, / or @ in it."
+msgstr "'%(name)s' is geen naam of adres van een machine: dat begint niet met een streepje, en er staat geen spatie, / of @ in."
 
 #: src/web/routes/connections.py
 #, python-format
@@ -731,20 +633,12 @@ msgid "Connect to %(server)s"
 msgstr "Verbinden met %(server)s"
 
 #: src/web/routes/connections.py
-msgid ""
-"No connection: check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, and that this server can reach the "
-"mail server."
-msgstr ""
-"Geen verbinding: controleer SMTP_HOST, SMTP_PORT en SMTP_SECURITY, en of deze server bij de "
-"mailserver kan."
+msgid "No connection: check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, and that this server can reach the mail server."
+msgstr "Geen verbinding: controleer SMTP_HOST, SMTP_PORT en SMTP_SECURITY, en of deze server bij de mailserver kan."
 
 #: src/web/routes/connections.py
-msgid ""
-"No encrypted connection: check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, and that this server can "
-"reach the mail server."
-msgstr ""
-"Geen versleutelde verbinding: controleer SMTP_HOST, SMTP_PORT en SMTP_SECURITY, en of deze server"
-" bij de mailserver kan."
+msgid "No encrypted connection: check SMTP_HOST, SMTP_PORT and SMTP_SECURITY, and that this server can reach the mail server."
+msgstr "Geen versleutelde verbinding: controleer SMTP_HOST, SMTP_PORT en SMTP_SECURITY, en of deze server bij de mailserver kan."
 
 #: src/web/routes/connections.py
 #, python-format
@@ -757,12 +651,8 @@ msgid "Send test email to %(address)s"
 msgstr "Een testmail versturen naar %(address)s"
 
 #: src/web/routes/connections.py
-msgid ""
-"The mail server refused the message: it may need a login, or not take mail from this machine, "
-"from email_sender or for this recipient."
-msgstr ""
-"De mailserver weigerde het bericht. Misschien is een aanmelding nodig, of neemt de server geen "
-"mail aan van deze machine, van email_sender of voor deze ontvanger."
+msgid "The mail server refused the message: it may need a login, or not take mail from this machine, from email_sender or for this recipient."
+msgstr "De mailserver weigerde het bericht. Misschien is een aanmelding nodig, of neemt de server geen mail aan van deze machine, van email_sender of voor deze ontvanger."
 
 #: src/web/routes/connections.py
 msgid "Logging in failed: check email_sender and the Gmail app password."
@@ -791,12 +681,8 @@ msgstr "De hostsleutel van '%(host)s' wordt al vertrouwd."
 
 #: src/web/routes/connections.py
 #, python-format
-msgid ""
-"No host key found for '%(host)s': check the name, and that the machine is on and SSH runs there. "
-"The server log has the details."
-msgstr ""
-"Geen hostsleutel gevonden voor '%(host)s': controleer de naam, en of de machine aan staat en SSH "
-"er loopt. In het log van de server staat meer."
+msgid "No host key found for '%(host)s': check the name, and that the machine is on and SSH runs there. The server log has the details."
+msgstr "Geen hostsleutel gevonden voor '%(host)s': controleer de naam, en of de machine aan staat en SSH er loopt. In het log van de server staat meer."
 
 #: src/web/routes/connections.py
 msgid "Could not write the trusted host keys file; the server log has the details."
@@ -864,7 +750,8 @@ msgstr "Meldingen staan uit: stel de omgevingsvariabelen NOTIFY_SERVICE en NOTIF
 msgid "Send a test notification through %(service)s"
 msgstr "Een testmelding versturen via %(service)s"
 
-#: src/web/routes/connections.py src/web/routes/machines.py src/web/static/js/machines.js
+#: src/web/routes/connections.py src/web/routes/machines.py
+#: src/web/static/js/machines.js
 msgid "Host is required."
 msgstr "Vul de host in."
 
@@ -938,9 +825,7 @@ msgstr "Algemeen schema opgeslagen, maar uitgeschakeld."
 
 #: src/web/routes/schedule.py
 msgid "Not saved: the configuration could not be read or written. The server log has the details."
-msgstr ""
-"Niet opgeslagen: de configuratie kon niet worden gelezen of geschreven. In het logboek van de "
-"server staan de details."
+msgstr "Niet opgeslagen: de configuratie kon niet worden gelezen of geschreven. In het logboek van de server staan de details."
 
 #: src/web/routes/schedule.py
 msgid "Not saved: the configuration cannot be changed as it is."
@@ -956,12 +841,8 @@ msgstr "Algemeen schema verwijderd."
 
 #: src/web/routes/schedule.py
 #, python-format
-msgid ""
-"The mail server %(server)s refused the login of %(user)s: the password in the environment "
-"variables is wrong, or no longer valid."
-msgstr ""
-"De mailserver %(server)s weigerde de aanmelding van %(user)s: het wachtwoord in de "
-"omgevingsvariabelen klopt niet of is niet meer geldig."
+msgid "The mail server %(server)s refused the login of %(user)s: the password in the environment variables is wrong, or no longer valid."
+msgstr "De mailserver %(server)s weigerde de aanmelding van %(user)s: het wachtwoord in de omgevingsvariabelen klopt niet of is niet meer geldig."
 
 #: src/web/routes/schedule.py
 #, python-format
@@ -984,14 +865,11 @@ msgstr "Er is geen taak '%(task)s' in de configuratie."
 
 #: src/web/routes/schedule.py
 #, python-format
-msgid ""
-"Fix the mail settings, and test them in <a href=\"%(url)s\" class=\"alert-link\">Settings → "
-"General</a> before running a backup."
-msgstr ""
-"Herstel de mailinstellingen en test ze in <a href=\"%(url)s\" class=\"alert-link\">Instellingen →"
-" Algemeen</a> voordat je een backup start."
+msgid "Fix the mail settings, and test them in <a href=\"%(url)s\" class=\"alert-link\">Settings → General</a> before running a backup."
+msgstr "Herstel de mailinstellingen en test ze in <a href=\"%(url)s\" class=\"alert-link\">Instellingen → Algemeen</a> voordat je een backup start."
 
-#: src/web/routes/schedule.py src/web/templates/web/general.html src/web/templates/web/machines.html
+#: src/web/routes/schedule.py src/web/templates/web/general.html
+#: src/web/templates/web/machines.html
 msgid "Open the configuration editor"
 msgstr "Open de configuratie-editor"
 
@@ -1000,12 +878,8 @@ msgid "Setup is not finished yet: there is no task to back up."
 msgstr "De installatie is nog niet klaar: er is nog geen taak."
 
 #: src/web/routes/setup_wizard.py
-msgid ""
-"Setup could not be saved as finished: the data folder is not writable. The server log has the "
-"details."
-msgstr ""
-"Kon niet bewaren dat de installatie klaar is: in de gegevensmap kan niet worden geschreven. In "
-"het log van de server staat meer."
+msgid "Setup could not be saved as finished: the data folder is not writable. The server log has the details."
+msgstr "Kon niet bewaren dat de installatie klaar is: in de gegevensmap kan niet worden geschreven. In het log van de server staat meer."
 
 #: src/web/routes/setup_wizard.py
 msgid "Fill in the folder of the local store."
@@ -1040,16 +914,17 @@ msgstr "Vul de map in waarvan je een backup wilt."
 msgid "Task '%(task)s' saved."
 msgstr "Taak '%(task)s' is opgeslagen."
 
-#: src/web/routes/setup_wizard.py src/web/templates/web/base.html src/web/templates/web/dashboard.html
-#: src/web/templates/web/schedule.html src/web/templates/web/task_form.html
-#: src/web/templates/web/tasks.html src/web/templates/web/transfer_review.html
+#: src/web/routes/setup_wizard.py src/web/templates/web/base.html
+#: src/web/templates/web/dashboard.html src/web/templates/web/schedule.html
+#: src/web/templates/web/task_form.html src/web/templates/web/tasks.html
+#: src/web/templates/web/transfer_review.html
 #: src/web/templates/web/wizard_tasks.html
 msgid "Tasks"
 msgstr "Taken"
 
-#: src/web/routes/setup_wizard.py src/web/templates/web/base.html src/web/templates/web/schedule.html
-#: src/web/templates/web/task_form.html src/web/templates/web/tasks.html
-#: src/web/templates/web/wizard_schedule.html
+#: src/web/routes/setup_wizard.py src/web/templates/web/base.html
+#: src/web/templates/web/schedule.html src/web/templates/web/task_form.html
+#: src/web/templates/web/tasks.html src/web/templates/web/wizard_schedule.html
 msgid "Schedule"
 msgstr "Schema"
 
@@ -1082,9 +957,7 @@ msgstr "Kies waarmee je de snapshot wilt vergelijken."
 
 #: src/web/routes/snapshots.py
 msgid "A backup, a restore or a check is running; try again when it has finished."
-msgstr ""
-"Er wordt een backup gemaakt, iets teruggezet of gecontroleerd; probeer het opnieuw als dat klaar "
-"is."
+msgstr "Er wordt een backup gemaakt, iets teruggezet of gecontroleerd; probeer het opnieuw als dat klaar is."
 
 #: src/web/routes/snapshots.py
 msgid "A backup, a restore or a check of this task is running; try again when it has finished."
@@ -1175,20 +1048,16 @@ msgstr "Algemeen: %(cron)s"
 
 #: src/web/routes/tasks.py
 #, python-format
-msgid ""
-"Renaming starts the task afresh as '%(new)s': a new task folder and a new run history. The "
-"snapshots of '%(old)s' stay where they are, under the old name, until you remove them."
-msgstr ""
-"Met een andere naam begint de taak opnieuw als '%(new)s': met een nieuwe map en een nieuwe "
-"geschiedenis. De snapshots van '%(old)s' blijven staan waar ze staan, onder de oude naam, tot je "
-"ze verwijdert."
+msgid "Renaming starts the task afresh as '%(new)s': a new task folder and a new run history. The snapshots of '%(old)s' stay where they are, under the old name, until you remove them."
+msgstr "Met een andere naam begint de taak opnieuw als '%(new)s': met een nieuwe map en een nieuwe geschiedenis. De snapshots van '%(old)s' blijven staan waar ze staan, onder de oude naam, tot je ze verwijdert."
 
 #: src/web/routes/tasks.py
 #, python-format
 msgid "Task '%(task)s' deleted; its snapshots are kept."
 msgstr "Taak '%(task)s' is verwijderd; de snapshots blijven bewaard."
 
-#: src/web/routes/tasks.py src/web/templates/web/schedule.html src/web/templates/web/task_form.html
+#: src/web/routes/tasks.py src/web/templates/web/schedule.html
+#: src/web/templates/web/task_form.html
 msgid "Not scheduled"
 msgstr "Niet gepland"
 
@@ -1197,20 +1066,12 @@ msgid "ADMIN_USER and ADMIN_PASSWORD, the login of the web UI"
 msgstr "ADMIN_USER en ADMIN_PASSWORD, waarmee je hier inlogt"
 
 #: src/web/routes/transfer.py
-msgid ""
-"The mail server: SMTP_HOST with SMTP_USER and SMTP_PASSWORD or SMTP_PASSWORD_FILE, or with "
-"SMTP_LOGIN; or GMAIL_PASSWORD"
-msgstr ""
-"De mailserver: SMTP_HOST met SMTP_USER en SMTP_PASSWORD of SMTP_PASSWORD_FILE, of met SMTP_LOGIN;"
-" of GMAIL_PASSWORD"
+msgid "The mail server: SMTP_HOST with SMTP_USER and SMTP_PASSWORD or SMTP_PASSWORD_FILE, or with SMTP_LOGIN; or GMAIL_PASSWORD"
+msgstr "De mailserver: SMTP_HOST met SMTP_USER en SMTP_PASSWORD of SMTP_PASSWORD_FILE, of met SMTP_LOGIN; of GMAIL_PASSWORD"
 
 #: src/web/routes/transfer.py
-msgid ""
-"The notifications: NOTIFY_SERVICE with NOTIFY_URL and NOTIFY_TOKEN, or their _FILE variants, and "
-"WEB_URL"
-msgstr ""
-"De meldingen: NOTIFY_SERVICE met NOTIFY_URL en NOTIFY_TOKEN, of de varianten daarvan met _FILE, "
-"en WEB_URL"
+msgid "The notifications: NOTIFY_SERVICE with NOTIFY_URL and NOTIFY_TOKEN, or their _FILE variants, and WEB_URL"
+msgstr "De meldingen: NOTIFY_SERVICE met NOTIFY_URL en NOTIFY_TOKEN, of de varianten daarvan met _FILE, en WEB_URL"
 
 #: src/web/routes/transfer.py
 msgid "SECRET_KEY, which signs the logins"
@@ -1325,7 +1186,8 @@ msgstr "Vastgezet: blijft tot je hem losmaakt"
 msgid "Kept until %(day)s"
 msgstr "Bewaard tot en met %(day)s"
 
-#. the rule that keeps a snapshot of each day, and the ones after it for a week, month and year
+#. the rule that keeps a snapshot of each day, and the ones after it for a
+#. week, month and year
 #: src/web/snapshot_chart.py src/web/templates/web/_kept.html
 msgid "Daily"
 msgstr "Dagelijks"
@@ -1384,7 +1246,8 @@ msgstr "Mislukt:"
 msgid "Testing…"
 msgstr "Testen…"
 
-#: src/web/static/js/connection_steps.js src/web/templates/web/_connection_tests.html
+#: src/web/static/js/connection_steps.js
+#: src/web/templates/web/_connection_tests.html
 msgid "Run test"
 msgstr "Testen"
 
@@ -1407,20 +1270,21 @@ msgstr "klaar om %(time)s"
 msgid "Waiting"
 msgstr "Wacht"
 
-#: src/web/static/js/dashboard.js src/web/static/js/progress.js src/web/templates/web/_history.html
-#: src/web/templates/web/activity.html src/web/templates/web/dashboard.html
+#: src/web/static/js/dashboard.js src/web/static/js/progress.js
+#: src/web/templates/web/_history.html src/web/templates/web/activity.html
+#: src/web/templates/web/dashboard.html
 #: src/web/templates/web/snapshot_check.html
 msgid "Running"
 msgstr "Bezig"
 
-#: src/web/static/js/dashboard.js src/web/static/js/progress.js src/web/templates/web/activity.html
-#: src/web/templates/web/dashboard.html
+#: src/web/static/js/dashboard.js src/web/static/js/progress.js
+#: src/web/templates/web/activity.html src/web/templates/web/dashboard.html
 msgid "Stopping…"
 msgstr "Stoppen…"
 
 #: src/web/static/js/dashboard.js src/web/templates/web/dashboard.html
-#: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
-#: src/web/templates/web/tasks.html
+#: src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_list.html src/web/templates/web/tasks.html
 msgid "Stop"
 msgstr "Stoppen"
 
@@ -1476,9 +1340,9 @@ msgstr "Map maken"
 msgid "Scanning…"
 msgstr "Zoeken…"
 
-#: src/web/static/js/machines.js src/web/static/js/progress.js src/web/static/js/wizard_machines.js
-#: src/web/templates/web/_history.html src/web/templates/web/activity.html
-#: src/web/templates/web/dashboard.html
+#: src/web/static/js/machines.js src/web/static/js/progress.js
+#: src/web/static/js/wizard_machines.js src/web/templates/web/_history.html
+#: src/web/templates/web/activity.html src/web/templates/web/dashboard.html
 msgid "Failed"
 msgstr "Mislukt"
 
@@ -1619,7 +1483,8 @@ msgstr "Overgeslagen"
 
 #: src/web/static/js/progress.js src/web/templates/web/_history.html
 #: src/web/templates/web/activity.html src/web/templates/web/dashboard.html
-#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_list.html
 msgid "Stopped"
 msgstr "Gestopt"
 
@@ -1839,27 +1704,17 @@ msgstr "Deze backup stoppen?"
 #: src/web/static/js/run_status.js
 #, python-format
 msgid "The snapshot of %(task)s that is being made is removed. Earlier snapshots stay as they are."
-msgstr ""
-"De snapshot van %(task)s die nu wordt gemaakt, wordt verwijderd. Eerdere snapshots blijven zoals "
-"ze zijn."
+msgstr "De snapshot van %(task)s die nu wordt gemaakt, wordt verwijderd. Eerdere snapshots blijven zoals ze zijn."
 
 #: src/web/static/js/run_status.js
 #, python-format
-msgid ""
-"Removing old snapshots of %(task)s finishes first. The new snapshot stays, and the next run sends"
-" it to the remote store."
-msgstr ""
-"Het opruimen van oude snapshots van %(task)s wordt eerst afgemaakt. De nieuwe snapshot blijft, en"
-" de volgende backup verstuurt die naar de externe opslag."
+msgid "Removing old snapshots of %(task)s finishes first. The new snapshot stays, and the next run sends it to the remote store."
+msgstr "Het opruimen van oude snapshots van %(task)s wordt eerst afgemaakt. De nieuwe snapshot blijft, en de volgende backup verstuurt die naar de externe opslag."
 
 #: src/web/static/js/run_status.js
 #, python-format
-msgid ""
-"The new snapshot of %(task)s stays on the local store. The next run sends what is not on the "
-"remote store yet."
-msgstr ""
-"De nieuwe snapshot van %(task)s blijft in de lokale opslag. De volgende backup verstuurt wat nog "
-"niet in de externe opslag staat."
+msgid "The new snapshot of %(task)s stays on the local store. The next run sends what is not on the remote store yet."
+msgstr "De nieuwe snapshot van %(task)s blijft in de lokale opslag. De volgende backup verstuurt wat nog niet in de externe opslag staat."
 
 #: src/web/static/js/run_status.js
 #, python-format
@@ -2097,8 +1952,10 @@ msgid "Looking for databases and large files in the tasks on this machine…"
 msgstr "Zoekt naar databases en grote bestanden in de taken op deze machine…"
 
 #. a button: go to the next step of the setup
-#: src/web/static/js/wizard_machines.js src/web/templates/web/wizard_config.html
-#: src/web/templates/web/wizard_machines.html src/web/templates/web/wizard_stores.html
+#: src/web/static/js/wizard_machines.js
+#: src/web/templates/web/wizard_config.html
+#: src/web/templates/web/wizard_machines.html
+#: src/web/templates/web/wizard_stores.html
 #: src/web/templates/web/wizard_tasks.html
 msgid "Next"
 msgstr "Volgende"
@@ -2149,14 +2006,16 @@ msgstr "Een opdracht"
 msgid "Command"
 msgstr "Opdracht"
 
-#: src/web/templates/web/_before_block.html src/web/templates/web/_connection_tests.html
+#: src/web/templates/web/_before_block.html
+#: src/web/templates/web/_connection_tests.html
 #: src/web/templates/web/_keys.html src/web/templates/web/_machines.html
 #: src/web/templates/web/snapshot_pin.html
 msgid "(optional)"
 msgstr "(optioneel)"
 
 #: src/web/templates/web/_before_block.html src/web/templates/web/_history.html
-#: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_list.html
 #: src/web/templates/web/snapshot_restore.html
 msgid "To"
 msgstr "Naar"
@@ -2166,8 +2025,10 @@ msgstr "Naar"
 msgid "Remove"
 msgstr "Verwijderen"
 
-#: src/web/templates/web/_before_block.html src/web/templates/web/snapshot_compare.html
-#: src/web/templates/web/snapshot_list.html src/web/templates/web/task_space.html
+#: src/web/templates/web/_before_block.html
+#: src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/task_space.html
 msgid "File"
 msgstr "Bestand"
 
@@ -2191,7 +2052,8 @@ msgstr "Tijdslimiet, in seconden"
 msgid "Runs on the machine of the source, right before the backup copies."
 msgstr "Loopt op de machine van de bron, vlak voordat de backup kopieert."
 
-#: src/web/templates/web/_before_fields.html src/web/templates/web/config_editor.html
+#: src/web/templates/web/_before_fields.html
+#: src/web/templates/web/config_editor.html
 msgid "Database settings in the documentation"
 msgstr "Database-instellingen, in de documentatie"
 
@@ -2209,17 +2071,11 @@ msgstr "Geen wijziging."
 
 #: src/web/templates/web/_confirm_save.html
 msgid "Not saved yet: you change where the snapshots go. Above is what that means for the ones you have."
-msgstr ""
-"Nog niet opgeslagen: je wijzigt waar de snapshots naartoe gaan. Hierboven staat wat dat betekent "
-"voor de snapshots die je al hebt."
+msgstr "Nog niet opgeslagen: je wijzigt waar de snapshots naartoe gaan. Hierboven staat wat dat betekent voor de snapshots die je al hebt."
 
 #: src/web/templates/web/_confirm_save.html
-msgid ""
-"Not saved yet: after this, the next backup of each task below removes these snapshots, from both "
-"stores. Nothing brings them back."
-msgstr ""
-"Nog niet opgeslagen: hierna verwijdert de volgende backup van elke taak hieronder deze snapshots,"
-" uit de lokale en de externe opslag. Je krijgt ze niet meer terug."
+msgid "Not saved yet: after this, the next backup of each task below removes these snapshots, from both stores. Nothing brings them back."
+msgstr "Nog niet opgeslagen: hierna verwijdert de volgende backup van elke taak hieronder deze snapshots, uit de lokale en de externe opslag. Je krijgt ze niet meer terug."
 
 #: src/web/templates/web/_confirm_save.html
 msgid "Save both changes"
@@ -2233,13 +2089,16 @@ msgstr "Opslaan met de gewijzigde opslag"
 msgid "Save and keep less"
 msgstr "Opslaan en minder bewaren"
 
-#: src/web/templates/web/_confirm_save.html src/web/templates/web/_stores_email_fields.html
+#: src/web/templates/web/_confirm_save.html
+#: src/web/templates/web/_stores_email_fields.html
 msgid "Changing a store in the documentation"
 msgstr "De opslag wijzigen, in de documentatie"
 
-#: src/web/templates/web/_confirm_save.html src/web/templates/web/config_editor.html
-#: src/web/templates/web/snapshot_pin.html src/web/templates/web/task_delete.html
-#: src/web/templates/web/task_form.html src/web/templates/web/transfer_review.html
+#: src/web/templates/web/_confirm_save.html
+#: src/web/templates/web/config_editor.html
+#: src/web/templates/web/snapshot_pin.html
+#: src/web/templates/web/task_delete.html src/web/templates/web/task_form.html
+#: src/web/templates/web/transfer_review.html
 msgid "Cancel"
 msgstr "Annuleren"
 
@@ -2262,12 +2121,8 @@ msgid "Sends a test email through %(server)s, the mail server set in the environ
 msgstr "Verstuurt een testmail via %(server)s, de mailserver die in de omgevingsvariabelen is ingesteld."
 
 #: src/web/templates/web/_connection_tests.html
-msgid ""
-"Sends a test email through the mail server set in the environment variables. Its settings are not"
-" complete yet: the test says which one is missing."
-msgstr ""
-"Verstuurt een testmail via de mailserver die in de omgevingsvariabelen is ingesteld. De "
-"instellingen zijn nog niet compleet: de test zegt welke ontbreekt."
+msgid "Sends a test email through the mail server set in the environment variables. Its settings are not complete yet: the test says which one is missing."
+msgstr "Verstuurt een testmail via de mailserver die in de omgevingsvariabelen is ingesteld. De instellingen zijn nog niet compleet: de test zegt welke ontbreekt."
 
 #: src/web/templates/web/_connection_tests.html
 msgid "The login and password come from there: you fill in nothing here."
@@ -2285,16 +2140,20 @@ msgstr "Testmail versturen naar"
 msgid "(leave blank to use sender)"
 msgstr "(leeg: naar de afzender)"
 
-#: src/web/templates/web/_connection_tests.html src/web/templates/web/_location_fields.html
-#: src/web/templates/web/_machines.html src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/_connection_tests.html
+#: src/web/templates/web/_location_fields.html
+#: src/web/templates/web/_machines.html
+#: src/web/templates/web/snapshot_compare.html
 msgid "Folder"
 msgstr "Map"
 
-#: src/web/templates/web/_connection_tests.html src/web/templates/web/_machines.html
+#: src/web/templates/web/_connection_tests.html
+#: src/web/templates/web/_machines.html
 msgid "Not tested"
 msgstr "Niet getest"
 
-#: src/web/templates/web/_connection_tests.html src/web/templates/web/_stores_email_fields.html
+#: src/web/templates/web/_connection_tests.html
+#: src/web/templates/web/_stores_email_fields.html
 msgid "Email"
 msgstr "E-mail"
 
@@ -2367,15 +2226,11 @@ msgstr "Tellen vanaf een moment, in de documentatie"
 #: src/web/templates/web/_history.html
 #, python-format
 msgid "Count the backups of %(task)s from now? No backup is deleted: they all stay in the history."
-msgstr ""
-"De backups van %(task)s vanaf nu tellen? Er wordt geen backup verwijderd: ze blijven allemaal in "
-"de geschiedenis."
+msgstr "De backups van %(task)s vanaf nu tellen? Er wordt geen backup verwijderd: ze blijven allemaal in de geschiedenis."
 
 #: src/web/templates/web/_history.html
 msgid "Count the backups of all tasks from now? No backup is deleted: they all stay in the history."
-msgstr ""
-"De backups van alle taken vanaf nu tellen? Er wordt geen backup verwijderd: ze blijven allemaal "
-"in de geschiedenis."
+msgstr "De backups van alle taken vanaf nu tellen? Er wordt geen backup verwijderd: ze blijven allemaal in de geschiedenis."
 
 #: src/web/templates/web/_history.html
 msgid "Count again from now"
@@ -2439,7 +2294,8 @@ msgid "No runs recorded yet."
 msgstr "Er is nog niets gedaan."
 
 #: src/web/templates/web/_history.html src/web/templates/web/dashboard.html
-#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_list.html
 msgid "Interrupted"
 msgstr "Onderbroken"
 
@@ -2447,14 +2303,17 @@ msgstr "Onderbroken"
 msgid "Monthly check"
 msgstr "Maandelijkse controle"
 
-#: src/web/templates/web/_history.html src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/_history.html
+#: src/web/templates/web/snapshot_check.html
 #: src/web/templates/web/snapshot_list.html
 msgid "OK"
 msgstr "OK"
 
 #. the folder a step reads; the header of a column, next to To
-#: src/web/templates/web/_history.html src/web/templates/web/snapshot_compare.html
-#: src/web/templates/web/snapshot_list.html src/web/templates/web/snapshot_restore.html
+#: src/web/templates/web/_history.html
+#: src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_restore.html
 msgid "From"
 msgstr "Van"
 
@@ -2520,9 +2379,9 @@ msgstr "De hosts waar deze sleutel voor is, met spaties ertussen; leeg: elke hos
 msgid "Every host"
 msgstr "Elke host"
 
-#: src/web/templates/web/_key_hosts.html src/web/templates/web/config_editor.html
-#: src/web/templates/web/general.html src/web/templates/web/schedule.html
-#: src/web/templates/web/task_form.html
+#: src/web/templates/web/_key_hosts.html
+#: src/web/templates/web/config_editor.html src/web/templates/web/general.html
+#: src/web/templates/web/schedule.html src/web/templates/web/task_form.html
 msgid "Save"
 msgstr "Opslaan"
 
@@ -2551,12 +2410,8 @@ msgstr "Maken"
 
 #: src/web/templates/web/_keys.html
 #, python-format
-msgid ""
-"Keys are saved to <code>%(folder)s</code>. Name must contain only letters, numbers, hyphens and "
-"underscores."
-msgstr ""
-"Sleutels komen in <code>%(folder)s</code>. In de naam mogen alleen letters, cijfers, streepjes en"
-" lage streepjes."
+msgid "Keys are saved to <code>%(folder)s</code>. Name must contain only letters, numbers, hyphens and underscores."
+msgstr "Sleutels komen in <code>%(folder)s</code>. In de naam mogen alleen letters, cijfers, streepjes en lage streepjes."
 
 #: src/web/templates/web/_keys.html
 #, python-format
@@ -2616,9 +2471,7 @@ msgstr "Sleutel installeren"
 #: src/web/templates/web/_machines.html
 #, python-format
 msgid "Installs the key <code>%(key)s</code>. The password is used once, never stored."
-msgstr ""
-"Installeert de sleutel <code>%(key)s</code>. Het wachtwoord wordt één keer gebruikt en nooit "
-"bewaard."
+msgstr "Installeert de sleutel <code>%(key)s</code>. Het wachtwoord wordt één keer gebruikt en nooit bewaard."
 
 #: src/web/templates/web/_machines.html
 #, python-format
@@ -2658,7 +2511,8 @@ msgstr "Nog geen sleutel"
 msgid "The remote store's key in the documentation"
 msgstr "De sleutel van de externe opslag, in de documentatie"
 
-#. the source is on a drive of another machine that is connected to this server as a folder
+#. the source is on a drive of another machine that is connected to this server
+#. as a folder
 #: src/web/templates/web/_machines.html
 msgid "Mounted"
 msgstr "Gekoppeld"
@@ -2722,19 +2576,16 @@ msgid "The password of %(login)s"
 msgstr "Het wachtwoord van %(login)s"
 
 #: src/web/templates/web/_machines.html
-msgid ""
-"No task copies from it and it is not the remote store, so the user to log in with is not known "
-"here."
-msgstr ""
-"Geen taak kopieert ervan en het is niet de externe opslag, dus de gebruiker om mee in te loggen "
-"is hier niet bekend."
+msgid "No task copies from it and it is not the remote store, so the user to log in with is not known here."
+msgstr "Geen taak kopieert ervan en het is niet de externe opslag, dus de gebruiker om mee in te loggen is hier niet bekend."
 
 #: src/web/templates/web/_machines.html
 #, python-format
 msgid "Your password on %(host)s"
 msgstr "Je wachtwoord op %(host)s"
 
-#: src/web/templates/web/_machines.html src/web/templates/web/_stores_email_fields.html
+#: src/web/templates/web/_machines.html
+#: src/web/templates/web/_stores_email_fields.html
 #: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
 msgid "Remote store"
 msgstr "Externe opslag"
@@ -2775,19 +2626,23 @@ msgstr "Dagelijks 22:00"
 msgid "Monthly 1st"
 msgstr "Maandelijks de 1e"
 
-#: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/wizard_schedule.html
+#: src/web/templates/web/_schedule_form_fields.html
+#: src/web/templates/web/wizard_schedule.html
 msgid "When, as a cron expression"
 msgstr "Wanneer, als cron-expressie"
 
-#: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/wizard_schedule.html
+#: src/web/templates/web/_schedule_form_fields.html
+#: src/web/templates/web/wizard_schedule.html
 msgid "Ready-made schedules"
 msgstr "Kant-en-klare schema's"
 
-#: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/wizard_schedule.html
+#: src/web/templates/web/_schedule_form_fields.html
+#: src/web/templates/web/wizard_schedule.html
 msgid "Weekly Sun 03:00"
 msgstr "Wekelijks zo 03:00"
 
-#: src/web/templates/web/_schedule_form_fields.html src/web/templates/web/wizard_schedule.html
+#: src/web/templates/web/_schedule_form_fields.html
+#: src/web/templates/web/wizard_schedule.html
 msgid "Make backups by this schedule"
 msgstr "Backups maken volgens dit schema"
 
@@ -2860,8 +2715,8 @@ msgstr "Voor iedereen die ze krijgt. De webinterface volgt elke browser."
 msgid "The language of what is sent in the documentation"
 msgstr "De taal van wat wordt verstuurd, in de documentatie"
 
-#: src/web/templates/web/_stores_email_fields.html src/web/templates/web/dashboard.html
-#: src/web/templates/web/task_space.html
+#: src/web/templates/web/_stores_email_fields.html
+#: src/web/templates/web/dashboard.html src/web/templates/web/task_space.html
 msgid "Local store"
 msgstr "Lokale opslag"
 
@@ -2905,11 +2760,13 @@ msgstr "Grote bestanden om te houden"
 msgid "Backed up, and not asked again. Remove a line to be asked again."
 msgstr "Gaan mee in de backup zonder vraag. Haal een regel weg voor een nieuwe vraag."
 
-#: src/web/templates/web/_task_fields.html src/web/templates/web/snapshot_browse.html
+#: src/web/templates/web/_task_fields.html
+#: src/web/templates/web/snapshot_browse.html
 msgid "Name"
 msgstr "Naam"
 
-#: src/web/templates/web/_task_fields.html src/web/templates/web/task_space.html
+#: src/web/templates/web/_task_fields.html
+#: src/web/templates/web/task_space.html
 msgid "Large files in the documentation"
 msgstr "Grote bestanden, in de documentatie"
 
@@ -2999,7 +2856,8 @@ msgstr "Configuratie bewerken"
 msgid "Run now"
 msgstr "Nu starten"
 
-#: src/web/templates/web/activity.html src/web/templates/web/snapshot_restore.html
+#: src/web/templates/web/activity.html
+#: src/web/templates/web/snapshot_restore.html
 msgid "Restore"
 msgstr "Terugzetten"
 
@@ -3048,7 +2906,8 @@ msgid "Configuration file (YAML)"
 msgstr "Configuratiebestand (YAML)"
 
 #: src/web/templates/web/base.html src/web/templates/web/config_editor.html
-#: src/web/templates/web/config_history.html src/web/templates/web/config_version.html
+#: src/web/templates/web/config_history.html
+#: src/web/templates/web/config_version.html
 #: src/web/templates/web/transfer_review.html
 msgid "Earlier settings"
 msgstr "Eerdere instellingen"
@@ -3068,7 +2927,8 @@ msgid "General"
 msgstr "Algemeen"
 
 #: src/web/templates/web/base.html src/web/templates/web/snapshot_browse.html
-#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_list.html
 #: src/web/templates/web/snapshot_pin.html src/web/templates/web/snapshots.html
 #: src/web/templates/web/task_space.html
 msgid "Snapshots"
@@ -3080,14 +2940,8 @@ msgstr "Verhuizen naar een andere server"
 
 #: src/web/templates/web/config_editor.html
 #, python-format
-msgid ""
-"This is the file behind <a href=\"%(general)s\">General</a>, <a href=\"%(tasks)s\">Tasks</a> and "
-"<a href=\"%(schedule)s\">Schedule</a>. You do not need to edit it: those pages write it for you. "
-"It is <code>%(path)s</code>."
-msgstr ""
-"Dit is het bestand achter <a href=\"%(general)s\">Algemeen</a>, <a href=\"%(tasks)s\">Taken</a> "
-"en <a href=\"%(schedule)s\">Schema</a>. Je hoeft het niet te bewerken: die pagina's schrijven het"
-" voor je. Het is <code>%(path)s</code>."
+msgid "This is the file behind <a href=\"%(general)s\">General</a>, <a href=\"%(tasks)s\">Tasks</a> and <a href=\"%(schedule)s\">Schedule</a>. You do not need to edit it: those pages write it for you. It is <code>%(path)s</code>."
+msgstr "Dit is het bestand achter <a href=\"%(general)s\">Algemeen</a>, <a href=\"%(tasks)s\">Taken</a> en <a href=\"%(schedule)s\">Schema</a>. Je hoeft het niet te bewerken: die pagina's schrijven het voor je. Het is <code>%(path)s</code>."
 
 #: src/web/templates/web/config_editor.html
 msgid "Discard all unsaved edits?"
@@ -3102,31 +2956,23 @@ msgid "Commands before the backup"
 msgstr "Opdrachten vóór de backup"
 
 #: src/web/templates/web/config_editor.html
-msgid ""
-"Made from the database settings of these tasks: each runs on the machine of the task's source, "
-"right before its backup."
-msgstr ""
-"Gemaakt van de database-instellingen van deze taken: elke opdracht loopt op de machine van de "
-"bron, vlak voor de backup van de taak."
+msgid "Made from the database settings of these tasks: each runs on the machine of the task's source, right before its backup."
+msgstr "Gemaakt van de database-instellingen van deze taken: elke opdracht loopt op de machine van de bron, vlak voor de backup van de taak."
 
-#: src/web/templates/web/config_editor.html src/web/templates/web/wizard_config.html
+#: src/web/templates/web/config_editor.html
+#: src/web/templates/web/wizard_config.html
 msgid "Saved"
 msgstr "Opgeslagen"
 
-#: src/web/templates/web/config_editor.html src/web/templates/web/wizard_config.html
+#: src/web/templates/web/config_editor.html
+#: src/web/templates/web/wizard_config.html
 msgid "Not saved yet"
 msgstr "Nog niet opgeslagen"
 
 #: src/web/templates/web/config_history.html
 #, python-format
-msgid ""
-"The settings after each save, newest first, with what changed in the file. When a change turns "
-"out wrong, go back to a version before it. They are kept in "
-"<code>%(folder)s/config_history</code>."
-msgstr ""
-"De instellingen na elke keer opslaan, de nieuwste eerst, met wat er in het bestand veranderde. "
-"Blijkt een wijziging verkeerd, ga dan terug naar een versie van daarvoor. Ze worden bewaard in "
-"<code>%(folder)s/config_history</code>."
+msgid "The settings after each save, newest first, with what changed in the file. When a change turns out wrong, go back to a version before it. They are kept in <code>%(folder)s/config_history</code>."
+msgstr "De instellingen na elke keer opslaan, de nieuwste eerst, met wat er in het bestand veranderde. Blijkt een wijziging verkeerd, ga dan terug naar een versie van daarvoor. Ze worden bewaard in <code>%(folder)s/config_history</code>."
 
 #. this version of the configuration is the one in use
 #: src/web/templates/web/config_history.html
@@ -3171,12 +3017,8 @@ msgid "Open in the editor"
 msgstr "Openen in de editor"
 
 #: src/web/templates/web/csrf_error.html
-msgid ""
-"A form only counts when it comes from a page Mnemosynce showed in this session. Nothing was "
-"changed."
-msgstr ""
-"Een formulier telt alleen als het komt van een pagina die Mnemosynce in deze sessie heeft "
-"getoond. Er is niets gewijzigd."
+msgid "A form only counts when it comes from a page Mnemosynce showed in this session. Nothing was changed."
+msgstr "Een formulier telt alleen als het komt van een pagina die Mnemosynce in deze sessie heeft getoond. Er is niets gewijzigd."
 
 #: src/web/templates/web/csrf_error.html
 msgid "Back to Mnemosynce"
@@ -3266,12 +3108,8 @@ msgid "Dismiss"
 msgstr "Sluiten"
 
 #: src/web/templates/web/dashboard.html
-msgid ""
-"<strong>You will not hear when a backup fails:</strong> neither email nor notifications are set, "
-"so only this page shows it."
-msgstr ""
-"<strong>Je krijgt geen bericht als een backup mislukt:</strong> er zijn geen e-mail en geen "
-"meldingen ingesteld, dus alleen deze pagina laat het zien."
+msgid "<strong>You will not hear when a backup fails:</strong> neither email nor notifications are set, so only this page shows it."
+msgstr "<strong>Je krijgt geen bericht als een backup mislukt:</strong> er zijn geen e-mail en geen meldingen ingesteld, dus alleen deze pagina laat het zien."
 
 #: src/web/templates/web/dashboard.html
 msgid "How you hear that something is wrong in the documentation"
@@ -3298,24 +3136,16 @@ msgstr "Is de schijf van de externe opslag aangekoppeld?"
 
 #: src/web/templates/web/dashboard.html
 #, python-format
-msgid ""
-"<code>%(path)s</code> is not the store used before: the file <code>.mnemosynce-store</code> is "
-"not there. No backup has been written to it since %(since)s."
-msgstr ""
-"<code>%(path)s</code> is niet de opslag van eerder: het bestand <code>.mnemosynce-store</code> "
-"staat er niet. Sinds %(since)s is er geen backup naartoe geschreven."
+msgid "<code>%(path)s</code> is not the store used before: the file <code>.mnemosynce-store</code> is not there. No backup has been written to it since %(since)s."
+msgstr "<code>%(path)s</code> is niet de opslag van eerder: het bestand <code>.mnemosynce-store</code> staat er niet. Sinds %(since)s is er geen backup naartoe geschreven."
 
 #: src/web/templates/web/dashboard.html
 msgid "A drive that is not mounted in the documentation"
 msgstr "Een schijf die niet is aangekoppeld, in de documentatie"
 
 #: src/web/templates/web/dashboard.html
-msgid ""
-"Mount the drive and run the backup again. Did you replace or empty the store yourself? Then use "
-"it as it is."
-msgstr ""
-"Koppel de schijf aan en start de backup opnieuw. Heb je de opslag zelf vervangen of leeggemaakt? "
-"Gebruik die dan zoals die is."
+msgid "Mount the drive and run the backup again. Did you replace or empty the store yourself? Then use it as it is."
+msgstr "Koppel de schijf aan en start de backup opnieuw. Heb je de opslag zelf vervangen of leeggemaakt? Gebruik die dan zoals die is."
 
 #: src/web/templates/web/dashboard.html
 msgid "Use the local store as it is"
@@ -3332,24 +3162,16 @@ msgstr "Is de schijf van de bron van %(task)s aangekoppeld?"
 
 #: src/web/templates/web/dashboard.html
 #, python-format
-msgid ""
-"<code>%(path)s</code> has no files, while the newest snapshot has. No backup has been made of it "
-"since %(since)s; the snapshots stay as they are."
-msgstr ""
-"<code>%(path)s</code> bevat geen bestanden, terwijl de nieuwste snapshot die wel heeft. Sinds "
-"%(since)s is er geen backup van gemaakt; de snapshots blijven zoals ze zijn."
+msgid "<code>%(path)s</code> has no files, while the newest snapshot has. No backup has been made of it since %(since)s; the snapshots stay as they are."
+msgstr "<code>%(path)s</code> bevat geen bestanden, terwijl de nieuwste snapshot die wel heeft. Sinds %(since)s is er geen backup van gemaakt; de snapshots blijven zoals ze zijn."
 
 #: src/web/templates/web/dashboard.html
 msgid "A source without files in the documentation"
 msgstr "Een bron zonder bestanden, in de documentatie"
 
 #: src/web/templates/web/dashboard.html
-msgid ""
-"Mount the drive and run the backup again. Did you empty the source yourself? Then back it up as "
-"it is."
-msgstr ""
-"Koppel de schijf aan en start de backup opnieuw. Heb je de bron zelf leeggemaakt? Maak dan een "
-"backup zoals die is."
+msgid "Mount the drive and run the backup again. Did you empty the source yourself? Then back it up as it is."
+msgstr "Koppel de schijf aan en start de backup opnieuw. Heb je de bron zelf leeggemaakt? Maak dan een backup zoals die is."
 
 #: src/web/templates/web/dashboard.html
 #, python-format
@@ -3372,12 +3194,8 @@ msgstr[1] "De externe opslag is over ongeveer %(days)s dagen vol"
 
 #: src/web/templates/web/dashboard.html
 #, python-format
-msgid ""
-"at the pace it filled up over the last %(days)s days: %(free)s free, and about %(pace)s more a "
-"day."
-msgstr ""
-"als het zo doorgaat als de laatste %(days)s dagen: %(free)s vrij, en er komt per dag ongeveer "
-"%(pace)s bij."
+msgid "at the pace it filled up over the last %(days)s days: %(free)s free, and about %(pace)s more a day."
+msgstr "als het zo doorgaat als de laatste %(days)s dagen: %(free)s vrij, en er komt per dag ongeveer %(pace)s bij."
 
 #: src/web/templates/web/dashboard.html
 msgid "The remote store in the documentation"
@@ -3428,9 +3246,7 @@ msgstr "Niet alles kon worden geteld voor"
 
 #: src/web/templates/web/dashboard.html
 msgid "The task list in the configuration cannot be read, so tasks cannot be started here:"
-msgstr ""
-"De lijst met taken in de configuratie kan niet worden gelezen, dus je kunt hier geen taken "
-"starten:"
+msgstr "De lijst met taken in de configuratie kan niet worden gelezen, dus je kunt hier geen taken starten:"
 
 #: src/web/templates/web/dashboard.html
 msgid "Last result"
@@ -3509,8 +3325,8 @@ msgid "The local store in the documentation"
 msgstr "De lokale opslag, in de documentatie"
 
 #: src/web/templates/web/dashboard.html src/web/templates/web/schedule.html
-#: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_list.html
-#: src/web/templates/web/tasks.html
+#: src/web/templates/web/snapshot_browse.html
+#: src/web/templates/web/snapshot_list.html src/web/templates/web/tasks.html
 msgid "Actions"
 msgstr "Acties"
 
@@ -3519,7 +3335,8 @@ msgstr "Acties"
 msgid "Task"
 msgstr "Taak"
 
-#: src/web/templates/web/dashboard.html src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/dashboard.html
+#: src/web/templates/web/snapshot_list.html
 #, python-format
 msgid "Snapshots of %(task)s"
 msgstr "Snapshots van %(task)s"
@@ -3543,7 +3360,8 @@ msgstr "%(size)s vrij"
 msgid "Space"
 msgstr "Ruimte"
 
-#: src/web/templates/web/dashboard.html src/web/templates/web/wizard_config.html
+#: src/web/templates/web/dashboard.html
+#: src/web/templates/web/wizard_config.html
 msgid "Configuration"
 msgstr "Configuratie"
 
@@ -3553,9 +3371,7 @@ msgstr "De instellingen die voor elke taak gelden."
 
 #: src/web/templates/web/general.html
 msgid "The settings cannot be shown or changed here, as the configuration has a mistake."
-msgstr ""
-"De instellingen kunnen hier niet worden getoond of gewijzigd, omdat er een fout in de "
-"configuratie staat."
+msgstr "De instellingen kunnen hier niet worden getoond of gewijzigd, omdat er een fout in de configuratie staat."
 
 #: src/web/templates/web/general.html
 msgid "Email reports"
@@ -3644,21 +3460,13 @@ msgid "Mail server and notifications"
 msgstr "Mailserver en meldingen"
 
 #: src/web/templates/web/general.html
-msgid ""
-"The mail server and the notifications are set in the environment variables of Mnemosynce, as they"
-" hold passwords."
-msgstr ""
-"De mailserver en de meldingen worden ingesteld in de omgevingsvariabelen van Mnemosynce, omdat er"
-" wachtwoorden bij horen."
+msgid "The mail server and the notifications are set in the environment variables of Mnemosynce, as they hold passwords."
+msgstr "De mailserver en de meldingen worden ingesteld in de omgevingsvariabelen van Mnemosynce, omdat er wachtwoorden bij horen."
 
 #: src/web/templates/web/general.html
 #, python-format
-msgid ""
-"Sends a test notification through %(service)s, the service set in the environment variables. You "
-"get one when a backup failed or something else needs a look."
-msgstr ""
-"Verstuurt een testmelding via %(service)s, de dienst die in de omgevingsvariabelen is ingesteld. "
-"Je krijgt een melding als een backup is mislukt of iets anders aandacht nodig heeft."
+msgid "Sends a test notification through %(service)s, the service set in the environment variables. You get one when a backup failed or something else needs a look."
+msgstr "Verstuurt een testmelding via %(service)s, de dienst die in de omgevingsvariabelen is ingesteld. Je krijgt een melding als een backup is mislukt of iets anders aandacht nodig heeft."
 
 #: src/web/templates/web/general.html
 #, python-format
@@ -3666,12 +3474,8 @@ msgid "No notifications are sent, as their environment variables are not right: 
 msgstr "Er worden geen meldingen verstuurd, want de omgevingsvariabelen ervan kloppen niet: %(problem)s"
 
 #: src/web/templates/web/general.html
-msgid ""
-"Notifications are off. With ntfy, Gotify or a webhook set in the environment variables you get a "
-"message when a backup failed or something else needs a look."
-msgstr ""
-"Meldingen staan uit. Stel je in de omgevingsvariabelen ntfy, Gotify of een webhook in, dan krijg "
-"je een bericht als een backup is mislukt of iets anders aandacht nodig heeft."
+msgid "Notifications are off. With ntfy, Gotify or a webhook set in the environment variables you get a message when a backup failed or something else needs a look."
+msgstr "Meldingen staan uit. Stel je in de omgevingsvariabelen ntfy, Gotify of een webhook in, dan krijg je een bericht als een backup is mislukt of iets anders aandacht nodig heeft."
 
 #: src/web/templates/web/general.html src/web/templates/web/task_form.html
 msgid "Speed limit of the sync"
@@ -3685,7 +3489,8 @@ msgstr "De snelheid van het versturen, in de documentatie"
 msgid "What is kept"
 msgstr "Wat bewaard blijft"
 
-#: src/web/templates/web/general.html src/web/templates/web/wizard_machines.html
+#: src/web/templates/web/general.html
+#: src/web/templates/web/wizard_machines.html
 msgid "Notifications"
 msgstr "Meldingen"
 
@@ -3702,14 +3507,8 @@ msgid "Password"
 msgstr "Wachtwoord"
 
 #: src/web/templates/web/machines.html
-msgid ""
-"The other machines this server logs in to, for a source or the remote store. Each needs three "
-"things: a key instead of a password, a host key you trust, and a test that passes. A folder on "
-"this server needs none of them."
-msgstr ""
-"De andere machines waarop deze server inlogt, voor een bron of de externe opslag. Elke machine "
-"heeft drie dingen nodig: een sleutel in plaats van een wachtwoord, een hostsleutel die je "
-"vertrouwt en een geslaagde test. Een map op deze server heeft dat niet nodig."
+msgid "The other machines this server logs in to, for a source or the remote store. Each needs three things: a key instead of a password, a host key you trust, and a test that passes. A folder on this server needs none of them."
+msgstr "De andere machines waarop deze server inlogt, voor een bron of de externe opslag. Elke machine heeft drie dingen nodig: een sleutel in plaats van een wachtwoord, een hostsleutel die je vertrouwt en een geslaagde test. Een map op deze server heeft dat niet nodig."
 
 #: src/web/templates/web/machines.html
 msgid "Nothing in your configuration is on another machine, so no key is needed."
@@ -3724,12 +3523,8 @@ msgid "Another machine"
 msgstr "Andere machine"
 
 #: src/web/templates/web/machines.html
-msgid ""
-"For a machine that is not in the configuration yet, so it is ready before its task is. Its key "
-"gets it a place in the list above."
-msgstr ""
-"Voor een machine die nog niet in de configuratie staat, zodat die klaar is voordat de taak er is."
-" Met een sleutel komt de machine in de lijst hierboven."
+msgid "For a machine that is not in the configuration yet, so it is ready before its task is. Its key gets it a place in the list above."
+msgstr "Voor een machine die nog niet in de configuratie staat, zodat die klaar is voordat de taak er is. Met een sleutel komt de machine in de lijst hierboven."
 
 #: src/web/templates/web/machines.html
 msgid "Other keys"
@@ -3737,9 +3532,7 @@ msgstr "Andere sleutels"
 
 #: src/web/templates/web/machines.html
 msgid "Keys that none of the machines above uses. Tie one to a host, or delete it."
-msgstr ""
-"Sleutels die geen van de machines hierboven gebruikt. Koppel een sleutel aan een host, of "
-"verwijder hem."
+msgstr "Sleutels die geen van de machines hierboven gebruikt. Koppel een sleutel aan een host, of verwijder hem."
 
 #: src/web/templates/web/machines.html
 msgid "Every key is with its machine above."
@@ -3763,12 +3556,8 @@ msgstr "Er wordt een backup gemaakt…"
 
 #: src/web/templates/web/schedule.html
 #, python-format
-msgid ""
-"Set a global schedule for all tasks, and give a task a schedule of its own where it needs one. "
-"All times are in the server's time zone, <strong>%(time_zone)s</strong>."
-msgstr ""
-"Stel een algemeen schema in voor alle taken, en geef een taak een eigen schema waar dat nodig is."
-" Alle tijden zijn in de tijdzone van de server, <strong>%(time_zone)s</strong>."
+msgid "Set a global schedule for all tasks, and give a task a schedule of its own where it needs one. All times are in the server's time zone, <strong>%(time_zone)s</strong>."
+msgstr "Stel een algemeen schema in voor alle taken, en geef een taak een eigen schema waar dat nodig is. Alle tijden zijn in de tijdzone van de server, <strong>%(time_zone)s</strong>."
 
 #: src/web/templates/web/schedule.html
 msgid "Global schedule"
@@ -3786,7 +3575,8 @@ msgstr "Het algemene schema verwijderen?"
 msgid "Next run"
 msgstr "Volgende backup"
 
-#. the task has a schedule of its own; the other one is the schedule for all tasks
+#. the task has a schedule of its own; the other one is the schedule for all
+#. tasks
 #: src/web/templates/web/schedule.html
 msgid "own schedule"
 msgstr "eigen schema"
@@ -3814,11 +3604,13 @@ msgid "Edit"
 msgstr "Bewerken"
 
 #. the schedule for all tasks is switched on
-#: src/web/templates/web/schedule.html src/web/templates/web/wizard_schedule.html
+#: src/web/templates/web/schedule.html
+#: src/web/templates/web/wizard_schedule.html
 msgid "Active"
 msgstr "Actief"
 
-#: src/web/templates/web/schedule.html src/web/templates/web/wizard_schedule.html
+#: src/web/templates/web/schedule.html
+#: src/web/templates/web/wizard_schedule.html
 msgid "Disabled"
 msgstr "Uitgeschakeld"
 
@@ -3887,20 +3679,24 @@ msgstr "%(name)s terugzetten"
 msgid "This folder is empty."
 msgstr "Deze map is leeg."
 
-#: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_browse.html
+#: src/web/templates/web/snapshot_check.html
 msgid "Path"
 msgstr "Pad"
 
-#: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_browse.html
+#: src/web/templates/web/snapshot_compare.html
 msgid "All snapshots"
 msgstr "Alle snapshots"
 
-#: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_browse.html
+#: src/web/templates/web/snapshot_compare.html
 #: src/web/templates/web/task_space.html
 msgid "Size"
 msgstr "Grootte"
 
-#: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_browse.html
+#: src/web/templates/web/snapshot_list.html
 #: src/web/templates/web/task_space.html
 msgid "Snapshot"
 msgstr "Snapshot"
@@ -3940,9 +3736,7 @@ msgstr "Beschadigd"
 
 #: src/web/templates/web/snapshot_check.html
 msgid "The size and time of the source, other content: one copy changed without a program writing it"
-msgstr ""
-"De grootte en tijd van de bron, maar andere inhoud: een van de kopieën is veranderd zonder dat "
-"een programma erin schreef"
+msgstr "De grootte en tijd van de bron, maar andere inhoud: een van de kopieën is veranderd zonder dat een programma erin schreef"
 
 #: src/web/templates/web/snapshot_check.html
 msgid "Changed in the source since the backup"
@@ -3993,12 +3787,8 @@ msgid "Every difference with the remote store is a fault: the copy there is not 
 msgstr "Elk verschil met de externe opslag is een fout: de kopie daar is niet gelijk aan de snapshot."
 
 #: src/web/templates/web/snapshot_check.html
-msgid ""
-"A file changed, added or removed since the backup differs, as it should; only a damaged file is a"
-" fault."
-msgstr ""
-"Een bestand dat sinds de backup is gewijzigd, toegevoegd of verwijderd, hoort te verschillen; "
-"alleen een beschadigd bestand is een fout."
+msgid "A file changed, added or removed since the backup differs, as it should; only a damaged file is a fault."
+msgstr "Een bestand dat sinds de backup is gewijzigd, toegevoegd of verwijderd, hoort te verschillen; alleen een beschadigd bestand is een fout."
 
 #: src/web/templates/web/snapshot_check.html
 msgid "Browse the snapshot"
@@ -4013,21 +3803,26 @@ msgstr "Verschillen: de eerste %(shown)s, van %(total)s"
 msgid "Differences"
 msgstr "Verschillen"
 
-#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_compare.html
 msgid "Changed"
 msgstr "Gewijzigd"
 
-#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_compare.html
 msgid "Removed"
 msgstr "Verwijderd"
 
-#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_compare.html
-#: src/web/templates/web/snapshot_list.html src/web/templates/web/task_space.html
+#: src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/task_space.html
 msgid "Added"
 msgstr "Toegevoegd"
 
 #. the file or folder that is put back
-#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_restore.html
+#: src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_restore.html
 msgid "What"
 msgstr "Wat"
 
@@ -4060,7 +3855,8 @@ msgstr "Per map, grootste eerst"
 msgid "Where to find it"
 msgstr "Waar het te vinden is"
 
-#: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_list.html
 msgid "Compare"
 msgstr "Vergelijken"
 
@@ -4097,12 +3893,8 @@ msgid "What each snapshot added"
 msgstr "Wat elke snapshot toevoegde"
 
 #: src/web/templates/web/snapshot_list.html
-msgid ""
-"New or changed since the snapshot before it. A weekly or monthly bar is often longer because it "
-"covers the changes of more days."
-msgstr ""
-"Nieuw of gewijzigd sinds de vorige snapshot. Een wekelijkse of maandelijkse balk is vaak langer, "
-"omdat die de wijzigingen van meer dagen bevat."
+msgid "New or changed since the snapshot before it. A weekly or monthly bar is often longer because it covers the changes of more days."
+msgstr "Nieuw of gewijzigd sinds de vorige snapshot. Een wekelijkse of maandelijkse balk is vaak langer, omdat die de wijzigingen van meer dagen bevat."
 
 #: src/web/templates/web/snapshot_list.html
 msgid "In the oldest snapshot everything is new; its bar is cut off."
@@ -4184,9 +3976,7 @@ msgstr "Controleren met de bron"
 
 #: src/web/templates/web/snapshot_list.html
 msgid "A backup, a restore or a check is running: a check can start when it has finished."
-msgstr ""
-"Er wordt een backup gemaakt, iets teruggezet of gecontroleerd: een controle kan beginnen als dat "
-"klaar is."
+msgstr "Er wordt een backup gemaakt, iets teruggezet of gecontroleerd: een controle kan beginnen als dat klaar is."
 
 #. a button: keep this snapshot until you unpin it
 #: src/web/templates/web/snapshot_list.html
@@ -4206,11 +3996,13 @@ msgid "No snapshots yet: the first backup makes one."
 msgstr "Nog geen snapshots: de eerste backup maakt er een."
 
 #. the header of a column: which rules keep the snapshot, and until when
-#: src/web/templates/web/snapshot_list.html src/web/templates/web/task_space.html
+#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/task_space.html
 msgid "Kept"
 msgstr "Bewaard"
 
-#: src/web/templates/web/snapshot_list.html src/web/templates/web/task_space.html
+#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/task_space.html
 msgid "The retention policy in the documentation"
 msgstr "Hoe lang snapshots worden bewaard, in de documentatie"
 
@@ -4225,20 +4017,12 @@ msgid "Pin %(name)s"
 msgstr "%(name)s vastzetten"
 
 #: src/web/templates/web/snapshot_pin.html
-msgid ""
-"A pinned snapshot stays in both stores until you unpin it, whatever the retention says. It keeps "
-"the space it takes."
-msgstr ""
-"Een vastgezette snapshot blijft in de lokale en de externe opslag tot je hem losmaakt, wat de "
-"bewaarregels ook zeggen. De ruimte die hij inneemt, blijft bezet."
+msgid "A pinned snapshot stays in both stores until you unpin it, whatever the retention says. It keeps the space it takes."
+msgstr "Een vastgezette snapshot blijft in de lokale en de externe opslag tot je hem losmaakt, wat de bewaarregels ook zeggen. De ruimte die hij inneemt, blijft bezet."
 
 #: src/web/templates/web/snapshot_pin.html
-msgid ""
-"This is the snapshot of today. While it is pinned, the task makes no other backup today, by the "
-"schedule or by hand."
-msgstr ""
-"Dit is de snapshot van vandaag. Zolang hij vastgezet is, maakt de taak vandaag geen andere "
-"backup, niet volgens het schema en niet met de hand."
+msgid "This is the snapshot of today. While it is pinned, the task makes no other backup today, by the schedule or by hand."
+msgstr "Dit is de snapshot van vandaag. Zolang hij vastgezet is, maakt de taak vandaag geen andere backup, niet volgens het schema en niet met de hand."
 
 #: src/web/templates/web/snapshot_pin.html
 msgid "Note"
@@ -4266,12 +4050,8 @@ msgid "The retention then keeps it until %(day)s, by the numbers of the task as 
 msgstr "De bewaarregels houden hem dan nog tot %(day)s, met de getallen die de taak nu heeft."
 
 #: src/web/templates/web/snapshot_pin.html
-msgid ""
-"No rule of the retention keeps this snapshot any more: once unpinned, the next backup removes it "
-"from both stores. Nothing brings it back."
-msgstr ""
-"Geen bewaarregel houdt deze snapshot nog: als je hem losmaakt, verwijdert de volgende backup hem "
-"uit de lokale en de externe opslag. Je krijgt hem niet meer terug."
+msgid "No rule of the retention keeps this snapshot any more: once unpinned, the next backup removes it from both stores. Nothing brings it back."
+msgstr "Geen bewaarregel houdt deze snapshot nog: als je hem losmaakt, verwijdert de volgende backup hem uit de lokale en de externe opslag. Je krijgt hem niet meer terug."
 
 #: src/web/templates/web/snapshot_pin.html
 msgid "The next backup of today replaces it."
@@ -4291,29 +4071,17 @@ msgid "Back to the snapshot"
 msgstr "Terug naar de snapshot"
 
 #: src/web/templates/web/snapshot_restore.html
-msgid ""
-"Put this folder of the snapshot back where it came from, the way the backup took it: with its "
-"content, rights and times."
-msgstr ""
-"Zet deze map uit de snapshot terug waar hij vandaan kwam, zoals de backup hem heeft bewaard: met "
-"inhoud, rechten en tijden."
+msgid "Put this folder of the snapshot back where it came from, the way the backup took it: with its content, rights and times."
+msgstr "Zet deze map uit de snapshot terug waar hij vandaan kwam, zoals de backup hem heeft bewaard: met inhoud, rechten en tijden."
 
 #: src/web/templates/web/snapshot_restore.html
-msgid ""
-"Put this file of the snapshot back where it came from, the way the backup took it: with its "
-"content, rights and times."
-msgstr ""
-"Zet dit bestand uit de snapshot terug waar het vandaan kwam, zoals de backup het heeft bewaard: "
-"met inhoud, rechten en tijden."
+msgid "Put this file of the snapshot back where it came from, the way the backup took it: with its content, rights and times."
+msgstr "Zet dit bestand uit de snapshot terug waar het vandaan kwam, zoals de backup het heeft bewaard: met inhoud, rechten en tijden."
 
 #: src/web/templates/web/snapshot_restore.html
 #, python-format
-msgid ""
-"<span class=\"font-monospace\">%(target)s</span> on <span class=\"font-"
-"monospace\">%(where)s</span>, over SSH as <span class=\"font-monospace\">%(user)s</span>"
-msgstr ""
-"<span class=\"font-monospace\">%(target)s</span> op <span class=\"font-"
-"monospace\">%(where)s</span>, via SSH als <span class=\"font-monospace\">%(user)s</span>"
+msgid "<span class=\"font-monospace\">%(target)s</span> on <span class=\"font-monospace\">%(where)s</span>, over SSH as <span class=\"font-monospace\">%(user)s</span>"
+msgstr "<span class=\"font-monospace\">%(target)s</span> op <span class=\"font-monospace\">%(where)s</span>, via SSH als <span class=\"font-monospace\">%(user)s</span>"
 
 #: src/web/templates/web/snapshot_restore.html
 #, python-format
@@ -4356,42 +4124,22 @@ msgstr "Bewaren naast de teruggezette versie"
 
 #: src/web/templates/web/snapshot_restore.html
 #, python-format
-msgid ""
-"The current folder is renamed first, to <span class=\"font-monospace text-"
-"break\">%(aside)s</span> or the time the restore starts, and the snapshot's version takes its "
-"place, exactly as it was."
-msgstr ""
-"De huidige map krijgt eerst een andere naam, <span class=\"font-monospace text-"
-"break\">%(aside)s</span> of de tijd waarop het terugzetten begint, en de versie uit de snapshot "
-"komt ervoor in de plaats, precies zoals die was."
+msgid "The current folder is renamed first, to <span class=\"font-monospace text-break\">%(aside)s</span> or the time the restore starts, and the snapshot's version takes its place, exactly as it was."
+msgstr "De huidige map krijgt eerst een andere naam, <span class=\"font-monospace text-break\">%(aside)s</span> of de tijd waarop het terugzetten begint, en de versie uit de snapshot komt ervoor in de plaats, precies zoals die was."
 
 #: src/web/templates/web/snapshot_restore.html
 #, python-format
-msgid ""
-"The current file is renamed first, to <span class=\"font-monospace text-break\">%(aside)s</span> "
-"or the time the restore starts, and the snapshot's version takes its place."
-msgstr ""
-"Het huidige bestand krijgt eerst een andere naam, <span class=\"font-monospace text-"
-"break\">%(aside)s</span> of de tijd waarop het terugzetten begint, en de versie uit de snapshot "
-"komt ervoor in de plaats."
+msgid "The current file is renamed first, to <span class=\"font-monospace text-break\">%(aside)s</span> or the time the restore starts, and the snapshot's version takes its place."
+msgstr "Het huidige bestand krijgt eerst een andere naam, <span class=\"font-monospace text-break\">%(aside)s</span> of de tijd waarop het terugzetten begint, en de versie uit de snapshot komt ervoor in de plaats."
 
 #: src/web/templates/web/snapshot_restore.html
-msgid ""
-"Mnemosynce first checks that it can write there; when it cannot, it changes nothing and says why."
-" The snapshot is not changed."
-msgstr ""
-"Mnemosynce controleert eerst of het daar kan schrijven; als dat niet kan, verandert er niets en "
-"zie je waarom. De snapshot blijft ongewijzigd."
+msgid "Mnemosynce first checks that it can write there; when it cannot, it changes nothing and says why. The snapshot is not changed."
+msgstr "Mnemosynce controleert eerst of het daar kan schrijven; als dat niet kan, verandert er niets en zie je waarom. De snapshot blijft ongewijzigd."
 
 #: src/web/templates/web/snapshot_restore.html
 #, python-format
-msgid ""
-"A database dump put back is not the database put back: <a href=\"%(url)s\" target=\"_blank\" "
-"rel=\"noopener\" hreflang=\"en\">the recipes</a> say how to load one."
-msgstr ""
-"Met het terugzetten van een databasedump is de database zelf nog niet teruggezet: in <a "
-"href=\"%(url)s\" target=\"_blank\" rel=\"noopener\" hreflang=\"en\">de recepten (in het "
-"Engels)</a> staat hoe je een dump inlaadt."
+msgid "A database dump put back is not the database put back: <a href=\"%(url)s\" target=\"_blank\" rel=\"noopener\" hreflang=\"en\">the recipes</a> say how to load one."
+msgstr "Met het terugzetten van een databasedump is de database zelf nog niet teruggezet: in <a href=\"%(url)s\" target=\"_blank\" rel=\"noopener\" hreflang=\"en\">de recepten (in het Engels)</a> staat hoe je een dump inlaadt."
 
 #: src/web/templates/web/snapshot_restore.html
 msgid "A backup or a restore is running: a restore can start when it has finished."
@@ -4428,15 +4176,11 @@ msgstr "Taak %(name)s verwijderen"
 
 #: src/web/templates/web/task_delete.html
 msgid "The task is taken out of the configuration: it no longer runs, and is no longer on the dashboard."
-msgstr ""
-"De taak gaat uit de configuratie: er worden geen backups meer van gemaakt, en hij staat niet meer"
-" op het dashboard."
+msgstr "De taak gaat uit de configuratie: er worden geen backups meer van gemaakt, en hij staat niet meer op het dashboard."
 
 #: src/web/templates/web/task_delete.html
 msgid "<strong>Its snapshots are kept.</strong> They stay where they are until you remove them by hand:"
-msgstr ""
-"<strong>De snapshots blijven bewaard.</strong> Ze blijven staan waar ze staan tot je ze zelf "
-"verwijdert:"
+msgstr "<strong>De snapshots blijven bewaard.</strong> Ze blijven staan waar ze staan tot je ze zelf verwijdert:"
 
 #: src/web/templates/web/task_delete.html
 msgid "A task added later with the same name continues with those snapshots."
@@ -4492,11 +4236,13 @@ msgid "Warns after this long without a successful run. Empty: from its schedule.
 msgstr "Waarschuwt na zo lang zonder gelukte backup. Leeg: volgt uit het schema."
 
 #: src/web/templates/web/task_form.html src/web/templates/web/tasks.html
-#: src/web/templates/web/wizard_schedule.html src/web/templates/web/wizard_task_form.html
+#: src/web/templates/web/wizard_schedule.html
+#: src/web/templates/web/wizard_task_form.html
 msgid "Add a task"
 msgstr "Taak toevoegen"
 
-#: src/web/templates/web/task_form.html src/web/templates/web/wizard_task_form.html
+#: src/web/templates/web/task_form.html
+#: src/web/templates/web/wizard_task_form.html
 #, python-format
 msgid "Edit %(task)s"
 msgstr "%(task)s bewerken"
@@ -4526,12 +4272,8 @@ msgstr "De ruimte van %(task_name)s is nog niet geteld. Dat gebeurt na elke back
 
 #: src/web/templates/web/task_space.html
 #, python-format
-msgid ""
-"The space of %(task_name)s on the remote store has not been counted yet. It is counted after each"
-" sync that succeeds."
-msgstr ""
-"De ruimte van %(task_name)s in de externe opslag is nog niet geteld. Dat gebeurt telkens als het "
-"versturen is gelukt."
+msgid "The space of %(task_name)s on the remote store has not been counted yet. It is counted after each sync that succeeds."
+msgstr "De ruimte van %(task_name)s in de externe opslag is nog niet geteld. Dat gebeurt telkens als het versturen is gelukt."
 
 #: src/web/templates/web/task_space.html
 msgid "Not everything could be counted on the remote store; a dash marks what is missing."
@@ -4606,12 +4348,8 @@ msgstr "Databases en grote bestanden zoeken"
 
 #: src/web/templates/web/tasks.html
 #, python-format
-msgid ""
-"The configuration is not valid YAML, so its tasks cannot be shown. <a href=\"%(url)s\" class"
-"=\"alert-link\">Open the configuration editor</a> to fix it."
-msgstr ""
-"De configuratie is geen geldige YAML, dus de taken zijn niet te tonen. <a href=\"%(url)s\" class"
-"=\"alert-link\">Open de configuratie-editor</a> om dat te herstellen."
+msgid "The configuration is not valid YAML, so its tasks cannot be shown. <a href=\"%(url)s\" class=\"alert-link\">Open the configuration editor</a> to fix it."
+msgstr "De configuratie is geen geldige YAML, dus de taken zijn niet te tonen. <a href=\"%(url)s\" class=\"alert-link\">Open de configuratie-editor</a> om dat te herstellen."
 
 #: src/web/templates/web/tasks.html
 msgid "Runs a command before the backup"
@@ -4626,28 +4364,16 @@ msgid "Databases and apps in the documentation"
 msgstr "Databases en apps, in de documentatie"
 
 #: src/web/templates/web/transfer.html
-msgid ""
-"An export holds the configuration and its history, the SSH keys made here with the hosts they are"
-" for, the trusted host keys and the run history. Not the snapshots: they move with their disks, "
-"or stay where they are and the new server mounts them."
-msgstr ""
-"In een export zitten de configuratie en de geschiedenis ervan, de SSH-sleutels die hier zijn "
-"gemaakt met de hosts waar ze voor zijn, de vertrouwde hostsleutels en de geschiedenis van de "
-"backups. Niet de snapshots: die verhuizen mee met hun schijven, of blijven staan en worden aan de"
-" nieuwe server gekoppeld."
+msgid "An export holds the configuration and its history, the SSH keys made here with the hosts they are for, the trusted host keys and the run history. Not the snapshots: they move with their disks, or stay where they are and the new server mounts them."
+msgstr "In een export zitten de configuratie en de geschiedenis ervan, de SSH-sleutels die hier zijn gemaakt met de hosts waar ze voor zijn, de vertrouwde hostsleutels en de geschiedenis van de backups. Niet de snapshots: die verhuizen mee met hun schijven, of blijven staan en worden aan de nieuwe server gekoppeld."
 
 #: src/web/templates/web/transfer.html
 msgid "Export this server"
 msgstr "Deze server exporteren"
 
 #: src/web/templates/web/transfer.html
-msgid ""
-"The file holds the private keys to every machine that is backed up, so it is always encrypted, "
-"with a password you choose now. Without it the file is of no use: keep it apart from the file."
-msgstr ""
-"In het bestand zitten de privésleutels van elke machine waarvan een backup wordt gemaakt. Daarom "
-"is het altijd versleuteld, met een wachtwoord dat je nu kiest. Zonder dat wachtwoord heb je niets"
-" aan het bestand: bewaar het ergens anders dan het bestand."
+msgid "The file holds the private keys to every machine that is backed up, so it is always encrypted, with a password you choose now. Without it the file is of no use: keep it apart from the file."
+msgstr "In het bestand zitten de privésleutels van elke machine waarvan een backup wordt gemaakt. Daarom is het altijd versleuteld, met een wachtwoord dat je nu kiest. Zonder dat wachtwoord heb je niets aan het bestand: bewaar het ergens anders dan het bestand."
 
 #: src/web/templates/web/transfer.html
 msgid "The password again"
@@ -4691,12 +4417,8 @@ msgid "Imported"
 msgstr "Geïmporteerd"
 
 #: src/web/templates/web/transfer_done.html
-msgid ""
-"The configuration, the keys and the history of the other server are in place. Test the "
-"connections next: they prove this server reaches every machine."
-msgstr ""
-"De configuratie, de sleutels en de geschiedenis van de andere server staan op hun plek. Test nu "
-"de verbindingen: dan weet je zeker dat deze server bij elke machine kan."
+msgid "The configuration, the keys and the history of the other server are in place. Test the connections next: they prove this server reaches every machine."
+msgstr "De configuratie, de sleutels en de geschiedenis van de andere server staan op hun plek. Test nu de verbindingen: dan weet je zeker dat deze server bij elke machine kan."
 
 #: src/web/templates/web/transfer_done.html
 msgid "Not found on this server:"
@@ -4760,24 +4482,13 @@ msgstr[1] "%(num)s versies"
 
 #: src/web/templates/web/transfer_review.html
 #, python-format
-msgid ""
-"The other server also had mounted keys, which an export does not hold: <code>%(keys)s</code>. "
-"Mount them here too."
-msgstr ""
-"De andere server had ook gekoppelde sleutels, die niet in een export zitten: "
-"<code>%(keys)s</code>. Koppel ze hier ook."
+msgid "The other server also had mounted keys, which an export does not hold: <code>%(keys)s</code>. Mount them here too."
+msgstr "De andere server had ook gekoppelde sleutels, die niet in een export zitten: <code>%(keys)s</code>. Koppel ze hier ook."
 
 #: src/web/templates/web/transfer_review.html
 #, python-format
-msgid ""
-"<strong>This server has a configuration.</strong> The import replaces it, and its run history; "
-"the configuration it replaces stays in the <a href=\"%(url)s\" class=\"alert-link\">earlier "
-"settings</a>. Keys of the same name are replaced; other keys stay."
-msgstr ""
-"<strong>Deze server heeft al een configuratie.</strong> Het importeren vervangt die, en ook de "
-"geschiedenis van de backups; de vervangen configuratie blijft bij de <a href=\"%(url)s\" class"
-"=\"alert-link\">eerdere instellingen</a>. Sleutels met dezelfde naam worden vervangen; andere "
-"sleutels blijven."
+msgid "<strong>This server has a configuration.</strong> The import replaces it, and its run history; the configuration it replaces stays in the <a href=\"%(url)s\" class=\"alert-link\">earlier settings</a>. Keys of the same name are replaced; other keys stay."
+msgstr "<strong>Deze server heeft al een configuratie.</strong> Het importeren vervangt die, en ook de geschiedenis van de backups; de vervangen configuratie blijft bij de <a href=\"%(url)s\" class=\"alert-link\">eerdere instellingen</a>. Sleutels met dezelfde naam worden vervangen; andere sleutels blijven."
 
 #: src/web/templates/web/transfer_review.html
 msgid "A run is going on: import when it is done."
@@ -4793,24 +4504,13 @@ msgstr "klaar"
 
 #: src/web/templates/web/wizard_config.html
 #, python-format
-msgid ""
-"Write under <code>tasks</code> below which folders to back up, and click <strong>Save "
-"configuration</strong>. There is an example of a task to change. It is the file "
-"<code>%(path)s</code>."
-msgstr ""
-"Schrijf hieronder onder <code>tasks</code> van welke mappen je een backup wilt, en klik op "
-"<strong>Configuratie opslaan</strong>. Er staat een voorbeeld van een taak om aan te passen. Het "
-"is het bestand <code>%(path)s</code>."
+msgid "Write under <code>tasks</code> below which folders to back up, and click <strong>Save configuration</strong>. There is an example of a task to change. It is the file <code>%(path)s</code>."
+msgstr "Schrijf hieronder onder <code>tasks</code> van welke mappen je een backup wilt, en klik op <strong>Configuratie opslaan</strong>. Er staat een voorbeeld van een taak om aan te passen. Het is het bestand <code>%(path)s</code>."
 
 #: src/web/templates/web/wizard_config.html
 #, python-format
-msgid ""
-"Fill in below which folders to back up, where the backups go, and who gets the emails, and click "
-"<strong>Save configuration</strong>. It is the file <code>%(path)s</code>."
-msgstr ""
-"Vul hieronder in van welke mappen je een backup wilt, waar de backups komen en wie de e-mails "
-"krijgt, en klik op <strong>Configuratie opslaan</strong>. Het is het bestand "
-"<code>%(path)s</code>."
+msgid "Fill in below which folders to back up, where the backups go, and who gets the emails, and click <strong>Save configuration</strong>. It is the file <code>%(path)s</code>."
+msgstr "Vul hieronder in van welke mappen je een backup wilt, waar de backups komen en wie de e-mails krijgt, en klik op <strong>Configuratie opslaan</strong>. Het is het bestand <code>%(path)s</code>."
 
 #: src/web/templates/web/wizard_config.html
 msgid "The fields of a task in the documentation"
@@ -4821,26 +4521,27 @@ msgid "Save configuration"
 msgstr "Configuratie opslaan"
 
 #. the first setup of Mnemosynce, in the title of a page
-#: src/web/templates/web/wizard_config.html src/web/templates/web/wizard_machines.html
-#: src/web/templates/web/wizard_schedule.html src/web/templates/web/wizard_stores.html
-#: src/web/templates/web/wizard_task_form.html src/web/templates/web/wizard_tasks.html
+#: src/web/templates/web/wizard_config.html
+#: src/web/templates/web/wizard_machines.html
+#: src/web/templates/web/wizard_schedule.html
+#: src/web/templates/web/wizard_stores.html
+#: src/web/templates/web/wizard_task_form.html
+#: src/web/templates/web/wizard_tasks.html
 msgid "Setup"
 msgstr "Installatie"
 
 #. a button: go to the step before
-#: src/web/templates/web/wizard_config.html src/web/templates/web/wizard_machines.html
-#: src/web/templates/web/wizard_schedule.html src/web/templates/web/wizard_task_form.html
+#: src/web/templates/web/wizard_config.html
+#: src/web/templates/web/wizard_machines.html
+#: src/web/templates/web/wizard_schedule.html
+#: src/web/templates/web/wizard_task_form.html
 #: src/web/templates/web/wizard_tasks.html
 msgid "Back"
 msgstr "Terug"
 
 #: src/web/templates/web/wizard_machines.html
-msgid ""
-"This server logs in to the machines of your sources and the remote store. Make a key for each, "
-"trust its host key, install the key there and test it."
-msgstr ""
-"Deze server logt in op de machines van je bronnen en de externe opslag. Maak voor elke machine "
-"een sleutel, vertrouw de hostsleutel, installeer de sleutel daar en test hem."
+msgid "This server logs in to the machines of your sources and the remote store. Make a key for each, trust its host key, install the key there and test it."
+msgstr "Deze server logt in op de machines van je bronnen en de externe opslag. Maak voor elke machine een sleutel, vertrouw de hostsleutel, installeer de sleutel daar en test hem."
 
 #: src/web/templates/web/wizard_machines.html
 #, python-format
@@ -4860,12 +4561,8 @@ msgid "Skip for now"
 msgstr "Nu overslaan"
 
 #: src/web/templates/web/wizard_schedule.html
-msgid ""
-"Choose when backups are made by themselves. You can also skip this for now, and start backups "
-"yourself on the dashboard."
-msgstr ""
-"Kies wanneer er vanzelf backups worden gemaakt. Je kunt dit ook overslaan en backups zelf starten"
-" op het dashboard."
+msgid "Choose when backups are made by themselves. You can also skip this for now, and start backups yourself on the dashboard."
+msgstr "Kies wanneer er vanzelf backups worden gemaakt. Je kunt dit ook overslaan en backups zelf starten op het dashboard."
 
 #: src/web/templates/web/wizard_schedule.html
 msgid "All is well: setup is complete."
@@ -4950,18 +4647,15 @@ msgid "The export of a Mnemosynce you move from: its configuration, keys and his
 msgstr "De export van de Mnemosynce waar je vandaan komt: met configuratie, sleutels en geschiedenis."
 
 #: src/web/templates/web/wizard_stores.html
-msgid ""
-"Where the backups go, and who gets the emails about them. You can change it later, on the General"
-" page."
-msgstr ""
-"Waar de backups naartoe gaan, en wie de e-mails erover krijgt. Je kunt het later aanpassen, op de"
-" pagina Algemeen."
+msgid "Where the backups go, and who gets the emails about them. You can change it later, on the General page."
+msgstr "Waar de backups naartoe gaan, en wie de e-mails erover krijgt. Je kunt het later aanpassen, op de pagina Algemeen."
 
 #: src/web/templates/web/wizard_stores.html
 msgid "Save and go on"
 msgstr "Opslaan en verder"
 
-#: src/web/templates/web/wizard_stores.html src/web/templates/web/wizard_task_form.html
+#: src/web/templates/web/wizard_stores.html
+#: src/web/templates/web/wizard_task_form.html
 #: src/web/templates/web/wizard_tasks.html
 msgid "Write the YAML yourself"
 msgstr "Zelf de YAML schrijven"
@@ -4971,12 +4665,8 @@ msgid "The first task"
 msgstr "De eerste taak"
 
 #: src/web/templates/web/wizard_task_form.html
-msgid ""
-"A task backs up one folder. A database dump and the other settings of a task can be added later, "
-"on the Tasks page."
-msgstr ""
-"Een taak maakt een backup van één map. Een databasedump en de andere instellingen van een taak "
-"kun je later toevoegen, op de pagina Taken."
+msgid "A task backs up one folder. A database dump and the other settings of a task can be added later, on the Tasks page."
+msgstr "Een taak maakt een backup van één map. Een databasedump en de andere instellingen van een taak kun je later toevoegen, op de pagina Taken."
 
 #: src/web/templates/web/wizard_task_form.html
 msgid "Save task"
@@ -4984,9 +4674,7 @@ msgstr "Taak opslaan"
 
 #: src/web/templates/web/wizard_tasks.html
 msgid "What is backed up. Add another task, or go on: more tasks can be added later too."
-msgstr ""
-"Waarvan een backup wordt gemaakt. Voeg nog een taak toe, of ga verder: later kan er ook nog een "
-"taak bij."
+msgstr "Waarvan een backup wordt gemaakt. Voeg nog een taak toe, of ga verder: later kan er ook nog een taak bij."
 
 #: src/web/templates/web/wizard_tasks.html
 msgid "Add another task"
@@ -5003,21 +4691,13 @@ msgstr "Dit is geen export van Mnemosynce, of het bestand is beschadigd."
 
 #: src/web/transfer.py
 #, python-format
-msgid ""
-"This export is of a newer format than this version of Mnemosynce reads (%(running)s): update "
-"Mnemosynce first."
-msgstr ""
-"Deze export heeft een nieuwere vorm dan deze versie van Mnemosynce (%(running)s) kan lezen: werk "
-"Mnemosynce eerst bij."
+msgid "This export is of a newer format than this version of Mnemosynce reads (%(running)s): update Mnemosynce first."
+msgstr "Deze export heeft een nieuwere vorm dan deze versie van Mnemosynce (%(running)s) kan lezen: werk Mnemosynce eerst bij."
 
 #: src/web/transfer.py
 #, python-format
-msgid ""
-"This export comes from Mnemosynce %(exported)s, newer than this one (%(running)s): update "
-"Mnemosynce to %(exported)s or later first."
-msgstr ""
-"Deze export komt van Mnemosynce %(exported)s, nieuwer dan deze (%(running)s): werk Mnemosynce "
-"eerst bij naar %(exported)s of later."
+msgid "This export comes from Mnemosynce %(exported)s, newer than this one (%(running)s): update Mnemosynce to %(exported)s or later first."
+msgstr "Deze export komt van Mnemosynce %(exported)s, nieuwer dan deze (%(running)s): werk Mnemosynce eerst bij naar %(exported)s of later."
 
 #: src/web/transfer.py
 msgid "The password is not the one this export was made with, or the file is damaged."
@@ -5030,4 +4710,3 @@ msgstr "De export is beschadigd: de inhoud is niet te lezen."
 #: src/web/transfer.py
 msgid "The export is damaged: it says nothing of what it holds."
 msgstr "De export is beschadigd: er staat niet in wat erin zit."
-
