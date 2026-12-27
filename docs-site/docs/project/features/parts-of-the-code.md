@@ -31,7 +31,12 @@ Nothing changes in how you use Mnemosynce. In the code and the developer docs:
 - **The engine uses nothing from the web app**, as now, and a route uses no other route.
 - **An import inside a function counts too.** It is often there to get around a circle, and hides it.
 - **What does not fit today is on a list of exceptions**, each with its reason. The list only gets shorter: the test also fails when an exception is no longer needed.
+- **Modules do not import each other in a circle.** A second check looks for that, as a circle inside one group does not show between the groups.
 - **No new package for it** when Python's own `ast` can read the imports.
+
+### The first exceptions to go {#first-exceptions}
+
+Nine modules of the engine import `backup_task.py` only for something general that happens to be in it: the options of SSH, the reason why a command failed, what a task leaves out, and the lock of a task. That is half of the exceptions of today. They move to where they belong, in a pull request of its own after the test, so the test shows that they are gone ([#463](https://github.com/mark-me/mnemosynce/issues/463)). The code is moved and not changed, and the steps of a backup stay together.
 
 ### The diagram
 
@@ -57,7 +62,7 @@ By the reasons it changes for, not by its length:
 ## Not included
 
 - Splitting `backup_task.py` and `database.py`. They are large, and in v1.5.0 their parts were found to [belong together](one-place-in-the-code.md#not-included). The first look at the architecture asks it again, by the rules above.
-- Solving every exception at once. What is worth it gets an issue of its own.
+- Solving the other exceptions. What is worth it gets an issue of its own.
 - A rule about the number of lines.
 
 ## What there is today
@@ -73,6 +78,7 @@ Measured on 2026-12-27, with the imports inside functions: 120 modules with 596 
 - [ ] The groups and what each may use are in one place, and every module is in a group
 - [ ] A test fails when a module uses what it may not, and when a new module is in no group
 - [ ] The exceptions of today are on a list with a reason, and the test fails when one is on it that is no longer needed
+- [ ] A check finds circles between modules, also inside one group
 - [ ] The architecture page has a diagram of the groups made from the code, and a test fails when it is out of date
 - [ ] `CLAUDE.md` says when to look at the whole architecture, that it gives issues, and when a module is split
 - [ ] The behaviour of the app is the same
