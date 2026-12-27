@@ -37,7 +37,7 @@ Under *Settings*, *Configuration* sounds like more settings, or like the place t
 
 - Another name for *Dashboard* or *Snapshots*.
 - Hiding the file: it is the only place to put a mistake in it right.
-- Progress and History on one page: that is [a feature of its own](activity-page.md), for v1.8.0.
+- Progress and History on one page: that is [a feature of its own](activity-page.md), which came with v1.8.0.
 
 ## Done when
 

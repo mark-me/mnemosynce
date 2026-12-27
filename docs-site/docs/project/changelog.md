@@ -8,6 +8,14 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+## 📦 v1.8.0 {#v180}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-27
+
+In your language. The emails and notifications can be in Dutch now, as the web UI could already, and one page shows what Mnemosynce is doing and what it did. An update asks nothing of you: what is sent stays in English until you choose another language, and old addresses lead to the new page.
+
 ### ✨ Added
 
 - **Language of emails and notifications**, on the General page and in the setup wizard, or `language` in the configuration: English or Dutch. Every email and every notification is in it, from the web UI and from the command line. Without the setting they stay in English ([#356](https://github.com/mark-me/mnemosynce/issues/356), [#357](https://github.com/mark-me/mnemosynce/issues/357), [#358](https://github.com/mark-me/mnemosynce/issues/358))

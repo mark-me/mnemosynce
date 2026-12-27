@@ -81,8 +81,8 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.7.0 | [One table for the space](one-space-table.md) | Released | [#348](https://github.com/mark-me/mnemosynce/issues/348) |
 | v1.7.0 | [Shorter forms](shorter-forms.md) | Released | [#349](https://github.com/mark-me/mnemosynce/issues/349) |
 | v1.7.0 | [A menu that follows what you do](clearer-menu.md) | Released | [#372](https://github.com/mark-me/mnemosynce/issues/372) |
-| v1.8.0 | [Emails and notifications in your language](emails-in-your-language.md) | Done | [#350](https://github.com/mark-me/mnemosynce/issues/350) |
-| v1.8.0 | [One page for what runs and what ran](activity-page.md) | Done | [#373](https://github.com/mark-me/mnemosynce/issues/373) |
+| v1.8.0 | [Emails and notifications in your language](emails-in-your-language.md) | Released | [#350](https://github.com/mark-me/mnemosynce/issues/350) |
+| v1.8.0 | [One page for what runs and what ran](activity-page.md) | Released | [#373](https://github.com/mark-me/mnemosynce/issues/373) |
 | v1.9.0 | [A retention policy you can set](set-the-retention.md) | Planned | [#334](https://github.com/mark-me/mnemosynce/issues/334) |
 | v1.9.0 | [Pin a snapshot](pin-a-snapshot.md) | Planned | [#335](https://github.com/mark-me/mnemosynce/issues/335) |
 | v1.9.0 | [Large files that keep changing](large-changing-files.md) | Planned | [#381](https://github.com/mark-me/mnemosynce/issues/381) |
