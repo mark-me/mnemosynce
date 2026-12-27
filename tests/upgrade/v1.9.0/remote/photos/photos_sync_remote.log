@@ -1,0 +1,8 @@
+===== Sync photos to @ROOT@/remote/photos zo 27 dec 2026 14:25:27 UTC =====
+2026/12/27 14:25:27 [2052099] building file list
+2026/12/27 14:25:27 [2052099] .d..t...... photos/
+2026/12/27 14:25:27 [2052099] >f.st...... photos/backup.log
+2026/12/27 14:25:27 [2052099] >f..t...... photos/excludes.lst
+2026/12/27 14:25:27 [2052099] >f..t...... photos/kept.lst
+2026/12/27 14:25:27 [2052099] >f.st...... photos/photos_backup.log
+2026/12/27 14:25:27 [2052099] >f..t...... photos/photos_remove_old.log
