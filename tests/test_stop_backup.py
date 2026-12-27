@@ -38,8 +38,15 @@ from web.dashboard_data import get_summary, get_task_history
 from web.run_state import RunState, state
 
 needs_rsync = pytest.mark.skipif(shutil.which("rsync") is None, reason="rsync is not installed")
-TODAY = date.today().isoformat()
-YESTERDAY = (date.today() - timedelta(days=1)).isoformat()
+TODAY = YESTERDAY = ""
+
+
+@pytest.fixture(autouse=True)
+def _the_day(monkeypatch):
+    """The day as each test starts: the suite may have started before midnight."""
+    today = date.today()
+    monkeypatch.setitem(globals(), "TODAY", today.isoformat())
+    monkeypatch.setitem(globals(), "YESTERDAY", (today - timedelta(days=1)).isoformat())
 
 
 def _wait_for(condition, seconds: float = 10) -> None:
