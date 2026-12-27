@@ -12,7 +12,7 @@ icon: lucide/file-stack
 
 A snapshot keeps a file that did not change once, and a file that changed again as a whole. For most files that is fine. The disk of a virtual machine of 60 GB changes a little every day, so it takes 60 GB more every day, here and on the remote store. Nothing says so while the task is made, and later the space page shows that the snapshots are large, not which file does it.
 
-Tools with a format of their own keep only the parts that changed. Mnemosynce keeps [plain folders](../decisions.md#d1), so it cannot. It can find such files, say what they cost, and ask what you want.
+Tools with a format of their own keep only the parts that changed. Mnemosynce keeps [plain folders](../decisions.md#d1), and can then do so only on a file system that lets files share their parts, such as Btrfs, which is [an idea](../ideas.md#share-unchanged-parts) and not part of this. On every file system it can find such files, say what they cost, and ask what you want.
 
 ## What you see
 
@@ -67,7 +67,7 @@ Below the source in the task form, next to the databases that were found:
 
 ## Not included
 
-- Keeping only the parts that changed: that needs a format of its own, which [D1](../decisions.md#d1) rules out.
+- Keeping only the parts that changed. On most file systems that needs a format of its own, which [D1](../decisions.md#d1) rules out; on some it can be done with plain folders, which is [an idea](../ideas.md#share-unchanged-parts).
 - Removing the file from the snapshots there are. The retention does that in time, and a snapshot stays as it was made.
 - A warning on the dashboard or in an email. The [warning for a store that gets full](storage-insight.md) is there already.
 - Making the task of its own with one click: the guide says how.
