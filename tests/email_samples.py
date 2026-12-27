@@ -1,4 +1,4 @@
-"""One of every email that is sent on its own, in each of its variants, made of the same data every
+"""One of every email that is sent, in its variants, made of the same data every
 time. ``tests/emails`` has what each says, per language; see ``test_language_of_emails.py``."""
 from datetime import datetime
 from email.message import Message
@@ -9,6 +9,8 @@ from re import S, sub
 from backup_server import check_report, config_problem, stale_warning, store_warning, weekly_summary
 from backup_server.database import LOCAL, REMOTE, LogDB
 from backup_server.email_message import trial_email
+from backup_server.email_report import EmailReport
+from backup_server.stop import PREVIOUS_FAILED
 from tests.helpers import make_step, make_task_status
 
 FOLDER = Path(__file__).parent / "emails"
@@ -82,6 +84,47 @@ def _stopped_week(db: LogDB) -> Message:
     return _summary(db)
 
 
+def _status(name: str, steps: list[tuple], minutes: int = 2) -> dict:
+    """A run of a task that just ended; each step as its name, whether it succeeded, and why not."""
+    status = make_task_status(name, all(ok for _name, ok, *_ in steps), [
+        {**make_step(step, ok), "time_elapsed": "00:01:05",
+         **({"skip_reason": why[0]} if why else {})} for step, ok, *why in steps])
+    return {**status, "dt_task_start": NOW - 60 * minutes, "dt_task_end": NOW}
+
+
+def _report(db: LogDB, statuses: list[dict], notices=(), checks=()) -> Message:
+    return EmailReport(TO[0], TO[1][0], db, lambda *_: None, app_log=Path("no log to attach"),
+                       )._compose_mail(statuses, list(notices), list(checks))
+
+
+GOOD = [("backup", True), ("retention", True), ("sync", True)]
+
+
+def _good_run(db: LogDB) -> Message:
+    return _report(db, [_status("docs", GOOD), _status("photos", GOOD, minutes=75)])
+
+
+def _good_run_after_a_missed_one(db: LogDB) -> Message:
+    return _report(db, [_status("docs", GOOD)],
+                   [{"kind": "missed", "task": "docs", "dt": NOW - DAY, "detail": "down"}])
+
+
+def _failed_run(db: LogDB) -> Message:
+    _run(db, "photos", NOW - 5 * DAY)
+    return _report(
+        db,
+        [_status("docs", [*GOOD[:2], ("sync", False, "Remote destination not reachable: nas")]),
+         _status("photos", [
+             ("backup", False, 'The step failed: rsync: [sender] send_files failed to open '
+                               '"/data/a & b.jpg": Permission denied (13)'),
+             ("retention", False, PREVIOUS_FAILED)]),
+         _status("music", GOOD)],
+        [{"kind": "interrupted", "task": "music", "dt": NOW - DAY, "detail": "sync"},
+         {"kind": "missed", "task": "photos", "dt": NOW - DAY, "detail": "busy"}],
+        [FAULTS, {**DAMAGED, "faults": 0, "success": True,
+                  "message": "The same as the source: 1,234 files, 1.2 GB read on both sides"}])
+
+
 # By name: makes the email, with an empty history to fill for who needs one
 SAMPLES = {
     "backups-stopped": lambda db: stale_warning.compose([LATE, COPY_LATE], ["pi"], *TO),
@@ -97,6 +140,9 @@ SAMPLES = {
     "summary-good": _good_week,
     "summary-stopped": _stopped_week,
     "summary-nothing": _summary,
+    "report-good": _good_run,
+    "report-after-a-missed-run": _good_run_after_a_missed_one,
+    "report-failed": _failed_run,
     "configuration": lambda db: config_problem.compose(
         config_problem.NOTHING_RUNS,
         ["'tasks' must be a list, in which each task starts with a dash (-).",
@@ -106,9 +152,11 @@ SAMPLES = {
 
 
 def parts(message: Message) -> list[str]:
-    """The plain text of an email, and its HTML when it has one."""
+    """The plain text of an email, and its HTML when it has one, without what is attached."""
     each = message.get_payload() if message.is_multipart() else [message]
-    return [part.get_payload(decode=True).decode() for part in each]
+    each = sorted(each, key=lambda part: part.get_content_subtype() == "html")
+    return [part.get_payload(decode=True).decode() for part in each
+            if part.get_content_maintype() == "text"]
 
 
 def says(message: Message) -> str:

@@ -1,20 +1,20 @@
 {% extends "_layout.html" %}
-{% block title %}Mnemosynce — Backup Report{% endblock %}
-{% block kind %}Backup report{% endblock %}
+{% block title %}Mnemosynce — {% trans %}Backup Report{% endtrans %}{% endblock %}
+{% block kind %}{% trans %}Backup report{% endtrans %}{% endblock %}
 {% block space_below %}8px{% endblock %}
-{% block body %}              <p style="margin:0 0 24px;color:#343a40;font-size:15px;">Here is the status of your latest backup run.</p>
+{% block body %}              <p style="margin:0 0 24px;color:#343a40;font-size:15px;">{% trans %}Here is the status of your latest backup run.{% endtrans %}</p>
 
               <!-- Task table -->
               <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border-radius:6px;overflow:hidden;border:1px solid #dee2e6;">
 
                 <!-- Table header -->
                 <tr style="background-color:#f8f9fa;">
-                  <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:600;color:#6c757d;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #dee2e6;">Task</th>
-                  <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:#6c757d;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #dee2e6;">Duration</th>
-                  <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:#6c757d;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #dee2e6;">Bak</th>
-                  <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:#6c757d;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #dee2e6;">Ret</th>
-                  <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:#6c757d;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #dee2e6;">Syn</th>
-                  <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:#6c757d;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #dee2e6;">Last success</th>
+                  <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:600;color:#6c757d;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #dee2e6;">{% trans %}Task{% endtrans %}</th>
+                  <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:#6c757d;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #dee2e6;">{% trans %}Duration{% endtrans %}</th>
+                  <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:#6c757d;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #dee2e6;">{% trans %}Bak{% endtrans %}</th>
+                  <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:#6c757d;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #dee2e6;">{% trans %}Ret{% endtrans %}</th>
+                  <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:#6c757d;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #dee2e6;">{% trans %}Syn{% endtrans %}</th>
+                  <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:#6c757d;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #dee2e6;">{% trans %}Last success{% endtrans %}</th>
                 </tr>
 
                 {% for task in tasks %}
@@ -43,18 +43,18 @@
                     {% else %}
                       <span style="display:inline-block;padding:3px 8px;border-radius:4px;background-color:#f8d7da;color:#58151c;font-size:12px;font-weight:600;">&#10007;</span>
                     {% endif %}
-                    <div style="font-size:11px;color:#6c757d;margin-top:3px;">{{ step.time_elapsed }}</div>
+                    <div style="font-size:11px;color:#6c757d;margin-top:3px;">{{ _(step.time_elapsed) }}</div>
                   </td>
                   {% endfor %}
 
                   <!-- Days since last success -->
                   <td style="padding:12px;text-align:center;">
                     {% if task.success or task.days_since_last_success <= 2 %}
-                      <span style="font-size:14px;font-weight:600;color:#198754;">{{ task.days_since_last_success }}d</span>
+                      <span style="font-size:14px;font-weight:600;color:#198754;">{% trans count=task.days_since_last_success %}{{ count }}d{% endtrans %}</span>
                     {% elif task.days_since_last_success <= 3 %}
-                      <span style="font-size:14px;font-weight:600;color:#fd7e14;">{{ task.days_since_last_success }}d</span>
+                      <span style="font-size:14px;font-weight:600;color:#fd7e14;">{% trans count=task.days_since_last_success %}{{ count }}d{% endtrans %}</span>
                     {% else %}
-                      <span style="font-size:14px;font-weight:600;color:#dc3545;">{{ task.days_since_last_success }}d</span>
+                      <span style="font-size:14px;font-weight:600;color:#dc3545;">{% trans count=task.days_since_last_success %}{{ count }}d{% endtrans %}</span>
                     {% endif %}
                   </td>
 
@@ -67,9 +67,9 @@
               <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:20px;border-collapse:collapse;border:1px solid #f1aeb5;border-radius:6px;background-color:#f8d7da;">
                 <tr>
                   <td style="padding:12px 14px;">
-                    <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#58151c;">What went wrong</p>
+                    <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#58151c;">{% trans %}What went wrong{% endtrans %}</p>
                     {% for line in failures %}
-                    <p style="margin:0 0 4px;font-size:13px;color:#58151c;overflow-wrap:anywhere;"><strong>{{ line.task | e }}, {{ line.step }}</strong> &mdash; {{ line.text | e }}</p>
+                    <p style="margin:0 0 4px;font-size:13px;color:#58151c;overflow-wrap:anywhere;"><strong>{{ line.task }}, {{ line.step }}</strong> &mdash; {{ line.text }}</p>
                     {% endfor %}
                   </td>
                 </tr>
@@ -81,7 +81,7 @@
               <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:20px;border-collapse:collapse;border:1px solid #ffe69c;border-radius:6px;background-color:#fff3cd;">
                 <tr>
                   <td style="padding:12px 14px;">
-                    <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#664d03;">Earlier runs that did not complete</p>
+                    <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#664d03;">{% trans %}Earlier runs that did not complete{% endtrans %}</p>
                     {% for line in not_completed %}
                     <p style="margin:0 0 4px;font-size:13px;color:#664d03;"><strong>{{ line.task }}</strong> &mdash; {{ line.text }}</p>
                     {% endfor %}
@@ -95,9 +95,9 @@
               <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:20px;margin-bottom:20px;border-collapse:collapse;border:1px solid #dee2e6;border-radius:6px;background-color:#f8f9fa;">
                 <tr>
                   <td style="padding:12px 14px;">
-                    <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#343a40;">Snapshot checks since the last report</p>
+                    <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#343a40;">{% trans %}Snapshot checks since the last report{% endtrans %}</p>
                     {% for line in checks %}
-                    <p style="margin:0 0 4px;font-size:13px;color:{{ '#0a3622' if line.ok else '#58151c' }};"><strong>{{ line.task }} {{ line.snapshot }}</strong> against {{ line.against }}, {{ line.when }} &mdash; {{ line.text }}</p>
+                    <p style="margin:0 0 4px;font-size:13px;color:{{ '#0a3622' if line.ok else '#58151c' }};">{% trans snapshot=line.task ~ " " ~ line.snapshot, against=line.against, when=line.when %}<strong>{{ snapshot }}</strong> against {{ against }}, {{ when }}{% endtrans %} &mdash; {{ line.text }}</p>
                     {% endfor %}
                   </td>
                 </tr>
@@ -108,11 +108,11 @@
               <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;border-top:1px solid #f0f0f0;padding-top:20px;">
                 <tr>
                   <td style="padding-top:16px;">
-                    <p style="margin:0 0 8px;font-size:13px;font-weight:600;color:#495057;">Step legend</p>
-                    <p style="margin:0 0 4px;font-size:13px;color:#6c757d;"><strong style="color:#495057;">Bak</strong> &mdash; Creates a local snapshot using rsync hard-links</p>
-                    <p style="margin:0 0 4px;font-size:13px;color:#6c757d;"><strong style="color:#495057;">Ret</strong> &mdash; Prunes old snapshots per the retention policy</p>
-                    <p style="margin:0 0 16px;font-size:13px;color:#6c757d;"><strong style="color:#495057;">Syn</strong> &mdash; Syncs everything to the remote location over SSH</p>
-                    <p style="margin:0;font-size:13px;color:#6c757d;"><strong style="color:#495057;">Last success</strong> &mdash; Days since the last fully successful run</p>
+                    <p style="margin:0 0 8px;font-size:13px;font-weight:600;color:#495057;">{% trans %}Step legend{% endtrans %}</p>
+                    <p style="margin:0 0 4px;font-size:13px;color:#6c757d;"><strong style="color:#495057;">{% trans %}Bak{% endtrans %}</strong> &mdash; {% trans %}Creates a local snapshot using rsync hard-links{% endtrans %}</p>
+                    <p style="margin:0 0 4px;font-size:13px;color:#6c757d;"><strong style="color:#495057;">{% trans %}Ret{% endtrans %}</strong> &mdash; {% trans %}Prunes old snapshots per the retention policy{% endtrans %}</p>
+                    <p style="margin:0 0 16px;font-size:13px;color:#6c757d;"><strong style="color:#495057;">{% trans %}Syn{% endtrans %}</strong> &mdash; {% trans %}Syncs everything to the remote location over SSH{% endtrans %}</p>
+                    <p style="margin:0;font-size:13px;color:#6c757d;"><strong style="color:#495057;">{% trans %}Last success{% endtrans %}</strong> &mdash; {% trans %}Days since the last fully successful run{% endtrans %}</p>
                   </td>
                 </tr>
               </table>

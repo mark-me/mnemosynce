@@ -1,0 +1,65 @@
+Subject: Backup gelukt · 1 eerdere backup niet afgemaakt
+
+Hallo,
+
+Dit is het rapport van je backup. Elke taak heeft drie stappen:
+* Backup - Maakt een snapshot.
+* Opruimen - Verwijdert oude snapshots volgens de bewaarregels.
+* Versturen - Verstuurt alle snapshots naar de externe opslag.
+
+Taak: docs
+
+    - backup
+        - Gelukt: ja
+        - Duur: 00:01:05
+
+    - opruimen
+        - Gelukt: ja
+        - Duur: 00:01:05
+
+    - versturen
+        - Gelukt: ja
+        - Duur: 00:01:05
+
+
+
+
+Eerdere backups die niet zijn afgemaakt:
+
+    - docs: De geplande backup van 13 mrt 2027 21:40 UTC is niet gemaakt: Mnemosynce draaide niet
+
+
+
+Met vriendelijke groet,
+Je backupsysteem
+
+=== The HTML ===
+
+Mnemosynce — Backuprapport
+Mnemosynce
+Backuprapport
+Hallo,
+Zo ging je laatste backup.
+Taak
+Duur
+Bak
+Opr
+Ver
+Laatst gelukt
+docs
+00:02:00
+✓
+00:01:05
+✓
+00:01:05
+✓
+00:01:05
+0 d
+Eerdere backups die niet zijn afgemaakt
+docs — De geplande backup van 13 mrt 2027 21:40 UTC is niet gemaakt: Mnemosynce draaide niet
+Uitleg bij de stappen
+Bak — Maakt een lokale snapshot, met hardlinks van rsync
+Opr — Ruimt oude snapshots op volgens de bewaarregels
+Ver — Verstuurt alles via SSH naar de externe opslag
+Laatst gelukt — Dagen sinds de laatste backup die helemaal gelukt is
+Verstuurd door Mnemosynce — je backup is in goede handen.

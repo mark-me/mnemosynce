@@ -233,8 +233,9 @@ def _report(
     emailed = None
     if addresses is not None:
         try:
-            emailed = _email_report(backup, addresses, settings, log_db, lst_task_status,
-                                    notices, checks, run_log_path)
+            with speaking(chosen):
+                emailed = _email_report(backup, addresses, settings, log_db, lst_task_status,
+                                        notices, checks, run_log_path)
         except Exception:
             # Such as a full disk, where the logs are zipped: the notification still goes
             logger.exception("Could not make the back-up report")

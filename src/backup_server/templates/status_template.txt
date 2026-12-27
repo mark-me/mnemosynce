@@ -1,35 +1,35 @@
-Hi there,
+{{ _("Hi there,") }}
 
-I'm here to report on your back-up run. Each back-up task has three stages:
-* Back-up - Creating a snapshot back-up.
-* Retention policy - Removing obsolete previous back-ups according the the retention policy.
-* Sync remote - Syncing all back-ups to the remote location.
+{{ _("I'm here to report on your back-up run. Each back-up task has three stages:") }}
+* {{ _("Back-up - Creating a snapshot back-up.") }}
+* {{ _("Retention policy - Removing obsolete previous back-ups according to the retention policy.") }}
+* {{ _("Sync remote - Syncing all back-ups to the remote location.") }}
 {% for task in tasks %}
-Task: {{ task.name }}
+{{ _("Task: %(name)s", name=task.name) }}
 {% for step in task.steps %}
-    - {{ step.step }}
-        - Run OK?: {{ step.success }}
-        - Run duration: {{ step.time_elapsed }}
+    - {{ step_name(step.step) }}
+        - {{ _("Run OK?: True") if step.success else _("Run OK?: False") }}
+        - {{ _("Run duration: %(time)s", time=_(step.time_elapsed)) }}
 {% endfor %}
 {% endfor %}
 {% if failures %}
-What went wrong:
+{{ _("What went wrong") }}:
 {% for line in failures %}
     - {{ line.task }}, {{ line.step }}: {{ line.text }}
 {% endfor %}
 {% endif %}
 {% if not_completed %}
-Earlier runs that did not complete:
+{{ _("Earlier runs that did not complete") }}:
 {% for line in not_completed %}
     - {{ line.task }}: {{ line.text }}
 {% endfor %}
 {% endif %}
 {% if checks %}
-Snapshot checks since the last report:
+{{ _("Snapshot checks since the last report") }}:
 {% for line in checks %}
-    - {{ line.task }} {{ line.snapshot }} against {{ line.against }} ({{ line.when }}): {{ "OK" if line.ok else "PROBLEM" }}. {{ line.text }}
+    - {{ _("%(snapshot)s against %(against)s (%(when)s)", snapshot=line.task ~ " " ~ line.snapshot, against=line.against, when=line.when) }}: {{ _("OK") if line.ok else _("PROBLEM") }}. {{ line.text }}
 {% endfor %}
 
 {% endif %}
-Kind regards,
-Your back-up system
+{{ _("Kind regards,") }}
+{{ _("Your back-up system") }}

@@ -112,6 +112,10 @@ msgid "It was sent through %(server)s, the mail server the reports go through."
 msgstr "Hij is verstuurd via %(server)s, de mailserver waar de rapporten ook langs gaan."
 
 #: src/backup_server/email_report.py
+msgid "N/A"
+msgstr "n.v.t."
+
+#: src/backup_server/email_report.py
 msgid "Mnemosynce was not running"
 msgstr "Mnemosynce draaide niet"
 
@@ -136,6 +140,21 @@ msgstr "De backup die begon op %(when)s is onderbroken tijdens de stap %(step)s"
 #, python-format
 msgid "The scheduled run of %(when)s did not run: %(reason)s"
 msgstr "De geplande backup van %(when)s is niet gemaakt: %(reason)s"
+
+#: src/backup_server/email_report.py
+msgid "Back-up succeeded"
+msgstr "Backup gelukt"
+
+#: src/backup_server/email_report.py
+msgid "Backup FAILED"
+msgstr "Backup MISLUKT"
+
+#: src/backup_server/email_report.py
+#, python-format
+msgid "%(num)s earlier run did not complete"
+msgid_plural "%(num)s earlier runs did not complete"
+msgstr[0] "%(num)s eerdere backup niet afgemaakt"
+msgstr[1] "%(num)s eerdere backups niet afgemaakt"
 
 #: src/backup_server/messages.py
 msgid "Stopped during this step"
@@ -1288,8 +1307,8 @@ msgid "Sent by Mnemosynce &mdash; your backup is in good hands."
 msgstr "Verstuurd door Mnemosynce &mdash; je backup is in goede handen."
 
 #: src/backup_server/templates/_layout.html src/backup_server/templates/check_template.txt
-#: src/backup_server/templates/stale_template.txt src/backup_server/templates/store_template.txt
-#: src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/stale_template.txt src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/store_template.txt src/backup_server/templates/summary_template.txt
 msgid "Hi there,"
 msgstr "Hallo,"
 
@@ -1324,14 +1343,14 @@ msgstr ""
 "controleer de schijf."
 
 #: src/backup_server/templates/check_template.html src/backup_server/templates/check_template.txt
-#: src/backup_server/templates/stale_template.txt src/backup_server/templates/store_template.txt
-#: src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/stale_template.txt src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/store_template.txt src/backup_server/templates/summary_template.txt
 msgid "Kind regards,"
 msgstr "Met vriendelijke groet,"
 
 #: src/backup_server/templates/check_template.html src/backup_server/templates/check_template.txt
-#: src/backup_server/templates/stale_template.txt src/backup_server/templates/store_template.txt
-#: src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/stale_template.txt src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/store_template.txt src/backup_server/templates/summary_template.txt
 msgid "Your back-up system"
 msgstr "Je backupsysteem"
 
@@ -1388,6 +1407,132 @@ msgstr "Deze taken hebben langer dan hun grens geen gelukte backup:"
 #, python-format
 msgid "These tasks have had a successful backup again: %(tasks)s."
 msgstr "Deze taken hebben weer een gelukte backup: %(tasks)s."
+
+#: src/backup_server/templates/status_template.html
+msgid "Backup Report"
+msgstr "Backuprapport"
+
+#: src/backup_server/templates/status_template.html
+msgid "Backup report"
+msgstr "Backuprapport"
+
+#: src/backup_server/templates/status_template.html
+msgid "Here is the status of your latest backup run."
+msgstr "Zo ging je laatste backup."
+
+#: src/backup_server/templates/status_template.html
+msgid "Duration"
+msgstr "Duur"
+
+#: src/backup_server/templates/status_template.html
+msgid "Bak"
+msgstr "Bak"
+
+#: src/backup_server/templates/status_template.html
+msgid "Ret"
+msgstr "Opr"
+
+#: src/backup_server/templates/status_template.html
+msgid "Syn"
+msgstr "Ver"
+
+#: src/backup_server/templates/status_template.html
+#, python-format
+msgid "%(count)sd"
+msgstr "%(count)s d"
+
+#: src/backup_server/templates/status_template.html
+msgid "Step legend"
+msgstr "Uitleg bij de stappen"
+
+#: src/backup_server/templates/status_template.html
+msgid "Creates a local snapshot using rsync hard-links"
+msgstr "Maakt een lokale snapshot, met hardlinks van rsync"
+
+#: src/backup_server/templates/status_template.html
+msgid "Prunes old snapshots per the retention policy"
+msgstr "Ruimt oude snapshots op volgens de bewaarregels"
+
+#: src/backup_server/templates/status_template.html
+msgid "Syncs everything to the remote location over SSH"
+msgstr "Verstuurt alles via SSH naar de externe opslag"
+
+#: src/backup_server/templates/status_template.html
+msgid "Days since the last fully successful run"
+msgstr "Dagen sinds de laatste backup die helemaal gelukt is"
+
+#: src/backup_server/templates/status_template.html src/backup_server/templates/status_template.txt
+msgid "Earlier runs that did not complete"
+msgstr "Eerdere backups die niet zijn afgemaakt"
+
+#: src/backup_server/templates/status_template.html src/backup_server/templates/status_template.txt
+msgid "Snapshot checks since the last report"
+msgstr "Controles van snapshots sinds het laatste rapport"
+
+#: src/backup_server/templates/status_template.html src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/summary_template.html src/backup_server/templates/summary_template.txt
+msgid "What went wrong"
+msgstr "Wat er misging"
+
+#: src/backup_server/templates/status_template.html src/backup_server/templates/summary_template.html
+msgid "Task"
+msgstr "Taak"
+
+#: src/backup_server/templates/status_template.html src/backup_server/templates/summary_template.html
+msgid "Last success"
+msgstr "Laatst gelukt"
+
+#: src/backup_server/templates/status_template.html src/backup_server/templates/summary_template.html
+#, python-format
+msgid "<strong>%(snapshot)s</strong> against %(against)s, %(when)s"
+msgstr "<strong>%(snapshot)s</strong> vergeleken met %(against)s, %(when)s"
+
+#: src/backup_server/templates/status_template.txt
+msgid "I'm here to report on your back-up run. Each back-up task has three stages:"
+msgstr "Dit is het rapport van je backup. Elke taak heeft drie stappen:"
+
+#: src/backup_server/templates/status_template.txt
+msgid "Back-up - Creating a snapshot back-up."
+msgstr "Backup - Maakt een snapshot."
+
+#: src/backup_server/templates/status_template.txt
+msgid "Retention policy - Removing obsolete previous back-ups according to the retention policy."
+msgstr "Opruimen - Verwijdert oude snapshots volgens de bewaarregels."
+
+#: src/backup_server/templates/status_template.txt
+msgid "Sync remote - Syncing all back-ups to the remote location."
+msgstr "Versturen - Verstuurt alle snapshots naar de externe opslag."
+
+#: src/backup_server/templates/status_template.txt
+#, python-format
+msgid "Task: %(name)s"
+msgstr "Taak: %(name)s"
+
+#: src/backup_server/templates/status_template.txt
+msgid "Run OK?: True"
+msgstr "Gelukt: ja"
+
+#: src/backup_server/templates/status_template.txt
+msgid "Run OK?: False"
+msgstr "Gelukt: nee"
+
+#: src/backup_server/templates/status_template.txt
+#, python-format
+msgid "Run duration: %(time)s"
+msgstr "Duur: %(time)s"
+
+#: src/backup_server/templates/status_template.txt src/backup_server/templates/summary_template.txt
+#, python-format
+msgid "%(snapshot)s against %(against)s (%(when)s)"
+msgstr "%(snapshot)s vergeleken met %(against)s (%(when)s)"
+
+#: src/backup_server/templates/status_template.txt src/backup_server/templates/summary_template.txt
+msgid "OK"
+msgstr "GOED"
+
+#: src/backup_server/templates/status_template.txt src/backup_server/templates/summary_template.txt
+msgid "PROBLEM"
+msgstr "PROBLEEM"
 
 #: src/backup_server/templates/store_template.html
 msgid "The local store"
@@ -1503,15 +1648,6 @@ msgid "Weekly summary"
 msgstr "Weekoverzicht"
 
 #: src/backup_server/templates/summary_template.html
-#, python-format
-msgid "<strong>%(snapshot)s</strong> against %(against)s, %(when)s"
-msgstr "<strong>%(snapshot)s</strong> vergeleken met %(against)s, %(when)s"
-
-#: src/backup_server/templates/summary_template.html
-msgid "Task"
-msgstr "Taak"
-
-#: src/backup_server/templates/summary_template.html
 msgid "Runs"
 msgstr "Backups"
 
@@ -1519,18 +1655,10 @@ msgstr "Backups"
 msgid "Succeeded"
 msgstr "Gelukt"
 
-#: src/backup_server/templates/summary_template.html
-msgid "Last success"
-msgstr "Laatst gelukt"
-
 #: src/backup_server/templates/summary_template.html src/backup_server/templates/summary_template.txt
 #, python-format
 msgid "Here is the summary of your back-ups from %(start)s to %(end)s."
 msgstr "Dit is het overzicht van je backups van %(start)s tot %(end)s."
-
-#: src/backup_server/templates/summary_template.html src/backup_server/templates/summary_template.txt
-msgid "What went wrong"
-msgstr "Wat er misging"
 
 #: src/backup_server/templates/summary_template.html src/backup_server/templates/summary_template.txt
 msgid "Snapshot checks"
@@ -1540,19 +1668,6 @@ msgstr "Controles van snapshots"
 #, python-format
 msgid "(%(count)s stopped)"
 msgstr "(%(count)s gestopt)"
-
-#: src/backup_server/templates/summary_template.txt
-#, python-format
-msgid "%(snapshot)s against %(against)s (%(when)s)"
-msgstr "%(snapshot)s vergeleken met %(against)s (%(when)s)"
-
-#: src/backup_server/templates/summary_template.txt
-msgid "OK"
-msgstr "GOED"
-
-#: src/backup_server/templates/summary_template.txt
-msgid "PROBLEM"
-msgstr "PROBLEEM"
 
 #: src/backup_server/templates/summary_template.txt
 msgid "Per task"

@@ -1,0 +1,137 @@
+Subject: Backup FAILED · 2 earlier runs did not complete
+
+Hi there,
+
+I'm here to report on your back-up run. Each back-up task has three stages:
+* Back-up - Creating a snapshot back-up.
+* Retention policy - Removing obsolete previous back-ups according to the retention policy.
+* Sync remote - Syncing all back-ups to the remote location.
+
+Task: docs
+
+    - backup
+        - Run OK?: True
+        - Run duration: 00:01:05
+
+    - retention
+        - Run OK?: True
+        - Run duration: 00:01:05
+
+    - sync
+        - Run OK?: False
+        - Run duration: 00:01:05
+
+
+Task: photos
+
+    - backup
+        - Run OK?: False
+        - Run duration: 00:01:05
+
+    - retention
+        - Run OK?: False
+        - Run duration: 00:01:05
+
+    - sync
+        - Run OK?: False
+        - Run duration: N/A
+
+
+Task: music
+
+    - backup
+        - Run OK?: True
+        - Run duration: 00:01:05
+
+    - retention
+        - Run OK?: True
+        - Run duration: 00:01:05
+
+    - sync
+        - Run OK?: True
+        - Run duration: 00:01:05
+
+
+
+What went wrong:
+
+    - docs, sync: Remote destination not reachable: nas
+
+    - photos, backup: The step failed: rsync: [sender] send_files failed to open "/data/a & b.jpg": Permission denied (13)
+
+
+
+Earlier runs that did not complete:
+
+    - music: The run that started at 2027-03-13 21:40 UTC was interrupted during the sync step
+
+    - photos: The scheduled run of 2027-03-13 21:40 UTC did not run: the previous run of the task was still going
+
+
+
+Snapshot checks since the last report:
+
+    - docs 2027-03-14 against the remote store (2027-03-14 21:40 UTC): PROBLEM. 15 differences: 1 missing, 1 extra, 1 different (the first 3 listed) with the remote store; 1,234 files, 1.2 GB read
+
+    - docs 2027-03-13 against the source (2027-03-14 21:40 UTC): OK. The same as the source: 1,234 files, 1.2 GB read on both sides
+
+
+
+Kind regards,
+Your back-up system
+
+=== The HTML ===
+
+Mnemosynce — Backup Report
+Mnemosynce
+Backup report
+Hi there,
+Here is the status of your latest backup run.
+Task
+Duration
+Bak
+Ret
+Syn
+Last success
+docs
+00:02:00
+✓
+00:01:05
+✓
+00:01:05
+✗
+00:01:05
+0d
+photos
+00:02:00
+✗
+00:01:05
+✗
+00:01:05
+✗
+N/A
+5d
+music
+00:02:00
+✓
+00:01:05
+✓
+00:01:05
+✓
+00:01:05
+0d
+What went wrong
+docs, sync — Remote destination not reachable: nas
+photos, backup — The step failed: rsync: [sender] send_files failed to open "/data/a & b.jpg": Permission denied (13)
+Earlier runs that did not complete
+music — The run that started at 2027-03-13 21:40 UTC was interrupted during the sync step
+photos — The scheduled run of 2027-03-13 21:40 UTC did not run: the previous run of the task was still going
+Snapshot checks since the last report
+docs 2027-03-14 against the remote store, 2027-03-14 21:40 UTC — 15 differences: 1 missing, 1 extra, 1 different (the first 3 listed) with the remote store; 1,234 files, 1.2 GB read
+docs 2027-03-13 against the source, 2027-03-14 21:40 UTC — The same as the source: 1,234 files, 1.2 GB read on both sides
+Step legend
+Bak — Creates a local snapshot using rsync hard-links
+Ret — Prunes old snapshots per the retention policy
+Syn — Syncs everything to the remote location over SSH
+Last success — Days since the last fully successful run
+Sent by Mnemosynce — your backup is in good hands.

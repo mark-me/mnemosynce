@@ -17,7 +17,7 @@ TEMPLATES = Path(__file__).parent / "templates"
 def environment(**options) -> Environment:
     """What reads the templates, with their texts in the language in use now."""
     env = Environment(loader=FileSystemLoader(str(TEMPLATES)), extensions=["jinja2.ext.i18n"],
-                      **options)
+                      autoescape=select_autoescape(["html"]), **options)
     env.install_gettext_translations(translations(FOLDER, language()), newstyle=True)
     env.globals["language"] = language()
     return env
@@ -30,7 +30,7 @@ def make_message(template: str, subject: str, sender: str, recipients: list[str]
     Args:
         recipients: The To address, then the copy for the admin, if any.
     """
-    env = environment(autoescape=select_autoescape(["html"]), trim_blocks=True)
+    env = environment(trim_blocks=True)
     message = MIMEMultipart("alternative")
     message["From"] = sender
     message["To"] = recipients[0]

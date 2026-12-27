@@ -18,7 +18,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 What Mnemosynce sends is in the language you choose, as the web UI is already. What it is doing and what it did are on one page.
 
-- Emails and notifications in Dutch or English, with a setting for it · [Design](features/emails-in-your-language.md) · [#350](https://github.com/mark-me/mnemosynce/issues/350)
+- ✅ Emails and notifications in Dutch or English, with a setting for it · [Design](features/emails-in-your-language.md) · [#350](https://github.com/mark-me/mnemosynce/issues/350)
 - ✅ One page, *Activity*, for the run that is going and the history · [Design](features/activity-page.md) · [#373](https://github.com/mark-me/mnemosynce/issues/373)
 
 ### 🗓️ v1.9.0 · Choose what is kept {#v190}
