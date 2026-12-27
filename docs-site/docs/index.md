@@ -80,13 +80,21 @@ Many backup tools keep your files in a format of their own, and you need the too
 
 </div>
 
-### When another tool fits better {#another-tool}
+### Mnemosynce, or restic or Borg? {#another-tool}
 
-Plain folders have a price, and a tool such as [restic](https://restic.net/) or [BorgBackup](https://www.borgbackup.org/) suits you better when:
+[restic](https://restic.net/) and [BorgBackup](https://www.borgbackup.org/) are good tools that made another choice: they keep your files in a format of their own. That gives them things Mnemosynce cannot do, and takes away others. What matters most to you?
 
-- **The second copy is somewhere you do not trust.** Mnemosynce does not encrypt the files it keeps; these two do.
-- **You want to back up to cloud storage.** restic can; Mnemosynce needs a machine you reach over SSH, or a drive.
-- **You have very large files that change a little each day**, such as the disk of a virtual machine. Mnemosynce keeps the whole file again for each change; these two keep only the parts that changed.
+| | Mnemosynce | restic and Borg |
+|---|---|---|
+| **Getting a file back** | Copy it from a folder, also without Mnemosynce | With the tool, and the password when the backup is encrypted |
+| **Your other machines** | It fetches the files over SSH, with rsync | As a rule, the tool runs on each machine |
+| **Setting it up and following it** | In the web UI that comes with it | On the command line; projects of others add a web UI, such as [Backrest](https://github.com/garethgeorge/backrest) for restic |
+| **A second copy with someone else** | Not encrypted: only where you trust the place | Encrypted: restic always, Borg when you choose it |
+| **Cloud storage** | No: a machine you reach over SSH, or a drive | restic can |
+| **Large files that change a little each day**, such as the disk of a virtual machine | The whole file again for each change | Only the parts that changed |
+
+- **Choose Mnemosynce** when you want to open your backups without any tool, and both copies stay on machines you trust.
+- **Choose restic or Borg** when a copy goes somewhere you do not trust, or when space counts most.
 
 ## How a backup works {#how-a-backup-works}
 
