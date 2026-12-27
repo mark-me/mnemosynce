@@ -14,13 +14,28 @@ from .messages import translated
 TEMPLATES = Path(__file__).parent / "templates"
 
 
-def environment(**options) -> Environment:
+def _environment(**options) -> Environment:
     """What reads the templates, with their texts in the language in use now."""
     env = Environment(loader=FileSystemLoader(str(TEMPLATES)), extensions=["jinja2.ext.i18n"],
                       autoescape=select_autoescape(["html"]), **options)
     env.install_gettext_translations(translations(FOLDER, language()), newstyle=True)
     env.globals["language"] = language()
     return env
+
+
+def both_parts(template: str, values: dict, **options) -> MIMEMultipart:
+    """The text of an email as plain text and as HTML, from ``<template>_template.txt`` and
+    ``.html``. The HTML is last: of these parts a mail program shows the last one it can.
+
+    Args:
+        options: For the Jinja2 environment.
+    """
+    env = _environment(**options)
+    parts = MIMEMultipart("alternative")
+    for mime_subtype, suffix in (("plain", "txt"), ("html", "html")):
+        text = env.get_template(f"{template}_template.{suffix}").render(**values)
+        parts.attach(MIMEText(text, mime_subtype))
+    return parts
 
 
 def make_message(template: str, subject: str, sender: str, recipients: list[str],
@@ -30,16 +45,12 @@ def make_message(template: str, subject: str, sender: str, recipients: list[str]
     Args:
         recipients: The To address, then the copy for the admin, if any.
     """
-    env = environment(trim_blocks=True)
-    message = MIMEMultipart("alternative")
+    message = both_parts(template, values, trim_blocks=True)
     message["From"] = sender
     message["To"] = recipients[0]
     if len(recipients) > 1:
         message["CC"] = ", ".join(recipients[1:])
     message["Subject"] = subject
-    for mime_subtype, suffix in (("plain", "txt"), ("html", "html")):
-        text = env.get_template(f"{template}_template.{suffix}").render(**values)
-        message.attach(MIMEText(text, mime_subtype))
     return message
 
 

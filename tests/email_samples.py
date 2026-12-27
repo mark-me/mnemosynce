@@ -153,9 +153,7 @@ SAMPLES = {
 
 def parts(message: Message) -> list[str]:
     """The plain text of an email, and its HTML when it has one, without what is attached."""
-    each = message.get_payload() if message.is_multipart() else [message]
-    each = sorted(each, key=lambda part: part.get_content_subtype() == "html")
-    return [part.get_payload(decode=True).decode() for part in each
+    return [part.get_payload(decode=True).decode() for part in message.walk()
             if part.get_content_maintype() == "text"]
 
 

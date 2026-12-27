@@ -27,9 +27,7 @@ None at the moment.
 
 ## 📧 Email reports {#email}
 
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| The report after a run has its HTML before its plain text, and its attached logs in the same group. A mail program that follows the standard shows the plain text, without the table and its colours. | Low | The report says the same, but reads less easily, and an attached log may be hard to find. | [The report](../user/notifications.md#email-reports), [#394](https://github.com/mark-me/mnemosynce/issues/394) |
+None at the moment.
 
 ## 🌐 Web UI {#web-ui}
 

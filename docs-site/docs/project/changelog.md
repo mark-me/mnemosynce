@@ -17,6 +17,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 - The emails say *1 day* and *1 run* where they said *1 days* and *all 1 runs*, and a typing error in the report is gone ([#357](https://github.com/mark-me/mnemosynce/issues/357), [#358](https://github.com/mark-me/mnemosynce/issues/358))
 - One page, **Activity**, takes the place of *Progress* and *History*. What runs now is at the top, with its steps, how far it is and **Stop**, and every run before it below. A run that ends goes into the history without reloading the page. The log is folded: click it to follow the run line by line. The old addresses lead to the new page, with the task you had chosen ([#373](https://github.com/mark-me/mnemosynce/issues/373))
 
+### 🐛 Fixed
+
+- The report after a run shows its table in every mail program that can show HTML, and its logs as attachments. Its parts were in the wrong order, so some programs could show the plain text instead ([#394](https://github.com/mark-me/mnemosynce/issues/394))
+
 ## 📦 v1.7.0 {#v170}
 
 <span class="md-tag">Release</span>
