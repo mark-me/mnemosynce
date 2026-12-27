@@ -58,9 +58,13 @@ def pins_of(config: dict, task: str) -> dict[str, str]:
     """The pins of a task (``backup_server.pins``), for a page that only shows them: none when
     they cannot be read, which the page with the snapshots says."""
     store = config.get("dir_backup_local")
+    if not isinstance(store, str) or not store:
+        return {}
     try:
-        return pins.read(Path(store) / task) if isinstance(store, str) and store else {}
-    except pins.PinsError:
+        # The name as the store has it, not as asked for
+        names = os.listdir(store)
+        return pins.read(Path(store) / names[names.index(task)]) if task in names else {}
+    except (OSError, pins.PinsError):
         return {}
 
 
