@@ -161,7 +161,10 @@ nav = [
         { "The settings on the remote store" = "project/features/settings-on-the-remote-store.md" },
         { "Try a restore"                = "project/features/try-a-restore.md" },
       ]},
-      { "v1.12.0 · Notice it in time" = [
+      { "v1.12.0 · The parts kept apart" = [
+        { "The parts of the code kept apart" = "project/features/parts-of-the-code.md" },
+      ]},
+      { "v1.13.0 · Notice it in time" = [
         { "An alarm for unusual changes" = "project/features/unusual-changes.md" },
         { "A backup that suddenly grows" = "project/features/sudden-growth.md" },
         { "Apps without a backup"        = "project/features/apps-without-a-backup.md" },
