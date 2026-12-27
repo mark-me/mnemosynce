@@ -34,7 +34,7 @@ Mnemosynce is made for the person who looks after a server at home:
 - **It tells you when backups stop**, by email or with a message on your phone.
 - **It checks what it kept.** Each month it reads the newest backups again and compares them with the second copy.
 
-It does not encrypt the files it keeps, and does not back up to cloud storage. [When another tool fits better](https://mark-me.github.io/mnemosynce/#another-tool) says which to look at then.
+It does not encrypt the files it keeps, and does not back up to cloud storage. [Mnemosynce, or restic or Borg?](https://mark-me.github.io/mnemosynce/#another-tool) compares them.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs-site/docs/images/screens/dashboard-dark.webp">
