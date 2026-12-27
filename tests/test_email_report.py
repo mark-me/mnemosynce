@@ -1,6 +1,7 @@
 """Tests for email_report.py."""
 
 import smtplib
+from email import message_from_string
 
 import pytest
 
@@ -126,14 +127,21 @@ def test_compose_mail_no_cc_when_admin_empty(db, tmp_path):
     assert message["CC"] is None
 
 
-def test_compose_mail_has_html_and_plain_parts(db, tmp_path):
+def test_compose_mail_ends_its_text_with_html_and_attaches_the_logs(db, tmp_path):
     app_log = tmp_path / "log.json"
     app_log.write_text("{}")
+    step_log = tmp_path / "sync.log"
+    step_log.write_text("rsync said this")
     report = make_report(db, app_log=app_log)
-    message = report._compose_mail([make_task_status("photos", success=True)])
-    content_types = [part.get_content_type() for part in message.get_payload()]
-    assert "text/html" in content_types
-    assert "text/plain" in content_types
+    message = message_from_string(report._compose_mail(
+        [make_task_status("photos", False, [make_step("sync", False, step_log)])]).as_string())
+    # A mail program shows the last form of the text it can, and lists what is next to the text
+    assert message.get_content_type() == "multipart/mixed"
+    text, *logs = message.get_payload()
+    assert text.get_content_type() == "multipart/alternative"
+    assert [part.get_content_type() for part in text.get_payload()] == ["text/plain", "text/html"]
+    assert [(part.get_content_disposition(), part.get_filename()) for part in logs] == [
+        ("attachment", "log.zip"), ("attachment", "sync.zip")]
 
 
 # ---------------------------------------------------------------------------

@@ -5,13 +5,12 @@ from collections.abc import Callable
 from datetime import datetime
 from email.mime.application import MIMEApplication
 from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from .check_report import describe_checks
 from .database import LogDB
-from .email_message import environment
+from .email_message import both_parts
 from .language import N_, _, ngettext, unix_moment
 from .messages import step_name, translated
 from .space import SPACE_STEP
@@ -194,7 +193,7 @@ class EmailReport:
 
     def _compose_mail(self, lst_task_status: list, notices: list | None = None,
                       checks: list | None = None) -> MIMEMultipart:
-        """Compose and return the MIME message.
+        """Compose and return the MIME message: the text in both its forms, then the logs.
 
         Args:
             lst_task_status (list): Dictionaries for each task execution.
@@ -208,7 +207,7 @@ class EmailReport:
         failures = describe_failures(lst_task_status)
         backup_success = all(item["success"] for item in lst_task_status)
 
-        message = MIMEMultipart("alternative")
+        message = MIMEMultipart("mixed")
         message["From"] = self._email_sender
         message["To"] = self._email_recipient
         if not backup_success and self._email_admin:
@@ -220,12 +219,9 @@ class EmailReport:
                                         len(not_completed))
         message["Subject"] = subject
 
-        env = environment()
-        for mime_subtype, suffix in (("html", "html"), ("plain", "txt")):
-            content = env.get_template(f"status_template.{suffix}").render(
-                tasks=lst_task_status, failures=failures, not_completed=not_completed,
-                checks=lines_checks, step_name=step_name)
-            message.attach(MIMEText(content, mime_subtype))
+        message.attach(both_parts("status", {
+            "tasks": lst_task_status, "failures": failures, "not_completed": not_completed,
+            "checks": lines_checks, "step_name": step_name}))
 
         self._add_attachment(message, self._app_log)
         for task in lst_task_status:
@@ -263,4 +259,6 @@ class EmailReport:
             )
             return
         with open(file_zip, "rb") as fh:
-            message.attach(MIMEApplication(fh.read(), Name=file_zip.name))
+            attached = MIMEApplication(fh.read(), Name=file_zip.name)
+        attached.add_header("Content-Disposition", "attachment", filename=file_zip.name)
+        message.attach(attached)

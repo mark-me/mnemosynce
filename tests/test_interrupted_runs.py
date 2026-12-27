@@ -15,6 +15,7 @@ from backup_server import main as main_module
 from backup_server.backup_task import BackupTask, task_lock_held
 from backup_server.database import INTERRUPTED_STEP, NOT_REACHED_STEP, LogDB
 from backup_server.email_report import EmailReport
+from tests.email_samples import parts
 
 
 def _status(name="t0", start=1000.0, steps=(), step=None, lock_path=None):
@@ -249,9 +250,9 @@ def test_the_report_has_a_section_for_earlier_runs(db, tmp_path):
     message = report._compose_mail([status], notices)
 
     assert message["Subject"] == "Back-up succeeded · 2 earlier runs did not complete"
-    text = message.get_payload()[0].get_payload(decode=True).decode()
-    assert "was interrupted during the sync step" in text
-    assert "did not run: Mnemosynce was not running" in text
+    for text in parts(message):
+        assert "was interrupted during the sync step" in text
+        assert "did not run: Mnemosynce was not running" in text
 
 
 def test_the_report_without_earlier_runs_is_as_before(db, tmp_path):
@@ -262,7 +263,8 @@ def test_the_report_without_earlier_runs_is_as_before(db, tmp_path):
               "steps": []}
     message = report._compose_mail([status])
     assert message["Subject"] == "Back-up succeeded"
-    assert "did not complete" not in message.get_payload()[1].get_payload(decode=True).decode()
+    plain, html = parts(message)
+    assert "did not complete" not in plain + html
 
 
 # --- the history ----------------------------------------------------------------
