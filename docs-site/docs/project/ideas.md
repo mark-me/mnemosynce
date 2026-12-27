@@ -26,10 +26,18 @@ Bringing back the whole server is where [version 2](roadmap.md#v200) is heading.
 
 - **Put a database or an app back step by step**, as the opposite of its [recipe](../user/databases/index.md). It is different for each app, so it is a subject of its own
 - **A trial that loads a database dump**, of PostgreSQL or MariaDB for example, into an empty database, and tells whether it worked. For SQLite, [trying a restore](features/try-a-restore.md#databases) opens the database itself. The others need a server of the right version, and starting one from Mnemosynce would take access to Docker, so that is looked at first
+- <span id="recovery-plan"></span>**A recovery plan for someone else in the house**: a page to print, made from the settings, that says where the backups are and how to get the photos back when you are not there. It can be short, as a snapshot is a [plain folder](decisions.md#d1): connect the drive, open the folder, copy. It is meant for [version 2](roadmap.md#v200). To look at first:
+    - It must make sense to someone who has never seen Mnemosynce, and work without it
+    - It says where the passwords are kept, and never holds one itself
+    - A printed page gets old, so it carries its date, and Mnemosynce says when a change of the settings makes a new one needed
 
 ## 📬 Being told {#being-told}
 
 - **Metrics** for Prometheus: run times, sizes and results per task
+- <span id="unusual-changes"></span>**An alarm when a backup changes in an unusual way**, such as *12,400 of your 48,000 photos are gone since yesterday*. A backup of a folder that was emptied by mistake succeeds like any other, and by the time someone notices, the daily snapshots from before are gone. It is meant for [version 2](roadmap.md#v200). To look at first:
+    - It tells you by email and with a notification, and the old snapshots of that task are not removed until you say that the change is right
+    - A false alarm is the largest risk, such as after tidying up the photos yourself. So it starts with files that disappeared in large numbers; files that all changed at once, as ransomware does, can come later
+    - While the old snapshots stay, the store fills up faster, so the warning for a full store has to say why
 
 ## 🗑️ Considered and dropped
 
