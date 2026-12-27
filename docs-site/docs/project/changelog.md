@@ -6,7 +6,13 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
-## 🚧 Unreleased
+## 📦 v1.10.0 {#v1100}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-27
+
+Back from the second copy. The remote store is there for the day the local one is gone, but taking something from it needed a command line. Now you look in it, download from it and put files back where they came from in the web UI, also when the drive of the local store is not mounted. An update asks nothing of you: it uses the login and the key of the sync.
 
 ### ✨ Added
 

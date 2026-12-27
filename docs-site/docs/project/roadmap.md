@@ -14,13 +14,6 @@ Mnemosynce orchestrates rsync for one home server, and stays that small: snapsho
 
 Each release has a theme. The order can change, and a feature may move to another release when that makes sense. ✅ marks what is on `main` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mnemosynce project](https://github.com/users/mark-me/projects/2) shows where each one stands. A known issue without a release is under [Not planned yet](#not-planned).
 
-### 🛟 v1.10.0 · Back from the second copy {#v1100}
-
-The remote store is there for the day the local one is gone. You can then look in it and take things back in the web UI, without a command line.
-
-- ✅ Browse the snapshots on the remote store, and download from them · [Design](features/browse-the-remote-store.md) · [#341](https://github.com/mark-me/mnemosynce/issues/341)
-- ✅ Put a file or folder of the remote store back where it came from · [Design](features/restore-from-the-remote-store.md) · [#342](https://github.com/mark-me/mnemosynce/issues/342)
-
 ### 🔑 v1.11.0 · Ready for the day it goes wrong {#v1110}
 
 What a new server needs is on the remote store before the old one is gone, and Mnemosynce shows each month that things really come back.
@@ -38,7 +31,7 @@ The [known issues](known-issues.md) without a release:
 
 ## 🔭 Where we are heading: v2.0.0 {#v200}
 
-**The whole server comes back.** Version 1 makes backups you can rely on, and its last releases prepare for the day you need them: [v1.10.0](#v1100) takes files back from the remote store, and [v1.11.0](#v1110) keeps there what a new server needs. Version 2 puts it together: you install Mnemosynce on a new machine, and it leads you from there to a server that runs as before.
+**The whole server comes back.** Version 1 makes backups you can rely on, and its last releases prepare for the day you need them: [v1.10.0](changelog.md#v1100) takes files back from the remote store, and [v1.11.0](#v1110) keeps there what a new server needs. Version 2 puts it together: you install Mnemosynce on a new machine, and it leads you from there to a server that runs as before.
 
 - **A new server takes over from the old one**: in the setup you say that you had Mnemosynce before, point to the remote store and type the recovery password. Your tasks, settings, keys and history come back from [the copy that is there](features/settings-on-the-remote-store.md).
 - **Every snapshot comes back** from the remote store to a new local drive, also when only the drive was lost.
