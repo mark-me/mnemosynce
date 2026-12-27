@@ -27,6 +27,9 @@ from web.mail import mail_settings, notify_settings
 
 logger = logging.getLogger(__name__)
 
+#: The job of a task is named after it, with this in front
+TASK_JOB_PREFIX = "backup_task_"
+
 _scheduler: BackgroundScheduler | None = None
 _lock = threading.Lock()
 
@@ -246,7 +249,7 @@ def refresh_jobs(app) -> None:
     with _config_lock:
         sched = get_scheduler()
         for job in sched.get_jobs():
-            if job.id.startswith("backup_task_"):
+            if job.id.startswith(TASK_JOB_PREFIX):
                 sched.remove_job(job.id)
         for task_name, cron in load_task_schedules(app).items():
             try:
@@ -267,7 +270,7 @@ def _register_task_job(app, sched: BackgroundScheduler, task_name: str, cron: st
     Raises:
         ValueError: If the cron expression does not contain exactly five fields.
     """
-    job_id = f"backup_task_{task_name}"
+    job_id = f"{TASK_JOB_PREFIX}{task_name}"
     if sched.get_job(job_id):
         sched.remove_job(job_id)
     sched.add_job(
@@ -391,7 +394,7 @@ def get_job_status(app) -> dict:
         if not task.get("name"):
             continue
         follows, cron = schedule_of(task, settings.get("schedule"))
-        job = sched.get_job(f"backup_task_{task['name']}")
+        job = sched.get_job(f"{TASK_JOB_PREFIX}{task['name']}")
         next_run = job.next_run_time if job else None
         tasks.append({
             "name": task["name"],

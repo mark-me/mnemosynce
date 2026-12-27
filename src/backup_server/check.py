@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .remote import remote, why_not_used
-from .restore import Count, _last_line, _text, count, rsync_ssh_command
+from .restore import Count, count, rsync_reason, rsync_ssh_command
 
 logger = logging.getLogger(__name__)
 
@@ -269,7 +269,7 @@ class Check:
                 logger.warning(line)
         if code not in _RSYNC_DONE:
             return (f"rsync stopped with exit code {code} after {_files(s['files'])}: "
-                    f"{_reason(stderr)}. "
+                    f"{rsync_reason(stderr)}. "
                     f"{self._found_text().capitalize() or 'No difference found so far'}.")
         s["completed"] = True
         return None
@@ -350,12 +350,6 @@ def _item(line: str) -> tuple[str, int, str] | None:
     if not size.isdigit() or not name:
         return None
     return flags, int(size), name
-
-
-def _reason(stderr: str) -> str:
-    lines = [line.strip() for line in _text(stderr).splitlines() if line.strip()]
-    errors = [line for line in lines if not line.startswith("rsync error:")]
-    return (errors or lines or [_last_line("")])[-1]
 
 
 def _files(n: int) -> str:
