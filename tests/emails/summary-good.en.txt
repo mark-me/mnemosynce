@@ -1,0 +1,33 @@
+Subject: Weekly back-up summary · all 3 runs succeeded
+
+Hi there,
+
+Here is the summary of your back-ups from 2027-03-07 21:40 UTC to 2027-03-14 21:40 UTC.
+
+Per task:
+    - docs: 2 of 2 runs succeeded; last successful backup: 2027-03-13 21:40 UTC
+    - photos: 1 of 1 run succeeded; last successful backup: 2027-03-13 21:40 UTC
+
+Kind regards,
+Your back-up system
+
+=== The HTML ===
+
+Mnemosynce — Weekly Summary
+Mnemosynce
+Weekly summary
+Hi there,
+Here is the summary of your back-ups from 2027-03-07 21:40 UTC to 2027-03-14 21:40 UTC.
+Task
+Runs
+Succeeded
+Last success
+docs
+2
+2
+2027-03-13 21:40 UTC
+photos
+1
+1
+2027-03-13 21:40 UTC
+Sent by Mnemosynce — your backup is in good hands.

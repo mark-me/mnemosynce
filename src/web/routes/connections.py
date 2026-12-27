@@ -4,11 +4,11 @@ import logging
 import shlex
 import smtplib
 import subprocess
-from email.message import EmailMessage
 from pathlib import Path
 
 from flask import Blueprint, current_app, jsonify, redirect, request, url_for
 
+from backup_server.email_message import trial_email
 from backup_server.language import of_config, speaking
 from backup_server.mail_server import MailServer
 from backup_server.notify import Notification, Notifier, find_notifier, trial_message
@@ -162,7 +162,7 @@ def _add_remote_dir_step(steps: list[dict], user: str, host: str, path: str) -> 
     return dir_ok
 
 
-def _test_email(server: MailServer, sender: str, recipient: str) -> dict:
+def _test_email(server: MailServer, sender: str, recipient: str, language: str) -> dict:
     """Send a test message through the mail server that is set, step by step.
 
     It connects to the server with its encryption, logs in where the server
@@ -173,6 +173,8 @@ def _test_email(server: MailServer, sender: str, recipient: str) -> dict:
         server: The mail server, from the environment.
         sender: The From address: ``email_sender`` of the configuration.
         recipient: The address that should receive the test message.
+        language: The language of the message: ``language`` of the configuration. The steps are
+            in that of the page.
 
     Returns:
         dict: ``success``, and ``steps``: each step with ``label``, ``ok`` and ``detail``.
@@ -210,14 +212,8 @@ def _test_email(server: MailServer, sender: str, recipient: str) -> dict:
 
         label = _("Send test email to %(address)s", address=recipient)
         try:
-            msg = EmailMessage()
-            msg["From"] = sender
-            msg["To"] = recipient
-            msg["Subject"] = "Mnemosynce — connection test"
-            msg.set_content(
-                "This is a test email from your Mnemosynce web UI.\n\n"
-                f"It was sent through {server.label}, the mail server the reports go through.\n"
-            )
+            with speaking(language):
+                msg = trial_email(server.label, sender, recipient)
             smtp.sendmail(sender, [recipient], msg.as_string())
         except (smtplib.SMTPResponseException, smtplib.SMTPRecipientsRefused) as exc:
             if server.user:
@@ -523,7 +519,7 @@ def test_email():
     server, problem = find_configured_server(app, sender)
     if problem:
         return jsonify({"success": False, "steps": [], "error": problem}), 400
-    result = _test_email(server, sender, recipient)
+    result = _test_email(server, sender, recipient, of_config(read_config(app)))
     return jsonify(result)
 
 

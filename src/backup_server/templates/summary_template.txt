@@ -1,25 +1,25 @@
-Hi there,
+{{ _("Hi there,") }}
 
-Here is the summary of your back-ups from {{ start }} to {{ end }}.
+{{ _("Here is the summary of your back-ups from %(start)s to %(end)s.", start=start, end=end) }}
 
 {% if problems %}
-What went wrong:
+{{ _("What went wrong") }}:
 {% for line in problems %}
     - {{ line.when }}, {{ line.task }}: {{ line.text }}
 {% endfor %}
 
 {% endif %}
 {% if checks %}
-Snapshot checks:
+{{ _("Snapshot checks") }}:
 {% for line in checks %}
-    - {{ line.task }} {{ line.snapshot }} against {{ line.against }} ({{ line.when }}): {{ "OK" if line.ok else "PROBLEM" }}. {{ line.text }}
+    - {{ _("%(snapshot)s against %(against)s (%(when)s)", snapshot=line.task ~ " " ~ line.snapshot, against=line.against, when=line.when) }}: {{ _("OK") if line.ok else _("PROBLEM") }}. {{ line.text }}
 {% endfor %}
 
 {% endif %}
-Per task:
+{{ _("Per task") }}:
 {% for task in tasks %}
-    - {{ task.name }}: {{ task.succeeded }} of {{ task.runs }} run{{ "" if task.runs == 1 else "s" }} succeeded{% if task.stopped %} ({{ task.stopped }} stopped){% endif %}; last successful backup: {{ task.last_success }}
+    - {{ task.name }}: {{ ngettext("%(succeeded)s of %(num)s run succeeded", "%(succeeded)s of %(num)s runs succeeded", task.runs, succeeded=task.succeeded) }}{% if task.stopped %} {{ _("(%(count)s stopped)", count=task.stopped) }}{% endif %}; {{ _("last successful backup: %(when)s", when=task.last_success) }}
 {% endfor %}
 
-Kind regards,
-Your back-up system
+{{ _("Kind regards,") }}
+{{ _("Your back-up system") }}

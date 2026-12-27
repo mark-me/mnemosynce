@@ -1,0 +1,48 @@
+Subject: Snapshot check: differences in 2 of 2 snapshots
+
+Hi there,
+
+Snapshot 2027-03-14 of docs, checked against the remote store by the monthly check on 2027-03-14 21:40 UTC:
+15 differences: 1 missing, 1 extra, 1 different (the first 3 listed) with the remote store; 1,234 files, 1.2 GB read
+
+    - missing: notes.txt
+    - extra: old.txt
+    - different: a b.txt
+    … and 12 more; the run history lists them.
+
+Snapshot 2027-03-13 of docs, checked against the source on 2027-03-14 21:40 UTC:
+Against the source: 1 damaged file; 3 changed, added or removed since the backup; 1,234 files, 1.2 GB read
+
+    - damaged: photo.jpg
+    - added: new.txt
+    - changed: diary.txt
+    - removed: gone.txt
+
+Missing, extra or different means the copy on the remote store is not the same as the snapshot. Damaged means a file has the size and time of the source but other content: one of the two copies changed without a program writing it. Restore a good copy over it, and check the disk.
+
+Kind regards,
+Your back-up system
+
+=== The HTML ===
+
+Mnemosynce — Snapshot check
+Mnemosynce
+Snapshot check
+Hi there,
+Snapshot 2027-03-14 of docs, against the remote store
+15 differences: 1 missing, 1 extra, 1 different (the first 3 listed) with the remote store; 1,234 files, 1.2 GB read
+missing: notes.txt
+extra: old.txt
+different: a b.txt
+… and 12 more; the run history lists them.
+The monthly check, 2027-03-14 21:40 UTC
+Snapshot 2027-03-13 of docs, against the source
+Against the source: 1 damaged file; 3 changed, added or removed since the backup; 1,234 files, 1.2 GB read
+damaged: photo.jpg
+added: new.txt
+changed: diary.txt
+removed: gone.txt
+2027-03-14 21:40 UTC
+Missing, extra or different means the copy on the remote store is not the same as the snapshot. Damaged means a file has the size and time of the source but other content: one of the two copies changed without a program writing it. Restore a good copy over it, and check the disk.
+Kind regards, Your back-up system
+Sent by Mnemosynce — your backup is in good hands.

@@ -1,0 +1,27 @@
+Subject: Remote backup store almost full: full in about 5 days
+
+Hi there,
+
+At the pace it has filled up over the last 30 days, the remote backup store is full in about 5 days.
+
+    - Free: 5.2 GB of 1.0 TB
+    - Fills up by about 1.1 GB a day
+    - Backups take 800 GB, other data on the same disk 195 GB
+
+When it is full, backups fail. Make room on the disk, or move the store to a larger one. You will be reminded every three days while it stays this close to full.
+
+Kind regards,
+Your back-up system
+
+=== The HTML ===
+
+Mnemosynce — The remote store
+Mnemosynce
+Backup warning
+Hi there,
+The remote store is full in about 5 days
+Free: 5.2 GB of 1.0 TB
+Fills up by about 1.1 GB a day, over the last 30 days
+Backups take 800 GB, other data on the same disk 195 GB
+When it is full, backups fail. Make room on the disk, or move the store to a larger one. You will be reminded every three days while it stays this close to full.
+Sent by Mnemosynce — your backup is in good hands.

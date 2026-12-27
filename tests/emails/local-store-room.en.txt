@@ -1,0 +1,17 @@
+Subject: Local backup store has room again
+
+Hi there,
+
+The local backup store has room again: at its current pace it is not full within the warning's limit.
+
+Kind regards,
+Your back-up system
+
+=== The HTML ===
+
+Mnemosynce — The local store
+Mnemosynce
+Backup warning
+Hi there,
+The local store has room again: at its current pace it is not full within the warning's limit.
+Sent by Mnemosynce — your backup is in good hands.

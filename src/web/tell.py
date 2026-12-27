@@ -13,6 +13,7 @@ from email.message import Message
 
 from backup_server.config_file import email_addresses
 from backup_server.email_report import send_message
+from backup_server.language import of_config, speaking
 from backup_server.mail_server import MailSettingsError
 from backup_server.notify import Notification, find_notifier, notify
 from web.config_file import read_config
@@ -23,23 +24,26 @@ logger = logging.getLogger(__name__)
 
 
 def tell(app, config: dict, what: str, compose: Callable[[str, list[str]], Message],
-         note: Notification) -> bool:
+         notice: Callable[[], Notification]) -> bool:
     """Email a warning to ``email_report`` and ``email_admin``, and send its
-    notification.
+    notification, both in the language of *config*.
 
     Args:
         config: The configuration, which has the addresses.
         what: What it is about, for the log, such as "late backups".
         compose: Makes the email from the sender and the recipients.
-        note: The notification.
+        notice: Makes the notification.
 
     Returns:
         bool: True when the email or the notification was sent.
     """
     addresses = email_addresses(config)
+    language = of_config(config)
+    with speaking(language):
+        note = notice()
     emailed = False
     if addresses is not None:
-        emailed = _email(app, config, addresses, what, compose)
+        emailed = _email(app, config, addresses, what, compose, language)
         if not emailed:
             note = note.without_email()
     elif find_notifier(notify_settings(app)) == (None, None):
@@ -49,7 +53,7 @@ def tell(app, config: dict, what: str, compose: Callable[[str, list[str]], Messa
 
 
 def _email(app, config: dict, addresses: tuple[str, str], what: str,
-           compose: Callable[[str, list[str]], Message]) -> bool:
+           compose: Callable[[str, list[str]], Message], language: str) -> bool:
     """Send the email; True when it was sent."""
     sender, report = addresses
     if not sender or not report:
@@ -64,8 +68,9 @@ def _email(app, config: dict, addresses: tuple[str, str], what: str,
     admin = config.get("email_admin")
     if admin and admin != report:
         recipients.append(str(admin))
-    return send_message(server.send, sender, recipients,
-                        compose(sender, recipients).as_string(), what)
+    with speaking(language):
+        message = compose(sender, recipients)
+    return send_message(server.send, sender, recipients, message.as_string(), what)
 
 
 def nobody_told(app) -> str | None:

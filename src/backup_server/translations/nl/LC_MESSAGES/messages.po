@@ -16,6 +16,34 @@ msgstr ""
 "Generated-By: Babel 2.19.0\n"
 
 #: src/backup_server/check_report.py
+msgid "missing"
+msgstr "ontbreekt"
+
+#: src/backup_server/check_report.py
+msgid "extra"
+msgstr "extra"
+
+#: src/backup_server/check_report.py
+msgid "different"
+msgstr "anders"
+
+#: src/backup_server/check_report.py
+msgid "damaged"
+msgstr "beschadigd"
+
+#: src/backup_server/check_report.py
+msgid "changed"
+msgstr "gewijzigd"
+
+#: src/backup_server/check_report.py
+msgid "added"
+msgstr "toegevoegd"
+
+#: src/backup_server/check_report.py
+msgid "removed"
+msgstr "verwijderd"
+
+#: src/backup_server/check_report.py
 msgid "the remote store"
 msgstr "de externe opslag"
 
@@ -61,6 +89,27 @@ msgstr "Er kan geen backup draaien: er zit een fout in de configuratie"
 #: src/backup_server/config_problem.py
 msgid "Not every task can run: the configuration has a mistake"
 msgstr "Niet elke taak kan draaien: er zit een fout in de configuratie"
+
+#: src/backup_server/config_problem.py
+msgid ""
+"Correct it in the web UI, under Settings, or in backup_config.yml itself. While it is not, you "
+"get this message once a day at most."
+msgstr ""
+"Herstel dit in de webinterface, onder Instellingen, of in backup_config.yml zelf. Zolang dat niet"
+" is gebeurd, krijg je dit bericht hooguit één keer per dag."
+
+#: src/backup_server/email_message.py
+msgid "Mnemosynce — connection test"
+msgstr "Mnemosynce — verbindingstest"
+
+#: src/backup_server/email_message.py
+msgid "This is a test email from your Mnemosynce web UI."
+msgstr "Dit is een testmail van de webinterface van je Mnemosynce."
+
+#: src/backup_server/email_message.py
+#, python-format
+msgid "It was sent through %(server)s, the mail server the reports go through."
+msgstr "Hij is verstuurd via %(server)s, de mailserver waar de rapporten ook langs gaan."
 
 #: src/backup_server/email_report.py
 msgid "Mnemosynce was not running"
@@ -1233,4 +1282,332 @@ msgstr[1] "Externe opslag bijna vol: vol over ongeveer %(num)s dagen"
 #, python-format
 msgid "%(free)s free of %(size)s, and about %(pace)s more a day."
 msgstr "%(free)s vrij van %(size)s, en er komt ongeveer %(pace)s per dag bij."
+
+#: src/backup_server/templates/_layout.html
+msgid "Sent by Mnemosynce &mdash; your backup is in good hands."
+msgstr "Verstuurd door Mnemosynce &mdash; je backup is in goede handen."
+
+#: src/backup_server/templates/_layout.html src/backup_server/templates/check_template.txt
+#: src/backup_server/templates/stale_template.txt src/backup_server/templates/store_template.txt
+#: src/backup_server/templates/summary_template.txt
+msgid "Hi there,"
+msgstr "Hallo,"
+
+#: src/backup_server/templates/check_template.html
+msgid "Snapshot check"
+msgstr "Controle van snapshots"
+
+#: src/backup_server/templates/check_template.html
+#, python-format
+msgid "Snapshot %(snapshot)s of %(task)s, against %(against)s"
+msgstr "Snapshot %(snapshot)s van %(task)s, vergeleken met %(against)s"
+
+#: src/backup_server/templates/check_template.html
+#, python-format
+msgid "The monthly check, %(when)s"
+msgstr "De maandelijkse controle, %(when)s"
+
+#: src/backup_server/templates/check_template.html src/backup_server/templates/check_template.txt
+#, python-format
+msgid "… and %(count)s more; the run history lists them."
+msgstr "… en nog %(count)s; in de geschiedenis staan ze allemaal."
+
+#: src/backup_server/templates/check_template.html src/backup_server/templates/check_template.txt
+msgid ""
+"Missing, extra or different means the copy on the remote store is not the same as the snapshot. "
+"Damaged means a file has the size and time of the source but other content: one of the two copies"
+" changed without a program writing it. Restore a good copy over it, and check the disk."
+msgstr ""
+"Bij ontbreekt, extra of anders is de kopie op de externe opslag niet gelijk aan de snapshot. Bij "
+"beschadigd heeft een bestand de grootte en tijd van de bron, maar een andere inhoud: een van de "
+"twee is veranderd zonder dat een programma erin schreef. Zet er een goede versie overheen, en "
+"controleer de schijf."
+
+#: src/backup_server/templates/check_template.html src/backup_server/templates/check_template.txt
+#: src/backup_server/templates/stale_template.txt src/backup_server/templates/store_template.txt
+#: src/backup_server/templates/summary_template.txt
+msgid "Kind regards,"
+msgstr "Met vriendelijke groet,"
+
+#: src/backup_server/templates/check_template.html src/backup_server/templates/check_template.txt
+#: src/backup_server/templates/stale_template.txt src/backup_server/templates/store_template.txt
+#: src/backup_server/templates/summary_template.txt
+msgid "Your back-up system"
+msgstr "Je backupsysteem"
+
+#: src/backup_server/templates/check_template.txt
+#, python-format
+msgid "Snapshot %(snapshot)s of %(task)s, checked against %(against)s by the monthly check on %(when)s:"
+msgstr ""
+"Snapshot %(snapshot)s van %(task)s, door de maandelijkse controle vergeleken met %(against)s op "
+"%(when)s:"
+
+#: src/backup_server/templates/check_template.txt
+#, python-format
+msgid "Snapshot %(snapshot)s of %(task)s, checked against %(against)s on %(when)s:"
+msgstr "Snapshot %(snapshot)s van %(task)s, vergeleken met %(against)s op %(when)s:"
+
+#: src/backup_server/templates/stale_template.html
+msgid "Backups stopped"
+msgstr "Backups blijven uit"
+
+#: src/backup_server/templates/stale_template.html
+msgid "No successful backup for longer than the limit"
+msgstr "Langer dan de grens geen gelukte backup"
+
+#: src/backup_server/templates/stale_template.html
+msgid "A successful backup again:"
+msgstr "Weer een gelukte backup:"
+
+#: src/backup_server/templates/stale_template.html src/backup_server/templates/stale_template.txt
+#, python-format
+msgid "(the limit is %(num)s day)"
+msgid_plural "(the limit is %(num)s days)"
+msgstr[0] "(de grens is %(num)s dag)"
+msgstr[1] "(de grens is %(num)s dagen)"
+
+#: src/backup_server/templates/stale_template.html src/backup_server/templates/stale_template.txt
+msgid ""
+"A successful backup means the whole task: backup, retention and the copy to the remote store. "
+"Check the dashboard and the last report for what went wrong. You will be reminded every three "
+"days while a task stays late."
+msgstr ""
+"Een backup is pas gelukt als de hele taak is gelukt: de backup, het opruimen en de kopie naar de "
+"externe opslag. Kijk op het dashboard en in het laatste rapport wat er misging. Je krijgt elke "
+"drie dagen een herinnering zolang een taak te laat is."
+
+#: src/backup_server/templates/stale_template.html src/backup_server/templates/store_template.html
+msgid "Backup warning"
+msgstr "Waarschuwing"
+
+#: src/backup_server/templates/stale_template.txt
+msgid "These tasks have had no successful backup for longer than their limit:"
+msgstr "Deze taken hebben langer dan hun grens geen gelukte backup:"
+
+#: src/backup_server/templates/stale_template.txt
+#, python-format
+msgid "These tasks have had a successful backup again: %(tasks)s."
+msgstr "Deze taken hebben weer een gelukte backup: %(tasks)s."
+
+#: src/backup_server/templates/store_template.html
+msgid "The local store"
+msgstr "De lokale opslag"
+
+#: src/backup_server/templates/store_template.html
+msgid "The remote store"
+msgstr "De externe opslag"
+
+#: src/backup_server/templates/store_template.html
+#, python-format
+msgid "The local store is full in about %(num)s day"
+msgid_plural "The local store is full in about %(num)s days"
+msgstr[0] "De lokale opslag is over ongeveer %(num)s dag vol"
+msgstr[1] "De lokale opslag is over ongeveer %(num)s dagen vol"
+
+#: src/backup_server/templates/store_template.html
+#, python-format
+msgid "The remote store is full in about %(num)s day"
+msgid_plural "The remote store is full in about %(num)s days"
+msgstr[0] "De externe opslag is over ongeveer %(num)s dag vol"
+msgstr[1] "De externe opslag is over ongeveer %(num)s dagen vol"
+
+#: src/backup_server/templates/store_template.html
+#, python-format
+msgid "Free: <strong>%(free)s</strong> of %(size)s"
+msgstr "Vrij: <strong>%(free)s</strong> van %(size)s"
+
+#: src/backup_server/templates/store_template.html
+#, python-format
+msgid "Fills up by about %(pace)s a day, over the last %(days)s days"
+msgstr "Er komt ongeveer %(pace)s per dag bij, over de laatste %(days)s dagen"
+
+#: src/backup_server/templates/store_template.html
+msgid "The local store has room again:"
+msgstr "De lokale opslag heeft weer ruimte:"
+
+#: src/backup_server/templates/store_template.html
+msgid "The remote store has room again:"
+msgstr "De externe opslag heeft weer ruimte:"
+
+#: src/backup_server/templates/store_template.html
+msgid "at its current pace it is not full within the warning's limit."
+msgstr "in het huidige tempo is die niet vol binnen de grens van de waarschuwing."
+
+#: src/backup_server/templates/store_template.html src/backup_server/templates/store_template.txt
+#, python-format
+msgid "Backups take %(backups)s, other data on the same disk %(other)s"
+msgstr "Backups gebruiken %(backups)s, andere gegevens op dezelfde schijf %(other)s"
+
+#: src/backup_server/templates/store_template.html src/backup_server/templates/store_template.txt
+msgid ""
+"When it is full, backups fail. Make room on the disk, or move the store to a larger one. You will"
+" be reminded every three days while it stays this close to full."
+msgstr ""
+"Als de opslag vol is, mislukken backups. Maak ruimte op de schijf, of verplaats de opslag naar "
+"een grotere. Je krijgt elke drie dagen een herinnering zolang de opslag bijna vol is."
+
+#: src/backup_server/templates/store_template.txt
+#, python-format
+msgid ""
+"At the pace it has filled up over the last %(days)s days, the local backup store is full in about"
+" %(num)s day."
+msgid_plural ""
+"At the pace it has filled up over the last %(days)s days, the local backup store is full in about"
+" %(num)s days."
+msgstr[0] "In het tempo van de laatste %(days)s dagen is de lokale opslag over ongeveer %(num)s dag vol."
+msgstr[1] "In het tempo van de laatste %(days)s dagen is de lokale opslag over ongeveer %(num)s dagen vol."
+
+#: src/backup_server/templates/store_template.txt
+#, python-format
+msgid ""
+"At the pace it has filled up over the last %(days)s days, the remote backup store is full in "
+"about %(num)s day."
+msgid_plural ""
+"At the pace it has filled up over the last %(days)s days, the remote backup store is full in "
+"about %(num)s days."
+msgstr[0] "In het tempo van de laatste %(days)s dagen is de externe opslag over ongeveer %(num)s dag vol."
+msgstr[1] "In het tempo van de laatste %(days)s dagen is de externe opslag over ongeveer %(num)s dagen vol."
+
+#: src/backup_server/templates/store_template.txt
+#, python-format
+msgid "Free: %(free)s of %(size)s"
+msgstr "Vrij: %(free)s van %(size)s"
+
+#: src/backup_server/templates/store_template.txt
+#, python-format
+msgid "Fills up by about %(pace)s a day"
+msgstr "Er komt ongeveer %(pace)s per dag bij"
+
+#: src/backup_server/templates/store_template.txt
+msgid ""
+"The local backup store has room again: at its current pace it is not full within the warning's "
+"limit."
+msgstr ""
+"De lokale opslag heeft weer ruimte: in het huidige tempo is die niet vol binnen de grens van de "
+"waarschuwing."
+
+#: src/backup_server/templates/store_template.txt
+msgid ""
+"The remote backup store has room again: at its current pace it is not full within the warning's "
+"limit."
+msgstr ""
+"De externe opslag heeft weer ruimte: in het huidige tempo is die niet vol binnen de grens van de "
+"waarschuwing."
+
+#: src/backup_server/templates/summary_template.html
+msgid "Weekly Summary"
+msgstr "Weekoverzicht"
+
+#: src/backup_server/templates/summary_template.html
+msgid "Weekly summary"
+msgstr "Weekoverzicht"
+
+#: src/backup_server/templates/summary_template.html
+#, python-format
+msgid "<strong>%(snapshot)s</strong> against %(against)s, %(when)s"
+msgstr "<strong>%(snapshot)s</strong> vergeleken met %(against)s, %(when)s"
+
+#: src/backup_server/templates/summary_template.html
+msgid "Task"
+msgstr "Taak"
+
+#: src/backup_server/templates/summary_template.html
+msgid "Runs"
+msgstr "Backups"
+
+#: src/backup_server/templates/summary_template.html
+msgid "Succeeded"
+msgstr "Gelukt"
+
+#: src/backup_server/templates/summary_template.html
+msgid "Last success"
+msgstr "Laatst gelukt"
+
+#: src/backup_server/templates/summary_template.html src/backup_server/templates/summary_template.txt
+#, python-format
+msgid "Here is the summary of your back-ups from %(start)s to %(end)s."
+msgstr "Dit is het overzicht van je backups van %(start)s tot %(end)s."
+
+#: src/backup_server/templates/summary_template.html src/backup_server/templates/summary_template.txt
+msgid "What went wrong"
+msgstr "Wat er misging"
+
+#: src/backup_server/templates/summary_template.html src/backup_server/templates/summary_template.txt
+msgid "Snapshot checks"
+msgstr "Controles van snapshots"
+
+#: src/backup_server/templates/summary_template.html src/backup_server/templates/summary_template.txt
+#, python-format
+msgid "(%(count)s stopped)"
+msgstr "(%(count)s gestopt)"
+
+#: src/backup_server/templates/summary_template.txt
+#, python-format
+msgid "%(snapshot)s against %(against)s (%(when)s)"
+msgstr "%(snapshot)s vergeleken met %(against)s (%(when)s)"
+
+#: src/backup_server/templates/summary_template.txt
+msgid "OK"
+msgstr "GOED"
+
+#: src/backup_server/templates/summary_template.txt
+msgid "PROBLEM"
+msgstr "PROBLEEM"
+
+#: src/backup_server/templates/summary_template.txt
+msgid "Per task"
+msgstr "Per taak"
+
+#: src/backup_server/templates/summary_template.txt
+#, python-format
+msgid "%(succeeded)s of %(num)s run succeeded"
+msgid_plural "%(succeeded)s of %(num)s runs succeeded"
+msgstr[0] "%(succeeded)s van %(num)s backup gelukt"
+msgstr[1] "%(succeeded)s van %(num)s backups gelukt"
+
+#: src/backup_server/templates/summary_template.txt
+#, python-format
+msgid "last successful backup: %(when)s"
+msgstr "laatste gelukte backup: %(when)s"
+
+#: src/backup_server/weekly_summary.py
+msgid "The run failed"
+msgstr "De backup is mislukt"
+
+#: src/backup_server/weekly_summary.py
+#, python-format
+msgid "The %(step)s step failed: %(reason)s"
+msgstr "De stap %(step)s is mislukt: %(reason)s"
+
+#: src/backup_server/weekly_summary.py
+#, python-format
+msgid "The %(step)s step failed"
+msgstr "De stap %(step)s is mislukt"
+
+#: src/backup_server/weekly_summary.py
+msgid "never"
+msgstr "nog nooit"
+
+#: src/backup_server/weekly_summary.py
+#, python-format
+msgid "Weekly back-up summary · %(num)s problem"
+msgid_plural "Weekly back-up summary · %(num)s problems"
+msgstr[0] "Weekoverzicht van je backups · %(num)s probleem"
+msgstr[1] "Weekoverzicht van je backups · %(num)s problemen"
+
+#: src/backup_server/weekly_summary.py
+msgid "Weekly back-up summary · no runs"
+msgstr "Weekoverzicht van je backups · geen backups"
+
+#: src/backup_server/weekly_summary.py
+#, python-format
+msgid "Weekly back-up summary · %(count)s succeeded, %(stopped)s stopped"
+msgstr "Weekoverzicht van je backups · %(count)s gelukt, %(stopped)s gestopt"
+
+#: src/backup_server/weekly_summary.py
+#, python-format
+msgid "Weekly back-up summary · %(num)s run succeeded"
+msgid_plural "Weekly back-up summary · all %(num)s runs succeeded"
+msgstr[0] "Weekoverzicht van je backups · %(num)s backup gelukt"
+msgstr[1] "Weekoverzicht van je backups · alle %(num)s backups gelukt"
 

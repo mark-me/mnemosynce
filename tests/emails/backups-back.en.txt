@@ -1,0 +1,17 @@
+Subject: Backups back: docs, pi
+
+Hi there,
+
+These tasks have had a successful backup again: docs, pi.
+
+Kind regards,
+Your back-up system
+
+=== The HTML ===
+
+Mnemosynce — Backups stopped
+Mnemosynce
+Backup warning
+Hi there,
+A successful backup again: docs, pi
+Sent by Mnemosynce — your backup is in good hands.

@@ -441,7 +441,7 @@ def test_an_interrupted_run_is_listed_once(db):
 def test_the_subject_says_when_all_went_well(db):
     _run(db, "t0", 1_000_010.0)
     assert subject(summarise(db, ["t0"], 1_000_000.0, 1_000_100.0)) == \
-        "Weekly back-up summary · all 1 runs succeeded"
+        "Weekly back-up summary · 1 run succeeded"
     assert subject(summarise(db, ["t0"], 2_000_000.0, 2_000_100.0)) == \
         "Weekly back-up summary · no runs"
 
@@ -525,7 +525,7 @@ def test_a_summary_covers_at_most_the_week_before_its_moment(app, summaries):
         _run(db, "t0", _at("2026-12-18 10:00"))
     assert check_summary(app, now=_at("2026-12-21 08:05")) is True
     message = email.message_from_string(summaries[0][1], policy=email.policy.default)
-    assert message["Subject"] == "Weekly back-up summary · all 1 runs succeeded"
+    assert message["Subject"] == "Weekly back-up summary · 1 run succeeded"
 
 
 def test_without_weekly_no_summary_goes_out(app, summaries):

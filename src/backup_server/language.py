@@ -143,6 +143,12 @@ def moment(local: datetime, seconds: bool = False, code: str | None = None) -> s
     return f"{day(local.date(), code)} {time}"
 
 
+def unix_moment(seconds: float) -> str:
+    """A Unix time as ``moment`` shows it, in the server's time zone, with its abbreviation."""
+    local = datetime.fromtimestamp(seconds).astimezone()
+    return f"{moment(local)} {local.strftime('%Z')}"
+
+
 def day(value: date | str, code: str | None = None) -> str:
     """A date, or a text such as 2027-03-14, as ``moment`` shows its date."""
     code = code or language()

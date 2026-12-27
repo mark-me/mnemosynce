@@ -1,0 +1,27 @@
+Subject: Lokale opslag bijna vol: vol over ongeveer 5 dagen
+
+Hallo,
+
+In het tempo van de laatste 30 dagen is de lokale opslag over ongeveer 5 dagen vol.
+
+    - Vrij: 5,2 GB van 1,0 TB
+    - Er komt ongeveer 1,1 GB per dag bij
+    - Backups gebruiken 800 GB, andere gegevens op dezelfde schijf 195 GB
+
+Als de opslag vol is, mislukken backups. Maak ruimte op de schijf, of verplaats de opslag naar een grotere. Je krijgt elke drie dagen een herinnering zolang de opslag bijna vol is.
+
+Met vriendelijke groet,
+Je backupsysteem
+
+=== The HTML ===
+
+Mnemosynce — De lokale opslag
+Mnemosynce
+Waarschuwing
+Hallo,
+De lokale opslag is over ongeveer 5 dagen vol
+Vrij: 5,2 GB van 1,0 TB
+Er komt ongeveer 1,1 GB per dag bij, over de laatste 30 dagen
+Backups gebruiken 800 GB, andere gegevens op dezelfde schijf 195 GB
+Als de opslag vol is, mislukken backups. Maak ruimte op de schijf, of verplaats de opslag naar een grotere. Je krijgt elke drie dagen een herinnering zolang de opslag bijna vol is.
+Verstuurd door Mnemosynce — je backup is in goede handen.

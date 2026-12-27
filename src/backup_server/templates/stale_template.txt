@@ -1,18 +1,18 @@
-Hi there,
+{{ _("Hi there,") }}
 
 {% if late %}
-These tasks have had no successful backup for longer than their limit:
+{{ _("These tasks have had no successful backup for longer than their limit:") }}
 
 {% for line in late %}
-    - {{ line.task }}: {{ line.text }} (the limit is {{ line.limit }} days)
+    - {{ line.task }}: {{ line.text }} {{ ngettext("(the limit is %(num)s day)", "(the limit is %(num)s days)", line.limit) }}
 {% endfor %}
 
-A successful backup means the whole task: backup, retention and the copy to the remote store. Check the dashboard and the last report for what went wrong. You will be reminded every three days while a task stays late.
+{{ _("A successful backup means the whole task: backup, retention and the copy to the remote store. Check the dashboard and the last report for what went wrong. You will be reminded every three days while a task stays late.") }}
 
 {% endif %}
 {% if back %}
-These tasks have had a successful backup again: {{ back | join(", ") }}.
+{{ _("These tasks have had a successful backup again: %(tasks)s.", tasks=back | join(", ")) }}
 
 {% endif %}
-Kind regards,
-Your back-up system
+{{ _("Kind regards,") }}
+{{ _("Your back-up system") }}

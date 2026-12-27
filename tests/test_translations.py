@@ -22,6 +22,7 @@ from web.dashboard_data import format_bytes
 REPO = Path(__file__).resolve().parents[1]
 WEB = REPO / "src" / "web"
 TEMPLATES = WEB / "templates" / "web"
+EMAILS = REPO / "src" / "backup_server" / "templates"
 
 _spec = importlib.util.spec_from_file_location("update", WEB / "translations" / "update.py")
 update = importlib.util.module_from_spec(_spec)
@@ -138,6 +139,13 @@ def _plain_texts(source: str) -> list[str]:
 def test_a_page_has_no_text_that_cannot_be_translated(page):
     found = _plain_texts((TEMPLATES / page).read_text(encoding="utf-8"))
     assert found == []
+
+
+# The report after a run is not translated yet (#358)
+@pytest.mark.parametrize("template", sorted(
+    p.name for p in EMAILS.iterdir() if not p.name.startswith("status_")))
+def test_an_email_has_no_text_that_cannot_be_translated(template):
+    assert _plain_texts((EMAILS / template).read_text(encoding="utf-8")) == []
 
 
 def test_a_text_that_cannot_be_translated_is_found():

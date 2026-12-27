@@ -1,0 +1,28 @@
+Subject: Backups blijven uit: 2 taken hebben al dagen geen gelukte backup
+
+Hallo,
+
+Deze taken hebben langer dan hun grens geen gelukte backup:
+
+    - docs: Al 3 dagen geen backup (de grens is 2 dagen)
+    - nas: Al 9 dagen geen kopie in de externe opslag (de grens is 7 dagen)
+
+Een backup is pas gelukt als de hele taak is gelukt: de backup, het opruimen en de kopie naar de externe opslag. Kijk op het dashboard en in het laatste rapport wat er misging. Je krijgt elke drie dagen een herinnering zolang een taak te laat is.
+
+Deze taken hebben weer een gelukte backup: pi.
+
+Met vriendelijke groet,
+Je backupsysteem
+
+=== The HTML ===
+
+Mnemosynce — Backups blijven uit
+Mnemosynce
+Waarschuwing
+Hallo,
+Langer dan de grens geen gelukte backup
+docs — Al 3 dagen geen backup (de grens is 2 dagen)
+nas — Al 9 dagen geen kopie in de externe opslag (de grens is 7 dagen)
+Een backup is pas gelukt als de hele taak is gelukt: de backup, het opruimen en de kopie naar de externe opslag. Kijk op het dashboard en in het laatste rapport wat er misging. Je krijgt elke drie dagen een herinnering zolang een taak te laat is.
+Weer een gelukte backup: pi
+Verstuurd door Mnemosynce — je backup is in goede handen.

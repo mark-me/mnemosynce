@@ -1,0 +1,5 @@
+Subject: Mnemosynce — verbindingstest
+
+Dit is een testmail van de webinterface van je Mnemosynce.
+
+Hij is verstuurd via mail.example.com:587 (STARTTLS), de mailserver waar de rapporten ook langs gaan.

@@ -1,0 +1,25 @@
+Subject: Controle van snapshot niet gelukt: docs 2027-03-14
+
+Hallo,
+
+Snapshot 2027-03-14 van docs, door de maandelijkse controle vergeleken met de externe opslag op 14 mrt 2027 21:40 UTC:
+ssh: connect to host nas port 22: No route to host
+
+
+Bij ontbreekt, extra of anders is de kopie op de externe opslag niet gelijk aan de snapshot. Bij beschadigd heeft een bestand de grootte en tijd van de bron, maar een andere inhoud: een van de twee is veranderd zonder dat een programma erin schreef. Zet er een goede versie overheen, en controleer de schijf.
+
+Met vriendelijke groet,
+Je backupsysteem
+
+=== The HTML ===
+
+Mnemosynce — Controle van snapshots
+Mnemosynce
+Controle van snapshots
+Hallo,
+Snapshot 2027-03-14 van docs, vergeleken met de externe opslag
+ssh: connect to host nas port 22: No route to host
+De maandelijkse controle, 14 mrt 2027 21:40 UTC
+Bij ontbreekt, extra of anders is de kopie op de externe opslag niet gelijk aan de snapshot. Bij beschadigd heeft een bestand de grootte en tijd van de bron, maar een andere inhoud: een van de twee is veranderd zonder dat een programma erin schreef. Zet er een goede versie overheen, en controleer de schijf.
+Met vriendelijke groet, Je backupsysteem
+Verstuurd door Mnemosynce — je backup is in goede handen.

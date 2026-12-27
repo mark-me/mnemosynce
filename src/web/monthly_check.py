@@ -20,7 +20,6 @@ from backup_server.check import REMOTE, Check, synced
 from backup_server.check_report import compose, needs_email, notice
 from backup_server.config_file import task_cron
 from backup_server.database import LogDB
-from backup_server.language import of_config, speaking
 from web import snapshot_browser as browser
 from web.clock import server_zone
 from web.config_file import read_config
@@ -182,7 +181,6 @@ def tell_checks(app, statuses: list[dict]) -> bool:
     if not urgent:
         return False
     config = read_config(app)
-    with speaking(of_config(config)):
-        note = notice(urgent)
     return tell(app, config, "snapshot check",
-                lambda sender, recipients: compose(urgent, sender, recipients), note)
+                lambda sender, recipients: compose(urgent, sender, recipients),
+                lambda: notice(urgent))

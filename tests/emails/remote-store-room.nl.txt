@@ -1,0 +1,17 @@
+Subject: De externe opslag heeft weer ruimte
+
+Hallo,
+
+De externe opslag heeft weer ruimte: in het huidige tempo is die niet vol binnen de grens van de waarschuwing.
+
+Met vriendelijke groet,
+Je backupsysteem
+
+=== The HTML ===
+
+Mnemosynce — De externe opslag
+Mnemosynce
+Waarschuwing
+Hallo,
+De externe opslag heeft weer ruimte: in het huidige tempo is die niet vol binnen de grens van de waarschuwing.
+Verstuurd door Mnemosynce — je backup is in goede handen.

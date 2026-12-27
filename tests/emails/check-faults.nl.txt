@@ -1,0 +1,48 @@
+Subject: Controle van snapshots: verschillen in 2 van de 2 snapshots
+
+Hallo,
+
+Snapshot 2027-03-14 van docs, door de maandelijkse controle vergeleken met de externe opslag op 14 mrt 2027 21:40 UTC:
+Vergeleken met de externe opslag: 15 verschillen: 1 ontbrekend, 1 extra, 1 anders (de eerste 3 staan in de lijst); 1.234 bestanden, 1,2 GB gelezen
+
+    - ontbreekt: notes.txt
+    - extra: old.txt
+    - anders: a b.txt
+    … en nog 12; in de geschiedenis staan ze allemaal.
+
+Snapshot 2027-03-13 van docs, vergeleken met de bron op 14 mrt 2027 21:40 UTC:
+Vergeleken met de bron: 1 beschadigd bestand; 3 gewijzigd, toegevoegd of verwijderd sinds de backup; 1.234 bestanden, 1,2 GB gelezen
+
+    - beschadigd: photo.jpg
+    - toegevoegd: new.txt
+    - gewijzigd: diary.txt
+    - verwijderd: gone.txt
+
+Bij ontbreekt, extra of anders is de kopie op de externe opslag niet gelijk aan de snapshot. Bij beschadigd heeft een bestand de grootte en tijd van de bron, maar een andere inhoud: een van de twee is veranderd zonder dat een programma erin schreef. Zet er een goede versie overheen, en controleer de schijf.
+
+Met vriendelijke groet,
+Je backupsysteem
+
+=== The HTML ===
+
+Mnemosynce — Controle van snapshots
+Mnemosynce
+Controle van snapshots
+Hallo,
+Snapshot 2027-03-14 van docs, vergeleken met de externe opslag
+Vergeleken met de externe opslag: 15 verschillen: 1 ontbrekend, 1 extra, 1 anders (de eerste 3 staan in de lijst); 1.234 bestanden, 1,2 GB gelezen
+ontbreekt: notes.txt
+extra: old.txt
+anders: a b.txt
+… en nog 12; in de geschiedenis staan ze allemaal.
+De maandelijkse controle, 14 mrt 2027 21:40 UTC
+Snapshot 2027-03-13 van docs, vergeleken met de bron
+Vergeleken met de bron: 1 beschadigd bestand; 3 gewijzigd, toegevoegd of verwijderd sinds de backup; 1.234 bestanden, 1,2 GB gelezen
+beschadigd: photo.jpg
+toegevoegd: new.txt
+gewijzigd: diary.txt
+verwijderd: gone.txt
+14 mrt 2027 21:40 UTC
+Bij ontbreekt, extra of anders is de kopie op de externe opslag niet gelijk aan de snapshot. Bij beschadigd heeft een bestand de grootte en tijd van de bron, maar een andere inhoud: een van de twee is veranderd zonder dat een programma erin schreef. Zet er een goede versie overheen, en controleer de schijf.
+Met vriendelijke groet, Je backupsysteem
+Verstuurd door Mnemosynce — je backup is in goede handen.

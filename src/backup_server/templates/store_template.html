@@ -1,25 +1,25 @@
 {% extends "_layout.html" %}
-{% block title %}Mnemosynce — The {{ which }} store{% endblock %}
-{% block kind %}Backup warning{% endblock %}
+{% block title %}Mnemosynce — {% if which == "local" %}{% trans %}The local store{% endtrans %}{% else %}{% trans %}The remote store{% endtrans %}{% endif %}{% endblock %}
+{% block kind %}{% trans %}Backup warning{% endtrans %}{% endblock %}
 {% block body %}
 
               {% if store %}
               <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;border-collapse:collapse;border:1px solid #f1aeb5;border-radius:6px;background-color:#f8d7da;">
                 <tr>
                   <td style="padding:14px 16px;">
-                    <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#58151c;">The {{ which }} store is full in about {{ store.days_left }} days</p>
-                    <p style="margin:0 0 4px;font-size:13px;color:#58151c;">Free: <strong>{{ store.free_text }}</strong> of {{ store.size_text }}</p>
-                    <p style="margin:0 0 4px;font-size:13px;color:#58151c;">Fills up by about {{ store.pace_text }} a day, over the last {{ store.window_days }} days</p>
-                    <p style="margin:0;font-size:13px;color:#58151c;">Backups take {{ store.backups_text }}, other data on the same disk {{ store.other_text }}</p>
+                    <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#58151c;">{% if which == "local" %}{% trans num=store.days_left %}The local store is full in about {{ num }} day{% pluralize %}The local store is full in about {{ num }} days{% endtrans %}{% else %}{% trans num=store.days_left %}The remote store is full in about {{ num }} day{% pluralize %}The remote store is full in about {{ num }} days{% endtrans %}{% endif %}</p>
+                    <p style="margin:0 0 4px;font-size:13px;color:#58151c;">{% trans free=store.free_text, size=store.size_text %}Free: <strong>{{ free }}</strong> of {{ size }}{% endtrans %}</p>
+                    <p style="margin:0 0 4px;font-size:13px;color:#58151c;">{% trans pace=store.pace_text, days=store.window_days %}Fills up by about {{ pace }} a day, over the last {{ days }} days{% endtrans %}</p>
+                    <p style="margin:0;font-size:13px;color:#58151c;">{% trans backups=store.backups_text, other=store.other_text %}Backups take {{ backups }}, other data on the same disk {{ other }}{% endtrans %}</p>
                   </td>
                 </tr>
               </table>
-              <p style="margin:0 0 20px;color:#495057;font-size:14px;">When it is full, backups fail. Make room on the disk, or move the store to a larger one. You will be reminded every three days while it stays this close to full.</p>
+              <p style="margin:0 0 20px;color:#495057;font-size:14px;">{% trans %}When it is full, backups fail. Make room on the disk, or move the store to a larger one. You will be reminded every three days while it stays this close to full.{% endtrans %}</p>
               {% else %}
               <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;border-collapse:collapse;border:1px solid #a3cfbb;border-radius:6px;background-color:#d1e7dd;">
                 <tr>
                   <td style="padding:14px 16px;">
-                    <p style="margin:0;font-size:14px;color:#0a3622;"><strong>The {{ which }} store has room again:</strong> at its current pace it is not full within the warning's limit.</p>
+                    <p style="margin:0;font-size:14px;color:#0a3622;"><strong>{% if which == "local" %}{% trans %}The local store has room again:{% endtrans %}{% else %}{% trans %}The remote store has room again:{% endtrans %}{% endif %}</strong> {% trans %}at its current pace it is not full within the warning's limit.{% endtrans %}</p>
                   </td>
                 </tr>
               </table>

@@ -6,8 +6,8 @@ import pytest
 from backup_server import check_report, stale_warning, store_warning, weekly_summary
 
 NAME = "<b>docs</b>"
-STORE = {"days_left": 5, "free_text": NAME, "size_text": "9 GB", "pace_text": "1 MB",
-         "window_days": 30, "backups_text": "5 GB", "other_text": "3 GB"}
+STORE = {"days_left": 5, "free": 5_000_000, "size": 9_000_000_000, "pace": 1_000_000.4,
+         "window_days": 30, "backups": 5_000_000_000, "other": 3_000_000_000}
 CHECK = {"task": NAME, "snapshot": "2026-01-01", "against": "remote", "dt_start": 1767225600.0,
          "success": False, "faults": 1, "completed": True, "message": "1 difference"}
 MAILS = {
@@ -34,8 +34,9 @@ def test_who_gets_it(kind, compose):
     assert alone["Subject"] and alone["Subject"] == copied["Subject"]
 
 
-@every_mail
-def test_a_name_is_escaped_in_the_html_only(kind, compose):
+@pytest.mark.parametrize("which", ["late", "back", "check"])     # the store has no name
+def test_a_name_is_escaped_in_the_html_only(which):
+    _, compose = MAILS[which]
     plain, html = _parts(compose(["you@x"]))
     assert NAME in plain and NAME not in html and "&lt;b&gt;docs&lt;/b&gt;" in html
 

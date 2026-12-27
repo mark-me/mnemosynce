@@ -1,6 +1,6 @@
 {# What every email has around its own part. The report is rendered without trim_blocks, so its
    body starts and ends on the line of its block tags. #}<!DOCTYPE html>
-<html lang="en">
+<html lang="{{ language }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -37,7 +37,7 @@
           <!-- Body -->
           <tr>
             <td style="background-color:#ffffff;padding:28px 24px {% block space_below %}24px{% endblock %};">
-              <p style="margin:0 0 20px;color:#343a40;font-size:15px;">Hi there,</p>
+              <p style="margin:0 0 20px;color:#343a40;font-size:15px;">{% trans %}Hi there,{% endtrans %}</p>
 {% block body %}{% endblock %}
             </td>
           </tr>
@@ -46,7 +46,7 @@
           <tr>
             <td style="background-color:#f8f9fa;padding:16px 24px;border-top:1px solid #dee2e6;">
               <p style="margin:0;font-size:12px;color:#adb5bd;text-align:center;">
-                Sent by Mnemosynce &mdash; your backup is in good hands.
+                {{ _("Sent by Mnemosynce &mdash; your backup is in good hands.") }}
               </p>
             </td>
           </tr>

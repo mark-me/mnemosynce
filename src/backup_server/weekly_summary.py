@@ -6,34 +6,32 @@ It is sent when ``email_when`` is ``weekly``; the web app decides when (see
 as well, by the engine.
 """
 
-from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 
 from .check_report import describe_checks
 from .database import LogDB
 from .email_message import make_message
 from .email_report import Send, describe_notices, send_message
-
-
-def _when(dt: float) -> str:
-    """A time in the server's time zone, with its abbreviation."""
-    return datetime.fromtimestamp(dt).astimezone().strftime("%Y-%m-%d %H:%M %Z")
+from .language import _, ngettext, of_config, speaking, unix_moment
+from .messages import step_name, translated
 
 
 def _failure(run: dict) -> str:
     """What went wrong in a failed run, in a line."""
-    parts = []
-    for step in run["failed_steps"]:
-        reason = step["reason"]
-        parts.append(f"the {step['step']} step failed" + (f": {reason}" if reason else ""))
+    if not run["failed_steps"]:
+        return _("The run failed")
     # Steps after a failed one are skipped, with a reason that says so; the
     # first one is what went wrong.
-    line = parts[0] if parts else "the run failed"
-    return line[0].upper() + line[1:]
+    step = run["failed_steps"][0]
+    name = step_name(step["step"])
+    if step["reason"]:
+        return _("The %(step)s step failed: %(reason)s", step=name,
+                 reason=translated(step["reason"]))
+    return _("The %(step)s step failed", step=name)
 
 
 def summarise(db: LogDB, tasks: list[str], start: float, end: float) -> dict:
-    """The content of a summary of the runs from *start* up to *end*.
+    """The content of a summary of the runs from *start* up to *end*, in the language in use.
 
     Args:
         db: The run history.
@@ -63,13 +61,14 @@ def summarise(db: LogDB, tasks: list[str], start: float, end: float) -> dict:
             "runs": len(own),
             "succeeded": succeeded,
             "stopped": stopped,
-            "last_success": _when(last) if last else "never",
+            "last_success": unix_moment(last) if last else _("never"),
             "ok": succeeded > 0 and succeeded + stopped == len(own),
         })
 
     # Interrupted runs are stored as runs and as notices: the notice says it.
     problems = [
-        {"task": run["task"], "dt": run["dt"], "when": _when(run["dt"]), "text": _failure(run)}
+        {"task": run["task"], "dt": run["dt"], "when": unix_moment(run["dt"]),
+         "text": _failure(run)}
         for run in runs
         if not (run["success"] or run["interrupted"] or run["stopped"])
     ]
@@ -86,22 +85,23 @@ def summarise(db: LogDB, tasks: list[str], start: float, end: float) -> dict:
                    for check, line in zip(checks, describe_checks(checks), strict=True)],
         "runs": len(runs),
         "stopped": sum(run["stopped"] for run in runs),
-        "start": _when(start),
-        "end": _when(end),
+        "start": unix_moment(start),
+        "end": unix_moment(end),
     }
 
 
 def subject(summary: dict) -> str:
     """The subject line: whether all went well, in a few words."""
     if summary["problems"]:
-        count = len(summary["problems"])
-        return f"Weekly back-up summary · {count} problem{'s' if count > 1 else ''}"
+        return ngettext("Weekly back-up summary · %(num)s problem",
+                        "Weekly back-up summary · %(num)s problems", len(summary["problems"]))
     if not summary["runs"]:
-        return "Weekly back-up summary · no runs"
+        return _("Weekly back-up summary · no runs")
     if summary["stopped"]:
-        return (f"Weekly back-up summary · {summary['runs'] - summary['stopped']} succeeded, "
-                f"{summary['stopped']} stopped")
-    return f"Weekly back-up summary · all {summary['runs']} runs succeeded"
+        return _("Weekly back-up summary · %(count)s succeeded, %(stopped)s stopped",
+                 count=summary["runs"] - summary["stopped"], stopped=summary["stopped"])
+    return ngettext("Weekly back-up summary · %(num)s run succeeded",
+                    "Weekly back-up summary · all %(num)s runs succeeded", summary["runs"])
 
 
 def compose(summary: dict, sender: str, recipient: str) -> MIMEMultipart:
@@ -113,15 +113,16 @@ def send_summary(
     db: LogDB, config: dict, send: Send, start: float, end: float
 ) -> bool:
     """Compose the summary of the runs from *start* up to *end* and send it
-    to ``email_report``.
+    to ``email_report``, in the language of *config*.
 
     Returns:
         bool: True when it was sent.
     """
     tasks = [task["name"] for task in config.get("tasks") or []
              if isinstance(task, dict) and "name" in task]
-    summary = summarise(db, tasks, start, end)
-    message = compose(summary, config["email_sender"], config["email_report"])
+    with speaking(of_config(config)):
+        summary = summarise(db, tasks, start, end)
+        message = compose(summary, config["email_sender"], config["email_report"])
     sent = send_message(send, config["email_sender"], [config["email_report"]],
                         message.as_string(), "weekly summary")
     if sent and summary["checks"]:
