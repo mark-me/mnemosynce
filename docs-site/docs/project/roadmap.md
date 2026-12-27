@@ -20,6 +20,7 @@ What Mnemosynce sends is in the language you choose, as the web UI is already. W
 
 - ✅ Emails and notifications in Dutch or English, with a setting for it · [Design](features/emails-in-your-language.md) · [#350](https://github.com/mark-me/mnemosynce/issues/350)
 - ✅ One page, *Activity*, for the run that is going and the history · [Design](features/activity-page.md) · [#373](https://github.com/mark-me/mnemosynce/issues/373)
+- The report by email shows its table in every mail program, with its logs as attachments · [#394](https://github.com/mark-me/mnemosynce/issues/394)
 
 ### 🗓️ v1.9.0 · Choose what is kept {#v190}
 
