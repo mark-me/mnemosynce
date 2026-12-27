@@ -5,11 +5,15 @@
 {{ {"daily": _("Daily"), "weekly": _("Weekly"), "monthly": _("Monthly"), "yearly": _("Yearly")}[rule] }}
 {%- endmacro %}
 
+{% macro pinned(note) -%}
+<span class="kept"><span class="badge rule-pinned me-1"><i class="bi bi-pin-angle me-1" aria-hidden="true"></i>{{ _("Pinned") }}</span>
+  <span class="small text-body-secondary text-break">{{ note or _("until you unpin it") }}</span></span>
+{%- endmacro %}
+
 {#- pin is the note of a pinned snapshot, which may be empty; none for one that is not. -#}
 {% macro kept(r, pin=none) -%}
 {% if pin is not none %}
-<span class="kept"><span class="badge rule-pinned me-1"><i class="bi bi-pin-angle me-1" aria-hidden="true"></i>{{ _("Pinned") }}</span>
-  <span class="small text-body-secondary text-break">{{ pin or _("until you unpin it") }}</span></span>
+{{ pinned(pin) }}
 {% elif r and r.until %}
 <span class="kept">
   {% for rule in r.rules %}<span class="badge rule-{{ rule }} me-1">{{ label(rule) }}</span>{% endfor %}

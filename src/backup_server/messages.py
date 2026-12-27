@@ -72,6 +72,11 @@ _TEXTS = (
     N_("Could not count the space on %(host)s: %(error)s"),
     N_("Could not count %(figure)s: %(error)s"),
     N_("Could not read the count: %(error)s"),
+    # A look on the remote store (backup_server.remote_snapshots)
+    N_("no answer within %(count)s seconds"),
+    N_("ssh could not be started: %(error)s"),
+    N_("the connection was closed too early"),
+    N_("The folder %(folder)s cannot be opened there"),
     # A check (backup_server.check)
     N_("Snapshot %(snapshot)s of %(task)s is not in the local store."),
     N_("Snapshot %(snapshot)s was not sent to the remote store completely yet, so it was not "

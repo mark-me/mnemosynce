@@ -1,0 +1,20 @@
+{#- Which of the two stores a page of a task is about: a link each, so the address keeps the choice.
+    which is "local" or "remote"; note says what is wrong at the remote store, if anything. In the
+    line of the title it takes no room of its own, which counts on a phone. -#}
+{% macro store_choice(local_url, remote_url, which, note="", cls="") -%}
+<nav class="d-flex flex-wrap gap-1{{ " " ~ cls if cls }}" id="store-choice" aria-label="{{ _('Store') }}">
+  <a href="{{ local_url }}"
+     class="btn btn-sm btn-outline-secondary{% if which == 'local' %} active{% endif %}"
+     {% if which == "local" %}aria-current="page"{% endif %}>
+    <i class="bi bi-hdd me-1 d-none d-sm-inline" aria-hidden="true"></i>{{ _("Local store") }}
+  </a>
+  <a href="{{ remote_url }}"
+     class="btn btn-sm btn-outline-secondary{% if which == 'remote' %} active{% endif %}"
+     {% if which == "remote" %}aria-current="page"{% elif note %}title="{{ note }}"{% endif %}>
+    <i class="bi bi-hdd-network me-1 d-none d-sm-inline" aria-hidden="true"></i>{{ _("Remote store") }}
+    {% if note and which == "local" %}
+    <span id="remote-incomplete"><i class="bi bi-exclamation-triangle ms-1" aria-hidden="true"></i><span class="visually-hidden">({{ note }})</span></span>
+    {% endif %}
+  </a>
+</nav>
+{%- endmacro %}

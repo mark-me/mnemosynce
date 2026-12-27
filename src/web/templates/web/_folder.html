@@ -1,0 +1,62 @@
+{#- A folder of a snapshot, of the local store or the remote one: the way to it, how much is in it,
+    and what (``web.snapshot_folder``). -#}
+
+{% macro path_bar(snapshot, root, crumbs) -%}
+<nav aria-label="{{ _('Path') }}" class="mb-2">
+  <ol class="breadcrumb mb-0 font-monospace small" id="path-bar">
+    <li class="breadcrumb-item"><a href="{{ root }}">{{ snapshot }}</a></li>
+    {% for c in crumbs %}
+    {% if loop.last %}<li class="breadcrumb-item active" aria-current="page">{{ c.name }}</li>
+    {% else %}<li class="breadcrumb-item"><a href="{{ c.url }}">{{ c.name }}</a></li>{% endif %}
+    {% endfor %}
+  </ol>
+</nav>
+{%- endmacro %}
+
+{% macro how_many(shown, total) -%}
+{% if shown < total %}{% trans shown=shown | number, total=total | number %}The first {{ shown }} of {{ total }} files and folders{% endtrans %}{% else %}{% trans count=total, total=total | number %}{{ total }} file or folder{% pluralize %}{{ total }} files and folders{% endtrans %}{% endif %}
+{%- endmacro %}
+
+{# What is called with an entry gives its buttons; without one there is no column for them #}
+{% macro entries(rows) -%}
+{% set buttons = caller %}
+  {# Without buttons there may be nothing in it for the keyboard, which then scrolls it itself #}
+  <div class="table-responsive"{% if not buttons %} tabindex="0" role="group" aria-label="{{ _('Files and folders') }}"{% endif %}>
+    <table class="table table-sm table-hover align-middle mb-0" id="entries">
+      <thead class="table-secondary">
+        <tr>
+          <th>{{ _("Name") }}</th>
+          <th class="text-end">{{ _("Size") }}</th>
+          {# i18n: when a file was last changed; the header of a column #}
+          <th>{{ _("Modified") }}</th>
+          {% if buttons %}<th><span class="visually-hidden">{{ _("Actions") }}</span></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in rows %}
+        <tr>
+          <td class="text-break">
+            {% if e.kind == "dir" %}
+            <i class="bi bi-folder-fill text-body-secondary me-1" aria-hidden="true"></i><a href="{{ e.url }}">{{ e.name }}</a>
+            {% elif e.kind == "link" %}
+            <i class="bi bi-link-45deg text-body-secondary me-1" aria-hidden="true"></i>{{ e.name }}
+            <span class="small text-body-secondary">→ {{ e.target }} {{ _("(a link, not followed)") }}</span>
+            {% elif e.kind == "file" %}
+            <i class="bi bi-file-earmark text-body-secondary me-1" aria-hidden="true"></i>{{ e.name }}
+            {% else %}
+            <i class="bi bi-question-square text-body-secondary me-1" aria-hidden="true"></i>{{ e.name }}
+            <span class="small text-body-secondary">{{ _("(not a regular file)") }}</span>
+            {% endif %}
+            {% if not e.readable %}<span class="badge text-bg-warning ms-1">{{ _("Cannot be read by Mnemosynce") }}</span>{% endif %}
+          </td>
+          <td class="text-end text-nowrap">{{ e.size }}</td>
+          <td class="text-nowrap small text-body-secondary">{{ e.mtime }}</td>
+          {% if buttons %}<td class="text-end text-nowrap">{{ buttons(e) }}</td>{% endif %}
+        </tr>
+        {% else %}
+        <tr><td colspan="{{ 4 if buttons else 3 }}" class="text-body-secondary">{{ _("This folder is empty.") }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{%- endmacro %}

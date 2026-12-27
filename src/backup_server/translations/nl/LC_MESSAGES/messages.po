@@ -316,6 +316,25 @@ msgstr "Kon de telling niet lezen: %(error)s"
 
 #: src/backup_server/messages.py
 #, python-format
+msgid "no answer within %(count)s seconds"
+msgstr "geen antwoord binnen %(count)s seconden"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "ssh could not be started: %(error)s"
+msgstr "ssh kon niet starten: %(error)s"
+
+#: src/backup_server/messages.py
+msgid "the connection was closed too early"
+msgstr "de verbinding is te vroeg verbroken"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The folder %(folder)s cannot be opened there"
+msgstr "De map %(folder)s kan daar niet worden geopend"
+
+#: src/backup_server/messages.py
+#, python-format
 msgid "Snapshot %(snapshot)s of %(task)s is not in the local store."
 msgstr "Snapshot %(snapshot)s van %(task)s staat niet in de lokale opslag."
 

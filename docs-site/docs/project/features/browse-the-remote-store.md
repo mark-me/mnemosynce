@@ -14,7 +14,7 @@ The second copy is there for the day the first one is gone. On that day the web 
 
 ## What you see
 
-On the Snapshots page of a task, a choice between **This server** and **The remote store**:
+On the Snapshots page of a task, a choice between **Local store** and **Remote store**, as on the space page:
 
 - **The snapshots there**, newest first, with a badge for one that is on the remote store only, and one for a [pinned](pin-a-snapshot.md) one.
 - **The folders of a snapshot**, as for the local store: folders first, then files, with their size and when they were last changed.
@@ -31,6 +31,7 @@ On the Snapshots page of a task, a choice between **This server** and **The remo
 - **It needs what the sync needs**: SSH and rsync there, with the same login and key. Nothing is installed.
 - **Only complete snapshots are shown**, the folders with a date. That includes the ones an earlier local store sent, which this one does not know.
 - **A remote store that is a folder on this server**, such as a second drive, works the same, without SSH.
+- **It is looked up once per page.** Going back shows what was there without asking again, and at most three looks go on at a time.
 - **When it cannot be reached**, the page says why, with a link to the connection test, and what was on the page stays.
 - **A folder that answers slowly** shows that it is being read, and can be left. After a time limit the page says that it took too long.
 

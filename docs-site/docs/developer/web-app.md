@@ -390,6 +390,14 @@ The task's page lists each snapshot's last check from `LogDB.last_checks()`, and
 
 The chart above the list comes from `snapshot_chart.chart()`, which turns the figures of `LogDB.snapshot_space()` and `retention.retention()` into a width, a rule and the texts per bar, and the totals per rule; it cuts the oldest bar off above `CUT_FROM` (3) times the next one. The template draws the bars as HTML in a `<details class="folded">`, as the comparison is: `static/js/folded.js` opens one that the address points at, such as `#compare`; `a11y.js` shows the texts of a bar, `static/js/snapshot_chart.js` keeps in the browser's storage whether it is open, and the colours are `--rule-…` in `app.css`, for the bars and the badges of `_kept.html`, with values of their own per theme.
 
+### On the remote store — `remote_browser.py` and `routes/remote_snapshots.py` {#remote-store-pages}
+
+`/snapshots/<task>/remote/` has the snapshots of a task on the remote store, and `/snapshots/<task>/remote/<snapshot>/?path=` a folder of one. Both answer at once with `snapshot_remote.html`, which has nothing of the remote store. Its script, `static/js/remote_snapshots.js`, asks the same address with `look=<a name for the open page>`, and gets a part of HTML, `_remote_snapshots.html` or `_remote_folder.html`, made with the same macros as the pages of the local store (`_folder.html`, `_kept.html`). When there is none, the answer is the reason as text, with a status that says what kind: `502` could not look, `403` may not read, `404` not there, `429` too many looks, `409` stopped.
+
+The script puts a link of the part in the page itself: the address changes (`pushState`) once the next part has come, so when it does not come, both the address and what is shown stay. It keeps the parts it got, for going back. The heading of a part gets the focus, so a screen reader says where it is.
+
+`remote_browser` calls [`remote_snapshots`](backup-engine.md#remote-snapshots) of the engine and turns what it raises into `NoLook`. A look holds a thread of the web app until the other machine answers, so `MAX_LOOKS` (3) go on at a time, and a page that asks for something else stops its look before. `snapshot_stores.is_gone(store)` says whether the local store was used and is not there now, from what [`store_marker`](backup-engine.md) remembers and its file; the Snapshots pages then lead to the remote store.
+
 ## Dashboard data — `dashboard_data.py`
 
 Read-only queries against `log.db` returning plain dicts and lists. The routes stay thin — they call these functions and pass the results directly to `render_template`.

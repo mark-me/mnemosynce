@@ -36,7 +36,7 @@ While a backup runs, it writes to a folder named `.in-progress-<date>` in the ta
 
 ## :lucide-folder-open: Browsing a snapshot in the web UI
 
-**Navigation → :lucide-folder-open: Snapshots**, or the folder button of a task on the dashboard, shows the snapshots of the local store:
+**Navigation → :lucide-folder-open: Snapshots**, or the folder button of a task on the dashboard, shows the snapshots of the local store. Those of the second copy are [a click away](#looking-on-the-remote-store).
 
 ![The snapshots of a task, each with its menu, below finding a file, comparing two snapshots and what each snapshot added](../images/screens/snapshots-light.webp#only-light){ .screenshot loading=lazy }
 ![The snapshots of a task, each with its menu, below finding a file, comparing two snapshots and what each snapshot added](../images/screens/snapshots-dark.webp#only-dark){ .screenshot loading=lazy }
@@ -54,6 +54,21 @@ Only the snapshots are shown: never the `.in-progress-` or `.replaced-` folder o
 - **What is left out of an archive**, such as a link or a file that cannot be read, is listed with the reason in `NOT-INCLUDED.txt` in the archive.
 - **A folder with more than 5,000 entries** shows the first 5,000; the whole folder still downloads as an archive.
 - **Two folders** can download at once; a third waits until one is done. A file can always download.
+
+### Looking on the remote store
+
+**Remote store**, above the snapshots of a task, shows what is in the second copy: whether it holds what you expect, and where to find a file when the local store is gone. You open the snapshots and their folders the same way.
+
+![The snapshots of a task on the remote store, with one that is pinned and one that is only there](../images/screens/snapshots-remote-light.webp#only-light){ .screenshot loading=lazy }
+![The snapshots of a task on the remote store, with one that is pinned and one that is only there](../images/screens/snapshots-remote-dark.webp#only-dark){ .screenshot loading=lazy }
+
+- **It connects only when you choose it.** The page opens at once, and then says that it is looking. It needs nothing but what the sync uses: the same login and key, and `rsync` there.
+- **Only on the remote store** marks a snapshot that the local store does not have, such as those of a drive you replaced. A [pinned](retention.md#pin-a-snapshot) one has its note.
+- **When it cannot look**, the page says why, such as a machine that is off, and keeps what it showed. **Try again** asks once more, and **Test the connection** leads to the [Machines page](ssh-keys.md). After 20 seconds without an answer it gives up.
+- **It only reads.** Nothing on the remote store changes.
+- **To get files back** from it, use [`rsync`](#restoring-from-the-remote-store).
+
+When the drive of the local store [is not mounted](monitoring.md#drive-not-mounted), the Snapshots pages say so and lead to the remote store. The dates on the [space page](space.md#the-remote-store) of the remote store open their files too.
 
 ### The size of the snapshots
 
@@ -188,7 +203,7 @@ rsync -az /mnt/backup/local/DesktopHome/2026-04-19/ \
 
 ## :lucide-server: Restoring from the remote store
 
-If the local backup drive is lost or damaged, restore from the remote store (`dir_backup_remote`) instead. The remote location has the same directory structure, and there too a dated folder is always a complete snapshot: the sync sends a snapshot to `.in-progress-<date>` and gives it the date only when it arrived completely.
+If the local backup drive is lost or damaged, restore from the remote store (`dir_backup_remote`) instead. To see first what is there, [look on it in the web UI](#looking-on-the-remote-store). The remote location has the same directory structure, and there too a dated folder is always a complete snapshot: the sync sends a snapshot to `.in-progress-<date>` and gives it the date only when it arrived completely.
 
 !!! tip "A new local drive"
     After you replaced the drive, Mnemosynce first asks whether [the drive is mounted](monitoring.md#drive-not-mounted): click **Use the local store as it is** on the dashboard. A backup to a new, empty drive leaves the older snapshots on the remote store as they are. They stay there until you remove them yourself: the retention only removes what this local store sent. To have them on the new drive as well, copy the task folders back before the first backup, with `rsync -aH` so that unchanged files stay shared.

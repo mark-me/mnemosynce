@@ -1,6 +1,7 @@
 {% extends "web/base.html" %}
 {% import "web/_help.html" as help %}
 {% import "web/_kept.html" as retention %}
+{% import "web/_store_choice.html" as choice %}
 {% set help_page = "user/space" %}
 {% set help_anchor = "where-the-space-goes" %}
 {% block title %}{% if which == "local" %}{% trans %}Space of {{ task_name }}{% endtrans %}{% else %}{% trans %}Space of {{ task_name }} on the remote store{% endtrans %}{% endif %} - Mnemosynce{% endblock %}
@@ -17,22 +18,9 @@
   </a>
 </div>
 
-<!-- Which store: a link each, so the address keeps the choice -->
-<nav class="d-flex flex-wrap gap-1 mb-3" id="store-choice" aria-label="{{ _('Store') }}">
-  <a href="{{ url_for('dashboard.space', task_name=task_name) }}"
-     class="btn btn-sm btn-outline-secondary{% if which == 'local' %} active{% endif %}"
-     {% if which == "local" %}aria-current="page"{% endif %}>
-    <i class="bi bi-hdd me-1" aria-hidden="true"></i>{{ _("Local store") }}
-  </a>
-  <a href="{{ url_for('dashboard.space', task_name=task_name, store='remote') }}"
-     class="btn btn-sm btn-outline-secondary{% if which == 'remote' %} active{% endif %}"
-     {% if which == "remote" %}aria-current="page"{% elif remote_incomplete %}title="{{ _('Not everything could be counted') }}"{% endif %}>
-    <i class="bi bi-hdd-network me-1" aria-hidden="true"></i>{{ _("Remote store") }}
-    {% if remote_incomplete and which == "local" %}
-    <span id="remote-incomplete"><i class="bi bi-exclamation-triangle ms-1" aria-hidden="true"></i><span class="visually-hidden">({{ _("Not everything could be counted") }})</span></span>
-    {% endif %}
-  </a>
-</nav>
+{{ choice.store_choice(url_for("dashboard.space", task_name=task_name),
+                       url_for("dashboard.space", task_name=task_name, store="remote"), which,
+                       _("Not everything could be counted") if remote_incomplete else "", "mb-3") }}
 
 {% if not summary %}
 <div class="alert alert-secondary" id="not-counted">
@@ -143,8 +131,7 @@
         {% for s in snapshots %}
         <tr>
           <td class="font-monospace">
-            {% if which == "local" %}<a href="{{ url_for('snapshots.browse', task=task_name, snapshot=s.snapshot) }}">{{ s.snapshot }}</a>
-            {% else %}{{ s.snapshot }}{% endif %}
+            <a href="{{ url_for('snapshots.browse' if which == 'local' else 'remote_snapshots.browse', task=task_name, snapshot=s.snapshot) }}">{{ s.snapshot }}</a>
           </td>
           <td class="text-end">{{ s.added_text }}</td>
           <td class="text-end">{{ s.freed_text }}</td>

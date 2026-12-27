@@ -69,6 +69,7 @@ def create_app(config: BaseConfig = None) -> Flask:
     from web.routes.machines import bp as machines_bp
     from web.routes.main import bp as main_bp
     from web.routes.progress import bp as progress_bp
+    from web.routes.remote_snapshots import bp as remote_snapshots_bp
     from web.routes.schedule import bp as schedule_bp
     from web.routes.setup_wizard import bp as setup_bp
     from web.routes.snapshots import bp as snapshots_bp
@@ -89,6 +90,7 @@ def create_app(config: BaseConfig = None) -> Flask:
     app.register_blueprint(machines_bp)
     app.register_blueprint(progress_bp)
     app.register_blueprint(snapshots_bp)
+    app.register_blueprint(remote_snapshots_bp)
     app.register_blueprint(tasks_bp)
     app.register_blueprint(transfer_bp)
 

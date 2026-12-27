@@ -1,0 +1,14 @@
+{#- A folder of a snapshot on the remote store: the part that js/remote_snapshots.js puts in the
+    page, as _remote_snapshots.html. -#}
+{% import "web/_folder.html" as folder %}
+<h2 class="visually-hidden" tabindex="-1" data-title="{{ task }} {{ snapshot }}{% if path %} /{{ path }}{% endif %}">{{ snapshot }}{% if path %} /{{ path }}{% endif %}</h2>
+{{ folder.path_bar(snapshot, url_for("remote_snapshots.browse", task=task, snapshot=snapshot), crumbs) }}
+<div class="card shadow-sm">
+  <div class="card-header d-flex align-items-center small">
+    <span class="text-body-secondary">{{ folder.how_many(shown, total) }}</span>
+    <a href="{{ url_for('remote_snapshots.task', task=task) }}" class="btn btn-sm btn-outline-secondary ms-auto">
+      <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("All snapshots") }}
+    </a>
+  </div>
+  {{ folder.entries(entries) }}
+</div>

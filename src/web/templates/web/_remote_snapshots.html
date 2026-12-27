@@ -1,0 +1,26 @@
+{#- The snapshots of a task on the remote store: the part that js/remote_snapshots.js puts in the
+    page. Its heading gets the focus, and data-title goes in the title of the window. -#}
+{% import "web/_kept.html" as retention %}
+<h2 class="visually-hidden" tabindex="-1" data-title="{{ _('Snapshots of %(task)s on the remote store', task=task) }}">{{ _("Snapshots on the remote store") }}</h2>
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0" id="remote-list">
+      <thead class="table-secondary">
+        <tr><th>{{ _("Snapshot") }}</th><th><span class="visually-hidden">{{ _("Details") }}</span></th></tr>
+      </thead>
+      <tbody>
+        {% for s in snapshots %}
+        <tr>
+          <td class="text-nowrap"><a class="font-monospace" href="{{ url_for('remote_snapshots.browse', task=task, snapshot=s.name) }}">{{ s.name }}</a></td>
+          <td>
+            {% if s.pin is not none %}{{ retention.pinned(s.pin) }}{% endif %}
+            {% if s.only %}<span class="badge text-bg-secondary">{{ _("Only on the remote store") }}</span>{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="2" class="text-body-secondary">{{ _("No snapshots of this task there yet: a sync that succeeds sends them.") }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

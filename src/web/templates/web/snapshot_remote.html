@@ -1,0 +1,38 @@
+{% extends "web/base.html" %}
+{% import "web/_help.html" as help %}
+{% import "web/_store_choice.html" as choice %}
+{% set help_page = "user/restoring" %}
+{% set help_anchor = "looking-on-the-remote-store" %}
+{% block title %}{% trans task=task %}Snapshots of {{ task }} on the remote store{% endtrans %} - Mnemosynce{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0">
+    <i class="bi bi-folder2-open me-2" aria-hidden="true"></i>{{ _("Snapshots") }}
+    <span class="badge bg-secondary fw-normal ms-1">{{ task }}</span>
+    {{ help.page_help(help_page, help_anchor) }}
+  </h1>
+  {{ choice.store_choice(url_for("snapshots.task", task=task), url_for("remote_snapshots.task", task=task), "remote") }}
+  <a href="{{ url_for('snapshots.index') }}" class="btn btn-sm btn-outline-secondary ms-auto">
+    <i class="bi bi-arrow-left me-1 d-none d-sm-inline" aria-hidden="true"></i>{{ _("All tasks") }}
+  </a>
+</div>
+
+<div id="remote" data-root="{{ url_for('remote_snapshots.task', task=task) }}">
+  <div class="alert alert-warning small" id="remote-problem" hidden>
+    <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i><span data-why class="text-break"></span>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-2">
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-again><i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>{{ _("Try again") }}</button>
+      <a href="{{ url_for('machines.index') }}" class="alert-link" data-test>{{ _("Test the connection") }}</a>
+    </div>
+  </div>
+  <p class="small text-body-secondary mb-2" id="remote-looking" hidden>
+    <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>{% trans store=store %}Looking in <span class="font-monospace text-break">{{ store }}</span>…{% endtrans %}
+  </p>
+  <div id="remote-part"></div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/remote_snapshots.js') }}"></script>
+{% endblock %}

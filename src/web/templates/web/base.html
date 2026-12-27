@@ -95,7 +95,7 @@
                 <span class="visually-hidden">{{ _("A backup is running") }}</span>
               </span>
           {% endcall %}
-          {{ menu_item("snapshots.index", "folder2-open", _("Snapshots"), at.startswith("snapshots.")) }}
+          {{ menu_item("snapshots.index", "folder2-open", _("Snapshots"), at.startswith(("snapshots.", "remote_snapshots."))) }}
 
           {# Settings: what is set up in forms, then what is about all of it, then the file itself #}
           {% set on_earlier = at.startswith("config_editor.history") %}
