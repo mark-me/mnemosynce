@@ -35,7 +35,8 @@ from config.version import app_version
 from .backup_task import what_went_wrong
 from .config_file import sync_bandwidth_limit
 from .export_file import Key, collect, derive, encrypt, make_key
-from .remote import remote, why_not_used
+from .remote import remote, rsync_place, why_not_used
+from .remote_restore import STALL_LIMIT
 from .restore import rsync_ssh_command
 from .shell import run_script
 from .stop import Stopped, StopSignal
@@ -47,8 +48,6 @@ logger = logging.getLogger(__name__)
 FILE = "settings_copy.json"
 #: How many seconds the remote store may take to answer
 ANSWER_LIMIT = 60
-#: How many seconds nothing may be sent, such as to a machine that went off
-STALL_LIMIT = 120
 #: What a container is called when nobody gave it a name: that says nothing of the server
 _CONTAINER_RE = re.compile(r"[0-9a-f]{12}")
 
@@ -297,8 +296,6 @@ def _send(server: Server, backup: dict, store: str, kept: Kept, stop: StopSignal
     """Send a new copy; returns its size."""
     if reason := why_not_used(store):
         raise CopyFailed(reason)
-    there = remote(store)
-    folder = there.path if there else store
     ssh_config = server.ssh_dir / "ssh_config"
     ssh = ssh_config if ssh_config.exists() else None
 
@@ -325,8 +322,8 @@ def _send(server: Server, backup: dict, store: str, kept: Kept, stop: StopSignal
         # In place, so what a broken connection leaves there has one name, which the next one uses
         cmd = ["rsync", "--inplace", "--whole-file", "--ignore-times", f"--timeout={STALL_LIMIT}",
                *([f"--bwlimit={limit}"] if limit else []),
-               *(["-e", rsync_ssh_command(ssh)] if there else []),
-               str(sent), f"{f'{there.login}:' if there else ''}{folder.rstrip('/')}/"]
+               *(["-e", rsync_ssh_command(ssh)] if remote(store) else []),
+               str(sent), rsync_place(store, "")]
         stop.check()
         try:
             result = stop.run(cmd, text=True, errors="replace")

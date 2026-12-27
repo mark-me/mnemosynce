@@ -15,9 +15,19 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
+#. a file that is in the snapshot, and not in the other copy
+#: src/backup_server/check_report.py
+msgid "missing"
+msgstr ""
+
 #. a file that is in the other copy, and not in the snapshot
 #: src/backup_server/check_report.py
 msgid "extra"
+msgstr ""
+
+#. a file with other content in the other copy
+#: src/backup_server/check_report.py
+msgid "different"
 msgstr ""
 
 #. a file whose content changed without a program writing it
@@ -38,6 +48,11 @@ msgstr ""
 #. a file that is no longer in the source
 #: src/backup_server/check_report.py
 msgid "removed"
+msgstr ""
+
+#. a file that is on the remote store and did not come back
+#: src/backup_server/check_report.py
+msgid "not readable"
 msgstr ""
 
 #: src/backup_server/check_report.py
@@ -78,16 +93,6 @@ msgid "Snapshot check could not be done for %(num)s snapshot"
 msgid_plural "Snapshot check could not be done for %(num)s snapshots"
 msgstr[0] ""
 msgstr[1] ""
-
-#. a file that is in the snapshot, and not in the other copy
-#: src/backup_server/check_report.py src/backup_server/trial_report.py
-msgid "missing"
-msgstr ""
-
-#. a file with other content in the other copy
-#: src/backup_server/check_report.py src/backup_server/trial_report.py
-msgid "different"
-msgstr ""
 
 #: src/backup_server/config_problem.py
 msgid "No backup can run: the configuration has a mistake"
@@ -1988,11 +1993,6 @@ msgstr ""
 #: src/backup_server/templates/trial_template.txt
 #, python-format
 msgid "%(what)s, by the trial of a restore on %(when)s:"
-msgstr ""
-
-#. a file that is on the remote store and did not come back
-#: src/backup_server/trial_report.py
-msgid "not readable"
 msgstr ""
 
 #: src/backup_server/trial_report.py

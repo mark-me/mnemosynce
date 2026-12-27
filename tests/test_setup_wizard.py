@@ -329,7 +329,7 @@ class TestIsSetupComplete:
         def no_space(*a, **k):
             raise OSError("No space left on device")
 
-        monkeypatch.setattr(setup_state.tempfile, "mkstemp", no_space)
+        monkeypatch.setattr("tempfile.mkstemp", no_space)
         with app.app_context():
             with pytest.raises(OSError):
                 setup_state.mark_setup_complete()

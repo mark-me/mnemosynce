@@ -16,14 +16,13 @@ kilobytes, so years of changes take little space.
 """
 
 import difflib
-import os
 import re
-import tempfile
 import threading
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from backup_server.export_file import HISTORY_DIR
+from config.files import write_whole
 from web.i18n import N_, _
 
 # Where a version came from, as the history page says it
@@ -77,7 +76,7 @@ def _keep(config: Path, text: str, source: str) -> str:
         if stamp <= last:
             stamp = last + timedelta(microseconds=1)
     version_id = f"{stamp:%Y%m%d-%H%M%S-%f}-{source}"
-    _write_atomic(folder / f"{version_id}.yml", text)
+    _write_keeping_rights(folder / f"{version_id}.yml", text)
     return version_id
 
 
@@ -85,19 +84,9 @@ def _moment(stamp: str) -> datetime:
     return datetime.strptime(stamp, "%Y%m%d-%H%M%S-%f").replace(tzinfo=UTC)
 
 
-def _write_atomic(path: Path, text: str) -> None:
-    """Write ``text`` to ``path`` so that a reader sees the old or the new
-    file, never half of one."""
-    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(text)
-        if path.exists():
-            os.chmod(tmp, path.stat().st_mode & 0o7777)
-        os.replace(tmp, path)
-    except BaseException:
-        Path(tmp).unlink(missing_ok=True)
-        raise
+def _write_keeping_rights(path: Path, text: str) -> None:
+    """Write *text* to *path*, whole, with the rights that the file has."""
+    write_whole(path, text.encode(), path.stat().st_mode & 0o7777 if path.exists() else 0o600)
 
 
 def keep_outside_change(config: Path) -> None:
@@ -133,7 +122,7 @@ def write_config(config: Path, text: str, source: str, *, check_outside: bool = 
     with _lock:
         if check_outside:
             keep_outside_change(config)
-        _write_atomic(config, text)
+        _write_keeping_rights(config, text)
         versions = _versions(config)
         if not versions or versions[-1].read_text(encoding="utf-8") != text:
             _keep(config, text, source)

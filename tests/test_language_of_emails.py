@@ -24,8 +24,8 @@ from tests.email_samples import DAY, FAULTS, FOLDER, FULL, NOW, SAMPLES, parts, 
 from tests.helpers import COMPLETE, make_step, make_task_status
 from web import store as store_module
 from web import weekly_summary
+from web.checks import tell_checks
 from web.messages import stored
-from web.monthly_check import tell_checks
 from web.stale import check_stale
 from web.store import check_one
 

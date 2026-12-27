@@ -19,8 +19,8 @@ from backup_server.language import of_config, speaking
 from backup_server.notify import Notification, Notifier
 from tests.helpers import make_step, make_task_status
 from web import store as store_module
+from web.checks import tell_checks
 from web.config_save import config_errors
-from web.monthly_check import tell_checks
 from web.stale import check_stale, late_tasks
 from web.store import check_one
 

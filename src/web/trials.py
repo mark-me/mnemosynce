@@ -16,10 +16,10 @@ from backup_server.trial import Trial
 from backup_server.trial_log import TrialLog
 from backup_server.trial_report import compose, notice
 from backup_server.trial_run import TrialRun
-from web import snapshot_browser as browser
 from web.clock import show_unix
-from web.config_file import read_config, tasks_of
+from web.config_file import read_config
 from web.messages import tried_name
+from web.snapshot_stores import ssh_config, with_snapshots
 from web.tell import tell
 
 
@@ -32,14 +32,11 @@ def trials(app, config: dict, task: str | None = None, monthly: bool = False) ->
     store, remote = config.get("dir_backup_local"), config.get("dir_backup_remote")
     if not isinstance(store, str) or not store or not isinstance(remote, str) or not remote:
         return []
-    ssh_config = Path(app.config["SSH_CONFIG_PATH"])
-    ssh = ssh_config if ssh_config.is_file() else None
+    ssh = ssh_config(app)
     data = Path(app.config["DB_PATH"]).parent
     found: list[TrialRun] = [
         Trial(one["name"], Path(store), remote, data, ssh, monthly, sqlite_copies(one))
-        for one in tasks_of(config)
-        if isinstance(one.get("name"), str) and isinstance(one.get("dir_source"), str)
-        and task in (None, one["name"]) and browser.snapshots(Path(store) / one["name"])]
+        for one, _names in with_snapshots(config, store) if task in (None, one["name"])]
     kept = settings_copy.load(data)
     if kept and kept.made is not None:
         found.append(SettingsTrial(data, remote, ssh, monthly))

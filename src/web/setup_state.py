@@ -44,7 +44,6 @@ import json
 import logging
 import os
 import sqlite3
-import tempfile
 from pathlib import Path
 from urllib.parse import quote
 
@@ -53,6 +52,7 @@ from flask import current_app
 from backup_server.config_file import EMAIL_KEYS, REQUIRED_KEYS, email_addresses, task_cron
 from backup_server.remote import remote
 from config import key_hosts
+from config.files import write_whole
 from web.config_file import read_file, tasks_of
 
 logger = logging.getLogger(__name__)
@@ -188,14 +188,7 @@ def _update_state(app, change) -> None:
         change(state)
         if json.dumps(state, sort_keys=True) == before:
             return
-        fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".setup_state-")
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8") as fh:
-                json.dump(state, fh)
-            os.replace(tmp, path)
-        except BaseException:
-            Path(tmp).unlink(missing_ok=True)
-            raise
+        write_whole(path, json.dumps(state).encode())
     finally:
         os.close(lock_fd)  # releases the lock
 

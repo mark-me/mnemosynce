@@ -23,6 +23,13 @@ class NothingToTry(Ended):
     """There is nothing to try, which is no failure."""
 
 
+def cannot_look(why: Exception | str) -> Ended:
+    """The trial ends as the remote store did not say what was asked."""
+    if isinstance(why, PermissionError):
+        why = "the login may not read there"
+    return Ended(f"Could not look on the remote store: {why}. Nothing was changed.")
+
+
 class TrialRun:
     """One trial. ``run()`` never raises; ``stop()`` ends it, from another thread."""
 

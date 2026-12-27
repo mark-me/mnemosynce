@@ -43,6 +43,13 @@ def remote(location: str, as_written: bool = False) -> Remote | None:
     return there if as_written else there._replace(path=from_home(there.path))
 
 
+def rsync_place(location: str, *names: str) -> str:
+    """A folder or file in *location* as rsync takes it, on this machine or another."""
+    there = remote(location)
+    start = f"{there.login}:{there.path}" if there else location
+    return "/".join([start.rstrip("/"), *names])
+
+
 def from_home(path: str) -> str:
     """*path* on another machine without a ``~`` for the home folder, which a quoted path in a
     command keeps as a folder of that name: a login starts in the home folder anyway."""

@@ -5,18 +5,12 @@ the next report of a run or in the weekly summary (``describe_trials``).
 
 from email.mime.multipart import MIMEMultipart
 
-from .check import DIFFERENT, MISSING, UNREADABLE
-from .check_report import LISTED_IN_EMAIL
+from .check_report import listed
 from .email_message import make_message
-from .language import N_, _, ngettext, unix_moment
+from .language import _, ngettext, unix_moment
 from .messages import translated
 from .notify import Notification
 from .sqlite_trial import FAILED
-
-# What is wrong with a file, before its path
-_KINDS = {MISSING: N_("missing"), DIFFERENT: N_("different"),
-          # i18n: a file that is on the remote store and did not come back
-          UNREADABLE: N_("not readable")}
 
 
 def about(trial: dict) -> str:
@@ -70,11 +64,7 @@ def compose(trials: list[dict], sender: str, recipients: list[str]) -> MIMEMulti
     Args:
         recipients: The To address, then the copy for the admin, if any.
     """
-    lines = []
-    for trial, line in zip(trials, describe_trials(trials), strict=True):
-        differences = trial.get("differences") or []
-        lines.append({
-            **line, "databases": failed_databases(trial),
-            "differences": [{"kind": _(_KINDS[one["kind"]]), "path": one["path"]}
-                            for one in differences[:LISTED_IN_EMAIL]]})
+    lines = [{**line, "databases": failed_databases(trial),
+              "differences": listed(trial.get("differences") or [])}
+             for trial, line in zip(trials, describe_trials(trials), strict=True)]
     return make_message("trial", subject(trials), sender, recipients, trials=lines)

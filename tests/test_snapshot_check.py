@@ -44,7 +44,7 @@ from backup_server.database import INTERRUPTED_CHECK, LogDB
 from backup_server.email_report import EmailReport
 from backup_server.retention import retention
 from backup_server.weekly_summary import summarise
-from web import monthly_check, runs
+from web import checks, monthly_check, run_kinds, runs
 from web.clock import server_zone
 from web.dashboard_data import get_task_history
 from web.run_state import state
@@ -646,16 +646,16 @@ def test_the_monthly_check_can_be_switched_off(app, web):
 def test_the_monthly_check_takes_the_newest_snapshot_that_was_sent(app, web):
     task_dir, remote, _ = web
     _copy(task_dir / SNAP, task_dir / "2026-12-25")  # newer, not sent yet
-    (check,) = monthly_check.monthly_checks(app)
+    (check,) = checks.monthly_checks(app)
     assert (check.snapshot, check.against, check.monthly) == (SNAP, REMOTE, True)
     _sent(task_dir, remote)
-    (check,) = monthly_check.monthly_checks(app)
+    (check,) = checks.monthly_checks(app)
     assert check.snapshot == "2026-12-25"  # none was sent: the newest, which says so
 
 
 def test_the_monthly_check_runs_every_task_as_one_run(app, web, monkeypatch):
     sent = []
-    monkeypatch.setattr(monthly_check, "tell_checks",
+    monkeypatch.setattr(run_kinds, "tell_checks",
                         lambda app, statuses: sent.append(statuses))
     monkeypatch.setattr(monthly_check, "trials", lambda *_args, **_more: [])
     monthly_check.run_monthly_check(app)

@@ -21,8 +21,6 @@ button to run it, and a line in the next report.
 """
 
 import logging
-import os
-import tempfile
 import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -31,6 +29,7 @@ from apscheduler.events import EVENT_JOB_MAX_INSTANCES, EVENT_JOB_MISSED
 
 from backup_server.backup_task import task_lock_held
 from backup_server.database import LogDB
+from config.files import write_whole
 from web.clock import show_unix
 from web.i18n import _
 
@@ -101,10 +100,7 @@ def write_heartbeat(data_root: Path) -> None:
     """Write down that the app is running, now. Replaces the file in one step,
     so a crash halfway leaves the previous time."""
     try:
-        fd, tmp = tempfile.mkstemp(dir=data_root, prefix=".heartbeat-")
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(f"{time.time():.0f}\n")
-        os.replace(tmp, data_root / HEARTBEAT_FILE)
+        write_whole(data_root / HEARTBEAT_FILE, f"{time.time():.0f}\n".encode())
     except OSError:
         logger.warning("Could not write %s", data_root / HEARTBEAT_FILE, exc_info=True)
 

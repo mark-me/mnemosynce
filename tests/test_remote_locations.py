@@ -15,7 +15,7 @@ from backup_server import locations
 from backup_server.backup_task import BackupTask
 from backup_server.check import REMOTE, SOURCE, Check
 from backup_server.dumps import source_dir
-from backup_server.remote import why_not_used
+from backup_server.remote import rsync_place, why_not_used
 from backup_server.restore import Restore, target_of
 from tests.other_machine import PASSWORD
 from web import config_save, ssh_keys
@@ -304,3 +304,14 @@ def _script_logs_in(location) -> bool:
 def test_rsync_and_the_sync_script_agree(tmp_path, location, elsewhere):
     assert _rsync_logs_in(tmp_path, location) is elsewhere
     assert _script_logs_in(location) is elsewhere
+
+
+@pytest.mark.parametrize("location, names, place", [
+    ("/backups", ("docs", "2027-03-01", ""), "/backups/docs/2027-03-01/"),
+    ("/backups/", ("copy.zip",), "/backups/copy.zip"),
+    ("/", ("docs",), "/docs"),
+    ("me@nas:/backups/", ("",), "me@nas:/backups/"),
+    ("me@nas:~/backups", ("docs", ""), "me@nas:backups/docs/"),
+])
+def test_what_rsync_is_told_of_a_place(location, names, place):
+    assert rsync_place(location, *names) == place
