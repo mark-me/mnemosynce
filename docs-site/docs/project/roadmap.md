@@ -14,16 +14,6 @@ Mnemosynce orchestrates rsync for one home server, and stays that small: snapsho
 
 Each release has a theme. The order can change, and a feature may move to another release when that makes sense. ✅ marks what is on `main` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mnemosynce project](https://github.com/users/mark-me/projects/2) shows where each one stands. A known issue without a release is under [Not planned yet](#not-planned).
 
-### 🧱 v1.12.0 · The parts kept apart {#v1120}
-
-A release for the code, small and without new features. What each part may use of the others is written down and tested, before the next features are added.
-
-- ✅ Groups of modules with a test that keeps them apart, a diagram made from the code, and a look at the whole architecture now and then · [Design](features/parts-of-the-code.md) · [#459](https://github.com/mark-me/mnemosynce/issues/459)
-- ✅ What is not about making a backup out of `backup_task.py`, which takes away half of what does not fit in the groups today · [Design](features/parts-of-the-code.md#first-exceptions) · [#463](https://github.com/mark-me/mnemosynce/issues/463)
-- ✅ One list of the environment variables that an export of the settings does not hold, so the pages name them all · [#467](https://github.com/mark-me/mnemosynce/issues/467)
-- ✅ An upgrade test that also covers trials of a restore, the copy of the settings and pins · [#471](https://github.com/mark-me/mnemosynce/issues/471)
-- ✅ The test of the first backup says what hangs, when a backup does not end · [#478](https://github.com/mark-me/mnemosynce/issues/478)
-
 ### 🚨 v1.13.0 · Notice it in time {#v1130}
 
 A backup copies what is there, also when half of it is gone. Mnemosynce tells you, and keeps the old snapshots until you have looked. It also says when a backup suddenly grows, and when an app has no backup at all.

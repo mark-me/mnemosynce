@@ -6,7 +6,13 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
-## 🚧 Unreleased
+## 📦 v1.12.0 {#v1120}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-28
+
+The parts kept apart. A small release for the code, without new features: what each part of Mnemosynce may use of the others is now written down and tested, so the next features have a firm place to go. You notice one thing, a list that is now complete. An update asks nothing of you.
 
 ### 🩹 Fixed
 
