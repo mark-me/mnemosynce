@@ -493,6 +493,26 @@ msgstr "%(files)s van snapshot %(snapshot)s geprobeerd: %(found)s"
 
 #: src/backup_server/messages.py
 #, python-format
+msgid "%(files)s came back from snapshot %(snapshot)s, all the same as here; %(databases)s"
+msgstr "%(files)s teruggekomen uit snapshot %(snapshot)s, allemaal gelijk aan hier; %(databases)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(files)s came back from snapshot %(snapshot)s, the same as here; %(databases)s"
+msgstr "%(files)s teruggekomen uit snapshot %(snapshot)s, gelijk aan hier; %(databases)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Tried %(files)s of snapshot %(snapshot)s: %(found)s; %(databases)s"
+msgstr "%(files)s van snapshot %(snapshot)s geprobeerd: %(found)s; %(databases)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Tried snapshot %(snapshot)s: %(databases)s"
+msgstr "Snapshot %(snapshot)s geprobeerd: %(databases)s"
+
+#: src/backup_server/messages.py
+#, python-format
 msgid "There is no snapshot of %(task)s on the remote store yet, so there is nothing to try."
 msgstr "Er staat nog geen snapshot van %(task)s op de externe opslag, dus er is niets te proberen."
 
@@ -523,6 +543,70 @@ msgstr "de gebruiker mag daar niet lezen"
 #, python-format
 msgid "A run of task '%(task)s' is going, from the command line: nothing was tried. Try again when it has finished."
 msgstr "Taak '%(task)s' draait al vanaf de opdrachtregel: er is niets geprobeerd. Probeer het opnieuw als die klaar is."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s opens and is sound: %(tables)s, %(size)s"
+msgstr "%(name)s gaat open en is in orde: %(tables)s, %(size)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s opens and is sound: %(tables)s, %(size)s. It is too large to fetch, so the one in the snapshot here was tried"
+msgstr "%(name)s gaat open en is in orde: %(tables)s, %(size)s. Hij is te groot om op te halen, dus die in het snapshot hier is geprobeerd"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s is damaged: %(error)s. The task makes this copy: look at the database of the app itself."
+msgstr "%(name)s is beschadigd: %(error)s. De taak maakt deze kopie: kijk naar de database van de app zelf."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s is damaged: %(error)s. This can happen when a database is copied while its app uses it: let the task make a copy of it before the backup, or leave it out if it does not matter."
+msgstr "%(name)s is beschadigd: %(error)s. Dat kan gebeuren als een database wordt gekopieerd terwijl de app hem gebruikt: laat de taak er vóór de backup een kopie van maken, of sluit hem uit als hij er niet toe doet."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s is an empty database, without a table. The task makes this copy: look at the database of the app itself."
+msgstr "%(name)s is een lege database, zonder tabel. De taak maakt deze kopie: kijk naar de database van de app zelf."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s is an empty database, without a table. Leave it out if it does not matter."
+msgstr "%(name)s is een lege database, zonder tabel. Sluit hem uit als hij er niet toe doet."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s is not the same on the remote store as here"
+msgstr "%(name)s is op de externe opslag niet hetzelfde als hier"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s is missing on the remote store"
+msgstr "%(name)s ontbreekt op de externe opslag"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s could not be read"
+msgstr "%(name)s kon niet worden gelezen"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s could not be tried: %(error)s"
+msgstr "%(name)s kon niet worden geprobeerd: %(error)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "it is not in snapshot %(snapshot)s"
+msgstr "hij zit niet in snapshot %(snapshot)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "there is too little room for it on this server: it needs %(size)s, and %(free)s is free"
+msgstr "er is op deze server te weinig ruimte voor: er is %(size)s nodig, en %(free)s is vrij"
+
+#: src/backup_server/messages.py
+msgid "it was copied during a write to several databases at once"
+msgstr "hij is gekopieerd terwijl er naar meerdere databases tegelijk werd geschreven"
 
 #: src/backup_server/messages.py
 #, python-format
@@ -1114,6 +1198,36 @@ msgstr[1] "%(count)s verschillen: %(kinds)s"
 #, python-format
 msgid "(the first %(count)s listed)"
 msgstr "(de eerste %(count)s staan in de lijst)"
+
+#. how many of the databases that were tried are sound, are empty, and so on
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s sound"
+msgstr "%(count)s in orde"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s empty"
+msgstr "%(count)s leeg"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s not tried"
+msgstr "%(count)s niet geprobeerd"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s database: %(kinds)s"
+msgid_plural "%(count)s databases: %(kinds)s"
+msgstr[0] "%(count)s database: %(kinds)s"
+msgstr[1] "%(count)s databases: %(kinds)s"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s table"
+msgid_plural "%(count)s tables"
+msgstr[0] "%(count)s tabel"
+msgstr[1] "%(count)s tabellen"
 
 #: src/backup_server/messages.py
 msgid "it was the same already"

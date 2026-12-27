@@ -47,6 +47,7 @@ DAMAGED = "damaged"      # same size and time as the source, other content
 CHANGED = "changed"      # changed in the source since the backup
 ADDED = "added"          # in the source, not in the snapshot
 REMOVED = "removed"      # in the snapshot, no longer in the source
+UNREADABLE = "unreadable"  # it is there, and did not come back: only a trial (``trial``) has it
 FAULTS = {REMOTE: (MISSING, EXTRA, DIFFERENT), SOURCE: (DAMAGED,)}
 
 # How many differences are kept by path, faults first; the rest are counted

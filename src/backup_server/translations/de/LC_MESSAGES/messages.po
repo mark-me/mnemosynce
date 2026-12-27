@@ -493,6 +493,26 @@ msgstr ""
 
 #: src/backup_server/messages.py
 #, python-format
+msgid "%(files)s came back from snapshot %(snapshot)s, all the same as here; %(databases)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(files)s came back from snapshot %(snapshot)s, the same as here; %(databases)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Tried %(files)s of snapshot %(snapshot)s: %(found)s; %(databases)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Tried snapshot %(snapshot)s: %(databases)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
 msgid "There is no snapshot of %(task)s on the remote store yet, so there is nothing to try."
 msgstr ""
 
@@ -522,6 +542,70 @@ msgstr ""
 #: src/backup_server/messages.py
 #, python-format
 msgid "A run of task '%(task)s' is going, from the command line: nothing was tried. Try again when it has finished."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s opens and is sound: %(tables)s, %(size)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s opens and is sound: %(tables)s, %(size)s. It is too large to fetch, so the one in the snapshot here was tried"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s is damaged: %(error)s. The task makes this copy: look at the database of the app itself."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s is damaged: %(error)s. This can happen when a database is copied while its app uses it: let the task make a copy of it before the backup, or leave it out if it does not matter."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s is an empty database, without a table. The task makes this copy: look at the database of the app itself."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s is an empty database, without a table. Leave it out if it does not matter."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s is not the same on the remote store as here"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s is missing on the remote store"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s could not be read"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(name)s could not be tried: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "it is not in snapshot %(snapshot)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "there is too little room for it on this server: it needs %(size)s, and %(free)s is free"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "it was copied during a write to several databases at once"
 msgstr ""
 
 #: src/backup_server/messages.py
@@ -1114,6 +1198,36 @@ msgstr[1] ""
 #, python-format
 msgid "(the first %(count)s listed)"
 msgstr ""
+
+#. how many of the databases that were tried are sound, are empty, and so on
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s sound"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s empty"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s not tried"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s database: %(kinds)s"
+msgid_plural "%(count)s databases: %(kinds)s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s table"
+msgid_plural "%(count)s tables"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/backup_server/messages.py
 msgid "it was the same already"

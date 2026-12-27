@@ -168,7 +168,7 @@ def test_each_of_many_files_can_be_picked(away, monkeypatch):
     monkeypatch.setattr(trial, "_POOL", 10)
     away.fill({f"{n}.txt": "x" for n in range(60)})
     seen = {path for seed in range(40) for path in
-            away.trial(pick=random.Random(seed))._choose(away.here)}
+            away.trial(pick=random.Random(seed))._choose(away.here)[0]}
     assert len(seen) > 55
 
 

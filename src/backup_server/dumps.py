@@ -183,6 +183,13 @@ def dump_path(task: dict) -> str:
     return posixpath.normpath(posixpath.join(source_dir(task["dir_source"]), relative))
 
 
+def sqlite_copies(task: dict) -> list[str]:
+    """The copies that a task makes with its settings for SQLite, each from ``dir_source``."""
+    return [posixpath.relpath(dump_path(one), source_dir(one["dir_source"]))
+            for one in each_before(task)
+            if is_dump_settings(one["before_backup"]) and _settings(one)[0] == "sqlite"]
+
+
 def dump_command(task: dict) -> str:
     """The command that makes the dump of a task with valid dump settings,
     for a POSIX shell on the machine of its source: the dump to a temporary

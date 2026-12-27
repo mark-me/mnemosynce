@@ -59,7 +59,9 @@ def _messages_can_be_translated(monkeypatch):
     for owner in (Check, Restore):
         watch(owner, "run", lambda status: status["message"])
         watch(owner, "refuse", lambda status: status["message"])
-    watch(Trial, "run", lambda status: status["message"])
+    watch(Trial, "run", lambda status: next(
+        (message for message in [*(one["message"] for one in status["databases"]),
+                                 status["message"]] if not recognized(message)), None))
     for name in ("start", "refuse"):
         watch(BackupTask, name, lambda status: next(
             (s["skip_reason"] for s in status["steps"]

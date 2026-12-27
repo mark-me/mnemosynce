@@ -124,6 +124,10 @@ _TEXTS = (
     N_("%(files)s came back from snapshot %(snapshot)s, all the same as here"),
     N_("%(files)s came back from snapshot %(snapshot)s, the same as here"),
     N_("Tried %(files)s of snapshot %(snapshot)s: %(found)s"),
+    N_("%(files)s came back from snapshot %(snapshot)s, all the same as here; %(databases)s"),
+    N_("%(files)s came back from snapshot %(snapshot)s, the same as here; %(databases)s"),
+    N_("Tried %(files)s of snapshot %(snapshot)s: %(found)s; %(databases)s"),
+    N_("Tried snapshot %(snapshot)s: %(databases)s"),
     N_("There is no snapshot of %(task)s on the remote store yet, so there is nothing to try."),
     N_("No snapshot of %(task)s is whole in both stores yet, so there is nothing to compare "
        "with."),
@@ -133,6 +137,25 @@ _TEXTS = (
     N_("the login may not read there"),
     N_("A run of task '%(task)s' is going, from the command line: nothing was tried. "
        "Try again when it has finished."),
+    # An SQLite database in a trial (backup_server.sqlite_trial)
+    N_("%(name)s opens and is sound: %(tables)s, %(size)s"),
+    N_("%(name)s opens and is sound: %(tables)s, %(size)s. It is too large to fetch, so the one "
+       "in the snapshot here was tried"),
+    N_("%(name)s is damaged: %(error)s. The task makes this copy: look at the database of the "
+       "app itself."),
+    N_("%(name)s is damaged: %(error)s. This can happen when a database is copied while its app "
+       "uses it: let the task make a copy of it before the backup, or leave it out if it does "
+       "not matter."),
+    N_("%(name)s is an empty database, without a table. The task makes this copy: look at the "
+       "database of the app itself."),
+    N_("%(name)s is an empty database, without a table. Leave it out if it does not matter."),
+    N_("%(name)s is not the same on the remote store as here"),
+    N_("%(name)s is missing on the remote store"),
+    N_("%(name)s could not be read"),
+    N_("%(name)s could not be tried: %(error)s"),
+    N_("it is not in snapshot %(snapshot)s"),
+    N_("there is too little room for it on this server: it needs %(size)s, and %(free)s is free"),
+    N_("it was copied during a write to several databases at once"),
     # An export, and the copy of the settings on the remote store (backup_server.export_file
     # and .settings_copy)
     N_("The password needs at least %(count)s characters."),
@@ -288,6 +311,7 @@ _VALUES = {
     "code": r"-?\d+",
     "count": r"\d+",
     "damaged": r"no damaged file|\d+ damaged files?",
+    "databases": r"\d+ databases?: [^;.]+",
     "earlier": r"\d{4}-\d\d-\d\d",
     "figure": r"[^:]+",
     "files": r"[\d,]+ files?",
@@ -304,6 +328,7 @@ _VALUES = {
     "settings": r"[A-Z_]+(?: and [A-Z_]+)*",
     "size": r"[\d,.]+ (?:bytes|kB|MB|GB|TB)",
     "snapshot": r"\d{4}-\d\d-\d\d",
+    "tables": r"\d+ tables?",
     "tasks": r"\d+ tasks?",
     "where": r"this machine|[^\s;]+",
     "task": r".*?",  # its name may be the thing that is wrong: empty
@@ -345,14 +370,36 @@ def _found(text: str) -> str:
              "different": _("%(count)s different"), "damaged": _("%(count)s damaged"),
              "changed": _("%(count)s changed"), "added": _("%(count)s added"),
              "removed": _("%(count)s removed"), "unreadable": _("%(count)s not readable")}
+    found = ngettext("%(count)s difference: %(kinds)s", "%(count)s differences: %(kinds)s",
+                     int(total), count=number(int(total)), kinds=_each(kinds, words))
+    return found + (" " + _("(the first %(count)s listed)", count=number(int(listed)))
+                    if listed else "")
+
+
+def _databases(text: str) -> str:
+    """The databases a trial tried: how many in all, and what became of them."""
+    total, kinds = re.fullmatch(r"(\d+) databases?: (.+)", text).groups()
+    # i18n: how many of the databases that were tried are sound, are empty, and so on
+    words = {"sound": _("%(count)s sound"), "empty": _("%(count)s empty"),
+             "untried": _("%(count)s not tried"), "damaged": _("%(count)s damaged"),
+             "missing": _("%(count)s missing"), "different": _("%(count)s different"),
+             "unreadable": _("%(count)s not readable")}
+    return ngettext("%(count)s database: %(kinds)s", "%(count)s databases: %(kinds)s",
+                    int(total), count=number(int(total)), kinds=_each(kinds, words))
+
+
+def _each(kinds: str, words: dict[str, str]) -> str:
+    """``1 missing, 2 extra`` with the words for each kind."""
     each = []
     for part in kinds.split(", "):
         count, _space, kind = part.partition(" ")
         each.append(words[kind] % {"count": number(int(count))})
-    found = ngettext("%(count)s difference: %(kinds)s", "%(count)s differences: %(kinds)s",
-                     int(total), count=number(int(total)), kinds=", ".join(each))
-    return found + (" " + _("(the first %(count)s listed)", count=number(int(listed)))
-                    if listed else "")
+    return ", ".join(each)
+
+
+def _tables(text: str) -> str:
+    return ngettext("%(count)s table", "%(count)s tables", _amount(text),
+                    count=number(_amount(text)))
 
 
 def _same(text: str) -> str:
@@ -412,10 +459,10 @@ def _error(text: str) -> str:
 
 
 _SHOWN = {"before": _before, "count": lambda text: number(int(text)), "damaged": _damaged,
-          "dump": _dump, "error": _error, "figure": _figure, "files": _files, "found": _found,
-          "free": _size,
+          "databases": _databases, "dump": _dump, "error": _error, "figure": _figure,
+          "files": _files, "found": _found, "free": _size,
           "reason": _reason, "same": _same, "settings": _settings, "size": _size,
-          "tasks": _tasks, "where": _where}
+          "tables": _tables, "tasks": _tasks, "where": _where}
 
 
 @cache
