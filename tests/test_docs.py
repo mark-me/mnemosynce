@@ -113,6 +113,17 @@ def test_the_image_builds_its_help_with_its_version():
     assert 'build_help.py --strict --version "${APP_VERSION}"' in help_stage
 
 
+def test_the_drawing_of_the_readme_is_that_of_the_home_page():
+    spec = importlib.util.spec_from_file_location("readme_drawing", SITE / "readme_drawing.py")
+    readme_drawing = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(readme_drawing)
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for picture, svg in readme_drawing.drawings().items():
+        assert picture.read_text(encoding="utf-8") == svg, "run docs-site/readme_drawing.py"
+        assert "var(" not in svg
+        assert picture.relative_to(ROOT).as_posix() in readme
+
+
 def test_the_home_page_opens_with_the_banner_of_the_readme():
     # The site cannot reach outside its own folder, so it has a copy: a new banner goes to both.
     readme_banner = ROOT / "assets" / "images" / "banner.png"

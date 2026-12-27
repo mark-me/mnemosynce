@@ -70,6 +70,8 @@ Ruff is configured in `pyproject.toml` with `line-length = 100` and the `E`, `F`
 
 ## The documentation
 
+The README shows the drawing of the home page as a picture, as GitHub cannot show it otherwise. After a change of the drawing, run `uv run python docs-site/readme_drawing.py`; `tests/test_docs.py` fails until it fits.
+
 With the `docs` extra installed, start the server that shows the site and reloads it at every change:
 
 ```bash
