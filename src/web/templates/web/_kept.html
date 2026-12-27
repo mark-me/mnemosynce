@@ -1,4 +1,4 @@
-{#- How long the retention keeps a snapshot: ``space.retention()`` per snapshot. -#}
+{#- How long the retention keeps a snapshot: ``retention.retention()`` per snapshot. -#}
 
 {% macro label(rule) -%}
 {{ {"daily": _("Daily"), "weekly": _("Weekly"), "monthly": _("Monthly"), "yearly": _("Yearly")}[rule] }}
@@ -7,7 +7,7 @@
 {% macro kept(r) -%}
 {% if r and r.until %}
 <span class="kept">
-  {% for rule in r.rules %}<span class="badge rule-{{ rule.rule }} me-1">{{ label(rule.rule) }}</span>{% endfor %}
+  {% for rule in r.rules %}<span class="badge rule-{{ rule }} me-1">{{ label(rule) }}</span>{% endfor %}
   <span class="small text-body-secondary text-nowrap">{% trans day=r.until | day %}until {{ day }}{% endtrans %}</span>
 </span>
 {% else %}
@@ -15,13 +15,19 @@
 {% endif %}
 {%- endmacro %}
 
-{#- What the badges mean, once per table of snapshots. -#}
-{% macro legend() -%}
+{#- What the badges mean by the policy of the task, once per table of snapshots. A rule that is
+    switched off is left out. -#}
+{% macro legend(policy) -%}
+{% set texts = {
+  "daily": ngettext("a snapshot of the last %(num)s day", "a snapshot of the last %(num)s days", policy.daily),
+  "weekly": ngettext("the first of each week, for %(num)s week", "the first of each week, for %(num)s weeks", policy.weekly),
+  "monthly": ngettext("the first of each month, for %(num)s month", "the first of each month, for %(num)s months", policy.monthly),
+  "yearly": ngettext("the first of each year, for %(num)s year", "the first of each year, for %(num)s years", policy.yearly),
+} %}
 <div class="card-footer small text-body-secondary" data-kept-legend>
-  <span class="badge rule-daily">{{ label("daily") }}</span> {{ _("a snapshot of the last 7 days") }} ·
-  <span class="badge rule-weekly">{{ label("weekly") }}</span> {{ _("the first of each week, for 5 weeks") }} ·
-  <span class="badge rule-monthly">{{ label("monthly") }}</span> {{ _("the first of each month, for 13 months") }} ·
-  <span class="badge rule-yearly">{{ label("yearly") }}</span> {{ _("the first of each year, for 6 years") }}.
+  {% for rule, text in texts.items() if policy[rule] %}
+  <span class="badge rule-{{ rule }}">{{ label(rule) }}</span> {{ text }}{{ "." if loop.last else " ·" }}
+  {% endfor %}
   {{ _("A snapshot no rule keeps any more goes at the next backup.") }}
 </div>
 {%- endmacro %}

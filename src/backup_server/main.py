@@ -17,6 +17,7 @@ from .language import of_config, speaking
 from .logging_config import setup_logging
 from .mail_server import MailSettingsError, mail_server
 from .notify import email_failed, find_notifier, notify
+from .retention import policy_of
 from .run_warning import failed_run
 from .stop import StopSignal
 from .store_marker import open_store
@@ -207,6 +208,7 @@ def _run_task(
         bandwidth_limit=sync_bandwidth_limit(backup, task_config),
         stop=stop,
         log_db=log_db,
+        policy=policy_of(backup, task_config),
     )
     return task.refuse(refused) if refused else task.start()
 

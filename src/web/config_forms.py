@@ -10,7 +10,7 @@ import logging
 from flask import abort, current_app, request, url_for
 
 from web import settings_form, task_form
-from web.config_file import ConfigFile, parse, read_config, read_file, tasks_of
+from web.config_file import ConfigFile, parse, read_config, read_file, task_named
 from web.config_save import config_errors, missing_folders
 from web.config_text import TaskNotFound, split_location
 from web.i18n import _
@@ -105,7 +105,7 @@ def store_to_confirm(written: str) -> dict | None:
 # ----------------------------------------------------------------------------
 
 def task_or_404(parsed: dict, name: str) -> dict:
-    task = next((t for t in tasks_of(parsed) if t.get("name") == name), None)
+    task = task_named(parsed, name)
     if task is None:
         abort(404)
     return task
@@ -144,7 +144,7 @@ def missing_source(written: str, name: str) -> list[dict]:
     """The editor's warning for the task's local folder, when it is not
     there: checked on the configuration as it would be written, as a save in
     the editor checks it."""
-    task = next((t for t in tasks_of(parse(written)[0]) if t.get("name") == name), None)
+    task = task_named(parse(written)[0], name)
     return [{"text": w} for w in missing_folders({"tasks": [task]})] if task else []
 
 

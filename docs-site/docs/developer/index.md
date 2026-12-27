@@ -17,6 +17,7 @@ mnemosynce/
 │   │   ├── database.py                # The run history in SQLite (LogDB)
 │   │   ├── dumps.py                   # Writes the dump command from a database and its names
 │   │   ├── space.py                   # Counts where the space goes, locally and over SSH
+│   │   ├── retention.py               # Which snapshots are kept, for the script and the pages
 │   │   ├── restore.py                 # Puts a file or folder of a snapshot back in its source
 │   │   ├── check.py                   # Checks a snapshot against the remote store or the source
 │   │   ├── stop.py                    # Stops a run that is going, from the web UI

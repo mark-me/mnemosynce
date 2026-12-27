@@ -2,7 +2,7 @@
 the engine makes is known, the fixture ``_messages_can_be_translated`` checks in all tests."""
 import pytest
 
-from backup_server import check, database, messages, space, stop
+from backup_server import check, database, messages, retention, space, stop
 from backup_server.check import REMOTE, SOURCE, Check
 from backup_server.database import LogDB
 from backup_server.dumps import dump_errors
@@ -206,5 +206,5 @@ def test_the_editor_says_what_is_wrong(client):
 
 
 def test_why_the_retention_removed_nothing(dutch):
-    shown = stored(space.doubtful_dates(["2026-12-24", "2035-01-01"]))
+    shown = stored(retention.doubtful_dates(["2026-12-24", "2035-01-01"]))
     assert "tussen die van 2026-12-24 en 2035-01-01 zit meer dan een jaar" in shown

@@ -19,6 +19,7 @@ from backup_server.config_file import (
     email_errors,
     language_errors,
     monthly_check_errors,
+    retention_errors,
     store_warning_errors,
     task_errors,
 )
@@ -55,7 +56,8 @@ def config_errors(raw_yaml: str) -> list[str]:
     for check in (email_address_errors, email_errors, language_errors,
                   store_warning_errors, monthly_check_errors):
         errors.extend(stored(error) for error in check(parsed))
-    errors.extend(stored(error) for error in bandwidth_limit_errors({**parsed, "tasks": []}))
+    for check in (bandwidth_limit_errors, retention_errors):   # those of the tasks are below
+        errors.extend(stored(error) for error in check({**parsed, "tasks": []}))
     errors.extend(_schedule_errors(parsed.get("schedule"), _("The global schedule")))
     tasks = parsed.get("tasks")
     if isinstance(tasks, list):

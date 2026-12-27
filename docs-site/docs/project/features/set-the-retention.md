@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.9.0](../roadmap.md#v190) | Planned | [#334](https://github.com/mark-me/mnemosynce/issues/334) | [Retention policy](../../user/retention.md), [How long a snapshot is kept](retention-in-snapshots.md), [Pin a snapshot](pin-a-snapshot.md) |
+| [v1.9.0](../roadmap.md#v190) | In progress | [#334](https://github.com/mark-me/mnemosynce/issues/334) | [Retention policy](../../user/retention.md), [How long a snapshot is kept](retention-in-snapshots.md), [Pin a snapshot](pin-a-snapshot.md) |
 
 ## Why
 

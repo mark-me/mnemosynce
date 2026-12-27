@@ -26,7 +26,8 @@ from .dumps import (
 )
 from .locations import store_excludes
 from .remote import remote, why_not_used
-from .space import NO_SNAPSHOT, REMOTE_SCRIPT, SPACE_STEP, count_task, doubtful_dates, parse_remote
+from .retention import Policy, doubtful_dates, last_left, remember
+from .space import NO_SNAPSHOT, REMOTE_SCRIPT, SPACE_STEP, count_task, parse_remote
 from .stop import NOT_RUN_STEP, PREVIOUS_FAILED, STOPPED_SPACE, STOPPED_STEP, Stopped, StopSignal
 from .store_marker import open_store
 
@@ -123,6 +124,7 @@ class BackupTask:
         bandwidth_limit: str | None = None,
         stop: StopSignal | None = None,
         log_db: LogDB | None = None,
+        policy: Policy | None = None,
     ) -> None:
         """Construct a BackupTask from a task definition and backup locations.
 
@@ -164,6 +166,7 @@ class BackupTask:
                 knows whether a source without files was accepted. The caller
                 looks at the local store, before it makes the task's folder
                 there, and calls ``refuse`` instead of ``start``.
+            policy (Policy | None): Which snapshots the retention keeps. None for the defaults.
 
         The task's optional ``before_backup`` is a shell command that runs at
         the start of the backup step, on the machine of the source: over SSH
@@ -188,6 +191,7 @@ class BackupTask:
         self._bandwidth_limit = bandwidth_limit
         self._stop = stop
         self._log_db = log_db
+        self._policy = policy or Policy()
         # Why the last remote location could not be reached, for the history
         self._unreachable: str | None = None
         # Dump settings: the command is written from them, holds no password,
@@ -505,7 +509,7 @@ class BackupTask:
         ])
 
     def _apply_retention_policy(self) -> bool:
-        """Apply the configured retention policy to this task's local backups.
+        """Apply the task's retention policy to its local backups.
 
         This invokes the retention shell script to remove older backup
         snapshots according to policy and records the step outcome in status.
@@ -515,15 +519,15 @@ class BackupTask:
         """
         task_dir = Path(self._dir_local) / self._name
         names = [p.name for p in task_dir.iterdir()] if task_dir.is_dir() else []
-        if reason := doubtful_dates(names):
+        if reason := doubtful_dates(names, last_left(task_dir)):
             logger.error(f"Task '{self._name}': {reason}")
             self._skip_step("retention", reason=reason)
             return False
         script = self._scripts_dir / "delete_old_backups.sh"
         log_file = self._step_log_path("_remove_old.log")
-        cmd = [str(script), self._name, self._dir_local, str(log_file)]
+        cmd = [str(script), self._name, self._dir_local, str(log_file), *self._policy.as_args()]
         logger.info(f"Running command: {' '.join(cmd)}")
-        return self._run_step(
+        succeeded = self._run_step(
             step_name="retention",
             cmd=cmd,
             log_suffix="_remove_old.log",
@@ -531,6 +535,12 @@ class BackupTask:
             # It is short: it finishes, and no snapshot is left half removed
             stoppable=False,
         )
+        if succeeded:
+            try:
+                remember(task_dir)
+            except OSError as exc:
+                logger.warning(f"Could not write down which snapshots were kept: {exc}")
+        return succeeded
 
     def _reach_and_sync_remote(self) -> bool:
         """The sync step, when the remote store can be reached; otherwise the

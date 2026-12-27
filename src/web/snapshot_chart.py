@@ -6,11 +6,10 @@ colour of the retention rule that keeps it, and the total per rule.
 reads no snapshot.
 """
 
+from backup_server.retention import RULES
 from web.dashboard_data import format_bytes
 from web.i18n import _, day
 
-# From the shortest to the longest kept, as the legend has them
-RULES = ("daily", "weekly", "monthly", "yearly")
 NO_RULE = "none"
 
 # In the oldest snapshot everything is new. Its bar is cut off when it is more
@@ -28,7 +27,7 @@ def labels() -> dict[str, str]:
 
 def _rule(kept: dict | None) -> str:
     """The heaviest rule that keeps a snapshot, so it counts for one only."""
-    names = [r["rule"] for r in kept["rules"]] if kept else []
+    names = kept["rules"] if kept else []
     return max(names, key=RULES.index) if names else NO_RULE
 
 
@@ -50,7 +49,7 @@ def chart(names: list[str], spaces: dict[str, dict], kept: dict[str, dict]) -> d
         names: The snapshots there are, newest first.
         spaces: Per snapshot its figures as last counted, ``added``,
             ``full_copy`` and ``freed``; none for one not counted yet.
-        kept: Per snapshot how long it is kept, from ``space.retention()``.
+        kept: Per snapshot how long it is kept, from ``retention.retention()``.
 
     Returns:
         ``bars``, one per snapshot in the order of *names*: ``name``, ``rule``,

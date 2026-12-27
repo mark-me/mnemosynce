@@ -178,7 +178,7 @@ def _files(task: str, day: date) -> dict[str, int]:
 
 def _snapshot_days(task: str) -> list[date]:
     """The snapshots the retention rules keep of a year of backups."""
-    from backup_server.space import kept_by
+    from backup_server.retention import kept_by
 
     (_, days) = TASKS[task]
     today = NOW.date()
@@ -186,7 +186,7 @@ def _snapshot_days(task: str) -> list[date]:
     if days:
         candidates = [d for d in candidates if d.weekday() in days]
     names = [d.isoformat() for d in candidates]
-    kept = kept_by(names, today)
+    kept = kept_by(names, today=today)
     return sorted(date.fromisoformat(n) for n, rules in kept.items() if rules)
 
 

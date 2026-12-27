@@ -739,6 +739,24 @@ msgid "store_warning_days must be a whole number of days, 1 or more."
 msgstr "store_warning_days moet een heel aantal dagen zijn, 1 of meer."
 
 #: src/backup_server/messages.py
+msgid ""
+"retention must have numbers of its own, such as daily: 7, each on a line that starts further to "
+"the right."
+msgstr ""
+"retention moet eigen getallen hebben, zoals daily: 7, elk op een regel die verder naar rechts "
+"begint."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "retention has no setting '%(name)s'; it takes %(allowed)s."
+msgstr "retention heeft geen instelling '%(name)s'; wel %(allowed)s."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "retention: %(name)s must be a whole number of %(least)s or more, not '%(value)s'."
+msgstr "retention: %(name)s moet een heel getal van %(least)s of meer zijn, niet '%(value)s'."
+
+#: src/backup_server/messages.py
 #, python-format
 msgid "monthly_check must be true or false, not '%(value)s'."
 msgstr "monthly_check moet true of false zijn, niet '%(value)s'."
@@ -850,6 +868,27 @@ msgstr ""
 #, python-format
 msgid "Task '%(task)s': stale_after_days must be a whole number of days, 1 or more."
 msgstr "Taak '%(task)s': stale_after_days moet een heel aantal dagen zijn, 1 of meer."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"Task '%(task)s': retention must have numbers of its own, such as daily: 7, each on a line that "
+"starts further to the right."
+msgstr ""
+"Taak '%(task)s': retention moet eigen getallen hebben, zoals daily: 7, elk op een regel die "
+"verder naar rechts begint."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': retention has no setting '%(name)s'; it takes %(allowed)s."
+msgstr "Taak '%(task)s': retention heeft geen instelling '%(name)s'; wel %(allowed)s."
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Task '%(task)s': retention: %(name)s must be a whole number of %(least)s or more, not '%(value)s'."
+msgstr ""
+"Taak '%(task)s': retention: %(name)s moet een heel getal van %(least)s of meer zijn, niet "
+"'%(value)s'."
 
 #: src/backup_server/messages.py
 #, python-format
