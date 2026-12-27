@@ -87,7 +87,7 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.9.0 | [Pin a snapshot](pin-a-snapshot.md) | Released | [#335](https://github.com/mark-me/mnemosynce/issues/335) |
 | v1.9.0 | [Large files that keep changing](large-changing-files.md) | Released | [#381](https://github.com/mark-me/mnemosynce/issues/381) |
 | v1.9.0 | [More languages, with the help of others](help-with-translations.md) | Released | [#377](https://github.com/mark-me/mnemosynce/issues/377) |
-| v1.10.0 | [Browse the remote store](browse-the-remote-store.md) | Planned | [#341](https://github.com/mark-me/mnemosynce/issues/341) |
+| v1.10.0 | [Browse the remote store](browse-the-remote-store.md) | In progress | [#341](https://github.com/mark-me/mnemosynce/issues/341) |
 | v1.10.0 | [Restore from the remote store](restore-from-the-remote-store.md) | Planned | [#342](https://github.com/mark-me/mnemosynce/issues/342) |
 | v1.11.0 | [The settings on the remote store](settings-on-the-remote-store.md) | Planned | [#344](https://github.com/mark-me/mnemosynce/issues/344) |
 | v1.11.0 | [Try a restore](try-a-restore.md) | Planned | [#345](https://github.com/mark-me/mnemosynce/issues/345) |

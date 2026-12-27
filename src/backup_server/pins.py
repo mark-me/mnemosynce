@@ -35,7 +35,7 @@ def _is_date(name: str) -> bool:
         return False
 
 
-def _parse(text: str) -> dict[str, str]:
+def parse(text: str) -> dict[str, str]:
     """The pins in *text*; ValueError when it holds anything else."""
     pins = json.loads(text)
     if not isinstance(pins, dict) or not all(
@@ -52,7 +52,7 @@ def read(task_dir: Path) -> dict[str, str]:
     """
     path = task_dir / FILE
     try:
-        return _parse(path.read_text(encoding="utf-8"))
+        return parse(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return {}
     except (OSError, ValueError, RecursionError) as exc:
@@ -96,7 +96,7 @@ def _main(command: str, folder: str, *others: str) -> None:
         print("".join(f"{name}\n" for name in sorted(pins)), end="")
         return
     theirs = sys.stdin.read()
-    known = _parse(theirs) if theirs.strip() else {}
+    known = parse(theirs) if theirs.strip() else {}
     print(_written({name: known[name] for name in others if name in known} | pins), end="")
 
 

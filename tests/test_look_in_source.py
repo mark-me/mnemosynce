@@ -8,7 +8,7 @@ import shutil
 
 import pytest
 
-from backup_server.look_in_source import ask, list_source, rules, script
+from backup_server.look_in_source import ask, list_source, name_in_list, rules, script
 from backup_server.stop import StopSignal
 
 ODD = "a [b] *'s \"$c\".img"
@@ -42,3 +42,9 @@ def test_files_are_told_apart_by_how_they_begin(source):
     assert answer.begins == {"qcow2": [ODD, "vm/e.img"], "vmdk": ["b.img"]}
     assert answer.unread == ["not there"] and answer.lines == ["and this"]
     assert answer.root == str(source) and answer.in_time
+
+
+def test_a_name_in_a_list_is_put_together_from_its_bytes():
+    assert name_in_list(r"new\#012line") == "new\nline"
+    assert name_in_list("\udcc2\\#205") == "\x85"            # one sign of two bytes
+    assert name_in_list(r"back\#134#012") == r"back\#012"

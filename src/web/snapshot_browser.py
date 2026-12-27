@@ -25,15 +25,13 @@ import threading
 import time
 import zipfile
 from collections.abc import Iterator
-from dataclasses import dataclass
 from pathlib import Path
 
 from backup_server import pins
 from backup_server.retention import SNAPSHOT_RE
+from backup_server.snapshot_entries import Entry, NotInSnapshot, as_shown, split_path
 from web.i18n import _
 
-# A folder shows at most this many entries; the page says how many there are
-MAX_ENTRIES = 5000
 # Archives written at the same time: each holds one of the web app's threads for
 # as long as it downloads, and the progress view needs threads too
 MAX_ARCHIVES = 2
@@ -43,22 +41,6 @@ _CHUNK = 1024 * 1024
 _ZIP_EPOCH = time.mktime((1980, 1, 1, 0, 0, 0, 0, 0, -1))
 
 _archives = threading.BoundedSemaphore(MAX_ARCHIVES)
-
-
-class NotInSnapshot(Exception):
-    """The path does not name something in the snapshot that may be shown."""
-
-
-@dataclass(frozen=True)
-class Entry:
-    """A file, folder or link in a snapshot folder, as ``lstat`` sees it."""
-
-    name: str
-    kind: str          # "dir", "file", "link" or "other"
-    size: int | None   # bytes, for a file
-    mtime: float
-    readable: bool
-    target: str | None = None  # where a link points, as text
 
 
 def snapshots(task_dir: Path) -> list[str]:
@@ -76,23 +58,14 @@ def pins_of(config: dict, task: str) -> dict[str, str]:
     """The pins of a task (``backup_server.pins``), for a page that only shows them: none when
     they cannot be read, which the page with the snapshots says."""
     store = config.get("dir_backup_local")
-    try:
-        return pins.read(Path(store) / task) if isinstance(store, str) and store else {}
-    except pins.PinsError:
+    if not isinstance(store, str) or not store:
         return {}
-
-
-def split_path(path: str) -> list[str]:
-    """The names of a path in a snapshot, such as ``photos/2026``; ``""`` is
-    the snapshot itself. Refuses ``..``, ``.``, empty names, a backslash and
-    a NUL, so the names stay within the folder they are looked up in."""
-    if not path:
-        return []
-    parts = path.split("/")
-    for part in parts:
-        if part in ("", ".", "..") or "\\" in part or "\0" in part:
-            raise NotInSnapshot(path)
-    return parts
+    try:
+        # The name as the store has it, not as asked for
+        names = os.listdir(store)
+        return pins.read(Path(store) / names[names.index(task)]) if task in names else {}
+    except (OSError, pins.PinsError):
+        return {}
 
 
 def resolve(task_dir: Path, snapshot: str, path: str) -> tuple[Path, os.stat_result]:
@@ -161,8 +134,7 @@ def list_folder(folder: Path) -> tuple[list[Entry], int]:
                 readable=kind == "link" or os.access(e.path, os.R_OK, follow_symlinks=False),
                 target=target,
             ))
-    entries.sort(key=lambda e: (e.kind != "dir", e.name.casefold(), e.name))
-    return entries[:MAX_ENTRIES], len(entries)
+    return as_shown(entries)
 
 
 def open_file(place: Path):

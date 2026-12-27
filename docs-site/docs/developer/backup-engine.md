@@ -223,6 +223,14 @@ The engine logs a `progress` dict with the records the web app's progress view f
 
 `backup.sh` has a lock of its own, for when it is run by hand: `/tmp/mnemosynce-backup-<key>.lock`, where the key comes from the real path of the task's folder in the local store. Two installations with a task of the same name, each with its own store, so do not wait for each other. The locks are not in the store itself, as a network drive may not support them.
 
+## Looking in the remote store — `remote_snapshots.py` {#remote-snapshots}
+
+`snapshots(store, task)` gives the snapshots of a task there, newest first, with their pins, and `folder(store, task, snapshot, path)` what is in a folder, as `snapshot_entries.Entry`, which the local store has too. Both only read, and connect only when they are called. Each runs one script with `shell.run_script()`, over SSH or in a folder on this server, in which rsync lists the folder; the sync needs both there already.
+
+**A path never leads outside its snapshot.** `split_path()` refuses `..` and the like before anything is sent. The script then goes into the folder and compares where it is with where it should be: a link on the way makes that another place, and it lists nothing. It lists the folder it is in, not a path, so nothing can be put in its place in between. Raise `NotInSnapshot` for all of these, so an answer does not tell what is there.
+
+**A look ends**, after `TIME_LIMIT` seconds or when its `StopSignal` says so. Everything a script prints ends with `end`, so a connection that drops halfway is not taken for a short list. `CannotLook` says why there is no answer.
+
 ## Restoring — `restore.py`
 
 `Restore` puts a file or folder of a snapshot back in the task's source. `target_of(dir_source, path)` gives where: the SSH login (`user@host`, or None for a local source) and the same path below the source's folder, as the backup copies `dir_source/` into the snapshot. `Restore.run()` never raises; it logs `step_start` and `step_end` with step `restore` (see [Progress events](#progress-events)) and returns a status with `success`, `message` (why it failed, or what it did), `files`, `bytes`, `written`, `aside`, `dt_start` and `dt_end`.

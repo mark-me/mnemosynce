@@ -34,6 +34,7 @@ from tests.test_accessibility import (  # noqa: F401 (fixtures)
     page,
 )
 from tests.test_retention_policy import _names, pages, server  # noqa: F401 (fixtures)
+from web import snapshot_browser
 from web.dashboard_data import get_step_estimates, get_task_history
 from web.keeping_less import removed
 
@@ -327,3 +328,16 @@ def test_pinning_with_the_keyboard_on_a_phone(page, demo):  # noqa: F811
     with page.expect_navigation():
         page.keyboard.press("Enter")
     assert "Pinned" not in row.inner_text()
+
+
+def test_the_pins_for_a_page_are_of_a_folder_in_the_store(tmp_path):
+    """The name of the task comes from the address of the space page."""
+    store = tmp_path / "store"
+    (store / "photos").mkdir(parents=True)
+    pins.write(store / "photos", {"2026-12-18": "mine"})
+    pins.write(tmp_path, {"2026-12-18": "outside"})
+    config = {"dir_backup_local": str(store)}
+    assert snapshot_browser.pins_of(config, "photos") == {"2026-12-18": "mine"}
+    for name in ("..", ".", "gone", "photos/.."):
+        assert snapshot_browser.pins_of(config, name) == {}
+    assert snapshot_browser.pins_of({"dir_backup_local": str(tmp_path / "gone")}, "photos") == {}
