@@ -2,14 +2,27 @@
 
 GET /snapshots/<task>/remote/                        — the snapshots there
 GET /snapshots/<task>/remote/<snapshot>/?path=<path> — a folder of one
+GET /snapshots/<task>/remote/<snapshot>/download?path=<path> — a file, or a folder as zip
 
-Both give a page without what is on the remote store, so it opens at once, also when the other
-machine is off. Its script (``static/js/remote_snapshots.js``) asks the same address with
+The first two give a page without what is on the remote store, so it opens at once, also when the
+other machine is off. Its script (``static/js/remote_snapshots.js``) asks the same address with
 ``look=<a name for the open page>`` for that part; when it cannot be had, the answer is the reason
-as text. They only read; ``web.remote_browser`` does the looking.
+as text. A download that cannot start leads back to the folder, which says why. All only read;
+``web.remote_browser`` does the looking.
 """
 
-from flask import Blueprint, Response, abort, render_template, request, url_for
+from flask import (
+    Blueprint,
+    Response,
+    abort,
+    flash,
+    redirect,
+    render_template,
+    request,
+    stream_with_context,
+    url_for,
+)
+from markupsafe import escape
 
 from backup_server.retention import SNAPSHOT_RE
 from backup_server.snapshot_entries import NotInSnapshot, split_path
@@ -17,7 +30,7 @@ from web import remote_browser
 from web import snapshot_browser as browser
 from web.auth import login_required
 from web.setup_guard import setup_complete_required
-from web.snapshot_folder import as_page
+from web.snapshot_folder import as_page, download_headers
 from web.snapshot_stores import is_gone, local_store, remote_store, task_names
 
 bp = Blueprint("remote_snapshots", __name__, url_prefix="/snapshots/<task>/remote")
@@ -59,12 +72,8 @@ def task(task: str):
     return render_template("web/snapshot_remote.html", task=name, store=remote_store())
 
 
-@bp.route("/<snapshot>/")
-@login_required
-@setup_complete_required
-def browse(task: str, snapshot: str):
-    """A folder of a snapshot there: its folders, files and links."""
-    name = _task(task)
+def _place(task: str, snapshot: str) -> tuple[str, str]:
+    """The task, and the path in the snapshot that is asked for; 404 when they cannot be."""
     path = request.args.get("path", "").strip("/")
     try:
         split_path(path)
@@ -72,9 +81,53 @@ def browse(task: str, snapshot: str):
         abort(404)
     if not SNAPSHOT_RE.fullmatch(snapshot):
         abort(404)
+    return _task(task), path
+
+
+@bp.route("/<snapshot>/")
+@login_required
+@setup_complete_required
+def browse(task: str, snapshot: str):
+    """A folder of a snapshot there: its folders, files and links."""
+    name, path = _place(task, snapshot)
     if page := request.args.get("look"):
         entries, total = remote_browser.folder(name, snapshot, path, page)
         return _part("web/_remote_folder.html", task=name, snapshot=snapshot,
                      **as_page(entries, total, path, lambda inside: url_for(
                          "remote_snapshots.browse", task=name, snapshot=snapshot, path=inside)))
     return render_template("web/snapshot_remote.html", task=name, store=remote_store())
+
+
+@bp.route("/<snapshot>/download")
+@login_required
+@setup_complete_required
+def download(task: str, snapshot: str):
+    """A file as it is, or a folder, the whole snapshot included, as a zip, while it is read."""
+    name, path = _place(task, snapshot)
+    folder, _slash, last = path.rpartition("/")
+
+    def back(why: str):
+        flash(escape(why), "warning")
+        return redirect(url_for("remote_snapshots.browse", task=name, snapshot=snapshot,
+                                path=folder or None))
+
+    try:
+        sent = remote_browser.download(name, snapshot, path)
+    except remote_browser.NoLook as exc:
+        return back(str(exc))
+    if sent.kind == "file":
+        response = Response(stream_with_context(remote_browser.file_stream(sent)),
+                            headers=download_headers(last))
+        response.content_length = sent.size
+        response.last_modified = sent.mtime
+    elif browser.try_archive():
+        root = last or f"{name}-{snapshot}"
+        response = Response(stream_with_context(remote_browser.zip_stream(sent, root)),
+                            headers=download_headers(f"{root}.zip"))
+        response.call_on_close(browser.release_archive)
+    else:
+        sent.close()
+        return back(browser.no_place())
+    # Also when the download is broken off, or never starts
+    response.call_on_close(sent.close)
+    return response

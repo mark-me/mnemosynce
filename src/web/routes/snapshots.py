@@ -41,7 +41,6 @@ from flask import (
     url_for,
 )
 from markupsafe import escape
-from werkzeug.datastructures import Headers
 
 from backup_server import check as checking
 from backup_server import pins
@@ -57,7 +56,7 @@ from web.config_file import read_config, task_named
 from web.dashboard_data import format_bytes
 from web.i18n import _
 from web.setup_guard import setup_complete_required
-from web.snapshot_folder import as_page
+from web.snapshot_folder import as_page, download_headers, download_name
 from web.snapshot_stores import is_gone, local_store, task_names
 
 logger = logging.getLogger(__name__)
@@ -179,20 +178,15 @@ def download(task: str, snapshot: str):
             abort(403)
         mimetype = mimetypes.guess_type(place.name)[0] or "application/octet-stream"
         return send_file(src, mimetype=mimetype, as_attachment=True,
-                         download_name=place.name, last_modified=st.st_mtime)
+                         download_name=download_name(place.name), last_modified=st.st_mtime)
     if kind != "dir":
         abort(404)
     if not browser.try_archive():
-        return Response(
-            _("%(count)s folders are being downloaded already; try again when one has finished.",
-              count=browser.MAX_ARCHIVES) + "\n",
-            status=429, mimetype="text/plain", headers={"Retry-After": "60"},
-        )
+        return Response(browser.no_place() + "\n", status=429, mimetype="text/plain",
+                        headers={"Retry-After": "60"})
     root = place.name if path else f"{task}-{snapshot}"
-    headers = Headers()
-    headers.add("Content-Disposition", "attachment", filename=f"{root}.zip")
     response = Response(stream_with_context(browser.zip_stream(place, root)),
-                        mimetype="application/zip", headers=headers)
+                        headers=download_headers(f"{root}.zip"))
     # Also when the download is broken off, or never starts
     response.call_on_close(browser.release_archive)
     return response

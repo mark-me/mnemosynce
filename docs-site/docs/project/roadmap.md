@@ -18,7 +18,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 The remote store is there for the day the local one is gone. You can then look in it and take things back in the web UI, without a command line.
 
-- Browse the snapshots on the remote store, and download from them · [Design](features/browse-the-remote-store.md) · [#341](https://github.com/mark-me/mnemosynce/issues/341)
+- ✅ Browse the snapshots on the remote store, and download from them · [Design](features/browse-the-remote-store.md) · [#341](https://github.com/mark-me/mnemosynce/issues/341)
 - Put a file or folder of the remote store back where it came from · [Design](features/restore-from-the-remote-store.md) · [#342](https://github.com/mark-me/mnemosynce/issues/342)
 
 ### 🔑 v1.11.0 · Ready for the day it goes wrong {#v1110}

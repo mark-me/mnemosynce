@@ -565,6 +565,11 @@ msgid "Late after, in days"
 msgstr ""
 
 #: src/web/remote_browser.py
+#, python-format
+msgid "the same file as %(place)s, which is in the archive"
+msgstr ""
+
+#: src/web/remote_browser.py
 msgid "Other pages are looking on the remote store already; try again when they have finished."
 msgstr ""
 
@@ -956,11 +961,6 @@ msgstr ""
 
 #: src/web/routes/snapshots.py
 #, python-format
-msgid "%(count)s folders are being downloaded already; try again when one has finished."
-msgstr ""
-
-#: src/web/routes/snapshots.py
-#, python-format
 msgid "Give part of a file name, at most %(count)s characters, without a slash."
 msgstr ""
 
@@ -1168,15 +1168,7 @@ msgstr ""
 
 #: src/web/snapshot_browser.py
 #, python-format
-msgid "a symbolic link, to %(place)s"
-msgstr ""
-
-#: src/web/snapshot_browser.py
-msgid "not a regular file"
-msgstr ""
-
-#: src/web/snapshot_browser.py
-msgid "Left out of this archive:"
+msgid "%(count)s folders are being downloaded already; try again when one has finished."
 msgstr ""
 
 #: src/web/snapshot_browser.py
@@ -2199,6 +2191,16 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/web/templates/web/_folder.html
+#, python-format
+msgid "Download %(name)s as a zip"
+msgstr ""
+
+#: src/web/templates/web/_folder.html
+#, python-format
+msgid "Download %(name)s"
+msgstr ""
+
+#: src/web/templates/web/_folder.html
 msgid "Files and folders"
 msgstr ""
 
@@ -2213,6 +2215,10 @@ msgstr ""
 
 #: src/web/templates/web/_folder.html
 msgid "(not a regular file)"
+msgstr ""
+
+#: src/web/templates/web/_folder.html
+msgid "(only in the zip of the folder)"
 msgstr ""
 
 #: src/web/templates/web/_folder.html
@@ -2684,6 +2690,11 @@ msgstr ""
 
 #: src/web/templates/web/_more.html
 msgid "More settings"
+msgstr ""
+
+#: src/web/templates/web/_remote_folder.html
+#: src/web/templates/web/snapshot_browse.html
+msgid "Download this folder"
 msgstr ""
 
 #: src/web/templates/web/_remote_folder.html
@@ -3739,21 +3750,7 @@ msgid "This folder in another snapshot"
 msgstr ""
 
 #: src/web/templates/web/snapshot_browse.html
-msgid "Download this folder"
-msgstr ""
-
-#: src/web/templates/web/snapshot_browse.html
 msgid "Restore this folder"
-msgstr ""
-
-#: src/web/templates/web/snapshot_browse.html
-#, python-format
-msgid "Download %(name)s as a zip"
-msgstr ""
-
-#: src/web/templates/web/snapshot_browse.html
-#, python-format
-msgid "Download %(name)s"
 msgstr ""
 
 #: src/web/templates/web/snapshot_browse.html
@@ -4795,4 +4792,17 @@ msgstr ""
 
 #: src/web/transfer.py
 msgid "The export is damaged: it says nothing of what it holds."
+msgstr ""
+
+#: src/web/zip_archive.py
+#, python-format
+msgid "a symbolic link, to %(place)s"
+msgstr ""
+
+#: src/web/zip_archive.py
+msgid "not a regular file"
+msgstr ""
+
+#: src/web/zip_archive.py
+msgid "Left out of this archive:"
 msgstr ""

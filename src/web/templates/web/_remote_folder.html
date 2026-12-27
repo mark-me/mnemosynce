@@ -6,9 +6,15 @@
 <div class="card shadow-sm">
   <div class="card-header d-flex align-items-center small">
     <span class="text-body-secondary">{{ folder.how_many(shown, total) }}</span>
-    <a href="{{ url_for('remote_snapshots.task', task=task) }}" class="btn btn-sm btn-outline-secondary ms-auto">
+    <a href="{{ url_for('remote_snapshots.download', task=task, snapshot=snapshot, path=path or none) }}" data-direct
+       class="btn btn-sm btn-outline-secondary ms-auto" id="download-folder">
+      <i class="bi bi-file-earmark-zip me-1" aria-hidden="true"></i>{{ _("Download this folder") }}
+    </a>
+    <a href="{{ url_for('remote_snapshots.task', task=task) }}" class="btn btn-sm btn-outline-secondary ms-2">
       <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("All snapshots") }}
     </a>
   </div>
-  {{ folder.entries(entries) }}
+  {% call(e) folder.entries(entries) %}
+  {{ folder.download(e, url_for('remote_snapshots.download', task=task, snapshot=snapshot, path=e.path)) }}
+  {% endcall %}
 </div>

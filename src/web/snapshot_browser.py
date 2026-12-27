@@ -11,19 +11,13 @@ link, with its target as text, and is never followed: not when browsing, not
 for a download, and not in an archive. A file is opened with ``O_NOFOLLOW``,
 so a link put in its place in the meantime is not followed either.
 
-A folder downloads as a zip archive, written while it is sent (``zip_stream``):
-nothing is copied to a temporary folder, and the download starts at once. The
-files are stored as they are, not compressed, so the archive streams at the
-speed of the disk. What cannot go in (a file it may not read, a link, a
-special file) is left out and listed in ``NOT-INCLUDED.txt`` at the end of
-the archive, instead of failing the download.
+A folder downloads as a zip archive, written while it is sent
+(``zip_stream``, ``web.zip_archive``).
 """
 
 import os
 import stat
 import threading
-import time
-import zipfile
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -31,14 +25,11 @@ from backup_server import pins
 from backup_server.retention import SNAPSHOT_RE
 from backup_server.snapshot_entries import Entry, NotInSnapshot, as_shown, split_path
 from web.i18n import _
+from web.zip_archive import ZipArchive
 
 # Archives written at the same time: each holds one of the web app's threads for
 # as long as it downloads, and the progress view needs threads too
 MAX_ARCHIVES = 2
-NOT_INCLUDED = "NOT-INCLUDED.txt"
-_CHUNK = 1024 * 1024
-# The earliest time a zip archive can hold
-_ZIP_EPOCH = time.mktime((1980, 1, 1, 0, 0, 0, 0, 0, -1))
 
 _archives = threading.BoundedSemaphore(MAX_ARCHIVES)
 
@@ -155,81 +146,48 @@ def try_archive() -> bool:
     return _archives.acquire(blocking=False)
 
 
+def no_place() -> str:
+    """What to say when ``try_archive`` found none."""
+    return _("%(count)s folders are being downloaded already; try again when one has finished.",
+             count=MAX_ARCHIVES)
+
+
 def release_archive() -> None:
     """Give back the place ``try_archive`` took."""
     _archives.release()
 
 
-class _Pipe:
-    """A write-only, unseekable stream that keeps what is written until it is
-    taken; ``zipfile`` writes an archive to it as it goes."""
-
-    def __init__(self):
-        self._chunks: list[bytes] = []
-
-    def write(self, data) -> int:
-        self._chunks.append(bytes(data))
-        return len(data)
-
-    def flush(self) -> None:
-        pass
-
-    def take(self) -> bytes:
-        data, self._chunks = b"".join(self._chunks), []
-        return data
-
-
-def _zip_time(mtime: float) -> tuple:
-    return time.localtime(max(mtime, _ZIP_EPOCH))[:6]
-
-
 def zip_stream(folder: Path, root_name: str) -> Iterator[bytes]:
-    """A zip archive of *folder*, as it is written: everything under it in
-    the folder *root_name*, files stored as they are, and ``NOT-INCLUDED.txt``
-    with what was left out and why."""
-    pipe = _Pipe()
-    left_out: list[str] = []
-    with zipfile.ZipFile(pipe, "w", zipfile.ZIP_STORED, allowZip64=True) as zf:
-        stack = [(folder, root_name)]
-        while stack:
-            here, arc_dir = stack.pop()
+    """A zip archive of *folder*, as it is written (``web.zip_archive``)."""
+    archive = ZipArchive(root_name)
+    stack = [(folder, "")]
+    while stack:
+        here, rel = stack.pop()
+        try:
+            archive.folder(rel, os.lstat(here).st_mtime)
+            with os.scandir(here) as found:
+                children = sorted(found, key=lambda e: e.name)
+        except OSError as exc:
+            archive.leave_out(f"{rel}/" if rel else "", exc.strerror or str(exc))
+            continue
+        subfolders = []
+        for child in children:
+            path = f"{rel}/{child.name}" if rel else child.name
             try:
-                st = os.lstat(here)
-                zf.writestr(_dir_info(arc_dir, st), b"")
-                with os.scandir(here) as found:
-                    children = sorted(found, key=lambda e: e.name)
+                kind = kind_of(child.stat(follow_symlinks=False))
             except OSError as exc:
-                left_out.append(f"{arc_dir}/: {exc.strerror or exc}")
+                archive.leave_out(path, exc.strerror or str(exc))
                 continue
-            subfolders = []
-            for child in children:
-                arc_name = f"{arc_dir}/{child.name}"
-                try:
-                    st = child.stat(follow_symlinks=False)
-                except OSError as exc:
-                    left_out.append(f"{arc_name}: {exc.strerror or exc}")
-                    continue
-                kind = kind_of(st)
-                if kind == "dir":
-                    subfolders.append((Path(child.path), arc_name))
-                elif kind == "link":
-                    left_out.append(f"{arc_name}: "
-                                    + _("a symbolic link, to %(place)s", place=_link(child.path)))
-                elif kind == "other":
-                    left_out.append(f"{arc_name}: " + _("not a regular file"))
-                else:
-                    yield from _add_file(zf, pipe, Path(child.path), arc_name, left_out)
-            stack.extend(reversed(subfolders))
-        if left_out:
-            text = _("Left out of this archive:") + "\n\n" + "\n".join(left_out) + "\n"
-            zf.writestr(f"{root_name}/{NOT_INCLUDED}", text)
-    yield pipe.take()
-
-
-def _dir_info(arc_dir: str, st: os.stat_result) -> zipfile.ZipInfo:
-    info = zipfile.ZipInfo(arc_dir + "/", _zip_time(st.st_mtime))
-    info.external_attr = (0o40755 << 16) | 0x10
-    return info
+            if kind == "dir":
+                subfolders.append((Path(child.path), path))
+            elif kind == "link":
+                archive.leave_out_link(path, _link(child.path))
+            elif kind == "other":
+                archive.leave_out_other(path)
+            else:
+                yield from _add_file(archive, Path(child.path), path)
+        stack.extend(reversed(subfolders))
+    yield archive.end()
 
 
 def _link(path: str) -> str:
@@ -239,23 +197,15 @@ def _link(path: str) -> str:
         return "?"
 
 
-def _add_file(zf: zipfile.ZipFile, pipe: _Pipe, path: Path, arc_name: str,
-              left_out: list[str]) -> Iterator[bytes]:
+def _add_file(archive: ZipArchive, place: Path, path: str) -> Iterator[bytes]:
     try:
-        src = open_file(path)
+        src = open_file(place)
     except (OSError, NotInSnapshot) as exc:
-        left_out.append(f"{arc_name}: {getattr(exc, 'strerror', None) or _('cannot be read')}")
+        archive.leave_out(path, getattr(exc, "strerror", None) or _("cannot be read"))
         return
     with src:
         st = os.fstat(src.fileno())
-        info = zipfile.ZipInfo(arc_name, _zip_time(st.st_mtime))
-        info.external_attr = (stat.S_IMODE(st.st_mode) | stat.S_IFREG) << 16
-        info.file_size = st.st_size
-        with zf.open(info, "w") as dest:
-            while chunk := src.read(_CHUNK):
-                dest.write(chunk)
-                yield pipe.take()
-    yield pipe.take()
+        yield from archive.file(path, st.st_mode, st.st_size, st.st_mtime, src)
 
 
 # --- finding a file -----------------------------------------------------------------

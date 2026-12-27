@@ -1,23 +1,31 @@
-"""Look in the snapshots of the remote store for a page (``backup_server.remote_snapshots``).
+"""Look in the snapshots of the remote store for a page (``backup_server.remote_snapshots``), and
+download from them (``backup_server.remote_download``).
 
 Each look holds one of the web app's threads until the other machine answers or its time is up.
 So only ``MAX_LOOKS`` go on at a time, and a page that asks for something else stops the look it
 no longer waits for.
 """
 
+import contextlib
+import logging
+import secrets
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 from flask import current_app
 
 from backup_server import remote_snapshots
+from backup_server.remote_download import Download
 from backup_server.remote_snapshots import CannotLook, Snapshots
 from backup_server.snapshot_entries import Entry, NotInSnapshot
 from backup_server.stop import Stopped, StopSignal
 from web.i18n import _
 from web.messages import stored
 from web.snapshot_stores import remote_store
+from web.zip_archive import ZipArchive
+
+logger = logging.getLogger(__name__)
 
 MAX_LOOKS = 3
 #: How many seconds a look waits for one that was stopped to give back its place
@@ -47,6 +55,50 @@ def folder(task: str, snapshot: str, path: str, page: str) -> tuple[list[Entry],
     """What is in a folder of a snapshot there; the rest is as for ``snapshots()``."""
     return _look(page, lambda *how: remote_snapshots.folder(remote_store(), task, snapshot, path,
                                                             *how))
+
+
+def download(task: str, snapshot: str, path: str) -> Download:
+    """A file or a folder of a snapshot there, of which it is known now what comes. It has a
+    place as a look has for as long as that takes. ``NoLook`` when it cannot."""
+    return _look(f"download {secrets.token_hex(8)}", lambda ssh_config, _stop: Download(
+        remote_store(), task, snapshot, path, ssh_config))
+
+
+def file_stream(sent: Download) -> Iterator[bytes]:
+    """The contents of a file, as they come. An error breaks the answer off, so the browser shows
+    that the download failed."""
+    with _logged():
+        yield from sent.contents()
+
+
+def zip_stream(sent: Download, root_name: str) -> Iterator[bytes]:
+    """A zip archive of a folder, written as it comes; the rest is as for ``file_stream()``."""
+    archive = ZipArchive(root_name)
+    with _logged():
+        for one in sent.members():
+            if one.kind == "dir":
+                archive.folder(one.path, one.mtime)
+            elif one.kind == "file":
+                yield from archive.file(one.path, one.mode, one.size, one.mtime, one.contents)
+            elif one.kind == "link":
+                archive.leave_out_link(one.path, one.target)
+            elif one.kind == "same":
+                archive.leave_out(one.path, _("the same file as %(place)s, which is in the archive",
+                                              place=one.target))
+            else:
+                archive.leave_out_other(one.path)
+        for path, why in sent.not_sent():
+            archive.leave_out(path, why)
+    yield archive.end()
+
+
+@contextlib.contextmanager
+def _logged() -> Iterator[None]:
+    try:
+        yield
+    except CannotLook as exc:
+        logger.warning("A download from the remote store broke off: %s", exc)
+        raise
 
 
 def _look[Found](page: str, look: Callable[[Path | None, StopSignal], Found]) -> Found:

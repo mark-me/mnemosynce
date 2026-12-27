@@ -199,6 +199,25 @@ def test_a_whole_snapshot_downloads_with_what_was_left_out(client, store):
         assert f"{root}/locked.txt: Permission denied" in note
 
 
+def test_names_that_are_no_text_or_no_header(client, store):
+    """A name that is not UTF-8, such as of an old camera or Windows, and one with a line break:
+    the folder shows, and downloads with all that is in it."""
+    folder = store / "2026-12-18" / "日本"
+    folder.mkdir()
+    (folder / os.fsdecode(b"caf\xe9.txt")).write_text("latin")
+    (folder / os.fsdecode(b"dir\xff")).mkdir()
+    (folder / "new\nline").write_text("x")
+    html = client.get("/snapshots/photos/2026-12-18/?path=日本").get_data(as_text=True)
+    assert "caf\ufffd.txt" in html and html.count("(only in the zip of the folder)") == 2
+    response = client.get("/snapshots/photos/2026-12-18/download?path=日本")
+    assert response.headers["Content-Disposition"].isascii()
+    assert "filename*=UTF-8''%E6%97%A5%E6%9C%AC.zip" in response.headers["Content-Disposition"]
+    assert _zip(response).read("日本/caf\ufffd.txt") == b"latin"
+    response = client.get("/snapshots/photos/2026-12-18/download?path=日本/new%0Aline")
+    assert response.data == b"x" and "new_line" in response.headers["Content-Disposition"]
+    response.close()
+
+
 def test_the_zip_is_sent_while_it_is_written(store):
     chunks = list(browser.zip_stream(store / "2026-12-18", "x"))
     assert len([c for c in chunks if c]) > 3  # big.bin goes in chunks of 1 MiB

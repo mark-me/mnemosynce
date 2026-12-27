@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import time
 import uuid
+from contextlib import closing
 from datetime import date
 from pathlib import Path
 
@@ -27,6 +28,7 @@ from backup_server.backup_task import BackupTask
 from backup_server.check import ADDED, DIFFERENT, REMOTE, SOURCE, Check
 from backup_server.database import LogDB
 from backup_server.look import look
+from backup_server.remote_download import Download
 from backup_server.restore import Restore
 from backup_server.snapshot_entries import NotInSnapshot
 from backup_server.stop import StopSignal
@@ -313,6 +315,22 @@ def test_the_snapshots_on_the_remote_store_after_a_sync(ssh_server, tmp_path):
         remote_snapshots.folder(store, name, _today(), "shut", config)
     with pytest.raises(remote_snapshots.CannotLook, match="Permission denied"):
         remote_snapshots.snapshots(f"nobody@{ssh_server.ip}:/store", name, config)
+    # And downloading it: each file as it is, and the folder with the tar that is there
+    def get(path: str) -> Download:
+        return Download(store, name, _today(), path, config)
+
+    for one in (e for e in odd if "\\" not in e):
+        with closing(get(one)) as sent:
+            assert (sent.kind, b"".join(sent.contents())) == ("file", b"12345"), one
+    with closing(get("")) as sent:
+        found = {m.path: (m.kind, m.contents and m.contents.read()) for m in sent.members()}
+        assert {n for n, what in found.items() if what == ("file", b"12345")} == set(odd)
+        assert found["link"][0] == "link" and "secret" not in found
+        assert "Permission denied" in dict(sent.not_sent())["secret"]
+    for path, wrong in (("link", NotInSnapshot), ("../..", NotInSnapshot),
+                        ("secret", PermissionError), ("shut", PermissionError)):
+        with pytest.raises(wrong):
+            get(path)
     ssh_server.sh(f'cd "/store/{name}/{_today()}" && chmod 700 shut')
 
 

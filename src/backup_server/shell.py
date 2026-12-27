@@ -18,11 +18,15 @@ def run_script(there: Remote | None, script: str, args: list[str], ssh_config: P
         subprocess.TimeoutExpired: It took longer than *timeout*, and was ended.
         OSError: It could not be started.
     """
-    if there:
-        config = ["-F", str(ssh_config)] if ssh_config else []
-        # The shell of the login gets one text, and takes it apart again
-        cmd = ["ssh", *config, *SSH_OPTIONS, there.login,
-               f"sh -s -- {' '.join(map(shlex.quote, args))}"]
-    else:
-        cmd = ["sh", "-s", "--", *args]
-    return stop.run(cmd, input=script, text=True, errors="surrogateescape", timeout=timeout)
+    return stop.run(command(there, args, ssh_config), input=script, text=True,
+                    errors="surrogateescape", timeout=timeout)
+
+
+def command(there: Remote | None, args: list[str], ssh_config: Path | None) -> list[str]:
+    """The command that runs the script on its input, as ``run_script()`` does."""
+    if not there:
+        return ["sh", "-s", "--", *args]
+    config = ["-F", str(ssh_config)] if ssh_config else []
+    # The shell of the login gets one text, and takes it apart again
+    return ["ssh", *config, *SSH_OPTIONS, there.login,
+            f"sh -s -- {' '.join(map(shlex.quote, args))}"]
