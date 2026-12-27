@@ -34,8 +34,10 @@
     const dates = document.createElement("span");
     dates.className = "font-monospace";
     dates.textContent = v.first === v.last ? v.first : _("%(first)s to %(last)s", v);
-    li.append(dates, ` · ${v.size_text} · ${_("changed %(when)s", { when: v.mtime_text })} · `,
-              link(v.browse, _("folder"), v.first), " · ", link(v.download, _("download"), v.first));
+    li.append(dates, ` · ${v.size_text} · ${_("changed %(when)s", { when: v.mtime_text })}`);
+    // A name that is not UTF-8, for one, has no address
+    if (v.browse) li.append(" · ", link(v.browse, _("folder"), v.first));
+    li.append(" · ", v.download ? link(v.download, _("download"), v.first) : _("(only in the zip of the folder)"));
     return li;
   }
 

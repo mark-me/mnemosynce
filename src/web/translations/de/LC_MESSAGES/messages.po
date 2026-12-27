@@ -1941,6 +1941,10 @@ msgid_plural "%(num)s snapshots"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/web/static/js/snapshot_find.js src/web/templates/web/_folder.html
+msgid "(only in the zip of the folder)"
+msgstr ""
+
 #: src/web/static/js/tasks_look.js
 msgid "Done."
 msgstr ""
@@ -2215,10 +2219,6 @@ msgstr ""
 
 #: src/web/templates/web/_folder.html
 msgid "(not a regular file)"
-msgstr ""
-
-#: src/web/templates/web/_folder.html
-msgid "(only in the zip of the folder)"
 msgstr ""
 
 #: src/web/templates/web/_folder.html

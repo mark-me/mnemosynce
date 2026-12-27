@@ -36,6 +36,12 @@
     return path ? `${base}${base.includes("?") ? "&" : "?"}path=${encodeURIComponent(path)}` : base;
   }
 
+  /* Whether an address can name it, as can_be_asked() in web/snapshot_folder.py: half a character is
+     what is left here of a byte that is not UTF-8 */
+  function canBeAsked(path) {
+    return !/[\p{Surrogate}\\]/u.test(path);
+  }
+
   function folderOf(path) {
     const i = path.lastIndexOf("/");
     return i < 0 ? "" : path.slice(0, i);
@@ -50,12 +56,13 @@
     span.className = "small text-nowrap";
     const folder = folderOf(path);
     const parts = [];
+    const asked = canBeAsked(folder);
     // i18n: a link to a folder in the older of two snapshots
-    if (group !== "added") parts.push(link(withPath(root.dataset.browseOld, folder), _("before"), _("Its folder in the older snapshot")));
+    if (asked && group !== "added") parts.push(link(withPath(root.dataset.browseOld, folder), _("before"), _("Its folder in the older snapshot")));
     // i18n: a link to a folder in the newer of two snapshots
-    if (group !== "removed") parts.push(link(withPath(root.dataset.browseNew, folder), _("after"), _("Its folder in the newer snapshot")));
+    if (asked && group !== "removed") parts.push(link(withPath(root.dataset.browseNew, folder), _("after"), _("Its folder in the newer snapshot")));
     // Finding a file finds files, not links
-    if (!isLink) parts.push(link(`${root.dataset.find}?q=${encodeURIComponent(nameOf(path))}#find`, _("history"), _("Find it in all snapshots")));
+    if (!isLink && canBeAsked(nameOf(path))) parts.push(link(`${root.dataset.find}?q=${encodeURIComponent(nameOf(path))}#find`, _("history"), _("Find it in all snapshots")));
     parts.forEach((a, i) => { if (i) span.append(" · "); span.append(a); });
     return span;
   }
@@ -95,7 +102,7 @@
     const folders = done.folders.map(f => {
       const tr = document.createElement("tr");
       const name = f.path
-        ? link(withPath(root.dataset.compare, f.path), f.path)
+        ? (canBeAsked(f.path) ? link(withPath(root.dataset.compare, f.path), f.path) : f.path)
         : Object.assign(document.createElement("span"), { className: "text-body-secondary", textContent: _("Files in this folder") });
       tr.append(cell(name, "font-monospace text-break"), cell(num(f.added), "text-end"),
                 cell(num(f.changed), "text-end"), cell(num(f.removed), "text-end"),

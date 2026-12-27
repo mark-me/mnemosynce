@@ -56,7 +56,7 @@ from web.config_file import read_config, task_named
 from web.dashboard_data import format_bytes
 from web.i18n import _
 from web.setup_guard import setup_complete_required
-from web.snapshot_folder import as_page, download_headers, download_name
+from web.snapshot_folder import as_page, can_be_asked, download_headers, download_name
 from web.snapshot_stores import is_gone, local_store, task_names
 
 logger = logging.getLogger(__name__)
@@ -199,7 +199,7 @@ def find(task: str):
     """Find files by name in all snapshots of a task: NDJSON, a line per event
     of ``snapshot_browser.find_files``, sent as it walks, each version of a
     file with the addresses of its folder and of its download in the last
-    snapshot that holds it. Stops when the page stops reading."""
+    snapshot that holds it, None where no address can name it. Stops when the page stops reading."""
     task_dir = _task_dir(task)
     query = request.args.get("q", "").strip()
     if not query or len(query) > browser.MAX_QUERY or "/" in query:
@@ -218,9 +218,10 @@ def find(task: str):
                     v["size_text"] = format_bytes(v["size"])
                     v["mtime_text"] = show_unix(v.pop("mtime"))
                     v["browse"] = url_for("snapshots.browse", task=task, snapshot=v["last"],
-                                          path=folder or None)
+                                          path=folder or None) if can_be_asked(folder) else None
                     v["download"] = url_for("snapshots.download", task=task,
-                                            snapshot=v["last"], path=event["path"])
+                                            snapshot=v["last"], path=event["path"]) \
+                        if can_be_asked(event["path"]) else None
             yield json.dumps(event) + "\n"
 
     response = Response(stream_with_context(lines()), mimetype="application/x-ndjson",

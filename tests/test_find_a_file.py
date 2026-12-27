@@ -10,6 +10,12 @@ from pathlib import Path
 import pytest
 import yaml
 
+from tests.test_remote_store_pages import (  # noqa: F401 (fixtures)
+    chromium,
+    finished,
+    new_server,
+    window,
+)
 from web import snapshot_browser as browser
 
 SCRIPT = Path(__file__).parent.parent / "src" / "web" / "static" / "js" / "snapshot_find.js"
@@ -170,3 +176,42 @@ def test_the_page_has_the_search(client, task):
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is not installed")
 def test_the_script_is_valid_javascript():
     subprocess.run(["node", "--check", str(SCRIPT)], check=True, capture_output=True)
+
+
+# --- names that no address can hold --------------------------------------------------
+
+
+def _odd_names(snapshot):
+    """A file and a folder with a name that is not UTF-8, and one with a backslash."""
+    old = os.fsencode(str(snapshot))
+    os.makedirs(old + b"/old\xff")
+    for name in (b"/old\xff/rose.jpg", b"/rose\xe9.jpg", b"/rose\\.jpg", b"/rose.jpg"):
+        with open(old + name, "w") as file:
+            file.write("x")
+
+
+def test_a_name_that_no_address_can_hold_is_found_without_a_link(client, task):
+    _odd_names(task / "2026-12-15")
+    found = {e["path"]: e["versions"][0] for e in _lines(client.get(
+        "/snapshots/photos/find?q=rose")) if e["type"] == "file"}
+    assert found["rose.jpg"]["browse"] and found["rose.jpg"]["download"]
+    for path in (os.fsdecode(b"rose\xe9.jpg"), "rose\\.jpg"):
+        assert found[path]["browse"] and found[path]["download"] is None
+    inside = found[os.fsdecode(b"old\xff/rose.jpg")]
+    assert inside["browse"] is None and inside["download"] is None
+
+
+@pytest.mark.accessibility
+def test_finding_and_comparing_go_on_past_such_a_name(window):  # noqa: F811
+    page, data = window
+    task = data / "local" / "photos"
+    (task / "2026-12-17").mkdir()
+    _odd_names(task / "2026-12-18")
+    page.goto("/snapshots/photos/?q=rose")
+    page.wait_for_selector("#find-status >> text=4 files found")
+    assert page.locator("#found >> text=(only in the zip of the folder)").count() == 3
+    page.goto("/snapshots/photos/compare?old=2026-12-17&new=2026-12-18")
+    page.wait_for_selector("#compare-result:not([hidden])")
+    assert page.locator("#files-added tbody tr").count() == 4
+    assert page.locator("#by-folder tbody a").count() == 0
+    assert page.locator("#files-added tbody >> text=after").count() == 3
