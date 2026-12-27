@@ -24,6 +24,7 @@ from . import pins
 from .backup_task import what_went_wrong
 from .look_in_source import name_in_list
 from .remote import remote, why_not_used
+from .restore import Count
 from .retention import SNAPSHOT_RE
 from .shell import run_script
 from .snapshot_entries import Entry, NotInSnapshot, as_shown, split_path
@@ -60,6 +61,20 @@ if ! [ -d "./$2" ]; then fail none; fi
 cd -- "./$2" 2>/dev/null || fail task
 """
 
+# Goes on to the folder of a file or folder: $3 is that folder, the snapshot in front, and $4 the
+# name in it; for the snapshot itself $3 is empty. $now is where that is.
+TO_ENTRY = INTO_TASK + r"""
+task=$(here)
+if [ -n "$3" ]; then
+    cd -- "./$3" 2>/dev/null || {
+        if [ -d "./$3" ]; then fail unread; else fail gone; fi
+    }
+fi
+now=$(here)
+[ "${now%??}" = "${task%??}${3:+/$3}" ] || fail gone
+[ -L "./$4" ] && fail gone
+"""
+
 _SNAPSHOTS = INTO_TASK + r"""
 [ -r . ] || fail task
 for name in ????-??-??; do
@@ -90,6 +105,20 @@ rsync -dl --list-only -8 ./
 code=$?
 case $code in 0|23|24) echo end ;; *) exit $code ;; esac
 """
+
+# rsync counts: it would copy to a name that is not there, and with -n does nothing
+_MEASURE = TO_ENTRY + r"""
+if [ -d "./$4" ]; then echo 'kind dir'
+elif [ -f "./$4" ]; then echo 'kind file'
+else fail gone
+fi
+rsync -an --stats "./$4" ./.mnemosynce-counts
+code=$?
+case $code in 0) echo end ;; 23) fail unread ;; *) exit $code ;; esac
+"""
+# rsync before 3.1 leaves out "regular"
+_COUNT_RE = re.compile(r"Number of (?:regular )?files transferred: ([\d,.]+)")
+_SIZE_RE = re.compile(r"Total file size: ([\d,.]+)")
 
 # -rw-r--r--          5,000 2026/12/27 14:19:54 the name
 _LINE_RE = re.compile(r"[-a-zA-Z]\S{9,} +([\d,.]+) (\d{4}/\d\d/\d\d \d\d:\d\d:\d\d) (.+)")
@@ -148,6 +177,34 @@ def folder(store: str, task: str, snapshot: str, path: str = "", ssh_config: Pat
     return as_shown(replace(entry, readable=entry.name not in unread) for entry in entries)
 
 
+def measure(store: str, task: str, snapshot: str, path: str, ssh_config: Path | None = None,
+            stop: StopSignal | None = None, timeout: float = TIME_LIMIT) -> tuple[str, Count]:
+    """Whether *path* is a ``file`` or a ``dir``, and how many files of what size are in it. The
+    arguments are those of ``folder()``, and *path* is not empty.
+
+    Raises:
+        NotInSnapshot: It is not there, is something else, or a link is on the way.
+        PermissionError: The login may not read a folder in it.
+        CannotLook, Stopped: As ``snapshots()``.
+    """
+    if not SNAPSHOT_RE.fullmatch(snapshot):
+        raise NotInSnapshot(snapshot)
+    *folders, name = [snapshot, *split_path(path)]
+    lines = _look(store, _MEASURE, [task, "/".join(folders), name], ssh_config, stop, timeout)
+    if lines is None:
+        raise NotInSnapshot(path)
+    said = "\n".join(lines)
+    files, size = _COUNT_RE.search(said), _SIZE_RE.search(said)
+    if not files or not size:
+        raise CannotLook("rsync there gave no count")
+    return (lines[0].removeprefix("kind "),
+            Count(_number(files[1]), _number(size[1])))
+
+
+def _number(text: str) -> int:
+    return int(re.sub(r"\D", "", text))
+
+
 def entry_of(line: str) -> Entry | None:
     """What a line of ``rsync --list-only -8`` is about, as readable; None for another line."""
     match = _LINE_RE.fullmatch(line)
@@ -157,7 +214,7 @@ def entry_of(line: str) -> Entry | None:
     name, _arrow, target = match[3].partition(" -> ") if kind == "link" else (match[3], "", "")
     return Entry(
         name=name_in_list(name), kind=kind, readable=True,
-        size=int(re.sub(r"\D", "", match[1])) if kind == "file" else None,
+        size=_number(match[1]) if kind == "file" else None,
         mtime=calendar.timegm(time.strptime(match[2], "%Y/%m/%d %H:%M:%S")),
         target=name_in_list(target) if kind == "link" else None)
 

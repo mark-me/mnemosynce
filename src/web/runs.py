@@ -202,10 +202,15 @@ def _run_restore_locked(app, restore, work_dir: Path) -> None:
 
 def close_open_restores(app) -> None:
     """Store the restores a restart interrupted as interrupted (see
-    ``LogDB.close_open_restores``)."""
+    ``LogDB.close_open_restores``), and remove what one fetched to the data folder."""
     from backup_server.database import LogDB
+    from backup_server.remote_restore import remove_fetched
 
     db = Path(app.config["DB_PATH"])
+    try:
+        remove_fetched(db.parent)
+    except OSError as exc:
+        logger.warning("Cannot remove what a restore left in the data folder: %s", exc)
     if not db.exists():
         return
     try:
