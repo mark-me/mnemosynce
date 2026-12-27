@@ -7,7 +7,7 @@ import pytest
 import yaml
 
 from backup_server.database import LogDB
-from backup_server.space import retention
+from backup_server.retention import retention
 from tests.helpers import make_task_status
 from web.dashboard_data import format_bytes
 from web.snapshot_chart import CUT_WIDTH, chart
@@ -24,7 +24,7 @@ def _space(added, full_copy=9_000, freed=10):
 
 def _chart(*added, names=NAMES, today=TODAY):
     spaces = {n: _space(a) for n, a in zip(names, added, strict=True)}
-    return chart(names, spaces, retention(names, today))
+    return chart(names, spaces, retention(names, today=today))
 
 
 # --- the bars and the totals --------------------------------------------------------
@@ -98,14 +98,14 @@ def test_a_snapshot_not_counted_has_no_bar_and_is_in_no_total():
     spaces = {n: _space(100) for n in NAMES[1:]}
     spaces[NAMES[1]]["added"] = None
     spaces["2026-10-01"] = _space(5_000)  # counted, and deleted since
-    found = chart(NAMES, spaces, retention(NAMES, TODAY))
+    found = chart(NAMES, spaces, retention(NAMES, today=TODAY))
     assert [b["added"] for b in found["bars"]] == ["", "", "100 B", "100 B", "100 B"]
     assert [b["details"] == "" for b in found["bars"]] == [True, True, False, False, False]
     assert [t["added"] for t in found["totals"]] == ["100 B"] * 3
 
 
 def test_no_chart_before_the_first_count():
-    assert chart(NAMES, {}, retention(NAMES, TODAY)) is None
+    assert chart(NAMES, {}, retention(NAMES, today=TODAY)) is None
     assert chart([], {}, {}) is None
 
 

@@ -56,6 +56,13 @@ sync_bandwidth_limit: 5M
 # Check the newest snapshots against the remote store every month (default true)
 monthly_check: true
 
+# How many days, weeks, months and years of snapshots stay (optional; these are the defaults)
+retention:
+  daily: 7
+  weekly: 5
+  monthly: 13
+  yearly: 6
+
 # Global default schedule (optional).
 # For all tasks without a schedule of their own.
 # The time is in the server's time zone (TZ).
@@ -87,6 +94,10 @@ tasks:
     stale_after_days: 3
     # Send this task to the remote store at 2 MiB/s at most, not 5
     sync_bandwidth_limit: 2M
+    # Keep 2 months of this task and no years; days and weeks as for all tasks
+    retention:
+      monthly: 2
+      yearly: 0
 
   - name: AppDatabase
     # Only the dumps, never the database's own files
@@ -114,6 +125,7 @@ tasks:
 | `store_warning_days` | No | Warn when the local store would be full within this many days at the pace it fills up, a whole number of 1 or more. Default `14`; see [the local store](space.md#the-local-store) |
 | `sync_bandwidth_limit` | No | The most the sync to the remote store sends per second, such as `500K` or `5M`, for every task. Default: no limit; see [the bandwidth of the sync](#the-bandwidth-of-the-sync) |
 | `monthly_check` | No | `false` switches off the check of the newest snapshots against the remote store on the first night of each month. Default `true`; see [the monthly check](#monthly-check) |
+| `retention` | No | How many days, weeks, months and years of snapshots stay: `daily` (default `7`, at least 1), `weekly` (`5`), `monthly` (`13`) and `yearly` (`6`). See [your own numbers](retention.md#your-own-numbers) |
 | `schedule` | No | When the tasks run (see below) |
 | `tasks` | Yes | What to back up: one task or more (see below) |
 
@@ -198,6 +210,7 @@ A save that changes a remote machine leads to the connection test, as a save in 
 | `before_backup_timeout` | No | How long `before_backup` may run, a list as a whole, in seconds. Default `3600` (one hour) |
 | `stale_after_days` | No | Warn when the task has had no successful run for longer than this many days, a whole number of 1 or more. Default: the longest time between two runs of its schedule, plus a day; see [A backup that stopped](monitoring.md#a-backup-that-stopped) |
 | `sync_bandwidth_limit` | No | The most the sync of this task sends per second; goes before the one at the top, and `0` means no limit for this task. See [the bandwidth of the sync](#the-bandwidth-of-the-sync) |
+| `retention` | No | The same four numbers for this task. One it does not set comes from the `retention` at the top. See [your own numbers](retention.md#your-own-numbers) |
 
 ## :lucide-folder-tree: Source path formats
 

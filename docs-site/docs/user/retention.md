@@ -4,7 +4,7 @@ icon: lucide/calendar-days
 
 # Retention policy
 
-Old snapshots are removed by themselves, so the disk does not fill up. After each backup, Mnemosynce keeps a snapshot when one of these rules says so, and removes the others. The rules are the same for every task, and cannot be changed:
+Old snapshots are removed by themselves, so the disk does not fill up. After each backup, Mnemosynce keeps a snapshot when one of these rules says so, and removes the others. Unless you set [numbers of your own](#your-own-numbers), these are the rules, for every task:
 
 | Rule | Keeps |
 |------|-------|
@@ -13,9 +13,45 @@ Old snapshots are removed by themselves, so the disk does not fill up. After eac
 | Monthly | The first snapshot of this month and of each of the 12 months before |
 | Yearly | The first snapshot of this year and of each of the 5 years before |
 
+## :lucide-sliders-horizontal: Your own numbers {#your-own-numbers}
+
+`retention` in the [configuration](configuration.md) says how many days, weeks, months and years count, for all tasks and for one:
+
+```yaml
+retention:          # for every task
+  monthly: 24
+
+tasks:
+  - name: Downloads
+    dir_source: /srv/downloads
+    retention:      # for this task
+      monthly: 2
+      yearly: 0
+```
+
+| Setting | Keeps | Default |
+|---------|-------|---------|
+| `daily` | The snapshots of this many days, today included; at least 1 | `7` |
+| `weekly` | The first snapshot of each of this many weeks, this one included | `5` |
+| `monthly` | The first snapshot of each of this many months, this one included | `13` |
+| `yearly` | The first snapshot of each of this many years, this one included | `6` |
+
+- **Set only what you want to change.** A task takes a number it does not set from the one for all tasks, and else the default. *Downloads* above keeps 7 days, 5 weeks and 2 months.
+- **`0` switches a rule off.** `daily` is at least 1, so the snapshot a backup just made always stays.
+- **A period without a backup counts too**: `daily: 7` is the last 7 days, not the last 7 snapshots.
+- **Something else than a whole number is refused**, when you save and when a backup starts.
+
+!!! warning "Keeping less removes snapshots for good"
+
+    The next backup of the task removes every snapshot that no rule keeps any more, from the local store and then from the remote store. Until that backup runs you can put the old numbers back. After it, higher numbers bring nothing back: they count from the snapshots there are.
+
+!!! warning "Going back to a version before v1.9.0"
+
+    An older version ignores `retention` and keeps by the default numbers. Its first backup removes what you chose to keep longer, from both stores. Switch the schedule off before you go back, if you want to keep those snapshots.
+
 ## :lucide-calendar-check: Until when a snapshot is kept
 
-The **Kept** column on the [Snapshots page](restoring.md#browsing-a-snapshot-in-the-web-ui) of a task, and on its page under [Where the space goes](space.md), shows per snapshot the rules that keep it, as badges, and the last day they do: *until 2027-12-31*. The first backup after that day removes it. Below the table is what each badge means. The date follows from the rules, as of today:
+The **Kept** column on the [Snapshots page](restoring.md#browsing-a-snapshot-in-the-web-ui) of a task, and on its page under [Where the space goes](space.md), shows per snapshot the rules that keep it, as badges, and the last day they do: *until 2027-12-31*. The first backup after that day removes it. Below the table is what each badge means. Both follow the numbers of that task. With the default numbers the date is:
 
 | Rule | Kept until |
 |------|------------|
@@ -31,6 +67,6 @@ A snapshot with more than one rule, such as the first snapshot of a year, which 
 The rules count from the day the backup runs, so they need a clock that is right. A server without a clock battery can start with an old date, until it fetches the time from the network. Mnemosynce guards your snapshots against that:
 
 - **The clock is behind**: a snapshot dated after today always stays.
-- **The clock is far ahead**: when there is more than a year between two of the 7 newest snapshots, no old snapshots are removed and nothing is sent to the remote store. The run fails, and the [history](monitoring.md#full-history) says between which dates the gap is. Check the clock, and remove the folder of the snapshot with the wrong date from the local store. When both dates are right, as after a pause of more than a year, wait: it ends by itself once there are 7 snapshots after the gap.
+- **The clock is far ahead**: when there is more than a year between two of the 7 newest snapshots, and the last backup did not leave them so, no old snapshots are removed and nothing is sent to the remote store. The run fails, and the [history](monitoring.md#full-history) says between which dates the gap is. Check the clock, and remove the folder of the snapshot with the wrong date from the local store. When both dates are right, as after a pause of more than a year, wait: it ends by itself once there are 7 snapshots after the gap.
 
 A clock that is less than a year ahead is not noticed. The first snapshots of the months and years then stay, but daily and weekly ones can go too early. `timedatectl` shows whether the clock of your server is synchronized.

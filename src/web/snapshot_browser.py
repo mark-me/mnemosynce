@@ -28,7 +28,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-from backup_server.space import SNAPSHOT_RE
+from backup_server.retention import SNAPSHOT_RE
 from web.i18n import _
 
 # A folder shows at most this many entries; the page says how many there are

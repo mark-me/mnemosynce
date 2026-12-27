@@ -90,6 +90,11 @@ def tasks_of(settings: dict) -> list[dict]:
     return [t for t in tasks if isinstance(t, dict)] if isinstance(tasks, list) else []
 
 
+def task_named(settings: dict, name: str) -> dict | None:
+    """The task called *name* in *settings*, or None."""
+    return next((t for t in tasks_of(settings) if t.get("name") == name), None)
+
+
 def problem_text(error: Exception) -> str:
     """Why a configuration cannot be used, in words of our own: the parser's text quotes the
     file, which can hold a password, so it goes to the log and not into a page or an answer."""

@@ -18,10 +18,10 @@ from datetime import datetime
 from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 
 from backup_server.database import LOCAL, REMOTE, LogDB
-from backup_server.space import retention
+from backup_server.retention import Policy, policy_of, retention
 from web.auth import login_required
 from web.clock import show_unix
-from web.config_file import read_config
+from web.config_file import read_config, task_named
 from web.dashboard_data import (
     format_bytes,
     format_duration,
@@ -300,6 +300,9 @@ def space(task_name: str):
     keep it and until when. Of the local store, or with ``?store=remote`` of
     the remote one."""
     db = _db_path()
+    config = read_config(current_app)
+    # A task that is no longer in the configuration shows by the policy for all tasks
+    policy = policy_of(config, task_named(config, task_name))
     chosen = REMOTE if request.args.get("store") == REMOTE else LOCAL
     stores = {}
     for which in (LOCAL, REMOTE):
@@ -308,19 +311,19 @@ def space(task_name: str):
             with LogDB(db) as log_db:
                 totals = log_db.last_space(which).get(task_name)
                 snapshots = log_db.snapshot_space(task_name, which)
-        stores[which] = _store_space(totals, snapshots)
+        stores[which] = _store_space(totals, snapshots, policy)
     return render_template("web/task_space.html", task_name=task_name,
-                           which=chosen, summary=stores[chosen]["summary"],
+                           which=chosen, policy=policy, summary=stores[chosen]["summary"],
                            snapshots=stores[chosen]["rows"], errors=stores[chosen]["errors"],
                            remote_incomplete=bool(stores[REMOTE]["errors"]))
 
 
-def _store_space(totals: dict | None, snapshots: list[dict]) -> dict:
+def _store_space(totals: dict | None, snapshots: list[dict], policy: Policy) -> dict:
     """A task's space on one store, for the page: ``summary`` (None before
     its first count), ``rows`` (its snapshots) and ``errors`` (what the
     remote store's last count could not count). A figure not counted shows
     as a dash."""
-    kept = retention([s["snapshot"] for s in snapshots])
+    kept = retention([s["snapshot"] for s in snapshots], policy)
     rows = [{
         **s,
         "added_text": format_bytes(s["added"]),

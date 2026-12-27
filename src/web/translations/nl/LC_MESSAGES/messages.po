@@ -2275,20 +2275,32 @@ msgid "until %(day)s"
 msgstr "tot en met %(day)s"
 
 #: src/web/templates/web/_kept.html
-msgid "a snapshot of the last 7 days"
-msgstr "een snapshot van de laatste 7 dagen"
+#, python-format
+msgid "a snapshot of the last %(num)s day"
+msgid_plural "a snapshot of the last %(num)s days"
+msgstr[0] "een snapshot van de laatste %(num)s dag"
+msgstr[1] "een snapshot van de laatste %(num)s dagen"
 
 #: src/web/templates/web/_kept.html
-msgid "the first of each week, for 5 weeks"
-msgstr "de eerste van elke week, 5 weken lang"
+#, python-format
+msgid "the first of each week, for %(num)s week"
+msgid_plural "the first of each week, for %(num)s weeks"
+msgstr[0] "de eerste van elke week, %(num)s week lang"
+msgstr[1] "de eerste van elke week, %(num)s weken lang"
 
 #: src/web/templates/web/_kept.html
-msgid "the first of each month, for 13 months"
-msgstr "de eerste van elke maand, 13 maanden lang"
+#, python-format
+msgid "the first of each month, for %(num)s month"
+msgid_plural "the first of each month, for %(num)s months"
+msgstr[0] "de eerste van elke maand, %(num)s maand lang"
+msgstr[1] "de eerste van elke maand, %(num)s maanden lang"
 
 #: src/web/templates/web/_kept.html
-msgid "the first of each year, for 6 years"
-msgstr "de eerste van elk jaar, 6 jaar lang"
+#, python-format
+msgid "the first of each year, for %(num)s year"
+msgid_plural "the first of each year, for %(num)s years"
+msgstr[0] "de eerste van elk jaar, %(num)s jaar lang"
+msgstr[1] "de eerste van elk jaar, %(num)s jaar lang"
 
 #: src/web/templates/web/_kept.html
 msgid "A snapshot no rule keeps any more goes at the next backup."

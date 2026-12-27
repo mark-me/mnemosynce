@@ -42,7 +42,7 @@ from backup_server.check_report import compose, describe_checks, needs_email, su
 from backup_server.config_file import monthly_check_errors
 from backup_server.database import INTERRUPTED_CHECK, LogDB
 from backup_server.email_report import EmailReport
-from backup_server.space import retention
+from backup_server.retention import retention
 from backup_server.weekly_summary import summarise
 from web import monthly_check, runs
 from web.clock import server_zone

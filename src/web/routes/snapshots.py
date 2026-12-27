@@ -43,12 +43,12 @@ from werkzeug.datastructures import Headers
 from backup_server import check as checking
 from backup_server import restore as restoring
 from backup_server.database import LogDB
-from backup_server.space import retention
+from backup_server.retention import policy_of, retention
 from web import runs, snapshot_chart, snapshot_compare
 from web import snapshot_browser as browser
 from web.auth import login_required
 from web.clock import show_unix
-from web.config_file import read_config
+from web.config_file import read_config, task_named
 from web.dashboard_data import format_bytes
 from web.i18n import _
 from web.setup_guard import setup_complete_required
@@ -109,13 +109,15 @@ def task(task: str):
     spaces = _spaces(task_dir.name)
     added = {n: s["added"] for n, s in spaces.items() if s["added"] is not None}
     checked = _last_checks(task_dir.name)
-    remote = read_config(current_app).get("dir_backup_remote")
+    config = read_config(current_app)
+    policy = policy_of(config, task_named(config, task_dir.name))
+    remote = config.get("dir_backup_remote")
     sent = checking.synced(task_dir, remote, task_dir.name) if isinstance(remote, str) else set()
-    kept = retention(found)
+    kept = retention(found, policy)
     rows = [{"name": n, "added": format_bytes(added[n]) if n in added else "",
              "kept": kept.get(n), "check": checked.get(n), "sent": n in sent} for n in found]
     return render_template("web/snapshot_list.html", task=task, snapshots=rows,
-                           chart=snapshot_chart.chart(found, spaces, kept),
+                           chart=snapshot_chart.chart(found, spaces, kept), policy=policy,
                            running=runs.is_run_active())
 
 
@@ -308,9 +310,7 @@ def compare_changes(task: str):
 
 def _task_config(task: str) -> dict:
     """The task's section of the configuration; 404 when it has no dir_source."""
-    config = read_config(current_app)
-    found = next((t for t in config.get("tasks") or []
-                  if isinstance(t, dict) and t.get("name") == task), None)
+    found = task_named(read_config(current_app), task)
     if not found or not isinstance(found.get("dir_source"), str) or not found["dir_source"]:
         abort(404)
     return found
@@ -392,8 +392,7 @@ def _restore_of(task: str, snapshot: str, path: str) -> tuple[restoring.Restore,
     if browser.kind_of(st) not in ("file", "dir") or not os.access(place, os.R_OK):
         abort(404)
     config = read_config(current_app)
-    source = next((t.get("dir_source") for t in config.get("tasks") or []
-                   if isinstance(t, dict) and t.get("name") == task), None)
+    source = (task_named(config, task) or {}).get("dir_source")
     if not isinstance(source, str) or not source:
         abort(404)
     # The SSH settings of the backups (see main), where there are any

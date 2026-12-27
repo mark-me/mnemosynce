@@ -74,7 +74,7 @@ Each step is run via `subprocess.run` (injectable via the `runner` parameter for
 | Step | Script | Key rsync flags |
 |------|--------|----------------|
 | Backup | `backup.sh` | `-az --delete --delete-excluded --numeric-ids --exclude-from=excludes.lst --link-dest=<newest snapshot> -e "ssh -o BatchMode=yes -o ConnectTimeout=10 -F '<ssh_config>'"` |
-| Retention | `delete_old_backups.sh` | Shell date arithmetic — no rsync. A snapshot dated after today stays; `space.doubtful_dates()` keeps the script from running when there is more than a year between two of the 7 newest |
+| Retention | `delete_old_backups.sh` | None: it removes what [`retention.py`](#the-rules-of-the-retention-retentionpy) does not keep |
 | Sync | `sync_backup_to_remote.sh` | Per snapshot: `-azh --numeric-ids --delete --link-dest=../<previous snapshot> -e "ssh -o BatchMode=yes -o ConnectTimeout=10 -F '<ssh_config>'"` |
 | Space | `space.count_task()`, in Python | None: it reads the task folder |
 
@@ -242,7 +242,14 @@ The step `space` (`SPACE_STEP`) runs after the sync, also when retention or the 
 
 When the sync step of the run succeeded, `BackupTask._count_remote()` counts the task's folder on the remote store too, into `status["space_remote"]`. For `user@host:/dir` it runs `ssh … user@host sh -s -- <dir>/<task>` with `space.REMOTE_SCRIPT` on stdin: a POSIX `sh` script that prints one line per figure, in kB (`df <size> <free>`, `used <kb>`, `added <snapshot> <kb>` from one `du -sk` over every snapshot, `full <snapshot> <kb>` from `du -skl`, and `freed <snapshot> <kb>`, the directories and the files with one link from `find … -exec ls -skd`), or `error <figure> <reason>` for one it could not count, and always exits 0. `parse_remote(output, dt_counted)` turns that into the shape of `TaskSpace.as_dict()`, with None for a figure not counted, plus `errors`, a sentence per figure. A failed `ssh` adds its last stderr line as an error. A remote store on a local path is counted with `count_task`. `_count_remote()` never raises: the remote count never fails the step. A test runs the script with `sh` against the same tree as `count_task`, and the functional tests run it over SSH against BusyBox.
 
-`kept_by(names, today)` names the retention rules that keep each snapshot, by the rules of `delete_old_backups.sh`; a test runs the script and compares. `retention(names, today)` adds per snapshot the rules in words and `until`, the last day a rule keeps it, from the windows of `kept_by()`; a test runs the retention day by day and holds every snapshot to its date. Both pages that list snapshots show it with the macro in `web/_kept.html`.
+### The rules of the retention — `retention.py`
+
+Every rule is in this module, for the script that removes and for the pages. It uses the standard library only, as `delete_old_backups.sh` runs it by itself: `python3 -I retention.py <daily> <weekly> <monthly> <yearly>` reads the snapshots there are from stdin and prints those to keep. When that fails, or prints nothing, the script removes nothing.
+
+- `Policy` holds the four numbers, with the defaults. `policy_of(config, task)` takes each from the task's `retention`, else from the one at the top, else the default. It skips a number that cannot be used, so a page shows something; `config_file.retention_errors()` refuses it before a run starts.
+- `kept_by(names, policy, today)` names the rules that keep each snapshot. It works from how many periods ago a snapshot is, so a large number costs no time. A snapshot dated after today stays.
+- `retention(names, policy, today)` adds `until`, the last day a rule keeps it. A test runs the retention day by day and holds every snapshot to its date. Both pages that list snapshots show it with the macros in `web/_kept.html`.
+- `doubtful_dates(names, known)` keeps the script from running when there is more than a year between two of the 7 newest snapshots, as the clock may be wrong. After a retention that succeeded, `remember()` writes the snapshots it left to `kept.lst` in the task's folder, and a gap between two of those (`last_left()`) is no reason: a policy with few snapshots makes such gaps itself. Without the file, as at the first run after an update, every gap counts.
 
 ### Status dictionary
 
@@ -350,7 +357,7 @@ The three bash scripts live in `src/backup_server/` alongside the Python modules
 | Script | Arguments | Purpose |
 |--------|-----------|---------|
 | `backup.sh` | `NAME DIR_BACKUP DIR_SOURCE [LOG_FILE]` | rsync snapshot with hard-link deduplication |
-| `delete_old_backups.sh` | `NAME DIR_BACKUP [LOG_FILE]` | Prune snapshots outside the retention window |
+| `delete_old_backups.sh` | `NAME DIR_BACKUP [LOG_FILE [DAILY WEEKLY MONTHLY YEARLY]]` | Remove the snapshots that no rule of `retention.py` keeps; without the numbers, by the defaults |
 | `sync_backup_to_remote.sh` | `NAME DIR_LOCAL DIR_REMOTE [LOG_FILE]` | rsync each snapshot to remote storage, over SSH using the config in `MNEMOSYNCE_SSH_CONFIG` (see [Remote sync](#remote-sync)) |
 
 !!! note

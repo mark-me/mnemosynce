@@ -8,6 +8,10 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- **Choose what is kept**: `retention` in the configuration sets how many days, weeks, months and years of snapshots stay, for all tasks and for one. Without it nothing changes. The Snapshots page and *Where the space goes* follow the numbers of the task. A version before this one ignores the setting and keeps by the default numbers: see [the guide](../user/retention.md#your-own-numbers) before you go back ([#336](https://github.com/mark-me/mnemosynce/issues/336))
+
 ## 📦 v1.8.0 {#v180}
 
 <span class="md-tag">Release</span>

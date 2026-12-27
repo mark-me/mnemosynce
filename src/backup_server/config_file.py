@@ -7,6 +7,7 @@ import yaml
 from .dumps import before_name, dump_errors, each_before, is_dump_settings, list_errors
 from .language import languages
 from .locations import own_snapshots
+from .retention import LEAST, RULES, is_count
 
 logger = logging.getLogger(__name__)
 
@@ -159,6 +160,34 @@ def language_errors(config: dict) -> list[str]:
     if "language" in config and config["language"] not in list(languages()):
         return [f"language must be one of {', '.join(languages())}, not '{config['language']}'."]
     return []
+
+
+def retention_errors(settings: dict) -> list[str]:
+    """Check ``retention``, in the settings for all tasks or in those of one: how many days,
+    weeks, months and years of snapshots are kept. Optional, and so is each number.
+
+    Args:
+        settings: The configuration without its tasks, or one task.
+
+    Returns:
+        Human-readable errors; empty when it is absent or valid.
+    """
+    if "retention" not in settings:
+        return []
+    prefix = "" if "tasks" in settings else f"Task '{settings.get('name', '?')}': "
+    policy = settings["retention"]
+    if not isinstance(policy, dict):
+        return [f"{prefix}retention must have numbers of its own, such as daily: 7, each on a "
+                "line that starts further to the right."]
+    errors = []
+    for rule, count in policy.items():
+        if rule not in RULES:
+            errors.append(f"{prefix}retention has no setting '{rule}'; it takes "
+                          f"{', '.join(RULES)}.")
+        elif not is_count(rule, count):
+            errors.append(f"{prefix}retention: {rule} must be a whole number of {LEAST[rule]} or "
+                          f"more, not '{count}'.")
+    return errors
 
 
 def stale_after_errors(task: dict) -> list[str]:
@@ -356,7 +385,7 @@ def task_errors(config: dict, task: dict) -> list[str]:
     """Everything that is wrong with the settings of one *task* of *config*, but for its
     schedule. The engine does not run such a task, and the editor does not save it."""
     return (name_errors(task) + source_errors(config, task) + excludes_errors(task)
-            + before_backup_errors(task) + stale_after_errors(task)
+            + before_backup_errors(task) + stale_after_errors(task) + retention_errors(task)
             + bandwidth_limit_errors({"tasks": [task]}))
 
 
@@ -462,6 +491,7 @@ class ConfigFile:
             + store_warning_errors(self.backup_config)
             + bandwidth_limit_errors({**self.backup_config, "tasks": []})
             + monthly_check_errors(self.backup_config)
+            + retention_errors({**self.backup_config, "tasks": []})
         ):
             logger.error(" ".join(errors))
             raise SettingsError(errors)

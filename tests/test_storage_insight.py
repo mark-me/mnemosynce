@@ -12,7 +12,8 @@ import pytest
 from backup_server.backup_task import BackupTask
 from backup_server.database import INTERRUPTED_STEP, LogDB
 from backup_server.email_report import run_failed
-from backup_server.space import count_task, doubtful_dates, kept_by, retention
+from backup_server.retention import doubtful_dates, kept_by, retention
+from backup_server.space import count_task
 from tests.helpers import make_step, make_task_status
 from web.dashboard_data import format_bytes
 
@@ -123,7 +124,7 @@ def test_a_task_folder_that_cannot_be_read_raises(tmp_path):
 def test_kept_by_names_the_rules():
     today = date(2026, 12, 16)  # a Wednesday
     rules = kept_by(["2025-03-02", "2026-11-03", "2026-12-01", "2026-12-07", "2026-12-08",
-                     "2026-12-10", "2026-12-14", "2026-12-16"], today)
+                     "2026-12-10", "2026-12-14", "2026-12-16"], today=today)
     assert rules["2026-12-16"] == ["daily"]
     assert rules["2026-12-14"] == ["weekly", "daily"]   # this week's Monday
     assert rules["2026-12-07"] == ["weekly"]
@@ -131,7 +132,7 @@ def test_kept_by_names_the_rules():
     assert rules["2026-12-01"] == ["monthly", "weekly"]  # a Tuesday, the first of its week
     assert rules["2026-11-03"] == ["yearly", "monthly"]  # also the first of 2026
     assert rules["2025-03-02"] == ["yearly"]             # the first of 2025
-    assert kept_by(["2026-12-10"], today)["2026-12-10"] == [
+    assert kept_by(["2026-12-10"], today=today)["2026-12-10"] == [
         "yearly", "monthly", "weekly", "daily"]
 
 
@@ -143,7 +144,7 @@ def test_a_weekly_backup_keeps_five_weeks_whatever_its_day(weekday):
     left: list[str] = []
     for _ in range(26):
         left.append(day.isoformat())
-        rules = kept_by(left, day)
+        rules = kept_by(left, today=day)
         left = [n for n in left if rules[n]]
         day += timedelta(days=7)
     last = day - timedelta(days=7)
@@ -154,7 +155,7 @@ def test_a_weekly_backup_keeps_five_weeks_whatever_its_day(weekday):
 def test_a_missed_monday_leaves_the_next_snapshot_of_that_week():
     today = date(2026, 12, 16)  # a Wednesday
     rules = kept_by(["2025-01-01", "2026-01-01", "2026-12-01", "2026-12-06", "2026-12-08",
-                     "2026-12-09", "2026-12-14"], today)
+                     "2026-12-09", "2026-12-14"], today=today)
     assert rules["2026-12-08"] == ["weekly"]  # a Tuesday: no snapshot on Monday the 7th
     assert rules["2026-12-09"] == []
     assert rules["2026-12-06"] == []          # a Sunday belongs to the week before, of the 1st
@@ -181,7 +182,7 @@ def test_kept_by_agrees_with_the_retention_script(tmp_path, days_back):
     subprocess.run(["bash", str(RETENTION_SCRIPT), "t", str(tmp_path), str(tmp_path / "log")],
                    check=True, capture_output=True)
     left = sorted(p.name for p in (tmp_path / "t").iterdir() if p.is_dir())
-    assert left == sorted(n for n, rules in kept_by(names, today).items() if rules)
+    assert left == sorted(n for n, rules in kept_by(names, today=today).items() if rules)
 
 
 # --- a clock that is wrong (#217) ---------------------------------------------------
@@ -192,11 +193,12 @@ def _retention_on(day: str, tmp_path, names: list[str]) -> list[str]:
     fakes = tmp_path / "bin"
     fakes.mkdir()
     (fakes / "python3").write_text(f"""#!{sys.executable}
-import datetime, sys
+import datetime, runpy, sys
 class Day(datetime.date):
     today = classmethod(lambda cls: cls.fromisoformat("{day}"))
 datetime.date = Day
-exec(sys.argv[2])
+sys.argv = sys.argv[2:]     # after -I
+runpy.run_path(sys.argv[0], run_name="__main__")
 """)
     (fakes / "python3").chmod(0o755)
     for name in names:
@@ -213,11 +215,11 @@ def test_a_clock_that_is_behind_costs_no_snapshot(tmp_path, clock):
         pytest.skip("the retention script needs bash")
     today = date(2026, 12, 24)
     names = [(today - timedelta(days=d)).isoformat() for d in range(800)]
-    kept = sorted(n for n, rules in kept_by(names, today).items() if rules)
+    kept = sorted(n for n, rules in kept_by(names, today=today).items() if rules)
     left = _retention_on(clock, tmp_path, sorted({*kept, clock}))
     assert set(kept) <= set(left)
     # The pages say the same
-    rules = kept_by(sorted({*kept, clock}), date.fromisoformat(clock))
+    rules = kept_by(sorted({*kept, clock}), today=date.fromisoformat(clock))
     assert left == sorted(n for n, r in rules.items() if r)
 
 
@@ -246,7 +248,7 @@ def test_after_a_real_pause_the_retention_goes_on_by_itself():
 def test_retention_says_until_when_and_why():
     today = date(2026, 12, 16)  # a Wednesday
     kept = retention(["2021-06-01", "2025-03-02", "2026-11-03", "2026-12-01", "2026-12-07",
-                      "2026-12-08", "2026-12-14", "2026-12-16"], today)
+                      "2026-12-08", "2026-12-14", "2026-12-16"], today=today)
     assert kept["2026-12-16"]["until"] == "2026-12-22"           # daily: 6 days on
     assert kept["2026-12-14"]["until"] == "2027-01-17"           # weekly: the fifth Sunday
     assert kept["2026-12-07"]["until"] == "2027-01-10"
@@ -254,25 +256,19 @@ def test_retention_says_until_when_and_why():
     assert kept["2026-11-03"]["until"] == "2031-12-31"           # yearly wins over monthly
     assert kept["2021-06-01"]["until"] == "2026-12-31"           # its last year
     assert kept["2026-12-08"] == {"rules": [], "until": None}    # goes at the next backup
-    assert [r["label"] for r in kept["2026-11-03"]["rules"]] == ["Yearly", "Monthly"]
-    titles = [r["title"] for r in kept["2026-11-03"]["rules"]]
-    assert titles == ["The first snapshot of 2026: kept for 6 years",
-                      "The first snapshot of November 2026: kept for 13 months"]
+    assert kept["2026-11-03"]["rules"] == ["yearly", "monthly"]
 
 
 def test_a_week_ends_on_the_same_day_whatever_day_its_snapshot_is_from():
     # Sunday the 13th, in the week of Monday the 7th; 2026-12-01 has the month
-    kept = retention(["2026-01-01", "2026-12-01", "2026-12-13"], date(2026, 12, 21))
-    assert kept["2026-12-13"] == {
-        "rules": [{"rule": "weekly", "label": "Weekly",
-                   "title": "The first snapshot of its week: kept for 5 weeks"}],
-        "until": "2027-01-10"}
+    kept = retention(["2026-01-01", "2026-12-01", "2026-12-13"], today=date(2026, 12, 21))
+    assert kept["2026-12-13"] == {"rules": ["weekly"], "until": "2027-01-10"}
 
 
 def test_the_month_after_december_is_counted_right():
-    kept = retention(["2026-02-01"], date(2026, 2, 1))
+    kept = retention(["2026-02-01"], today=date(2026, 2, 1))
     assert kept["2026-02-01"]["until"] == "2031-12-31"
-    kept = retention(["2025-01-01", "2025-12-01", "2026-01-05"], date(2026, 1, 5))
+    kept = retention(["2025-01-01", "2025-12-01", "2026-01-05"], today=date(2026, 1, 5))
     assert kept["2025-12-01"]["until"] == "2026-12-31"
 
 
@@ -282,11 +278,11 @@ def test_the_date_agrees_with_kept_by_on_every_day():
     start = date(2026, 12, 16)
     names = sorted({(start - timedelta(days=d)).isoformat()
                     for d in [*range(0, 45), 60, 75, 100, 200, 340, 370, 400, 800, 1500, 2100]})
-    until = {n: r["until"] for n, r in retention(names, start).items()}
+    until = {n: r["until"] for n, r in retention(names, today=start).items()}
     left, day = [n for n in names if until[n]], start
     last = max(date.fromisoformat(u) for u in until.values() if u)
     while left:
-        rules = kept_by(left, day)
+        rules = kept_by(left, today=day)
         for name in left:
             assert bool(rules[name]) == (day.isoformat() <= until[name]), (name, day)
         left = [n for n in left if rules[n]]

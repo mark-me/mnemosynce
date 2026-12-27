@@ -164,6 +164,10 @@ _TEXTS = (
     N_("email_summary_day must be a day of the week, such as monday, not '%(value)s'."),
     N_("email_summary_time must be a time such as \"08:00\", not '%(value)s'."),
     N_("store_warning_days must be a whole number of days, 1 or more."),
+    N_("retention must have numbers of its own, such as daily: 7, each on a line that starts "
+       "further to the right."),
+    N_("retention has no setting '%(name)s'; it takes %(allowed)s."),
+    N_("retention: %(name)s must be a whole number of %(least)s or more, not '%(value)s'."),
     N_("monthly_check must be true or false, not '%(value)s'."),
     N_("language must be one of %(allowed)s, not '%(value)s'."),
     N_("Config file '%(file)s' does not exist."),
@@ -189,6 +193,11 @@ _TEXTS = (
        "with a dash (-)."),
     N_("Task '%(task)s': excludes has '%(value)s', which is not text; put it in quotes."),
     N_("Task '%(task)s': stale_after_days must be a whole number of days, 1 or more."),
+    N_("Task '%(task)s': retention must have numbers of its own, such as daily: 7, each on a "
+       "line that starts further to the right."),
+    N_("Task '%(task)s': retention has no setting '%(name)s'; it takes %(allowed)s."),
+    N_("Task '%(task)s': retention: %(name)s must be a whole number of %(least)s or more, not "
+       "'%(value)s'."),
     N_("sync_bandwidth_limit must be a speed such as 500K or 5M (bytes per second, at least "
        "512), or 0 for no limit, not '%(value)s'."),
     N_("Task '%(task)s': sync_bandwidth_limit must be a speed such as 500K or 5M (bytes per "
