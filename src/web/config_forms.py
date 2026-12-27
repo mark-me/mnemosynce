@@ -9,7 +9,8 @@ import logging
 
 from flask import abort, current_app, request, url_for
 
-from web import settings_form, task_form
+from web import config_history as history
+from web import keeping_less, settings_form, task_form
 from web.config_file import ConfigFile, parse, read_config, read_file, task_named
 from web.config_save import config_errors, missing_folders
 from web.config_text import TaskNotFound, split_location
@@ -87,19 +88,6 @@ def settings_notes(written: str, in_use: bool = True) -> list[dict]:
     return [{"text": text} for text in notes] + hosts
 
 
-def store_to_confirm(written: str) -> dict | None:
-    """What to confirm before *written* is saved, when it has another store
-    than now and the form does not say it was confirmed: ``confirmed`` holds
-    the stores the page said it for."""
-    if not _changed_stores(written):
-        return None
-    config = parse(written)[0]
-    stores = f"{config['dir_backup_local']} | {config['dir_backup_remote']}"
-    if request.form.get("confirmed") == stores:
-        return None
-    return {"notes": settings_notes(written), "stores": stores}
-
-
 # ----------------------------------------------------------------------------
 # A task
 # ----------------------------------------------------------------------------
@@ -158,6 +146,62 @@ def untrusted_host_notes(location) -> list[dict]:
     return [{"text": _("Mnemosynce has no trusted host key for %(host)s yet: "
                        "trust it and test the connection.", host=host),
              "link": url_for("machines.index"), "link_text": _("Machines")}]
+
+
+# ----------------------------------------------------------------------------
+# What is asked before a save
+# ----------------------------------------------------------------------------
+
+def _settings_now() -> dict:
+    """The configuration as it is; the last version kept when the file has a mistake that is
+    being put right, as nothing can be read from it."""
+    file = read_file(current_app)
+    if not file.error:
+        return file.settings
+    path = current_app.config["CONFIG_PATH"]
+    last = next(iter(history.versions(path)), None)
+    return parse(history.read_version(path, last["id"]) or "")[0] if last else {}
+
+
+def snapshots_removed(written: str | None) -> list[dict]:
+    """Per task the snapshots that the next backup removes once *written* is saved, and would
+    not as it is now (``web.keeping_less``)."""
+    return keeping_less.removed(_settings_now(), parse(written)[0]) if written else []
+
+
+def removal_notes(written: str | None) -> list[dict]:
+    """The same as notes of a form, as it is typed; none while the page asks about exactly
+    these snapshots (``asked``, in ``_confirm_save.html``)."""
+    removed = snapshots_removed(written)
+    if keeping_less.fingerprint(removed) == request.form.get("asked"):
+        return []
+    return [{"text": text} for text in keeping_less.notes(removed)]
+
+
+def to_confirm(written: str, stores: bool = False) -> dict | None:
+    """What to confirm before *written* is saved: that it makes the next backup remove
+    snapshots and, with *stores*, that it has another store than now.
+
+    Returns:
+        None when there is nothing to confirm, or the form says it was; else ``stores``,
+        ``removed`` (``snapshots_removed()``) with its ``fingerprint``, and ``token``,
+        which the form gives back as ``confirmed``: it stands for what the page said, so a
+        change after it is asked again.
+    """
+    changed = stores and bool(_changed_stores(written))
+    removed = snapshots_removed(written)
+    parts = []
+    if changed:
+        config = parse(written)[0]
+        parts += [config["dir_backup_local"], config["dir_backup_remote"]]
+    fingerprint = keeping_less.fingerprint(removed)
+    if removed:
+        parts.append(fingerprint)
+    token = " | ".join(parts)
+    if not parts or request.form.get("confirmed") == token:
+        return None
+    return {"stores": changed, "removed": removed, "fingerprint": fingerprint,
+            "token": token}
 
 
 # ----------------------------------------------------------------------------

@@ -57,7 +57,7 @@ def test_the_other_colours_are_not_used():
 
 
 def test_yellow_and_red_are_only_for_a_warning_and_for_what_removes():
-    assert _uses("warning") == {"_form_checks.html", "dashboard.html"}
+    assert _uses("warning") == {"_confirm_save.html", "dashboard.html"}
     assert _uses("danger") == {"task_delete.html", "transfer_review.html"}
 
 

@@ -51,8 +51,8 @@ from web.config_forms import (
     missing_source,
     no_addresses,
     settings_notes,
-    store_to_confirm,
     task_or_404,
+    to_confirm,
     written_settings,
     written_task,
 )
@@ -298,8 +298,8 @@ def save_stores():
     written, errors = written_settings(request.form, settings_form.apply_setup)
     if written is None or errors:
         return _render_stores(values, errors)
-    if was_finished(app) and (confirm := store_to_confirm(written)):
-        return _render_stores(values, confirm=confirm)
+    if was_finished(app) and (confirm := to_confirm(written, stores=True)):
+        return _render_stores(values, confirm={**confirm, "notes": settings_notes(written)})
     if not parse(written)[0]["tasks"] and not is_setup_complete(app):
         try:
             mark_setup_unfinished(app)
@@ -493,13 +493,14 @@ def step_config():
     return _render_editor(raw, errors, example_task=example_task)
 
 
-def refused_config(raw: str, errors: list[str]):
-    """The editor in the wizard with *raw*, which was not saved, and why not."""
-    return _render_editor(raw, errors, refused=True), 422
+def refused_config(raw: str, errors: list[str], confirm: dict | None = None):
+    """The editor in the wizard with *raw*, which was not saved, and why not, or what to
+    confirm first."""
+    return _render_editor(raw, errors, refused=True, confirm=confirm), 422
 
 
 def _render_editor(raw: str, errors: list[str], example_task: bool = False,
-                   refused: bool = False):
+                   refused: bool = False, confirm: dict | None = None):
     app = current_app._get_current_object()
     status = get_setup_status(app)
     file = read_file(app)
@@ -511,6 +512,7 @@ def _render_editor(raw: str, errors: list[str], example_task: bool = False,
         file_exists=file.exists,
         example_task=example_task,
         errors=errors,
+        confirm=confirm,
         # The forms of the first steps need a file they can use, whatever was typed here
         back_to_forms=not file_errors(file),
         next_url=_next_url(status, "tasks") if status["tasks"] and not refused else None,

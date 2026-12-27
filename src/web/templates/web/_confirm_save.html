@@ -1,0 +1,27 @@
+{# The question before a save that has consequences for the snapshots (web.config_forms.to_confirm),
+   in the form that saves. It needs confirm and cancel_url. #}
+{% import "web/_help.html" as help %}
+<div class="alert alert-warning" id="confirm-save">
+  <div id="confirm-what">
+    {% if confirm.stores %}
+    <p class="fw-semibold mb-2">{{ _("Not saved yet: you change where the snapshots go. Above is what that means for the ones you have.") }}
+      {{ help.help_link("user/configuration", "another-store", _("Changing a store in the documentation")) }}</p>
+    {% endif %}
+    {% if confirm.removed %}
+    <input type="hidden" name="asked" value="{{ confirm.fingerprint }}">
+    <p class="fw-semibold mb-2">{{ _("Not saved yet: after this, the next backup of each task below removes these snapshots, from both stores. Nothing brings them back.") }}
+      {{ help.help_link("user/retention", "your-own-numbers", _("What is kept in the documentation")) }}</p>
+    <ul class="mb-0 ps-3" id="removed-snapshots">
+      {% for one in confirm.removed %}
+      <li class="small"><strong>{{ one.task }}</strong>, {{ ngettext("%(num)s snapshot", "%(num)s snapshots", one.snapshots | length) }}:
+        {% for name in one.snapshots %}<span class="text-nowrap">{{ name }}{{ "" if loop.last else "," }}</span> {% endfor %}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    <button type="submit" class="btn btn-warning" name="confirmed" value="{{ confirm.token }}" {% if not confirm.first %}autofocus{% endif %}
+            aria-describedby="confirm-what">{% if confirm.stores and confirm.removed %}{{ _("Save both changes") }}{% elif confirm.stores %}{{ _("Save with the changed store") }}{% else %}{{ _("Save and keep less") }}{% endif %}</button>
+    <a href="{{ cancel_url }}" class="btn btn-outline-secondary">{{ _("Cancel") }}</a>
+  </div>
+</div>

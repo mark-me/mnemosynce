@@ -30,8 +30,16 @@
   <div class="card-body">{{ diff.lines(change) }}</div>
 </div>
 
+{% if confirm %}
+<form method="post" action="{{ url_for('config_editor.history_restore', version_id=version.id) }}">
+  {{ csrf_field() }}
+  {% set cancel_url = url_for("config_editor.history_list") %}
+  {% include "web/_confirm_save.html" %}
+</form>
+{% endif %}
+
 <div class="d-flex flex-wrap gap-2">
-  {% if not errors %}
+  {% if not errors and not confirm %}
   <form method="post" action="{{ url_for('config_editor.history_restore', version_id=version.id) }}">
     {{ csrf_field() }}
     <button type="submit" class="btn btn-primary" {% if not change %}disabled{% endif %}>

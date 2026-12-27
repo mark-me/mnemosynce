@@ -482,6 +482,17 @@ msgstr "%(title)s (in het Engels)"
 msgid "Leave out"
 msgstr "Overslaan"
 
+#: src/web/keeping_less.py
+#, python-format
+msgid "%(task)s: the next backup removes %(num)s snapshot. You see which before it is saved."
+msgid_plural "%(task)s: the next backup removes %(num)s snapshots. You see which before it is saved."
+msgstr[0] ""
+"%(task)s: de volgende backup verwijdert %(num)s snapshot. Je ziet welke voordat het wordt "
+"opgeslagen."
+msgstr[1] ""
+"%(task)s: de volgende backup verwijdert %(num)s snapshots. Je ziet welke voordat het wordt "
+"opgeslagen."
+
 #: src/web/missed_runs.py
 msgid "the server was not running"
 msgstr "de server stond uit"
@@ -501,6 +512,39 @@ msgstr "de vorige backup van de taak wachtte nog tot die van een andere taak kla
 #: src/web/more_settings.py
 msgid "Everything as standard"
 msgstr "Alles standaard"
+
+#: src/web/more_settings.py
+#, python-format
+msgid "%(num)s day"
+msgid_plural "%(num)s days"
+msgstr[0] "%(num)s dag"
+msgstr[1] "%(num)s dagen"
+
+#: src/web/more_settings.py
+#, python-format
+msgid "%(num)s week"
+msgid_plural "%(num)s weeks"
+msgstr[0] "%(num)s week"
+msgstr[1] "%(num)s weken"
+
+#: src/web/more_settings.py
+#, python-format
+msgid "%(num)s month"
+msgid_plural "%(num)s months"
+msgstr[0] "%(num)s maand"
+msgstr[1] "%(num)s maanden"
+
+#: src/web/more_settings.py
+#, python-format
+msgid "%(num)s year"
+msgid_plural "%(num)s years"
+msgstr[0] "%(num)s jaar"
+msgstr[1] "%(num)s jaar"
+
+#: src/web/more_settings.py
+#, python-format
+msgid "Keeps %(what)s"
+msgstr "Bewaart %(what)s"
 
 #: src/web/more_settings.py
 msgid "No speed limit"
@@ -1894,7 +1938,8 @@ msgstr[1] "Gestopt. Tot dan toe %(num)s bestanden gevonden."
 msgid "The search broke off; try again."
 msgstr "Het zoeken is afgebroken; probeer het opnieuw."
 
-#: src/web/static/js/snapshot_find.js src/web/templates/web/task_space.html
+#: src/web/static/js/snapshot_find.js src/web/templates/web/_confirm_save.html
+#: src/web/templates/web/task_space.html
 #, python-format
 msgid "%(num)s snapshot"
 msgid_plural "%(num)s snapshots"
@@ -2039,6 +2084,47 @@ msgstr "toegevoegd"
 msgid "No change."
 msgstr "Geen wijziging."
 
+#: src/web/templates/web/_confirm_save.html
+msgid "Not saved yet: you change where the snapshots go. Above is what that means for the ones you have."
+msgstr ""
+"Nog niet opgeslagen: je wijzigt waar de snapshots naartoe gaan. Hierboven staat wat dat betekent "
+"voor de snapshots die je al hebt."
+
+#: src/web/templates/web/_confirm_save.html
+msgid ""
+"Not saved yet: after this, the next backup of each task below removes these snapshots, from both "
+"stores. Nothing brings them back."
+msgstr ""
+"Nog niet opgeslagen: hierna verwijdert de volgende backup van elke taak hieronder deze snapshots,"
+" uit de lokale en de externe opslag. Je krijgt ze niet meer terug."
+
+#: src/web/templates/web/_confirm_save.html
+msgid "Save both changes"
+msgstr "Beide wijzigingen opslaan"
+
+#: src/web/templates/web/_confirm_save.html
+msgid "Save with the changed store"
+msgstr "Opslaan met de gewijzigde opslag"
+
+#: src/web/templates/web/_confirm_save.html
+msgid "Save and keep less"
+msgstr "Opslaan en minder bewaren"
+
+#: src/web/templates/web/_confirm_save.html src/web/templates/web/_stores_email_fields.html
+msgid "Changing a store in the documentation"
+msgstr "De opslag wijzigen, in de documentatie"
+
+#: src/web/templates/web/_confirm_save.html src/web/templates/web/config_editor.html
+#: src/web/templates/web/task_delete.html src/web/templates/web/task_form.html
+#: src/web/templates/web/transfer_review.html
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: src/web/templates/web/_confirm_save.html src/web/templates/web/general.html
+#: src/web/templates/web/task_form.html
+msgid "What is kept in the documentation"
+msgstr "Wat er bewaard blijft, in de documentatie"
+
 #: src/web/templates/web/_connection_tests.html
 msgid "Host"
 msgstr "Host"
@@ -2088,26 +2174,6 @@ msgstr "Niet getest"
 #: src/web/templates/web/_connection_tests.html src/web/templates/web/_stores_email_fields.html
 msgid "Email"
 msgstr "E-mail"
-
-#: src/web/templates/web/_form_checks.html
-msgid "Not saved yet: you change where the snapshots go. Above is what that means for the ones you have."
-msgstr ""
-"Nog niet opgeslagen: je wijzigt waar de snapshots naartoe gaan. Hierboven staat wat dat betekent "
-"voor de snapshots die je al hebt."
-
-#: src/web/templates/web/_form_checks.html
-msgid "Save with the changed store"
-msgstr "Opslaan met de gewijzigde opslag"
-
-#: src/web/templates/web/_form_checks.html src/web/templates/web/_stores_email_fields.html
-msgid "Changing a store in the documentation"
-msgstr "De opslag wijzigen, in de documentatie"
-
-#: src/web/templates/web/_form_checks.html src/web/templates/web/config_editor.html
-#: src/web/templates/web/task_delete.html src/web/templates/web/task_form.html
-#: src/web/templates/web/transfer_review.html
-msgid "Cancel"
-msgstr "Annuleren"
 
 #: src/web/templates/web/_help.html
 msgid "Cron expressions in the documentation"
@@ -2542,6 +2608,22 @@ msgstr "Maak er een sleutel voor"
 #: src/web/templates/web/_more.html
 msgid "More settings"
 msgstr "Meer instellingen"
+
+#: src/web/templates/web/_retention_fields.html
+msgid "Days"
+msgstr "Dagen"
+
+#: src/web/templates/web/_retention_fields.html
+msgid "Weeks"
+msgstr "Weken"
+
+#: src/web/templates/web/_retention_fields.html
+msgid "Months"
+msgstr "Maanden"
+
+#: src/web/templates/web/_retention_fields.html
+msgid "Years"
+msgstr "Jaren"
 
 #: src/web/templates/web/_schedule_form_fields.html
 msgid "Daily 04:00"
@@ -3379,6 +3461,10 @@ msgid "Per second, such as 500K or 5M, for each task without a limit of its own.
 msgstr "Per seconde, zoals 500K of 5M, voor elke taak zonder eigen limiet. Leeg: geen limiet."
 
 #: src/web/templates/web/general.html
+msgid "The first of each week, month and year stays; 0 for none. Empty: the number shown."
+msgstr "Van elke week, maand en jaar blijft de eerste; 0 voor geen. Leeg: het getal dat er staat."
+
+#: src/web/templates/web/general.html
 msgid "Compares the newest snapshots with their copy in the remote store. On by default."
 msgstr "Vergelijkt de nieuwste snapshots met hun kopie in de externe opslag. Staat standaard aan."
 
@@ -3435,6 +3521,10 @@ msgstr "Snelheidslimiet bij het versturen"
 #: src/web/templates/web/general.html src/web/templates/web/task_form.html
 msgid "The speed of the sync in the documentation"
 msgstr "De snelheid van het versturen, in de documentatie"
+
+#: src/web/templates/web/general.html src/web/templates/web/task_form.html
+msgid "What is kept"
+msgstr "Wat bewaard blijft"
 
 #: src/web/templates/web/general.html src/web/templates/web/wizard_machines.html
 msgid "Notifications"
@@ -4146,6 +4236,10 @@ msgstr "De limiet voor alle taken, als die er is"
 #: src/web/templates/web/task_form.html
 msgid "Per second, such as 500K or 5M; 0 for no limit. Empty: the limit for all tasks."
 msgstr "Per seconde, zoals 500K of 5M; 0 is geen limiet. Leeg: de limiet voor alle taken."
+
+#: src/web/templates/web/task_form.html
+msgid "The first of each week, month and year stays; 0 for none. Empty: as for all tasks."
+msgstr "Van elke week, maand en jaar blijft de eerste; 0 voor geen. Leeg: zoals voor alle taken."
 
 #: src/web/templates/web/task_form.html
 msgid "From its schedule"

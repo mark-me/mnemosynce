@@ -33,6 +33,7 @@ from flask import (
 )
 from markupsafe import escape
 
+from backup_server.retention import policy_of
 from web import more_settings, task_form
 from web.auth import login_required
 from web.clock import server_zone, show
@@ -40,7 +41,9 @@ from web.config_file import read_config, read_file, tasks_of
 from web.config_forms import (
     global_schedule,
     missing_source,
+    removal_notes,
     task_or_404,
+    to_confirm,
     untrusted_host_notes,
     written_task,
 )
@@ -89,7 +92,8 @@ def _more_is_wrong(form, errors: list[str]) -> bool:
     return more_settings.is_wrong(more_settings.TASK_FIELDS, form, errors, written_task)
 
 
-def _render_form(values: dict, old_name: str | None, errors: list[str], status: int = 200):
+def _render_form(values: dict, old_name: str | None, errors: list[str], status: int = 200,
+                 confirm: dict | None = None):
     parsed = read_config(current_app)
     glob = global_schedule(parsed)
     return render_template(
@@ -97,8 +101,10 @@ def _render_form(values: dict, old_name: str | None, errors: list[str], status: 
         values=values,
         old_name=old_name,
         errors=errors,
+        confirm=confirm,
+        counts=policy_of(parsed),
         more_text=more_settings.of_task(values),
-        more_open=_more_is_wrong(values, errors),
+        more_open=_more_is_wrong(values, errors) or bool(confirm and confirm["removed"]),
         **task_form.before_context(values),
         logins=[loc["target"] for loc in remote_locations(parsed)],
         global_schedule=glob,
@@ -129,11 +135,15 @@ def edit(name: str):
 @setup_complete_required
 def save():
     """Write the task, checked as a save in the editor is, and go back to the page the form was
-    opened from: the tasks, or the Schedule page with ``?next=``."""
+    opened from: the tasks, or the Schedule page with ``?next=``. Numbers that keep less are
+    written only after that was confirmed."""
     written, errors = written_task(request.form)
+    old_name = request.form.get("old_name") or None
     if written is None or errors:
-        old_name = request.form.get("old_name") or None
         return _render_form(task_form.typed_values(request.form), old_name, errors, 422)
+    if confirm := to_confirm(written):
+        return _render_form(task_form.typed_values(request.form), old_name, [], 422,
+                            {**confirm, "notes": _notes(request.form)})
     name = request.form.get("name", "").strip()
     return save_config(written, "task_form", _("Task '%(task)s' saved.", task=escape(name)),
                        done=next_endpoint("tasks.index"))
@@ -192,7 +202,8 @@ def check():
         "errors": errors,
         "more": {"text": more_settings.of_task(form), "wrong": _more_is_wrong(form, errors)},
         "notes": _notes(form) + (missing_source(written, (form.get("name") or "").strip())
-                                 if written else []),
+                                 if written else [])
+        + (removal_notes(written) if not errors else []),
         "next_runs": _next_runs(cron) if schedule != "none" and cron else [],
     })
 

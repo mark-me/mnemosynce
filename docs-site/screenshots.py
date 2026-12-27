@@ -434,6 +434,17 @@ def _chart(page) -> None:
     page.mouse.move(0, 0)
 
 
+def _keep_less(page) -> None:
+    """The question before a save on the General page that keeps less."""
+    page.evaluate("document.getElementById('more-settings').open = true")
+    page.fill("#keep-monthly", "6")
+    page.fill("#keep-weekly", "3")
+    with page.expect_navigation():
+        page.click("#general-form button.btn-primary")
+    page.evaluate("document.getElementById('retention').scrollIntoView()")
+    page.mouse.move(0, 0)
+
+
 def _find(page) -> None:
     page.fill("#find-form input[name=q]", "garden")
     page.click("#find-start")
@@ -693,6 +704,7 @@ def screens(app) -> list[Screen]:
         Screen("check", f"/snapshots/nextcloud/checks/{id_check}"),
         Screen("editor", "/config/"),
         Screen("general", "/general/"),
+        Screen("keep-less", "/general/", prepare=_keep_less, wait="#removed-snapshots li"),
         Screen("task-form", "/tasks/nextcloud/edit", wait="[data-look-again]:visible"),
         Screen("task-found", "/tasks/photos/edit", setup=_databases_in_the_source,
                wait="[data-found] li:visible", prepare=_the_source, height=760),
