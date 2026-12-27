@@ -158,15 +158,22 @@ The config editor shows the command of each database with valid settings (`_dump
 
 `tests/test_several_dumps.py` covers these, and `tests/test_functional.py` runs a list over SSH.
 
+### Looking in a source — `look_in_source.py` {#look-in-source}
+
+What looks in the source of a task, on this machine or over SSH, does so with this module. It only reads, and does not know what is looked for:
+
+- `list_source()` has `rsync -r --list-only` list the source, with the excludes of the task. So rsync itself decides what is in the backup, and it does not follow links. `rules(signs, names)` keeps the list short: `DEPTH` folders deep, and only the files that were asked for.
+- `ask()` runs one `sh` script on the machine of the source. `script(beginnings, after)` makes it: it says which of the files begin with one of the texts, then runs what the caller adds.
+
+A look takes at most `TIME_LIMIT` seconds, of which `FOR_SCRIPT` are kept for the script. The list that came by then counts. `StopSignal.run()` runs both, so a look can be stopped.
+
 ### Looking for databases and apps {#recognise}
 
 `recognise.look(task, stores, ssh_config, stop)` looks in the source of a task for databases and apps whose files cannot just be copied. It only reads, and gives a `Look`: what it `found`, whether it was `in_time`, what it could not read (`unread`), what Docker said, or the `error` why it could not look at all. The task form shows it.
 
-1. **The list.** `rsync -r --list-only` lists the source, on this machine or over SSH, with `task_excludes()`: what the backup of the task leaves out, from the same function. So rsync itself decides what is in the backup, and it does not follow links. The rules after those (`_rules()`) keep the list short: `DEPTH` folders deep, and only the files that tell something.
-2. **The machine.** `SCRIPT`, run with `sh`, reads the first 15 bytes of the files whose names fit an SQLite database, and asks `docker inspect` for the containers that run. Its format prints of a container's settings only those named in `_SETTINGS`, so a password does not leave the machine. A container is that of a folder when its image fits, the closest mount first, or when it is the only one with exactly that folder.
+1. **The list.** [`list_source()`](#look-in-source) lists the files that tell something, with `task_excludes()`: what the backup of the task leaves out, from the same function.
+2. **The machine.** `SCRIPT`, for `ask()`, reads the first 15 bytes of the files whose names fit an SQLite database, and asks `docker inspect` for the containers that run. Its format prints of a container's settings only those named in `_SETTINGS`, so a password does not leave the machine. A container is that of a folder when its image fits, the closest mount first, or when it is the only one with exactly that folder.
 3. **What it is.** `KINDS` has the files that say that a kind is there. A folder that may not be read is known by the container that keeps its data there. A database that belongs to an app is in the `parts` of the app. What the task makes a dump of already is left out: by its dump settings, or by a command that names the container or the file.
-
-A look takes at most `TIME_LIMIT` seconds, of which a few are kept for the second step. The list that came by then counts. `StopSignal.run()` runs both, so a look can be stopped.
 
 `proposals.propose(look, task)` says what to do about each: a `Proposal` with what goes `before` the backup, the `excludes`, what is `missing`, and a `note` for why not or what to know. It has the commands and patterns of the recipes for the apps (`COMMANDS`, `LEAVE_OUT`); `tests/test_proposals.py` compares them with the guide, so change both. Each dump gets a name that no other dump of the task has.
 
