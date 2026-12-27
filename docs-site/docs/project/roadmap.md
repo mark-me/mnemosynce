@@ -22,6 +22,7 @@ A release for the code, small and without new features. What each part may use o
 - ✅ What is not about making a backup out of `backup_task.py`, which takes away half of what does not fit in the groups today · [Design](features/parts-of-the-code.md#first-exceptions) · [#463](https://github.com/mark-me/mnemosynce/issues/463)
 - ✅ One list of the environment variables that an export of the settings does not hold, so the pages name them all · [#467](https://github.com/mark-me/mnemosynce/issues/467)
 - ✅ An upgrade test that also covers trials of a restore, the copy of the settings and pins · [#471](https://github.com/mark-me/mnemosynce/issues/471)
+- ✅ The test of the first backup says what hangs, when a backup does not end · [#478](https://github.com/mark-me/mnemosynce/issues/478)
 
 ### 🚨 v1.13.0 · Notice it in time {#v1130}
 

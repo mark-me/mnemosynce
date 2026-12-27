@@ -6,10 +6,14 @@ is opened. It runs with the accessibility tests, which have Chromium, and is ski
 without it as they do.
 """
 
+import os
 import re
 import shutil
+import subprocess
+import sys
 import threading
 import time
+import traceback
 
 import pytest
 import yaml
@@ -17,7 +21,8 @@ from werkzeug.serving import make_server
 
 from config.config import BaseConfig
 from tests.test_accessibility import _missing, sync_playwright
-from web.runs import is_run_active
+from web.run_state import state
+from web.runs import is_run_active, release_run, try_reserve_run
 
 LOGIN = ("admin", "a long test password")
 
@@ -63,6 +68,46 @@ def chromium():
             _missing(f"Playwright's Chromium: {exc}")
         yield browser
         browser.close()
+
+
+def _started_here() -> list[str]:
+    """The programs that this process started, and those that they started, but not the browser."""
+    lines = subprocess.run(["ps", "-ww", "--forest", "-eo", "pid=,ppid=,etime=,args="],
+                           capture_output=True, text=True).stdout.splitlines()
+    parents, found = {str(os.getpid())}, []
+    for line in lines:  # with --forest a program comes before what it started
+        pid, parent = line.split()[:2]
+        if parent in parents and "playwright" not in line:
+            parents.add(pid)
+            found.append(line.strip())
+    return found
+
+
+def _what_runs() -> str:
+    """What a backup that does not end is doing: its steps, the end of its log, the programs that
+    it started, and where the threads in the engine are."""
+    snap = state.snapshot()
+    stacks = ["".join(traceback.format_stack(frame)[-6:])
+              for frame in sys._current_frames().values()
+              if any("backup_server" in one.filename for one in traceback.extract_stack(frame))]
+    return "\n".join([
+        f"The run is {'going' if is_run_active() else 'over'}: active={snap['active']}, "
+        f"success={snap['success']}, started={snap['started']}, ended={snap['ended']}",
+        *(f"  step {step['name']}: {step['state']}, from {step['started']} to {step['ended']}"
+          for step in snap["steps"]),
+        "The last lines of its log:", *state.lines_from(0)[0][-15:],
+        "The programs it started:", *_started_here(), "In the engine:", *stacks])
+
+
+def _wait_for_the_run(seconds: float = 30) -> None:
+    """Wait until the run ended. It counts as active from the click on, so this never sees the end
+    of an earlier one."""
+    deadline = time.monotonic() + seconds
+    while is_run_active():
+        if time.monotonic() > deadline:
+            pytest.fail(f"The backup did not end in {seconds} seconds.\n{_what_runs()}",
+                        pytrace=False)
+        time.sleep(0.1)
 
 
 @pytest.mark.accessibility
@@ -115,12 +160,9 @@ def test_from_the_first_page_to_the_first_backup(new_server, chromium, tmp_path,
     page.wait_for_url("**/dashboard/")
     page.click("main form[action$='/schedule/run-now'] button")
     page.wait_for_url("**/activity/")
-    # The run counts as active from the click on, so this never sees the end of an earlier one
-    deadline = time.monotonic() + 30
-    while is_run_active() and time.monotonic() < deadline:
-        time.sleep(0.1)
+    _wait_for_the_run()
     page.reload()
-    page.wait_for_selector(f"#status-badge:has-text('{done}')")
+    assert page.text_content("#status-badge").strip() == done, _what_runs()
 
     for store in (local, remote):
         copies = list(store.glob("photos/**/cat.jpg"))
@@ -132,3 +174,35 @@ def test_from_the_first_page_to_the_first_backup(new_server, chromium, tmp_path,
     assert config["schedule"] == {"cron": "0 2 * * *", "enabled": True}
     assert problems == []
     assert not [url for url in visited if re.match(r"/(setup/)?config", url)]
+
+
+def test_a_backup_that_does_not_end_is_told_with_what_it_does(tmp_path):
+    """On a real run of the engine whose ``before_backup`` hangs."""
+    from backup_server.backup_task import BackupTask
+    from backup_server.stop import StopSignal
+
+    for name in ("source", "local", "remote"):
+        (tmp_path / name).mkdir()
+    stop = StopSignal()
+    task = BackupTask({"name": "photos", "dir_source": str(tmp_path / "source"),
+                       "before_backup": "sleep 987"},
+                      str(tmp_path / "local"), str(tmp_path / "remote"), tmp_path, stop=stop)
+    assert try_reserve_run()
+    thread = threading.Thread(target=task.start)
+    try:
+        state.start("photos")
+        state.step_running("backup")
+        state.add_line("Waiting for the dump")
+        thread.start()
+        with pytest.raises(pytest.fail.Exception) as failed:
+            _wait_for_the_run(1)
+    finally:
+        stop.stop()
+        thread.join(30)
+        state.finish(success=False)
+        release_run()
+    told = str(failed.value)
+    assert "did not end in 1 seconds" in told and "The run is going" in told
+    assert "step backup: running" in told and "Waiting for the dump" in told
+    assert "sleep 987" in told, "the program that hangs"
+    assert "backup_task.py" in told, "where the engine waits"
