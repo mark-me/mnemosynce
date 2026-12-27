@@ -1,0 +1,6 @@
+===== Sync documents to @ROOT@/remote/documents zo 27 dec 2026 18:16:58 UTC =====
+2026/12/27 18:16:58 [2852168] building file list
+2026/12/27 18:16:58 [2852168] .d..t...... documents/
+2026/12/27 18:16:58 [2852168] >f.s....... documents/backup.log
+2026/12/27 18:16:58 [2852168] >f.s....... documents/documents_backup.log
+2026/12/27 18:16:58 [2852168] >f..t...... documents/documents_remove_old.log
