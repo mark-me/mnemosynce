@@ -251,6 +251,16 @@ Every rule is in this module, for the script that removes and for the pages. It 
 - `retention(names, policy, today)` adds `until`, the last day a rule keeps it. A test runs the retention day by day and holds every snapshot to its date. Both pages that list snapshots show it with the macros in `web/_kept.html`.
 - `doubtful_dates(names, known)` keeps the script from running when there is more than a year between two of the 7 newest snapshots, as the clock may be wrong. After a retention that succeeded, `remember()` writes the snapshots it left to `kept.lst` in the task's folder, and a gap between two of those (`last_left()`) is no reason: a policy with few snapshots makes such gaps itself. Without the file, as at the first run after an update, every gap counts.
 
+### Pinned snapshots — `pins.py`
+
+`pins.json` in the task's folder has the date of each pinned snapshot with its note. `read()` raises `PinsError` for a file it cannot use, so no caller takes that for "nothing is pinned". `write()` is atomic. After the last pin goes, the file stays as `{}`: the remote store has to hear it. Like `retention.py` it uses the standard library only, for the scripts.
+
+- **Retention**: the script adds `python3 -I pins.py list <folder>` to what `retention.py` keeps. When that fails it removes nothing.
+- **Backup**: before the step, `BackupTask._pinned_today()` drops the pins of snapshots that are gone, so a new snapshot of a day is not pinned by the pin of an old one. When the snapshot of today is pinned the step does not run: it is stored as a success with `PINNED_TODAY` as its `skip_reason`, and retention, sync and space go on. When the file cannot be read and there is a snapshot of today, the run stops, as a backup could replace a pinned one. Without one the backup is made and the retention fails.
+- **Sync**: `pins.json` is left out of the mirror and sent on its own. `pins.py merge` takes the pins of the local store, and from the ones on the remote store only those of snapshots that the remote store alone has. So a new local store keeps them there, and an unpinned snapshot is unpinned there too.
+
+The web UI writes the file under the task's lock (`hold_task_lock`), which a run holds as well.
+
 ### Status dictionary
 
 `start()` returns a dict shaped like:
@@ -357,7 +367,7 @@ The three bash scripts live in `src/backup_server/` alongside the Python modules
 | Script | Arguments | Purpose |
 |--------|-----------|---------|
 | `backup.sh` | `NAME DIR_BACKUP DIR_SOURCE [LOG_FILE]` | rsync snapshot with hard-link deduplication |
-| `delete_old_backups.sh` | `NAME DIR_BACKUP [LOG_FILE [DAILY WEEKLY MONTHLY YEARLY]]` | Remove the snapshots that no rule of `retention.py` keeps; without the numbers, by the defaults |
+| `delete_old_backups.sh` | `NAME DIR_BACKUP [LOG_FILE [DAILY WEEKLY MONTHLY YEARLY]]` | Remove the snapshots that no rule of `retention.py` keeps and that are not [pinned](#pinned-snapshots-pinspy); without the numbers, by the defaults |
 | `sync_backup_to_remote.sh` | `NAME DIR_LOCAL DIR_REMOTE [LOG_FILE]` | rsync each snapshot to remote storage, over SSH using the config in `MNEMOSYNCE_SSH_CONFIG` (see [Remote sync](#remote-sync)) |
 
 !!! note

@@ -165,6 +165,20 @@ msgid "Not run: the run was stopped"
 msgstr "Niet uitgevoerd: de backup is gestopt"
 
 #: src/backup_server/messages.py
+msgid "No new backup: the snapshot of today is pinned"
+msgstr "Geen nieuwe backup: de snapshot van vandaag is vastgezet"
+
+#: src/backup_server/messages.py
+#, python-format
+msgid ""
+"The file that says which snapshots are pinned cannot be read, so no snapshot is replaced or "
+"removed: %(path)s. Put it right, or remove it when none is pinned."
+msgstr ""
+"Het bestand waarin staat welke snapshots zijn vastgezet, is niet te lezen, dus er wordt geen "
+"snapshot vervangen of verwijderd: %(path)s. Herstel het, of verwijder het als er geen is "
+"vastgezet."
+
+#: src/backup_server/messages.py
 msgid "Not counted: the run was stopped"
 msgstr "Niet geteld: de backup is gestopt"
 

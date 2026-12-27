@@ -67,6 +67,10 @@ if [[ ! -s "$KEEP_FILE" ]]; then
     exit 1
 fi
 
+# The pinned snapshots stay as well, whatever the rules; when that cannot be read, this fails
+python3 -I "$(dirname -- "$0")/pins.py" list "$DIR_SNAPSHOT" >> "$KEEP_FILE"
+LC_ALL=C sort -u -o "$KEEP_FILE" "$KEEP_FILE"
+
 echo "Keeping:" >> "$FILE_LOG"
 cat "$KEEP_FILE" >> "$FILE_LOG"
 echo "Determining backups to delete..." >> "$FILE_LOG"

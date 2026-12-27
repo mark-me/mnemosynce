@@ -28,6 +28,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
+from backup_server import pins
 from backup_server.retention import SNAPSHOT_RE
 from web.i18n import _
 
@@ -69,6 +70,16 @@ def snapshots(task_dir: Path) -> list[str]:
     except OSError:
         return []
     return sorted(names, reverse=True)
+
+
+def pins_of(config: dict, task: str) -> dict[str, str]:
+    """The pins of a task (``backup_server.pins``), for a page that only shows them: none when
+    they cannot be read, which the page with the snapshots says."""
+    store = config.get("dir_backup_local")
+    try:
+        return pins.read(Path(store) / task) if isinstance(store, str) and store else {}
+    except pins.PinsError:
+        return {}
 
 
 def split_path(path: str) -> list[str]:

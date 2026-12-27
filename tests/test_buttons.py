@@ -28,6 +28,7 @@ FILLED = {
     "activity": "Run now", "activity-idle": "Run now",
     "snapshot-tasks": None, "snapshots": "Find", "found": "Find", "browse": None,
     "changes": "Compare", "restore": "Restore", "check": None,
+    "pin": "Pin the snapshot", "pinned": "Save the note",
     "editor": "Save", "config-history": None, "config-version": "Put this version back",
     "general": "Save", "tasks": "Add a task", "tasks-found": "Add a task",
     "task-new": "Save", "task-form": "Save",

@@ -10,6 +10,7 @@ import json
 from datetime import date
 from pathlib import Path
 
+from backup_server import pins
 from backup_server.retention import kept_by, policy_of
 from web.config_file import task_named, tasks_of
 from web.i18n import ngettext
@@ -25,8 +26,9 @@ def removed(now: dict, then: dict, today: date | None = None) -> list[dict]:
         today: The day to count from; today by default.
 
     Returns:
-        ``task`` and its ``snapshots``, oldest first, for each task that loses any. Of a task
-        that is not in *now*, every snapshot that no rule keeps: no backup removes them now.
+        ``task`` and its ``snapshots``, oldest first, for each task that loses any; a
+        pinned one does not go. Of a task that is not in *now*, every snapshot that no rule
+        keeps: no backup removes them now.
     """
     store = then.get("dir_backup_local")
     if not isinstance(store, str) or not store:
@@ -36,7 +38,12 @@ def removed(now: dict, then: dict, today: date | None = None) -> list[dict]:
         name = task.get("name")
         if not isinstance(name, str) or not name:
             continue
-        names = snapshots(Path(store) / name)
+        folder = Path(store) / name
+        try:
+            pinned = pins.read(folder)
+        except pins.PinsError:
+            pinned = {}
+        names = [n for n in snapshots(folder) if n not in pinned]
         goes = _not_kept(names, then, task, today)
         if before := task_named(now, name):
             goes -= _not_kept(names, now, before, today)

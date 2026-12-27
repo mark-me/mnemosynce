@@ -6,6 +6,9 @@
 {% block title %}{% trans task=task %}Snapshots of {{ task }}{% endtrans %} - Mnemosynce{% endblock %}
 
 {% block content %}
+{% if pins_problem %}
+<div class="alert alert-danger py-2" id="pins-problem"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ pins_problem | stored }}</div>
+{% endif %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
   <h1 class="h4 mb-0">
     <i class="bi bi-folder2-open me-2" aria-hidden="true"></i>{{ _("Snapshots") }}
@@ -116,7 +119,7 @@
         <tr>
           <td class="text-nowrap"><a class="font-monospace" href="{{ url_for('snapshots.browse', task=task, snapshot=s.name) }}">{{ s.name }}</a></td>
           <td class="text-end">{{ s.added }}</td>
-          <td>{{ retention.kept(s.kept) }}</td>
+          <td>{{ retention.kept(s.kept, s.pin) }}</td>
           <td class="small">
             {% set c = s.check %}
             {% if c %}
@@ -138,8 +141,8 @@
               {# fixed: the table scrolls sideways, and would cut the menu off #}
               <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="dropdown"
                       data-bs-popper-config='{"strategy": "fixed"}' aria-expanded="false"
-                      aria-label="{{ _('Check or download %(name)s', name=s.name) }}"
-                      title="{{ _('Check or download') }}"
+                      aria-label="{{ _('Check, pin or download %(name)s', name=s.name) }}"
+                      title="{{ _('Check, pin or download') }}"
                       {% if running %}aria-describedby="busy-{{ s.name }}"{% endif %}>
                 <i class="bi bi-three-dots" aria-hidden="true"></i>
               </button>
@@ -154,6 +157,10 @@
                 <li><span class="dropdown-item-text small text-body-secondary" id="busy-{{ s.name }}">{{ _("A backup, a restore or a check is running: a check can start when it has finished.") }}</span></li>
                 {% endif %}
                 <li><hr class="dropdown-divider"></li>
+                {% if not pins_problem %}
+                <li><a class="dropdown-item" href="{{ url_for('snapshots.pin', task=task, snapshot=s.name) }}">
+                  <i class="bi bi-pin-angle me-1" aria-hidden="true"></i>{{ _("Unpin, or change the note") if s.pin is not none else _("Pin") }}</a></li>
+                {% endif %}
                 <li><a class="dropdown-item" href="{{ url_for('snapshots.download', task=task, snapshot=s.name) }}">
                   <i class="bi bi-file-earmark-zip me-1" aria-hidden="true"></i>{{ _("Download as a zip") }}</a></li>
               </ul>

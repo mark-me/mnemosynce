@@ -103,7 +103,9 @@
             <tr class="{% if not step.success and not step.going and not by_stop %}table-danger{% endif %}">
               <td class="fw-semibold">{{ step.step | step_name }}</td>
               <td>
-                {% if step.success %}
+                {% if step.pinned %}
+                  <span class="badge bg-secondary">{{ _("Skipped") }}</span>
+                {% elif step.success %}
                   <span class="badge bg-success">{{ _("OK") }}</span>
                 {% elif step.going %}
                   <span class="badge bg-primary">{{ _("Running") }}</span>
@@ -131,6 +133,10 @@
               <td colspan="6" class="{{ 'text-body-secondary' if by_stop else 'text-danger' }} small ps-4">
                 <i class="bi bi-{{ 'stop-circle' if by_stop else 'exclamation-triangle' }} me-1" aria-hidden="true"></i>{{ step.skip_reason | stored }}
               </td>
+            </tr>
+            {% elif step.pinned %}
+            <tr>
+              <td colspan="6" class="text-body-secondary small ps-4"><i class="bi bi-pin-angle me-1" aria-hidden="true"></i>{{ step.skip_reason | stored }}</td>
             </tr>
             {% elif step.success and step.message %}
             <tr>

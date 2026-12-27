@@ -6,7 +6,7 @@ icon: lucide/pin
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.9.0](../roadmap.md#v190) | Planned | [#335](https://github.com/mark-me/mnemosynce/issues/335) | [Retention policy](../../user/retention.md), [A retention policy you can set](set-the-retention.md), [D1](../decisions.md#d1) |
+| [v1.9.0](../roadmap.md#v190) | Done | [#335](https://github.com/mark-me/mnemosynce/issues/335) | [Retention policy](../../user/retention.md), [A retention policy you can set](set-the-retention.md), [D1](../decisions.md#d1) |
 
 ## Why
 
@@ -54,9 +54,9 @@ A second backup on a day takes the place of the snapshot made earlier that day. 
 
 ## Done when
 
-- [ ] A pinned snapshot stays through the retention, here and on the remote store, with every policy, and goes after it was unpinned
-- [ ] A backup on the day of a pinned snapshot leaves it as it is, and the history, the report and the progress say why there was no new one
-- [ ] The pins reach the remote store, and a new local store does not remove them there
-- [ ] A file with pins that cannot be read removes nothing, and is told
-- [ ] The Snapshots page pins and unpins, with a note, and says what each means before it happens, with a keyboard and a screen reader too
-- [ ] The guide describes it, with screenshots, and the web UI has it in Dutch
+- [x] A pinned snapshot stays through the retention, here and on the remote store, with every policy, and goes after it was unpinned
+- [x] A backup on the day of a pinned snapshot leaves it as it is, and the history, the report and the progress say why there was no new one
+- [x] The pins reach the remote store, and a new local store does not remove them there
+- [x] A file with pins that cannot be read removes nothing, and is told
+- [x] The Snapshots page pins and unpins, with a note, and says what each means before it happens, with a keyboard and a screen reader too
+- [x] The guide describes it, with screenshots, and the web UI has it in Dutch

@@ -246,6 +246,7 @@ footer {
   --rule-weekly: #519ced;   --rule-weekly-text: #191919;
   --rule-monthly: #2370cd;  --rule-monthly-text: #ffffff;
   --rule-yearly: #0f4a96;   --rule-yearly-text: #ffffff;
+  --rule-pinned: #a3306f;   --rule-pinned-text: #ffffff;
   --rule-none: #8a9096;
 }
 [data-bs-theme="dark"] {
@@ -253,12 +254,14 @@ footer {
   --rule-weekly: #338ced;   --rule-weekly-text: #191919;
   --rule-monthly: #84b9f3;  --rule-monthly-text: #191919;
   --rule-yearly: #cce3fd;   --rule-yearly-text: #191919;
+  --rule-pinned: #e58abb;   --rule-pinned-text: #191919;
   --rule-none: #8a9096;
 }
 .badge.rule-daily   { background: var(--rule-daily);   color: var(--rule-daily-text); }
 .badge.rule-weekly  { background: var(--rule-weekly);  color: var(--rule-weekly-text); }
 .badge.rule-monthly { background: var(--rule-monthly); color: var(--rule-monthly-text); }
 .badge.rule-yearly  { background: var(--rule-yearly);  color: var(--rule-yearly-text); }
+.badge.rule-pinned  { background: var(--rule-pinned);  color: var(--rule-pinned-text); }
 
 .chart-bar, .chart-key {
   forced-color-adjust: none;
@@ -267,6 +270,7 @@ footer {
 .chart-bar.rule-weekly,  .chart-key.rule-weekly  { background: var(--rule-weekly); }
 .chart-bar.rule-monthly, .chart-key.rule-monthly { background: var(--rule-monthly); }
 .chart-bar.rule-yearly,  .chart-key.rule-yearly  { background: var(--rule-yearly); }
+.chart-bar.rule-pinned,  .chart-key.rule-pinned  { background: var(--rule-pinned); }
 .chart-bar.rule-none,    .chart-key.rule-none    { background: var(--rule-none); }
 
 /* A card that is folded until its title is clicked */

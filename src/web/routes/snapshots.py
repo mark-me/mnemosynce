@@ -20,9 +20,11 @@ store. Only the tasks in the configuration can be browsed, in its local store.
 """
 
 import json
+import logging
 import mimetypes
 import os
 import threading
+from datetime import date
 from pathlib import Path
 
 from flask import (
@@ -38,10 +40,13 @@ from flask import (
     stream_with_context,
     url_for,
 )
+from markupsafe import escape
 from werkzeug.datastructures import Headers
 
 from backup_server import check as checking
+from backup_server import pins
 from backup_server import restore as restoring
+from backup_server.backup_task import hold_task_lock
 from backup_server.database import LogDB
 from backup_server.retention import policy_of, retention
 from web import runs, snapshot_chart, snapshot_compare
@@ -53,6 +58,7 @@ from web.dashboard_data import format_bytes
 from web.i18n import _
 from web.setup_guard import setup_complete_required
 
+logger = logging.getLogger(__name__)
 bp = Blueprint("snapshots", __name__, url_prefix="/snapshots")
 
 
@@ -114,11 +120,17 @@ def task(task: str):
     remote = config.get("dir_backup_remote")
     sent = checking.synced(task_dir, remote, task_dir.name) if isinstance(remote, str) else set()
     kept = retention(found, policy)
+    problem = None
+    try:
+        pinned = pins.read(task_dir)
+    except pins.PinsError as exc:
+        pinned, problem = {}, str(exc)
     rows = [{"name": n, "added": format_bytes(added[n]) if n in added else "",
-             "kept": kept.get(n), "check": checked.get(n), "sent": n in sent} for n in found]
+             "kept": kept.get(n), "check": checked.get(n), "sent": n in sent,
+             "pin": pinned.get(n)} for n in found]
     return render_template("web/snapshot_list.html", task=task, snapshots=rows,
-                           chart=snapshot_chart.chart(found, spaces, kept), policy=policy,
-                           running=runs.is_run_active())
+                           chart=snapshot_chart.chart(found, spaces, kept, pinned),
+                           policy=policy, pins_problem=problem, running=runs.is_run_active())
 
 
 def _last_checks(task: str) -> dict[str, dict]:
@@ -374,6 +386,83 @@ def check_result(task: str, id_check: int):
         size=format_bytes(found["bytes"]),
         exists=found["snapshot"] in browser.snapshots(task_dir),
     )
+
+
+# ----------------------------------------------------------------------------
+# Pinning a snapshot
+# ----------------------------------------------------------------------------
+
+def _snapshot_dir(task: str, snapshot: str) -> Path:
+    """The folder of a snapshot that is there; 404 for another."""
+    task_dir = _task_dir(task)
+    if snapshot not in browser.snapshots(task_dir):
+        abort(404)
+    return task_dir / snapshot
+
+
+@bp.route("/<task>/<snapshot>/pin")
+@login_required
+@setup_complete_required
+def pin(task: str, snapshot: str):
+    """What pinning the snapshot means, with its note; of a pinned one also what unpinning it
+    does."""
+    folder = _snapshot_dir(task, snapshot)
+    try:
+        note = pins.read(folder.parent).get(folder.name)
+    except pins.PinsError:
+        return redirect(url_for("snapshots.task", task=folder.parent.name))   # says why
+    config = read_config(current_app)
+    policy = policy_of(config, task_named(config, folder.parent.name))
+    kept = retention(browser.snapshots(folder.parent), policy)[folder.name]
+    return render_template("web/snapshot_pin.html", task=folder.parent.name,
+                           snapshot=folder.name, note=note, until=kept["until"],
+                           today=folder.name == date.today().isoformat(),
+                           longest=pins.LONGEST_NOTE)
+
+
+def _change_pin(task: str, snapshot: str, note: str | None, done: str):
+    """Pin the snapshot with *note*, or unpin it with None. Not while a run of the task goes on:
+    it may be at its retention, or about to replace the snapshot of today."""
+    folder = _snapshot_dir(task, snapshot)
+    task_dir = folder.parent
+    try:
+        with hold_task_lock(task_dir) as locked:
+            if not locked:
+                flash(_("A backup, a restore or a check of this task is running; try again when "
+                        "it has finished."), "warning")
+                return redirect(url_for("snapshots.pin", task=task_dir.name, snapshot=folder.name))
+            _snapshot_dir(task, snapshot)      # a run that just ended may have removed it
+            pinned = pins.read(task_dir)
+            pinned.pop(folder.name, None)
+            if note is not None:
+                pinned[folder.name] = pins.note_of(note)
+            pins.write(task_dir, pinned)
+            flash(done, "success")
+    except pins.PinsError:
+        pass                                   # the page with the snapshots says why
+    except OSError:
+        logger.exception("Cannot write the pins of %s", task_dir)
+        flash(_("The pin could not be saved: Mnemosynce may not write in %(folder)s.",
+                folder=escape(task_dir)), "danger")
+    return redirect(url_for("snapshots.task", task=task_dir.name))
+
+
+@bp.route("/<task>/<snapshot>/pin", methods=["POST"])
+@login_required
+@setup_complete_required
+def save_pin(task: str, snapshot: str):
+    """Pin the snapshot, or change its note."""
+    return _change_pin(task, snapshot, request.form.get("note", ""),
+                       _("Snapshot %(name)s is pinned.", name=escape(snapshot)))
+
+
+@bp.route("/<task>/<snapshot>/unpin", methods=["POST"])
+@login_required
+@setup_complete_required
+def unpin(task: str, snapshot: str):
+    """Let the snapshot go: the retention decides about it again."""
+    return _change_pin(task, snapshot, None,
+                       _("Snapshot %(name)s is no longer pinned.", name=escape(snapshot)))
 
 
 # How long the restore page counts the files it would put back; past it, it

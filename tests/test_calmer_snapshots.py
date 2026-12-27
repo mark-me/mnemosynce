@@ -55,7 +55,7 @@ def test_each_snapshot_has_one_button_that_names_it(client, docs, sent):
     assert list(menus) == NAMES[::-1]
     for name, menu in menus.items():
         assert menu.count('data-bs-toggle="dropdown"') == 1
-        assert f'aria-label="Check or download {name}"' in menu
+        assert f'aria-label="Check, pin or download {name}"' in menu
         assert f'action="/snapshots/docs/{name}/check"' in menu
         assert f'href="/snapshots/docs/{name}/download"' in menu
         # Nothing to click outside the menu but its button
@@ -102,7 +102,7 @@ def test_the_menu_with_the_keyboard(page, demo):  # noqa: F811
     demo.state("snapshots")
     page.goto(demo.base + LIST)
     name = page.inner_text(f"{FIRST} a.font-monospace")
-    _tab_to(page, f"[aria-label='Check or download {name}']")
+    _tab_to(page, f"[aria-label='Check, pin or download {name}']")
     page.keyboard.press("Enter")
     page.wait_for_selector(f"{FIRST} .snapshot-menu.show")
     page.keyboard.press("Escape")

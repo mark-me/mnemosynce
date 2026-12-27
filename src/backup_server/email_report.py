@@ -13,6 +13,7 @@ from .database import LogDB
 from .email_message import both_parts
 from .language import N_, _, ngettext, unix_moment
 from .messages import step_name, translated
+from .pins import PINNED_TODAY
 from .space import SPACE_STEP
 from .stop import PREVIOUS_FAILED
 
@@ -93,6 +94,12 @@ def describe_failures(lst_task_status: list) -> list[dict]:
              "text": translated(step["skip_reason"])}
             for task in lst_task_status for step in task["steps"]
             if step_failed(step) and step.get("skip_reason") not in (None, PREVIOUS_FAILED)]
+
+
+def describe_pinned(lst_task_status: list) -> list[str]:
+    """The tasks that made no backup, as their snapshot of the day is pinned."""
+    return [task["name"] for task in lst_task_status
+            if any(step.get("skip_reason") == PINNED_TODAY for step in task["steps"])]
 
 
 # Gmail's maximum message size is 25 MB. The limit below is applied to the
@@ -221,6 +228,7 @@ class EmailReport:
 
         message.attach(both_parts("status", {
             "tasks": lst_task_status, "failures": failures, "not_completed": not_completed,
+            "pinned": describe_pinned(lst_task_status), "pinned_today": translated(PINNED_TODAY),
             "checks": lines_checks, "step_name": step_name}))
 
         self._add_attachment(message, self._app_log)

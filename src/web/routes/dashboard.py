@@ -37,6 +37,7 @@ from web.run_state import state as run_state
 from web.runs import is_run_active
 from web.scheduler import TaskConfigError, get_job_status, load_task_names
 from web.setup_guard import setup_complete_required
+from web.snapshot_browser import pins_of
 from web.stale import late_tasks
 from web.store import local_store, remote_store
 from web.tell import nobody_told
@@ -311,14 +312,16 @@ def space(task_name: str):
             with LogDB(db) as log_db:
                 totals = log_db.last_space(which).get(task_name)
                 snapshots = log_db.snapshot_space(task_name, which)
-        stores[which] = _store_space(totals, snapshots, policy)
+        stores[which] = _store_space(totals, snapshots, policy,
+                                     pins_of(config, task_name))
     return render_template("web/task_space.html", task_name=task_name,
                            which=chosen, policy=policy, summary=stores[chosen]["summary"],
                            snapshots=stores[chosen]["rows"], errors=stores[chosen]["errors"],
                            remote_incomplete=bool(stores[REMOTE]["errors"]))
 
 
-def _store_space(totals: dict | None, snapshots: list[dict], policy: Policy) -> dict:
+def _store_space(totals: dict | None, snapshots: list[dict], policy: Policy,
+                 pinned: dict[str, str]) -> dict:
     """A task's space on one store, for the page: ``summary`` (None before
     its first count), ``rows`` (its snapshots) and ``errors`` (what the
     remote store's last count could not count). A figure not counted shows
@@ -329,6 +332,7 @@ def _store_space(totals: dict | None, snapshots: list[dict], policy: Policy) -> 
         "added_text": format_bytes(s["added"]),
         "freed_text": format_bytes(s["freed"]),
         "kept": kept.get(s["snapshot"]),
+        "pin": pinned.get(s["snapshot"]),
     } for s in snapshots]
     if not totals:
         return {"summary": None, "rows": rows, "errors": []}

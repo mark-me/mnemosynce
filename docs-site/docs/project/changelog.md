@@ -12,6 +12,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 - **Choose what is kept**: how many days, weeks, months and years of snapshots stay, for all tasks on the General page and for one in the task form, under *More settings*, or as `retention` in the configuration. Without it nothing changes. The Snapshots page and *Where the space goes* follow the numbers of the task. A version before this one ignores the setting and keeps by the default numbers: see [the guide](../user/retention.md#your-own-numbers) before you go back ([#336](https://github.com/mark-me/mnemosynce/issues/336))
 - **A save that keeps less asks first**: it names, per task, the snapshots that the next backup would remove from both stores, and saves nothing until you confirm it. The YAML editor and putting an earlier version back ask it too ([#337](https://github.com/mark-me/mnemosynce/issues/337))
+- **Pin a snapshot**: it stays in both stores until you unpin it, whatever the retention says, with a note if you like. While the snapshot of today is pinned, the task makes no other backup that day. A version before this one does not know pins and removes such a snapshot: see [the guide](../user/retention.md#pin-a-snapshot) before you go back ([#335](https://github.com/mark-me/mnemosynce/issues/335))
 
 ## 📦 v1.8.0 {#v180}
 

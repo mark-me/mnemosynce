@@ -1009,6 +1009,25 @@ msgstr ""
 "is."
 
 #: src/web/routes/snapshots.py
+msgid "A backup, a restore or a check of this task is running; try again when it has finished."
+msgstr "Er loopt een backup, herstel of controle van deze taak; probeer het opnieuw als die klaar is."
+
+#: src/web/routes/snapshots.py
+#, python-format
+msgid "The pin could not be saved: Mnemosynce may not write in %(folder)s."
+msgstr "Het vastzetten kon niet worden opgeslagen: Mnemosynce mag niet schrijven in %(folder)s."
+
+#: src/web/routes/snapshots.py
+#, python-format
+msgid "Snapshot %(name)s is pinned."
+msgstr "Snapshot %(name)s is vastgezet."
+
+#: src/web/routes/snapshots.py
+#, python-format
+msgid "Snapshot %(name)s is no longer pinned."
+msgstr "Snapshot %(name)s is niet meer vastgezet."
+
+#: src/web/routes/snapshots.py
 msgid "Choose what happens to the current version."
 msgstr "Kies wat er met de huidige versie gebeurt."
 
@@ -1220,6 +1239,10 @@ msgid "Freed when deleted: %(size)s"
 msgstr "Komt vrij bij verwijderen: %(size)s"
 
 #: src/web/snapshot_chart.py
+msgid "Pinned: kept until you unpin it"
+msgstr "Vastgezet: blijft tot je hem losmaakt"
+
+#: src/web/snapshot_chart.py
 #, python-format
 msgid "Kept until %(day)s"
 msgstr "Bewaard tot en met %(day)s"
@@ -1239,6 +1262,10 @@ msgstr "Maandelijks"
 #: src/web/snapshot_chart.py src/web/templates/web/_kept.html
 msgid "Yearly"
 msgstr "Jaarlijks"
+
+#: src/web/snapshot_chart.py src/web/templates/web/_kept.html
+msgid "Pinned"
+msgstr "Vastgezet"
 
 #: src/web/snapshot_chart.py src/web/templates/web/_kept.html
 msgid "Goes at the next backup"
@@ -2029,6 +2056,7 @@ msgstr "Opdracht"
 
 #: src/web/templates/web/_before_block.html src/web/templates/web/_connection_tests.html
 #: src/web/templates/web/_keys.html src/web/templates/web/_machines.html
+#: src/web/templates/web/snapshot_pin.html
 msgid "(optional)"
 msgstr "(optioneel)"
 
@@ -2115,8 +2143,8 @@ msgid "Changing a store in the documentation"
 msgstr "De opslag wijzigen, in de documentatie"
 
 #: src/web/templates/web/_confirm_save.html src/web/templates/web/config_editor.html
-#: src/web/templates/web/task_delete.html src/web/templates/web/task_form.html
-#: src/web/templates/web/transfer_review.html
+#: src/web/templates/web/snapshot_pin.html src/web/templates/web/task_delete.html
+#: src/web/templates/web/task_form.html src/web/templates/web/transfer_review.html
 msgid "Cancel"
 msgstr "Annuleren"
 
@@ -2334,6 +2362,10 @@ msgstr "Van"
 #: src/web/templates/web/_history.html src/web/templates/web/snapshot_list.html
 msgid "All tasks"
 msgstr "Alle taken"
+
+#: src/web/templates/web/_kept.html
+msgid "until you unpin it"
+msgstr "tot je hem losmaakt"
 
 #: src/web/templates/web/_kept.html
 #, python-format
@@ -2916,7 +2948,8 @@ msgstr "Algemeen"
 
 #: src/web/templates/web/base.html src/web/templates/web/snapshot_browse.html
 #: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
-#: src/web/templates/web/snapshots.html src/web/templates/web/task_space.html
+#: src/web/templates/web/snapshot_pin.html src/web/templates/web/snapshots.html
+#: src/web/templates/web/task_space.html
 msgid "Snapshots"
 msgstr "Snapshots"
 
@@ -3998,12 +4031,12 @@ msgstr "met de bron"
 
 #: src/web/templates/web/snapshot_list.html
 #, python-format
-msgid "Check or download %(name)s"
-msgstr "%(name)s controleren of downloaden"
+msgid "Check, pin or download %(name)s"
+msgstr "%(name)s controleren, vastzetten of downloaden"
 
 #: src/web/templates/web/snapshot_list.html
-msgid "Check or download"
-msgstr "Controleren of downloaden"
+msgid "Check, pin or download"
+msgstr "Controleren, vastzetten of downloaden"
 
 #: src/web/templates/web/snapshot_list.html
 msgid "Check against the remote store"
@@ -4024,6 +4057,14 @@ msgstr ""
 "klaar is."
 
 #: src/web/templates/web/snapshot_list.html
+msgid "Unpin, or change the note"
+msgstr "Losmaken, of de notitie wijzigen"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Pin"
+msgstr "Vastzetten"
+
+#: src/web/templates/web/snapshot_list.html
 msgid "Download as a zip"
 msgstr "Downloaden als zip"
 
@@ -4038,6 +4079,73 @@ msgstr "Bewaard"
 #: src/web/templates/web/snapshot_list.html src/web/templates/web/task_space.html
 msgid "The retention policy in the documentation"
 msgstr "Hoe lang snapshots worden bewaard, in de documentatie"
+
+#: src/web/templates/web/snapshot_pin.html
+#, python-format
+msgid "Pinned: %(name)s"
+msgstr "Vastgezet: %(name)s"
+
+#: src/web/templates/web/snapshot_pin.html
+#, python-format
+msgid "Pin %(name)s"
+msgstr "%(name)s vastzetten"
+
+#: src/web/templates/web/snapshot_pin.html
+msgid ""
+"A pinned snapshot stays in both stores until you unpin it, whatever the retention says. It keeps "
+"the space it takes."
+msgstr ""
+"Een vastgezette snapshot blijft in de lokale en de externe opslag tot je hem losmaakt, wat de "
+"bewaarregels ook zeggen. De ruimte die hij inneemt, blijft bezet."
+
+#: src/web/templates/web/snapshot_pin.html
+msgid ""
+"This is the snapshot of today. While it is pinned, the task makes no other backup today, by the "
+"schedule or by hand."
+msgstr ""
+"Dit is de snapshot van vandaag. Zolang hij vastgezet is, maakt de taak vandaag geen andere "
+"backup, niet volgens het schema en niet met de hand."
+
+#: src/web/templates/web/snapshot_pin.html
+msgid "Note"
+msgstr "Notitie"
+
+#: src/web/templates/web/snapshot_pin.html
+msgid "Such as: before the upgrade"
+msgstr "Bijvoorbeeld: voor de upgrade"
+
+#: src/web/templates/web/snapshot_pin.html
+msgid "Save the note"
+msgstr "Notitie opslaan"
+
+#: src/web/templates/web/snapshot_pin.html
+msgid "Pin the snapshot"
+msgstr "Snapshot vastzetten"
+
+#: src/web/templates/web/snapshot_pin.html
+msgid "Unpin"
+msgstr "Losmaken"
+
+#: src/web/templates/web/snapshot_pin.html
+#, python-format
+msgid "The retention then keeps it until %(day)s, by the numbers of the task as they are now."
+msgstr "De bewaarregels houden hem dan nog tot %(day)s, met de getallen die de taak nu heeft."
+
+#: src/web/templates/web/snapshot_pin.html
+msgid ""
+"No rule of the retention keeps this snapshot any more: once unpinned, the next backup removes it "
+"from both stores. Nothing brings it back."
+msgstr ""
+"Geen bewaarregel houdt deze snapshot nog: als je hem losmaakt, verwijdert de volgende backup hem "
+"uit de lokale en de externe opslag. Je krijgt hem niet meer terug."
+
+#: src/web/templates/web/snapshot_pin.html
+msgid "The next backup of today replaces it."
+msgstr "De volgende backup van vandaag vervangt hem."
+
+#: src/web/templates/web/snapshot_pin.html
+msgid "Unpin the snapshot"
+msgstr "Snapshot losmaken"
 
 #: src/web/templates/web/snapshot_restore.html
 #, python-format

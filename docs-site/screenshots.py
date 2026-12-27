@@ -294,6 +294,10 @@ def make_history(snapshots: dict[str, list[str]]) -> None:
                 log_db.add_task_run(_status(
                     task, start, not failed, kept,
                     message="ssh: connect to host laptop.example port 22: No route to host"))
+        # The one from before the taxes were tidied up
+        from backup_server import pins
+
+        pins.write(STORE / "documents", {snapshots["documents"][-6]: "before I tidied up"})
         # A run the server missed, and a restore and a check by hand
         log_db.add_missed_run("documents", (NOW - timedelta(days=2, hours=18)).timestamp(), "down")
         snap = snapshots["documents"][-2]
@@ -701,6 +705,7 @@ def screens(app) -> list[Screen]:
         Screen("changes", f"/snapshots/documents/compare?old={docs[-8]}&new={docs[-1]}",
                wait="#compare-result:not([hidden])"),
         Screen("restore", f"/snapshots/documents/{docs[-2]}/restore?path=taxes/2026"),
+        Screen("pin", f"/snapshots/documents/{docs[-6]}/pin"),
         Screen("check", f"/snapshots/nextcloud/checks/{id_check}"),
         Screen("editor", "/config/"),
         Screen("general", "/general/"),

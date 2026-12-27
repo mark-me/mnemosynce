@@ -42,7 +42,7 @@ While a backup runs, it writes to a folder named `.in-progress-<date>` in the ta
 ![The snapshots of a task, each with its menu, below finding a file, comparing two snapshots and what each snapshot added](../images/screens/snapshots-dark.webp#only-dark){ .screenshot loading=lazy }
 
 1. **Pick a task**: the tasks in your configuration, each with its number of snapshots and the newest.
-2. **Pick a snapshot**: the task's snapshots, newest first, with what each backup added where it was counted (see [where the space goes](space.md)), and how long the [retention policy](retention.md) keeps it: the rules that keep it and until when, or *Goes at the next backup*. A date on the [space page](space.md) of a task leads here too.
+2. **Pick a snapshot**: the task's snapshots, newest first, with what each backup added where it was counted (see [where the space goes](space.md)), and how long the [retention policy](retention.md) keeps it: the rules that keep it and until when, or *Goes at the next backup*. In its menu you can [pin](retention.md#pin-a-snapshot) it, so it stays. A date on the [space page](space.md) of a task leads here too.
 3. **Walk its folders**, as in a file manager: folders first, then files, with their size and when they were last changed. The path bar goes back up, and the snapshot button at the top opens the same folder in another snapshot.
 
 **:lucide-file-archive: Download** a file as it is, or a folder, a whole snapshot included, as a zip archive. A whole snapshot also downloads from its menu, **:lucide-ellipsis:**, in the list of snapshots. The archive is sent while it is written, so it starts at once and needs no room on the server, also for a folder of many gigabytes. Its files are stored as they are, not compressed. A zip archive keeps neither the owner nor the permissions of the files; to put files back with those, [restore them where they came from](#putting-a-file-back-where-it-came-from).
@@ -63,7 +63,7 @@ Only the snapshots are shown: never the `.in-progress-` or `.replaced-` folder o
 ![What each snapshot added, a bar per snapshot in the colour of the rule that keeps it, with the total per rule](../images/screens/snapshot-chart-dark.webp#only-dark){ .screenshot loading=lazy }
 
 - **The length** of a bar is what the snapshot added: the files that were new or changed since the snapshot before it, as in the *Added* column. A weekly or monthly bar is often longer than a daily one, as it covers the changes of more days.
-- **The colour** is the [rule](retention.md) that keeps the snapshot. When more than one does, it is the one that keeps it longest.
+- **The colour** is the [rule](retention.md) that keeps the snapshot. When more than one does, it is the one that keeps it longest. A [pinned](retention.md#pin-a-snapshot) snapshot has a colour of its own.
 - **Point at a bar**, tap it or go to it with Tab for its other figures: its size as a full copy, what deleting it would free, and until when it is kept.
 - **The oldest snapshot** holds everything for the first time. When its bar is more than three times as long as the next one, it is cut off, with a gap across it, so the others can still be told apart; the size next to it is the whole size.
 - **The totals**, next to the title, are what the snapshots of each rule added together. It is not what you would win without that rule: later snapshots share the files. What deleting one snapshot frees is with its bar, and on the [space page](space.md).

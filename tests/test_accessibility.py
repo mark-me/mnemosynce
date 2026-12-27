@@ -56,6 +56,8 @@ PAGES = {
     "browse": (DOCS + "2027-03-14/", "snapshots.browse"),
     "changes": (DOCS + "compare?old=2027-03-08&new=2027-03-15", "snapshots.compare"),
     "restore": (DOCS + "2027-03-14/restore?path=taxes/2026", "snapshots.restore"),
+    "pin": (DOCS + "2027-03-15/pin", "snapshots.pin"),
+    "pinned": (DOCS + "2027-03-10/pin", "snapshots.pin"),
     "check": ("/snapshots/nextcloud/checks/1", "snapshots.check_result"),
     "editor": ("/config/", "config_editor.editor"),
     "config-history": ("/config/history/", "config_editor.history_list"),
