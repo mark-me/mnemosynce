@@ -6,7 +6,7 @@ icon: lucide/folder-search
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.10.0](../roadmap.md#v1100) | Done | [#341](https://github.com/mark-me/mnemosynce/issues/341) | [Browse a snapshot](snapshot-browser.md), [Restore from the remote store](restore-from-the-remote-store.md), [Restoring files](../../user/restoring.md) |
+| [v1.10.0](../changelog.md#v1100) | Released | [#341](https://github.com/mark-me/mnemosynce/issues/341) | [Browse a snapshot](snapshot-browser.md), [Restore from the remote store](restore-from-the-remote-store.md), [Restoring files](../../user/restoring.md) |
 
 ## Why
 
