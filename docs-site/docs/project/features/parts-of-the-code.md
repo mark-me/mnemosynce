@@ -6,7 +6,7 @@ icon: lucide/component
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.12.0](../roadmap.md#v1120) | Planned | [#459](https://github.com/mark-me/mnemosynce/issues/459) | [One place for each thing in the code](one-place-in-the-code.md), [Architecture](../../developer/architecture.md) |
+| [v1.12.0](../roadmap.md#v1120) | In progress | [#459](https://github.com/mark-me/mnemosynce/issues/459) | [One place for each thing in the code](one-place-in-the-code.md), [Architecture](../../developer/architecture.md) |
 
 ## Why
 
