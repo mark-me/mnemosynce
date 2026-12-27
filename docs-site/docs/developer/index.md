@@ -38,6 +38,8 @@ mnemosynce/
 │   │   ├── settings_copy.py           # The copy of the settings on the remote store
 │   │   ├── check.py                   # Checks a snapshot against the remote store or the source
 │   │   ├── trial.py                   # Fetches a few files from the remote store and compares them
+│   │   ├── trial_run.py               # How a trial runs, whatever it tries
+│   │   ├── settings_trial.py          # Fetches the copy of the settings and opens it
 │   │   ├── sqlite_trial.py            # Which files of a snapshot are SQLite databases, and whether a copy of one is sound
 │   │   ├── stop.py                    # Stops a run that is going, from the web UI
 │   │   ├── mail_server.py             # Gmail or any SMTP server, from the environment

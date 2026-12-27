@@ -137,6 +137,18 @@ _TEXTS = (
     N_("the login may not read there"),
     N_("A run of task '%(task)s' is going, from the command line: nothing was tried. "
        "Try again when it has finished."),
+    # The copy of the settings in a trial (backup_server.settings_trial)
+    N_("There is no copy of the settings on the remote store yet, so there is nothing to try."),
+    N_("The copy of the settings on the remote store still has the recovery password before this "
+       "one, so there is nothing to try until the next copy."),
+    N_("The copy of the settings is missing on the remote store. The next backup sends a new "
+       "one."),
+    N_("The copy of the settings on the remote store does not open: %(error)s"),
+    N_("The copy of the settings could not be fetched from the remote store: %(error)s"),
+    N_("The copy of the settings came back and opens, but there is no task in it: look at the "
+       "configuration."),
+    N_("The copy of the settings came back and opens: %(tasks)s, %(keys)s and %(runs)s"),
+    N_("the file %(file)s is not there, so its drive may not be mounted"),
     # An SQLite database in a trial (backup_server.sqlite_trial)
     N_("%(name)s opens and is sound: %(tables)s, %(size)s"),
     N_("%(name)s opens and is sound: %(tables)s, %(size)s. It is too large to fetch, so the one "
@@ -317,9 +329,11 @@ _VALUES = {
     "files": r"[\d,]+ files?",
     "free": r"[\d,.]+ (?:bytes|kB|MB|GB|TB)",
     "found": r"[Nn]o difference found so far|\d+ differences?: [^;.]+",
+    "keys": r"\d+ SSH keys?",
     "later": r"\d{4}-\d\d-\d\d",
     "reason": r"there is no such file|it is a folder|Mnemosynce may not read it|"
               r"it could not be read as text",
+    "runs": r"\d+ runs?",
     "same": r"[^;]+ the same already",
     "security": r"SSL|STARTTLS",
     "server": r"\S+:\d+",
@@ -428,6 +442,17 @@ def _tasks(text: str) -> str:
                     count=number(_amount(text)))
 
 
+def _keys(text: str) -> str:
+    return ngettext("%(count)s SSH key", "%(count)s SSH keys", _amount(text),
+                    count=number(_amount(text)))
+
+
+def _runs(text: str) -> str:
+    # i18n: runs of a task that are in the history
+    return ngettext("%(count)s run", "%(count)s runs", _amount(text),
+                    count=number(_amount(text)))
+
+
 def _where(text: str) -> str:
     return _("this machine") if text == "this machine" else text
 
@@ -461,7 +486,8 @@ def _error(text: str) -> str:
 _SHOWN = {"before": _before, "count": lambda text: number(int(text)), "damaged": _damaged,
           "databases": _databases, "dump": _dump, "error": _error, "figure": _figure,
           "files": _files, "found": _found, "free": _size,
-          "reason": _reason, "same": _same, "settings": _settings, "size": _size,
+          "keys": _keys, "reason": _reason, "runs": _runs, "same": _same,
+          "settings": _settings, "size": _size,
           "tables": _tables, "tasks": _tasks, "where": _where}
 
 

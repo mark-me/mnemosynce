@@ -545,6 +545,42 @@ msgid "A run of task '%(task)s' is going, from the command line: nothing was tri
 msgstr ""
 
 #: src/backup_server/messages.py
+msgid "There is no copy of the settings on the remote store yet, so there is nothing to try."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "The copy of the settings on the remote store still has the recovery password before this one, so there is nothing to try until the next copy."
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "The copy of the settings is missing on the remote store. The next backup sends a new one."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The copy of the settings on the remote store does not open: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The copy of the settings could not be fetched from the remote store: %(error)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "The copy of the settings came back and opens, but there is no task in it: look at the configuration."
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "The copy of the settings came back and opens: %(tasks)s, %(keys)s and %(runs)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "the file %(file)s is not there, so its drive may not be mounted"
+msgstr ""
+
+#: src/backup_server/messages.py
 #, python-format
 msgid "%(name)s opens and is sound: %(tables)s, %(size)s"
 msgstr ""
@@ -1272,6 +1308,21 @@ msgstr ""
 #, python-format
 msgid "%(count)s task"
 msgid_plural "%(count)s tasks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s SSH key"
+msgid_plural "%(count)s SSH keys"
+msgstr[0] ""
+msgstr[1] ""
+
+#. runs of a task that are in the history
+#: src/backup_server/messages.py
+#, python-format
+msgid "%(count)s run"
+msgid_plural "%(count)s runs"
 msgstr[0] ""
 msgstr[1] ""
 

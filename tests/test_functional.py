@@ -33,6 +33,7 @@ from backup_server.look import look
 from backup_server.remote_download import Download
 from backup_server.remote_restore import RemoteRestore, fetch_in
 from backup_server.restore import Restore
+from backup_server.settings_trial import SettingsTrial
 from backup_server.snapshot_entries import NotInSnapshot
 from backup_server.stop import StopSignal
 from backup_server.store_marker import MARKER
@@ -490,6 +491,15 @@ def test_the_copy_of_the_settings_goes_to_the_remote_store(ssh_server, tmp_path)
     payload = export_file.unpack(export_file.decrypt(got.read_bytes(), "correct horse battery",
                                                      app_version()))
     assert payload.manifest["tasks"] == ["docs"]
+
+    def tried() -> dict:
+        return SettingsTrial(data, ssh_server.location(store), ssh_server.ssh_config).run()
+
+    status = tried()
+    assert status["success"] and status["tasks"] == 1, status["message"]
+    ssh_server.sh(f"echo damage >> '{store}/{kept.name}'")
+    status = tried()
+    assert status["faults"] == 1 and "does not open" in status["message"]
 
 
 def test_a_remote_source_whose_drive_is_not_mounted_makes_no_snapshot(ssh_server, tmp_path):

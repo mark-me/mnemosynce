@@ -29,7 +29,7 @@ A backup is only as good as the restore. The [monthly check](../../user/checking
 - **A few files per task, chosen anew each time** from the newest snapshot on the remote store: at most 20, and at most 100 MB together. A large file is passed over while there are smaller ones.
 - **Each file is compared with the snapshot here**, by its content. A file that differs, is missing or cannot be read is a failure, and is named.
 - **The SQLite databases are tried as well**, see [below](#databases).
-- **The copy of the settings is tried as well**, when there is one: it is fetched and opened with the key that is kept here, and what it holds is counted. Nothing in it is used.
+- **The copy of the settings is tried as well**, when there is one: it is fetched and opened with the key that is kept here, and what it holds is counted. Nothing in it is used. One without a task in it is a failure too. After a change of the recovery password or of the remote store there is nothing to try until the next copy.
 - **It is part of the monthly check**: `monthly_check: false` switches off both. The button works all the same.
 - **A failure is told as one of the check is**: by email and with a notification, at once.
 - **It waits for a backup** and holds one off, as a check does. It can be stopped.
