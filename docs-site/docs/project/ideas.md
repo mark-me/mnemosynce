@@ -34,10 +34,7 @@ Bringing back the whole server is where [version 2](roadmap.md#v200) is heading.
 ## 📬 Being told {#being-told}
 
 - **Metrics** for Prometheus: run times, sizes and results per task
-- <span id="unusual-changes"></span>**An alarm when a backup changes in an unusual way**, such as *12,400 of your 48,000 photos are gone since yesterday*. A backup of a folder that was emptied by mistake succeeds like any other, and by the time someone notices, the daily snapshots from before are gone. It is meant for [version 2](roadmap.md#v200). To look at first:
-    - It tells you by email and with a notification, and the old snapshots of that task are not removed until you say that the change is right
-    - A false alarm is the largest risk, such as after tidying up the photos yourself. So it starts with files that disappeared in large numbers; files that all changed at once, as ransomware does, can come later
-    - While the old snapshots stay, the store fills up faster, so the warning for a full store has to say why
+- <span id="all-changed-at-once"></span>**An alarm when very many files changed at once**, as ransomware does. It goes further than [the alarm for files that are gone](features/unusual-changes.md), and is harder to tell from a change you made yourself, such as new tags in all your photos
 
 ## 🗑️ Considered and dropped
 
