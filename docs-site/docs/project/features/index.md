@@ -91,4 +91,5 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.10.0 | [Restore from the remote store](restore-from-the-remote-store.md) | Released | [#342](https://github.com/mark-me/mnemosynce/issues/342) |
 | v1.11.0 | [The settings on the remote store](settings-on-the-remote-store.md) | Done | [#344](https://github.com/mark-me/mnemosynce/issues/344) |
 | v1.11.0 | [Try a restore](try-a-restore.md) | Planned | [#345](https://github.com/mark-me/mnemosynce/issues/345) |
+| v1.12.0 | [An alarm for unusual changes](unusual-changes.md) | Planned | [#446](https://github.com/mark-me/mnemosynce/issues/446) |
 | None | [More than one remote store](more-remote-stores.md) | Not planned | [#195](https://github.com/mark-me/mnemosynce/issues/195) |

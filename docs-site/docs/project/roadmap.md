@@ -21,6 +21,12 @@ What a new server needs is on the remote store before the old one is gone, and M
 - ✅ An encrypted copy of the settings and the keys on the remote store, kept up to date by itself · [Design](features/settings-on-the-remote-store.md) · [#344](https://github.com/mark-me/mnemosynce/issues/344)
 - Try a restore each month, with a few files of each task, its SQLite databases and the copy of the settings · [Design](features/try-a-restore.md) · [#345](https://github.com/mark-me/mnemosynce/issues/345)
 
+### 🚨 v1.12.0 · Notice it in time {#v1120}
+
+A backup copies what is there, also when half of it is gone. Mnemosynce tells you, and keeps the old snapshots until you have looked.
+
+- An alarm when many files are gone since the backup before, with the old snapshots kept until you say that it is right · [Design](features/unusual-changes.md) · [#446](https://github.com/mark-me/mnemosynce/issues/446)
+
 ### 📌 Not planned yet {#not-planned}
 
 - Translate in the browser, on Weblate, next to translating by pull request; waits for an account there · [Design](features/help-with-translations.md#weblate) · [#418](https://github.com/mark-me/mnemosynce/issues/418)
@@ -39,8 +45,6 @@ The [known issues](known-issues.md) without a release:
 - **Someone else in the house can do it too**, with a [recovery plan](ideas.md#recovery-plan) on paper that says where the backups are and how to get the files back, also without Mnemosynce.
 
 Next to that, version 2 is to take less space for **large files that change a little each day**, such as the disk of a virtual machine: it keeps only the parts that changed, on a file system where files can share their parts, such as Btrfs. The [idea](ideas.md#share-unchanged-parts) says what to look at first.
-
-It is also to **raise an alarm when a backup changes in an unusual way**, such as when a large part of your photos is gone since yesterday, and to keep the old snapshots until you say that the change is right. The [idea](ideas.md#unusual-changes) says what to look at first.
 
 This is a point on the horizon, not a plan with a date: it gets its design and its issues when it comes near, and releases with other things can come in between. The snapshots stay [plain folders](decisions.md#d1), and a configuration and snapshots of version 1 keep working in version 2. Should something that [stays stable](../user/updating.md#what-stays-stable) have to change after all, version 2 is the place for it.
 

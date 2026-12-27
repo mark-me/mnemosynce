@@ -161,6 +161,9 @@ nav = [
         { "The settings on the remote store" = "project/features/settings-on-the-remote-store.md" },
         { "Try a restore"                = "project/features/try-a-restore.md" },
       ]},
+      { "v1.12.0 · Notice it in time" = [
+        { "An alarm for unusual changes" = "project/features/unusual-changes.md" },
+      ]},
       { "Not planned" = [
         { "More than one remote store"   = "project/features/more-remote-stores.md" },
       ]},
