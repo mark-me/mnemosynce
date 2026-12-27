@@ -392,12 +392,13 @@ def check_result(task: str, id_check: int):
 # Pinning a snapshot
 # ----------------------------------------------------------------------------
 
-def _snapshot_dir(task: str, snapshot: str) -> Path:
-    """The folder of a snapshot that is there; 404 for another."""
-    task_dir = _task_dir(task)
-    if snapshot not in browser.snapshots(task_dir):
+def _snapshot(task_dir: Path, snapshot: str) -> str:
+    """The name of a snapshot that is there; 404 for another."""
+    names = browser.snapshots(task_dir)
+    if snapshot not in names:
         abort(404)
-    return task_dir / snapshot
+    # The name as the folder has it, not as asked for
+    return names[names.index(snapshot)]
 
 
 @bp.route("/<task>/<snapshot>/pin")
@@ -406,36 +407,37 @@ def _snapshot_dir(task: str, snapshot: str) -> Path:
 def pin(task: str, snapshot: str):
     """What pinning the snapshot means, with its note; of a pinned one also what unpinning it
     does."""
-    folder = _snapshot_dir(task, snapshot)
+    task_dir = _task_dir(task)
+    name = _snapshot(task_dir, snapshot)
     try:
-        note = pins.read(folder.parent).get(folder.name)
+        note = pins.read(task_dir).get(name)
     except pins.PinsError:
-        return redirect(url_for("snapshots.task", task=folder.parent.name))   # says why
+        return redirect(url_for("snapshots.task", task=task_dir.name))   # says why
     config = read_config(current_app)
-    policy = policy_of(config, task_named(config, folder.parent.name))
-    kept = retention(browser.snapshots(folder.parent), policy)[folder.name]
-    return render_template("web/snapshot_pin.html", task=folder.parent.name,
-                           snapshot=folder.name, note=note, until=kept["until"],
-                           today=folder.name == date.today().isoformat(),
+    policy = policy_of(config, task_named(config, task_dir.name))
+    kept = retention(browser.snapshots(task_dir), policy)[name]
+    return render_template("web/snapshot_pin.html", task=task_dir.name,
+                           snapshot=name, note=note, until=kept["until"],
+                           today=name == date.today().isoformat(),
                            longest=pins.LONGEST_NOTE)
 
 
 def _change_pin(task: str, snapshot: str, note: str | None, done: str):
     """Pin the snapshot with *note*, or unpin it with None. Not while a run of the task goes on:
     it may be at its retention, or about to replace the snapshot of today."""
-    folder = _snapshot_dir(task, snapshot)
-    task_dir = folder.parent
+    task_dir = _task_dir(task)
+    name = _snapshot(task_dir, snapshot)
     try:
         with hold_task_lock(task_dir) as locked:
             if not locked:
                 flash(_("A backup, a restore or a check of this task is running; try again when "
                         "it has finished."), "warning")
-                return redirect(url_for("snapshots.pin", task=task_dir.name, snapshot=folder.name))
-            _snapshot_dir(task, snapshot)      # a run that just ended may have removed it
+                return redirect(url_for("snapshots.pin", task=task_dir.name, snapshot=name))
+            _snapshot(task_dir, name)          # a run that just ended may have removed it
             pinned = pins.read(task_dir)
-            pinned.pop(folder.name, None)
+            pinned.pop(name, None)
             if note is not None:
-                pinned[folder.name] = pins.note_of(note)
+                pinned[name] = pins.note_of(note)
             pins.write(task_dir, pinned)
             flash(done, "success")
     except pins.PinsError:
