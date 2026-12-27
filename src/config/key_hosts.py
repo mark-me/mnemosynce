@@ -13,10 +13,10 @@ A host is matched as ssh is given it: the name or address in ``user@host:``.
 """
 
 import json
-import os
 import re
-import tempfile
 from pathlib import Path
+
+from .files import write_whole
 
 FILE = "key_hosts.json"
 # The key that is made for the remote store on the Machines page and in the setup wizard
@@ -56,14 +56,7 @@ def save(ssh_dir: Path, ties: dict[str, list[str]]) -> None:
     """Write the ties, leaving out keys with no hosts; atomically, so ssh
     never reads half a file."""
     ties = {name: sorted(set(hosts)) for name, hosts in ties.items() if hosts}
-    fd, tmp = tempfile.mkstemp(dir=ssh_dir, prefix=f".{FILE}.")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump(ties, fh, indent=2, sort_keys=True)
-        os.replace(tmp, Path(ssh_dir) / FILE)
-    except BaseException:
-        Path(tmp).unlink(missing_ok=True)
-        raise
+    write_whole(Path(ssh_dir) / FILE, json.dumps(ties, indent=2, sort_keys=True).encode())
 
 
 def tie(ssh_dir: Path, name: str, hosts: list[str]) -> None:
@@ -124,18 +117,9 @@ def ssh_config(ssh_dir: Path, known_hosts: Path) -> str:
 def write_ssh_config(ssh_dir: Path) -> None:
     """Write ``ssh_config`` in ``ssh_dir`` from the keys there and their hosts.
 
-    Written to a temporary file and renamed over the old one: a backup that
-    starts ssh meanwhile reads either the old or the new config, never a
-    half-written one. The rename is atomic within one directory.
+    Written whole: a backup that starts ssh meanwhile reads either the old or
+    the new config, never a half-written one.
     """
     ssh_dir = Path(ssh_dir)
     content = ssh_config(ssh_dir, ssh_dir / "known_hosts")
-    fd, tmp_name = tempfile.mkstemp(dir=ssh_dir, prefix=".ssh_config.", suffix=".tmp")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(content)
-        os.chmod(tmp_name, 0o644)
-        os.replace(tmp_name, ssh_dir / "ssh_config")
-    except BaseException:
-        Path(tmp_name).unlink(missing_ok=True)
-        raise
+    write_whole(ssh_dir / "ssh_config", content.encode(), 0o644)

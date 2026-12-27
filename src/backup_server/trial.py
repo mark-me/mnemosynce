@@ -24,8 +24,17 @@ from pathlib import Path
 
 from .backup_task import hold_task_lock
 from .check import DIFFERENT, MISSING, UNREADABLE, size_text, synced
-from .remote import remote, why_not_used
-from .remote_restore import FETCHED, STALL_LIMIT, fetch_in, remove_fetched, room_free, room_needed
+from .remote import remote, rsync_place, why_not_used
+from .remote_restore import (
+    FETCHED,
+    STALL_LIMIT,
+    fetch_in,
+    no_folder,
+    remove_fetched,
+    room_free,
+    room_needed,
+    too_little_room,
+)
 from .remote_snapshots import CannotLook, present, snapshots
 from .restore import Count, files_text, rsync_reason, rsync_ssh_command
 from .snapshot_entries import NotInSnapshot
@@ -37,7 +46,7 @@ from .sqlite_trial import (
     look,
     printable,
 )
-from .trial_run import Ended, NothingToTry, TrialRun
+from .trial_run import Ended, NothingToTry, TrialRun, cannot_look
 
 logger = logging.getLogger(__name__)
 
@@ -202,7 +211,7 @@ class Trial(TrialRun):
         try:
             there = snapshots(self.dir_remote, self.task, self.ssh_config_file, self._stop).names
         except (CannotLook, PermissionError) as exc:
-            raise self._cannot_look(exc) from exc
+            raise cannot_look(exc) from exc
         if not there:
             raise NothingToTry(f"There is no snapshot of {self.task} on the remote store yet, so "
                                 "there is nothing to try.")
@@ -268,9 +277,7 @@ class Trial(TrialRun):
         """An empty folder to fetch to, when there is room for it."""
         free = self._empty_folder()
         if (needed := _needed(chosen)) > free:
-            raise Ended(f"There is too little room in {self.folder} to fetch it from the "
-                         f"remote store: it needs {size_text(needed)}, and {size_text(free)} "
-                         "is free. Nothing was changed.")
+            raise Ended(too_little_room(self.folder, needed, free))
 
     def _empty_folder(self) -> int:
         """Make the folder to fetch to, without what was in it. Returns how much room there is."""
@@ -279,25 +286,22 @@ class Trial(TrialRun):
             (self.folder / FETCHED).mkdir(mode=0o700)
             return room_free(self.folder)
         except OSError as exc:
-            raise Ended(f"Could not make a folder in {self.folder} to fetch to: "
-                         f"{exc.strerror or exc}. Nothing was changed.") from exc
+            raise Ended(no_folder(self.folder, exc)) from exc
 
     def _fetch(self, snapshot: str, paths: list[str]) -> None:
         """Fetch the files. What does not come is for ``_compare()``."""
-        there = remote(self.dir_remote)
-        folder = f"{there.login}:{there.path}" if there else self.dir_remote
         # The paths go in a list, as rsync would read a * in an argument as a pattern
         cmd = ["rsync", "-a", "--numeric-ids", "--chmod=u+rwX", f"--timeout={STALL_LIMIT}",
                "--files-from=-", "--from0", "--no-implied-dirs",
-               *(["-e", rsync_ssh_command(self.ssh_config_file)] if there else []),
-               f"{folder.rstrip('/')}/{self.task}/{snapshot}/", f"{self.folder / FETCHED}/"]
+               *(["-e", rsync_ssh_command(self.ssh_config_file)]
+                 if remote(self.dir_remote) else []),
+               rsync_place(self.dir_remote, self.task, snapshot, ""), f"{self.folder / FETCHED}/"]
         logger.info("Fetching %s from %s", files_text(len(paths)), cmd[-2])
         names = b"".join(b"./" + os.fsencode(path) + b"\0" for path in paths)
         try:
             result = self._stop.run(cmd, input=names)
         except OSError as exc:
-            raise Ended(f"Could not look on the remote store: {exc.strerror or exc}. "
-                         "Nothing was changed.") from exc
+            raise cannot_look(exc.strerror or str(exc)) from exc
         self._stop.check()
         said = result.stderr.decode("utf-8", "replace")
         for line in filter(None, said.splitlines()):
@@ -337,7 +341,7 @@ class Trial(TrialRun):
             except NotInSnapshot:
                 there = set()
             except (CannotLook, PermissionError) as exc:
-                raise self._cannot_look(exc) from exc
+                raise cannot_look(exc) from exc
             found |= {path: UNREADABLE if at in there else MISSING
                       for at, path in enumerate(gone)}
         return found
@@ -367,11 +371,6 @@ class Trial(TrialRun):
             text = (f"{files_text(s['files'])} came back from snapshot {s['snapshot']}, "
                     f"{'the same as here' if s['files'] == 1 else 'all the same as here'}")
         return f"{text}; {databases}" if databases else text
-
-    @staticmethod
-    def _cannot_look(exc: Exception) -> Ended:
-        why = "the login may not read there" if isinstance(exc, PermissionError) else exc
-        return Ended(f"Could not look on the remote store: {why}. Nothing was changed.")
 
     def _tidy(self) -> None:
         try:

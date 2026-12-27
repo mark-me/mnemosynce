@@ -7,7 +7,17 @@ that ended is in the next report of a run, or in the weekly summary
 
 from email.mime.multipart import MIMEMultipart
 
-from .check import ADDED, CHANGED, DAMAGED, DIFFERENT, EXTRA, MISSING, REMOTE, REMOVED
+from .check import (
+    ADDED,
+    CHANGED,
+    DAMAGED,
+    DIFFERENT,
+    EXTRA,
+    MISSING,
+    REMOTE,
+    REMOVED,
+    UNREADABLE,
+)
 from .email_message import make_message
 from .language import N_, _, ngettext, unix_moment
 from .messages import translated
@@ -32,6 +42,8 @@ _KINDS = {
     ADDED: N_("added"),
     # i18n: a file that is no longer in the source
     REMOVED: N_("removed"),
+    # i18n: a file that is on the remote store and did not come back
+    UNREADABLE: N_("not readable"),
 }
 
 
@@ -58,6 +70,12 @@ def describe_checks(checks: list[dict]) -> list[dict]:
             "text": translated(check.get("message")),
         })
     return lines
+
+
+def listed(differences: list[dict]) -> list[dict]:
+    """The differences that an email lists, each with what it is in the language in use."""
+    return [{"kind": _(_KINDS.get(one["kind"], one["kind"])), "path": one["path"]}
+            for one in differences[:LISTED_IN_EMAIL]]
 
 
 def needs_email(check: dict) -> bool:
@@ -108,9 +126,7 @@ def compose(checks: list[dict], sender: str, recipients: list[str]) -> MIMEMulti
     lines = []
     for check, line in zip(checks, describe_checks(checks), strict=True):
         differences = check.get("differences") or []
-        listed = [{"kind": _(_KINDS.get(d["kind"], d["kind"])), "path": d["path"]}
-                  for d in differences[:LISTED_IN_EMAIL]]
-        lines.append({**line, "differences": listed,
+        lines.append({**line, "differences": listed(differences),
                       "unlisted": max(0, len(differences) - LISTED_IN_EMAIL)
                       + (check.get("more") or 0)})
     return make_message("check", subject(checks), sender, recipients, checks=lines)

@@ -6,8 +6,6 @@ and those of the large files in ``web.large_in_source``. ``look_in(task)`` gives
 ``static/js/look_in_source.js`` shows on the task form.
 """
 
-from pathlib import Path
-
 from flask import current_app
 
 from backup_server import proposals
@@ -21,6 +19,7 @@ from web.i18n import _, language, ngettext
 from web.large_in_source import SHOWN as LARGE_SHOWN
 from web.large_in_source import as_disks, in_snapshots
 from web.messages import stored
+from web.snapshot_stores import ssh_config
 from web.task_form import before_fields
 
 #: The most databases and apps that a page shows
@@ -58,9 +57,8 @@ def look_in(task: dict, saved_as: str | None = None) -> dict | None:
     if not (remote(source) or source.startswith("/")):
         return None
     config = read_config(current_app)
-    ssh_config = Path(current_app.config["SSH_CONFIG_PATH"])
     result = look(task, [str(config[store]) for store in ("dir_backup_local", "dir_backup_remote")
-                         if config.get(store)], ssh_config if ssh_config.exists() else None)
+                         if config.get(store)], ssh_config())
     large = in_snapshots(task, saved_as)
     if large is None:
         large = as_disks(task, result.disks)

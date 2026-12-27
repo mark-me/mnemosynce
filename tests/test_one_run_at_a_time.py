@@ -31,7 +31,7 @@ from backup_server.check import REMOTE, SOURCE, Check
 from backup_server.database import LogDB
 from backup_server.restore import Restore
 from backup_server.trial import Trial
-from web import missed_runs, monthly_check, runs, scheduler
+from web import missed_runs, monthly_check, run_kinds, runs, scheduler
 from web.dashboard_data import get_task_history
 from web.run_state import state
 
@@ -169,7 +169,7 @@ def bench(app, client, tmp_path, monkeypatch):
     monkeypatch.setattr(Restore, "run", restore)
     monkeypatch.setattr(Trial, "run", trial)
     monkeypatch.setattr(monthly_check, "trials", lambda *_args, **_more: [])
-    monkeypatch.setattr(monthly_check, "tell_checks", lambda app, statuses: False)
+    monkeypatch.setattr(run_kinds, "tell_checks", lambda app, statuses: False)
     yield bench
     bench.error = None
     bench.end()

@@ -11,11 +11,12 @@ from pathlib import Path
 from config.version import app_version
 
 from .export_file import ExportError, decrypt, unpack
-from .remote import remote, why_not_used
+from .remote import remote, rsync_place, why_not_used
+from .remote_restore import STALL_LIMIT
 from .restore import rsync_reason, rsync_ssh_command
-from .settings_copy import STALL_LIMIT, Kept, NoAnswer, in_store, load, one_at_a_time
+from .settings_copy import Kept, NoAnswer, in_store, load, one_at_a_time
 from .store_marker import MARKER
-from .trial_run import Ended, NothingToTry, TrialRun
+from .trial_run import Ended, NothingToTry, TrialRun, cannot_look
 
 # $2 is the name of the copy. The last line says whether it can be fetched
 _LOOK = f"""
@@ -99,23 +100,21 @@ class SettingsTrial(TrialRun):
         """The copy on the remote store; None when it is not there."""
         if reason := why_not_used(self.dir_remote):
             raise Ended(reason)
-        there = remote(self.dir_remote)
-        folder = there.path if there else self.dir_remote
         ssh = self.ssh_config_file
         try:
             found = in_store(self.dir_remote, _LOOK, [kept.name], ssh, self._stop)
         except NoAnswer as exc:
-            raise _cannot_look(str(exc)) from exc
+            raise cannot_look(exc) from exc
         if found == "gone":
             return None
         if found == "missing":
-            raise _cannot_look(f"the file {MARKER} is not there, so its drive may not be mounted")
+            raise cannot_look(f"the file {MARKER} is not there, so its drive may not be mounted")
         if found == "unread":
-            raise _cannot_look("the login may not read there")
+            raise cannot_look(PermissionError())
         with tempfile.TemporaryDirectory() as tmp:
             cmd = ["rsync", f"--timeout={STALL_LIMIT}",
-                   *(["-e", rsync_ssh_command(ssh)] if there else []),
-                   f"{f'{there.login}:' if there else ''}{folder.rstrip('/')}/{kept.name}",
+                   *(["-e", rsync_ssh_command(ssh)] if remote(self.dir_remote) else []),
+                   rsync_place(self.dir_remote, kept.name),
                    f"{tmp}/"]
             try:
                 result = self._stop.run(cmd, text=True, errors="replace")
@@ -125,10 +124,6 @@ class SettingsTrial(TrialRun):
                 return (Path(tmp) / kept.name).read_bytes()
             except OSError as exc:
                 raise _not_fetched(exc.strerror or str(exc)) from exc
-
-
-def _cannot_look(error: str) -> Ended:
-    return Ended(f"Could not look on the remote store: {error}. Nothing was changed.")
 
 
 def _not_fetched(error: str) -> Ended:

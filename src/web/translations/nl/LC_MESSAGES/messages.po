@@ -489,10 +489,6 @@ msgstr "Blijft in de backup zodra je de taak opslaat, en wordt niet opnieuw gevr
 msgid "Another run is going; try again when it has finished."
 msgstr "Er loopt al iets anders; probeer het opnieuw als dat klaar is."
 
-#: src/web/messages.py
-msgid "The copy of the settings"
-msgstr "De kopie van de instellingen"
-
 #: src/web/missed_runs.py
 msgid "the server was not running"
 msgstr "de server stond uit"

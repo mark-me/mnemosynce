@@ -489,10 +489,6 @@ msgstr ""
 msgid "Another run is going; try again when it has finished."
 msgstr ""
 
-#: src/web/messages.py
-msgid "The copy of the settings"
-msgstr ""
-
 #: src/web/missed_runs.py
 msgid "the server was not running"
 msgstr ""

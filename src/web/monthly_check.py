@@ -1,4 +1,4 @@
-"""The monthly check, and the email about a check that found a fault.
+"""The monthly check: when it runs, and what it does.
 
 On the first night of every month the newest snapshot of each task that is
 on the remote store is checked against it (``backup_server.check``), one
@@ -8,23 +8,19 @@ while another run holds the run slot. After it a restore of each task is tried
 (``web.trials``). ``monthly_check: false`` at the top of the configuration
 switches off both.
 
-A check that finds a fault, or a monthly check that could not be done, is
-told at once, by email and with a notification (``web.tell``); every check that
-ended is in the next report of a run, or in the weekly summary.
+Which checks they are, and what is told of them, is in ``web.checks``.
 """
 
 import logging
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from backup_server.check import REMOTE, Check, synced
-from backup_server.check_report import compose, needs_email, notice
 from backup_server.config_file import task_cron
 from backup_server.database import LogDB
-from web import snapshot_browser as browser
+from web import runs
+from web.checks import monthly_checks
 from web.clock import server_zone
 from web.config_file import read_config
-from web.tell import tell
 from web.trials import trials
 
 logger = logging.getLogger(__name__)
@@ -131,34 +127,6 @@ def _crons(config: dict) -> list[str]:
     return found
 
 
-def monthly_checks(app, config: dict | None = None) -> list[Check]:
-    """The checks of the monthly check: per task with snapshots, the newest
-    that is on the remote store, or else the newest, which the check then
-    says was not sent yet."""
-    config = read_config(app) if config is None else config
-    store, remote = config.get("dir_backup_local"), config.get("dir_backup_remote")
-    if not isinstance(store, str) or not isinstance(remote, str):
-        return []
-    ssh_config = Path(app.config["SSH_CONFIG_PATH"])
-    checks = []
-    for task in config.get("tasks") or []:
-        if not isinstance(task, dict) or not isinstance(task.get("name"), str) \
-                or not isinstance(task.get("dir_source"), str):
-            continue
-        task_dir = Path(store) / task["name"]
-        found = browser.snapshots(task_dir)
-        if not found:
-            continue
-        sent = synced(task_dir, remote, task["name"])
-        snapshot = next((s for s in found if s in sent), found[0])
-        checks.append(Check(
-            task=task["name"], snapshot=snapshot, against=REMOTE, task_dir=task_dir,
-            dir_source=task["dir_source"], dir_remote=remote,
-            ssh_config_file=ssh_config if ssh_config.is_file() else None, monthly=True,
-        ))
-    return checks
-
-
 def run_monthly_check(app, check: bool = True) -> None:
     """Check the newest snapshot of each task against the remote store, and then try a restore of
     each, waiting for the run slot as a scheduled backup does.
@@ -166,8 +134,6 @@ def run_monthly_check(app, check: bool = True) -> None:
     Args:
         check: False to try a restore alone, as the check began before a restart.
     """
-    from web import runs
-
     config = read_config(app)
     if not enabled(config):
         return
@@ -191,18 +157,3 @@ def _began(app, midnight: datetime) -> tuple[bool, bool]:
     since = midnight.timestamp()
     with LogDB(str(db)) as log_db:
         return log_db.monthly_check_since(since), log_db.trials.monthly_since(since)
-
-
-def tell_checks(app, statuses: list[dict]) -> bool:
-    """Tell about the checks of *statuses* that need it (``needs_email``) at once.
-
-    Returns:
-        True when an email or notification was sent.
-    """
-    urgent = [s for s in statuses if needs_email(s)]
-    if not urgent:
-        return False
-    config = read_config(app)
-    return tell(app, config, "snapshot check",
-                lambda sender, recipients: compose(urgent, sender, recipients),
-                lambda: notice(urgent))

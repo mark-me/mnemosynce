@@ -19,8 +19,8 @@ from backup_server.run_warning import failed_run
 from tests.helpers import make_step, make_task_status
 from web import store as store_module
 from web import weekly_summary
+from web.checks import tell_checks
 from web.config_save import config_errors
-from web.monthly_check import tell_checks
 from web.stale import REPEAT_SECONDS, check_stale
 from web.store import check_one
 

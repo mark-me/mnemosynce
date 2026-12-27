@@ -80,6 +80,7 @@ mnemosynce/
 │       ├── clock.py                   # The server's time zone, for schedules and pages
 │       ├── missed_runs.py             # Heartbeat, interrupted and missed runs
 │       ├── monthly_check.py           # Plans the monthly check of the snapshots, and the trials after it
+│       ├── checks.py                  # What the monthly check checks, and tells of a check that found a fault
 │       ├── trials.py                  # What is tried of a restore, and what the pages say of it
 │       ├── weekly_summary.py          # When the weekly summary goes out
 │       ├── stale.py                   # Which tasks are late, and the warning

@@ -20,7 +20,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from .check import size_text
-from .remote import remote, why_not_used
+from .remote import remote, rsync_place, why_not_used
 from .remote_snapshots import CannotLook, measure
 from .restore import STEP, Count, Restore, files_text, rsync_reason, rsync_ssh_command
 from .snapshot_entries import NotInSnapshot, split_path
@@ -34,7 +34,7 @@ FETCHED = ".in-progress-restore"
 FETCH = "fetch"
 #: How many seconds the remote store may take to count a folder: there may be millions of files
 COUNT_LIMIT = 3600
-#: How many seconds nothing may come while fetching, such as from a machine that went off
+#: How many seconds nothing may come or go, such as to or from a machine that went off
 STALL_LIMIT = 120
 #: What a file takes on the disk besides its contents, at most: the rest of its last block
 _PER_FILE = 4096
@@ -69,6 +69,18 @@ def room_free(folder: Path) -> int:
         folder = folder.parent
     found = os.statvfs(folder)
     return found.f_bavail * found.f_frsize
+
+
+def too_little_room(folder: Path, needed: int, free: int) -> str:
+    """Why nothing is fetched to *folder*: it has not the room."""
+    return (f"There is too little room in {folder} to fetch it from the remote store: it needs "
+            f"{size_text(needed)}, and {size_text(free)} is free. Nothing was changed.")
+
+
+def no_folder(folder: Path, exc: OSError) -> str:
+    """Why nothing is fetched to *folder*: nothing can be made in it."""
+    return (f"Could not make a folder in {folder} to fetch to: {exc.strerror or exc}. "
+            "Nothing was changed.")
 
 
 def remove_fetched(folder: Path) -> None:
@@ -177,16 +189,13 @@ class RemoteRestore(Restore):
                 remove_fetched(self.folder)
                 needed, free = room_needed(total), room_free(self.folder)
                 if needed > free:
-                    return (f"There is too little room in {self.folder} to fetch it from the "
-                            f"remote store: it needs {size_text(needed)}, and {size_text(free)} "
-                            "is free. Nothing was changed.")
+                    return too_little_room(self.folder, needed, free)
                 if not self.folder.exists():
                     self.folder.mkdir()
                     made = True
                 (self.folder / FETCHED).mkdir(mode=0o700)
             except OSError as exc:
-                return (f"Could not make a folder in {self.folder} to fetch to: "
-                        f"{exc.strerror or exc}. Nothing was changed.")
+                return no_folder(self.folder, exc)
             if on_count:
                 on_count(total)
             return self._fetch() or self._put_back(total, on_count)
@@ -205,12 +214,11 @@ class RemoteRestore(Restore):
 
     def _fetch(self) -> str | None:
         """Fetch everything; returns why it failed, or None."""
-        there = remote(self.store)
         # The path goes in a list, as rsync would read a * in an argument as a pattern
         cmd = ["rsync", "-a", "--numeric-ids", "-ii", "--out-format=%i %l %n",
                f"--timeout={STALL_LIMIT}", "-r", "--files-from=-", "--from0",
                "--no-implied-dirs", "-e", rsync_ssh_command(self.ssh_config_file),
-               f"{there.login}:{there.path.rstrip('/')}/{self.task}/{self.snapshot}/",
+               rsync_place(self.store, self.task, self.snapshot, ""),
                f"{self.folder / FETCHED}/"]
         logger.info("Fetching from %s", cmd[-2])
         done = Count()

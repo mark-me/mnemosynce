@@ -2,6 +2,7 @@
 
 from backup_server import messages
 from backup_server.language import speaking
+from backup_server.trial_report import about
 from web.i18n import _, language
 
 
@@ -18,7 +19,8 @@ def busy_text() -> str:
 
 def tried_name(task: str) -> str:
     """What a trial of a restore tried: the task, or for ``""`` the copy of the settings."""
-    return task or _("The copy of the settings")
+    with speaking(language()):
+        return about({"task": task})
 
 
 def step_name(name: str) -> str:

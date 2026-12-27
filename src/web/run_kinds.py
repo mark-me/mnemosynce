@@ -10,6 +10,7 @@ from backup_server.check import REMOTE, Check
 from backup_server.database import LogDB
 from backup_server.trial_report import about
 from backup_server.trial_run import TrialRun
+from web.checks import tell_checks
 from web.run_state import state
 from web.trials import tell_trials
 
@@ -77,8 +78,6 @@ class Checks(RunKind):
         log_db.end_check(id_job, status)
 
     def tell(self, app, statuses: list[dict]) -> bool:
-        from web.monthly_check import tell_checks
-
         return tell_checks(app, statuses)
 
 

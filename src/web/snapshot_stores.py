@@ -6,7 +6,8 @@ from flask import current_app
 
 from backup_server.database import LogDB
 from backup_server.store_marker import MARKER
-from web.config_file import read_config
+from web import snapshot_browser as browser
+from web.config_file import read_config, tasks_of
 
 
 def _store(setting: str) -> str:
@@ -31,9 +32,21 @@ def task_names() -> list[str]:
             if isinstance(t, dict) and isinstance(t.get("name"), str)]
 
 
-def ssh_config() -> Path | None:
-    """The SSH settings of the backups (``backup_server.main``); None where there are none."""
-    config = Path(current_app.config["SSH_CONFIG_PATH"])
+def with_snapshots(config: dict, store: str) -> list[tuple[dict, list[str]]]:
+    """The tasks of *config* that a check or a trial can be done of: those with a source and a
+    snapshot in the local store, each with its snapshots, newest first."""
+    found = [(task, browser.snapshots(Path(store) / task["name"])) for task in tasks_of(config)
+             if isinstance(task.get("name"), str) and isinstance(task.get("dir_source"), str)]
+    return [(task, names) for task, names in found if names]
+
+
+def ssh_config(app=None) -> Path | None:
+    """The SSH settings of the backups (``backup_server.main``); None where there are none.
+
+    Args:
+        app: The Flask application, where there is no request.
+    """
+    config = Path((app or current_app).config["SSH_CONFIG_PATH"])
     return config if config.is_file() else None
 
 

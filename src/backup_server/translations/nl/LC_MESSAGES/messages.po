@@ -15,10 +15,20 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
+#. a file that is in the snapshot, and not in the other copy
+#: src/backup_server/check_report.py
+msgid "missing"
+msgstr "ontbreekt"
+
 #. a file that is in the other copy, and not in the snapshot
 #: src/backup_server/check_report.py
 msgid "extra"
 msgstr "extra"
+
+#. a file with other content in the other copy
+#: src/backup_server/check_report.py
+msgid "different"
+msgstr "anders"
 
 #. a file whose content changed without a program writing it
 #: src/backup_server/check_report.py
@@ -39,6 +49,11 @@ msgstr "toegevoegd"
 #: src/backup_server/check_report.py
 msgid "removed"
 msgstr "verwijderd"
+
+#. a file that is on the remote store and did not come back
+#: src/backup_server/check_report.py
+msgid "not readable"
+msgstr "niet leesbaar"
 
 #: src/backup_server/check_report.py
 msgid "the remote store"
@@ -78,16 +93,6 @@ msgid "Snapshot check could not be done for %(num)s snapshot"
 msgid_plural "Snapshot check could not be done for %(num)s snapshots"
 msgstr[0] "Controle niet gelukt voor %(num)s snapshot"
 msgstr[1] "Controle niet gelukt voor %(num)s snapshots"
-
-#. a file that is in the snapshot, and not in the other copy
-#: src/backup_server/check_report.py src/backup_server/trial_report.py
-msgid "missing"
-msgstr "ontbreekt"
-
-#. a file with other content in the other copy
-#: src/backup_server/check_report.py src/backup_server/trial_report.py
-msgid "different"
-msgstr "anders"
 
 #: src/backup_server/config_problem.py
 msgid "No backup can run: the configuration has a mistake"
@@ -1989,11 +1994,6 @@ msgstr "%(what)s, bij de maandelijkse proef met terugzetten op %(when)s:"
 #, python-format
 msgid "%(what)s, by the trial of a restore on %(when)s:"
 msgstr "%(what)s, bij de proef met terugzetten op %(when)s:"
-
-#. a file that is on the remote store and did not come back
-#: src/backup_server/trial_report.py
-msgid "not readable"
-msgstr "niet leesbaar"
 
 #: src/backup_server/trial_report.py
 #, python-format
