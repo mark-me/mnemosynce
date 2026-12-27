@@ -397,6 +397,22 @@ def make_remote_store() -> None:
     remote_snapshots.measure = lambda _store, *args, **more: measure(str(STORE), *args, **more)
 
 
+def make_settings_copy() -> None:
+    """A copy of the settings on the remote store, of the last night, and what the page finds in
+    the environment."""
+    from backup_server.export_file import Key
+    from backup_server.settings_copy import Kept, _save
+    from web.settings_copy import _ENVIRONMENT
+
+    _save(DATA, Kept(Key(b"k" * 32, b"s" * 16), "homeserver", "4f1c",
+                     made=(NOW.replace(hour=3, minute=41)).timestamp(),
+                     store="backup@nas.example:/volume1/backups", size=1_240_000))
+    for name in _ENVIRONMENT:
+        os.environ.pop(name, None)
+    os.environ.update({"SECRET_KEY": "demo", "ADMIN_PASSWORD": "demo", "TZ": ZONE,
+                       "SMTP_HOST": "demo", "SMTP_USER": "demo", "SMTP_PASSWORD": "demo"})
+
+
 def start_app() -> tuple[str, object]:
     """Start the web app on the demo data, in a thread; its address."""
     from werkzeug.serving import make_server
@@ -430,6 +446,7 @@ def start_app() -> tuple[str, object]:
     snapshots = make_snapshots()
     make_history(snapshots)
     make_remote_store()
+    make_settings_copy()
     scheduler.refresh_jobs(app)
     server = make_server("127.0.0.1", 0, app, threaded=True)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -448,7 +465,8 @@ class Screen:
     wait: str | None = None
     prepare: Callable | None = None
     height: int = HEIGHT
-    selector: str | None = None
+    # False for a state that only the accessibility test looks at
+    picture: bool = True
     # Puts the app in the state the screen shows, and returns what undoes it
     setup: Callable[[], Callable[[], None]] | None = field(default=None, repr=False)
 
@@ -595,6 +613,22 @@ def _refused_store() -> Callable[[], None]:
     def undo() -> None:
         with LogDB(str(DATA / "log.db")) as log_db:
             log_db.mark_store("/srv/backups")
+
+    return undo
+
+
+def _no_settings_copy() -> Callable[[], None]:
+    """Nobody chose a recovery password yet."""
+    from backup_server import settings_copy
+
+    path = DATA / settings_copy.FILE
+    before, name = path.read_bytes(), settings_copy.server_name
+    path.unlink()
+    settings_copy.server_name = lambda: "homeserver"
+
+    def undo() -> None:
+        path.write_bytes(before)
+        settings_copy.server_name = name
 
     return undo
 
@@ -754,6 +788,11 @@ def _databases_on_a_machine() -> Callable[[], None]:
     return undo
 
 
+def _the_copy(page) -> None:
+    """The copy of the settings, at the top of the window."""
+    page.evaluate("document.getElementById('copy').scrollIntoView()")
+
+
 def _the_source(page) -> None:
     """The source and what was found in it, at the top of the window."""
     page.wait_for_selector("[data-found] li")
@@ -774,16 +813,13 @@ def screens(app) -> list[Screen]:
         id_check = log_db.db.execute("SELECT MAX(id) FROM check_run").fetchone()[0]
     return [
         Screen("dashboard", "/dashboard/"),
-        Screen("store-refused", "/dashboard/", setup=_refused_store,
-               selector="#local-store-refused"),
-        Screen("source-empty", "/dashboard/", setup=_empty_source,
-               selector="#source-empty-1"),
+        Screen("store-refused", "/dashboard/", setup=_refused_store),
+        Screen("source-empty", "/dashboard/", setup=_empty_source),
         Screen("activity", "/activity/", setup=_running_backup(app),
                wait="#progress-card:visible"),
-        Screen("history", "/activity/", selector="#history-list"),
+        Screen("history", "/activity/"),
         Screen("space", "/dashboard/space/nextcloud"),
-        Screen("space-large", "/dashboard/space/nextcloud", setup=_large_files_on_the_space_page,
-               selector="#large-files"),
+        Screen("space-large", "/dashboard/space/nextcloud", setup=_large_files_on_the_space_page),
         Screen("space-remote", "/dashboard/space/nextcloud?store=remote", setup=_missing_figure),
         Screen("snapshots", "/snapshots/documents/"),
         Screen("find", "/snapshots/photos/", prepare=_find, wait="#found:not([hidden])"),
@@ -811,6 +847,9 @@ def screens(app) -> list[Screen]:
         Screen("schedule", "/schedule/"),
         Screen("machines", "/machines/", setup=_a_new_machine),
         Screen("transfer", "/transfer/"),
+        Screen("copy", "/transfer/", prepare=_the_copy),
+        Screen("copy-choose", "/transfer/", setup=_no_settings_copy, picture=False),
+        Screen("copy-none", "/dashboard/", setup=_no_settings_copy, picture=False),
         Screen("wizard-stores", "/setup/stores", setup=_new_server),
         Screen("wizard-task", "/setup/tasks", setup=_no_task_yet),
         Screen("wizard-tasks", "/setup/tasks", setup=_in_the_wizard),
@@ -854,7 +893,7 @@ def shoot(base: str, app, only: set[str] | None) -> dict[str, int]:
 
 
     sizes: dict[str, int] = {}
-    todo = [s for s in screens(app) if not only or s.name in only]
+    todo = [s for s in screens(app) if s.picture and (not only or s.name in only)]
     if only and len(todo) != len(only):
         raise SystemExit(f"No such screen: {', '.join(sorted(only - {s.name for s in todo}))}")
     OUT.mkdir(parents=True, exist_ok=True)

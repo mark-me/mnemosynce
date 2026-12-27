@@ -28,7 +28,9 @@ def _shown() -> list[tuple[str, str, str, str]]:
 
 def _made() -> set[str]:
     """The screens the script makes, by name."""
-    return set(re.findall(r'Screen\("([a-z-]+)"', SCRIPT.read_text(encoding="utf-8")))
+    script = SCRIPT.read_text(encoding="utf-8")
+    screens = re.findall(r'Screen\("([a-z-]+)"((?:(?!Screen\().)*)', script, re.DOTALL)
+    return {name for name, rest in screens if "picture=False" not in rest}
 
 
 def test_every_screenshot_shown_is_there_in_its_theme():

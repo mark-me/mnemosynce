@@ -187,6 +187,33 @@
 </div>
 {% endif %}
 
+{# ── The copy of the settings on the remote store: none, or an old one ─── #}
+{% if settings_copy %}
+{% set to_copy = url_for('transfer.index', _anchor='copy') %}
+<div class="alert alert-{{ 'secondary' if settings_copy.kind == 'none' else 'warning' }} small d-flex flex-wrap align-items-center gap-2"
+     {% if settings_copy.kind != "none" %}role="alert"{% endif %} id="settings-copy">
+  <i class="bi bi-key" aria-hidden="true"></i>
+  <div class="flex-grow-1 text-break" style="flex-basis: 14rem">
+    {% if settings_copy.kind == "none" %}
+    {% trans %}The remote store has no copy of your settings and keys, for when this server is lost.{% endtrans %}
+    <a href="{{ to_copy }}" class="alert-link">{{ _("Keep a copy there") }}</a>
+    {% else %}
+    {% if settings_copy.kind == "missing" %}{{ _("There is no copy of the settings on the remote store yet.") }}
+    {% else %}{% trans when=settings_copy.made %}The copy of the settings on the remote store is of {{ when }}, more than a week older than the last backup.{% endtrans %}{% endif %}
+    {{ settings_copy.error or "" }}
+    <a href="{{ to_copy }}" class="alert-link">{{ _("See the copy") }}</a>
+    {% endif %}
+  </div>
+  {% if settings_copy.kind == "none" %}
+  <form method="post" action="{{ url_for('settings_copy.without') }}" class="m-0">
+    {{ csrf_field() }}
+    {# i18n: a button: I want no copy of the settings, do not ask again #}
+    <button type="submit" class="btn btn-outline-secondary btn-sm">{{ _("Do without") }}</button>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+
 {% if late %}
 <div class="alert alert-danger d-flex align-items-start gap-2" role="alert" id="late-tasks">
   <i class="bi bi-hourglass-bottom mt-1" aria-hidden="true"></i>

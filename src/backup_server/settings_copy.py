@@ -15,6 +15,7 @@ so two servers can use one remote store.
 import base64
 import contextlib
 import fcntl
+import hmac
 import json
 import logging
 import re
@@ -33,7 +34,7 @@ from config.version import app_version
 
 from .backup_task import what_went_wrong
 from .config_file import sync_bandwidth_limit
-from .export_file import Key, collect, encrypt, make_key
+from .export_file import Key, collect, derive, encrypt, make_key
 from .remote import remote, why_not_used
 from .restore import rsync_ssh_command
 from .shell import run_script
@@ -124,6 +125,8 @@ def load(data: Path) -> Kept | None:
     """What is kept in the data folder; None when no password was chosen, or it cannot be read."""
     try:
         found = json.loads((data / FILE).read_text(encoding="utf-8"))
+        if found == _WITHOUT:
+            return None
         key = Key(base64.b64decode(found["key"]), base64.b64decode(found["salt"]), found["kdf"])
         return Kept(key, **{name: found[name] for name in _FIELDS})
     except FileNotFoundError:
@@ -135,6 +138,8 @@ def load(data: Path) -> Kept | None:
         return None
 
 
+# What the file has instead when a person wants no copy
+_WITHOUT = {"without": True}
 _FIELDS = ("server", "number", "made", "store", "size", "error", "replaces")
 
 
@@ -190,6 +195,27 @@ def choose(data: Path, password: str, server: str = "") -> Kept:
         _save(data, kept)
     logger.info("A recovery password was chosen for the copy of the settings, %s", kept.name)
     return kept
+
+
+def opens(kept: Kept, password: str) -> bool:
+    """Whether *password* is the one that was chosen."""
+    return hmac.compare_digest(derive(password, kept.key.salt, kept.key.kdf), kept.key.key)
+
+
+def do_without(data: Path) -> None:
+    """Remember that a person wants no copy. Choosing a password later undoes it; a password that
+    was chosen already stays."""
+    with _alone(data, "file"):
+        if load(data) is None:
+            write_whole(data / FILE, json.dumps(_WITHOUT).encode())
+
+
+def is_without(data: Path) -> bool:
+    """Whether a person wants no copy."""
+    try:
+        return json.loads((data / FILE).read_text(encoding="utf-8")) == _WITHOUT
+    except (OSError, ValueError):
+        return False
 
 
 # --- making the copy ----------------------------------------------------------------------------

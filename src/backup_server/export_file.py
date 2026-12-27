@@ -194,7 +194,8 @@ def _tar(payload: Payload) -> bytes:
     return out.getvalue()
 
 
-def _derive(password: str, salt: bytes, kdf: dict) -> bytes:
+def derive(password: str, salt: bytes, kdf: dict) -> bytes:
+    """What a password is made into with a salt and the parameters of scrypt."""
     return Scrypt(salt=salt, length=32, n=kdf["n"], r=kdf["r"], p=kdf["p"]) \
         .derive(password.encode("utf-8"))
 
@@ -218,7 +219,7 @@ def make_key(password: str) -> Key:
     if len(password) < MIN_PASSWORD:
         raise ExportError(f"The password needs at least {MIN_PASSWORD} characters.")
     salt = secrets.token_bytes(16)
-    return Key(_derive(password, salt, _KDF), salt)
+    return Key(derive(password, salt, _KDF), salt)
 
 
 def encrypt(payload: Payload, key: Key) -> bytes:
@@ -277,7 +278,7 @@ def decrypt(blob: bytes, password: str, running: str) -> bytes:
     if newer(exported, running):
         raise ExportError(f"This export comes from Mnemosynce {exported}, newer than this one "
                           f"({running}): update Mnemosynce to that version or later first.")
-    key = _derive(password, base64.b64decode(header["salt"]), header["kdf"])
+    key = derive(password, base64.b64decode(header["salt"]), header["kdf"])
     try:
         return AESGCM(key).decrypt(base64.b64decode(header["nonce"]), ciphertext, header_bytes)
     except InvalidTag:

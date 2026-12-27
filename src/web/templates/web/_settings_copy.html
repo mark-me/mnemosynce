@@ -1,0 +1,103 @@
+{# The copy of the settings on the remote store: what there is (web.settings_copy.shown), and the
+   recovery password. No password is ever filled in. #}
+{% import "web/_help.html" as help %}
+{% macro passwords(first) %}
+<div class="mb-2">
+  <label class="form-label small mb-1" for="copy-password">{{ first }}</label>
+  <input type="password" class="form-control" id="copy-password" name="password"
+         minlength="{{ min_password }}" required autocomplete="new-password">
+</div>
+<div class="mb-3">
+  <label class="form-label small mb-1" for="copy-password-again">{{ _("The password again") }}</label>
+  <input type="password" class="form-control" id="copy-password-again" name="password_again"
+         minlength="{{ min_password }}" required autocomplete="new-password" aria-describedby="copy-password-hint">
+  <div class="form-text" id="copy-password-hint">{% trans count=min_password %}At least {{ count }} characters.{% endtrans %}</div>
+</div>
+{% endmacro %}
+<section class="card shadow-sm" id="copy" aria-labelledby="copy-title">
+  <div class="card-header d-flex align-items-center gap-2 small fw-semibold">
+    <h2 class="fw-semibold mb-0" style="font-size: inherit" id="copy-title"><i class="bi bi-key me-1" aria-hidden="true"></i>{{ _("A copy on the remote store") }}</h2>
+    {{ help.help_link("user/docker", "a-copy-on-the-remote-store", _("The copy on the remote store in the documentation")) }}
+  </div>
+  <div class="card-body">
+    <p class="small" style="max-width: 48rem">{% trans %}For when this server is lost: the same file as an export, encrypted with a recovery
+      password. Mnemosynce makes a new one after each backup and after a change of the configuration.{% endtrans %}</p>
+
+    {% if not copy.chosen %}
+    <p class="small" style="max-width: 48rem">{% trans %}<strong>Nobody can find a lost recovery password back</strong>, and without it the copy is of no use.
+      Write it down before you go on, and keep it away from this server.{% endtrans %}</p>
+    {% if copy.without %}<p class="small text-body-secondary">{{ _("You chose to do without a copy, so the dashboard does not ask for one.") }}</p>{% endif %}
+    <form method="post" action="{{ url_for('settings_copy.password') }}" style="max-width: 28rem">
+      {{ csrf_field() }}
+      <div class="mb-2">
+        <label class="form-label small mb-1" for="copy-server">{{ _("Name of this server") }}</label>
+        <input type="text" class="form-control" id="copy-server" name="server" maxlength="40" required
+               value="{{ copy.server }}" autocomplete="off" aria-describedby="copy-server-hint">
+        <div class="form-text" id="copy-server-hint">{{ _("Comes in the name of the file.") }}</div>
+      </div>
+      {{ passwords(_("Recovery password")) }}
+      <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-key me-1" aria-hidden="true"></i>{{ _("Keep a copy") }}</button>
+    </form>
+
+    {% else %}
+    {% if copy.error %}
+    <div class="alert alert-warning small text-break" id="copy-error">{{ _("The last try failed.") }} {{ copy.error }} {{ _("The next backup tries it again.") }}</div>
+    {% endif %}
+    {% if copy.old_password %}
+    <div class="alert alert-warning small" id="copy-old-password">{{ _("The copy on the remote store still opens with the password before this one. The next copy replaces it.") }}</div>
+    {% endif %}
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+      <div>{{ _("Last copy:") }}
+        <strong>{% if copy.made %}{{ copy.made }}{% else %}{{ _("none yet") }}{% endif %}</strong>
+        {% if copy.size %}<span class="text-body-secondary">({{ copy.size }})</span>{% endif %}</div>
+      <form method="post" action="{{ url_for('settings_copy.now') }}" class="m-0">
+        {{ csrf_field() }}
+        <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-cloud-upload me-1" aria-hidden="true"></i>{{ _("Copy now") }}</button>
+      </form>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-12 col-lg-7">
+        <h3 class="h6">{{ _("What you need on that day") }}</h3>
+        <p class="small mb-2">{{ _("Write this down, and keep it away from this server.") }}</p>
+        <dl class="small mb-3" id="copy-needed">
+          {% if copy.machine %}
+          <dt>{{ _("Machine") }}</dt><dd class="text-break"><code>{{ copy.machine }}</code></dd>
+          <dt>{{ _("Login") }}</dt><dd class="text-break"><code>{{ copy.user }}</code>, {{ _("with its password or a key of your own: the key of this server is lost then too") }}</dd>
+          {% endif %}
+          <dt>{{ _("Folder") }}</dt><dd class="text-break"><code>{{ copy.folder }}</code></dd>
+          <dt>{{ _("File") }}</dt><dd class="text-break"><code>{{ copy.name }}</code></dd>
+          <dt>{{ _("Recovery password") }}</dt><dd>{{ _("the one you chose; Mnemosynce does not have it") }}</dd>
+        </dl>
+        <p class="small mb-1">{{ _("This gets the file. Then import it on the new server, with the recovery password.") }}</p>
+        <p class="small text-break"><code id="copy-command">{{ copy.command }}</code></p>
+        {% if copy.environment or copy.mounted_keys %}
+        <p class="small mb-1">{{ _("The copy does not hold these, which Mnemosynce is started with. Keep them yourself:") }}</p>
+        <p class="small text-break mb-0" id="copy-not-in-it">{% for name in copy.environment + copy.mounted_keys %}<code>{{ name }}</code>{{ ", " if not loop.last }}{% endfor %}</p>
+        {% endif %}
+      </div>
+
+      <div class="col-12 col-lg-5">
+        <h3 class="h6">{{ _("Try the password") }}</h3>
+        <form method="post" action="{{ url_for('settings_copy.try_password') }}" class="mb-4">
+          {{ csrf_field() }}
+          <label class="form-label small mb-1" for="copy-try">{{ _("Recovery password") }}</label>
+          <div class="input-group">
+            <input type="password" class="form-control" id="copy-try" name="password" required autocomplete="off">
+            <button type="submit" class="btn btn-outline-secondary">{{ _("Try") }}</button>
+          </div>
+        </form>
+        <details>
+          <summary class="small">{{ _("Choose another password") }}</summary>
+          <form method="post" action="{{ url_for('settings_copy.password') }}" class="mt-2">
+            {{ csrf_field() }}
+            <p class="small">{{ _("The copies with the password before it are replaced.") }}</p>
+            {{ passwords(_("New recovery password")) }}
+            <button type="submit" class="btn btn-outline-secondary">{{ _("Use this password") }}</button>
+          </form>
+        </details>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>

@@ -60,5 +60,9 @@
       </div>
     </form>
   </div>
+
+  {% if copy %}
+  <div class="col-12">{% include "web/_settings_copy.html" %}</div>
+  {% endif %}
 </div>
 {% endblock %}

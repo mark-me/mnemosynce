@@ -18,7 +18,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 What a new server needs is on the remote store before the old one is gone, and Mnemosynce shows each month that things really come back.
 
-- An encrypted copy of the settings and the keys on the remote store, kept up to date by itself · [Design](features/settings-on-the-remote-store.md) · [#344](https://github.com/mark-me/mnemosynce/issues/344)
+- ✅ An encrypted copy of the settings and the keys on the remote store, kept up to date by itself · [Design](features/settings-on-the-remote-store.md) · [#344](https://github.com/mark-me/mnemosynce/issues/344)
 - Try a restore each month, with a few files of each task, its SQLite databases and the copy of the settings · [Design](features/try-a-restore.md) · [#345](https://github.com/mark-me/mnemosynce/issues/345)
 
 ### 📌 Not planned yet {#not-planned}

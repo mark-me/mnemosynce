@@ -28,6 +28,7 @@ Everything Mnemosynce has to keep is in one folder, `/data` in the container:
 ├── config_history/     ← every saved version of it
 ├── log.db              ← the history of every run
 ├── setup_state.json    ← setup finished, and the hosts that passed a test
+├── settings_copy.json  ← the key of the recovery password, and how the last copy went
 ├── heartbeat           ← the time Mnemosynce last ran, for missed runs
 ├── config_problem      ← only while the configuration has a mistake: when you were told
 └── ssh/                ← the SSH keys, and the machines you trust
@@ -45,7 +46,7 @@ volumes:
 ```
 
 !!! warning "Do not lose this directory"
-    All configuration, run history, SSH keys, and trusted host keys live here. Back it up. To move them to another server, use [an export](#moving-to-another-server). Every saved version of `backup_config.yml` is kept in it too, in `config_history/`: see [the history of the configuration](configuration.md#the-history-of-the-configuration).
+    All configuration, run history, SSH keys, and trusted host keys live here. Back it up. Let Mnemosynce keep [a copy on the remote store](#a-copy-on-the-remote-store), and to move them to another server, use [an export](#moving-to-another-server). Every saved version of `backup_config.yml` is kept in it too, in `config_history/`: see [the history of the configuration](configuration.md#the-history-of-the-configuration).
 
 ## :lucide-variable: Environment variables
 
@@ -235,6 +236,41 @@ docker compose up -d
 ```
 
 The data folder stays as it is. Which tag to use, what to read before an update, and what an update keeps as it is: see [updates and what stays stable](updating.md).
+
+## :lucide-key-round: A copy on the remote store {#a-copy-on-the-remote-store}
+
+The remote store has your files, but not what Mnemosynce needs to work with them. When the server is lost, you would set up everything again by hand. So let Mnemosynce keep an encrypted copy of the configuration, the SSH keys and the run history there. Until you do, the dashboard asks for it in one line.
+
+**Do without** takes the line away. You can still choose a copy later.
+
+### Choosing the recovery password
+
+1. Go to **Settings → :lucide-truck: Move to another server**, to **A copy on the remote store**.
+2. Give the server a name, by which you recognise its file. In Docker the field is often empty, as a container has no name that says anything.
+3. Type a recovery password twice, of at least 10 characters, and choose **Keep a copy**. The first copy goes at once, when a backup went to the remote store before; otherwise it goes with the first backup.
+
+!!! warning "A lost recovery password cannot be found back"
+    Mnemosynce does not keep the password, only a key made from it. Write the password down before you go on. While the server is there, you can choose another one: the next copy uses it, and the copies with the old password are replaced.
+
+From then on Mnemosynce makes a new copy after each backup run and after each change of the configuration. It arrives whole or not at all, and the one before it stays too, with `previous` in its name. A copy that fails does not make the backup fail: the [report](notifications.md) says why, and the next run tries it again. When the copy is more than a week older than the last backup, the dashboard says so.
+
+### What to keep outside the server
+
+The page lists what you need on the day the server is gone. Write it down, on paper or in a password manager that does not run on this server:
+
+![A copy on the remote store: the last copy, and what you need when the server is lost](../images/screens/copy-light.webp#only-light){ .screenshot loading=lazy }
+![A copy on the remote store: the last copy, and what you need when the server is lost](../images/screens/copy-dark.webp#only-dark){ .screenshot loading=lazy }
+
+- **The machine, the folder and the name of the file.**
+- **A way to log in there without this server.** Its SSH key is lost too: the key is in the copy that you want to get. So keep the password of that login, or a key of your own.
+- **The recovery password.** **Try the password** tells whether what you wrote down is right.
+- **What the copy does not hold**: the environment variables, such as the password of the web UI and of the mail server, and keys that are mounted from outside. The page names the ones this server has. Keep your `docker-compose.yml` and `.env` file as well.
+
+### On the day itself {#using-the-copy}
+
+1. Get the file from the remote store, with the command that the page gave you, such as `scp 'backup@nas:/backups/mnemosynce-attic-4f1c.export' .`.
+2. Install Mnemosynce on the new server, and [import the file](#moving-to-another-server) as an export, with the recovery password.
+3. Choose a recovery password on the new server. It makes a file of its own; the old one is no longer needed once that is there.
 
 ## :lucide-truck: Moving to another server
 
