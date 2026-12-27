@@ -231,6 +231,14 @@ The engine logs a `progress` dict with the records the web app's progress view f
 
 **A look ends**, after `TIME_LIMIT` seconds or when its `StopSignal` says so. Everything a script prints ends with `end`, so a connection that drops halfway is not taken for a short list. `CannotLook` says why there is no answer.
 
+### Downloading from it — `remote_download.py` {#remote-download}
+
+`Download(store, task, snapshot, path)` starts one script there and waits, `TIME_LIMIT` seconds at most, for the line that says what comes: a file with its size, or a folder. It keeps to the snapshot as a look does. `contents()` then gives a file as `cat` sends it, and `members()` a folder as `tar` does, one `Member` after the other, so nothing is kept on either side. `close()` ends it, there too.
+
+**What comes to an end is whole.** Of a file, as many bytes come as were promised. The script puts a line after the archive of a folder: without that line, and the end of the archive before it, `CannotLook` is raised. It is too when nothing comes for `STALL_LIMIT` seconds.
+
+**What is not sent** is in `not_sent()` once all came, from what `tar` said, such as a file that the login may not read. A second name of a file (a hard link) comes as a file from GNU tar, and as a `Member` of the kind `same` from BusyBox, which cannot do otherwise.
+
 ## Restoring — `restore.py`
 
 `Restore` puts a file or folder of a snapshot back in the task's source. `target_of(dir_source, path)` gives where: the SSH login (`user@host`, or None for a local source) and the same path below the source's folder, as the backup copies `dir_source/` into the snapshot. `Restore.run()` never raises; it logs `step_start` and `step_end` with step `restore` (see [Progress events](#progress-events)) and returns a status with `success`, `message` (why it failed, or what it did), `files`, `bytes`, `written`, `aside`, `dt_start` and `dt_end`.

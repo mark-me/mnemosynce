@@ -4,7 +4,7 @@
  * for this open page>, and gets a part of HTML that the server made
  * (web/routes/remote_snapshots.py). A link in that part opens in the page, so what is there stays
  * until the next part has come, and also when it does not come: then the reason is above it, and
- * the address stays that of what is shown. Going back shows a part again without asking.
+ * the address stays that of what is shown. A download goes by the browser itself. Going back shows a part again without asking.
  */
 (function () {
   "use strict";
@@ -80,7 +80,7 @@
 
   part.addEventListener("click", event => {
     const link = event.target.closest("a[href]");
-    if (!link || !link.href.startsWith(root) || event.button || event.ctrlKey || event.metaKey
+    if (!link || "direct" in link.dataset || !link.href.startsWith(root) || event.button || event.ctrlKey || event.metaKey
         || event.shiftKey || event.altKey) return;
     event.preventDefault();
     open(link.href, true);

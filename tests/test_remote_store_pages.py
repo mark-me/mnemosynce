@@ -9,6 +9,7 @@ runs with the accessibility tests.
 import shutil
 import threading
 import time
+import zipfile
 
 import pytest
 import yaml
@@ -303,6 +304,25 @@ def test_what_is_there_stays_when_the_store_does_not_answer(window):
     page.click("#remote-problem button")
     page.wait_for_selector("#entries a >> text=deep #1")
     assert page.is_hidden("#remote-problem") and page.url != address
+
+
+@pytest.mark.accessibility
+def test_downloading_and_a_download_that_cannot_start(window):
+    page, data = window
+    page.goto(f"{PAGE}{DAY}/?path=a+%26+b/deep+%231")
+    page.wait_for_selector("#entries")
+    with page.expect_download() as file:
+        page.click("[aria-label='Download in.txt']")
+    assert file.value.path().read_text() == "x"
+    with page.expect_download() as folder:
+        page.click("#download-folder")
+    assert folder.value.suggested_filename == "deep #1.zip"
+    assert zipfile.ZipFile(folder.value.path()).read("deep #1/in.txt") == b"x"
+
+    (data / "remote" / "photos" / DAY / "a & b" / "deep #1" / "in.txt").unlink()
+    page.click("[aria-label='Download in.txt']")
+    page.wait_for_selector(".alert >> text=is not on the remote store")
+    page.wait_for_selector("#entries >> text=This folder is empty.")
 
 
 @pytest.mark.accessibility

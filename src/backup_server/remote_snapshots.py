@@ -17,7 +17,7 @@ import calendar
 import re
 import subprocess
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from . import pins
@@ -49,7 +49,7 @@ class Snapshots:
 
 # Goes into the store ($1) and the task's folder there ($2). The last line of all output is "end",
 # so a connection that drops halfway is not taken for a short list.
-_TASK = r"""
+INTO_TASK = r"""
 unset CDPATH
 LC_ALL=C TZ=UTC0
 export LC_ALL TZ
@@ -60,7 +60,7 @@ if ! [ -d "./$2" ]; then fail none; fi
 cd -- "./$2" 2>/dev/null || fail task
 """
 
-_SNAPSHOTS = _TASK + r"""
+_SNAPSHOTS = INTO_TASK + r"""
 [ -r . ] || fail task
 for name in ????-??-??; do
     if [ -d "$name" ] && ! [ -L "$name" ]; then echo "snapshot $name"; fi
@@ -75,7 +75,7 @@ echo end
 
 # $3 is the snapshot with the path in it. A name in ``unread`` that holds a line break is not
 # recognised, and is then only not marked.
-_FOLDER = _TASK + r"""
+_FOLDER = INTO_TASK + r"""
 task=$(here)
 cd -- "./$3" 2>/dev/null || {
     if [ -d "./$3" ]; then fail unread; else fail gone; fi
@@ -143,20 +143,23 @@ def folder(store: str, task: str, snapshot: str, path: str = "", ssh_config: Pat
     if lines is None:
         raise NotInSnapshot(path)
     unread = {line.removeprefix("unread ") for line in lines if line.startswith("unread ")}
-    entries = []
-    for line in lines:
-        match = _LINE_RE.fullmatch(line)
-        if not match or line.startswith("unread ") or match[3] == ".":
-            continue
-        kind = _KINDS.get(line[0], "other")
-        name, _arrow, target = match[3].partition(" -> ") if kind == "link" else (match[3], "", "")
-        name = name_in_list(name)
-        entries.append(Entry(
-            name=name, kind=kind, readable=name not in unread,
-            size=int(re.sub(r"\D", "", match[1])) if kind == "file" else None,
-            mtime=calendar.timegm(time.strptime(match[2], "%Y/%m/%d %H:%M:%S")),
-            target=name_in_list(target) if kind == "link" else None))
-    return as_shown(entries)
+    entries = [entry for line in lines if not line.startswith("unread ")
+               and (entry := entry_of(line)) and entry.name != "."]
+    return as_shown(replace(entry, readable=entry.name not in unread) for entry in entries)
+
+
+def entry_of(line: str) -> Entry | None:
+    """What a line of ``rsync --list-only -8`` is about, as readable; None for another line."""
+    match = _LINE_RE.fullmatch(line)
+    if not match:
+        return None
+    kind = _KINDS.get(line[0], "other")
+    name, _arrow, target = match[3].partition(" -> ") if kind == "link" else (match[3], "", "")
+    return Entry(
+        name=name_in_list(name), kind=kind, readable=True,
+        size=int(re.sub(r"\D", "", match[1])) if kind == "file" else None,
+        mtime=calendar.timegm(time.strptime(match[2], "%Y/%m/%d %H:%M:%S")),
+        target=name_in_list(target) if kind == "link" else None)
 
 
 def _look(store: str, script: str, args: list[str], ssh_config: Path | None,
@@ -185,7 +188,14 @@ def _look(store: str, script: str, args: list[str], ssh_config: Path | None,
                          else "the connection was closed too early")
     if why in ("none", "gone"):
         return None
+    raise refused(why, store, args[0])
+
+
+def refused(why: str, store: str, task: str) -> Exception:
+    """What to raise for the ``fail`` of a script that starts with ``INTO_TASK``."""
+    if why in ("none", "gone"):
+        return NotInSnapshot(task)
     if why == "unread":
-        raise PermissionError(args[-1])
-    raise CannotLook(f"The folder {store if why == 'store' else f'{store}/{args[0]}'} "
-                     "cannot be opened there")
+        return PermissionError(task)
+    return CannotLook(f"The folder {store if why == 'store' else f'{store}/{task}'} "
+                      "cannot be opened there")

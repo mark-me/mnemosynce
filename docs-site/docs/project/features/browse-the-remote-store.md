@@ -6,7 +6,7 @@ icon: lucide/folder-search
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.10.0](../roadmap.md#v1100) | In progress | [#341](https://github.com/mark-me/mnemosynce/issues/341) | [Browse a snapshot](snapshot-browser.md), [Restore from the remote store](restore-from-the-remote-store.md), [Restoring files](../../user/restoring.md) |
+| [v1.10.0](../roadmap.md#v1100) | Done | [#341](https://github.com/mark-me/mnemosynce/issues/341) | [Browse a snapshot](snapshot-browser.md), [Restore from the remote store](restore-from-the-remote-store.md), [Restoring files](../../user/restoring.md) |
 
 ## Why
 
@@ -56,9 +56,9 @@ On the Snapshots page of a task, a choice between **Local store** and **Remote s
 
 ## Done when
 
-- [ ] The Snapshots page shows the snapshots of a task on the remote store, over SSH and in a folder on this server, without a local store too
-- [ ] Folders open, and a file and a folder download, with names that have spaces, quotes and other signs
-- [ ] A path cannot lead outside the snapshot, and a link is not followed, with a test
-- [ ] A machine that is off, refuses the key or answers slowly gives a clear message, and holds up no other page
-- [ ] It works with the keyboard, a screen reader and on a phone
-- [ ] The guide describes it, with screenshots, and the web UI has it in Dutch
+- [x] The Snapshots page shows the snapshots of a task on the remote store, over SSH and in a folder on this server, without a local store too
+- [x] Folders open, and a file and a folder download, with names that have spaces, quotes and other signs
+- [x] A path cannot lead outside the snapshot, and a link is not followed, with a test
+- [x] A machine that is off, refuses the key or answers slowly gives a clear message, and holds up no other page
+- [x] It works with the keyboard, a screen reader and on a phone
+- [x] The guide describes it, with screenshots, and the web UI has it in Dutch

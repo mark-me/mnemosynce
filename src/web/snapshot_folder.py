@@ -1,11 +1,17 @@
 """A folder of a snapshot as a page shows it, of the local store or the remote one
-(``templates/web/_folder.html``)."""
+(``templates/web/_folder.html``), and the headers of a download from it."""
 
+import mimetypes
+import re
 from collections.abc import Callable
+from urllib.parse import quote
 
-from backup_server.snapshot_entries import Entry
+from werkzeug.datastructures import Headers
+
+from backup_server.snapshot_entries import Entry, NotInSnapshot, split_path
 from web.clock import show_unix
 from web.dashboard_data import format_bytes
+from web.zip_archive import as_text
 
 
 def as_page(entries: list[Entry], total: int, path: str, url: Callable[[str], str]) -> dict:
@@ -27,9 +33,39 @@ def as_page(entries: list[Entry], total: int, path: str, url: Callable[[str], st
 
 
 def _row(e: Entry, path: str, url: Callable[[str], str]) -> dict:
+    asked = _can_be_asked(e.name)
     return {
-        "name": e.name, "kind": e.kind, "readable": e.readable, "target": e.target, "path": path,
-        "url": url(path) if e.kind == "dir" else None,
+        "name": as_text(e.name), "kind": e.kind, "readable": e.readable,
+        "target": as_text(e.target) if e.target is not None else None,
+        # None when no address can name it: it only goes along with its folder
+        "path": path if asked else None,
+        "url": url(path) if asked and e.kind == "dir" else None,
         "size": format_bytes(e.size) if e.size is not None else "",
         "mtime": show_unix(e.mtime),
     }
+
+
+def _can_be_asked(name: str) -> bool:
+    try:
+        split_path(name)
+    except NotInSnapshot:
+        return False
+    return as_text(name) == name
+
+
+def download_name(name: str) -> str:
+    """The name for a download: a line break and the like cannot be in a header."""
+    return re.sub(r"[\x00-\x1f\x7f]", "_", name)
+
+
+def download_headers(name: str) -> Headers:
+    """What tells the browser to save it under *name*."""
+    headers = Headers()
+    name = download_name(name)
+    # A header holds ASCII: another name goes in the form that browsers have for it
+    how = {"filename": name} if name.isascii() else {
+        "filename": name.encode("ascii", "replace").decode().replace("?", "_"),
+        "filename*": f"UTF-8''{quote(name, safe='')}"}
+    headers.add("Content-Disposition", "attachment", **how)
+    headers["Content-Type"] = mimetypes.guess_type(name)[0] or "application/octet-stream"
+    return headers

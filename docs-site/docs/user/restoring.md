@@ -52,6 +52,7 @@ Only the snapshots are shown: never the `.in-progress-` or `.replaced-` folder o
 - **A symbolic link** is shown with where it points, and is never followed: it does not download, and is not in an archive.
 - **A file Mnemosynce may not read** is marked *Cannot be read*, and does not download.
 - **What is left out of an archive**, such as a link or a file that cannot be read, is listed with the reason in `NOT-INCLUDED.txt` in the archive.
+- **A name that no address can hold**, such as one of an old camera that is not UTF-8 or one with a backslash, has no button of its own: it comes with the zip archive of its folder. A sign that is not known shows as `�`.
 - **A folder with more than 5,000 entries** shows the first 5,000; the whole folder still downloads as an archive.
 - **Two folders** can download at once; a third waits until one is done. A file can always download.
 
@@ -66,7 +67,8 @@ Only the snapshots are shown: never the `.in-progress-` or `.replaced-` folder o
 - **Only on the remote store** marks a snapshot that the local store does not have, such as those of a drive you replaced. A [pinned](retention.md#pin-a-snapshot) one has its note.
 - **When it cannot look**, the page says why, such as a machine that is off, and keeps what it showed. **Try again** asks once more, and **Test the connection** leads to the [Machines page](ssh-keys.md). After 20 seconds without an answer it gives up.
 - **It only reads.** Nothing on the remote store changes.
-- **To get files back** from it, use [`rsync`](#restoring-from-the-remote-store).
+- **Download** a file or a folder as from the local store. It is sent on while it is read, so it needs no room on this server, and goes at the speed of the connection. When the connection breaks, your browser shows that the download failed: start it again.
+- **To put files back** with their permissions and owner, use [`rsync`](#restoring-from-the-remote-store).
 
 When the drive of the local store [is not mounted](monitoring.md#drive-not-mounted), the Snapshots pages say so and lead to the remote store. The dates on the [space page](space.md#the-remote-store) of the remote store open their files too.
 
@@ -203,7 +205,7 @@ rsync -az /mnt/backup/local/DesktopHome/2026-04-19/ \
 
 ## :lucide-server: Restoring from the remote store
 
-If the local backup drive is lost or damaged, restore from the remote store (`dir_backup_remote`) instead. To see first what is there, [look on it in the web UI](#looking-on-the-remote-store). The remote location has the same directory structure, and there too a dated folder is always a complete snapshot: the sync sends a snapshot to `.in-progress-<date>` and gives it the date only when it arrived completely.
+If the local backup drive is lost or damaged, restore from the remote store (`dir_backup_remote`) instead. To see first what is there, or to download a few files, [look on it in the web UI](#looking-on-the-remote-store). The remote location has the same directory structure, and there too a dated folder is always a complete snapshot: the sync sends a snapshot to `.in-progress-<date>` and gives it the date only when it arrived completely.
 
 !!! tip "A new local drive"
     After you replaced the drive, Mnemosynce first asks whether [the drive is mounted](monitoring.md#drive-not-mounted): click **Use the local store as it is** on the dashboard. A backup to a new, empty drive leaves the older snapshots on the remote store as they are. They stay there until you remove them yourself: the retention only removes what this local store sent. To have them on the new drive as well, copy the task folders back before the first backup, with `rsync -aH` so that unchanged files stay shared.

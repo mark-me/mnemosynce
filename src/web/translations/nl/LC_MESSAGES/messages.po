@@ -565,6 +565,11 @@ msgid "Late after, in days"
 msgstr "Te laat na, in dagen"
 
 #: src/web/remote_browser.py
+#, python-format
+msgid "the same file as %(place)s, which is in the archive"
+msgstr "hetzelfde bestand als %(place)s, dat in het archief zit"
+
+#: src/web/remote_browser.py
 msgid "Other pages are looking on the remote store already; try again when they have finished."
 msgstr "Andere pagina's kijken al op de externe opslag; probeer het opnieuw als ze klaar zijn."
 
@@ -956,11 +961,6 @@ msgstr "Opslag en e-mail"
 
 #: src/web/routes/snapshots.py
 #, python-format
-msgid "%(count)s folders are being downloaded already; try again when one has finished."
-msgstr "Er worden al %(count)s mappen gedownload; probeer het opnieuw als er een klaar is."
-
-#: src/web/routes/snapshots.py
-#, python-format
 msgid "Give part of a file name, at most %(count)s characters, without a slash."
 msgstr "Geef een deel van een bestandsnaam, hoogstens %(count)s tekens, zonder schuine streep."
 
@@ -1168,16 +1168,8 @@ msgstr "geen weekdag: %(text)s"
 
 #: src/web/snapshot_browser.py
 #, python-format
-msgid "a symbolic link, to %(place)s"
-msgstr "een symbolische link, naar %(place)s"
-
-#: src/web/snapshot_browser.py
-msgid "not a regular file"
-msgstr "geen gewoon bestand"
-
-#: src/web/snapshot_browser.py
-msgid "Left out of this archive:"
-msgstr "Niet opgenomen in dit archief:"
+msgid "%(count)s folders are being downloaded already; try again when one has finished."
+msgstr "Er worden al %(count)s mappen gedownload; probeer het opnieuw als er een klaar is."
 
 #: src/web/snapshot_browser.py
 msgid "cannot be read"
@@ -2199,6 +2191,16 @@ msgstr[0] "%(total)s bestand of map"
 msgstr[1] "%(total)s bestanden en mappen"
 
 #: src/web/templates/web/_folder.html
+#, python-format
+msgid "Download %(name)s as a zip"
+msgstr "%(name)s downloaden als zip"
+
+#: src/web/templates/web/_folder.html
+#, python-format
+msgid "Download %(name)s"
+msgstr "%(name)s downloaden"
+
+#: src/web/templates/web/_folder.html
 msgid "Files and folders"
 msgstr "Bestanden en mappen"
 
@@ -2214,6 +2216,10 @@ msgstr "(een link, niet gevolgd)"
 #: src/web/templates/web/_folder.html
 msgid "(not a regular file)"
 msgstr "(geen gewoon bestand)"
+
+#: src/web/templates/web/_folder.html
+msgid "(only in the zip of the folder)"
+msgstr "(alleen in de zip van de map)"
 
 #: src/web/templates/web/_folder.html
 msgid "Cannot be read by Mnemosynce"
@@ -2685,6 +2691,11 @@ msgstr "Maak er een sleutel voor"
 #: src/web/templates/web/_more.html
 msgid "More settings"
 msgstr "Meer instellingen"
+
+#: src/web/templates/web/_remote_folder.html
+#: src/web/templates/web/snapshot_browse.html
+msgid "Download this folder"
+msgstr "Deze map downloaden"
 
 #: src/web/templates/web/_remote_folder.html
 #: src/web/templates/web/snapshot_browse.html
@@ -3739,22 +3750,8 @@ msgid "This folder in another snapshot"
 msgstr "Deze map in een andere snapshot"
 
 #: src/web/templates/web/snapshot_browse.html
-msgid "Download this folder"
-msgstr "Deze map downloaden"
-
-#: src/web/templates/web/snapshot_browse.html
 msgid "Restore this folder"
 msgstr "Deze map terugzetten"
-
-#: src/web/templates/web/snapshot_browse.html
-#, python-format
-msgid "Download %(name)s as a zip"
-msgstr "%(name)s downloaden als zip"
-
-#: src/web/templates/web/snapshot_browse.html
-#, python-format
-msgid "Download %(name)s"
-msgstr "%(name)s downloaden"
 
 #: src/web/templates/web/snapshot_browse.html
 #, python-format
@@ -4796,3 +4793,16 @@ msgstr "De export is beschadigd: de inhoud is niet te lezen."
 #: src/web/transfer.py
 msgid "The export is damaged: it says nothing of what it holds."
 msgstr "De export is beschadigd: er staat niet in wat erin zit."
+
+#: src/web/zip_archive.py
+#, python-format
+msgid "a symbolic link, to %(place)s"
+msgstr "een symbolische link, naar %(place)s"
+
+#: src/web/zip_archive.py
+msgid "not a regular file"
+msgstr "geen gewoon bestand"
+
+#: src/web/zip_archive.py
+msgid "Left out of this archive:"
+msgstr "Niet opgenomen in dit archief:"

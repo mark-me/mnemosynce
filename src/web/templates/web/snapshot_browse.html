@@ -48,16 +48,11 @@
     {% endif %}
   </div>
   {% call(e) folder.entries(entries) %}
-            {% if e.kind in ("file", "dir") and e.readable %}
-            <a href="{{ url_for('snapshots.download', task=task, snapshot=snapshot, path=e.path) }}"
-               class="btn btn-outline-secondary btn-sm"
-               title="{{ _('Download %(name)s as a zip', name=e.name) if e.kind == 'dir' else _('Download %(name)s', name=e.name) }}"
-               aria-label="{{ _('Download %(name)s', name=e.name) }}"><i class="bi {{ 'bi-file-earmark-zip' if e.kind == 'dir' else 'bi-download' }}" aria-hidden="true"></i></a>
+            {{ folder.download(e, url_for('snapshots.download', task=task, snapshot=snapshot, path=e.path)) }}
             <a href="{{ url_for('snapshots.restore', task=task, snapshot=snapshot, path=e.path) }}"
                class="btn btn-outline-secondary btn-sm"
                title="{{ _('Restore %(name)s where it came from', name=e.name) }}"
                aria-label="{{ _('Restore %(name)s', name=e.name) }}"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></a>
-            {% endif %}
   {% endcall %}
 </div>
 {% endblock %}

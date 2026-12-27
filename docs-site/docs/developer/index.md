@@ -21,6 +21,7 @@ mnemosynce/
 │   │   ├── look.py                    # One look in a source, for all that is looked for
 │   │   ├── look_in_source.py          # Lists a source and reads first bytes, here and over SSH
 │   │   ├── remote_snapshots.py        # Lists the snapshots and folders on the remote store
+│   │   ├── remote_download.py         # Reads a file or folder there, while it is sent on
 │   │   ├── snapshot_entries.py        # What is in a folder of a snapshot, in either store
 │   │   ├── shell.py                   # Runs a script here or over SSH
 │   │   ├── recognise.py               # Finds the databases and apps in a source
@@ -76,6 +77,7 @@ mnemosynce/
 │       ├── dashboard_data.py          # Read-only SQLite queries for the dashboard
 │       ├── dashboard_now.py           # The line at the top of the dashboard
 │       ├── snapshot_browser.py        # Browse, download and find in the snapshots
+│       ├── zip_archive.py             # A zip archive, written while it is sent
 │       ├── snapshot_folder.py         # A folder of a snapshot, of either store, for a page
 │       ├── snapshot_stores.py         # The two stores and the tasks, for the pages with snapshots
 │       ├── remote_browser.py          # Looks on the remote store for a page, a few at a time

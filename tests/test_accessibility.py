@@ -92,6 +92,7 @@ NO_PAGE = {
     "static", "health.health", "health.backups", "help.home", "help.page",
     "progress.index", "progress.state_json", "progress.stream", "dashboard.history",
     "activity.history", "schedule.status", "snapshots.download",
+    "remote_snapshots.download",
     "snapshots.find", "snapshots.compare_changes", "config_editor.history_open", "setup.index",
     "ssh_keys.index", "connections.index", "setup.old_steps",
 }

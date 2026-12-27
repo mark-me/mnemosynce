@@ -10,7 +10,11 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 
 ### ✨ Added
 
-- **Look on the remote store**: the snapshots of the second copy and their folders open in the web UI, from the Snapshots page and the space page of a task, also when the drive of the local store is not mounted. It connects only when you choose it, and says why when it cannot ([#341](https://github.com/mark-me/mnemosynce/issues/341))
+- **Look on the remote store**: the snapshots of the second copy and their folders open in the web UI, from the Snapshots page and the space page of a task, also when the drive of the local store is not mounted. A file downloads as it is and a folder as a zip, without needing room on this server. It connects only when you choose it, and says why when it cannot ([#341](https://github.com/mark-me/mnemosynce/issues/341))
+
+### 🩹 Fixed
+
+- A folder of a snapshot with a file name that is not UTF-8, such as of an old camera, did not open and did not download; nor did a file with a line break in its name ([#341](https://github.com/mark-me/mnemosynce/issues/341))
 
 ## 📦 v1.9.0 {#v190}
 
