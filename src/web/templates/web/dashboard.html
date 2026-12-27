@@ -19,7 +19,7 @@
 {% block content %}
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
   <h1 class="h4 mb-0"><i class="bi bi-speedometer2 me-2" aria-hidden="true"></i>{{ _("Dashboard") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
-  <a href="{{ url_for('dashboard.history') }}" class="btn btn-sm btn-outline-secondary">
+  <a href="{{ url_for('activity.index', _anchor='history') }}" class="btn btn-sm btn-outline-secondary">
     <i class="bi bi-clock-history me-1" aria-hidden="true"></i>{{ _("Full history") }}
   </a>
 </div>
@@ -105,7 +105,7 @@
       </span>
       <span class="small text-body-secondary" id="run-task"></span>
       <span class="small text-body-secondary ms-auto" id="run-time"></span>
-      <a href="{{ url_for('progress.index') }}" class="btn btn-sm btn-outline-secondary py-0">
+      <a href="{{ url_for('activity.index') }}" class="btn btn-sm btn-outline-secondary py-0">
         {{ _("Details") }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
       </a>
       <form method="post" action="{{ url_for('progress.stop') }}" class="m-0" id="run-stop"
@@ -362,7 +362,7 @@
                 <i class="bi bi-folder2-open" aria-hidden="true"></i>
               </a>
               {% endif %}
-              <a href="{{ url_for('dashboard.history', task_name=t.task) }}"
+              <a href="{{ url_for('activity.index', task=t.task, _anchor='history') }}"
                  class="btn btn-outline-secondary btn-sm" title="{{ _('History of %(task)s', task=t.task) }}"
                  aria-label="{{ _('History of %(task)s', task=t.task) }}">
                 <i class="bi bi-clock-history" aria-hidden="true"></i>
@@ -382,7 +382,7 @@
 <div class="card shadow-sm">
   <div class="card-header d-flex align-items-center justify-content-between small fw-semibold">
     <span><i class="bi bi-activity me-1" aria-hidden="true"></i>{{ _("Recent runs") }}</span>
-    <a href="{{ url_for('dashboard.history') }}" class="text-body-secondary small">
+    <a href="{{ url_for('activity.index', _anchor='history') }}" class="text-body-secondary small">
       {{ _("See all") }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
     </a>
   </div>

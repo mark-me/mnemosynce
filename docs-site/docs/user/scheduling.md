@@ -100,7 +100,7 @@ A schedule outside that hour is not affected.
 
 ## :lucide-play: Triggering a manual run
 
-Click **:lucide-play: Run now** at the top of the Schedule page or the Progress page. All tasks start right away, and you go to the Progress view to watch them. You can close the page; the backup goes on.
+Click **:lucide-play: Run now** at the top of the Schedule page or the Activity page. All tasks start right away, and you go to the Activity page to watch them. You can close the page; the backup goes on.
 
 To run a single task, click the play button next to it in the task table on the [Dashboard](monitoring.md#starting-one-task).
 

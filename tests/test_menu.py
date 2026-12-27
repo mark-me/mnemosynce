@@ -17,14 +17,13 @@ from tests.test_accessibility import (  # noqa: F401 (fixtures)
 )
 from web.setup_state import get_setup_status
 
-LOOKING = ["Dashboard", "Progress", "History", "Snapshots"]
+LOOKING = ["Dashboard", "Activity", "Snapshots"]
 SETTINGS = ["General", "Tasks", "Schedule", "Machines", "---", "Earlier settings",
             "Move to another server", "---", "For advanced users", "Configuration file (YAML)"]
 # Per address, what the menu marks: the item itself, and whether it is one of Settings
 MARKS = {
     "/dashboard/": ("Dashboard", False), "/dashboard/space/docs": ("Dashboard", False),
-    "/progress/": ("Progress", False),
-    "/dashboard/history": ("History", False), "/dashboard/history/docs": ("History", False),
+    "/activity/": ("Activity", False), "/activity/?task=docs": ("Activity", False),
     "/snapshots/": ("Snapshots", False),
     "/general/": ("General", True), "/tasks/": ("Tasks", True), "/tasks/new": ("Tasks", True),
     "/schedule/": ("Schedule", True), "/machines/": ("Machines", True),

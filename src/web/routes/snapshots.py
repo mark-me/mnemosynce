@@ -350,7 +350,7 @@ def check_start(task: str, snapshot: str):
     except Exception:
         runs.release_run()
         raise
-    return redirect(url_for("progress.index"))
+    return redirect(url_for("activity.index"))
 
 
 @bp.route("/<task>/checks/<int:id_check>")
@@ -452,4 +452,4 @@ def restore_start(task: str, snapshot: str):
     except Exception:
         runs.release_run()
         raise
-    return redirect(url_for("progress.index"))
+    return redirect(url_for("activity.index"))

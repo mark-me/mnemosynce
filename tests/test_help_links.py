@@ -77,7 +77,7 @@ def _pages() -> list[str]:
 
 
 def test_every_page_is_found():
-    assert {"dashboard.html", "history.html", "progress.html",
+    assert {"dashboard.html", "activity.html",
             "machines.html", "wizard_machines.html"} <= set(_pages())
 
 

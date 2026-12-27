@@ -74,7 +74,7 @@ This guide, the emails, the notifications and the log are in English only. The f
 
 1. [Install](installation.md) Mnemosynce on your backup server
 2. Go through the [first-time setup](setup-wizard.md) in the web UI: where the backups go, what to back up, [SSH keys](ssh-keys.md) and connection tests for your other machines, and [the schedule](scheduling.md)
-3. Start your first backup, and watch it in the [dashboard and progress view](monitoring.md)
+3. Start your first backup, and watch it in the [dashboard and on the Activity page](monitoring.md)
 4. Add the [recipe](databases/index.md) for each database or app, and change the [other settings](configuration.md) you want different
 5. Know how to [restore files](restoring.md) when you need them
 6. [Update](updating.md) without losing what you have

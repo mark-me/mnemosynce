@@ -389,7 +389,7 @@ def test_a_check_runs_and_goes_into_the_history(app, client, web):
     _, _, source = web
     _write(source / "photos" / "a.jpg", "X" * 1000)
     response = client.post(f"/snapshots/docs/{SNAP}/check", data={"against": "source"})
-    assert response.headers["Location"] == "/progress/"
+    assert response.headers["Location"] == "/activity/"
     _wait_for_the_run()
     snap = state.snapshot()
     assert (snap["kind"], snap["success"]) == ("check", False)
@@ -399,7 +399,7 @@ def test_a_check_runs_and_goes_into_the_history(app, client, web):
     (run,) = get_task_history(app.config["DB_PATH"])
     assert (run["kind"], run["task"], run["success"]) == ("check", "docs", False)
     assert run["steps"][0]["dir_from"] == SNAP and run["steps"][0]["dir_to"] == "source"
-    history = client.get("/dashboard/history").get_data(as_text=True)
+    history = client.get("/activity/").get_data(as_text=True)
     assert ">Check</span>" in history and "1 damaged file" in history
     result = client.get(f"/snapshots/docs/checks/{run['id_check']}").get_data(as_text=True)
     assert "photos/a.jpg" in result and ">Damaged</span>" in result
@@ -471,11 +471,11 @@ def test_a_running_check_can_be_stopped_from_the_progress_view(app, client, web,
     monkeypatch.setattr(Check, "_rsync", slow_rsync)
     client.post(f"/snapshots/docs/{SNAP}/check", data={"against": "source"})
     assert started.wait(5)
-    page = client.get("/progress/").get_data(as_text=True)
+    page = client.get("/activity/").get_data(as_text=True)
     assert 'id="stop-form"' in page and "Stop the check" in page
     assert state.snapshot()["stoppable"]
     response = client.post("/progress/stop")
-    assert response.headers["Location"] == "/progress/"
+    assert response.headers["Location"] == "/activity/"
     assert state.snapshot()["stopping"]
     release.set()
     _wait_for_the_run()
@@ -484,7 +484,7 @@ def test_a_running_check_can_be_stopped_from_the_progress_view(app, client, web,
     snap = state.snapshot()
     assert snap["success"] and snap["stopped"]
     assert [step["state"] for step in snap["steps"]] == ["stopped"]
-    page = client.get("/progress/").get_data(as_text=True)
+    page = client.get("/activity/").get_data(as_text=True)
     badge = page.split('id="status-badge"')[1].split("</span>")[0]
     assert "Stopped" in badge and "bg-secondary" in badge
 

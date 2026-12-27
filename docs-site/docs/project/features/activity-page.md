@@ -6,7 +6,7 @@ icon: lucide/activity
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.8.0](../roadmap.md#v180) | Planned | [#373](https://github.com/mark-me/mnemosynce/issues/373) | [A menu that follows what you do](clearer-menu.md), [A running backup on the dashboard](running-backup.md), [Stop a backup](stop-backup.md) |
+| [v1.8.0](../roadmap.md#v180) | Done | [#373](https://github.com/mark-me/mnemosynce/issues/373) | [A menu that follows what you do](clearer-menu.md), [A running backup on the dashboard](running-backup.md), [Stop a backup](stop-backup.md) |
 
 ## Why
 
@@ -25,21 +25,17 @@ The Progress page is about the run that is going, and has little to say when the
 - **The choice of a task and the page of the history are in the address**, as now. They are about the history alone: what runs now always shows.
 - **The mark that a backup is running** is with *Activity* in the menu.
 - **The old addresses** of Progress and History lead to the new page, with the task that was chosen.
-- **A long log does not push the history out of sight**: it has a height of its own, as now.
+- **The log is folded**, also while a backup runs, with its number of lines next to it: what most want to know is in the steps and the bars, and the history stays in sight. Unfolded, it has a height of its own, as before.
 
 ## Not included
 
 - Keeping the log of each run: the log is that of the last run, as now.
 
-## Open questions
-
-- Whether the log is open or folded while a backup runs.
-
 ## Done when
 
-- [ ] One page shows the run that is going, with its log, and the history below it
-- [ ] A run that ends moves into the history without a reload
-- [ ] Everything the Progress and History pages could do has a place, with the tests they had
-- [ ] The old addresses lead to the new page
-- [ ] It works with the keyboard, a screen reader and on a phone
-- [ ] The guide describes it, with new screenshots, and the web UI has it in Dutch
+- [x] One page shows the run that is going, with its log, and the history below it
+- [x] A run that ends moves into the history without a reload
+- [x] Everything the Progress and History pages could do has a place, with the tests they had
+- [x] The old addresses lead to the new page
+- [x] It works with the keyboard, a screen reader and on a phone
+- [x] The guide describes it, with new screenshots, and the web UI has it in Dutch

@@ -208,7 +208,7 @@ server {
         proxy_set_header   X-Real-IP $remote_addr;
         proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
 
-        # Needed for the live progress view
+        # Needed for the live progress on the Activity page
         proxy_buffering    off;
         proxy_cache        off;
         proxy_read_timeout 3600s;
@@ -218,8 +218,8 @@ server {
 
 Set `TRUSTED_PROXIES=1` in your `.env` as well. After five failed logins from one address, Mnemosynce refuses logins from it for a while; without this setting every visitor comes from the proxy's address, so one person mistyping the password locks everyone out. Leave it at `0` when nothing sits in front of Mnemosynce: then the header could be set by anyone.
 
-!!! important "When the progress view stands still"
-    The progress view stays connected to the server to show what happens. A proxy that holds on to what it gets makes it look frozen. Set `proxy_buffering off`, and `proxy_read_timeout` to at least 60 seconds, as in the example.
+!!! important "When the Activity page stands still"
+    The Activity page stays connected to the server to show what happens. A proxy that holds on to what it gets makes it look frozen. Set `proxy_buffering off`, and `proxy_read_timeout` to at least 60 seconds, as in the example.
 
 ## :lucide-heart-pulse: Health check
 

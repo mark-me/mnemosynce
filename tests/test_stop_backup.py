@@ -474,19 +474,19 @@ def stoppable_backup(app, monkeypatch):
         thread.join(10)
 
 
-@pytest.mark.parametrize("page", ["progress", "dashboard"])
+@pytest.mark.parametrize("page", ["activity", "dashboard"])
 def test_both_pages_stop_the_run_they_show(client, stoppable_backup, page):
     thread = stoppable_backup()
-    html = client.get("/progress/" if page == "progress" else "/dashboard/").get_data(as_text=True)
+    html = client.get("/activity/" if page == "activity" else "/dashboard/").get_data(as_text=True)
     form = re.search(r'<form method="post" action="/progress/stop".*?</form>', html, re.S)[0]
     fields = dict(re.findall(r'name="(run|from)" value="([^"]*)"', form))
     assert fields["run"] == state.run
     assert "hidden>" not in form.split("<input", 1)[0]
     answer = client.post("/progress/stop", data=fields)
-    assert answer.location.endswith("/progress/" if page == "progress" else "/dashboard/")
+    assert answer.location.endswith("/activity/" if page == "activity" else "/dashboard/")
     thread.join(10)
     assert state.snapshot()["stopped"]
-    assert "Stopped" in client.get("/progress/").get_data(as_text=True)
+    assert "Stopped" in client.get("/activity/").get_data(as_text=True)
 
 
 def test_a_late_click_does_not_stop_the_next_run(client, stoppable_backup):
@@ -508,7 +508,7 @@ def test_stopping_needs_a_login_and_a_run(app, client):
 def test_the_history_and_dashboard_show_a_stopped_run(app, client):
     with LogDB(str(app.config["DB_PATH"])) as db:
         db.add_task_run(_stopped())
-    history = client.get("/dashboard/history").get_data(as_text=True)
+    history = client.get("/activity/").get_data(as_text=True)
     assert history.count('<span class="badge bg-secondary">Stopped</span>') == 2
     assert STOPPED_STEP in history and NOT_RUN_STEP in history
     assert "table-danger" not in history and "Interrupted" not in history

@@ -45,10 +45,9 @@ PAGES = {
     "dashboard": ("/dashboard/", "dashboard.index"),
     "store-refused": ("/dashboard/", "dashboard.index"),
     "source-empty": ("/dashboard/", "dashboard.index"),
-    "progress": ("/progress/", "progress.index"),
-    "progress-idle": ("/progress/", "progress.index"),
-    "history": ("/dashboard/history", "dashboard.history"),
-    "history-of-a-task": ("/dashboard/history/documents", "dashboard.history"),
+    "activity": ("/activity/", "activity.index"),
+    "activity-idle": ("/activity/", "activity.index"),
+    "history-of-a-task": ("/activity/?task=documents", "activity.index"),
     "space": ("/dashboard/space/nextcloud", "dashboard.space"),
     "space-remote": ("/dashboard/space/nextcloud?store=remote", "dashboard.space"),
     "snapshot-tasks": ("/snapshots/", "snapshots.index"),
@@ -86,7 +85,8 @@ PAGES = {
 # Addresses that show no page of their own: data, a download, or another page
 NO_PAGE = {
     "static", "health.health", "health.backups", "help.home", "help.page",
-    "progress.state_json", "progress.stream", "schedule.status", "snapshots.download",
+    "progress.index", "progress.state_json", "progress.stream", "dashboard.history",
+    "activity.history", "schedule.status", "snapshots.download",
     "snapshots.find", "snapshots.compare_changes", "config_editor.history_open", "setup.index",
     "ssh_keys.index", "connections.index", "setup.old_steps",
 }
@@ -371,8 +371,8 @@ def test_every_page_in_dutch(chromium, demo):
     wrong += _long_words_on_the_schedule_page(page, demo) + _buttons_of_a_task(page, demo)
     # The menu stays on one line of a small window, also with the dot of a running backup and
     # with a wide font, as each system has its own
-    demo.state("progress")
-    page.goto(demo.base + PAGES["progress"][0])
+    demo.state("activity")
+    page.goto(demo.base + PAGES["activity"][0])
     page.add_style_tag(content="body { font-family: 'DejaVu Sans', Verdana !important; }")
     heights = {}
     for width in (1400, 1199, 1100, 992):
@@ -473,9 +473,9 @@ def test_a_hint_shows_with_the_keyboard_and_by_touch(chromium, page, demo):
 
 
 @pytest.mark.accessibility
-@pytest.mark.parametrize("name", ["dashboard", "progress"])
+@pytest.mark.parametrize("name", ["dashboard", "activity"])
 def test_a_screen_reader_hears_the_steps_not_the_log(page, demo, name):
-    demo.state("progress")
+    demo.state("activity")
     try:
         page.goto(demo.base + PAGES[name][0])
         said = page.locator("#announcer")

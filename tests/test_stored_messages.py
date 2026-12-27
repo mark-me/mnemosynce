@@ -117,7 +117,7 @@ def test_the_name_of_a_run(client, kind, name, shown):
         dutch = {"Accept-Language": "nl"}
         assert client.get("/progress/state", headers=dutch).get_json()["task_name"] == shown
         assert client.get("/progress/state").get_json()["task_name"] == name
-        for page in ("/progress/", "/dashboard/"):
+        for page in ("/activity/", "/dashboard/"):
             text = client.get(page, headers=dutch).get_data(as_text=True)
             assert shown in text and (shown == name or name not in text)
     finally:
@@ -140,9 +140,9 @@ def test_the_pages_show_it(app, client):
         db.end_restore(db.start_restore("docs", 0, "2027-03-14", "a.txt", "/s/a.txt", "replace"),
                        {"dt_end": 1, "success": True, "files": 1, "bytes": 1,
                         "message": "Restored 1 file to /s/a.txt on this machine"})
-    dutch = client.get("/dashboard/history", headers={"Accept-Language": "nl"})
+    dutch = client.get("/activity/", headers={"Accept-Language": "nl"})
     assert "1 bestand teruggezet naar /s/a.txt op deze machine" in dutch.get_data(as_text=True)
-    page = client.get("/dashboard/history").get_data(as_text=True)
+    page = client.get("/activity/").get_data(as_text=True)
     assert "Restored 1 file to /s/a.txt on this machine" in page
 
 

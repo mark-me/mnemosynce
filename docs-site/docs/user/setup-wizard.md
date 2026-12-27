@@ -137,7 +137,7 @@ A check that fails after setup, for example a schedule you switched off, shows i
 
 ## :lucide-play: The first backup {#the-first-backup}
 
-You do not have to wait for the schedule. On the dashboard, click **:lucide-play:** next to a task, or **Run now** on the **Progress** or **Schedule** page for all of them. The [Progress page](monitoring.md) shows what happens. The first backup copies everything, so it takes the longest; the ones after it copy only what changed.
+You do not have to wait for the schedule. On the dashboard, click **:lucide-play:** next to a task, or **Run now** on the **Activity** or **Schedule** page for all of them. The [Activity page](monitoring.md#activity) shows what happens. The first backup copies everything, so it takes the longest; the ones after it copy only what changed.
 
 When it is done, open **Snapshots** and look for a file you know. Is a source a database or an app? Look at [what to do with it](databases/index.md) first: copying the files of a running database is not enough.
 
@@ -148,6 +148,6 @@ When it is done, open **Snapshots** and look for a file you know. Is a source a 
 Once setup is complete, the menu at the top changes:
 
 - **Before setup** — the menu shows the steps of the wizard, with the ones that are not done yet in yellow.
-- **After setup** — the menu shows Dashboard, Progress, Snapshots and Schedule, and **Settings** with General, Tasks, Configuration, Machines and Move to another server.
+- **After setup** — the menu shows Dashboard, Activity and Snapshots, and **Settings** with the rest.
 
 When you open Mnemosynce, you start on the dashboard, or in the wizard while setup is not finished.

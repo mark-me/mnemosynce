@@ -275,7 +275,7 @@ def test_the_history_shows_an_interrupted_run(app, client):
         db.close_interrupted_runs(lambda _: False)
 
     dashboard = client.get("/dashboard/").get_data(as_text=True)
-    history = client.get("/dashboard/history/t0").get_data(as_text=True)
+    history = client.get("/activity/?task=t0").get_data(as_text=True)
 
     assert "Interrupted" in dashboard
     assert 'backup<span class="visually-hidden">: interrupted</span>' in dashboard
