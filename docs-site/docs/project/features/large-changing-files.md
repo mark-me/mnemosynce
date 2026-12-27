@@ -6,7 +6,7 @@ icon: lucide/file-stack
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.9.0](../roadmap.md#v190) | Done | [#381](https://github.com/mark-me/mnemosynce/issues/381) | [Recognise a database or an app](recognise-databases.md), [A retention policy you can set](set-the-retention.md), [Where the space goes](storage-insight.md) |
+| [v1.9.0](../changelog.md#v190) | Released | [#381](https://github.com/mark-me/mnemosynce/issues/381) | [Recognise a database or an app](recognise-databases.md), [A retention policy you can set](set-the-retention.md), [Where the space goes](storage-insight.md) |
 
 ## Why
 

@@ -6,17 +6,23 @@ icon: lucide/history
 
 All notable changes to Mnemosynce are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/). A release that changes something [that stays stable](../user/updating.md#what-stays-stable) says so first, under **⚠️ Update notes**, with what to do.
 
-## 🚧 Unreleased
+## 📦 v1.9.0 {#v190}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-27
+
+Choose what is kept. How long snapshots stay was the same for everything; now you decide it, for all tasks and per task, and you pin the snapshots that matter. Mnemosynce also names the large files that take space again every day. An update asks nothing of you: without a choice of yours, the same snapshots stay as before. If you go back to an older version later, read first what it does with your own numbers and your pins, below.
 
 ### ✨ Added
 
-- **Large files that keep changing**, such as the disk of a virtual machine, are named in the task form, the setup wizard, on the Tasks page and on the space page of a task, with what their copies take. You choose per file: leave it out, or keep it and not be asked again. The [guide](../user/large-files.md) has what else you can do ([#381](https://github.com/mark-me/mnemosynce/issues/381))
 - **Choose what is kept**: how many days, weeks, months and years of snapshots stay, for all tasks on the General page and for one in the task form, under *More settings*, or as `retention` in the configuration. Without it nothing changes. The Snapshots page and *Where the space goes* follow the numbers of the task. A version before this one ignores the setting and keeps by the default numbers: see [the guide](../user/retention.md#your-own-numbers) before you go back ([#336](https://github.com/mark-me/mnemosynce/issues/336))
 - **A save that keeps less asks first**: it names, per task, the snapshots that the next backup would remove from both stores, and saves nothing until you confirm it. The YAML editor and putting an earlier version back ask it too ([#337](https://github.com/mark-me/mnemosynce/issues/337))
 - **Pin a snapshot**: it stays in both stores until you unpin it, whatever the retention says, with a note if you like. While the snapshot of today is pinned, the task makes no other backup that day. A version before this one does not know pins and removes such a snapshot: see [the guide](../user/retention.md#pin-a-snapshot) before you go back ([#335](https://github.com/mark-me/mnemosynce/issues/335))
+- **Large files that keep changing**, such as the disk of a virtual machine, are named in the task form, the setup wizard, on the Tasks page and on the space page of a task, with what their copies take. You choose per file: leave it out, or keep it and not be asked again. The [guide](../user/large-files.md) has what else you can do ([#381](https://github.com/mark-me/mnemosynce/issues/381))
 - **Help with translations**: a [guide for translators](../developer/translating.md) for whoever speaks another language, without knowledge of programming, a form to propose one, and `CONTRIBUTING.md`. A language that is not complete shows the rest in English ([#377](https://github.com/mark-me/mnemosynce/issues/377))
 
-### 🐛 Fixed
+### 🩹 Fixed
 
 - A store or an SQLite database in the source, with a `]` or a backslash in its name but no `*`, `?` or `[`, was not left out of the backup ([#381](https://github.com/mark-me/mnemosynce/issues/381))
 
@@ -37,7 +43,7 @@ In your language. The emails and notifications can be in Dutch now, as the web U
 - The emails say *1 day* and *1 run* where they said *1 days* and *all 1 runs*, and a typing error in the report is gone ([#357](https://github.com/mark-me/mnemosynce/issues/357), [#358](https://github.com/mark-me/mnemosynce/issues/358))
 - One page, **Activity**, takes the place of *Progress* and *History*. What runs now is at the top, with its steps, how far it is and **Stop**, and every run before it below. A run that ends goes into the history without reloading the page. The log is folded: click it to follow the run line by line. The old addresses lead to the new page, with the task you had chosen ([#373](https://github.com/mark-me/mnemosynce/issues/373))
 
-### 🐛 Fixed
+### 🩹 Fixed
 
 - The report after a run shows its table in every mail program that can show HTML, and its logs as attachments. Its parts were in the wrong order, so some programs could show the plain text instead ([#394](https://github.com/mark-me/mnemosynce/issues/394))
 

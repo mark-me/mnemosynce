@@ -6,7 +6,7 @@ icon: lucide/languages
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.9.0](../roadmap.md#v190) | Done | [#377](https://github.com/mark-me/mnemosynce/issues/377) | [The web UI in your language](translations.md), [Emails and notifications in your language](emails-in-your-language.md) |
+| [v1.9.0](../changelog.md#v190) | Released | [#377](https://github.com/mark-me/mnemosynce/issues/377) | [The web UI in your language](translations.md), [Emails and notifications in your language](emails-in-your-language.md) |
 
 ## Why
 
