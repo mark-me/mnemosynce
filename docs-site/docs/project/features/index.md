@@ -89,8 +89,8 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.9.0 | [More languages, with the help of others](help-with-translations.md) | Released | [#377](https://github.com/mark-me/mnemosynce/issues/377) |
 | v1.10.0 | [Browse the remote store](browse-the-remote-store.md) | Released | [#341](https://github.com/mark-me/mnemosynce/issues/341) |
 | v1.10.0 | [Restore from the remote store](restore-from-the-remote-store.md) | Released | [#342](https://github.com/mark-me/mnemosynce/issues/342) |
-| v1.11.0 | [The settings on the remote store](settings-on-the-remote-store.md) | Done | [#344](https://github.com/mark-me/mnemosynce/issues/344) |
-| v1.11.0 | [Try a restore](try-a-restore.md) | Done | [#345](https://github.com/mark-me/mnemosynce/issues/345) |
+| v1.11.0 | [The settings on the remote store](settings-on-the-remote-store.md) | Released | [#344](https://github.com/mark-me/mnemosynce/issues/344) |
+| v1.11.0 | [Try a restore](try-a-restore.md) | Released | [#345](https://github.com/mark-me/mnemosynce/issues/345) |
 | v1.12.0 | [The parts of the code kept apart](parts-of-the-code.md) | Planned | [#459](https://github.com/mark-me/mnemosynce/issues/459) |
 | v1.13.0 | [An alarm for unusual changes](unusual-changes.md) | Planned | [#446](https://github.com/mark-me/mnemosynce/issues/446) |
 | v1.13.0 | [A backup that suddenly grows](sudden-growth.md) | Planned | [#452](https://github.com/mark-me/mnemosynce/issues/452) |
