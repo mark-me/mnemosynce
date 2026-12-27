@@ -34,6 +34,7 @@ Bringing back the whole server is where [version 2](roadmap.md#v200) is heading.
 ## 📬 Being told {#being-told}
 
 - **Metrics** for Prometheus: run times, sizes and results per task
+- **A warning when the drive with the backups starts to fail**, from what the drive says about itself (*SMART*), before a check finds damaged files. Mnemosynce runs in a container that cannot see the drive itself, and giving it that access makes the installation harder and the container less closed off, so that is looked at first. Drives connected by USB often do not pass it on
 - <span id="all-changed-at-once"></span>**An alarm when very many files changed at once**, as ransomware does. It goes further than [the alarm for files that are gone](features/unusual-changes.md), and is harder to tell from a change you made yourself, such as new tags in all your photos
 
 ## 🗑️ Considered and dropped

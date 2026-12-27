@@ -92,4 +92,6 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.11.0 | [The settings on the remote store](settings-on-the-remote-store.md) | Done | [#344](https://github.com/mark-me/mnemosynce/issues/344) |
 | v1.11.0 | [Try a restore](try-a-restore.md) | Planned | [#345](https://github.com/mark-me/mnemosynce/issues/345) |
 | v1.12.0 | [An alarm for unusual changes](unusual-changes.md) | Planned | [#446](https://github.com/mark-me/mnemosynce/issues/446) |
+| v1.12.0 | [A backup that suddenly grows](sudden-growth.md) | Planned | [#452](https://github.com/mark-me/mnemosynce/issues/452) |
+| v1.12.0 | [Apps without a backup](apps-without-a-backup.md) | Planned | [#453](https://github.com/mark-me/mnemosynce/issues/453) |
 | None | [More than one remote store](more-remote-stores.md) | Not planned | [#195](https://github.com/mark-me/mnemosynce/issues/195) |
