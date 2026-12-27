@@ -18,7 +18,7 @@ Things being considered, and not planned in a release yet. Some will happen, som
     - Where the space goes counts whole files, and would show more than is used
     - On another file system, such as ext4, everything stays as it is now
 
-    It waits until [finding these files](features/large-changing-files.md) shows how much they take. Sharing the parts afterwards, with a tool such as duperemove, may be enough, and is tried first
+    It is meant for [version 2](roadmap.md#v200), and waits until [finding these files](features/large-changing-files.md) shows how much they take. Sharing the parts afterwards, with a tool such as duperemove, may be enough, and is tried first
 
 ## 🛟 Restoring {#restoring}
 
