@@ -19,7 +19,7 @@ from flask import Blueprint, current_app, flash, redirect, render_template, requ
 
 from backup_server.database import LOCAL, REMOTE, LogDB
 from backup_server.retention import Policy, policy_of, retention
-from web import settings_copy
+from web import settings_copy, trials
 from web.auth import login_required
 from web.clock import show_unix
 from web.config_file import read_config, task_named
@@ -94,6 +94,7 @@ def index():
         empty_sources=empty_sources,
         nobody_told=nobody_told(current_app._get_current_object()),
         settings_copy=_settings_copy(),
+        tried=_last_trials(db, configured),
     )
 
 
@@ -115,6 +116,20 @@ def _settings_copy() -> dict | None:
     except Exception:
         logger.warning("Cannot work out how old the copy of the settings is", exc_info=True)
         return None
+
+
+def _last_trials(db, configured: list[str]) -> dict | None:
+    """What the last trials of a restore say (``web.trials.last_ones``); None when they cannot be
+    read, as the page must show."""
+    if not db.exists():
+        return None
+    try:
+        with LogDB(db) as log_db:
+            found = trials.last_ones(log_db.trials, configured)
+    except Exception:
+        logger.warning("Cannot read the last trials of a restore", exc_info=True)
+        return None
+    return found and {**found, "when": show_unix(found["dt"])}
 
 
 def _stores() -> list[dict]:

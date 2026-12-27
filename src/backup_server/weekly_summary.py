@@ -14,6 +14,7 @@ from .email_message import make_message
 from .email_report import Send, describe_notices, send_message
 from .language import _, ngettext, of_config, speaking, unix_moment
 from .messages import step_name, translated
+from .trial_report import describe_trials
 
 
 def _failure(run: dict) -> str:
@@ -44,7 +45,8 @@ def summarise(db: LogDB, tasks: list[str], start: float, end: float) -> dict:
         ``last_success`` and ``ok``), ``problems`` (per run that failed, was
         interrupted or was missed: ``task``, ``when`` and ``text``, oldest
         first), ``checks`` (per check of a snapshot, as ``describe_checks``
-        gives it, with its ``id``), ``runs``, ``stopped``, ``start`` and ``end``.
+        gives it, with its ``id``), ``trials`` (per trial of a restore, as
+        ``describe_trials`` does), ``runs``, ``stopped``, ``start`` and ``end``.
     """
     runs = db.runs_between(start, end)
     names = list(tasks) + sorted({run["task"] for run in runs} - set(tasks))
@@ -79,11 +81,14 @@ def summarise(db: LogDB, tasks: list[str], start: float, end: float) -> dict:
     problems.sort(key=lambda problem: (problem["dt"], problem["task"]))
 
     checks = db.checks_between(start, end)
+    trials = db.trials.between(start, end)
     return {
         "tasks": lines,
         "problems": problems,
         "checks": [{**line, "id": check["id"]}
                    for check, line in zip(checks, describe_checks(checks), strict=True)],
+        "trials": [{**line, "id": trial["id"]}
+                   for trial, line in zip(trials, describe_trials(trials), strict=True)],
         "runs": len(runs),
         "stopped": sum(run["stopped"] for run in runs),
         "start": unix_moment(start),
@@ -126,6 +131,7 @@ def send_summary(
         message = compose(summary, config["email_sender"], config["email_report"])
     sent = send_message(send, config["email_sender"], [config["email_report"]],
                         message.as_string(), "weekly summary")
-    if sent and summary["checks"]:
+    if sent:
         db.mark_checks_reported([check["id"] for check in summary["checks"]])
+        db.trials.mark_reported([trial["id"] for trial in summary["trials"]])
     return sent

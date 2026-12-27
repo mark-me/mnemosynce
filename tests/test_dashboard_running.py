@@ -204,6 +204,19 @@ assert.deepStrictEqual(RS.outcome({kind: "check", success: true}),
                        {ok: true, text: "No faults found"});
 assert.strictEqual(RS.outcome({kind: "check", success: false}).ok, false);
 
+// A trial of a restore, which does not count
+const trying = {kind: "trial", steps: [{name: "trial", state: "running"}]};
+assert.deepStrictEqual(RS.stepProgress(trying, 0),
+  {step: trying.steps[0], pct: null, tone: "", text: "Fetching and comparing"});
+assert.strictEqual(RS.title(trying, "running"), "Trial running");
+assert.strictEqual(RS.busyText(trying), "A trial is running");
+assert.ok(RS.stopQuestion(trying).startsWith("Stop the trial?"));
+assert.deepStrictEqual(RS.outcome({kind: "trial", success: true}),
+                       {ok: true, text: "The restore works"});
+assert.strictEqual(RS.outcome({kind: "trial", success: false}).ok, false);
+assert.deepStrictEqual(RS.outcome({kind: "trial", success: true, stopped: true}),
+                       {ok: false, stopped: true, text: "Stopped: nothing was changed"});
+
 assert.strictEqual(RS.fmtDuration(3600 + 120), "1 h 2 min");
 console.log("ok");
 """

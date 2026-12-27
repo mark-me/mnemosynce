@@ -3,19 +3,28 @@ a fault and the weekly summary. What they have in common, whoever writes them (#
 
 import pytest
 
-from backup_server import check_report, stale_warning, store_warning, weekly_summary
+from backup_server import (
+    check_report,
+    stale_warning,
+    store_warning,
+    trial_report,
+    weekly_summary,
+)
 
 NAME = "<b>docs</b>"
 STORE = {"days_left": 5, "free": 5_000_000, "size": 9_000_000_000, "pace": 1_000_000.4,
          "window_days": 30, "backups": 5_000_000_000, "other": 3_000_000_000}
 CHECK = {"task": NAME, "snapshot": "2026-01-01", "against": "remote", "dt_start": 1767225600.0,
          "success": False, "faults": 1, "completed": True, "message": "1 difference"}
+TRIAL = {"task": NAME, "dt_start": 1767225600.0, "success": False, "faults": 1, "completed": True,
+         "monthly": False, "message": "1 difference"}
 MAILS = {
     "late": ("Backup warning", lambda to: stale_warning.compose(
         [{"task": NAME, "copy_only": False, "days": 3, "limit": 2}], [], "me@x", to)),
     "back": ("Backup warning", lambda to: stale_warning.compose([], [NAME], "me@x", to)),
     "store": ("Backup warning", lambda to: store_warning.compose("local", STORE, "me@x", to)),
     "check": ("Snapshot check", lambda to: check_report.compose([CHECK], "me@x", to)),
+    "trial": ("Trial of a restore", lambda to: trial_report.compose([TRIAL], "me@x", to)),
 }
 every_mail = pytest.mark.parametrize("kind, compose", MAILS.values(), ids=MAILS)
 
@@ -34,7 +43,7 @@ def test_who_gets_it(kind, compose):
     assert alone["Subject"] and alone["Subject"] == copied["Subject"]
 
 
-@pytest.mark.parametrize("which", ["late", "back", "check"])     # the store has no name
+@pytest.mark.parametrize("which", ["late", "back", "check", "trial"])  # the store has no name
 def test_a_name_is_escaped_in_the_html_only(which):
     _, compose = MAILS[which]
     plain, html = _parts(compose(["you@x"]))

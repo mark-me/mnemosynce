@@ -4,6 +4,8 @@ Hallo,
 
 Dit is het overzicht van je backups van 7 mrt 2027 21:40 UTC tot 14 mrt 2027 21:40 UTC.
 
+Proeven met terugzetten:
+    - docs (13 mrt 2027 21:40 UTC): GOED. 20 bestanden teruggekomen uit snapshot 2027-03-14, allemaal gelijk aan hier
 Per taak:
     - docs: 2 van 2 backups gelukt; laatste gelukte backup: 13 mrt 2027 21:40 UTC
     - photos: 1 van 1 backup gelukt; laatste gelukte backup: 13 mrt 2027 21:40 UTC
@@ -18,6 +20,8 @@ Mnemosynce
 Weekoverzicht
 Hallo,
 Dit is het overzicht van je backups van 7 mrt 2027 21:40 UTC tot 14 mrt 2027 21:40 UTC.
+Proeven met terugzetten
+docs, 13 mrt 2027 21:40 UTC — 20 bestanden teruggekomen uit snapshot 2027-03-14, allemaal gelijk aan hier
 Taak
 Backups
 Gelukt

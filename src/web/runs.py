@@ -1,4 +1,4 @@
-"""Running backups, checks and restores, one at a time.
+"""Running backups, checks, restores and trials of a restore, one at a time.
 
 The one place for a run, whoever started it: a schedule (``web.scheduler``), the monthly check
 or a person. It holds the run slot, so two never go at once, and what is running, so a person
@@ -12,13 +12,15 @@ import logging
 import shutil
 import tempfile
 import threading
+from collections.abc import Callable
 from pathlib import Path
 
 from backup_server.stop import StopSignal
 from web.config_file import read_file, tasks_of
 from web.dashboard_data import get_step_estimates
 from web.mail import mail_settings, notify_settings
-from web.run_state import CHECK_STEPS, RESTORE_STEPS, STEP_NAMES, state
+from web.run_kinds import CHECKS, TRIALS, RunKind
+from web.run_state import CHECK_STEPS, RESTORE_STEPS, STEP_NAMES, TRIAL_STEPS, state
 
 logger = logging.getLogger(__name__)
 
@@ -231,47 +233,74 @@ def close_open_restores(app) -> None:
         logger.warning("Cannot store the restores that were interrupted", exc_info=True)
 
 
-# What is running, so a person can stop it: the signal of a backup, a restore, or the
-# check that is going and whether more are to come (the monthly check runs one check per
-# task), with whether they asked to stop the whole run
+# What is running, so a person can stop it: the signal of a backup, a restore, or the check or
+# trial that is going and whether more are to come (each month there is one per task), with
+# whether they asked to stop the whole run
 _stop_lock = threading.Lock()
 _current_backup: StopSignal | None = None
 _current_restore = None
-_current_check = None
-_checks_left = False
-_stop_checks = threading.Event()
+_current_job = None
+_jobs_left = False
+_stop_jobs = threading.Event()
 
 
-def run_checks(app, checks: list, *, reserved: bool = True, label: str | None = None) -> None:
-    """Run checks of snapshots (``backup_server.check.Check``), one after the
-    other, in the Flask application context.
+def run_checks(app, checks: list, *, reserved: bool = True, label: str | None = None) -> bool:
+    """Run checks of snapshots (``backup_server.check.Check``); see ``_run_in_turn``."""
+    return _run_in_turn(app, CHECKS, checks, reserved, label)
 
-    A check holds the run slot as a backup does, so a scheduled backup waits
-    for it, and the task's lock (``hold_task_lock``), so a backup of the task
-    from the command line does not run at the same time. It is written down
-    in the checks of the run history as it starts, and again as it ends. A
-    check that finds a fault, or a monthly check that could not be done, is
-    told at once (``web.monthly_check.tell_checks``).
+
+def run_trials(app, trials: list, *, reserved: bool = True, label: str | None = None) -> bool:
+    """Run trials of a restore (``web.trials``); see ``_run_in_turn``."""
+    return _run_in_turn(app, TRIALS, trials, reserved, label)
+
+
+def _run_in_turn(app, kind: RunKind, jobs: list, reserved: bool, label: str | None) -> bool:
+    """Run the jobs of a kind, one after the other, in the Flask application context.
+
+    They hold the run slot as a backup does, so a scheduled backup waits for them, and each the
+    lock of its task, so a backup of the task from the command line does not run at the same
+    time. Each is written down in the run history as it starts, and again as it ends. One that
+    failed, or a monthly one that could not be done, is told at once (``RunKind.tell``).
 
     Args:
         app: The Flask application.
-        checks: The checks to run, in order.
+        jobs: The checks or trials to run, in order.
         reserved: True when the caller reserved the run slot
             (``try_reserve_run``); otherwise this waits for it, as a
-            scheduled backup does. It is released when the checks end.
-        label: What the progress view calls the run; by default the one check.
+            scheduled backup does. It is released when they end.
+        label: What the progress view calls the run; by default the one job.
+
+    Returns:
+        Whether it ran without a person stopping it.
     """
     if not reserved:
         _run_lock.acquire()
     try:
-        _run_checks_locked(app, checks, label)
+        return _run_in_turn_locked(app, kind, jobs, label)
     finally:
         _run_lock.release()
 
 
+def start_in_background(run: Callable, app, *args) -> bool:
+    """Reserve the run slot and call ``run(app, *args)``, one of the functions here, in a thread of
+    its own.
+
+    Returns:
+        False when another run holds the slot: nothing was started.
+    """
+    if not try_reserve_run():
+        return False
+    try:
+        threading.Thread(target=run, args=(app, *args), daemon=True, name=run.__name__).start()
+    except Exception:
+        release_run()
+        raise
+    return True
+
+
 def stop_run(run: str | None = None) -> bool:
-    """Stop the backup or the check that is running, with the tasks after it, or the restore that
-    is still fetching.
+    """Stop the backup, the check or the trial that is running, with the tasks after it, or the
+    restore that is still fetching.
 
     Returns at once: the run ends when the step it is on has ended (see
     ``backup_server.stop``).
@@ -296,105 +325,93 @@ def stop_run(run: str | None = None) -> bool:
             if stops:
                 state.stop_requested()
             return stops
-        if _current_check is None and not _checks_left:
+        if _current_job is None and not _jobs_left:
             return False
-        _stop_checks.set()
+        _stop_jobs.set()
         state.stop_requested()
-        if _current_check is not None:
-            _current_check.stop()
+        if _current_job is not None:
+            _current_job.stop()
         return True
 
 
-def _run_checks_locked(app, checks: list, label: str | None) -> None:
-    """Body of ``run_checks``; the caller holds the run slot."""
-    global _current_check, _checks_left
-    from backup_server.backup_task import hold_task_lock
-    from backup_server.check import REMOTE
+def _run_in_turn_locked(app, kind: RunKind, jobs: list, label: str | None) -> bool:
+    """Body of ``_run_in_turn``; the caller holds the run slot."""
+    global _current_job, _jobs_left
     from backup_server.database import LogDB
-    from web.monthly_check import tell_checks
 
-    if not checks:
-        return
-    first = checks[0]
-    other = "the remote store" if first.against == REMOTE else "the source"
+    if not jobs:
+        return True
+    names = [kind.job_name(job) for job in jobs]
+    several = len(jobs) > 1
     with app.app_context():
         # It can be stopped from the moment it shows
         with _stop_lock:
-            state.start(task_name=label or f"Check of {first.snapshot} of {first.task} against "
-                                           f"{other}",
-                        tasks=[c.task for c in checks] if len(checks) > 1 else None,
-                        kind="check")
-            _stop_checks.clear()
-            _checks_left = True
+            state.start(task_name=label or kind.label(jobs[0]), tasks=names if several else None,
+                        kind=kind.name)
+            _stop_jobs.clear()
+            _jobs_left = True
         handler = _create_state_handler()
         pkg_logger = _configure_backup_logger(handler)
         ended: list[dict] = []
+        stopped = False
         try:
             with LogDB(str(app.config["DB_PATH"])) as log_db:
-                log_db.close_open_checks()
-                for index, check in enumerate(checks, start=1):
+                kind.close_open(log_db)
+                for index, (name, job) in enumerate(zip(names, jobs, strict=True), start=1):
                     # A stop comes before this, and ends the run here, or after it, and
-                    # ends this check
+                    # ends this job
                     with _stop_lock:
-                        if _stop_checks.is_set():
+                        if _stop_jobs.is_set():
                             break
-                        _current_check = check
-                        _checks_left = index < len(checks)
-                    if len(checks) > 1:
-                        state.task_started(check.task, index, len(checks))
-                    check.on_progress = state.check_progress
-                    id_check = log_db.start_check(check.task, check.now(), check.snapshot,
-                                                  check.against, check.monthly)
+                        _current_job = job
+                        _jobs_left = index < len(jobs)
+                    if several:
+                        state.task_started(name, index, len(jobs))
+                    id_job = kind.start(log_db, job)
                     try:
-                        with hold_task_lock(check.task_dir) as locked:
-                            if locked:
-                                status = check.run(on_count=lambda c: state.check_started(
-                                    c.files, c.size))
-                            else:
-                                status = check.refuse(
-                                    f"A run of task '{check.task}' is going, from the command "
-                                    "line: nothing was checked. Try again when it has finished."
-                                )
+                        status = {**kind.do(job), "task": job.task, "id": id_job}
                     finally:
                         with _stop_lock:
-                            _current_check = None
-                    log_db.end_check(id_check, status)
-                    if len(checks) > 1:
-                        state.task_ended(check.task, status["success"],
+                            _current_job = None
+                    kind.end(log_db, id_job, status)
+                    if several:
+                        state.task_ended(name, status["success"],
                                          stopped=status["stopped"] and not status["faults"])
-                    ended.append({**status, "id": id_check})
+                    ended.append(status)
             # As for a backup: a stop is no failure, but what failed before it is
+            stopped = len(ended) < len(jobs) or any(s["stopped"] for s in ended)
             state.finish(
                 success=all(s["success"] or (s["stopped"] and not s["faults"]) for s in ended),
-                stopped=len(ended) < len(checks) or any(s["stopped"] for s in ended))
+                stopped=stopped)
         except Exception as exc:
             state.add_line(f"[ERROR] {exc}")
             state.finish(success=False)
-            logger.error("The check failed: %s", exc, exc_info=True)
+            logger.error("The %s failed: %s", kind.name, exc, exc_info=True)
         finally:
             with _stop_lock:
-                _current_check, _checks_left = None, False
+                _current_job, _jobs_left = None, False
             pkg_logger.removeHandler(handler)
         try:
-            tell_checks(app, ended)
+            kind.tell(app, ended)
         except Exception:
-            logger.error("Could not email the result of the check", exc_info=True)
+            logger.error("Could not tell the result of the %s", kind.name, exc_info=True)
+    return not stopped
 
 
-def close_open_checks(app) -> None:
-    """Store the checks a restart interrupted as interrupted (see
-    ``LogDB.close_open_checks``)."""
+def close_open_jobs(app) -> None:
+    """Store the checks and the trials a restart interrupted as interrupted."""
     from backup_server.database import LogDB
 
     db = Path(app.config["DB_PATH"])
     if not db.exists():
         return
-    try:
-        with LogDB(str(db)) as log_db:
-            if closed := log_db.close_open_checks():
-                logger.warning("%d check(s) were interrupted by a restart", closed)
-    except Exception:
-        logger.warning("Cannot store the checks that were interrupted", exc_info=True)
+    for kind in (CHECKS, TRIALS):
+        try:
+            with LogDB(str(db)) as log_db:
+                if closed := kind.close_open(log_db):
+                    logger.warning("%d %s(s) were interrupted by a restart", closed, kind.name)
+        except Exception:
+            logger.warning("Cannot store each %s that was interrupted", kind.name, exc_info=True)
 
 
 def _load_estimates(app) -> dict:
@@ -485,7 +502,7 @@ def _apply_progress_event(event) -> None:
     elif kind == "task_end":
         state.task_ended(event.get("task"), success=bool(event.get("success")),
                          stopped=bool(event.get("stopped")))
-    elif step not in STEP_NAMES + RESTORE_STEPS + CHECK_STEPS:
+    elif step not in STEP_NAMES + RESTORE_STEPS + CHECK_STEPS + TRIAL_STEPS:
         return
     elif kind == "step_start":
         state.step_running(step)

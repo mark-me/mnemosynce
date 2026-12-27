@@ -1,0 +1,5 @@
+{{ trials_heading }}:
+{% for line in trials %}
+    - {{ line.what }} ({{ line.when }}): {{ _("OK") if line.ok else _("PROBLEM") }}. {{ line.text }}
+{% endfor %}
+

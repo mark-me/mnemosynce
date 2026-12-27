@@ -13,6 +13,10 @@ Snapshot checks:
     - docs 2027-03-14 against the remote store (2027-03-13 21:40 UTC): PROBLEM. 15 differences: 1 missing, 1 extra, 1 different (the first 3 listed) with the remote store; 1,234 files, 1.2 GB read
     - docs 2027-03-13 against the source (2027-03-13 21:40 UTC): OK. The same as the source: 1,234 files, 1.2 GB read on both sides
 
+Trials of a restore:
+    - docs (2027-03-13 21:40 UTC): OK. 20 files came back from snapshot 2027-03-14, all the same as here
+    - photos (2027-03-13 21:40 UTC): PROBLEM. Tried 20 files of snapshot 2027-03-14: 1 difference: 1 missing; 2 databases: 1 damaged, 1 sound
+    - The copy of the settings (2027-03-13 21:40 UTC): PROBLEM. ssh: connect to host nas port 22: No route to host
 Per task:
     - docs: 1 of 4 runs succeeded (1 stopped); last successful backup: 2027-03-12 21:40 UTC
     - photos: 0 of 0 runs succeeded; last successful backup: never
@@ -34,6 +38,10 @@ docs — 2027-03-14 09:40 UTC: The backup step failed
 Snapshot checks
 docs 2027-03-14 against the remote store, 2027-03-13 21:40 UTC — 15 differences: 1 missing, 1 extra, 1 different (the first 3 listed) with the remote store; 1,234 files, 1.2 GB read
 docs 2027-03-13 against the source, 2027-03-13 21:40 UTC — The same as the source: 1,234 files, 1.2 GB read on both sides
+Trials of a restore
+docs, 2027-03-13 21:40 UTC — 20 files came back from snapshot 2027-03-14, all the same as here
+photos, 2027-03-13 21:40 UTC — Tried 20 files of snapshot 2027-03-14: 1 difference: 1 missing; 2 databases: 1 damaged, 1 sound
+The copy of the settings, 2027-03-13 21:40 UTC — ssh: connect to host nas port 22: No route to host
 Task
 Runs
 Succeeded

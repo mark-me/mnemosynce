@@ -217,6 +217,10 @@ msgstr "externe opslag"
 msgid "source"
 msgstr "bron"
 
+#: src/web/dashboard_data.py
+msgid "this server"
+msgstr "deze server"
+
 #: src/web/dashboard_data.py src/web/static/js/run_status.js
 #, python-format
 msgid "%(secs)s s"
@@ -481,6 +485,14 @@ msgstr "Houden"
 msgid "Kept once you save the task, and not asked again."
 msgstr "Blijft in de backup zodra je de taak opslaat, en wordt niet opnieuw gevraagd."
 
+#: src/web/messages.py
+msgid "Another run is going; try again when it has finished."
+msgstr "Er loopt al iets anders; probeer het opnieuw als dat klaar is."
+
+#: src/web/messages.py
+msgid "The copy of the settings"
+msgstr "De kopie van de instellingen"
+
 #: src/web/missed_runs.py
 msgid "the server was not running"
 msgstr "de server stond uit"
@@ -598,10 +610,6 @@ msgstr "Gestopt: de pagina vroeg om iets anders."
 #: src/web/restore_start.py
 msgid "Choose what happens to the current version."
 msgstr "Kies wat er met de huidige versie gebeurt."
-
-#: src/web/restore_start.py
-msgid "A backup or a restore is running; try again when it has finished."
-msgstr "Er wordt een backup gemaakt of iets teruggezet; probeer het opnieuw als dat klaar is."
 
 #: src/web/routes/activity.py
 msgid "Every backup counts again."
@@ -1030,10 +1038,6 @@ msgid "Choose what to check the snapshot against."
 msgstr "Kies waarmee je de snapshot wilt vergelijken."
 
 #: src/web/routes/snapshots.py
-msgid "A backup, a restore or a check is running; try again when it has finished."
-msgstr "Er wordt een backup gemaakt, iets teruggezet of gecontroleerd; probeer het opnieuw als dat klaar is."
-
-#: src/web/routes/snapshots.py
 msgid "A backup, a restore or a check of this task is running; try again when it has finished."
 msgstr "Er loopt een backup, herstel of controle van deze taak; probeer het opnieuw als die klaar is."
 
@@ -1160,12 +1164,16 @@ msgid "Choose the export file."
 msgstr "Kies het exportbestand."
 
 #: src/web/routes/transfer.py
-msgid "A backup, a restore or a check is running: import when it is done."
-msgstr "Er wordt een backup gemaakt, iets teruggezet of gecontroleerd: importeer als dat klaar is."
+msgid "Another run is going: import when it is done."
+msgstr "Er loopt al iets anders: importeer als dat klaar is."
 
 #: src/web/routes/transfer.py
 msgid "The import is cancelled; nothing was changed."
 msgstr "Het importeren is geannuleerd; er is niets veranderd."
+
+#: src/web/routes/trials.py
+msgid "There is no snapshot of this task to try yet."
+msgstr "Er is nog geen snapshot van deze taak om te proberen."
 
 #: src/web/scheduler.py
 #, python-format
@@ -1327,7 +1335,7 @@ msgstr "Wacht"
 #: src/web/static/js/dashboard.js src/web/static/js/progress.js
 #: src/web/templates/web/_history.html src/web/templates/web/activity.html
 #: src/web/templates/web/dashboard.html
-#: src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/trial.html
 msgid "Running"
 msgstr "Bezig"
 
@@ -1530,7 +1538,7 @@ msgstr "Overgeslagen"
 #: src/web/static/js/progress.js src/web/templates/web/_history.html
 #: src/web/templates/web/activity.html src/web/templates/web/dashboard.html
 #: src/web/templates/web/snapshot_check.html
-#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_list.html src/web/templates/web/trial.html
 msgid "Stopped"
 msgstr "Gestopt"
 
@@ -1557,6 +1565,10 @@ msgstr "Stop de controle"
 #: src/web/static/js/progress.js src/web/templates/web/activity.html
 msgid "Stop the restore"
 msgstr "Stop het terugzetten"
+
+#: src/web/static/js/progress.js src/web/templates/web/activity.html
+msgid "Stop the trial"
+msgstr "De proef stoppen"
 
 #: src/web/static/js/progress.js src/web/templates/web/activity.html
 msgid "Stop the backup"
@@ -1604,6 +1616,11 @@ msgstr "ophalen"
 #: src/web/static/js/run_status.js
 msgid "check"
 msgstr "controle"
+
+#. the name of a step: fetching a few files to see whether a restore works
+#: src/web/static/js/run_status.js
+msgid "trial"
+msgstr "proef"
 
 #: src/web/static/js/run_status.js
 msgid "Backup finished"
@@ -1662,12 +1679,36 @@ msgid "Check ended"
 msgstr "Controle afgelopen"
 
 #: src/web/static/js/run_status.js
+msgid "Trial running"
+msgstr "Proef loopt"
+
+#: src/web/static/js/run_status.js
+msgid "Trial finished"
+msgstr "Proef klaar"
+
+#: src/web/static/js/run_status.js
+msgid "Trial stopped"
+msgstr "Proef gestopt"
+
+#: src/web/static/js/run_status.js
+msgid "Trial failed"
+msgstr "Proef mislukt"
+
+#: src/web/static/js/run_status.js
+msgid "Trial ended"
+msgstr "Proef afgelopen"
+
+#: src/web/static/js/run_status.js
 msgid "A restore is running"
 msgstr "Er wordt iets teruggezet"
 
 #: src/web/static/js/run_status.js
 msgid "A check is running"
 msgstr "Er loopt een controle"
+
+#: src/web/static/js/run_status.js
+msgid "A trial is running"
+msgstr "Er loopt een proef"
 
 #: src/web/static/js/run_status.js
 #, python-format
@@ -1679,6 +1720,10 @@ msgstr[1] "%(done)s van %(num)s bestanden"
 #: src/web/static/js/run_status.js
 msgid "Checking the source"
 msgstr "De bron bekijken"
+
+#: src/web/static/js/run_status.js
+msgid "Fetching and comparing"
+msgstr "Ophalen en vergelijken"
 
 #: src/web/static/js/run_status.js
 msgid "Counting the snapshot"
@@ -1737,6 +1782,14 @@ msgid "Faults found, or the check did not complete: see the history"
 msgstr "Er zijn fouten gevonden, of de controle is niet afgemaakt: zie de geschiedenis"
 
 #: src/web/static/js/run_status.js
+msgid "The restore works"
+msgstr "Terugzetten werkt"
+
+#: src/web/static/js/run_status.js
+msgid "The trial failed: see the history"
+msgstr "De proef is mislukt: zie de geschiedenis"
+
+#: src/web/static/js/run_status.js
 msgid "The backup run stopped with an error"
 msgstr "De backup stopte door een fout"
 
@@ -1771,6 +1824,10 @@ msgstr "Alle %(total)s taken gelukt"
 #: src/web/static/js/run_status.js
 msgid "Stop the check? It only reads: nothing changes."
 msgstr "De controle stoppen? Die leest alleen: er verandert niets."
+
+#: src/web/static/js/run_status.js
+msgid "Stop the trial? Nothing changes: what was fetched is removed."
+msgstr "De proef stoppen? Er verandert niets: wat is opgehaald, wordt verwijderd."
 
 #: src/web/static/js/run_status.js
 msgid "Stop the restore? It is still fetching, so nothing at the source has changed."
@@ -2403,12 +2460,20 @@ msgid "Count every backup"
 msgstr "Alle backups tellen"
 
 #: src/web/templates/web/_history.html
+msgid "Monthly trial"
+msgstr "Maandelijkse proef"
+
+#: src/web/templates/web/_history.html
 msgid "A file or folder of the remote store put back in the source."
 msgstr "Een bestand of map van de externe opslag die is teruggezet in de bron."
 
 #: src/web/templates/web/_history.html
 msgid "A file or folder put back in the source."
 msgstr "Een bestand of map die is teruggezet in de bron."
+
+#: src/web/templates/web/_history.html
+msgid "Fetched from the remote store, to see whether a restore works."
+msgstr "Opgehaald van de externe opslag, om te zien of terugzetten werkt."
 
 #: src/web/templates/web/_history.html
 msgid "A snapshot read again and compared with another copy."
@@ -2430,6 +2495,10 @@ msgstr "Begonnen"
 #: src/web/templates/web/_history.html
 msgid "Elapsed"
 msgstr "Duur"
+
+#: src/web/templates/web/_history.html
+msgid "What came back"
+msgstr "Wat er terugkwam"
 
 #: src/web/templates/web/_history.html
 msgid "What the check found, file by file"
@@ -2468,7 +2537,7 @@ msgstr "Van"
 
 #: src/web/templates/web/_history.html src/web/templates/web/dashboard.html
 #: src/web/templates/web/snapshot_check.html
-#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_list.html src/web/templates/web/trial.html
 msgid "Interrupted"
 msgstr "Onderbroken"
 
@@ -2478,7 +2547,7 @@ msgstr "Maandelijkse controle"
 
 #: src/web/templates/web/_history.html
 #: src/web/templates/web/snapshot_check.html
-#: src/web/templates/web/snapshot_list.html
+#: src/web/templates/web/snapshot_list.html src/web/templates/web/trial.html
 msgid "OK"
 msgstr "OK"
 
@@ -2928,8 +2997,8 @@ msgid "A database dump put back is not the database put back: <a href=\"%(url)s\
 msgstr "Met het terugzetten van een databasedump is de database zelf nog niet teruggezet: in <a href=\"%(url)s\" target=\"_blank\" rel=\"noopener\" hreflang=\"en\">de recepten (in het Engels)</a> staat hoe je een dump inlaadt."
 
 #: src/web/templates/web/_restore_card.html
-msgid "A backup or a restore is running: a restore can start when it has finished."
-msgstr "Er wordt een backup gemaakt of iets teruggezet: terugzetten kan als dat klaar is."
+msgid "Another run is going: a restore can start when it has finished."
+msgstr "Er loopt al iets anders: terugzetten kan als dat klaar is."
 
 #: src/web/templates/web/_restore_card.html
 msgid "There is too little room to fetch it. Restore a smaller folder, or make room on this server."
@@ -3406,6 +3475,7 @@ msgstr "Algemeen"
 #: src/web/templates/web/snapshot_pin.html
 #: src/web/templates/web/snapshot_remote.html
 #: src/web/templates/web/snapshots.html src/web/templates/web/task_space.html
+#: src/web/templates/web/trial.html
 msgid "Snapshots"
 msgstr "Snapshots"
 
@@ -3617,6 +3687,14 @@ msgid "Do without"
 msgstr "Geen kopie"
 
 #: src/web/templates/web/dashboard.html
+msgid "The last trial of a restore did not go well:"
+msgstr "De laatste proef met terugzetten ging niet goed:"
+
+#: src/web/templates/web/dashboard.html
+msgid "See the trial"
+msgstr "Bekijk de proef"
+
+#: src/web/templates/web/dashboard.html
 #, python-format
 msgid "%(count)s task without a successful backup for longer than its limit:"
 msgid_plural "%(count)s tasks without a successful backup for longer than their limit:"
@@ -3785,6 +3863,11 @@ msgid "History of %(task)s"
 msgstr "Geschiedenis van %(task)s"
 
 #: src/web/templates/web/dashboard.html
+#, python-format
+msgid "A restore was last tried on %(when)s, and it works."
+msgstr "Terugzetten is voor het laatst geprobeerd op %(when)s, en het werkt."
+
+#: src/web/templates/web/dashboard.html
 msgid "Recent runs"
 msgstr "Laatste activiteit"
 
@@ -3821,6 +3904,11 @@ msgstr "De lokale opslag, in de documentatie"
 #: src/web/templates/web/tasks.html
 msgid "Task"
 msgstr "Taak"
+
+#: src/web/templates/web/dashboard.html
+#: src/web/templates/web/snapshot_list.html
+msgid "Trying a restore in the documentation"
+msgstr "Terugzetten proberen, in de documentatie"
 
 #: src/web/templates/web/dashboard.html
 #: src/web/templates/web/snapshot_list.html
@@ -3927,8 +4015,8 @@ msgid "The first of each week, month and year stays; 0 for none. Empty: the numb
 msgstr "Van elke week, maand en jaar blijft de eerste; 0 voor geen. Leeg: het getal dat er staat."
 
 #: src/web/templates/web/general.html
-msgid "Compares the newest snapshots with their copy in the remote store. On by default."
-msgstr "Vergelijkt de nieuwste snapshots met hun kopie in de externe opslag. Staat standaard aan."
+msgid "Compares the newest snapshots with the remote store and tries a restore. On by default."
+msgstr "Vergelijkt de nieuwste snapshots met de externe opslag en probeert terugzetten. Staat standaard aan."
 
 #: src/web/templates/web/general.html
 msgid "The monthly check in the documentation"
@@ -4111,10 +4199,6 @@ msgid "Check of %(name)s"
 msgstr "Controle van %(name)s"
 
 #: src/web/templates/web/snapshot_check.html
-msgid "Missing"
-msgstr "Ontbreekt"
-
-#: src/web/templates/web/snapshot_check.html
 msgid "Not on the remote store"
 msgstr "Niet in de externe opslag"
 
@@ -4127,16 +4211,8 @@ msgid "On the remote store, not in the snapshot"
 msgstr "In de externe opslag, niet in de snapshot"
 
 #: src/web/templates/web/snapshot_check.html
-msgid "Different"
-msgstr "Anders"
-
-#: src/web/templates/web/snapshot_check.html
 msgid "Other content on the remote store"
 msgstr "Andere inhoud in de externe opslag"
-
-#: src/web/templates/web/snapshot_check.html
-msgid "Damaged"
-msgstr "Beschadigd"
 
 #: src/web/templates/web/snapshot_check.html
 msgid "The size and time of the source, other content: one copy changed without a program writing it"
@@ -4158,14 +4234,6 @@ msgstr "In de snapshot, niet meer in de bron"
 #, python-format
 msgid "Check of <span class=\"font-monospace\">%(name)s</span>"
 msgstr "Controle van <span class=\"font-monospace\">%(name)s</span>"
-
-#: src/web/templates/web/snapshot_check.html
-msgid "Faults found"
-msgstr "Fouten gevonden"
-
-#: src/web/templates/web/snapshot_check.html
-msgid "Not completed"
-msgstr "Niet afgemaakt"
 
 #: src/web/templates/web/snapshot_check.html
 msgid "Against the remote store"
@@ -4223,6 +4291,26 @@ msgstr "Verwijderd"
 #: src/web/templates/web/task_space.html
 msgid "Added"
 msgstr "Toegevoegd"
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/trial.html
+msgid "Missing"
+msgstr "Ontbreekt"
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/trial.html
+msgid "Different"
+msgstr "Anders"
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/trial.html
+msgid "Damaged"
+msgstr "Beschadigd"
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/trial.html
+msgid "Faults found"
+msgstr "Fouten gevonden"
+
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/trial.html
+msgid "Not completed"
+msgstr "Niet afgemaakt"
 
 #: src/web/templates/web/snapshot_compare.html
 #, python-format
@@ -4377,8 +4465,8 @@ msgid "Check against the source"
 msgstr "Controleren met de bron"
 
 #: src/web/templates/web/snapshot_list.html
-msgid "A backup, a restore or a check is running: a check can start when it has finished."
-msgstr "Er wordt een backup gemaakt, iets teruggezet of gecontroleerd: een controle kan beginnen als dat klaar is."
+msgid "Another run is going: a check can start when it has finished."
+msgstr "Er loopt al iets anders: een controle kan starten als dat klaar is."
 
 #. a button: keep this snapshot until you unpin it
 #: src/web/templates/web/snapshot_list.html
@@ -4396,6 +4484,18 @@ msgstr "Downloaden als zip"
 #: src/web/templates/web/snapshot_list.html
 msgid "No snapshots yet: the first backup makes one."
 msgstr "Nog geen snapshots: de eerste backup maakt er een."
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Try a restore now"
+msgstr "Nu terugzetten proberen"
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Another run is going: a trial can start when it has finished."
+msgstr "Er loopt al iets anders: een proef kan starten als dat klaar is."
+
+#: src/web/templates/web/snapshot_list.html
+msgid "Fetches a few files and compares them. Changes nothing."
+msgstr "Haalt een paar bestanden op en vergelijkt ze. Verandert niets."
 
 #. the header of a column: which rules keep the snapshot, and until when
 #: src/web/templates/web/snapshot_list.html
@@ -4819,6 +4919,51 @@ msgstr "<strong>Deze server heeft al een configuratie.</strong> Het importeren v
 #: src/web/templates/web/transfer_review.html
 msgid "A run is going on: import when it is done."
 msgstr "Er is nog iets bezig: importeer als dat klaar is."
+
+#: src/web/templates/web/trial.html
+msgid "Trial of a restore"
+msgstr "Proef met terugzetten"
+
+#. what became of a file or a database in a trial of a restore
+#: src/web/templates/web/trial.html
+msgid "The same as here"
+msgstr "Gelijk aan hier"
+
+#: src/web/templates/web/trial.html
+msgid "Opens and is sound"
+msgstr "Gaat open en is in orde"
+
+#: src/web/templates/web/trial.html
+msgid "Not tried"
+msgstr "Niet geprobeerd"
+
+#: src/web/templates/web/trial.html
+msgid "Not readable"
+msgstr "Niet leesbaar"
+
+#: src/web/templates/web/trial.html
+msgid "Empty"
+msgstr "Leeg"
+
+#: src/web/templates/web/trial.html
+msgid "Nothing to try"
+msgstr "Niets te proberen"
+
+#: src/web/templates/web/trial.html
+msgid "by the monthly trial"
+msgstr "door de maandelijkse proef"
+
+#: src/web/templates/web/trial.html
+msgid "Everything was fetched to a temporary folder, which is gone again. Nothing was changed."
+msgstr "Alles is opgehaald naar een tijdelijke map, die weer weg is. Er is niets veranderd."
+
+#: src/web/templates/web/trial.html
+msgid "SQLite databases"
+msgstr "SQLite-databases"
+
+#: src/web/templates/web/trial.html
+msgid "Files, chosen at random"
+msgstr "Bestanden, willekeurig gekozen"
 
 #: src/web/templates/web/wizard_base.html
 msgid "Setup steps"

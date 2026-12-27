@@ -23,6 +23,8 @@ SOUND = "sound"
 EMPTY = "empty"
 #: It could not be tried, which is no failure
 UNTRIED = "untried"
+#: What makes a trial fail
+FAILED = (DAMAGED, EMPTY, DIFFERENT, MISSING, UNREADABLE)
 
 #: The files next to a database that hold changes to it: they are part of it
 _WITH_CHANGES = ("-wal", "-journal")
@@ -62,7 +64,7 @@ class Database:
 
     @property
     def failed(self) -> bool:
-        return self.state not in (SOUND, UNTRIED)
+        return self.state in FAILED
 
     def as_dict(self) -> dict:
         return {"path": printable(self.path), "own": self.own, "size": self.size,

@@ -97,7 +97,7 @@
              aria-describedby="monthly-check-hint" {% if values.monthly_check %}checked{% endif %}>
       <label class="form-check-label fw-semibold" for="monthly-check">{{ _("Monthly check") }}</label>
     </div>
-    {{ help.field_hint("monthly-check-hint", _("Compares the newest snapshots with their copy in the remote store. On by default."),
+    {{ help.field_hint("monthly-check-hint", _("Compares the newest snapshots with the remote store and tries a restore. On by default."),
             "user/configuration", "monthly-check", _("The monthly check in the documentation")) }}
   </div>
   {% endcall %}

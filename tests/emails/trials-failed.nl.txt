@@ -1,0 +1,36 @@
+Subject: 1 proef met terugzetten mislukt
+
+Hallo,
+
+photos, bij de proef met terugzetten op 14 mrt 2027 21:40 UTC:
+20 bestanden van snapshot 2027-03-14 geprobeerd: 1 verschil: 1 ontbrekend; 2 databases: 1 beschadigd, 1 in orde
+
+    - albums.db is beschadigd: database disk image is malformed. Dat kan gebeuren als een database wordt gekopieerd terwijl de app hem gebruikt: laat de taak er vóór de backup een kopie van maken, of sluit hem uit als hij er niet toe doet.
+    - ontbreekt: a b.jpg
+
+De kopie van de instellingen, bij de maandelijkse proef met terugzetten op 14 mrt 2027 21:40 UTC:
+ssh: connect to host nas port 22: No route to host
+
+
+Mnemosynce heeft een paar bestanden van de externe opslag opgehaald, zoals bij terugzetten. Niet alles kwam goed terug. Er is niets veranderd: niet in de snapshots en niet bij de bron.
+
+Met vriendelijke groet,
+Je backupsysteem
+
+=== The HTML ===
+
+Mnemosynce — Proef met terugzetten
+Mnemosynce
+Proef met terugzetten
+Hallo,
+photos
+20 bestanden van snapshot 2027-03-14 geprobeerd: 1 verschil: 1 ontbrekend; 2 databases: 1 beschadigd, 1 in orde
+albums.db is beschadigd: database disk image is malformed. Dat kan gebeuren als een database wordt gekopieerd terwijl de app hem gebruikt: laat de taak er vóór de backup een kopie van maken, of sluit hem uit als hij er niet toe doet.
+ontbreekt: a b.jpg
+14 mrt 2027 21:40 UTC
+De kopie van de instellingen
+ssh: connect to host nas port 22: No route to host
+De maandelijkse proef, 14 mrt 2027 21:40 UTC
+Mnemosynce heeft een paar bestanden van de externe opslag opgehaald, zoals bij terugzetten. Niet alles kwam goed terug. Er is niets veranderd: niet in de snapshots en niet bij de bron.
+Met vriendelijke groet, Je backupsysteem
+Verstuurd door Mnemosynce — je backup is in goede handen.

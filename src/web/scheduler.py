@@ -76,7 +76,7 @@ def init_scheduler(app) -> None:
 
     # Before the jobs are registered: what happened while the server was down
     runs.close_open_restores(app)
-    runs.close_open_checks(app)
+    runs.close_open_jobs(app)
     start_watching(app, sched)
     start_summary(app, sched)
     start_stale_check(app, sched)

@@ -41,6 +41,7 @@ mnemosynce/
 │   │   ├── trial_run.py               # How a trial runs, whatever it tries
 │   │   ├── settings_trial.py          # Fetches the copy of the settings and opens it
 │   │   ├── sqlite_trial.py            # Which files of a snapshot are SQLite databases, and whether a copy of one is sound
+│   │   ├── trial_log.py               # The trials in the run history
 │   │   ├── stop.py                    # Stops a run that is going, from the web UI
 │   │   ├── mail_server.py             # Gmail or any SMTP server, from the environment
 │   │   ├── notify.py                  # Push notifications: ntfy, Gotify or a webhook
@@ -53,6 +54,7 @@ mnemosynce/
 │   │   ├── stale_warning.py           # Composes the email and notification when backups stopped
 │   │   ├── store_warning.py           # Composes those when a store fills up
 │   │   ├── check_report.py            # Composes those of a check that found a fault
+│   │   ├── trial_report.py            # Composes those of a trial that failed
 │   │   ├── logging_config.py          # JSON structured logging setup
 │   │   ├── main.py                    # CLI entry point
 │   │   ├── backup.sh                  # rsync snapshot script
@@ -72,11 +74,13 @@ mnemosynce/
 │       ├── csrf.py                    # Protection against cross-site request forgery
 │       ├── redirects.py               # Where to go after a form, without open redirects
 │       ├── scheduler.py               # APScheduler singleton: when each task runs
-│       ├── runs.py                    # Runs backups, checks and restores, one at a time
+│       ├── runs.py                    # Runs backups, checks, trials and restores, one at a time
+│       ├── run_kinds.py               # What differs between a run of checks and one of trials
 │       ├── run_state.py               # Thread-safe live run progress (SSE source)
 │       ├── clock.py                   # The server's time zone, for schedules and pages
 │       ├── missed_runs.py             # Heartbeat, interrupted and missed runs
-│       ├── monthly_check.py           # Plans the monthly check of the snapshots
+│       ├── monthly_check.py           # Plans the monthly check of the snapshots, and the trials after it
+│       ├── trials.py                  # What is tried of a restore, and what the pages say of it
 │       ├── weekly_summary.py          # When the weekly summary goes out
 │       ├── stale.py                   # Which tasks are late, and the warning
 │       ├── store.py                   # The stores' pace, and the warning before one is full

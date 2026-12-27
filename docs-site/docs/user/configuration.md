@@ -124,7 +124,7 @@ tasks:
 | `email_summary_time` | No | The time of the weekly summary, in quotes, such as `"18:30"`. Default `"08:00"` |
 | `store_warning_days` | No | Warn when the local store would be full within this many days at the pace it fills up, a whole number of 1 or more. Default `14`; see [the local store](space.md#the-local-store) |
 | `sync_bandwidth_limit` | No | The most the sync to the remote store sends per second, such as `500K` or `5M`, for every task. Default: no limit; see [the bandwidth of the sync](#the-bandwidth-of-the-sync) |
-| `monthly_check` | No | `false` switches off the check of the newest snapshots against the remote store on the first night of each month. Default `true`; see [the monthly check](#monthly-check) |
+| `monthly_check` | No | `false` switches off the check of the newest snapshots against the remote store on the first night of each month, and the trial of a restore after it. Default `true`; see [the monthly check](#monthly-check) |
 | `retention` | No | How many days, weeks, months and years of snapshots stay: `daily` (default `7`, at least 1), `weekly` (`5`), `monthly` (`13`) and `yearly` (`6`). See [your own numbers](retention.md#your-own-numbers) |
 | `schedule` | No | When the tasks run (see below) |
 | `tasks` | Yes | What to back up: one task or more (see below) |
@@ -265,13 +265,13 @@ The [Activity page](monitoring.md#progress-bars) shows the speed of the sync nex
 
 ## :lucide-shield-check: Monthly check
 
-On the first night of each month, Mnemosynce reads the newest snapshot of each task that was sent to the remote store, and compares what is in every file with the copy there, at an hour from 01:00 to 05:00 at which no backup is scheduled. A fault is emailed at once. [Checking a snapshot](checking.md) says what it finds, and how to check a snapshot by hand.
+On the first night of each month, Mnemosynce reads the newest snapshot of each task that was sent to the remote store, and compares what is in every file with the copy there, at an hour from 01:00 to 05:00 at which no backup is scheduled. After that it [tries a restore](checking.md#trying-a-restore) of a few files of each task. A fault is emailed at once. [Checking a snapshot](checking.md) says what it finds, and how to check a snapshot by hand.
 
 !!! note "It takes time"
 
     The check reads every file on both sides, so on a large store it takes hours, and the disks are busy. A scheduled backup waits until it has finished.
 
-A restart of Mnemosynce in that night, such as an update of the container, does not skip it: up to 06:00 the check is planned again, unless it started already.
+A restart of Mnemosynce in that night, such as an update of the container, does not skip it: up to 06:00 what did not start yet is planned again.
 
 To switch it off:
 

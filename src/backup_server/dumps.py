@@ -184,10 +184,12 @@ def dump_path(task: dict) -> str:
 
 
 def sqlite_copies(task: dict) -> list[str]:
-    """The copies that a task makes with its settings for SQLite, each from ``dir_source``."""
+    """The copies that a task makes with its settings for SQLite, each from ``dir_source``; not
+    of settings that are not valid."""
     return [posixpath.relpath(dump_path(one), source_dir(one["dir_source"]))
             for one in each_before(task)
-            if is_dump_settings(one["before_backup"]) and _settings(one)[0] == "sqlite"]
+            if is_dump_settings(one["before_backup"]) and not dump_errors(one)
+            and _settings(one)[0] == "sqlite"]
 
 
 def dump_command(task: dict) -> str:

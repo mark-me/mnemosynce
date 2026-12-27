@@ -401,7 +401,7 @@ def test_a_check_runs_and_goes_into_the_history(app, client, web):
     assert run["steps"][0]["dir_from"] == SNAP and run["steps"][0]["dir_to"] == "source"
     history = client.get("/activity/").get_data(as_text=True)
     assert ">Check</span>" in history and "1 damaged file" in history
-    result = client.get(f"/snapshots/docs/checks/{run['id_check']}").get_data(as_text=True)
+    result = client.get(f"/snapshots/docs/checks/{run['steps'][0]['id']}").get_data(as_text=True)
     assert "photos/a.jpg" in result and ">Damaged</span>" in result
     listing = client.get("/snapshots/docs/").get_data(as_text=True)
     assert "1 damaged</span>" in listing
@@ -518,7 +518,7 @@ def test_a_check_a_restart_interrupted_is_marked(app, web):
         db.start_check("docs", time.time(), SNAP, REMOTE)
     (run,) = get_task_history(app.config["DB_PATH"])
     assert run["going"]
-    runs.close_open_checks(app)
+    runs.close_open_jobs(app)
     (run,) = get_task_history(app.config["DB_PATH"])
     assert (run["going"], run["interrupted"]) == (False, True)
     assert run["steps"][0]["skip_reason"] == INTERRUPTED_CHECK
@@ -607,12 +607,22 @@ def test_a_restart_outside_the_first_night_plans_nothing(app, web, moment):
     assert sched.jobs == []
 
 
-def test_a_restart_after_the_monthly_check_started_plans_nothing(app, web):
+def test_a_restart_after_the_monthly_check_started_plans_the_trial_alone(app, web):
     with LogDB(str(app.config["DB_PATH"])) as log_db:
         log_db.start_check("t", _at("2027-03-01T01:00:00").timestamp(), "2027-02-28",
                            "remote", monthly=True)
         log_db.start_check("t", _at("2027-03-01T02:00:00").timestamp(), "2027-02-28",
                            "remote", monthly=False)
+    sched = _Sched()
+    now = _at("2027-03-01T03:30:00")
+    assert monthly_check.catch_up(app, sched, now) == now + timedelta(minutes=1)
+    ((func, _, kw),) = sched.jobs
+    assert (func, kw["args"]) == (monthly_check.run_monthly_check, [app, False])
+
+
+def test_a_restart_after_the_monthly_trial_started_plans_nothing(app, web):
+    with LogDB(str(app.config["DB_PATH"])) as log_db:
+        log_db.trials.start("t", _at("2027-03-01T02:00:00").timestamp(), monthly=True)
     sched = _Sched()
     assert monthly_check.catch_up(app, sched, _at("2027-03-01T03:30:00")) is None
     assert sched.jobs == []
@@ -647,6 +657,7 @@ def test_the_monthly_check_runs_every_task_as_one_run(app, web, monkeypatch):
     sent = []
     monkeypatch.setattr(monthly_check, "tell_checks",
                         lambda app, statuses: sent.append(statuses))
+    monkeypatch.setattr(monthly_check, "trials", lambda *_args, **_more: [])
     monthly_check.run_monthly_check(app)
     assert not runs.is_run_active()
     (found,) = LogDB(str(app.config["DB_PATH"])).checks()
@@ -750,7 +761,8 @@ def test_the_report_marks_its_checks_reported(tmp_path, monkeypatch):
         def __init__(self, **kw):
             pass
 
-        def send_mail(self, lst_task_status, notices=None, checks=None, no_copy=None):
+        def send_mail(self, lst_task_status, notices=None, checks=None, no_copy=None,
+                      trials=None):
             reported.append([c["snapshot"] for c in checks])
             return True
 

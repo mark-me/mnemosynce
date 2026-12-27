@@ -11,6 +11,7 @@ All notable changes to Mnemosynce are documented here. We follow [Semantic Versi
 ### ✨ Added
 
 - **A copy of the settings on the remote store**: an encrypted copy of the configuration, the SSH keys and the run history, made after each backup and each change of the configuration, for when the server is lost. You choose a recovery password on the page *Move to another server*, which also says what to keep outside the server. The dashboard says when there is no copy or an old one; [the guide](../user/docker.md#a-copy-on-the-remote-store) has the rest ([#344](https://github.com/mark-me/mnemosynce/issues/344))
+- **A restore is tried each month**: after the monthly check, Mnemosynce fetches a few files of each task from the remote store and compares them, has SQLite check the databases among the files, and opens the copy of the settings. Nothing is changed. The dashboard says when a restore was last tried and that it works; a failure is emailed at once. **Try a restore now**, on the Snapshots page of a task, does it when you want. `monthly_check: false` switches off the trial as well; [the guide](../user/checking.md#trying-a-restore) says what is tried ([#345](https://github.com/mark-me/mnemosynce/issues/345))
 
 ## 📦 v1.10.0 {#v1100}
 

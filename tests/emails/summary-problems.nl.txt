@@ -13,6 +13,10 @@ Controles van snapshots:
     - docs 2027-03-14 vergeleken met de externe opslag (13 mrt 2027 21:40 UTC): PROBLEEM. Vergeleken met de externe opslag: 15 verschillen: 1 ontbrekend, 1 extra, 1 anders (de eerste 3 staan in de lijst); 1.234 bestanden, 1,2 GB gelezen
     - docs 2027-03-13 vergeleken met de bron (13 mrt 2027 21:40 UTC): GOED. Gelijk aan de bron: 1.234 bestanden, 1,2 GB aan beide kanten gelezen
 
+Proeven met terugzetten:
+    - docs (13 mrt 2027 21:40 UTC): GOED. 20 bestanden teruggekomen uit snapshot 2027-03-14, allemaal gelijk aan hier
+    - photos (13 mrt 2027 21:40 UTC): PROBLEEM. 20 bestanden van snapshot 2027-03-14 geprobeerd: 1 verschil: 1 ontbrekend; 2 databases: 1 beschadigd, 1 in orde
+    - De kopie van de instellingen (13 mrt 2027 21:40 UTC): PROBLEEM. ssh: connect to host nas port 22: No route to host
 Per taak:
     - docs: 1 van 4 backups gelukt (1 gestopt); laatste gelukte backup: 12 mrt 2027 21:40 UTC
     - photos: 0 van 0 backups gelukt; laatste gelukte backup: nog nooit
@@ -34,6 +38,10 @@ docs — 14 mrt 2027 09:40 UTC: De stap backup is mislukt
 Controles van snapshots
 docs 2027-03-14 vergeleken met de externe opslag, 13 mrt 2027 21:40 UTC — Vergeleken met de externe opslag: 15 verschillen: 1 ontbrekend, 1 extra, 1 anders (de eerste 3 staan in de lijst); 1.234 bestanden, 1,2 GB gelezen
 docs 2027-03-13 vergeleken met de bron, 13 mrt 2027 21:40 UTC — Gelijk aan de bron: 1.234 bestanden, 1,2 GB aan beide kanten gelezen
+Proeven met terugzetten
+docs, 13 mrt 2027 21:40 UTC — 20 bestanden teruggekomen uit snapshot 2027-03-14, allemaal gelijk aan hier
+photos, 13 mrt 2027 21:40 UTC — 20 bestanden van snapshot 2027-03-14 geprobeerd: 1 verschil: 1 ontbrekend; 2 databases: 1 beschadigd, 1 in orde
+De kopie van de instellingen, 13 mrt 2027 21:40 UTC — ssh: connect to host nas port 22: No route to host
 Taak
 Backups
 Gelukt

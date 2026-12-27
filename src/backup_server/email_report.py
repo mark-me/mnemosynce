@@ -16,6 +16,7 @@ from .messages import step_name, translated
 from .pins import PINNED_TODAY
 from .space import SPACE_STEP
 from .stop import PREVIOUS_FAILED
+from .trial_report import describe_trials
 
 logger = logging.getLogger(__name__)
 
@@ -179,7 +180,8 @@ class EmailReport:
         self._app_log = app_log or Path("log.json").resolve()
 
     def send_mail(self, lst_task_status: list, notices: list | None = None,
-                  checks: list | None = None, no_copy: str | None = None) -> bool:
+                  checks: list | None = None, no_copy: str | None = None,
+                  trials: list | None = None) -> bool:
         """Create and send an email reporting on the task execution, in the language in use.
 
         Args:
@@ -189,11 +191,13 @@ class EmailReport:
             checks (list | None): Checks of snapshots since the last report.
             no_copy (str | None): Why there is no new copy of the settings on the
                 remote store. The backups are there, so the report is not of a failure.
+            trials (list | None): Trials of a restore since the last report.
 
         Returns:
             bool: True when the email was sent.
         """
-        message = self._compose_mail(lst_task_status, notices or [], checks or [], no_copy)
+        message = self._compose_mail(lst_task_status, notices or [], checks or [], no_copy,
+                                     trials or [])
         recipients = [self._email_recipient]
         if message["CC"]:
             recipients.append(message["CC"])
@@ -202,7 +206,8 @@ class EmailReport:
         )
 
     def _compose_mail(self, lst_task_status: list, notices: list | None = None,
-                      checks: list | None = None, no_copy: str | None = None) -> MIMEMultipart:
+                      checks: list | None = None, no_copy: str | None = None,
+                      trials: list | None = None) -> MIMEMultipart:
         """Compose and return the MIME message: the text in both its forms, then the logs.
 
         Args:
@@ -211,6 +216,8 @@ class EmailReport:
             checks (list | None): Checks of snapshots since the last report,
                 from ``LogDB.unreported_checks``.
             no_copy (str | None): Why there is no new copy of the settings.
+            trials (list | None): Trials of a restore since the last report,
+                from ``LogDB.trials``.
         """
         lines_checks = describe_checks(checks or [])
         not_completed = describe_notices(notices or [])
@@ -233,7 +240,8 @@ class EmailReport:
         message.attach(both_parts("status", {
             "tasks": lst_task_status, "failures": failures, "not_completed": not_completed,
             "pinned": describe_pinned(lst_task_status), "pinned_today": translated(PINNED_TODAY),
-            "checks": lines_checks, "step_name": step_name, "no_copy": translated(no_copy)}))
+            "checks": lines_checks, "trials": describe_trials(trials or []),
+            "step_name": step_name, "no_copy": translated(no_copy)}))
 
         self._add_attachment(message, self._app_log)
         for task in lst_task_status:

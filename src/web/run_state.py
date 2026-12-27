@@ -33,7 +33,9 @@ STEP_NAMES = ("backup", "retention", "sync", "space")
 # of a snapshot (see backup_server.check)
 RESTORE_STEPS = ("fetch", "restore")
 CHECK_STEPS = ("check",)
-_KIND_STEPS = {"restore": ("restore",), "check": CHECK_STEPS}
+# And that of a trial of a restore (see backup_server.trial_run)
+TRIAL_STEPS = ("trial",)
+_KIND_STEPS = {"restore": ("restore",), "check": CHECK_STEPS, "trial": TRIAL_STEPS}
 
 
 @dataclass
@@ -84,7 +86,7 @@ class RunState:
     # Names this run, so a Stop clicked on a page of an earlier run stops nothing
     run: str | None = None
     # What runs: "backup", "restore" of a file or folder to its source, or
-    # "check" of snapshots
+    # "check" of snapshots, or "trial" of a restore
     kind: str = "backup"
     task_name: str | None = None
     started: str | None = None
@@ -138,9 +140,10 @@ class RunState:
                 progress to during this run.
             tasks (list[str] | None): The tasks this run runs, in order, so a
                 reader can tell which are still to come.
-            kind (str): "backup", "restore" or "check": a restore has the one
-                step ``restore``, a check the one step ``check``, each with
-                its progress (``restore_started``, ``check_started``).
+            kind (str): "backup", "restore", "check" or "trial": a restore has the
+                one step ``restore``, a check the one step ``check``, each with
+                its progress (``restore_started``, ``check_started``), and a trial
+                the one step ``trial``.
             steps (tuple[str, ...] | None): The steps of this run, when they
                 are not those of its kind: of a restore that fetches first.
         """

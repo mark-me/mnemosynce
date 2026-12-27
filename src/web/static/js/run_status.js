@@ -48,6 +48,8 @@
       fetch: _("fetch"),
       // i18n: the name of a step: reading a snapshot again and comparing it
       check: _("check"),
+      // i18n: the name of a step: fetching a few files to see whether a restore works
+      trial: _("trial"),
     }[name] || name;
   }
 
@@ -72,13 +74,16 @@
                  stopped: _("Restore stopped"), failed: _("Restore failed"), ended: _("Restore ended") },
       check: { running: _("Check running"), finished: _("Check finished"),
                stopped: _("Check stopped"), failed: _("Check failed"), ended: _("Check ended") },
+      trial: { running: _("Trial running"), finished: _("Trial finished"),
+               stopped: _("Trial stopped"), failed: _("Trial failed"), ended: _("Trial ended") },
     };
     return (titles[snap.kind] || titles.backup)[state];
   }
 
   // Why nothing else can start now
   function busyText(snap) {
-    return { restore: _("A restore is running"), check: _("A check is running") }[snap.kind]
+    return { restore: _("A restore is running"), check: _("A check is running"),
+             trial: _("A trial is running") }[snap.kind]
       || _("A backup is running");
   }
 
@@ -90,7 +95,8 @@
 
   // What a restore or a check does before it knows how many files there are
   function beforeCount(step) {
-    return { fetch: _("Checking the remote store"), restore: _("Checking the source") }[step]
+    return { fetch: _("Checking the remote store"), restore: _("Checking the source"),
+             trial: _("Fetching and comparing") }[step]
       || _("Counting the snapshot");
   }
 
@@ -104,7 +110,7 @@
   function stepProgress(snap, now) {
     const step = currentStep(snap);
     if (!step) return { step: null, pct: null, tone: "", text: _("Starting") };
-    if (["fetch", "restore", "check"].includes(step.name)) {
+    if (["fetch", "restore", "check", "trial"].includes(step.name)) {
       const r = step.name === "check" ? snap.check : snap.restore;
       if (!r) {
         return { step, pct: null, tone: "", text: beforeCount(step.name) };
@@ -186,6 +192,13 @@
       return snap.success ? { ok: true, text: _("No faults found") }
                           : { ok: false, text: _("Faults found, or the check did not complete: see the history") };
     }
+    if (snap.kind === "trial") {
+      if (snap.success && snap.stopped) {
+        return { ok: false, stopped: true, text: _("Stopped: nothing was changed") };
+      }
+      return snap.success ? { ok: true, text: _("The restore works") }
+                          : { ok: false, text: _("The trial failed: see the history") };
+    }
     const results = snap.results || {};
     // null: the task was stopped, by a person
     const failed = Object.keys(results).filter(t => results[t] === false);
@@ -212,6 +225,7 @@
   // What stopping the run does now, to ask before it is done
   function stopQuestion(snap) {
     if (snap.kind === "check") return _("Stop the check? It only reads: nothing changes.");
+    if (snap.kind === "trial") return _("Stop the trial? Nothing changes: what was fetched is removed.");
     if (snap.kind === "restore") {
       return _("Stop the restore? It is still fetching, so nothing at the source has changed.");
     }

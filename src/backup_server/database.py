@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .large_files import ChangingFile
 from .space import SPACE_STEP
+from .trial_log import TrialLog
 
 LOCAL = "local"
 REMOTE = "remote"
@@ -50,6 +51,7 @@ class LogDB:
         self._file_db = file_db
         Path(file_db).parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(file_db)
+        self.trials = TrialLog(self.db)
         self._create_tables()
         self._migrate()
 
@@ -282,6 +284,7 @@ class LogDB:
                 dt_reported     REAL
             )"""
         )
+        self.trials.create()
         # When the last weekly summary was sent (see web.weekly_summary): one row
         cursor.execute(
             """CREATE TABLE IF NOT EXISTS summary

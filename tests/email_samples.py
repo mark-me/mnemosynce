@@ -6,7 +6,14 @@ from html import unescape
 from pathlib import Path
 from re import S, sub
 
-from backup_server import check_report, config_problem, stale_warning, store_warning, weekly_summary
+from backup_server import (
+    check_report,
+    config_problem,
+    stale_warning,
+    store_warning,
+    trial_report,
+    weekly_summary,
+)
 from backup_server.database import LOCAL, REMOTE, LogDB
 from backup_server.email_message import trial_email
 from backup_server.email_report import EmailReport
@@ -39,6 +46,23 @@ DAMAGED = {"task": "docs", "snapshot": "2027-03-13", "against": "source", "dt_st
                            {"path": "gone.txt", "kind": "removed"}]}
 NOT_DONE = {**FAULTS, "faults": 0, "completed": False, "differences": [], "more": 0,
             "message": "ssh: connect to host nas port 22: No route to host"}
+TRIED = {"task": "docs", "dt_start": NOW, "success": True, "completed": True, "stopped": False,
+         "nothing": False, "faults": 0, "monthly": True, "differences": [], "databases": [],
+         "message": "20 files came back from snapshot 2027-03-14, all the same as here"}
+TRIAL_FAILED = {
+    **TRIED, "task": "photos", "success": False, "faults": 2,
+    "message": "Tried 20 files of snapshot 2027-03-14: 1 difference: 1 missing; "
+               "2 databases: 1 damaged, 1 sound",
+    "differences": [{"path": "a b.jpg", "kind": "missing"}],
+    "databases": [
+        {"path": "albums.db", "state": "damaged", "message":
+         "albums.db is damaged: database disk image is malformed. This can happen when a database "
+         "is copied while its app uses it: let the task make a copy of it before the backup, or "
+         "leave it out if it does not matter."},
+        {"path": "tags.db", "state": "sound",
+         "message": "tags.db opens and is sound: 3 tables, 1.2 MB"}]}
+SETTINGS_TRIED = {**TRIED, "task": "", "success": False, "completed": False,
+                  "message": NOT_DONE["message"]}
 
 
 def _run(db: LogDB, name: str, start: float, **changes) -> None:
@@ -47,6 +71,12 @@ def _run(db: LogDB, name: str, start: float, **changes) -> None:
     for step in status["steps"]:
         step["dt_start"] = start
     db.add_task_run(status)
+
+
+def _tried(db: LogDB, *trials: dict) -> None:
+    for trial in trials:
+        started = db.trials.start(trial["task"], NOW - DAY, monthly=trial["monthly"])
+        db.trials.end(started, {**trial, "dt_end": NOW - DAY + 60})
 
 
 def _summary(db: LogDB) -> Message:
@@ -68,6 +98,7 @@ def _full_week(db: LogDB) -> Message:
         started = db.start_check(check["task"], NOW - DAY, check["snapshot"], check["against"],
                                  monthly=check.get("monthly", False))
         db.end_check(started, {**check, "dt_end": NOW - DAY + 60})
+    _tried(db, TRIED, TRIAL_FAILED, SETTINGS_TRIED)
     return _summary(db)
 
 
@@ -75,6 +106,7 @@ def _good_week(db: LogDB) -> Message:
     for days in (1, 2):
         _run(db, "docs", NOW - days * DAY)
     _run(db, "photos", NOW - DAY)
+    _tried(db, TRIED)
     return _summary(db)
 
 
@@ -92,9 +124,10 @@ def _status(name: str, steps: list[tuple], minutes: int = 2) -> dict:
     return {**status, "dt_task_start": NOW - 60 * minutes, "dt_task_end": NOW}
 
 
-def _report(db: LogDB, statuses: list[dict], notices=(), checks=(), no_copy=None) -> Message:
+def _report(db: LogDB, statuses: list[dict], notices=(), checks=(), no_copy=None,
+            trials=()) -> Message:
     return EmailReport(TO[0], TO[1][0], db, lambda *_: None, app_log=Path("no log to attach"),
-                       )._compose_mail(statuses, list(notices), list(checks), no_copy)
+                       )._compose_mail(statuses, list(notices), list(checks), no_copy, list(trials))
 
 
 GOOD = [("backup", True), ("retention", True), ("sync", True)]
@@ -128,7 +161,8 @@ def _failed_run(db: LogDB) -> Message:
         [{"kind": "interrupted", "task": "music", "dt": NOW - DAY, "detail": "sync"},
          {"kind": "missed", "task": "photos", "dt": NOW - DAY, "detail": "busy"}],
         [FAULTS, {**DAMAGED, "faults": 0, "success": True,
-                  "message": "The same as the source: 1,234 files, 1.2 GB read on both sides"}])
+                  "message": "The same as the source: 1,234 files, 1.2 GB read on both sides"}],
+        trials=[TRIED, TRIAL_FAILED, SETTINGS_TRIED])
 
 
 # By name: makes the email, with an empty history to fill for who needs one
@@ -142,6 +176,9 @@ SAMPLES = {
     "remote-store-room": lambda db: store_warning.compose(REMOTE, None, *TO),
     "check-faults": lambda db: check_report.compose([FAULTS, DAMAGED], *TO),
     "check-not-done": lambda db: check_report.compose([NOT_DONE], *TO),
+    "trial-failed": lambda db: trial_report.compose([TRIAL_FAILED], *TO),
+    "trials-failed": lambda db: trial_report.compose(
+        [{**TRIAL_FAILED, "monthly": False}, SETTINGS_TRIED], *TO),
     "summary-problems": _full_week,
     "summary-good": _good_week,
     "summary-stopped": _stopped_week,

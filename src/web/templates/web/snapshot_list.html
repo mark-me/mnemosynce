@@ -163,7 +163,7 @@
                             {% if running %}disabled{% endif %}>
                   <i class="bi bi-shield-check me-1" aria-hidden="true"></i>{{ _("Check against the source") }}</button></li>
                 {% if running %}
-                <li><span class="dropdown-item-text small text-body-secondary" id="busy-{{ s.name }}">{{ _("A backup, a restore or a check is running: a check can start when it has finished.") }}</span></li>
+                <li><span class="dropdown-item-text small text-body-secondary" id="busy-{{ s.name }}">{{ _("Another run is going: a check can start when it has finished.") }}</span></li>
                 {% endif %}
                 <li><hr class="dropdown-divider"></li>
                 {% if not pins_problem %}
@@ -185,6 +185,22 @@
   </div>
   {% if snapshots %}{{ retention.legend(policy) }}{% endif %}
 </div>
+
+{% if snapshots %}
+<form method="post" action="{{ url_for('trials.start', task=task) }}" id="try-restore"
+      class="d-flex flex-wrap align-items-center column-gap-3 row-gap-2 mt-3">
+  {{ csrf_field() }}
+  <button type="submit" class="btn btn-sm btn-outline-secondary" data-start-button
+          {% if running %}disabled aria-describedby="try-hint"{% endif %}>
+    <i class="bi bi-life-preserver me-1" aria-hidden="true"></i>{{ _("Try a restore now") }}
+  </button>
+  <span class="small text-body-secondary" id="try-hint">
+    {% if running %}{{ _("Another run is going: a trial can start when it has finished.") }}
+    {% else %}{{ _("Fetches a few files and compares them. Changes nothing.") }}{% endif %}
+    {{ help.help_link("user/checking", "trying-a-restore", _("Trying a restore in the documentation")) }}
+  </span>
+</form>
+{% endif %}
 {% endblock %}
 
 {% block extra_scripts %}

@@ -63,6 +63,10 @@ erDiagram
         text id_task
         text snapshot
     }
+    trial_run {
+        integer id PK
+        text id_task
+    }
     store_warning_state {
         text store PK
     }
@@ -88,6 +92,7 @@ erDiagram
     TASK ||..o{ remote_space_count : "takes, remotely"
     TASK ||..o{ restore_run : "was restored"
     TASK ||..o{ check_run : "was checked"
+    TASK ||..o{ trial_run : "was tried"
     space_count ||..o{ snapshot_space : "last count, per snapshot"
     space_count ||..o{ changing_file : "last count, per file"
     remote_space_count ||..o{ remote_snapshot_space : "last count, per snapshot"
@@ -119,6 +124,7 @@ The lines are dotted because the database does not enforce them: there is no tab
 | `count_from` | From when the history counts the runs: of a task, or of all tasks with an empty name; `0` counts every run. No row: every run (see [the dashboard's data](web-app.md#dashboard-data-dashboard_datapy)) | `id_task` | Current |
 | `restore_run` | One restore to the source | `id` | History |
 | `check_run` | One check of a snapshot against the remote store or the source | `id` | History |
+| `trial_run` | One trial of a restore, of a task or, with an empty name, of the copy of the settings (see [the backup engine](backup-engine.md#trial)) | `id` | History |
 | `summary` | When the last weekly summary was sent | `id`, always 1 | Current |
 
 ### `task_run`
@@ -146,7 +152,7 @@ The steps of a run are rows of their own, so what belongs to the whole run (`dt_
 
 - **Times** (`dt_…`) are Unix timestamps in seconds, so they do not depend on a time zone.
 - **Yes or no** is an INTEGER, 1 or 0.
-- **Lists are JSON** in a TEXT column: `run_open.steps`, `remote_space_count.errors` and `check_run.differences`.
+- **Lists are JSON** in a TEXT column: `run_open.steps`, `remote_space_count.errors` `check_run.differences` and, in an object, `trial_run.result`.
 - **Going or interrupted**: a restore or check without `dt_end` is going while `success` is `NULL`, and was interrupted when `success` is 0.
 - **Space** is in bytes. In the tables of the remote store, `NULL` is a figure that could not be counted.
 

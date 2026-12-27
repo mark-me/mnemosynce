@@ -28,8 +28,11 @@ fi
 
 
 class SettingsTrial(TrialRun):
-    """One trial of the copy of the settings. Its status has the ``name`` of the file, its
-    ``size``, when it was ``created``, and how many ``tasks``, ``keys`` and ``runs`` it holds."""
+    """One trial of the copy of the settings, which is of no task. Its status has
+    the ``name`` of the file, its ``size``, when it was ``created``, and how many ``tasks``,
+    ``keys`` and ``runs`` it holds."""
+
+    task = ""
 
     def __init__(self, data: Path, dir_remote: str, ssh_config_file: Path | None = None,
                  monthly: bool = False) -> None:

@@ -16,6 +16,10 @@
 {% endfor %}
 
 {% endif %}
+{% if trials %}
+{% set trials_heading = _("Trials of a restore") %}
+{% include "_trials.txt" %}
+{% endif %}
 {{ _("Per task") }}:
 {% for task in tasks %}
     - {{ task.name }}: {{ ngettext("%(succeeded)s of %(num)s run succeeded", "%(succeeded)s of %(num)s runs succeeded", task.runs, succeeded=task.succeeded) }}{% if task.stopped %} {{ _("(%(count)s stopped)", count=task.stopped) }}{% endif %}; {{ _("last successful backup: %(when)s", when=task.last_success) }}

@@ -291,7 +291,7 @@
   const stopButton    = document.getElementById("stop-button");
   const backupRows    = document.getElementById("backup-rows");
 
-  // A restore, or a check of snapshots: the step it is at, with the files and
+  // A restore, a check of snapshots or a trial: the step it is at, with the files and
   // bytes dealt with of all there are. Only a restore can have two: first it
   // fetches from the remote store
   function renderRestore(snap) {
@@ -334,9 +334,9 @@
     stopButton.disabled = !!(snap && snap.stopping);
     stopButton.querySelector("span").textContent =
       snap && snap.stopping ? _("Stopping…")
-        : { check: _("Stop the check"), restore: _("Stop the restore") }[snap && snap.kind]
+        : { check: _("Stop the check"), restore: _("Stop the restore"), trial: _("Stop the trial") }[snap && snap.kind]
           || _("Stop the backup");
-    if (snap && (snap.kind === "restore" || snap.kind === "check")) {
+    if (snap && ["restore", "check", "trial"].includes(snap.kind)) {
       renderRestore(snap);
       return;
     }

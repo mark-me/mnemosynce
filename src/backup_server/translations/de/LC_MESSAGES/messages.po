@@ -15,19 +15,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#. a file that is in the snapshot, and not in the other copy
-#: src/backup_server/check_report.py
-msgid "missing"
-msgstr ""
-
 #. a file that is in the other copy, and not in the snapshot
 #: src/backup_server/check_report.py
 msgid "extra"
-msgstr ""
-
-#. a file with other content in the other copy
-#: src/backup_server/check_report.py
-msgid "different"
 msgstr ""
 
 #. a file whose content changed without a program writing it
@@ -88,6 +78,16 @@ msgid "Snapshot check could not be done for %(num)s snapshot"
 msgid_plural "Snapshot check could not be done for %(num)s snapshots"
 msgstr[0] ""
 msgstr[1] ""
+
+#. a file that is in the snapshot, and not in the other copy
+#: src/backup_server/check_report.py src/backup_server/trial_report.py
+msgid "missing"
+msgstr ""
+
+#. a file with other content in the other copy
+#: src/backup_server/check_report.py src/backup_server/trial_report.py
+msgid "different"
+msgstr ""
 
 #: src/backup_server/config_problem.py
 msgid "No backup can run: the configuration has a mistake"
@@ -531,6 +531,10 @@ msgid "The trial was stopped."
 msgstr ""
 
 #: src/backup_server/messages.py
+msgid "Interrupted: Mnemosynce stopped during the trial"
+msgstr ""
+
+#: src/backup_server/messages.py
 #, python-format
 msgid "The trial stopped on an error: %(error)s"
 msgstr ""
@@ -750,6 +754,15 @@ msgstr ""
 #: src/backup_server/messages.py
 #, python-format
 msgid "Monthly check of %(tasks)s against the remote store"
+msgstr ""
+
+#: src/backup_server/messages.py
+#, python-format
+msgid "Trial of a restore of %(task)s"
+msgstr ""
+
+#: src/backup_server/messages.py
+msgid "Monthly trial of a restore"
 msgstr ""
 
 #: src/backup_server/messages.py
@@ -1398,6 +1411,15 @@ msgstr ""
 msgid "check"
 msgstr ""
 
+#. the name of a step: fetching a few files to see whether a restore works
+#: src/backup_server/messages.py
+msgid "trial"
+msgstr ""
+
+#: src/backup_server/messages.py src/backup_server/trial_report.py
+msgid "The copy of the settings"
+msgstr ""
+
 #: src/backup_server/notify.py
 msgid "The email about this could not be sent; the log says why."
 msgstr ""
@@ -1546,7 +1568,20 @@ msgstr ""
 #: src/backup_server/templates/status_template.txt
 #: src/backup_server/templates/store_template.txt
 #: src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/trial_template.txt
 msgid "Hi there,"
+msgstr ""
+
+#: src/backup_server/templates/_trials.txt
+#: src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/summary_template.txt
+msgid "OK"
+msgstr ""
+
+#: src/backup_server/templates/_trials.txt
+#: src/backup_server/templates/status_template.txt
+#: src/backup_server/templates/summary_template.txt
+msgid "PROBLEM"
 msgstr ""
 
 #: src/backup_server/templates/check_template.html
@@ -1580,6 +1615,8 @@ msgstr ""
 #: src/backup_server/templates/status_template.txt
 #: src/backup_server/templates/store_template.txt
 #: src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/trial_template.html
+#: src/backup_server/templates/trial_template.txt
 msgid "Kind regards,"
 msgstr ""
 
@@ -1589,6 +1626,8 @@ msgstr ""
 #: src/backup_server/templates/status_template.txt
 #: src/backup_server/templates/store_template.txt
 #: src/backup_server/templates/summary_template.txt
+#: src/backup_server/templates/trial_template.html
+#: src/backup_server/templates/trial_template.txt
 msgid "Your back-up system"
 msgstr ""
 
@@ -1709,6 +1748,11 @@ msgstr ""
 
 #: src/backup_server/templates/status_template.html
 #: src/backup_server/templates/status_template.txt
+msgid "Trials of a restore since the last report"
+msgstr ""
+
+#: src/backup_server/templates/status_template.html
+#: src/backup_server/templates/status_template.txt
 msgid "No new copy of the settings on the remote store"
 msgstr ""
 
@@ -1778,16 +1822,6 @@ msgstr ""
 #: src/backup_server/templates/summary_template.txt
 #, python-format
 msgid "%(snapshot)s against %(against)s (%(when)s)"
-msgstr ""
-
-#: src/backup_server/templates/status_template.txt
-#: src/backup_server/templates/summary_template.txt
-msgid "OK"
-msgstr ""
-
-#: src/backup_server/templates/status_template.txt
-#: src/backup_server/templates/summary_template.txt
-msgid "PROBLEM"
 msgstr ""
 
 #: src/backup_server/templates/store_template.html
@@ -1907,6 +1941,11 @@ msgstr ""
 
 #: src/backup_server/templates/summary_template.html
 #: src/backup_server/templates/summary_template.txt
+msgid "Trials of a restore"
+msgstr ""
+
+#: src/backup_server/templates/summary_template.html
+#: src/backup_server/templates/summary_template.txt
 #, python-format
 msgid "(%(count)s stopped)"
 msgstr ""
@@ -1926,6 +1965,59 @@ msgstr[1] ""
 #, python-format
 msgid "last successful backup: %(when)s"
 msgstr ""
+
+#: src/backup_server/templates/trial_template.html
+msgid "Trial of a restore"
+msgstr ""
+
+#: src/backup_server/templates/trial_template.html
+#, python-format
+msgid "The monthly trial, %(when)s"
+msgstr ""
+
+#: src/backup_server/templates/trial_template.html
+#: src/backup_server/templates/trial_template.txt
+msgid "Mnemosynce fetched a few files from the remote store, as a restore does. Not everything came back as it should. Nothing was changed: not in the snapshots, and not at the source."
+msgstr ""
+
+#: src/backup_server/templates/trial_template.txt
+#, python-format
+msgid "%(what)s, by the monthly trial of a restore on %(when)s:"
+msgstr ""
+
+#: src/backup_server/templates/trial_template.txt
+#, python-format
+msgid "%(what)s, by the trial of a restore on %(when)s:"
+msgstr ""
+
+#. a file that is on the remote store and did not come back
+#: src/backup_server/trial_report.py
+msgid "not readable"
+msgstr ""
+
+#: src/backup_server/trial_report.py
+#, python-format
+msgid "Trial of a restore failed: %(what)s"
+msgstr ""
+
+#: src/backup_server/trial_report.py
+#, python-format
+msgid "Trial of a restore could not be done: %(what)s"
+msgstr ""
+
+#: src/backup_server/trial_report.py
+#, python-format
+msgid "%(num)s trial of a restore failed"
+msgid_plural "%(num)s trials of a restore failed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/backup_server/trial_report.py
+#, python-format
+msgid "%(num)s trial of a restore could not be done"
+msgid_plural "%(num)s trials of a restore could not be done"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/backup_server/weekly_summary.py
 msgid "The run failed"

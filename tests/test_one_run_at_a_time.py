@@ -30,19 +30,21 @@ import backup_server.main as engine
 from backup_server.check import REMOTE, SOURCE, Check
 from backup_server.database import LogDB
 from backup_server.restore import Restore
+from backup_server.trial import Trial
 from web import missed_runs, monthly_check, runs, scheduler
 from web.dashboard_data import get_task_history
 from web.run_state import state
 
 SNAP = "2026-12-24"
-KINDS = ("backup", "check", "restore", "monthly check")
+KINDS = ("backup", "check", "restore", "monthly check", "trial")
 # A message the web UI knows, for the stand-ins to make their status with
 REFUSED = ("A run of task 'docs' is going, from the command line: nothing was %s. Try again "
            "when it has finished.")
-STOPPABLE = ("backup", "check", "monthly check")
+STOPPABLE = ("backup", "check", "monthly check", "trial")
 BUTTONS = {
     "backup": ("/schedule/run-now", {}),
     "check": (f"/snapshots/docs/{SNAP}/check", {"against": "source"}),
+    "trial": ("/trials/task/docs", {}),
     "restore": (f"/snapshots/docs/{SNAP}/restore", {"path": "letter.txt", "mode": "keep"}),
 }
 
@@ -91,6 +93,8 @@ class Bench:
             runs.run_backup(self.app, "docs")
         elif kind == "monthly check":
             monthly_check.run_monthly_check(self.app)
+        elif kind == "trial":
+            runs.run_trials(self.app, [self.trial()], reserved=False)
         elif kind == "check":
             check = Check(task="docs", snapshot=SNAP, against=SOURCE,
                           task_dir=self.store / "docs", dir_source=str(self.source),
@@ -102,6 +106,9 @@ class Bench:
             runs.run_restore(self.app, Restore(
                 task="docs", snapshot=SNAP, path="letter.txt", place=place,
                 dir_source=str(self.source)), self.store / "docs")
+
+    def trial(self) -> Trial:
+        return Trial("docs", self.store, "/r", self.app.config["DB_PATH"].parent)
 
     def start(self, kind: str) -> threading.Thread:
         thread = threading.Thread(target=self.run, args=(kind,), daemon=True)
@@ -151,9 +158,17 @@ def bench(app, client, tmp_path, monkeypatch):
         bench.body("restore", lambda: False)
         return {**self.refuse(REFUSED % "restored"), "success": True, "message": None}
 
+    def trial(self):
+        bench.body("trial", lambda: self._stop.asked)
+        stopped = self._stop.asked
+        return {"success": not stopped, "completed": not stopped, "stopped": stopped,
+                "nothing": False, "faults": 0, "message": None}
+
     monkeypatch.setattr(engine, "main", backup)
     monkeypatch.setattr(Check, "run", check)
     monkeypatch.setattr(Restore, "run", restore)
+    monkeypatch.setattr(Trial, "run", trial)
+    monkeypatch.setattr(monthly_check, "trials", lambda *_args, **_more: [])
     monkeypatch.setattr(monthly_check, "tell_checks", lambda app, statuses: False)
     yield bench
     bench.error = None
@@ -399,6 +414,7 @@ def test_a_restart_closes_what_was_going_of_every_kind(bench, app, monkeypatch):
         db.open_run({"name": "docs", "dt_task_start": now - 30, "steps": []})
         db.start_check("docs", now - 20, SNAP, REMOTE)
         db.start_restore("docs", now - 10, SNAP, "letter.txt", "/x", "replace")
+        db.trials.start("docs", now - 5)
     planner = BackgroundScheduler(timezone="UTC")  # not started: it runs nothing
     monkeypatch.setattr(scheduler, "get_scheduler", lambda: planner)
     try:
@@ -407,7 +423,7 @@ def test_a_restart_closes_what_was_going_of_every_kind(bench, app, monkeypatch):
         planner.remove_listener(missed_runs._listener)
         missed_runs._listener = None
     history = get_task_history(app.config["DB_PATH"])
-    assert sorted(run["kind"] for run in history) == ["backup", "check", "restore"]
+    assert sorted(run["kind"] for run in history) == ["backup", "check", "restore", "trial"]
     assert all(run["interrupted"] and not run["success"] for run in history)
     assert not any(run.get("going") for run in history)
     assert not runs.is_run_active()
@@ -419,7 +435,7 @@ def test_a_restart_closes_the_others_when_one_cannot_be(bench, app, monkeypatch)
         db.start_check("docs", time.time(), SNAP, REMOTE)
     monkeypatch.setattr(LogDB, "close_open_restores", lambda self: 1 / 0)
     runs.close_open_restores(app)
-    runs.close_open_checks(app)
+    runs.close_open_jobs(app)
     (run,) = get_task_history(app.config["DB_PATH"])
     assert run["interrupted"]
 
@@ -441,8 +457,8 @@ def test_running_knows_nothing_of_planning():
 
 
 def test_the_locks_are_used_only_where_they_are():
-    private = {"runs.py": r"_run_lock|_stop_lock|_current_backup|_current_check|_checks_left|"
-                          r"_stop_checks",
+    private = {"runs.py": r"_run_lock|_stop_lock|_current_backup|_current_job|_jobs_left|"
+                          r"_stop_jobs",
                "scheduler.py": r"_config_lock"}
     for home, names in private.items():
         users = {path.name for path in WEB.rglob("*.py")
