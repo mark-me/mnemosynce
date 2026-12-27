@@ -1,6 +1,7 @@
 """The documentation's own checks, as the playbook asks: the navigation, the pictures, the
 environment variables, the data model, and the version at the foot of the help."""
 
+import hashlib
 import importlib.util
 import re
 import tomllib
@@ -34,6 +35,16 @@ def test_the_navigation_names_every_page_and_only_pages_that_exist():
     pages = {str(page.relative_to(DOCS)) for page in DOCS.rglob("*.md")}
     unnamed = sorted(pages - set(named))
     assert not unnamed, f"pages the navigation does not name: {unnamed}"
+
+
+def test_a_changed_stylesheet_or_script_has_a_new_address():
+    """GitHub Pages lets a browser keep a file for ten minutes: without a new address, a new page
+    shows with the old stylesheet."""
+    config = tomllib.loads((SITE / "zensical.toml").read_text(encoding="utf-8"))["project"]
+    named = config["extra_css"] + config["extra_javascript"]
+    files = [address.partition("?")[0] for address in named]
+    assert named == [f"{file}?v={hashlib.sha256((DOCS / file).read_bytes()).hexdigest()[:8]}"
+                     for file in files], "write these addresses in docs-site/zensical.toml"
 
 
 def test_every_picture_a_page_shows_is_there():

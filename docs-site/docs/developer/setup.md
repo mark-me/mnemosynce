@@ -83,6 +83,8 @@ The site is at [http://127.0.0.1:8000](http://127.0.0.1:8000). To build it once,
 uv run --extra docs python -m zensical build --clean --strict
 ```
 
+After a change in a file of `docs/stylesheets` or `docs/javascripts`, its address in `zensical.toml` needs a new `?v=`, so that a browser does not show the new page with the old file it kept. `tests/test_docs.py` fails until it has, and says what it has to be.
+
 ## Project dependencies
 
 Core runtime dependencies (from `pyproject.toml`):

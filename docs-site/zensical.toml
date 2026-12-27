@@ -6,8 +6,10 @@ site_author      = "Mark Zwart"
 copyright        = "Copyright &copy; 2026 Mark Zwart — MIT Licence"
 
 # The screenshots of the web UI: their border, and a click that enlarges them
-extra_css = ["stylesheets/screenshots.css", "stylesheets/home.css"]
-extra_javascript = ["javascripts/zoom.js"]
+# ?v= is the start of the file's SHA-256, so a browser that kept an older file does not use it with
+# a newer page. tests/test_docs.py says what it has to be after a change.
+extra_css = ["stylesheets/screenshots.css?v=b7d08084", "stylesheets/home.css?v=577f849a"]
+extra_javascript = ["javascripts/zoom.js?v=d61abbc3"]
 
 nav = [
   { "Home" = "index.md" },
