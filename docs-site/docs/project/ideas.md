@@ -25,7 +25,7 @@ Things being considered, and not planned in a release yet. Some will happen, som
 Bringing back the whole server is where [version 2](roadmap.md#v200) is heading. What goes further than that:
 
 - **Put a database or an app back step by step**, as the opposite of its [recipe](../user/databases/index.md). It is different for each app, so it is a subject of its own
-- **A trial that goes further than files**: load a database dump into an empty database, and tell whether it worked
+- **A trial that loads a database dump**, of PostgreSQL or MariaDB for example, into an empty database, and tells whether it worked. For SQLite, [trying a restore](features/try-a-restore.md#databases) opens the database itself. The others need a server of the right version, and starting one from Mnemosynce would take access to Docker, so that is looked at first
 
 ## 📬 Being told {#being-told}
 
