@@ -95,6 +95,32 @@
   </div>
 </div>
 
+{% if large %}
+<section class="card shadow-sm mb-4" id="large-files" aria-labelledby="large-title">
+  <div class="card-header small fw-semibold d-flex flex-wrap align-items-center gap-2">
+    <h2 class="fs-6 fw-semibold mb-0" id="large-title"><i class="bi bi-files me-1" aria-hidden="true"></i>{{ _("Large files that keep changing") }}
+      {{ help.help_link("user/large-files", "large-files-that-keep-changing", _("Large files in the documentation")) }}</h2>
+    {% if large.ask %}<a class="btn btn-sm btn-outline-secondary ms-auto" href="{{ url_for('tasks.edit', name=task_name) }}">{{ _("Decide in the task") }}</a>{% endif %}
+  </div>
+  {# On a phone it scrolls sideways, which the keyboard can do once it has focus #}
+  <div class="table-responsive" tabindex="0" role="group" aria-labelledby="large-title">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="table-secondary">
+        <tr><th>{{ _("File") }}</th><th class="text-end">{{ _("Size") }}</th><th>{{ _("Changed in") }}</th>
+          <th class="text-end">{{ _("All copies") }}</th><th>{{ _("Your choice") }}</th></tr>
+      </thead>
+      <tbody>
+        {% for f in large.rows %}
+        <tr><td class="font-monospace text-break" style="min-width: 10rem">{{ f.path }}</td><td class="text-end text-nowrap">{{ f.size }}</td>
+          <td>{{ f.changed }}</td><td class="text-end text-nowrap">{{ f.copies }}</td><td>{{ f.says or "—" }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer small text-body-secondary">{{ _("Each snapshot keeps a large file that changed again as a whole.") }} {{ large.more }}</div>
+</section>
+{% endif %}
+
 <div class="card shadow-sm mb-4">
   <div class="card-header d-flex align-items-center small fw-semibold">
     <span><i class="bi bi-layers me-1" aria-hidden="true"></i>{{ _("Snapshots") }}</span>

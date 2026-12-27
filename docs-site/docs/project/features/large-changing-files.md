@@ -6,7 +6,7 @@ icon: lucide/file-stack
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.9.0](../roadmap.md#v190) | In progress | [#381](https://github.com/mark-me/mnemosynce/issues/381) | [Recognise a database or an app](recognise-databases.md), [A retention policy you can set](set-the-retention.md), [Where the space goes](storage-insight.md) |
+| [v1.9.0](../roadmap.md#v190) | Done | [#381](https://github.com/mark-me/mnemosynce/issues/381) | [Recognise a database or an app](recognise-databases.md), [A retention policy you can set](set-the-retention.md), [Where the space goes](storage-insight.md) |
 
 ## Why
 
@@ -90,13 +90,13 @@ It comes after the [retention per task](set-the-retention.md), as a task of its 
 
 ## Done when
 
-- [ ] A file that changes from snapshot to snapshot is found from the snapshots, with what its copies take; a large file that never changes is not
-- [ ] A virtual disk in a source without snapshots is recognised, over SSH and on this server, tested with files made by the real tools
-- [ ] Each candidate says what leaving it out means, and nothing is left out without a click and a save
-- [ ] **Keep it** is saved with the task, stops the question for that file alone, and can be taken back; a configuration without the field works as before
-- [ ] The snapshots are not gone through a second time, and counting the space takes no noticeably longer
-- [ ] A name with a space, a star or a bracket is left out, and only that file, tested with a real backup
-- [ ] The dump of a task, and what a database proposal covers already, is never proposed
-- [ ] The task form, the setup wizard, the Tasks page and the space page show it, with a keyboard and a screen reader too
-- [ ] A look at a large or slow source ends in time, and says what it did not see
-- [ ] The guide describes it, with screenshots, and the web UI has it in Dutch
+- [x] A file that changes from snapshot to snapshot is found from the snapshots, with what its copies take; a large file that never changes is not
+- [x] A virtual disk in a source without snapshots is recognised, over SSH and on this server, tested with files made by the real tools
+- [x] Each candidate says what leaving it out means, and nothing is left out without a click and a save
+- [x] **Keep it** is saved with the task, stops the question for that file alone, and can be taken back; a configuration without the field works as before
+- [x] The snapshots are not gone through a second time, and counting the space takes no noticeably longer
+- [x] A name with a space, a star or a bracket is left out, and only that file, tested with a real backup
+- [x] The dump of a task, and what a database proposal covers already, is never proposed
+- [x] The task form, the setup wizard, the Tasks page and the space page show it, with a keyboard and a screen reader too
+- [x] A look at a large or slow source ends in time, and says what it did not see
+- [x] The guide describes it, with screenshots, and the web UI has it in Dutch

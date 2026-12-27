@@ -49,6 +49,7 @@ PAGES = {
     "activity-idle": ("/activity/", "activity.index"),
     "history-of-a-task": ("/activity/?task=documents", "activity.index"),
     "space": ("/dashboard/space/nextcloud", "dashboard.space"),
+    "space-large": ("/dashboard/space/nextcloud", "dashboard.space"),
     "space-remote": ("/dashboard/space/nextcloud?store=remote", "dashboard.space"),
     "snapshot-tasks": ("/snapshots/", "snapshots.index"),
     "snapshots": (DOCS, "snapshots.task"),
@@ -550,6 +551,22 @@ def test_choose_the_remote_store_on_the_space_page_with_the_keyboard(page, demo)
         assert page.locator("#count-errors").is_visible()
         page.go_back()
         page.wait_for_selector("#remote-incomplete")
+    finally:
+        demo.state("")
+        page.set_viewport_size(DESKTOP)
+
+
+@pytest.mark.accessibility
+def test_from_a_large_file_on_the_space_page_to_the_task_with_the_keyboard(page, demo):
+    demo.state("space-large")
+    try:
+        page.set_viewport_size(PHONE)
+        page.goto(demo.base + "/dashboard/space/nextcloud")
+        assert page.get_by_role("region", name="Large files that keep changing").is_visible()
+        assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
+        _tab_to(page, "#large-files a.btn")
+        page.keyboard.press("Enter")
+        page.wait_for_url("**/tasks/nextcloud/edit")
     finally:
         demo.state("")
         page.set_viewport_size(DESKTOP)
