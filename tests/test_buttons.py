@@ -21,11 +21,11 @@ SOURCES = [*(WEB / "templates" / "web").glob("*.html"), *(WEB / "static" / "js")
 
 # The filled button of each page, or none. A new page goes in here too.
 FILLED = {
-    "home": None, "dashboard": None, "history": None, "history-of-a-task": None, "space": None,
+    "home": None, "dashboard": None, "history-of-a-task": "Run now", "space": None,
     "space-remote": None,
     "store-refused": "Use the local store as it is",
     "source-empty": "Back up photos without files",
-    "progress": "Run now", "progress-idle": "Run now",
+    "activity": "Run now", "activity-idle": "Run now",
     "snapshot-tasks": None, "snapshots": "Find", "found": "Find", "browse": None,
     "changes": "Compare", "restore": "Restore", "check": None,
     "editor": "Save", "config-history": None, "config-version": "Put this version back",

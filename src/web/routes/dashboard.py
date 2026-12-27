@@ -6,16 +6,13 @@ to the login page; users who have not finished the wizard are redirected
 to ``/setup/``.
 
 GET /dashboard/              — how the backups are now, the last result per task, recent runs
-GET /dashboard/history       — the runs counted and listed, by page (all tasks or one task)
-GET /dashboard/history/<task> — history filtered to one task
-POST /dashboard/history/count — count the runs from now, or all of them again
+GET /dashboard/history[/<task>] — moved to the Activity page
 POST /dashboard/missed/dismiss — stop warning of a missed run
 POST /dashboard/store/accept — use a store that is not the one used before
 POST /dashboard/source/accept — back up a source that has no files any more
 """
 
 import logging
-import time
 from datetime import datetime
 
 from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
@@ -29,7 +26,6 @@ from web.dashboard_data import (
     format_bytes,
     format_duration,
     get_last_results,
-    get_summary,
     get_task_durations,
     get_task_history,
 )
@@ -47,8 +43,6 @@ from web.tell import nobody_told
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("dashboard", __name__, url_prefix="/dashboard")
-
-_PAGE_SIZE = 25
 
 
 def _db_path():
@@ -361,52 +355,7 @@ def _store_space(totals: dict | None, snapshots: list[dict]) -> dict:
 @bp.route("/history/<task_name>")
 @login_required
 @setup_complete_required
-def history(task_name: str = None):
-    """Render a paginated run history, optionally filtered to one task.
-
-    Requires completed setup; redirects to the wizard otherwise.
-
-    Args:
-        task_name (str | None): When provided, limits results to this task.
-
-    Returns:
-        Rendered ``web/history.html`` template.
-    """
-    db = _db_path()
-    summary = get_summary(db, task_name)
-    page = max(1, request.args.get("page", 1, type=int))
-    runs = get_task_history(db, task_name=task_name, limit=_PAGE_SIZE * page)
-    # Simple pagination: re-slice — good enough for a personal tool
-    page_runs = runs[_PAGE_SIZE * (page - 1) : _PAGE_SIZE * page]
-    has_more = len(runs) == _PAGE_SIZE * page
-    return render_template(
-        "web/history.html",
-        task_name=task_name,
-        runs=page_runs,
-        summary=summary,
-        tasks=summary["tasks"],
-        page=page,
-        has_more=has_more,
-    )
-
-
-@bp.route("/history/count", methods=["POST"])
-@login_required
-@setup_complete_required
-def count_runs():
-    """Count the runs in the history from now, or with ``again`` every run: those of the task in
-    the ``task`` form field, or of all tasks without one. Only the numbers at the top of the
-    history change; no run is deleted."""
-    db = _db_path()
-    name = request.form.get("task")
-    task = next((t for t in get_summary(db)["tasks"] if t == name), None)
-    if (name and task is None) or not db.exists():
-        return redirect(url_for("dashboard.history"))
-    again = "again" in request.form
-    with LogDB(db) as log_db:
-        log_db.count_runs_from(None if again else time.time(), task)
-    logger.info("The history counts %s of %s", "every run" if again else "the runs from now",
-                f"task '{task}'" if task else "all tasks")
-    flash(_("Every backup counts again.") if again
-          else _("The backups are counted from now. They are all still in the history."), "success")
-    return redirect(url_for("dashboard.history", task_name=task))
+def history(task_name: str | None = None):
+    """The history had this page of its own before v1.8.0: for a bookmark."""
+    page = request.args.get("page", type=int)
+    return redirect(url_for("activity.index", task=task_name, page=page))

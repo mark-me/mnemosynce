@@ -1,11 +1,9 @@
-"""Progress view routes.
+"""The run that is going: its state, its log, and stopping it.
 
-All views require both authentication (``login_required``) and completed
-setup (``setup_complete_required``).  Unauthenticated users are redirected
-to the login page; users who have not finished the wizard are redirected
-to ``/setup/``.
+The Activity page (``web/routes/activity.py``) shows it, and every page asks for the state, for
+the dot in the menu.
 
-GET  /progress/          — HTML page showing live or last run output
+GET  /progress/          — moved to the Activity page
 GET  /progress/stream    — SSE stream of log lines and state updates
 GET  /progress/state     — JSON snapshot of the current run state
 POST /progress/stop      — stop the backup or the check that is running
@@ -21,7 +19,6 @@ from flask import (
     Response,
     flash,
     redirect,
-    render_template,
     request,
     stream_with_context,
     url_for,
@@ -53,15 +50,8 @@ _stream_slots = threading.BoundedSemaphore(MAX_STREAMS)
 @login_required
 @setup_complete_required
 def index():
-    """Render the live progress page showing the current or last run.
-
-    Requires completed setup; redirects to the wizard otherwise.
-
-    Returns:
-        Rendered ``web/progress.html`` template.
-    """
-    snap = run_shown(state.snapshot())
-    return render_template("web/progress.html", snap=snap)
+    """What runs now had this page of its own before v1.8.0: for a bookmark."""
+    return redirect(url_for("activity.index"))
 
 
 @bp.route("/stop", methods=["POST"])
@@ -73,11 +63,11 @@ def stop():
 
     The form names the run its page showed (``run``), so a click that comes
     after that run ended does not stop the next one. ``from`` says which page
-    to go back to: ``dashboard``, or the progress view.
+    to go back to: ``dashboard``, or the Activity page.
     """
     if not runs.stop_run(request.form.get("run") or None):
         flash(_("Nothing was stopped: that run has ended."), "info")
-    back = "dashboard.index" if request.form.get("from") == "dashboard" else "progress.index"
+    back = "dashboard.index" if request.form.get("from") == "dashboard" else "activity.index"
     return redirect(url_for(back))
 
 

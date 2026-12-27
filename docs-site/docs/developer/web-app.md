@@ -49,7 +49,7 @@ uv run --extra screenshots python docs-site/screenshots.py
 ```
 
 - **Demo data only.** It runs itself again in a mount namespace of its own (`unshare --user --map-root-user --mount`) with an empty tmpfs on `/srv`, so the demo has the paths a reader would have: the data folder in `/srv/mnemosynce`, the local store in `/srv/backups`, sources such as `/srv/documents`. Nothing on the machine is touched. It writes a configuration with its history through `write_config`, keys made from a fixed seed tied to `laptop.example` and `nas.example` with their host keys, sources, a year of snapshots as the retention rules keep them with hard links between them, and a run history through `LogDB`: runs with their steps and space counts, two failures, a missed run, a restore and a monthly check that found a fault.
-- **The clock stands still** at `NOW`, a Monday evening in `Europe/Amsterdam`: in the app with `time_machine.travel()`, whose zone becomes the process's, and in the browser with Playwright's `page.clock`. The running backup on the progress view is made by calling `run_state.state` at moments before `NOW`.
+- **The clock stands still** at `NOW`, a Monday evening in `Europe/Amsterdam`: in the app with `time_machine.travel()`, whose zone becomes the process's, and in the browser with Playwright's `page.clock`. The running backup on the Activity page is made by calling `run_state.state` at moments before `NOW`.
 - **The app** is the real one, `create_app()` with `APP_ENV` `production` and a login, served by Werkzeug in a thread; `scheduler.refresh_jobs()` registers the jobs for the next runs. A `Screen` names the page, and optionally what to do there (`prepare`), what to wait for (`wait`), and a `setup` that puts the app in the state the screen shows and returns what undoes it: the running backup, or setup not finished for the wizard's steps.
 - **Each screen in both themes**: Chromium (Playwright) at 1100 × 760 with `color_scheme` light or dark, which the app follows without a stored choice; transitions and animations off. A page that does not answer `200`, or logs a script error, fails the run.
 - **Kept when unchanged.** Chromium draws text a shade differently from run to run, so a new screenshot replaces the file only when more than `SAME_PIXELS` pixels differ clearly; a run on the same app changes no file.
@@ -208,7 +208,8 @@ A form never goes inside another form: the browser leaves the inner one out, and
 | `ssh_keys` | `/ssh-keys` | `login_required`: the changes to a key; the address itself leads to `/machines/` |
 | `schedule` | `/schedule` | `login_required` + `setup_complete_required` (index, run-now, status only) |
 | `dashboard` | `/dashboard` | `login_required` + `setup_complete_required` |
-| `progress` | `/progress` | `login_required` + `setup_complete_required` |
+| `activity` | `/activity` | `login_required` + `setup_complete_required` |
+| `progress` | `/progress` | `login_required` + `setup_complete_required`: the stream, the state and Stop; the address itself leads to `/activity/` |
 | `snapshots` | `/snapshots` | `login_required` + `setup_complete_required` |
 | `help` | `/help` | — (the user guide; see [help links](#help-links-docspy)) |
 | `health` | `/health` | — (answers without a login; see [the health check](#health-check-healthpy)) |
@@ -250,6 +251,13 @@ Besides the steps and the log, a snapshot carries what the progress bars need:
 | `now` | The server's time, so the page computes elapsed time on the server's clock |
 
 The page redraws the bars every second between events, so the backup bar moves without new data.
+
+### The Activity page — `routes/activity.py`
+
+`/activity/` shows the run of `RunState` at the top and a page of the history below it. `?task=` and `?page=` choose what the history shows; the top does not depend on them. `/dashboard/history` and `/dashboard/history/<task>`, its addresses before 1.8.0, lead to it.
+
+- `progress.js` follows the stream and draws the top and the log. The page can be open before a run starts: `run_status.js` tells it, and it opens the stream then. The log is a `<details>`, folded, that fills either way.
+- `activity.js` fetches `/activity/history`, the same `_history.html` without the page around it, when a run starts or ends, or goes on to its next task. It swaps the contents of `#history-list`; each run has an id made of its kind and moment, so what was unfolded stays so, and the focus stays where it was.
 
 ### The running backup elsewhere — `static/js/run_status.js`
 

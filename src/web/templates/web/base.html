@@ -87,16 +87,14 @@
         {# ── Operations mode ─────────────────────────────────────────────── #}
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
           {% set at = request.endpoint or "" %}
-          {% set on_history = at == "dashboard.history" %}
-          {{ menu_item("dashboard.index", "speedometer2", _("Dashboard"), at.startswith("dashboard.") and not on_history) }}
-          {% call menu_item("progress.index", "activity", _("Progress"), at.startswith("progress.")) %}
+          {{ menu_item("dashboard.index", "speedometer2", _("Dashboard"), at.startswith("dashboard.")) }}
+          {% call menu_item("activity.index", "activity", _("Activity"), at.startswith("activity.")) %}
               {# Lit while a backup runs; run_status.js keeps it up to date #}
               <span class="run-dot ms-1" id="nav-run-dot"
                     {% if not run_active %}hidden{% endif %}>
                 <span class="visually-hidden">{{ _("A backup is running") }}</span>
               </span>
           {% endcall %}
-          {{ menu_item("dashboard.history", "clock-history", _("History"), on_history) }}
           {{ menu_item("snapshots.index", "folder2-open", _("Snapshots"), at.startswith("snapshots.")) }}
 
           {# Settings: what is set up in forms, then what is about all of it, then the file itself #}

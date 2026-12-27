@@ -410,7 +410,7 @@ class TestSetupCompleteRequired:
 
     def test_progress_redirects_when_incomplete(self, app, client):
         """Progress page redirects to /setup/ when setup is not complete."""
-        response = client.get("/progress/", follow_redirects=False)
+        response = client.get("/activity/", follow_redirects=False)
         assert response.status_code == 302
         assert "/setup/" in response.headers["Location"]
 

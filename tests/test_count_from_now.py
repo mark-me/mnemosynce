@@ -18,7 +18,7 @@ from web.dashboard_data import (
     get_task_history,
 )
 
-ADDRESS = "/dashboard/history/count"
+ADDRESS = "/activity/count"
 
 
 @pytest.fixture
@@ -42,7 +42,8 @@ def _ago(hours: float) -> float:
 
 
 def _page(client, task: str = "") -> str:
-    return html.unescape(client.get(f"/dashboard/history{task}").get_data(as_text=True))
+    response = client.get("/activity/", query_string={"task": task})
+    return html.unescape(response.get_data(as_text=True))
 
 
 def _since(page: str) -> str:
@@ -100,27 +101,27 @@ def test_a_database_from_before_this_counts_every_run(app, db):
 
 
 def test_the_button_above_the_history_of_a_task(app, client, db):
-    page = _page(client, "/t0")
+    page = _page(client, "t0")
     assert _since(page) == "Every backup counts."
     assert "Count the backups of t0 from now? No backup is deleted" in page
     assert "Count every backup" not in page
     response = client.post(ADDRESS, data={"task": "t0"})
-    assert response.location == "/dashboard/history/t0"
+    assert response.location == "/activity/?task=t0#history"
     assert _numbers(app, "t0") == (0, 0, None) and _numbers(app, "t1") == (1, 0, 100)
-    page = _page(client, "/t0")
+    page = _page(client, "t0")
     today = datetime.now(server_zone()).strftime("%Y-%m-%d")
     assert _since(page).startswith(f"Counted since {today}")
     assert "0 backups 0 successful 0 failed" in _words(page)
     assert re.search(r"t0 since \S+ \S+ \S+\.", _since(_page(client)))
     assert client.post(ADDRESS, data={"task": "t0", "again": "1"}).location == \
-        "/dashboard/history/t0"
-    assert _numbers(app, "t0") == (3, 2, 33) and _since(_page(client, "/t0")) == \
+        "/activity/?task=t0#history"
+    assert _numbers(app, "t0") == (3, 2, 33) and _since(_page(client, "t0")) == \
         "Every backup counts."
 
 
 def test_the_button_above_the_whole_history(app, client, db):
     assert "Count the backups of all tasks from now?" in _page(client)
-    assert client.post(ADDRESS).location == "/dashboard/history"
+    assert client.post(ADDRESS).location == "/activity/#history"
     assert _numbers(app) == (0, 0, None)
     client.post(ADDRESS, data={"task": "t1", "again": "1"})
     assert "t1 from the start." in _since(_page(client))
@@ -129,7 +130,7 @@ def test_the_button_above_the_whole_history(app, client, db):
 
 
 def test_a_task_nobody_knows_changes_nothing(app, client, db):
-    assert client.post(ADDRESS, data={"task": "//evil"}).location == "/dashboard/history"
+    assert client.post(ADDRESS, data={"task": "//evil"}).location == "/activity/#history"
     assert _numbers(app) == (4, 2, 50)
 
 

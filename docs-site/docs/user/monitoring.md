@@ -4,7 +4,7 @@ icon: lucide/activity
 
 # Monitoring
 
-Mnemosynce gives you two live views and a full history log to keep tabs on your backups. What it tells you by itself is on the page about [emails and notifications](notifications.md).
+The dashboard says how your backups are, and the Activity page what runs now and what ran before. What it tells you by itself is on the page about [emails and notifications](notifications.md).
 
 ## :lucide-gauge: Dashboard
 
@@ -46,17 +46,17 @@ While a backup runs, whether scheduled or started by hand, a card at the top of 
 - the steps of that task: done, running, still to come, or skipped
 - how far the current step is: the backup against how long it usually takes, with about how long is left; the sync in snapshots sent, such as *snapshot 2 of 3*. Removing old snapshots has no measure, so its bar only shows that it is busy
 
-In the task table the task that runs is marked *Running* with its step, and the tasks after it in the run *Waiting*. **Details** opens the Progress view with the log, and **:lucide-square: Stop** [stops the run](#stopping-a-backup).
+In the task table the task that runs is marked *Running* with its step, and the tasks after it in the run *Waiting*. **Details** opens the [Activity page](#activity) with the log, and **:lucide-square: Stop** [stops the run](#stopping-a-backup).
 
 When the run ends, the card says how it went, *Backup finished*, *Backup stopped* or *Backup failed* with the tasks that failed, and the line at the top, the task table and the recent runs show how it went without reloading the page. Close the card with ×.
 
 A [restore](restoring.md#putting-a-file-back-where-it-came-from) shows in the same card, as *Restore running*, with the files it has done of how many, and a [check of a snapshot](checking.md) as *Check running*, with the files it has read.
 
-On every page, a green dot next to **:lucide-activity: Progress** in the menu shows that a backup, a restore or a check is running. The page checks every two seconds while a backup runs, and every fifteen seconds otherwise, so a scheduled run shows up within a quarter of a minute; it does not check while its tab is in the background.
+On every page, a green dot next to **:lucide-activity: Activity** in the menu shows that a backup, a restore or a check is running. The page checks every two seconds while a backup runs, and every fifteen seconds otherwise, so a scheduled run shows up within a quarter of a minute; it does not check while its tab is in the background.
 
 ### Stopping a backup
 
-**:lucide-square: Stop**, on the card of the running backup, or **Stop the backup** on the [Progress view](#progress-view), ends a run that was started by mistake or that is in the way. It asks first, and says what happens to the task that is running and which tasks do not run. It then shows *Stopping…* until the step it is on has ended.
+**:lucide-square: Stop**, on the card of the running backup, or **Stop the backup** on the [Activity page](#progress-view), ends a run that was started by mistake or that is in the way. It asks first, and says what happens to the task that is running and which tasks do not run. It then shows *Stopping…* until the step it is on has ended.
 
 Stop ends the whole run: the task that is running and the tasks after it. Tasks that finished before it stay as they were. The snapshots you have stay whole, whenever you stop: [when a backup is cut short](#when-a-backup-is-cut-short) says what happens in each step.
 
@@ -90,7 +90,7 @@ After both, the next run starts on schedule; nothing is caught up by itself. Its
 
 ### Starting one task
 
-Click the play button next to a task to back up only that task, right away. You are taken to the Progress view to watch it. The buttons are disabled while a backup is running: only one backup runs at a time. The email report covers just that task.
+Click the play button next to a task to back up only that task, right away. You are taken to the Activity page to watch it. The buttons are disabled while a backup is running: only one backup runs at a time. The email report covers just that task.
 
 When there is a mistake in `backup_config.yml` that keeps the tasks from being read, such as two tasks with the same name, the dashboard says so above the table. The start buttons are back once it is fixed.
 
@@ -161,11 +161,60 @@ Mnemosynce only notices a source without any file:
 
 When the configuration, the SSH key, the connection test or the schedule is not in order, a bar at the top of the dashboard says which, with a link to the page to fix it. For the connection test, it names the machines that have not passed yet; the [Machines page](ssh-keys.md#the-machines-page) says for each what is still to do.
 
-### Full history
+## :lucide-activity: Activity {#activity}
 
-**Navigation → :lucide-history: History**
+**Navigation → :lucide-activity: Activity**
 
-It shows every run, which you can filter by task. **Full history**, at the top right of the dashboard, and the clock icon next to a task there lead to it too. At the top is how many backups there were, of all tasks or of the one you chose: successful, failed and [stopped](#stopping-a-backup), and the success rate, without the ones that were stopped. Click a run to see its steps: how long each took, and from where to where it copied. Below a step that failed is why: the error as rsync or SSH gave it. A run that was [interrupted](#runs-that-did-not-happen) is marked *Interrupted*, and one that was [stopped](#stopping-a-backup) *Stopped*.
+What Mnemosynce is doing, and what it has done: the run that is going is at the top, and every run before it below.
+
+![The Activity page during a backup: the second of four tasks at its sync, with the history below it](../images/screens/activity-light.webp#only-light){ .screenshot loading=lazy }
+![The Activity page during a backup: the second of four tasks at its sync, with the history below it](../images/screens/activity-dark.webp#only-dark){ .screenshot loading=lazy }
+
+The page keeps itself up to date. A run that ends shows how it went at the top, and goes into the history without reloading the page. When nothing runs, the top is one line: *Nothing is running*, with how the last run went since Mnemosynce started. **:lucide-play: Run now** starts all tasks.
+
+### What runs now {#progress-view}
+
+| Badge | Meaning |
+|-------|---------|
+| :material-circle: `Running` (pulsing blue) | A backup is in progress |
+| :material-check-circle: `Completed` (green) | Last run finished successfully, every task in it |
+| :material-close-circle: `Failed` (red) | Last run encountered an error, or a task in it failed |
+| :material-stop-circle: `Stopped` (grey) | You [stopped](#stopping-a-backup) the last run |
+
+Step badges (**backup**, **retention**, **sync**, **space**) show the state of each individual step in the same colour scheme. A step that did not run because an earlier one failed is shown greyed out as skipped.
+
+#### How far it is {#progress-bars}
+
+A card shows how far the task that is running has got. A run of all tasks says which task it is on, for example *Task 2 of 4: photos*.
+
+- **Backup** — the time the backup step has been running, against how long it took in the task's last five successful runs (the middle value, so one unusually slow run does not count much). It shows about how long is left, or once the usual time has passed *taking longer than usual*, with how long it has been running and how long it usually takes. A task that has never finished a backup has no estimate yet: the bar is striped and only shows how long it has been running.
+- **Sync** — the snapshots sent to the remote store, out of the snapshots this run has to send. That number is known before the first one goes: snapshots that are already complete on the remote are not counted, while after a failed sync or a new destination the run has more to send. Below the bar, a counter shows the files and bytes sent so far for the snapshot being sent, and the speed, with the [limit](configuration.md#the-bandwidth-of-the-sync) when one is set: *1.0 MB/s (limit 1.0 MB/s)*. A snapshot that fails to send is counted apart, and turns the bar orange.
+
+- **Restore** — for a [restore](restoring.md#putting-a-file-back-where-it-came-from), instead of the two bars above: the files and bytes it has done, of all it puts back, and below the bar the path it is at. Files that are the same already count as done.
+- **Check** — for a [check of a snapshot](checking.md): the files and bytes of the snapshot read, of all it holds, which it counts first. The monthly check says which task it is on. **:lucide-square: Stop the check**, above the bar, ends it, and the tasks after it in a monthly check.
+
+**:lucide-square: Stop the backup**, above the bars, [stops the run](#stopping-a-backup).
+
+The retention step has no bar; it only removes old snapshots and is usually done in seconds. Neither has the space step, which [counts the space](space.md) after the sync.
+
+#### The log {#log-output}
+
+**Log**, below the bars, is folded, with the number of lines next to it. Click it to follow the run line by line, or to read back the last run while nothing runs. The log is kept until the next run starts, or Mnemosynce itself does.
+
+The panel shows the lines of the log, with a colour for how serious each is:
+
+| Colour | Level |
+|--------|-------|
+| White | Info |
+| Yellow | Warning |
+| Red | Error |
+| Grey | Debug |
+
+The panel scrolls along with the newest line. Click ↓ to stop that while you read back. The bin empties the panel; the log itself is kept.
+
+### The history {#full-history}
+
+Below what runs now is every run, which you can filter by task. **Full history**, at the top right of the dashboard, and the clock icon next to a task there lead to it too. Above the runs is how many backups there were, of all tasks or of the one you chose: successful, failed and [stopped](#stopping-a-backup), and the success rate, without the ones that were stopped. Click a run to see its steps: how long each took, and from where to where it copied. Below a step that failed is why: the error as rsync or SSH gave it. A run that was [interrupted](#runs-that-did-not-happen) is marked *Interrupted*, and one that was [stopped](#stopping-a-backup) *Stopped*.
 
 ![The run history of all tasks, a restore among the backups](../images/screens/history-light.webp#only-light){ .screenshot loading=lazy }
 ![The run history of all tasks, a restore among the backups](../images/screens/history-dark.webp#only-dark){ .screenshot loading=lazy }
@@ -183,54 +232,6 @@ Failures from long ago, whose cause is gone, stay in the numbers above the histo
 - **Nothing else changes**: not the [line at the top of the dashboard](#how-things-are-now), the warnings, how long a backup usually takes, or the weekly summary.
 
 **Count every backup** counts all of them again.
-
-## :lucide-activity: Progress view
-
-**Navigation → :lucide-activity: Progress**
-
-![The progress view during a backup: the second of four tasks at its sync, with the log](../images/screens/progress-light.webp#only-light){ .screenshot loading=lazy }
-![The progress view during a backup: the second of four tasks at its sync, with the log](../images/screens/progress-dark.webp#only-dark){ .screenshot loading=lazy }
-
-The progress view shows what the running backup does, line by line as it happens, or what the last one did. The page keeps itself up to date.
-
-### Status indicators
-
-| Badge | Meaning |
-|-------|---------|
-| :material-circle: `Running` (pulsing blue) | A backup is in progress |
-| :material-check-circle: `Completed` (green) | Last run finished successfully, every task in it |
-| :material-close-circle: `Failed` (red) | Last run encountered an error, or a task in it failed |
-| :material-stop-circle: `Stopped` (grey) | You [stopped](#stopping-a-backup) the last run |
-| :material-circle-outline: `No run yet` (grey) | No backup has been run |
-
-Step badges (**backup**, **retention**, **sync**, **space**) show the state of each individual step in the same colour scheme. A step that did not run because an earlier one failed is shown greyed out as skipped.
-
-### Progress bars
-
-Above the log, a card shows how far the task that is running has got. A run of all tasks says which task it is on, for example *Task 2 of 4: photos*.
-
-- **Backup** — the time the backup step has been running, against how long it took in the task's last five successful runs (the middle value, so one unusually slow run does not count much). It shows about how long is left, or once the usual time has passed *taking longer than usual*, with how long it has been running and how long it usually takes. A task that has never finished a backup has no estimate yet: the bar is striped and only shows how long it has been running.
-- **Sync** — the snapshots sent to the remote store, out of the snapshots this run has to send. That number is known before the first one goes: snapshots that are already complete on the remote are not counted, while after a failed sync or a new destination the run has more to send. Below the bar, a counter shows the files and bytes sent so far for the snapshot being sent, and the speed, with the [limit](configuration.md#the-bandwidth-of-the-sync) when one is set: *1.0 MB/s (limit 1.0 MB/s)*. A snapshot that fails to send is counted apart, and turns the bar orange.
-
-- **Restore** — for a [restore](restoring.md#putting-a-file-back-where-it-came-from), instead of the two bars above: the files and bytes it has done, of all it puts back, and below the bar the path it is at. Files that are the same already count as done.
-- **Check** — for a [check of a snapshot](checking.md): the files and bytes of the snapshot read, of all it holds, which it counts first. The monthly check says which task it is on. **:lucide-square: Stop the check**, above the bar, ends it, and the tasks after it in a monthly check.
-
-**:lucide-square: Stop the backup**, above the bars, [stops the run](#stopping-a-backup).
-
-The retention step has no bar; it only removes old snapshots and is usually done in seconds. Neither has the space step, which [counts the space](space.md) after the sync.
-
-### Log output
-
-The panel shows the lines of the log, with a colour for how serious each is:
-
-| Colour | Level |
-|--------|-------|
-| White | Info |
-| Yellow | Warning |
-| Red | Error |
-| Grey | Debug |
-
-The panel scrolls along with the newest line. Click ↓ to stop that while you read back. The bin empties the panel; the log itself is kept.
 
 ## :lucide-heart-pulse: Health check
 

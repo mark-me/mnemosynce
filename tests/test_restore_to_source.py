@@ -354,7 +354,7 @@ def test_a_restore_runs_and_goes_into_the_history(app, client, web):
     _, source, _ = web
     response = client.post(f"/snapshots/docs/{SNAP}/restore",
                            data={"path": "letter.txt", "mode": "replace"})
-    assert response.headers["Location"] == "/progress/"
+    assert response.headers["Location"] == "/activity/"
     _wait_for_the_run()
     assert (source / "letter.txt").read_text() == "as it was"
     snap = state.snapshot()
@@ -367,9 +367,9 @@ def test_a_restore_runs_and_goes_into_the_history(app, client, web):
         "restore", "docs", True, "replace")
     assert run["steps"][0]["dir_from"] == f"{SNAP}/letter.txt"
     assert run["steps"][0]["dir_to"] == str(source / "letter.txt")
-    progress = client.get("/progress/").get_data(as_text=True)
+    progress = client.get("/activity/").get_data(as_text=True)
     assert 'id="step-restore"' in progress and 'id="restore-fill"' in progress
-    history = client.get("/dashboard/history").get_data(as_text=True)
+    history = client.get("/activity/").get_data(as_text=True)
     assert ">Restore</span>" in history and "Restored 1 file" in history
 
 

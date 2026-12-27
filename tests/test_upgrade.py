@@ -145,7 +145,7 @@ def test_the_keys_still_go_to_their_hosts(upgraded):
 
 
 @pytest.mark.parametrize("page", [
-    "/dashboard/", "/progress/", "/snapshots/", "/schedule/", "/general/", "/tasks/",
+    "/dashboard/", "/activity/", "/snapshots/", "/schedule/", "/general/", "/tasks/",
     "/config/", "/config/history/", "/machines/", "/transfer/",
 ])
 def test_every_page_still_opens(upgraded, page):

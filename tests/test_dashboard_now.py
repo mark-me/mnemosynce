@@ -223,7 +223,7 @@ def test_a_task_that_is_not_in_the_configuration_any_more(client, db, three):
     assert "All 3 tasks have a good backup." in _now(page)
     row = _row(page, "old")
     assert "Not in the configuration any more" in row and "data-start-button" not in row
-    assert "/dashboard/history/old" in row
+    assert "/activity/?task=old" in row
 
 
 def test_a_recent_run_that_went_well_takes_one_line(client, db, three):
@@ -249,15 +249,15 @@ def test_the_history_counts_all_runs_or_those_of_one_task(client, db, three):
     _run(db, "t0", 4, success=False)
     _run(db, "t0", 5, success=False, stopped=True)
     _run(db, "t1", 1)
-    assert _counts(client, "/dashboard/history") == \
+    assert _counts(client, "/activity/") == \
         "6 backups 4 successful 1 failed 1 stopped Success rate: 80%"
-    assert _counts(client, "/dashboard/history/t0") == \
+    assert _counts(client, "/activity/?task=t0") == \
         "5 backups 3 successful 1 failed 1 stopped Success rate: 75%"
-    assert _counts(client, "/dashboard/history/t1") == \
+    assert _counts(client, "/activity/?task=t1") == \
         "1 backup 1 successful 0 failed Success rate: 100%"
-    page = client.get("/dashboard/history/t1").get_data(as_text=True)
-    assert 'href="/dashboard/history/t0"' in page        # the filter still has every task
+    page = client.get("/activity/?task=t1").get_data(as_text=True)
+    assert 'href="/activity/?task=t0#history"' in page        # the filter still has every task
 
 
 def test_a_history_without_backups_has_no_counts(client, three):
-    assert "run-counts" not in client.get("/dashboard/history").get_data(as_text=True)
+    assert "run-counts" not in client.get("/activity/").get_data(as_text=True)

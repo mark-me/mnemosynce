@@ -1,5 +1,5 @@
-/* The progress view: the state of the run, its progress bars and its log, from the stream
- * of /progress/stream.
+/* What runs now, on the Activity page: the state of the run, its progress bars and its log, from
+ * the stream of /progress/stream. The stream ends with the run; RunStatus tells of the next one.
  */
 (function () {
   "use strict";
@@ -17,6 +17,9 @@
   const taskLabel      = document.getElementById("task-label");
   const timingLabel    = document.getElementById("timing-label");
   const runBtn         = document.getElementById("run-btn");
+  const idleText       = document.getElementById("idle-text");
+  const runDetails     = document.getElementById("run-details");
+  const logBox         = document.getElementById("log");
   const actionBar      = document.getElementById("action-bar");
   const actionBarMsg   = document.getElementById("action-bar-msg");
   const btnEditConfig  = document.getElementById("btn-edit-config");
@@ -95,10 +98,13 @@
     );
     statusBadge.textContent = (
       active           ? _("Running")    :
-      success === null ? _("No run yet") :
       stopped          ? _("Stopped")    :
       success          ? _("Completed")  : _("Failed")
     );
+
+    statusBadge.hidden = logBox.hidden = !active && success === null;
+    idleText.hidden = active;
+    if (active) runDetails.hidden = false;      // and it stays when the run ends
 
     // Task label and timing
     if (snap.task_name) taskLabel.textContent = snap.task_name;
@@ -369,10 +375,14 @@
 
   document.getElementById("autoscroll-btn").addEventListener("click", toggleAutoscroll);
   document.getElementById("clear-btn").addEventListener("click", clearLog);
+  logBox.addEventListener("toggle", () => {
+    if (logBox.open && autoscroll) logEl.scrollTop = logEl.scrollHeight;
+  });
 
   // ---- SSE -----------------------------------------------------------------
   function connect() {
     if (eventSource) eventSource.close();
+    clearLog();                                 // the stream starts with the first line
     eventSource = new EventSource(logEl.dataset.stream);
 
     eventSource.addEventListener("line", e => appendLine(e.data));
@@ -395,4 +405,6 @@
   // Apply the server-rendered initial state immediately, then open the stream
   applyState(JSON.parse(document.getElementById("run-state").textContent));
   connect();
+  // A run that starts while the page is open, such as by its schedule
+  RunStatus.subscribe(snap => { if (snap.active && !eventSource) connect(); });
 })();

@@ -31,7 +31,8 @@ NO_TEXT = {"not utf-8": b"# caf\xe9\n" + GOOD, "not readable": GOOD, "a folder":
 # Where a page goes instead while the configuration cannot be used; None for a page that shows
 PAGES = {
     "/": "/setup/", "/dashboard/": "/setup/", "/dashboard/history": "/setup/",
-    "/progress/": "/setup/", "/schedule/": "/setup/", "/snapshots/": "/setup/",
+    "/progress/": "/setup/", "/activity/": "/setup/", "/schedule/": "/setup/",
+    "/snapshots/": "/setup/",
     "/snapshots/docs/": "/setup/", "/tasks/": "/setup/", "/tasks/new": "/setup/",
     "/tasks/docs/edit": "/setup/", "/tasks/docs/delete": "/setup/",
     "/setup/": "/setup/stores", "/setup/tasks": "/setup/stores",

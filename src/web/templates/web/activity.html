@@ -1,8 +1,8 @@
 {% extends "web/base.html" %}
 {% import "web/_help.html" as help %}
 {% set help_page = "user/monitoring" %}
-{% set help_anchor = "progress-view" %}
-{% block title %}{{ _("Progress") }} - Mnemosynce{% endblock %}
+{% set help_anchor = "activity" %}
+{% block title %}{{ _("Activity") }} - Mnemosynce{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -60,41 +60,42 @@
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h1 class="h4 mb-0"><i class="bi bi-activity me-2" aria-hidden="true"></i>{{ _("Progress") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
-  <!-- Live status indicator; a run goes on after a task that failed, so
-       the results of the tasks count too -->
-  {% set task_failed = (snap.results or {}).values() | select("sameas", false) | list | length > 0 %}
-  {% set run_ok = snap.success and not task_failed %}
+  <h1 class="h4 mb-0"><i class="bi bi-activity me-2" aria-hidden="true"></i>{{ _("Activity") }} {{ help.page_help(help_page, help_anchor | default(none)) }}</h1>
+  <form method="post" action="{{ url_for('schedule.run_now') }}" class="ms-auto">
+    {{ csrf_field() }}
+    <button type="submit" class="btn btn-sm btn-primary" id="run-btn"
+            {% if snap.active %}disabled{% endif %}>
+      <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run now") }}
+    </button>
+  </form>
+</div>
+
+{# What runs now, or how the last run went since Mnemosynce started. A run goes on after a task
+   that failed, so the results of the tasks count too #}
+{% set task_failed = (snap.results or {}).values() | select("sameas", false) | list | length > 0 %}
+{% set run_ok = snap.success and not task_failed %}
+<p class="d-flex flex-wrap align-items-center column-gap-2 row-gap-1 mb-3" id="run-line">
+  <span id="idle-text" {% if snap.active %}hidden{% endif %}>{{ _("Nothing is running.") }}</span>
   <span id="status-badge" class="badge
     {% if snap.active %}bg-primary pulse
-    {% elif snap.success is none %}bg-secondary
-    {% elif run_ok and snap.stopped %}bg-secondary
-    {% elif run_ok %}bg-success
-    {% else %}bg-danger{% endif %}">
+    {% elif run_ok and not snap.stopped %}bg-success
+    {% elif run_ok or snap.success is none %}bg-secondary
+    {% else %}bg-danger{% endif %}" {% if not snap.active and snap.success is none %}hidden{% endif %}>
     {% if snap.active %}{{ _("Running") }}
-    {% elif snap.success is none %}{{ _("No run yet") }}
     {% elif run_ok and snap.stopped %}{{ _("Stopped") }}
     {% elif run_ok %}{{ _("Completed") }}
     {% else %}{{ _("Failed") }}{% endif %}
   </span>
-  <span id="task-label" class="text-body-secondary small">
+  <span id="task-label" class="text-body-secondary small text-break">
     {% if snap.task_name %}{{ snap.task_name }}{% endif %}
   </span>
-  <div class="ms-auto d-flex gap-2">
-    <span id="timing-label" class="text-body-secondary small align-self-center">
-      {% if snap.started %}{% trans time=snap.started %}Started {{ time }}{% endtrans %}{% endif %}
-    </span>
-    <!-- Run now button — mirrors the schedule page -->
-    <form method="post" action="{{ url_for('schedule.run_now') }}">
-      {{ csrf_field() }}
-      <button type="submit" class="btn btn-sm btn-primary" id="run-btn"
-              {% if snap.active %}disabled{% endif %}>
-        <i class="bi bi-play me-1" aria-hidden="true"></i>{{ _("Run now") }}
-      </button>
-    </form>
-  </div>
-</div>
+  <span id="timing-label" class="text-body-secondary small">
+    {% if snap.started %}{% trans time=snap.started %}Started {{ time }}{% endtrans %}{% endif %}
+  </span>
+</p>
 
+{# The steps of a run that is going, or ended while the page was open #}
+<div id="run-details" {% if not snap.active %}hidden{% endif %}>
 <!-- Step status badges -->
 {% if snap.steps %}
 <div class="d-flex gap-2 mb-3 flex-wrap" id="step-badges">
@@ -168,6 +169,8 @@
   </div>
 </div>
 
+</div>
+
 <!-- Contextual action bar — shown when last run failed -->
 <div id="action-bar" class="mb-3" style="display:none">
   <div class="alert alert-warning py-2 d-flex flex-wrap align-items-center gap-2 mb-0">
@@ -184,36 +187,42 @@
   </div>
 </div>
 
-<!-- Terminal output -->
-<div class="card shadow-sm">
-  <div class="terminal-toolbar">
-    <span class="text-secondary small"><i class="bi bi-terminal me-1" aria-hidden="true"></i>{{ _("log output") }}</span>
-    <span class="ms-auto">
-      <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2"
-              id="autoscroll-btn" title="{{ _('Follow the newest line') }}"
-              aria-label="{{ _('Follow the newest line') }}" aria-pressed="true">
-        <i class="bi bi-arrow-bar-down" id="autoscroll-icon" aria-hidden="true"></i>
-      </button>
-      <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 ms-1"
-              id="clear-btn" title="{{ _('Clear the log shown here') }}" aria-label="{{ _('Clear the log shown here') }}">
-        <i class="bi bi-trash" aria-hidden="true"></i>
-      </button>
-    </span>
+{# Folded, as the steps say enough while all goes well #}
+<details class="mb-4" id="log" {% if not snap.active and snap.success is none %}hidden{% endif %}>
+  <summary class="mb-2">{{ _("Log") }}
+    <span class="small text-body-secondary ms-1" id="line-count">{{ ngettext("%(num)s line", "%(num)s lines", 0) }}</span></summary>
+  <div class="card shadow-sm">
+    <div class="terminal-toolbar">
+      <span class="text-secondary small"><i class="bi bi-terminal me-1" aria-hidden="true"></i>{{ _("log output") }}</span>
+      <span class="ms-auto">
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2"
+                id="autoscroll-btn" title="{{ _('Follow the newest line') }}"
+                aria-label="{{ _('Follow the newest line') }}" aria-pressed="true">
+          <i class="bi bi-arrow-bar-down" id="autoscroll-icon" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 ms-1"
+                id="clear-btn" title="{{ _('Clear the log shown here') }}" aria-label="{{ _('Clear the log shown here') }}">
+          <i class="bi bi-trash" aria-hidden="true"></i>
+        </button>
+      </span>
+    </div>
+    {# Not a live region: a screen reader would read out every line. announce() says the steps #}
+    <div id="log-output" tabindex="0" role="region" aria-label="{{ _('Log output') }}"
+         data-stream="{{ url_for('progress.stream') }}"></div>
   </div>
-  {# Not a live region: a screen reader would read out every line. announce() says the steps #}
-  <div id="log-output" tabindex="0" role="region" aria-label="{{ _('Log output') }}"
-       data-stream="{{ url_for('progress.stream') }}"></div>
-</div>
+</details>
 
-<div class="d-flex justify-content-between mt-2">
-  <span class="small text-body-secondary" id="line-count">{{ ngettext("%(num)s line", "%(num)s lines", 0) }}</span>
-  <a href="{{ url_for('dashboard.history') }}" class="small text-body-secondary">
-    <i class="bi bi-clock-history me-1" aria-hidden="true"></i>{{ _("View run history") }}
-  </a>
+<div class="d-flex align-items-center gap-1 mb-3">
+  <h2 class="h5 mb-0" id="history"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>{{ _("History") }}</h2>
+  {{ help.page_help(help_page, "full-history") }}
+</div>
+<div id="history-list" data-url="{{ url_for('activity.history', task=task_name, page=page) }}">
+{% include "web/_history.html" %}
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
 <script type="application/json" id="run-state">{{ snap | tojson }}</script>
 <script src="{{ url_for('static', filename='js/progress.js') }}"></script>
+<script src="{{ url_for('static', filename='js/activity.js') }}"></script>
 {% endblock %}

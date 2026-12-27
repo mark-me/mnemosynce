@@ -106,6 +106,7 @@ Unauthenticated users hit the login wall before the setup check — they never s
 | Route | Gated |
 |-------|-------|
 | `dashboard.index`, `dashboard.history` | Yes |
+| `activity.*` | Yes |
 | `progress.index`, `progress.state_json`, `progress.stream` | Yes |
 | `schedule.index`, `schedule.run_now`, `schedule.status` | Yes |
 | `schedule.save`, `schedule.remove` | **No** — wizard step 4 uses these |

@@ -1499,6 +1499,14 @@ msgstr "Waarschuwen voordat de lokale opslag vol is, in dagen"
 msgid "Late after, in days"
 msgstr "Te laat na, in dagen"
 
+#: src/web/routes/activity.py
+msgid "Every backup counts again."
+msgstr "Alle backups tellen weer mee."
+
+#: src/web/routes/activity.py
+msgid "The backups are counted from now. They are all still in the history."
+msgstr "De backups worden vanaf nu geteld. Ze staan allemaal nog in de geschiedenis."
+
 #: src/web/routes/config_editor.py
 msgid "Your changes are discarded: this is the saved version again."
 msgstr "Je wijzigingen zijn weggegooid; dit is weer de opgeslagen versie."
@@ -1713,14 +1721,6 @@ msgstr "De volgende backup gebruikt %(store)s zoals die is."
 #, python-format
 msgid "The next backup of %(task)s makes a snapshot, also when the source has no files."
 msgstr "De volgende backup van %(task)s maakt een snapshot, ook als de bron geen bestanden bevat."
-
-#: src/web/routes/dashboard.py
-msgid "Every backup counts again."
-msgstr "Alle backups tellen weer mee."
-
-#: src/web/routes/dashboard.py
-msgid "The backups are counted from now. They are all still in the history."
-msgstr "De backups worden vanaf nu geteld. Ze staan allemaal nog in de geschiedenis."
 
 #: src/web/routes/general.py
 msgid "General settings saved."
@@ -2232,14 +2232,14 @@ msgstr "klaar om %(time)s"
 msgid "Waiting"
 msgstr "Wacht"
 
-#: src/web/static/js/dashboard.js src/web/static/js/progress.js src/web/templates/web/dashboard.html
-#: src/web/templates/web/history.html src/web/templates/web/progress.html
+#: src/web/static/js/dashboard.js src/web/static/js/progress.js src/web/templates/web/_history.html
+#: src/web/templates/web/activity.html src/web/templates/web/dashboard.html
 #: src/web/templates/web/snapshot_check.html
 msgid "Running"
 msgstr "Bezig"
 
-#: src/web/static/js/dashboard.js src/web/static/js/progress.js src/web/templates/web/dashboard.html
-#: src/web/templates/web/progress.html
+#: src/web/static/js/dashboard.js src/web/static/js/progress.js src/web/templates/web/activity.html
+#: src/web/templates/web/dashboard.html
 msgid "Stopping…"
 msgstr "Stoppen…"
 
@@ -2299,8 +2299,8 @@ msgid "Scanning…"
 msgstr "Zoeken…"
 
 #: src/web/static/js/machines.js src/web/static/js/progress.js src/web/static/js/wizard_machines.js
-#: src/web/templates/web/dashboard.html src/web/templates/web/history.html
-#: src/web/templates/web/progress.html
+#: src/web/templates/web/_history.html src/web/templates/web/activity.html
+#: src/web/templates/web/dashboard.html
 msgid "Failed"
 msgstr "Mislukt"
 
@@ -2434,41 +2434,37 @@ msgstr "De snapshot tellen"
 msgid "Checking the source"
 msgstr "De bron bekijken"
 
-#: src/web/static/js/progress.js src/web/templates/web/dashboard.html
-#: src/web/templates/web/history.html src/web/templates/web/progress.html
+#: src/web/static/js/progress.js src/web/templates/web/_history.html
+msgid "Skipped"
+msgstr "Overgeslagen"
+
+#: src/web/static/js/progress.js src/web/templates/web/_history.html
+#: src/web/templates/web/activity.html src/web/templates/web/dashboard.html
 #: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
 msgid "Stopped"
 msgstr "Gestopt"
 
-#: src/web/static/js/progress.js src/web/templates/web/history.html
-msgid "Skipped"
-msgstr "Overgeslagen"
-
-#: src/web/static/js/progress.js src/web/templates/web/progress.html
+#: src/web/static/js/progress.js src/web/templates/web/activity.html
 #, python-format
 msgid "%(num)s line"
 msgid_plural "%(num)s lines"
 msgstr[0] "%(num)s regel"
 msgstr[1] "%(num)s regels"
 
-#: src/web/static/js/progress.js src/web/templates/web/progress.html
-msgid "No run yet"
-msgstr "Nog geen backup"
-
-#: src/web/static/js/progress.js src/web/templates/web/progress.html
+#: src/web/static/js/progress.js src/web/templates/web/activity.html
 msgid "Completed"
 msgstr "Klaar"
 
-#: src/web/static/js/progress.js src/web/templates/web/progress.html
+#: src/web/static/js/progress.js src/web/templates/web/activity.html
 #, python-format
 msgid "Started %(time)s"
 msgstr "Begonnen om %(time)s"
 
-#: src/web/static/js/progress.js src/web/templates/web/progress.html
+#: src/web/static/js/progress.js src/web/templates/web/activity.html
 msgid "Stop the check"
 msgstr "Stop de controle"
 
-#: src/web/static/js/progress.js src/web/templates/web/progress.html
+#: src/web/static/js/progress.js src/web/templates/web/activity.html
 msgid "Stop the backup"
 msgstr "Stop de backup"
 
@@ -2676,6 +2672,40 @@ msgstr[1] "Deze taken worden niet uitgevoerd: %(tasks)s."
 msgid "The schedule does not change."
 msgstr "Het schema verandert niet."
 
+#: src/web/static/js/run_status.js src/web/templates/web/_history.html
+#: src/web/templates/web/dashboard.html
+msgid "Succeeded"
+msgstr "Gelukt"
+
+#: src/web/static/js/run_status.js src/web/templates/web/activity.html
+msgid "pending"
+msgstr "wacht"
+
+#: src/web/static/js/run_status.js src/web/templates/web/activity.html
+#: src/web/templates/web/dashboard.html
+msgid "running"
+msgstr "bezig"
+
+#: src/web/static/js/run_status.js src/web/templates/web/activity.html
+#: src/web/templates/web/dashboard.html
+msgid "succeeded"
+msgstr "gelukt"
+
+#: src/web/static/js/run_status.js src/web/templates/web/activity.html
+#: src/web/templates/web/dashboard.html
+msgid "failed"
+msgstr "mislukt"
+
+#: src/web/static/js/run_status.js src/web/templates/web/activity.html
+#: src/web/templates/web/dashboard.html
+msgid "stopped"
+msgstr "gestopt"
+
+#: src/web/static/js/run_status.js src/web/templates/web/activity.html
+#: src/web/templates/web/dashboard.html
+msgid "skipped"
+msgstr "overgeslagen"
+
 #: src/web/static/js/run_status.js src/web/templates/web/base.html
 msgid "A backup is running"
 msgstr "Er wordt een backup gemaakt"
@@ -2683,40 +2713,6 @@ msgstr "Er wordt een backup gemaakt"
 #: src/web/static/js/run_status.js src/web/templates/web/dashboard.html
 msgid "Backup running"
 msgstr "Er wordt een backup gemaakt"
-
-#: src/web/static/js/run_status.js src/web/templates/web/dashboard.html
-#: src/web/templates/web/history.html
-msgid "Succeeded"
-msgstr "Gelukt"
-
-#: src/web/static/js/run_status.js src/web/templates/web/dashboard.html
-#: src/web/templates/web/progress.html
-msgid "running"
-msgstr "bezig"
-
-#: src/web/static/js/run_status.js src/web/templates/web/dashboard.html
-#: src/web/templates/web/progress.html
-msgid "succeeded"
-msgstr "gelukt"
-
-#: src/web/static/js/run_status.js src/web/templates/web/dashboard.html
-#: src/web/templates/web/progress.html
-msgid "failed"
-msgstr "mislukt"
-
-#: src/web/static/js/run_status.js src/web/templates/web/dashboard.html
-#: src/web/templates/web/progress.html
-msgid "stopped"
-msgstr "gestopt"
-
-#: src/web/static/js/run_status.js src/web/templates/web/dashboard.html
-#: src/web/templates/web/progress.html
-msgid "skipped"
-msgstr "overgeslagen"
-
-#: src/web/static/js/run_status.js src/web/templates/web/progress.html
-msgid "pending"
-msgstr "wacht"
 
 #: src/web/static/js/snapshot_compare.js
 msgid "before"
@@ -2943,7 +2939,7 @@ msgstr "Opdracht"
 msgid "(optional)"
 msgstr "(optioneel)"
 
-#: src/web/templates/web/_before_block.html src/web/templates/web/history.html
+#: src/web/templates/web/_before_block.html src/web/templates/web/_history.html
 #: src/web/templates/web/snapshot_compare.html src/web/templates/web/snapshot_list.html
 #: src/web/templates/web/snapshot_restore.html
 msgid "To"
@@ -3076,6 +3072,154 @@ msgstr "Help"
 #: src/web/templates/web/_help.html src/web/templates/web/base.html
 msgid "Documentation about this page"
 msgstr "Documentatie over deze pagina"
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "<strong>%(count)s</strong> backup"
+msgid_plural "<strong>%(count)s</strong> backups"
+msgstr[0] "<strong>%(count)s</strong> backup"
+msgstr[1] "<strong>%(count)s</strong> backups"
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "<strong>%(count)s</strong> successful"
+msgstr "<strong>%(count)s</strong> gelukt"
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "<strong>%(count)s</strong> failed"
+msgstr "<strong>%(count)s</strong> mislukt"
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "<strong>%(count)s</strong> stopped"
+msgstr "<strong>%(count)s</strong> gestopt"
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "Success rate: %(rate)s%%"
+msgstr "Percentage gelukt: %(rate)s%%"
+
+#: src/web/templates/web/_history.html
+msgid "Without the runs that were stopped"
+msgstr "Zonder de backups die zijn gestopt"
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "Counted since %(when)s."
+msgstr "Geteld sinds %(when)s."
+
+#: src/web/templates/web/_history.html
+msgid "Every backup counts."
+msgstr "Alle backups tellen mee."
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "%(task)s since %(when)s."
+msgstr "%(task)s sinds %(when)s."
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "%(task)s from the start."
+msgstr "%(task)s vanaf het begin."
+
+#: src/web/templates/web/_history.html
+msgid "Counting from a moment in the documentation"
+msgstr "Tellen vanaf een moment, in de documentatie"
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "Count the backups of %(task)s from now? No backup is deleted: they all stay in the history."
+msgstr ""
+"De backups van %(task)s vanaf nu tellen? Er wordt geen backup verwijderd: ze blijven allemaal in "
+"de geschiedenis."
+
+#: src/web/templates/web/_history.html
+msgid "Count the backups of all tasks from now? No backup is deleted: they all stay in the history."
+msgstr ""
+"De backups van alle taken vanaf nu tellen? Er wordt geen backup verwijderd: ze blijven allemaal "
+"in de geschiedenis."
+
+#: src/web/templates/web/_history.html
+msgid "Count again from now"
+msgstr "Vanaf nu opnieuw tellen"
+
+#: src/web/templates/web/_history.html
+msgid "Count every backup"
+msgstr "Alle backups tellen"
+
+#: src/web/templates/web/_history.html
+msgid "A file or folder put back in the source."
+msgstr "Een bestand of map die is teruggezet in de bron."
+
+#: src/web/templates/web/_history.html
+msgid "A snapshot read again and compared with another copy."
+msgstr "Een snapshot die opnieuw is gelezen en vergeleken met een andere kopie."
+
+#: src/web/templates/web/_history.html
+msgid "Step"
+msgstr "Stap"
+
+#: src/web/templates/web/_history.html
+msgid "Result"
+msgstr "Resultaat"
+
+#: src/web/templates/web/_history.html
+msgid "Started"
+msgstr "Begonnen"
+
+#: src/web/templates/web/_history.html
+msgid "Elapsed"
+msgstr "Duur"
+
+#: src/web/templates/web/_history.html
+msgid "What the check found, file by file"
+msgstr "Wat de controle vond, per bestand"
+
+#: src/web/templates/web/_history.html
+msgid "Newer"
+msgstr "Nieuwer"
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "Page %(page)s"
+msgstr "Pagina %(page)s"
+
+#: src/web/templates/web/_history.html
+msgid "Older"
+msgstr "Ouder"
+
+#: src/web/templates/web/_history.html
+#, python-format
+msgid "No runs recorded for task <strong>%(task_name)s</strong> yet."
+msgstr "Er is nog niets gedaan voor taak <strong>%(task_name)s</strong>."
+
+#: src/web/templates/web/_history.html
+msgid "No runs recorded yet."
+msgstr "Er is nog niets gedaan."
+
+#: src/web/templates/web/_history.html src/web/templates/web/dashboard.html
+#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
+msgid "Interrupted"
+msgstr "Onderbroken"
+
+#: src/web/templates/web/_history.html src/web/templates/web/general.html
+msgid "Monthly check"
+msgstr "Maandelijkse controle"
+
+#: src/web/templates/web/_history.html src/web/templates/web/snapshot_check.html
+#: src/web/templates/web/snapshot_list.html
+msgid "OK"
+msgstr "OK"
+
+#: src/web/templates/web/_history.html src/web/templates/web/snapshot_compare.html
+#: src/web/templates/web/snapshot_list.html src/web/templates/web/snapshot_restore.html
+msgid "From"
+msgstr "Van"
+
+#: src/web/templates/web/_history.html src/web/templates/web/snapshot_list.html
+msgid "All tasks"
+msgstr "Alle taken"
 
 #: src/web/templates/web/_kept.html
 #, python-format
@@ -3480,6 +3624,79 @@ msgstr "De configuratie, als YAML"
 msgid "Tab indents. To leave the editor with the keyboard: <kbd>Esc</kbd>, then <kbd>Tab</kbd>."
 msgstr "Tab springt in. De editor uit met het toetsenbord: <kbd>Esc</kbd>, dan <kbd>Tab</kbd>."
 
+#: src/web/templates/web/activity.html
+msgid "Nothing is running."
+msgstr "Er loopt nu niets."
+
+#: src/web/templates/web/activity.html
+msgid "Restore or check progress"
+msgstr "Voortgang van het terugzetten of de controle"
+
+#: src/web/templates/web/activity.html
+msgid "Backup"
+msgstr "Backup"
+
+#: src/web/templates/web/activity.html
+msgid "Backup progress"
+msgstr "Voortgang van de backup"
+
+#: src/web/templates/web/activity.html
+msgid "Sync"
+msgstr "Versturen"
+
+#: src/web/templates/web/activity.html
+msgid "Sync progress"
+msgstr "Voortgang van het versturen"
+
+#: src/web/templates/web/activity.html
+msgid "The last run encountered errors."
+msgstr "Bij de laatste backup ging er iets mis."
+
+#: src/web/templates/web/activity.html
+msgid "Test connections"
+msgstr "Verbindingen testen"
+
+#: src/web/templates/web/activity.html
+msgid "Log"
+msgstr "Log"
+
+#: src/web/templates/web/activity.html
+msgid "log output"
+msgstr "log"
+
+#: src/web/templates/web/activity.html
+msgid "Follow the newest line"
+msgstr "Volg de nieuwste regel"
+
+#: src/web/templates/web/activity.html
+msgid "Clear the log shown here"
+msgstr "Maak het log hier leeg"
+
+#: src/web/templates/web/activity.html
+msgid "Log output"
+msgstr "Log"
+
+#: src/web/templates/web/activity.html
+msgid "History"
+msgstr "Geschiedenis"
+
+#: src/web/templates/web/activity.html src/web/templates/web/base.html
+msgid "Activity"
+msgstr "Activiteit"
+
+#: src/web/templates/web/activity.html src/web/templates/web/dashboard.html
+msgid "Edit configuration"
+msgstr "Configuratie bewerken"
+
+#: src/web/templates/web/activity.html src/web/templates/web/dashboard.html
+#: src/web/templates/web/schedule.html
+msgid "Run now"
+msgstr "Nu starten"
+
+#: src/web/templates/web/activity.html src/web/templates/web/snapshot_restore.html
+msgid "Restore"
+msgstr "Terugzetten"
+
 #: src/web/templates/web/base.html
 msgid "Skip to the content"
 msgstr "Naar de inhoud"
@@ -3491,10 +3708,6 @@ msgstr "Hoofdmenu"
 #: src/web/templates/web/base.html
 msgid "Open or close the menu"
 msgstr "Menu openen of sluiten"
-
-#: src/web/templates/web/base.html
-msgid "History"
-msgstr "Geschiedenis"
 
 #: src/web/templates/web/base.html
 msgid "Settings"
@@ -3539,17 +3752,13 @@ msgid "Close"
 msgstr "Sluiten"
 
 #: src/web/templates/web/base.html src/web/templates/web/dashboard.html
-#: src/web/templates/web/history.html src/web/templates/web/task_space.html
+#: src/web/templates/web/task_space.html
 msgid "Dashboard"
 msgstr "Dashboard"
 
 #: src/web/templates/web/base.html src/web/templates/web/general.html
 msgid "General"
 msgstr "Algemeen"
-
-#: src/web/templates/web/base.html src/web/templates/web/progress.html
-msgid "Progress"
-msgstr "Voortgang"
 
 #: src/web/templates/web/base.html src/web/templates/web/snapshot_browse.html
 #: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
@@ -3988,20 +4197,6 @@ msgstr "Pushmeldingen, in de documentatie"
 msgid "The local store in the documentation"
 msgstr "De lokale opslag, in de documentatie"
 
-#: src/web/templates/web/dashboard.html src/web/templates/web/history.html
-#: src/web/templates/web/snapshot_check.html src/web/templates/web/snapshot_list.html
-msgid "Interrupted"
-msgstr "Onderbroken"
-
-#: src/web/templates/web/dashboard.html src/web/templates/web/progress.html
-msgid "Edit configuration"
-msgstr "Configuratie bewerken"
-
-#: src/web/templates/web/dashboard.html src/web/templates/web/progress.html
-#: src/web/templates/web/schedule.html
-msgid "Run now"
-msgstr "Nu starten"
-
 #: src/web/templates/web/dashboard.html src/web/templates/web/schedule.html
 #: src/web/templates/web/snapshot_browse.html src/web/templates/web/snapshot_list.html
 #: src/web/templates/web/tasks.html
@@ -4161,10 +4356,6 @@ msgstr ""
 "Meldingen staan uit. Stel je in de omgevingsvariabelen ntfy, Gotify of een webhook in, dan krijg "
 "je een bericht als een backup is mislukt of iets anders aandacht nodig heeft."
 
-#: src/web/templates/web/general.html src/web/templates/web/history.html
-msgid "Monthly check"
-msgstr "Maandelijkse controle"
-
 #: src/web/templates/web/general.html src/web/templates/web/task_form.html
 msgid "Speed limit of the sync"
 msgstr "Snelheidslimiet bij het versturen"
@@ -4176,149 +4367,6 @@ msgstr "De snelheid van het versturen, in de documentatie"
 #: src/web/templates/web/general.html src/web/templates/web/wizard_machines.html
 msgid "Notifications"
 msgstr "Meldingen"
-
-#: src/web/templates/web/history.html
-msgid "Run History"
-msgstr "Geschiedenis"
-
-#: src/web/templates/web/history.html
-#, python-format
-msgid "<strong>%(count)s</strong> backup"
-msgid_plural "<strong>%(count)s</strong> backups"
-msgstr[0] "<strong>%(count)s</strong> backup"
-msgstr[1] "<strong>%(count)s</strong> backups"
-
-#: src/web/templates/web/history.html
-#, python-format
-msgid "<strong>%(count)s</strong> successful"
-msgstr "<strong>%(count)s</strong> gelukt"
-
-#: src/web/templates/web/history.html
-#, python-format
-msgid "<strong>%(count)s</strong> failed"
-msgstr "<strong>%(count)s</strong> mislukt"
-
-#: src/web/templates/web/history.html
-#, python-format
-msgid "<strong>%(count)s</strong> stopped"
-msgstr "<strong>%(count)s</strong> gestopt"
-
-#: src/web/templates/web/history.html
-#, python-format
-msgid "Success rate: %(rate)s%%"
-msgstr "Percentage gelukt: %(rate)s%%"
-
-#: src/web/templates/web/history.html
-msgid "Without the runs that were stopped"
-msgstr "Zonder de backups die zijn gestopt"
-
-#: src/web/templates/web/history.html
-#, python-format
-msgid "Counted since %(when)s."
-msgstr "Geteld sinds %(when)s."
-
-#: src/web/templates/web/history.html
-msgid "Every backup counts."
-msgstr "Alle backups tellen mee."
-
-#: src/web/templates/web/history.html
-#, python-format
-msgid "%(task)s since %(when)s."
-msgstr "%(task)s sinds %(when)s."
-
-#: src/web/templates/web/history.html
-#, python-format
-msgid "%(task)s from the start."
-msgstr "%(task)s vanaf het begin."
-
-#: src/web/templates/web/history.html
-msgid "Counting from a moment in the documentation"
-msgstr "Tellen vanaf een moment, in de documentatie"
-
-#: src/web/templates/web/history.html
-#, python-format
-msgid "Count the backups of %(task)s from now? No backup is deleted: they all stay in the history."
-msgstr ""
-"De backups van %(task)s vanaf nu tellen? Er wordt geen backup verwijderd: ze blijven allemaal in "
-"de geschiedenis."
-
-#: src/web/templates/web/history.html
-msgid "Count the backups of all tasks from now? No backup is deleted: they all stay in the history."
-msgstr ""
-"De backups van alle taken vanaf nu tellen? Er wordt geen backup verwijderd: ze blijven allemaal "
-"in de geschiedenis."
-
-#: src/web/templates/web/history.html
-msgid "Count again from now"
-msgstr "Vanaf nu opnieuw tellen"
-
-#: src/web/templates/web/history.html
-msgid "Count every backup"
-msgstr "Alle backups tellen"
-
-#: src/web/templates/web/history.html
-msgid "A file or folder put back in the source."
-msgstr "Een bestand of map die is teruggezet in de bron."
-
-#: src/web/templates/web/history.html
-msgid "A snapshot read again and compared with another copy."
-msgstr "Een snapshot die opnieuw is gelezen en vergeleken met een andere kopie."
-
-#: src/web/templates/web/history.html
-msgid "Step"
-msgstr "Stap"
-
-#: src/web/templates/web/history.html
-msgid "Result"
-msgstr "Resultaat"
-
-#: src/web/templates/web/history.html
-msgid "Started"
-msgstr "Begonnen"
-
-#: src/web/templates/web/history.html
-msgid "Elapsed"
-msgstr "Duur"
-
-#: src/web/templates/web/history.html
-msgid "What the check found, file by file"
-msgstr "Wat de controle vond, per bestand"
-
-#: src/web/templates/web/history.html
-msgid "Newer"
-msgstr "Nieuwer"
-
-#: src/web/templates/web/history.html
-#, python-format
-msgid "Page %(page)s"
-msgstr "Pagina %(page)s"
-
-#: src/web/templates/web/history.html
-msgid "Older"
-msgstr "Ouder"
-
-#: src/web/templates/web/history.html
-#, python-format
-msgid "No runs recorded for task <strong>%(task_name)s</strong> yet."
-msgstr "Er is nog niets gedaan voor taak <strong>%(task_name)s</strong>."
-
-#: src/web/templates/web/history.html
-msgid "No runs recorded yet."
-msgstr "Er is nog niets gedaan."
-
-#: src/web/templates/web/history.html src/web/templates/web/snapshot_check.html
-#: src/web/templates/web/snapshot_list.html
-msgid "OK"
-msgstr "OK"
-
-#: src/web/templates/web/history.html src/web/templates/web/snapshot_compare.html
-#: src/web/templates/web/snapshot_list.html src/web/templates/web/snapshot_restore.html
-msgid "From"
-msgstr "Van"
-
-#: src/web/templates/web/history.html src/web/templates/web/snapshot_list.html
-msgid "All tasks"
-msgstr "Alle taken"
 
 #: src/web/templates/web/login.html
 msgid "Log in"
@@ -4383,58 +4431,6 @@ msgstr "Nog geen SSH-sleutels."
 #: src/web/templates/web/machines.html
 msgid "Make a key with a name of your own"
 msgstr "Een sleutel maken met een eigen naam"
-
-#: src/web/templates/web/progress.html
-msgid "Restore or check progress"
-msgstr "Voortgang van het terugzetten of de controle"
-
-#: src/web/templates/web/progress.html
-msgid "Backup"
-msgstr "Backup"
-
-#: src/web/templates/web/progress.html
-msgid "Backup progress"
-msgstr "Voortgang van de backup"
-
-#: src/web/templates/web/progress.html
-msgid "Sync"
-msgstr "Versturen"
-
-#: src/web/templates/web/progress.html
-msgid "Sync progress"
-msgstr "Voortgang van het versturen"
-
-#: src/web/templates/web/progress.html
-msgid "The last run encountered errors."
-msgstr "Bij de laatste backup ging er iets mis."
-
-#: src/web/templates/web/progress.html
-msgid "Test connections"
-msgstr "Verbindingen testen"
-
-#: src/web/templates/web/progress.html
-msgid "log output"
-msgstr "log"
-
-#: src/web/templates/web/progress.html
-msgid "Follow the newest line"
-msgstr "Volg de nieuwste regel"
-
-#: src/web/templates/web/progress.html
-msgid "Clear the log shown here"
-msgstr "Maak het log hier leeg"
-
-#: src/web/templates/web/progress.html
-msgid "Log output"
-msgstr "Log"
-
-#: src/web/templates/web/progress.html
-msgid "View run history"
-msgstr "Bekijk de geschiedenis"
-
-#: src/web/templates/web/progress.html src/web/templates/web/snapshot_restore.html
-msgid "Restore"
-msgstr "Terugzetten"
 
 #: src/web/templates/web/schedule.html
 msgid "Start all tasks right away, whatever the schedule."

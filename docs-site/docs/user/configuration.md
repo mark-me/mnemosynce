@@ -243,7 +243,7 @@ tasks:
 
     `sync_bandwidth_limit: 5000000` is refused, as it would be read as a much higher limit than it looks. Write `5M`.
 
-The [progress view](monitoring.md#progress-bars) shows the speed of the sync next to the limit, so you can see it working. To check what one upload of a size takes: 10 GB at `5M` takes about half an hour.
+The [Activity page](monitoring.md#progress-bars) shows the speed of the sync next to the limit, so you can see it working. To check what one upload of a size takes: 10 GB at `5M` takes about half an hour.
 
 ## :lucide-shield-check: Monthly check
 

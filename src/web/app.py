@@ -61,6 +61,7 @@ def create_app(config: BaseConfig = None) -> Flask:
     app.jinja_env.filters.update(stored=stored, step_name=step_name)
 
     from web.auth import bp as auth_bp
+    from web.routes.activity import bp as activity_bp
     from web.routes.config_editor import bp as config_editor_bp
     from web.routes.connections import bp as connections_bp
     from web.routes.dashboard import bp as dashboard_bp
@@ -82,6 +83,7 @@ def create_app(config: BaseConfig = None) -> Flask:
     app.register_blueprint(connections_bp)
     app.register_blueprint(ssh_keys_bp)
     app.register_blueprint(schedule_bp)
+    app.register_blueprint(activity_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(general_bp)
     app.register_blueprint(machines_bp)

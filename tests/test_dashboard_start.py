@@ -36,7 +36,7 @@ def test_dashboard_offers_start_for_every_configured_task(client):
         assert 'type="submit"' in tag
         assert f'aria-label="Start {name} now"' in tag
         assert "disabled" not in tag
-        assert f'href="/dashboard/history/{name}"' in html
+        assert f'href="/activity/?task={name}#history"' in html
     assert "Not run yet" in html
 
 
@@ -56,7 +56,7 @@ def test_start_runs_only_that_task(client, slow_backup):
     started, release, calls = slow_backup
     resp = client.post("/schedule/run-now", data={"task": "t3"})
     assert resp.status_code == 302
-    assert resp.headers["Location"].endswith("/progress/")
+    assert resp.headers["Location"].endswith("/activity/")
     assert started.wait(5)
     assert calls == ["t3"]
     release.set()
@@ -75,7 +75,7 @@ def test_start_unknown_task_is_refused(client, slow_backup):
     [
         "https://evil.example/phish",
         "//evil.example/",
-        "http://localhost/dashboard/history?page=2",
+        "http://localhost/activity/?page=2",
     ],
 )
 def test_refusal_redirects_to_fixed_page(client, slow_backup, referer):

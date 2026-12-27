@@ -1,33 +1,16 @@
-{% extends "web/base.html" %}
+{#- What ran: the backups, restores and checks, all or of one task. The Activity page has it, and
+    puts it in again when a run ends (js/activity.js). -#}
 {% import "web/_help.html" as help %}
-{% set help_page = "user/monitoring" %}
-{% set help_anchor = "full-history" %}
-{% block title %}{{ _("Run History") }} - Mnemosynce{% endblock %}
-
-{% block content %}
-<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h1 class="h4 mb-0">
-    <i class="bi bi-clock-history me-2" aria-hidden="true"></i>{{ _("Run History") }}
-    {% if task_name %}
-      <span class="badge bg-secondary fw-normal ms-1">{{ task_name }}</span>
-    {% endif %}
-    {{ help.page_help(help_page, help_anchor | default(none)) }}
-  </h1>
-  <a href="{{ url_for('dashboard.index') }}" class="btn btn-sm btn-outline-secondary ms-auto">
-    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Dashboard") }}
-  </a>
-</div>
-
 <!-- Task filter -->
 {% if tasks %}
 <div class="d-flex flex-wrap gap-1 mb-3">
-  <a href="{{ url_for('dashboard.history') }}"
+  <a href="{{ url_for('activity.index', _anchor='history') }}"
      class="btn btn-sm btn-outline-secondary{% if not task_name %} active{% endif %}"
      {% if not task_name %}aria-current="page"{% endif %}>
     {{ _("All tasks") }}
   </a>
   {% for t in tasks %}
-  <a href="{{ url_for('dashboard.history', task_name=t) }}"
+  <a href="{{ url_for('activity.index', task=t, _anchor='history') }}"
      class="btn btn-sm btn-outline-secondary{% if task_name == t %} active{% endif %}"
      {% if task_name == t %}aria-current="page"{% endif %}>
     {{ t }}
@@ -45,7 +28,7 @@
   {% if summary.stopped_runs %}<span><i class="bi bi-stop-circle-fill text-secondary me-1" aria-hidden="true"></i>{% trans count=summary.stopped_runs %}<strong>{{ count }}</strong> stopped{% endtrans %}</span>{% endif %}
   {% if summary.success_rate is not none %}<span class="text-body-secondary">{{ help.hint(_("Success rate: %(rate)s%%", rate=summary.success_rate), _("Without the runs that were stopped")) }}</span>{% endif %}
 </p>
-<form method="post" action="{{ url_for('dashboard.count_runs') }}" id="count-from"
+<form method="post" action="{{ url_for('activity.count_runs') }}" id="count-from"
       class="d-flex flex-wrap align-items-center column-gap-3 row-gap-1 mb-3 small text-body-secondary">
   {{ csrf_field() }}
   {% if task_name %}<input type="hidden" name="task" value="{{ task_name }}">{% endif %}
@@ -67,9 +50,10 @@
 <!-- Run list — each run is a collapsible accordion item -->
 <div class="accordion" id="run-accordion">
   {% for run in runs %}
-  {% set run_id = "run-" ~ loop.index %}
+  {# The same after the history is put in again, so that what is open stays open #}
+  {% set run_id = "run-%s-%d" | format(run.kind, run.dt * 1000) %}
   <div class="accordion-item">
-    <h2 class="accordion-header">
+    <h3 class="accordion-header">
       <button class="accordion-button collapsed py-2 px-3" type="button"
               data-bs-toggle="collapse" data-bs-target="#{{ run_id }}"
               aria-expanded="false" aria-controls="{{ run_id }}">
@@ -95,7 +79,7 @@
           <span class="ms-auto text-body-secondary small flex-shrink-0">{{ run.elapsed }}</span>
         </div>
       </button>
-    </h2>
+    </h3>
     <div id="{{ run_id }}" class="accordion-collapse collapse">
       <div class="accordion-body p-0">
         {% if run.kind in ("restore", "check") %}
@@ -174,7 +158,7 @@
 <!-- Pagination -->
 <div class="d-flex justify-content-between align-items-center mt-3">
   {% if page > 1 %}
-  <a href="{{ url_for('dashboard.history', task_name=task_name, page=page-1) }}"
+  <a href="{{ url_for('activity.index', task=task_name, page=page-1, _anchor='history') }}"
      class="btn btn-sm btn-outline-secondary">
     <i class="bi bi-chevron-left me-1" aria-hidden="true"></i>{{ _("Newer") }}
   </a>
@@ -183,7 +167,7 @@
   {% endif %}
   <span class="small text-body-secondary">{% trans %}Page {{ page }}{% endtrans %}</span>
   {% if has_more %}
-  <a href="{{ url_for('dashboard.history', task_name=task_name, page=page+1) }}"
+  <a href="{{ url_for('activity.index', task=task_name, page=page+1, _anchor='history') }}"
      class="btn btn-sm btn-outline-secondary">
     {{ _("Older") }}<i class="bi bi-chevron-right ms-1" aria-hidden="true"></i>
   </a>
@@ -201,5 +185,3 @@
   </div>
 </div>
 {% endif %}
-
-{% endblock %}

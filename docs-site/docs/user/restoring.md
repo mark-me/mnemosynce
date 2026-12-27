@@ -114,7 +114,7 @@ The **Restore** page says exactly what will happen before anything is written: f
 - **Replace it**: the files of the snapshot are written over the ones there. A file in the folder that is not in the snapshot stays; nothing is deleted.
 - **Keep it beside the restored one**: the current file or folder is renamed first, to `<name>.before-restore-<date>-<time>`, such as `invoice.pdf.before-restore-2026-12-20-143005`, and the snapshot's version takes its place, a folder exactly as it was. Use this to get a folder back as it was, without the files added since.
 
-A file whose folders are gone gets them back. The restore then shows in the dashboard's card and in the [progress view](monitoring.md#progress-view), with the files done of how many, and goes into the [run history](monitoring.md#full-history), marked *Restore*, with what it did or why it failed.
+A file whose folders are gone gets them back. The restore then shows in the dashboard's card and on the [Activity page](monitoring.md#progress-view), with the files done of how many, and goes into the [run history](monitoring.md#full-history), marked *Restore*, with what it did or why it failed.
 
 - **It checks first that it can write there.** When the source is mounted read-only, such as a Docker volume that ends in `:ro`, or the SSH user may only read, nothing is changed, and the message says which folder it cannot write to. To restore to such a source, mount it writable, or give the user write access, for as long as you need it.
 - **One run at a time.** A restore does not start while a backup or another restore runs, and a scheduled backup waits until the restore has finished. A backup of the task started from the command line holds off a restore of it too.

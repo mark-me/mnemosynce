@@ -114,7 +114,7 @@ def test_from_the_first_page_to_the_first_backup(new_server, chromium, tmp_path,
 
     page.wait_for_url("**/dashboard/")
     page.click("main form[action$='/schedule/run-now'] button")
-    page.wait_for_url("**/progress/")
+    page.wait_for_url("**/activity/")
     # The run counts as active from the click on, so this never sees the end of an earlier one
     deadline = time.monotonic() + 30
     while is_run_active() and time.monotonic() < deadline:

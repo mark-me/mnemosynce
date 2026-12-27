@@ -203,7 +203,7 @@ def run_now():
     """
     if is_run_active():
         flash(_("A backup run is already in progress."), "warning")
-        return redirect(url_for("progress.index"))
+        return redirect(url_for("activity.index"))
     app = current_app._get_current_object()
     task_names = [name for name in request.form.getlist("task") if name]
     # Fixed pages, never the Referer header: that is set by the client.
@@ -235,7 +235,7 @@ def run_now():
 
     if not try_reserve_run():
         flash(_("A backup run is already in progress."), "warning")
-        return redirect(url_for("progress.index"))
+        return redirect(url_for("activity.index"))
     try:
         threading.Thread(
             target=run_backup, args=(app, task_name), kwargs={"reserved": True},
@@ -245,7 +245,7 @@ def run_now():
         release_run()
         raise
     # Redirect to progress page so the user can watch it live
-    return redirect(url_for("progress.index"))
+    return redirect(url_for("activity.index"))
 
 
 @bp.route("/status")

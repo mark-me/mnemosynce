@@ -135,7 +135,7 @@ def test_progress_view_counts_a_failed_task(app, client):
     state.task_ended("a", success=True)
     state.task_ended("b", success=False)
     state.finish(success=True)
-    html = client.get("/progress/").get_data(as_text=True)
+    html = client.get("/activity/").get_data(as_text=True)
     badge = re.search(r'<span id="status-badge".*?</span>', html, re.S).group(0)
     assert "Failed" in badge and "Completed" not in badge
 
