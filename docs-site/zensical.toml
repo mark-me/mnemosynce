@@ -163,6 +163,8 @@ nav = [
       ]},
       { "v1.12.0 · Notice it in time" = [
         { "An alarm for unusual changes" = "project/features/unusual-changes.md" },
+        { "A backup that suddenly grows" = "project/features/sudden-growth.md" },
+        { "Apps without a backup"        = "project/features/apps-without-a-backup.md" },
       ]},
       { "Not planned" = [
         { "More than one remote store"   = "project/features/more-remote-stores.md" },

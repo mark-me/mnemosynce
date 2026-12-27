@@ -23,9 +23,11 @@ What a new server needs is on the remote store before the old one is gone, and M
 
 ### 🚨 v1.12.0 · Notice it in time {#v1120}
 
-A backup copies what is there, also when half of it is gone. Mnemosynce tells you, and keeps the old snapshots until you have looked.
+A backup copies what is there, also when half of it is gone. Mnemosynce tells you, and keeps the old snapshots until you have looked. It also says when a backup suddenly grows, and when an app has no backup at all.
 
 - An alarm when many files are gone since the backup before, with the old snapshots kept until you say that it is right · [Design](features/unusual-changes.md) · [#446](https://github.com/mark-me/mnemosynce/issues/446)
+- A message when a backup adds far more than usual, with the folder it is in · [Design](features/sudden-growth.md) · [#452](https://github.com/mark-me/mnemosynce/issues/452)
+- Which apps on your machines are in no backup, with a task to make or a way to say that they need none · [Design](features/apps-without-a-backup.md) · [#453](https://github.com/mark-me/mnemosynce/issues/453)
 
 ### 📌 Not planned yet {#not-planned}
 
