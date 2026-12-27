@@ -11,9 +11,10 @@ from datetime import date, timedelta
 import pytest
 
 from backup_server import backup_task
-from backup_server.backup_task import BackupTask, what_went_wrong
+from backup_server.backup_task import BackupTask
 from backup_server.database import LogDB
 from backup_server.email_report import EmailReport
+from backup_server.shell import what_went_wrong
 from tests.helpers import make_step, make_task_status
 from web.dashboard_data import get_task_history
 

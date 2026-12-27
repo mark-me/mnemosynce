@@ -9,7 +9,7 @@ from pathlib import Path
 from config import get_config
 
 from . import settings_copy
-from .backup_task import BackupTask, ended_by_error, refused_task, task_lock_held
+from .backup_task import BackupTask, ended_by_error, refused_task
 from .config_file import DEFAULT_EMAIL_WHEN, email_addresses, sync_bandwidth_limit
 from .config_problem import read_and_tell
 from .database import LOCAL, LogDB
@@ -22,6 +22,7 @@ from .retention import policy_of
 from .run_warning import failed_run
 from .stop import StopSignal
 from .store_marker import open_store
+from .task_lock import task_lock_held
 
 logger = logging.getLogger(__name__)
 

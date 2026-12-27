@@ -166,9 +166,9 @@ def run_restore(app, restore, work_dir: Path) -> None:
 def _run_restore_locked(app, restore, work_dir: Path) -> None:
     """Body of ``run_restore``; the caller holds the run slot."""
     global _current_restore
-    from backup_server.backup_task import hold_task_lock
     from backup_server.database import LogDB
     from backup_server.remote_restore import RemoteRestore
+    from backup_server.task_lock import hold_task_lock
 
     with app.app_context():
         # It can be stopped from the moment it shows

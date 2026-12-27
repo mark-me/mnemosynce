@@ -32,13 +32,12 @@ from pathlib import Path
 from config.files import write_whole
 from config.version import app_version
 
-from .backup_task import what_went_wrong
 from .config_file import sync_bandwidth_limit
 from .export_file import Key, collect, derive, encrypt, make_key
 from .remote import remote, rsync_place, why_not_used
 from .remote_restore import STALL_LIMIT
 from .restore import rsync_ssh_command
-from .shell import run_script
+from .shell import run_script, what_went_wrong
 from .stop import Stopped, StopSignal
 from .store_marker import MARKER
 

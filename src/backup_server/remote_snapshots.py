@@ -21,12 +21,11 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from . import pins
-from .backup_task import what_went_wrong
 from .look_in_source import name_in_list
 from .remote import remote, why_not_used
 from .restore import Count
 from .retention import SNAPSHOT_RE
-from .shell import run_script
+from .shell import run_script, what_went_wrong
 from .snapshot_entries import Entry, NotInSnapshot, as_shown, split_path
 from .stop import StopSignal
 

@@ -1,38 +1,36 @@
 import contextlib
-import fcntl
-import hashlib
 import logging
 import os
 import posixpath
 import shlex
 import subprocess
-import tempfile
 import time
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
 
 from . import pins
-from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT, text_list
+from .config_file import DEFAULT_BEFORE_BACKUP_TIMEOUT
 from .database import REMOTE, STEPS, LogDB
 from .dumps import (
     before_name,
     dump_command,
-    dump_excludes,
     dump_name,
     dump_path,
     each_before,
     is_dump_settings,
     source_dir,
 )
+from .excludes import task_excludes
 from .large_files import Changes
-from .locations import store_excludes
 from .remote import remote, why_not_used
 from .retention import Policy, doubtful_dates, last_left, remember
+from .shell import SSH_OPTIONS, as_text, what_went_wrong
 from .space import NO_SNAPSHOT, REMOTE_SCRIPT, SPACE_STEP, count_task, parse_remote
 from .stop import NOT_RUN_STEP, PREVIOUS_FAILED, STOPPED_SPACE, STOPPED_STEP, Stopped, StopSignal
 from .store_marker import open_store
+from .task_lock import hold_task_lock, task_lock_path
 
 logger = logging.getLogger(__name__)
 
@@ -43,12 +41,6 @@ _SCRIPTS_DIR = Path(__file__).parent
 # Type alias for the subprocess.run-compatible callable
 Runner = Callable[..., subprocess.CompletedProcess]
 
-# Every ssh fails instead of asking for a password nobody types, and gives up
-# connecting after this many seconds: a host that is off must not hold the
-# backup until the system's TCP timeout. The step scripts use the same.
-SSH_CONNECT_TIMEOUT = 10
-SSH_OPTIONS = ("-o", "BatchMode=yes", "-o", f"ConnectTimeout={SSH_CONNECT_TIMEOUT}")
-
 # How much of the before_backup command's output goes into its log, per
 # stream: the end of it, where the error usually is. A command that writes a
 # dump to stdout instead of to a file must not fill the log, or the report
@@ -58,10 +50,6 @@ _BEFORE_OUTPUT_LIMIT = 20_000
 # How long a before_backup command may take to end when the run is stopped,
 # before it is ended by force
 _BEFORE_STOP_SECONDS = 10
-
-# How much of what a command said goes into the reason that a step failed: one
-# line, but a path in it can be long
-_REASON_LIMIT = 500
 
 # The exit code of backup.sh when the source has no files while the newest
 # snapshot has them
@@ -93,17 +81,6 @@ def _all_before(task: dict) -> list[_Before]:
             name=f"{before_name(number)} ({dump_name(before)})" if in_list
             else None))
     return found
-
-
-def task_excludes(task: dict, stores: Iterable[str]) -> list[str]:
-    """What the backup of a task with valid dump settings leaves out: its ``excludes``, the
-    *stores* that lie in its source, and the SQLite files it makes a copy of."""
-    excludes = list(text_list(task.get("excludes")))
-    by_itself = store_excludes(task["dir_source"], list(stores))
-    for one in each_before(task):
-        if is_dump_settings(one["before_backup"]):
-            by_itself += dump_excludes(one)
-    return excludes + [e for e in dict.fromkeys(by_itself) if e not in excludes]
 
 
 class BackupTask:
@@ -504,7 +481,7 @@ class BackupTask:
             limit = f"{self._before_backup_timeout} s"
             outcome = (f"timed out after {limit}" if before.name is None
                        else f"timed out: all of before_backup may take {limit} together")
-            stdout, stderr = _text(exc.stdout), _text(exc.stderr)
+            stdout, stderr = as_text(exc.stdout), as_text(exc.stderr)
         except (subprocess.SubprocessError, OSError) as exc:
             success = False
             outcome = f"could not be started: {exc}"
@@ -701,9 +678,9 @@ class BackupTask:
                 return space
             if self._stop and result.returncode != 0:
                 self._stop.check()
-            space = parse_remote(_text(result.stdout), now)
+            space = parse_remote(as_text(result.stdout), now)
             if result.returncode != 0:
-                reason = (_text(result.stderr).strip().splitlines() or
+                reason = (as_text(result.stderr).strip().splitlines() or
                           [f"exit code {result.returncode}"])[-1]
                 space["errors"].append(f"Could not count the space on {host}: {reason}")
             return space
@@ -852,7 +829,7 @@ class BackupTask:
                 f"Task '{self._name}' step '{step_name}' succeeded",
                 "step_end", step=step_name, success=True,
             )
-            if result and (said := _last_line(_text(result.stderr))):
+            if result and (said := _last_line(as_text(result.stderr))):
                 logger.info("Task '%s' step '%s': %s", self._name, step_name, said)
         elif stopped:
             self._event(
@@ -981,7 +958,7 @@ class BackupTask:
         if login.returncode != 0 and self._asked_to_stop():
             return False
         if login.returncode != 0:
-            self._unreachable = self._unreachable_message(host, user, _text(login.stderr))
+            self._unreachable = self._unreachable_message(host, user, as_text(login.stderr))
             logger.error(self._unreachable)
             return False
         if before and not before():
@@ -1111,15 +1088,6 @@ class BackupTask:
         return path if path.endswith("/") else f"{path}/"
 
 
-def _text(output: str | bytes | None) -> str:
-    """Output captured from a process that timed out: bytes, text or nothing."""
-    if output is None:
-        return ""
-    if isinstance(output, bytes):
-        return output.decode("utf-8", errors="replace")
-    return output
-
-
 def ended_by_error(status: dict, exc: Exception) -> dict:
     """End the run of a task on an error that nothing expected, so it is stored
     and told as any failed run, and the tasks after it still run.
@@ -1181,69 +1149,3 @@ def _ended(status: dict, reason: str | None) -> dict:
 def _last_line(output: str) -> str:
     """The last line of *output* that is not empty, or ""."""
     return (output.strip().splitlines() or [""])[-1].strip()
-
-
-def what_went_wrong(result: subprocess.CompletedProcess) -> str:
-    """The line of a failed step's stderr that says most: the first error of
-    rsync or ssh itself, as those after it often follow from it. Not rsync's
-    summary, and not that the connection closed: what was said before that
-    tells why, such as a login that was refused."""
-    lines = [line.strip() for line in _text(result.stderr).splitlines() if line.strip()]
-    for line in lines:
-        if line.startswith(("rsync: ", "ssh: ")) and "connection unexpectedly closed" not in line:
-            return line[:_REASON_LIMIT]
-    said = [line for line in lines if not line.startswith("rsync")]
-    return (said or lines or [f"exit code {result.returncode}"])[-1][:_REASON_LIMIT]
-
-
-def task_lock_path(work_dir: Path) -> Path:
-    """The lock file of the task whose folder in the local store is *work_dir*.
-
-    It is named after the task folder and lives in the temporary directory,
-    not in the task folder, which the sync step copies to the remote.
-    """
-    key = hashlib.sha256(str(Path(work_dir).resolve()).encode()).hexdigest()[:16]
-    return Path(tempfile.gettempdir()) / f"mnemosynce-task-{key}.lock"
-
-
-@contextlib.contextmanager
-def hold_task_lock(work_dir: Path) -> Iterator[bool]:
-    """Hold the lock of a task (``task_lock_path``) without waiting.
-
-    Yields:
-        True when the caller holds the lock, False when another run has it.
-    """
-    with open(task_lock_path(work_dir), "a") as lock_file:
-        try:
-            fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            yield False
-            return
-        try:
-            yield True
-        finally:
-            fcntl.flock(lock_file, fcntl.LOCK_UN)
-
-
-def task_lock_held(lock_path: str | None) -> bool:
-    """Whether a process holds the lock of a task run (see ``BackupTask._task_lock``).
-
-    The lock is tried without waiting and given back at once. A lock held in
-    this process by another open file counts as held, as one in another
-    process does.
-
-    Args:
-        lock_path: The lock file a run wrote down, or None.
-
-    Returns:
-        True while a run holds it; False when nothing does, or the file is gone.
-    """
-    if not lock_path or not Path(lock_path).exists():
-        return False
-    with open(lock_path, "a") as lock_file:
-        try:
-            fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return True
-        fcntl.flock(lock_file, fcntl.LOCK_UN)
-        return False

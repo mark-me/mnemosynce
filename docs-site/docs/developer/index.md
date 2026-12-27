@@ -18,12 +18,14 @@ mnemosynce/
 │   │   ├── config_file.py             # Reads and validates backup_config.yml
 │   │   ├── database.py                # The run history in SQLite (LogDB)
 │   │   ├── dumps.py                   # Writes the dump command from a database and its names
+│   │   ├── excludes.py                # What the backup of a task leaves out
 │   │   ├── look.py                    # One look in a source, for all that is looked for
 │   │   ├── look_in_source.py          # Lists a source and reads first bytes, here and over SSH
 │   │   ├── remote_snapshots.py        # Lists the snapshots and folders on the remote store
 │   │   ├── remote_download.py         # Reads a file or folder there, while it is sent on
 │   │   ├── snapshot_entries.py        # What is in a folder of a snapshot, in either store
-│   │   ├── shell.py                   # Runs a script here or over SSH
+│   │   ├── shell.py                   # Runs a script here or over SSH, and says why a command failed
+│   │   ├── task_lock.py               # The lock of a task, one user of its snapshots at a time
 │   │   ├── recognise.py               # Finds the databases and apps in a source
 │   │   ├── proposals.py               # What to do about each of those
 │   │   ├── virtual_disks.py           # Finds the large virtual disks in a source

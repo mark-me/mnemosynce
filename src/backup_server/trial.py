@@ -22,7 +22,6 @@ import time
 from collections.abc import Callable, Collection, Iterable
 from pathlib import Path
 
-from .backup_task import hold_task_lock
 from .check import DIFFERENT, MISSING, UNREADABLE, size_text, synced
 from .remote import remote, rsync_place, why_not_used
 from .remote_restore import (
@@ -46,6 +45,7 @@ from .sqlite_trial import (
     look,
     printable,
 )
+from .task_lock import hold_task_lock
 from .trial_run import Ended, NothingToTry, TrialRun, cannot_look
 
 logger = logging.getLogger(__name__)

@@ -14,12 +14,12 @@ from pathlib import Path
 import pytest
 
 from backup_server import trial
-from backup_server.backup_task import hold_task_lock
 from backup_server.check import SYNCED_LIST
 from backup_server.language import speaking
 from backup_server.messages import translated
 from backup_server.remote_restore import FETCHED
 from backup_server.remote_snapshots import present
+from backup_server.task_lock import hold_task_lock
 from backup_server.trial import Trial
 from tests.test_remote_restore import ODD, _ssh, _write, as_root
 

@@ -1,7 +1,7 @@
 """Pinned snapshots: those the retention leaves, whatever the policy, until they are unpinned.
 
 They are in ``pins.json`` in the task's folder: per snapshot its note, which may be empty.
-Whoever changes the file holds the task's lock (``backup_task.hold_task_lock``).
+Whoever changes the file holds the task's lock (``task_lock.hold_task_lock``).
 
 The scripts run this file by itself, so it uses nothing of the rest of Mnemosynce::
 

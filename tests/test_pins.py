@@ -20,9 +20,9 @@ import pytest
 import yaml
 
 from backup_server import pins
-from backup_server.backup_task import hold_task_lock
 from backup_server.database import LogDB
 from backup_server.email_report import describe_failures, describe_pinned, run_failed
+from backup_server.task_lock import hold_task_lock
 from tests.email_samples import parts
 from tests.test_accessibility import (  # noqa: F401 (fixtures)
     PHONE,

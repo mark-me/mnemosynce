@@ -6,7 +6,7 @@ import subprocess
 
 import pytest
 
-from backup_server import backup_task
+from backup_server import backup_task, task_lock
 from backup_server.backup_task import BackupTask
 from backup_server.stop import StopSignal
 
@@ -176,7 +176,7 @@ def test_the_space_that_cannot_be_counted(run, tmp_path):
 
 
 def test_a_task_that_already_runs(run, tmp_path):
-    with backup_task.hold_task_lock(tmp_path) as locked:
+    with task_lock.hold_task_lock(tmp_path) as locked:
         assert locked
         status, events, changes = run()
     reason = "Another run of task 'docs' is in progress"
