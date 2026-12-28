@@ -53,7 +53,7 @@ dev = [
     "ruff",
 ]
 docs = [
-    "zensical>=0.1.7",
+    "zensical>=0.1.8",
 ]
 # The screenshots of the web UI in the user guide: docs-site/screenshots.py
 screenshots = [
