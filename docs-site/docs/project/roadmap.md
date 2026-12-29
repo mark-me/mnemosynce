@@ -24,6 +24,7 @@ A backup copies what is there, also when half of it is gone. Mnemosynce tells yo
 
 ### 📌 Not planned yet {#not-planned}
 
+- Mnemosynce in German, translated by people who speak it; waits for translators · [Design](features/help-with-translations.md) · [#417](https://github.com/mark-me/mnemosynce/issues/417)
 - Translate in the browser, on Weblate, next to translating by pull request; waits for an account there · [Design](features/help-with-translations.md#weblate) · [#418](https://github.com/mark-me/mnemosynce/issues/418)
 
 The [known issues](known-issues.md) without a release:
